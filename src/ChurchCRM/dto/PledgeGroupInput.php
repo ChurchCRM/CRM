@@ -7,6 +7,12 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 /**
  * One pledge or payment group as a writer receives it: the fields shared by
  * every row, and one entry per fund with a non-zero amount.
+ *
+ * Who gave it: $personGiven says whether the caller chose. When it did, a
+ * personId credits that person (the family follows from them), a familyId
+ * alone credits the family as a whole, and neither is anonymous. When it did
+ * not, a new group is credited to the family alone and an edited group keeps
+ * each row's person (#9313, F8).
  */
 final class PledgeGroupInput
 {
@@ -28,6 +34,8 @@ final class PledgeGroupInput
         public ?int $depositId = null,
         public ?string $firstInstallment = null,
         public ?string $lastInstallment = null,
+        public ?int $personId = null,
+        public bool $personGiven = false,
     ) {
     }
 
@@ -65,6 +73,8 @@ final class PledgeGroupInput
             depositId: empty($payment->DepositID) ? null : (int) $payment->DepositID,
             firstInstallment: ($payment->amountBasis ?? 'total') === 'installment' ? (string) $payment->firstInstallment : null,
             lastInstallment: ($payment->amountBasis ?? 'total') === 'installment' ? (string) $payment->lastInstallment : null,
+            personId: empty($payment->PersonID) ? null : (int) $payment->PersonID,
+            personGiven: property_exists($payment, 'PersonID'),
         );
     }
 }

@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
@@ -60,6 +61,7 @@ final class PledgeWriter
     public function create(PledgeGroupInput $input): string
     {
         $this->validate($input);
+        $this->resolveDonor($input);
         self::requireGiver($input);
         $con = $this->connection();
 
@@ -101,6 +103,7 @@ final class PledgeWriter
     public function replace(string $groupKey, PledgeGroupInput $input): void
     {
         $this->validate($input);
+        $this->resolveDonor($input);
         $con = $this->connection();
 
         /** @var Pledge[] $added */
@@ -121,6 +124,9 @@ final class PledgeWriter
             }
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
+            if (!$input->personGiven) {
+                $this->keepDonor($input, $existing->getFirst());
+            }
             self::requireGiver($input);
             $byFund = [];
             foreach ($existing as $row) {
@@ -212,14 +218,56 @@ final class PledgeWriter
     }
 
     /**
-     * A pledge is a promise someone made: with no family, nothing can be followed up.
+     * A pledge is a promise someone made: with no family or person, nothing can be followed up.
      *
      * @throws \UnexpectedValueException
      */
     private static function requireGiver(PledgeGroupInput $input): void
     {
-        if ($input->type === Pledge::TYPE_PLEDGE && $input->familyId === null) {
+        if ($input->type === Pledge::TYPE_PLEDGE && $input->familyId === null && $input->personId === null) {
             throw new \UnexpectedValueException(gettext('Choose who made this pledge.'));
+        }
+    }
+
+    /**
+     * A chosen person brings their family; a family sent with them must be that family.
+     *
+     * @throws \UnexpectedValueException
+     */
+    private function resolveDonor(PledgeGroupInput $input): void
+    {
+        if (!$input->personGiven || $input->personId === null) {
+            $input->personId = null;
+
+            return;
+        }
+        $person = PersonQuery::create()->findPk($input->personId);
+        if ($person === null) {
+            throw new \UnexpectedValueException(gettext('Person not found'));
+        }
+        $family = self::familyOf($person);
+        if ($input->familyId !== null && $input->familyId !== $family) {
+            throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
+        }
+        $input->familyId = $family;
+    }
+
+    /**
+     * An edit that does not say who gave keeps the person, so fixing a check
+     * number never turns a person's gift into a family or anonymous one.
+     *
+     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
+     */
+    private function keepDonor(PledgeGroupInput $input, Pledge $current): void
+    {
+        $input->personId = $current->getPerId() === null ? null : (int) $current->getPerId();
+        if ($input->personId === null) {
+            return;
+        }
+        $currentFamily = $current->getFamId() === null ? null : (int) $current->getFamId();
+        $input->familyId ??= $currentFamily;
+        if ($input->familyId !== $currentFamily) {
+            throw new \UnexpectedValueException(gettext('This gift is credited to a person. Change who gave it to move it to another family.'));
         }
     }
 
@@ -243,6 +291,7 @@ final class PledgeWriter
         return $row
             ->setPledgeOrPayment($input->type)
             ->setFamId($input->familyId)
+            ->setPerId($input->personId)
             ->setFyId($input->fyId ?? FiscalYearUtils::getFiscalYearIdForDate($input->date))
             ->setDate($input->date)
             ->setFundId($fund['fundId'])

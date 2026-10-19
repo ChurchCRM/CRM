@@ -586,6 +586,7 @@
     <table name="pledge_plg" idMethod="native" phpName="Pledge" description="This contains all payment/pledge information">
         <column name="plg_plgID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9)" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="plg_FamID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9)"/>
+        <column name="plg_PerID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Person the row is credited to; NULL for the family as a whole or an anonymous gift"/>
         <column name="plg_FYID" phpName="FyId" type="SMALLINT" size="9" sqlType="mediumint(9)"/>
         <column name="plg_date" phpName="Date" type="DATE"/>
         <column name="plg_amount" phpName="Amount" type="DECIMAL" size="8" scale="2"/>
@@ -620,6 +621,9 @@
         <index name="idx_plg_depID">
             <index-column name="plg_depID"/>
         </index>
+        <index name="idx_plg_PerID">
+            <index-column name="plg_PerID"/>
+        </index>
         <index name="idx_plg_GroupKey">
             <index-column name="plg_GroupKey"/>
         </index>
@@ -632,8 +636,11 @@
         <foreign-key foreignTable="family_fam">
             <reference local="plg_FamID" foreign="fam_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="person_per">
+        <foreign-key foreignTable="person_per" phpName="Person" refPhpName="Pledge">
             <reference local="plg_EditedBy" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" phpName="Donor" refPhpName="DonatedPledge">
+            <reference local="plg_PerID" foreign="per_ID"/>
         </foreign-key>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>

@@ -1,0 +1,223 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\Pledge;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Utils\FiscalYearUtils;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
+
+/**
+ * The only path that changes who an existing gift or pledge is credited to
+ * (#9313, A31, I5). Every change updates the rows in place, keeps
+ * plg_EditedBy, and writes one finance audit entry per group.
+ */
+final class GivingAttributionService
+{
+    public const ACTION_CHANGE = 'attribution.change';
+    public const ACTION_FAMILY_MERGE = 'attribution.family-merge';
+    public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
+    public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
+
+    private FinanceAuditService $audit;
+
+    public function __construct(private int $actorPersonId)
+    {
+        $this->audit = new FinanceAuditService();
+    }
+
+    public static function forCurrentUser(): self
+    {
+        return new self((int) AuthenticationManager::getCurrentUser()->getId());
+    }
+
+    /**
+     * Credits every row of a group to a person (their family follows), to a
+     * family as a whole, or to no one (anonymous).
+     *
+     * @throws \InvalidArgumentException when the group does not exist
+     * @throws \UnexpectedValueException when the person or family does not exist or they disagree
+     */
+    public function reattribute(string $groupKey, ?int $personId, ?int $familyId): void
+    {
+        [$personId, $familyId] = $this->resolve($personId, $familyId);
+
+        $con = $this->connection();
+        $con->transaction(function () use ($groupKey, $personId, $familyId, $con): void {
+            $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find($con);
+            if ($rows->count() === 0) {
+                throw new \InvalidArgumentException('Pledge group not found');
+            }
+            $this->rewrite($groupKey, $rows, self::ACTION_CHANGE, $personId, $familyId, $con);
+        });
+    }
+
+    /**
+     * Moves every row of a family to another, all years, pledges and payments,
+     * person credits included: the source family is being merged away.
+     *
+     * @return int rows moved
+     */
+    public function moveFamilyDonations(int $fromFamilyId, int $toFamilyId): int
+    {
+        $con = $this->connection();
+
+        return $con->transaction(function () use ($fromFamilyId, $toFamilyId, $con): int {
+            $rows = PledgeQuery::create()->filterByFamId($fromFamilyId)->orderById()->find($con);
+            foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
+                $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_MERGE, null, $toFamilyId, $con, keepPerson: true);
+            }
+
+            return $rows->count();
+        });
+    }
+
+    /**
+     * The rows D11 lets staff move when a person changes family: payments
+     * credited to them in the old family this calendar year, and their own
+     * pledges for the current fiscal year. Earlier years stay with the old family.
+     *
+     * @return Pledge[]
+     */
+    public function currentYearRowsInFamily(Person $person, int $oldFamilyId, ?ConnectionInterface $con = null): array
+    {
+        $year = (int) date('Y');
+        $payments = PledgeQuery::create()
+            ->filterByPerId($person->getId())
+            ->filterByFamId($oldFamilyId)
+            ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+            ->filterByDate(['min' => $year . '-01-01', 'max' => $year . '-12-31'])
+            ->orderById()
+            ->find($con);
+        $pledges = PledgeQuery::create()
+            ->filterByPerId($person->getId())
+            ->filterByFamId($oldFamilyId)
+            ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
+            ->filterByFyId(FiscalYearUtils::getCurrentFiscalYearId())
+            ->orderById()
+            ->find($con);
+
+        return array_merge(iterator_to_array($payments), iterator_to_array($pledges));
+    }
+
+    /**
+     * D11: moves currentYearRowsInFamily() to the person's current family.
+     *
+     * @return int rows moved
+     */
+    public function moveCurrentYearToNewFamily(Person $person, int $oldFamilyId): int
+    {
+        $newFamilyId = PledgeWriter::familyOf($person);
+
+        $con = $this->connection();
+
+        return $con->transaction(function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
+            $rows = $this->currentYearRowsInFamily($person, $oldFamilyId, $con);
+            foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
+                $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_CHANGE, (int) $person->getId(), $newFamilyId, $con);
+            }
+
+            return count($rows);
+        });
+    }
+
+    /**
+     * Why a person's giving stops their deletion: a payment credited to them
+     * with no family would become anonymous.
+     */
+    public static function deletionBlockedReason(int $personId): ?string
+    {
+        $count = PledgeQuery::create()
+            ->filterByPerId($personId)
+            ->filterByFamId(null)
+            ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+            ->count();
+
+        return $count === 0 ? null : gettext('This person has gifts recorded with no family. Credit them to someone else before deleting the person.');
+    }
+
+    /**
+     * Person delete: the family keeps rows recorded in it, and the person's
+     * pledges with no family go with them, because a pledge is not a gift.
+     */
+    public function releaseDeletedPerson(int $personId, ConnectionInterface $con): void
+    {
+        $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->find($con);
+        foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
+            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($groupRows));
+            foreach ($groupRows as $row) {
+                if ($row->getFamId() === null) {
+                    $row->delete($con);
+                } else {
+                    $row->setPerId(null)->save($con);
+                }
+            }
+            $after = $this->audit->snapshotGroup($groupKey, $con);
+            $this->audit->record(self::ACTION_PERSON_DELETED, FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after ?: null, $this->actorPersonId, $con);
+        }
+    }
+
+    /**
+     * @return array{0: ?int, 1: ?int}
+     */
+    private function resolve(?int $personId, ?int $familyId): array
+    {
+        if ($personId !== null) {
+            $person = PersonQuery::create()->findPk($personId);
+            if ($person === null) {
+                throw new \UnexpectedValueException(gettext('Person not found'));
+            }
+            $personFamily = PledgeWriter::familyOf($person);
+            if ($familyId !== null && $familyId !== $personFamily) {
+                throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
+            }
+
+            return [$personId, $personFamily];
+        }
+        if ($familyId !== null && FamilyQuery::create()->findPk($familyId) === null) {
+            throw new \UnexpectedValueException(gettext('Family not found'));
+        }
+
+        return [null, $familyId];
+    }
+
+    /**
+     * @param iterable<Pledge> $rows
+     */
+    private function rewrite(string $groupKey, iterable $rows, string $action, ?int $personId, ?int $familyId, ConnectionInterface $con, bool $keepPerson = false): void
+    {
+        $before = [];
+        foreach ($rows as $row) {
+            $before[] = FinanceAuditService::snapshotRow($row);
+            if (!$keepPerson) {
+                $row->setPerId($personId);
+            }
+            $row->setFamId($familyId)->save($con);
+        }
+        $this->audit->record($action, FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $this->audit->snapshotGroup($groupKey, $con), $this->actorPersonId, $con);
+    }
+
+    /**
+     * @return array<string, Pledge[]>
+     */
+    private function byGroup(iterable $rows): array
+    {
+        $groups = [];
+        foreach ($rows as $row) {
+            $groups[(string) $row->getGroupKey()][] = $row;
+        }
+
+        return $groups;
+    }
+
+    private function connection(): ConnectionInterface
+    {
+        return Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+    }
+}
