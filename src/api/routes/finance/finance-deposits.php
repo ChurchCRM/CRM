@@ -229,7 +229,11 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/{id:[0-9]+}/ofx', function (Request $request, Response $response, array $args): Response {
-        $OFX = $request->getAttribute('deposit')->getOFX();
+        $deposit = $request->getAttribute('deposit');
+        if ($deposit->getPayments()->count() === 0) {
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
+        }
+        $OFX = $deposit->getOFX();
         header($OFX->header);
         return SlimUtils::renderJSON($response, ['content' => $OFX->content]);
     })->add(DepositMiddleware::class);
@@ -258,7 +262,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
                 return $response->withStatus(404);
             }
 
-            return SlimUtils::renderJSON($response->withStatus(404), ['message' => 'No Payments on this Deposit']);
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
 
         $pdf = $request->getMethod() === 'HEAD' ? '' : (new MpdfRenderer())->renderToString('deposit', $report);
@@ -337,10 +341,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $rows = $depositService->getDepositsForExport([$id]);
 
         if (empty($rows)) {
-            return SlimUtils::renderJSON(
-                $response->withStatus(404),
-                ['message' => gettext('No Payments on this Deposit')]
-            );
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
 
         $filename = 'ChurchCRM-Deposit-' . $id . '-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
