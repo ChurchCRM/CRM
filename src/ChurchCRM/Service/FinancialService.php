@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -235,13 +236,24 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
 
-        $count = PledgeQuery::create()
-            ->filterByGroupKey($groupKey)
-            ->delete();
+        $audit = new FinanceAuditService();
+        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($groupKey, $audit, $con): void {
+            $before = $audit->snapshotGroup($groupKey, $con);
+            if ($before === []) {
+                throw new \InvalidArgumentException('Pledge group not found');
+            }
+            PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
+            $audit->record(self::auditAction($before, 'delete'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, null, null, $con);
+        });
+    }
 
-        if ($count === 0) {
-            throw new \InvalidArgumentException('Pledge group not found');
-        }
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     */
+    private static function auditAction(array $rows, string $verb): string
+    {
+        return strtolower((string) ($rows[0]['type'] ?? 'pledge')) . '.' . $verb;
     }
 
     public function getViewURI(string $Id): string
@@ -409,19 +421,29 @@ class FinancialService
             }
         }
 
+        if ($presetGroupKey === null && $sGroupKey !== null) {
+            $audit = new FinanceAuditService();
+            $after = $audit->snapshotGroup($sGroupKey);
+            $audit->record(self::auditAction($after, 'create'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $sGroupKey, null, $after);
+        }
+
         return $sGroupKey;
     }
 
     /**
      * Returns method|n|family|fund|date with the lowest n that no pledge_plg row uses,
-     * pledge or payment: delete and edit act on every row with the key.
+     * pledge or payment: delete and edit act on every row with the key. A key the
+     * finance audit log has seen is never reused, so its history belongs to one group.
      */
     private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date): string
     {
         $uniqueNum = 0;
         do {
             $groupKey = implode('|', [$methodSpecificId, $uniqueNum++, $famId, $fundId, $date]);
-        } while (PledgeQuery::create()->filterByGroupKey($groupKey)->exists());
+        } while (
+            PledgeQuery::create()->filterByGroupKey($groupKey)->exists()
+            || FinanceAuditQuery::create()->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)->filterByEntityId($groupKey)->exists()
+        );
 
         return $groupKey;
     }
@@ -534,8 +556,12 @@ class FinancialService
                     throw $e;
                 }
             }
+            $audit = new FinanceAuditService();
+            $before = $audit->snapshotGroup($groupKey, $con);
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
             $this->insertPledgeorPayment($payment, $groupKey);
+            $after = $audit->snapshotGroup($groupKey, $con);
+            $audit->record(self::auditAction($after ?: $before, 'update'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after, null, $con);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();

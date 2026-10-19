@@ -2062,4 +2062,25 @@
         </vendor>
     </table>
 
+    <table name="finance_audit_faud" idMethod="native" phpName="FinanceAudit" description="Append-only history of finance changes: each pledge or payment group created, edited, deleted or re-credited, with the row values before and after. Written by FinanceAuditService; nothing updates or deletes a row.">
+        <column name="faud_ID" phpName="Id" type="BIGINT" sqlType="bigint(20) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="faud_Date" phpName="Date" type="TIMESTAMP" required="true"/>
+        <column name="faud_ActorPerId" phpName="ActorPerId" type="INTEGER" required="true" description="Person who made the change; 0 for the system"/>
+        <column name="faud_Action" phpName="Action" type="VARCHAR" size="40" required="true"/>
+        <column name="faud_EntityType" phpName="EntityType" type="VARCHAR" size="20" required="true"/>
+        <column name="faud_EntityId" phpName="EntityId" type="VARCHAR" size="64" required="true"/>
+        <column name="faud_Before" phpName="Before" type="LONGVARCHAR" description="JSON of the rows before the change; NULL for a create"/>
+        <column name="faud_After" phpName="After" type="LONGVARCHAR" description="JSON of the rows after the change; NULL for a delete"/>
+        <index name="idx_faud_Entity">
+            <index-column name="faud_EntityType"/>
+            <index-column name="faud_EntityId"/>
+        </index>
+        <index name="idx_faud_Date">
+            <index-column name="faud_Date"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
 </database>

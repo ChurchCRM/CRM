@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PledgeCommitmentService;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
@@ -230,6 +231,40 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to retrieve pledge'), [], 500, $e, $request);
         }
+    });
+
+    /**
+     * @OA\Get(
+     *     path="/payments/pledges/{groupKey}/history",
+     *     summary="Changes to a pledge or payment group, oldest first (Finance role required)",
+     *     description="Read from the append-only finance audit log. A deleted group keeps its history.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="groupKey", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(response=200, description="History entries",
+     *         @OA\JsonContent(@OA\Property(property="history", type="array", @OA\Items(
+     *             @OA\Property(property="date", type="string", format="date-time"),
+     *             @OA\Property(property="actor", type="object",
+     *                 @OA\Property(property="id", type="integer"),
+     *                 @OA\Property(property="name", type="string")
+     *             ),
+     *             @OA\Property(property="action", type="string", example="pledge.update"),
+     *             @OA\Property(property="before", type="array", nullable=true, @OA\Items(type="object")),
+     *             @OA\Property(property="after", type="array", nullable=true, @OA\Items(type="object"))
+     *         )))
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="No history for this group")
+     * )
+     */
+    $group->get('/pledges/{groupKey}/history', function (Request $request, Response $response, array $args): Response {
+        $history = (new FinanceAuditService())->history(FinanceAuditService::ENTITY_PLEDGE_GROUP, (string) $args['groupKey']);
+        if ($history === []) {
+            return SlimUtils::renderErrorJSON($response, gettext('No history for this pledge or payment'), [], 404);
+        }
+
+        return SlimUtils::renderJSON($response, ['history' => $history]);
     });
 
     /**
