@@ -12,7 +12,6 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Service\CustomFieldService;
-use ChurchCRM\Service\GroupService;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -159,12 +158,8 @@ function ensurePropTableAndRow(int $iGroupID, int $iPersonID, $logger): void
 
     if ($tableCheck->fetch(\PDO::FETCH_NUM) === false) {
         try {
-            $created = (new GroupService())->createGroupPropertyTable($iGroupID);
+            (new CustomFieldService())->createGroupPropertyTable($iGroupID);
         } catch (\PDOException) {
-            $created = false;
-        }
-
-        if (!$created) {
             $logger->error('Failed to create group properties table', ['group_id' => $iGroupID]);
             return;
         }

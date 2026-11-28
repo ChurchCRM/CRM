@@ -3,10 +3,10 @@
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
-use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
@@ -126,9 +126,10 @@ function deleteGroupFormProp(Request $request, Response $response, array $args):
         throw new HttpBadRequestException($request, gettext('Invalid field identifier'));
     }
 
-    // Find the property via ORM
+    // The field must belong to the property being deleted, never to another one
     $prop = GroupPropMasterQuery::create()
         ->filterByGrpId($iGroupID)
+        ->filterByPropId($iPropID)
         ->filterByField($sField)
         ->findOne();
 
@@ -144,9 +145,11 @@ function deleteGroupFormProp(Request $request, Response $response, array $args):
             ->delete();
     }
 
-    // Drop the column from the group properties table (DDL — cannot use ORM)
-    $sSQL = 'ALTER TABLE `groupprop_' . $iGroupID . '` DROP `' . $sField . '`';
-    Propel::getConnection()->exec($sSQL);
+    // Older numbering could give two properties the same column; keep it while another one uses it
+    $sharing = GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->filterByField($sField)->count();
+    if ($sharing === 1) {
+        (new CustomFieldService())->dropFieldColumn('groupprop_' . $iGroupID, $sField);
+    }
 
     GroupPropMasterQuery::create()
         ->filterByGrpId($iGroupID)

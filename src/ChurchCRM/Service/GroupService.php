@@ -342,13 +342,12 @@ class GroupService
     {
         AuthService::requireUserGroupMembership('bManageGroups');
         $groupId = (int) $groupID;
+        (new CustomFieldService())->createGroupPropertyTable($groupId);
+
         $group = GroupQuery::create()->findPk($groupId);
         if ($group !== null) {
             $group->setHasSpecialProps(true);
             $group->save();
-        }
-        if (!$this->createGroupPropertyTable($groupId)) {
-            throw new \RuntimeException('Failed to create group properties table');
         }
 
         foreach ($this->getGroupMembers((string) $groupId) as $member) {
@@ -356,22 +355,11 @@ class GroupService
         }
     }
 
-    public function createGroupPropertyTable(int $groupId): bool
-    {
-        return Propel::getConnection()->prepare(
-            'CREATE TABLE IF NOT EXISTS groupprop_' . $groupId . " (
-                per_ID mediumint(8) unsigned NOT NULL default '0',
-                PRIMARY KEY (per_ID),
-                UNIQUE KEY per_ID (per_ID)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-        )->execute();
-    }
-
     public function disableGroupSpecificProperties(string $groupID): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
         $groupId = (int) $groupID;
-        Propel::getConnection()->exec('DROP TABLE groupprop_' . $groupId);
+        (new CustomFieldService())->dropGroupPropertyTable($groupId);
 
         GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete();
 

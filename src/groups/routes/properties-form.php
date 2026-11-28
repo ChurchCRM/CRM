@@ -6,30 +6,15 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
-use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
-
-function normalizeGroupPropertyMetadata(string $value): string
-{
-    // Match the stored format so existing names still participate in duplicate checks.
-    return strtr(InputUtils::sanitizeText($value), [
-        "\0" => '\\0',
-        "\n" => '\\n',
-        "\r" => '\\r',
-        "\x1a" => '\\Z',
-        "\\" => '\\\\',
-        "'" => "\\'",
-        '"' => '\\"',
-    ]);
-}
 
 // -----------------------------------------------------------------------
 // Shared helper: prepare the form data arrays from groupprop_master rows.
@@ -99,7 +84,6 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/view/' . $iGroupID);
     }
 
-    $logger = LoggerUtils::getAppLogger();
     $body   = (array) $request->getParsedBody();
 
     $bErrorFlag         = false;
@@ -131,14 +115,14 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
         }
 
         for ($iPropID = 1; $iPropID <= $numRows; $iPropID++) {
-            $aNameFields[$iPropID] = normalizeGroupPropertyMetadata($body[$iPropID . 'name'] ?? '');
+            $aNameFields[$iPropID] = InputUtils::sanitizeText($body[$iPropID . 'name'] ?? '');
             if (strlen($aNameFields[$iPropID]) === 0) {
                 $aNameErrors[$iPropID] = true;
                 $bErrorFlag = true;
             } else {
                 $aNameErrors[$iPropID] = false;
             }
-            $aDescFields[$iPropID] = normalizeGroupPropertyMetadata($body[$iPropID . 'desc'] ?? '');
+            $aDescFields[$iPropID] = InputUtils::sanitizeText($body[$iPropID . 'desc'] ?? '');
 
             if (isset($body[$iPropID . 'special'])) {
                 $aSpecialFields[$iPropID] = InputUtils::filterInt($body[$iPropID . 'special']);
@@ -181,8 +165,8 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
     // -------------------------------------------------------------------
     if (isset($body['AddField'])) {
         $newFieldType = InputUtils::filterInt($body['newFieldType'] ?? '1');
-        $newFieldName = normalizeGroupPropertyMetadata($body['newFieldName'] ?? '');
-        $newFieldDesc = normalizeGroupPropertyMetadata($body['newFieldDesc'] ?? '');
+        $newFieldName = InputUtils::sanitizeText($body['newFieldName'] ?? '');
+        $newFieldDesc = InputUtils::sanitizeText($body['newFieldDesc'] ?? '');
 
         if (strlen($newFieldName) === 0) {
             $bNewNameError = true;
@@ -196,18 +180,20 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
             if (!$bDuplicateNameError) {
                 $newRowNum = GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->count() + 1;
 
-                $columns = Propel::getConnection()->query('SHOW COLUMNS FROM `groupprop_' . $iGroupID . '`')->fetchAll();
-                $newFieldNum = count($columns);
-
                 // Guard: only types 1–12 have a known column definition.
-                if (!in_array($newFieldType, range(1, 12), true)) {
+                if (!isset(CustomFieldService::COLUMN_TYPES[$newFieldType])) {
                     $bNewNameError = true; // re-render form with no change
                 } else {
+                    $customFieldService = new CustomFieldService();
+                    $table = 'groupprop_' . $iGroupID;
+                    ['column' => $column] = $customFieldService->getNextFieldColumn($table);
+                    $customFieldService->addFieldColumn($table, $column, $newFieldType);
+
                     $newProp = new GroupPropMaster();
                     $newProp
                         ->setGrpId($iGroupID)
                         ->setPropId($newRowNum)
-                        ->setField('c' . $newFieldNum)
+                        ->setField($column)
                         ->setName($newFieldName)
                         ->setDescription($newFieldDesc)
                         ->setTypeId($newFieldType);
@@ -223,35 +209,6 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
                         $newProp->setSpecial($newListID);
                     }
                     $newProp->save();
-
-                    $alterSQL = 'ALTER TABLE `groupprop_' . $iGroupID . '` ADD `c' . $newFieldNum . '` ';
-                    switch ($newFieldType) {
-                        case 1:  $alterSQL .= "ENUM('false', 'true')"; break;
-                        case 2:  $alterSQL .= 'DATE'; break;
-                        case 3:  $alterSQL .= 'VARCHAR(50)'; break;
-                        case 4:  $alterSQL .= 'VARCHAR(100)'; break;
-                        case 5:  $alterSQL .= 'TEXT'; break;
-                        case 6:  $alterSQL .= 'YEAR'; break;
-                        case 7:  $alterSQL .= "ENUM('winter', 'spring', 'summer', 'fall')"; break;
-                        case 8:  $alterSQL .= 'INT'; break;
-                        case 9:  $alterSQL .= 'MEDIUMINT(9)'; break;
-                        case 10: $alterSQL .= 'DECIMAL(10,2)'; break;
-                        case 11: $alterSQL .= 'VARCHAR(30)'; break;
-                        case 12: $alterSQL .= 'TINYINT(4)'; break;
-                    }
-                    $alterSQL .= ' DEFAULT NULL;';
-                    try {
-                        $alterResult = Propel::getConnection()->prepare($alterSQL)->execute();
-                    } catch (\PDOException) {
-                        $alterResult = false;
-                    }
-
-                    if (!$alterResult) {
-                        $logger->warning('Failed to add column to group properties table', [
-                            'column'   => 'c' . $newFieldNum,
-                            'group_id' => $iGroupID,
-                        ]);
-                    }
 
                     $bNewNameError = false;
                 }
