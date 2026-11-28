@@ -640,7 +640,7 @@ window.moment = moment;
       return false;
     });
 
-    for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH"]) {
+    for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH", "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
 

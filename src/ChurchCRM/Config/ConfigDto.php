@@ -18,6 +18,7 @@ final class ConfigDto
         public readonly string $rootPath,
         public readonly array  $urls,
         public readonly bool $installedByWizard = false,
+        public readonly ?string $setupLocale = null,
     ) {}
 
     public function getDbServerName(): string
