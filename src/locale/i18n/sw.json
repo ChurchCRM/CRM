@@ -7047,5 +7047,6 @@
   "Install source and container engine": "Chanzo cha Usakinishaji na injini ya kontena",
   "Understand how ChurchCRM is installed and run": "Elewa jinsi ChurchCRM inavyosakinishwa na kuendeshwa",
   "Not CSP-ready": "Haiko tayari kwa CSP",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Baadhi ya kurasa huenda zisifanye kazi. Zikiharibika, zima Content Security Policy katika Swichi za Vipengele."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Baadhi ya kurasa huenda zisifanye kazi. Zikiharibika, zima Content Security Policy katika Swichi za Vipengele.",
+  "No additional filters applied.": "Hakuna vichujio vya ziada vilivyotumika."
 }

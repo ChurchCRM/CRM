@@ -7187,5 +7187,6 @@
   "Install source and container engine": "مصدر التثبيت ومحرك الحاويات",
   "Understand how ChurchCRM is installed and run": "افهم كيفية تثبيت ChurchCRM وتشغيله",
   "Not CSP-ready": "غير جاهز لـ CSP",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "قد لا تعمل بعض الصفحات. إذا تعطلت، أوقف سياسة أمان المحتوى في تبديلات الميزات."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "قد لا تعمل بعض الصفحات. إذا تعطلت، أوقف سياسة أمان المحتوى في تبديلات الميزات.",
+  "No additional filters applied.": "لم يتم تطبيق أي فلاتر إضافية."
 }
