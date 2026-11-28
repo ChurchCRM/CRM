@@ -7047,5 +7047,6 @@
   "Install source and container engine": "የጭነት ምንጭ እና የኮንቴይነር ሞተር",
   "Understand how ChurchCRM is installed and run": "ChurchCRM እንዴት እንደሚጫን እና እንደሚሠራ ይረዱ",
   "Not CSP-ready": "ለCSP ዝግጁ አይደለም",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "አንዳንድ ገጾች ላይሰሩ ይችላሉ። ካልሰሩ፣ በባህሪ ተቀያይሮች ውስጥ Content Security Policyን ያጥፉ።"
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "አንዳንድ ገጾች ላይሰሩ ይችላሉ። ካልሰሩ፣ በባህሪ ተቀያይሮች ውስጥ Content Security Policyን ያጥፉ።",
+  "No additional filters applied.": "ምንም ተጨማሪ ማጣርያዎች አልተተገበሩም።"
 }

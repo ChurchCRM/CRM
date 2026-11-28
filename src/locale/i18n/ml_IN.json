@@ -7047,5 +7047,6 @@
   "Install source and container engine": "ഇൻസ്റ്റലേഷൻ ഉറവിടവും കണ്ടെയ്‌നർ എഞ്ചിനും",
   "Understand how ChurchCRM is installed and run": "ChurchCRM എങ്ങനെ ഇൻസ്റ്റാൾ ചെയ്‌ത് പ്രവർത്തിപ്പിക്കുന്നുവെന്ന് മനസ്സിലാക്കുക",
   "Not CSP-ready": "CSP തയ്യാറല്ല",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "ചില പേജുകൾ പ്രവർത്തിച്ചേക്കില്ല. അവ തകരാറിലായാൽ, ഫീച്ചർ ടോഗിൾ എന്നതിൽ ഉള്ളടക്ക സുരക്ഷാ നയം ഓഫാക്കുക."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "ചില പേജുകൾ പ്രവർത്തിച്ചേക്കില്ല. അവ തകരാറിലായാൽ, ഫീച്ചർ ടോഗിൾ എന്നതിൽ ഉള്ളടക്ക സുരക്ഷാ നയം ഓഫാക്കുക.",
+  "No additional filters applied.": "അധിക ഫിൽട്ടറുകളൊന്നും പ്രയോഗിച്ചിട്ടില്ല."
 }

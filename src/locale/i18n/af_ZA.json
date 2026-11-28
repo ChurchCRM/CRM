@@ -7047,5 +7047,6 @@
   "Install source and container engine": "Installasiebron en houerenjin",
   "Understand how ChurchCRM is installed and run": "Verstaan hoe ChurchCRM geïnstalleer en uitgevoer word",
   "Not CSP-ready": "Nie CSP-gereed nie",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Sommige bladsye werk dalk nie. As hulle breek, skakel Content Security Policy af in Funksieskakelaars."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Sommige bladsye werk dalk nie. As hulle breek, skakel Content Security Policy af in Funksieskakelaars.",
+  "No additional filters applied.": "Geen addisionele filters is toegepas nie."
 }

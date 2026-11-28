@@ -7047,5 +7047,6 @@
   "Install source and container engine": "Installasjonskilde og containermotor",
   "Understand how ChurchCRM is installed and run": "Forstå hvordan ChurchCRM er installert og kjøres",
   "Not CSP-ready": "Ikke CSP-klar",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Noen sider fungerer kanskje ikke. Hvis de går i stykker, slå av Content Security Policy i Funksjonsbrytere."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Noen sider fungerer kanskje ikke. Hvis de går i stykker, slå av Content Security Policy i Funksjonsbrytere.",
+  "No additional filters applied.": "Ingen tilleggsfiltre er brukt."
 }

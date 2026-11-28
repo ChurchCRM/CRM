@@ -7047,5 +7047,6 @@
   "Install source and container engine": "Asennuslähde ja konttimoottori",
   "Understand how ChurchCRM is installed and run": "Ymmärrä, miten ChurchCRM on asennettu ja miten sitä ajetaan",
   "Not CSP-ready": "Ei CSP-valmis",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Jotkin sivut eivät ehkä toimi. Jos ne rikkoutuvat, poista Content Security Policy käytöstä kohdassa Ominaisuuksien kytkimet."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Jotkin sivut eivät ehkä toimi. Jos ne rikkoutuvat, poista Content Security Policy käytöstä kohdassa Ominaisuuksien kytkimet.",
+  "No additional filters applied.": "Lisäsuodattimia ei ole käytössä."
 }

@@ -7047,5 +7047,6 @@
   "Install source and container engine": "Πηγή εγκατάστασης και μηχανή κοντέινερ",
   "Understand how ChurchCRM is installed and run": "Κατανοήστε πώς εγκαθίσταται και εκτελείται το ChurchCRM",
   "Not CSP-ready": "Δεν είναι έτοιμο για CSP",
-  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Ορισμένες σελίδες ενδέχεται να μην λειτουργούν. Εάν παρουσιάσουν πρόβλημα, απενεργοποιήστε την Πολιτική ασφάλειας περιεχομένου στους Διακόπτες δυνατοτήτων."
+  "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Ορισμένες σελίδες ενδέχεται να μην λειτουργούν. Εάν παρουσιάσουν πρόβλημα, απενεργοποιήστε την Πολιτική ασφάλειας περιεχομένου στους Διακόπτες δυνατοτήτων.",
+  "No additional filters applied.": "Δεν εφαρμόστηκαν πρόσθετα φίλτρα."
 }
