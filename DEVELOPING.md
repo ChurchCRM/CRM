@@ -128,6 +128,7 @@ new online setup. No readiness check fetches missing packages.
 database. Stop with `npm run docker:test:stop`; `docker:test:down` removes volumes.
 For Playwright captures, use the separate worktree/project in
 [marketing-visuals-pipeline.md](.agents/skills/churchcrm/marketing-visuals-pipeline.md)
+with the main stack stopped (one ChurchCRM stack runs at a time),
 and prepare Chromium plus OS libraries online with `npm run marketing:install`.
 
 ## Services
