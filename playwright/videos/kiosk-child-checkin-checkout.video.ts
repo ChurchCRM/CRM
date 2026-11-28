@@ -117,7 +117,10 @@ test('kiosk-child-checkin-checkout', async ({ page, context }, testInfo) => {
     await page.goto(`/event/checkin/${demo.eventId}`);
     await expect(page.locator('#rosterCheckin')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('#rosterGroupName')).not.toBeEmpty();
-    await expect(page.locator('#checkedInList', { hasText: KIOSK_GUEST.lastName })).toBeVisible({ timeout: 15000 });
+    // Guests are not group members, so they only show in the attendance table.
+    const guestRow = page.locator('#checkedinTable tbody tr', { hasText: KIOSK_GUEST.lastName });
+    await expect(guestRow).toBeVisible({ timeout: 15000 });
+    await guestRow.scrollIntoViewIfNeeded();
     await humanPause(page, 2000);
     await settle(page, 3000);
 
