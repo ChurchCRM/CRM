@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync, spawnSync } = require('child_process');
+const { execFileSync, execSync, spawnSync } = require('child_process');
 
 const fullScan = process.argv.includes('--all');
 
@@ -41,7 +41,7 @@ function testFiles(directory) {
 function changedFiles() {
     const runGit = (args) => {
         try {
-            return execSync(`git ${args}`, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+            return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
                 .split('\n')
                 .map((l) => l.trim())
                 .filter(Boolean);
@@ -50,11 +50,11 @@ function changedFiles() {
         }
     };
 
-    const mergeBase = runGit('merge-base HEAD origin/master')?.[0] || runGit('merge-base HEAD master')?.[0] || null;
+    const mergeBase = runGit(['merge-base', 'HEAD', 'origin/master'])?.[0] || runGit(['merge-base', 'HEAD', 'master'])?.[0] || null;
     const lists = [
-        mergeBase ? runGit(`diff --name-only ${mergeBase} HEAD`) : null,
-        runGit('diff --name-only HEAD'),
-        runGit('ls-files --others --exclude-standard'),
+        mergeBase ? runGit(['diff', '--name-only', mergeBase, 'HEAD']) : null,
+        runGit(['diff', '--name-only', 'HEAD']),
+        runGit(['ls-files', '--others', '--exclude-standard']),
     ];
     if (lists.every((l) => l === null)) return null;
 
