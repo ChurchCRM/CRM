@@ -6,6 +6,8 @@ Loaded by Claude Code every session. Other agents should follow the same files.
 
 Read [the AI operating model](docs/contributing/ai-operating-model.md) for task owners, handoffs and approval boundaries.
 
+Before touching an issue or PR with an `agent:*` label, read [the AI factory protocol](.agents/ai-factory.md).
+
 ## Skills
 
 Index: [`.agents/skills/churchcrm/SKILL.md`](.agents/skills/churchcrm/SKILL.md).
