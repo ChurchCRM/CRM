@@ -49,12 +49,12 @@ require_once __DIR__ . '/Include/Header.php'; ?>
         foreach ($customMasters as $customField) {
             $aFieldFields[$row] = $customField->getId();
             $aTypeFields[$row] = $customField->getTypeId();
-            $aSpecialFields[$row] = $customField->getSpecial() ?? 'NULL';
+            $aSpecialFields[$row] = $customField->getSpecial();
             $row++;
         }
 
         for ($iFieldID = 1; $iFieldID <= $numRows; $iFieldID++) {
-            $aNameFields[$iFieldID] = CustomFieldUtils::normalizeEditorFieldName($_POST[$iFieldID . 'name']);
+            $aNameFields[$iFieldID] = InputUtils::sanitizeText($_POST[$iFieldID . 'name']);
 
             if (strlen($aNameFields[$iFieldID]) === 0) {
                 $aNameErrors[$iFieldID] = true;
@@ -97,7 +97,7 @@ require_once __DIR__ . '/Include/Header.php'; ?>
         // Check if we're adding a field
         if (isset($_POST['AddField'])) {
             $newFieldType = InputUtils::filterInt($_POST['newFieldType']);
-            $newFieldName = CustomFieldUtils::normalizeEditorFieldName($_POST['newFieldName']);
+            $newFieldName = InputUtils::sanitizeText($_POST['newFieldName']);
             $newFieldSec = InputUtils::legacyFilterInput($_POST['newFieldSec'], 'int');
 
             if (strlen($newFieldName) === 0) {
@@ -108,6 +108,7 @@ require_once __DIR__ . '/Include/Header.php'; ?>
                 if (!$bDuplicateNameError) {
                     $customFieldService = new CustomFieldService();
                     ['column' => $column, 'order' => $newOrderID] = $customFieldService->getNextFieldColumn(PersonCustomTableMap::TABLE_NAME);
+                    $customFieldService->addFieldColumn(PersonCustomTableMap::TABLE_NAME, $column, $newFieldType);
 
                     // If we're inserting a new custom-list type field, create a new list and get its ID
                     if ($newFieldType == 12) {
@@ -137,8 +138,6 @@ require_once __DIR__ . '/Include/Header.php'; ?>
                         ->setFieldSecurity($newFieldSec)
                         ->setTypeId($newFieldType);
                     $personCustomMaster->save();
-
-                    $customFieldService->addFieldColumn(PersonCustomTableMap::TABLE_NAME, $column, $newFieldType);
 
                     $bNewNameError = false;
                 }

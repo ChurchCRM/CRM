@@ -49,12 +49,12 @@ if (isset($_POST['SaveChanges'])) {
     foreach ($customMasters as $customField) {
         $aFieldFields[$row] = $customField->getField();
         $aTypeFields[$row] = $customField->getTypeId();
-        $aSpecialFields[$row] = $customField->getCustomSpecial() ?? 'NULL';
+        $aSpecialFields[$row] = $customField->getCustomSpecial();
         $row++;
     }
 
     for ($iFieldID = 1; $iFieldID <= $numRows; $iFieldID++) {
-        $aNameFields[$iFieldID] = CustomFieldUtils::normalizeEditorFieldName($_POST[$iFieldID . 'name']);
+        $aNameFields[$iFieldID] = InputUtils::sanitizeText($_POST[$iFieldID . 'name']);
 
         if (strlen($aNameFields[$iFieldID]) === 0) {
             $aNameErrors[$iFieldID] = true;
@@ -97,7 +97,7 @@ if (isset($_POST['SaveChanges'])) {
     // Check if we're adding a field
     if (isset($_POST['AddField'])) {
         $newFieldType = InputUtils::filterInt($_POST['newFieldType']);
-        $newFieldName = CustomFieldUtils::normalizeEditorFieldName($_POST['newFieldName']);
+        $newFieldName = InputUtils::sanitizeText($_POST['newFieldName']);
         $newFieldSec = InputUtils::legacyFilterInput($_POST['newFieldSec'], 'int');
 
         if (strlen($newFieldName) === 0) {
@@ -108,6 +108,7 @@ if (isset($_POST['SaveChanges'])) {
             if (!$bDuplicateNameError) {
                 $customFieldService = new CustomFieldService();
                 ['column' => $column, 'order' => $newOrderID] = $customFieldService->getNextFieldColumn(FamilyCustomTableMap::TABLE_NAME);
+                $customFieldService->addFieldColumn(FamilyCustomTableMap::TABLE_NAME, $column, $newFieldType);
 
                 // If we're inserting a new custom-list type field,
                 // create a new list and get its ID
@@ -139,8 +140,6 @@ if (isset($_POST['SaveChanges'])) {
                     ->setFieldSecurity($newFieldSec)
                     ->setTypeId($newFieldType);
                 $familyCustomMaster->save();
-
-                $customFieldService->addFieldColumn(FamilyCustomTableMap::TABLE_NAME, $column, $newFieldType);
 
                 $bNewNameError = false;
             }
