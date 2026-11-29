@@ -162,9 +162,11 @@ class AddressSuggestionService
                 ->findOne($connection);
             $record = null;
             if ($suggestion !== null) {
-                $record = $suggestion->getFamId() !== null
-                    ? FamilyQuery::create()->findPk($suggestion->getFamId(), $connection)
-                    : PersonQuery::create()->findPk($suggestion->getPerId(), $connection);
+                // Locked, so an address edit cannot land between the hash check and the write.
+                $query = $suggestion->getFamId() !== null
+                    ? FamilyQuery::create()->filterById($suggestion->getFamId())
+                    : PersonQuery::create()->filterById($suggestion->getPerId());
+                $record = $query->lockForUpdate()->findOne($connection);
             }
             if ($record === null || $suggestion->getAddressHash() !== $this->addressHash($record)) {
                 $connection->rollBack();

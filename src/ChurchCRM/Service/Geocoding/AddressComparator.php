@@ -32,7 +32,7 @@ final class AddressComparator
 
     private const POSTAL_STATE_COUNTRIES = ['US', 'CA', 'AU'];
 
-    private const UNIT_PATTERN = '/(?:\s+(?:#\s*[\w-]+|(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|room)(?!\p{L})\.?\s*#?\s*[\w-]+))+$/iu';
+    private const UNIT_PATTERN = '/(?:\s+(?:#\s*[\w-]+|(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room)(?!\p{L})\.?\s*#?\s*[\w-]+))+$/iu';
 
     /**
      * The values the matched address suggests, keyed by the field they would replace.
@@ -55,8 +55,11 @@ final class AddressComparator
 
         $storedStreet = trim($stored['street']);
         $matchedStreet = trim($matched['street'] ?? '');
+        $storedNumber = self::houseNumberPosition($storedStreet);
+        $matchedNumber = self::houseNumberPosition($matchedStreet);
         // Without a house number the provider matched a road or a town, not this address.
-        if (self::hasHouseNumber($storedStreet) && !self::hasHouseNumber($matchedStreet)) {
+        // "Highway 50" ends in a number too, so it does not answer for "12 Main St".
+        if (($storedNumber === 'first' && $matchedNumber !== 'first') || ($storedNumber === 'last' && $matchedNumber === null)) {
             return $differences;
         }
 
@@ -64,7 +67,11 @@ final class AddressComparator
         $country = Countries::toISO($country);
 
         if ($matchedStreet !== '' && self::streetDiffers($storedStreet, $matchedStreet)) {
-            $differences['street'] = self::withStoredUnit(self::readableCase($matchedStreet), $storedStreet);
+            $suggested = self::readableCase($matchedStreet);
+            if ($storedNumber === 'last' && $matchedNumber === 'first') {
+                $suggested = preg_replace('/^(\S+)\s+(.+)$/u', '$2 $1', $suggested) ?? $suggested;
+            }
+            $differences['street'] = self::withStoredUnit($suggested, $storedStreet);
         }
 
         $matchedCity = trim($matched['city'] ?? '');
@@ -97,9 +104,27 @@ final class AddressComparator
         return null;
     }
 
-    private static function hasHouseNumber(string $street): bool
+    /** @return 'first'|'last'|null "12 Main St", "Hauptstraße 12", or no house number */
+    private static function houseNumberPosition(string $street): ?string
     {
-        return preg_match('/^\s*\d+[A-Za-z]?(?:[-\/]\w+)?\s+\S/u', $street) === 1;
+        $street = explode(',', $street)[0];
+        $street = trim(substr($street, 0, strlen($street) - strlen(self::unit($street))));
+        if (preg_match('/^\d+[A-Za-z]?(?:[-\/]\w+)?\s+\S/u', $street) === 1) {
+            return 'first';
+        }
+
+        return preg_match('/\p{L}\.?\s+\d+(?:[-\/]\w+|\s?\p{L})?$/u', $street) === 1 ? 'last' : null;
+    }
+
+    /** The trailing unit of a street line without a comma, with its leading space. */
+    private static function unit(string $street): string
+    {
+        if (preg_match(self::UNIT_PATTERN, $street, $match) !== 1) {
+            return '';
+        }
+
+        // "11200 RM 620" is a road: a unit never leaves the house number standing alone.
+        return preg_match('/^\s*\d+\s*$/', substr($street, 0, -strlen($match[0]))) === 1 ? '' : $match[0];
     }
 
     private static function streetDiffers(string $stored, string $matched): bool
@@ -126,8 +151,12 @@ final class AddressComparator
     private static function streetTokens(string $street): array
     {
         $street = explode(',', $street)[0];
-        $street = preg_replace(self::UNIT_PATTERN, '', $street) ?? $street;
+        $street = substr($street, 0, strlen($street) - strlen(self::unit($street)));
         $words = self::words(GeoUtils::normalizeStreet($street));
+        // "Hauptstraße 12" and "12 Hauptstraße" are the same address.
+        if (count($words) > 1 && preg_match('/^\d/', $words[0]) !== 1 && preg_match('/^\d+\p{L}?$/u', $words[count($words) - 1]) === 1) {
+            array_unshift($words, array_pop($words));
+        }
 
         return array_map(
             static fn (string $word): string => self::STREET_SUFFIXES[$word] ?? self::STREET_WORDS[$word] ?? $word,
@@ -225,9 +254,8 @@ final class AddressComparator
     {
         $comma = strpos($stored, ',');
         $head = $comma === false ? $stored : substr($stored, 0, $comma);
-        $unit = preg_match(self::UNIT_PATTERN, $head, $match) === 1 ? $match[0] : '';
         $tail = $comma === false ? '' : substr($stored, $comma);
 
-        return $suggested . $unit . $tail;
+        return $suggested . self::unit($head) . $tail;
     }
 }

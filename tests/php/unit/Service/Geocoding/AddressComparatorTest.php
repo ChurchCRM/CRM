@@ -53,6 +53,24 @@ Assert::same(
     'A blank region is normal outside countries that address by state',
 );
 
+Assert::same(
+    ['street' => '350 5th Ave Rm 4'],
+    AddressComparator::differences($stored('351 5th Avenue Rm 4'), $census),
+    'A room number is kept',
+);
+$ranch = ['street' => '11200 RM 620', 'city' => 'Austin', 'state' => 'TX', 'zip' => '78726', 'countryCode' => 'US'];
+Assert::same(
+    ['street' => '11200 RM 620'],
+    AddressComparator::differences($stored('11200 Anderson Mill Rd', 'Austin', 'TX', '78726'), $ranch),
+    'A ranch-to-market road is not a room',
+);
+
+$german = static fn (string $street): array => ['street' => $street, 'city' => 'Berlin', 'zip' => '10115', 'countryCode' => 'DE'];
+$berlin = $stored('Hauptstraße 12', 'Berlin', '', '10115', 'DE');
+Assert::same([], AddressComparator::differences($berlin, $german('Hauptstraße')), 'A road without the house number is not offered');
+Assert::same([], AddressComparator::differences($berlin, $german('12 Hauptstraße')), 'The order of number and street is not a difference');
+Assert::same(['street' => 'Hauptstraße 14'], AddressComparator::differences($berlin, $german('14 Hauptstraße')), 'The stored order is kept');
+
 Assert::same('123 Winchester', GeoUtils::normalizeStreet('123 Winchester'), 'A street name ending like a unit word is kept');
 Assert::same('9 Lotus', GeoUtils::normalizeStreet('9 Lotus'));
 Assert::same('708 SW 16th Ave', GeoUtils::normalizeStreet('708 SW 16th Ave Apt 215'));
