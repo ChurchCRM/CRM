@@ -50,6 +50,17 @@ export const SIGN_IN_EMAIL_GATES = [
     signInEmailRow("sign-in-email-page", { page: "/people/sign-in-email" }),
 ];
 
+export const STATUS_MISMATCH_GATES = [
+    {
+        id: "status-mismatches-page",
+        audience: "standard",
+        classification: "people-records",
+        page: "/people/status-mismatches",
+        allow: editAllow,
+        deny: editDeny,
+    },
+];
+
 export const RECORD_GATES = [
     recordRow("person-photo-upload-api", "POST", "/api/person/2/photo", "edit"),
     recordRow("why-came-api", "POST", "/api/person/2/why-came", "edit"),

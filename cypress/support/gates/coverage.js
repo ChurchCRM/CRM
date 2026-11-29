@@ -62,6 +62,7 @@ export const COVERAGE = {
     "src/people/routes/email.php": { rows: ["people-email-page"] },
     "src/people/routes/text.php": { rows: ["people-text-page"] },
     "src/people/routes/sign-in-email.php": { rows: ["sign-in-email-page"] },
+    "src/people/routes/status-mismatches.php": { rows: ["status-mismatches-page"] },
     "src/people/routes/reports.php": { spec: "cypress/e2e/ui/reports/people-reports.staff-access.spec.js" },
     "src/people/routes/labels.php": { spec: "cypress/e2e/ui/people/labels.spec.js" },
 

@@ -58,6 +58,7 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
             $canFixSignInEmail ? ['label' => gettext('Email needs attention'), 'url' => '/people/sign-in-email', 'icon' => 'fa-envelope-circle-check', 'adminOnly' => false, 'id' => 'signInEmailAttentionLink', 'class' => 'btn-outline-warning'] : null,
             ['label' => gettext('Verify People'), 'url' => '/people/verify', 'icon' => 'fa-clipboard-check', 'adminOnly' => false, 'editRecords' => true],
             $currentUser->isEmailEnabled() ? ['label' => gettext('Email All'), 'js' => true, 'id' => 'emailAllPeople', 'icon' => 'fa-envelope', 'adminOnly' => false, 'data' => ['email-composer' => '', 'email-endpoint' => 'people/emails', 'email-title' => gettext('Email All Members')]] : null,
+            ['label' => gettext('Status Mismatches'), 'url' => '/people/status-mismatches', 'icon' => 'fa-user-slash', 'adminOnly' => false, 'editRecords' => true, 'id' => 'statusMismatchesLink'],
             ['label' => gettext('People Reports'), 'url' => '/people/reports', 'icon' => 'fa-file-lines', 'adminOnly' => false],
             ['label' => gettext('Admin Dashboard'), 'url' => '/admin/', 'icon' => 'fa-screwdriver-wrench'],
             PageHeader::peopleSettingsLink(),
