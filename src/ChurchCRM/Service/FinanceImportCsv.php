@@ -93,8 +93,20 @@ final class FinanceImportCsv
         }
     }
 
-    public static function map(array $csv, string $mode, array $mapping): array
+    public static function dateOrders(): array
     {
+        return [
+            'iso' => gettext('Year, month, day (YYYY-MM-DD)'),
+            'mdy' => gettext('Month, day, year (MM/DD/YYYY)'),
+            'dmy' => gettext('Day, month, year (DD/MM/YYYY)'),
+        ];
+    }
+
+    public static function map(array $csv, string $mode, array $mapping, string $dateOrder = 'iso'): array
+    {
+        if (!isset(self::dateOrders()[$dateOrder])) {
+            throw new InvalidArgumentException(gettext('Choose the date order used in your export.'));
+        }
         foreach (self::fields($mode) as $key => [$name, , $required]) {
             $selected = $mapping[$key] ?? '';
             if ($selected === '' && !$required) {
@@ -117,8 +129,8 @@ final class FinanceImportCsv
                     default => throw new InvalidArgumentException(gettext('Use Payment or Pledge as the record type.')),
                 } : $mode;
                 $isPledge = $type === 'Pledge';
-                $date = self::date($value($isPledge ? 'start' : 'date'));
-                $end = $isPledge && $value('end') !== '' ? self::date($value('end')) : null;
+                $date = self::date($value($isPledge ? 'start' : 'date'), $dateOrder);
+                $end = $isPledge && $value('end') !== '' ? self::date($value('end'), $dateOrder) : null;
                 if ($end !== null && $end < $date) {
                     throw new InvalidArgumentException(gettext('The pledge end date must be on or after its start date.'));
                 }
@@ -156,16 +168,19 @@ final class FinanceImportCsv
         return $records;
     }
 
-    private static function date(string $value): string
+    private static function date(string $value, string $order): string
     {
-        $date = null;
-        if (preg_match('/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4})(?:[ T]\d{1,2}:\d{2}(?::\d{2})?(?: [AP]M)?)?$/iD', $value, $parts)) {
-            $date = DateTimeUtils::parseFullDate($parts[1]);
+        $value = preg_replace('/[ T]\d{1,2}:\d{2}(?::\d{2})?(?: [AP]M)?$/iD', '', $value);
+        if (preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/D', $value, $parts)) {
+            [, $year, $month, $day] = $parts;
+        } elseif ($order !== 'iso' && preg_match('/^(\d{1,2})([\/-])(\d{1,2})\2(\d{4})$/D', $value, $parts)) {
+            [, $first, , $second, $year] = $parts;
+            [$month, $day] = $order === 'mdy' ? [$first, $second] : [$second, $first];
         }
-        if ($date === null || DateTimeUtils::parseIsoDate($date) === '') {
-            throw new InvalidArgumentException(gettext('Use a valid date with a four-digit year.'));
+        $date = isset($year) ? DateTimeUtils::parseIsoDate(sprintf('%04d-%02d-%02d', $year, $month, $day)) : '';
+        if ($date === '') {
+            throw new InvalidArgumentException(gettext('Use a valid date with a four-digit year and the selected date order.'));
         }
-
         return $date;
     }
 

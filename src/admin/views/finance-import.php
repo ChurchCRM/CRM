@@ -85,6 +85,17 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 3: ?>
                         <p><?= gettext('Choose the source column for each ChurchCRM field. You can leave optional fields unmapped.') ?></p>
+                        <div class="row mb-3">
+                            <label for="finance-date-order" class="col-md-4 col-form-label"><?= gettext('Source Date Order') ?></label>
+                            <div class="col-md-8">
+                                <select id="finance-date-order" name="dateOrder" class="form-select" aria-describedby="finance-date-order-help">
+                                    <?php foreach (FinanceImportCsv::dateOrders() as $value => $label): ?>
+                                        <option value="<?= $attr($value) ?>" <?= ($draft['dateOrder'] ?? 'iso') === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
+                            </div>
+                        </div>
                         <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required, $aliases]): ?>
                             <?php
                             $selected = $draft['mapping'][$key] ?? null;

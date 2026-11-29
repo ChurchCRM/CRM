@@ -76,14 +76,24 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         break;
                     case 3:
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
-                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping']);
+                        $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
+                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
                         $draft['matches'] = $service->matchFamilies($draft['records'], $service->families());
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         $draft['step'] = 4;
                         break;
                     case 4:
                         $families = $service->families();
-                        $draft['matches'] = $service->matchFamilies($draft['records'], $families);
+                        $matches = $service->matchFamilies($draft['records'], $families);
+                        if ($matches !== $draft['matches']) {
+                            foreach ($matches as $number => $match) {
+                                if ($match !== $draft['matches'][$number]) {
+                                    unset($draft['familyChoices'][$number]);
+                                }
+                            }
+                            $draft['matches'] = $matches;
+                            throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
+                        }
                         $draft['familyChoices'] = financeImportChoices($body, 'family');
                         if ($action === 'skip-unmatched') {
                             foreach (array_keys($draft['matches'], null, true) as $number) {

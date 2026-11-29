@@ -4,7 +4,7 @@ describe("Admin finance CSV import", () => {
     const newFund = "Migration Mission Gifts";
     const payments = [
         headers,
-        "200,Hart,Demo,2022-03-15,Pledges,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
+        "200,Hart,Demo,03/15/2022,Pledges,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
         `201,Lewis,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Lewis`,
         "202,Unknown,Demo,2023-01-06,Pledges,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
     ].join("\n");
@@ -43,18 +43,37 @@ describe("Admin finance CSV import", () => {
         });
     }
 
+    before(() => cy.setFamilyEnvelope(2, 9600));
+
     beforeEach(() => {
         cy.setupAdminSession();
         cy.intercept("POST", "**/admin/import/finance").as("financeImport");
     });
 
-    it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
-        cy.setFamilyEnvelope(2, 9600);
+    after(() => {
         cy.setupAdminSession();
+        deleteRecords(2, "Envelope import");
+        deleteRecords(3, "Name import");
+        deleteRecords(2, "Mixed Pledge");
+        deleteRecords(2, "Mixed Gift");
+        deleteRecords(2, "Rollback Gift");
+        deleteRecords(3, "Rollback Gift");
+        cy.request("/api/donation-funds").then(({ body }) => {
+            for (const fund of body.funds.filter((item) => [newFund, "Rollback Fund"].includes(item.name))) {
+                cy.request("DELETE", "/finance/api/funds/" + fund.id);
+            }
+        });
+        cy.setFamilyEnvelope(2, 0);
+    });
+
+    it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
         cy.visit("/admin/get-started");
         cy.get(`a[href$="${path}"]`).should("be.visible").click();
         upload(payments);
         cy.get("#finance-map-family").select("14");
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "the selected date order");
+        cy.get("#finance-date-order").select("mdy");
         submit();
 
         cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
@@ -97,6 +116,7 @@ describe("Admin finance CSV import", () => {
         cy.contains("a", "Close Summary").click();
         upload(payments);
         cy.get("#finance-map-family").select("14");
+        cy.get("#finance-date-order").select("mdy");
         submit();
         submit("skip-unmatched");
         submit();
@@ -115,14 +135,6 @@ describe("Admin finance CSV import", () => {
         count("skipped", 3);
         readRecords(2, "Envelope import").should("have.length", 1);
         readRecords(3, "Name import").should("have.length", 1);
-
-        deleteRecords(2, "Envelope import");
-        deleteRecords(3, "Name import");
-        cy.request("/api/donation-funds").then(({ body }) => {
-            const fund = body.funds.find((item) => item.name === newFund);
-            cy.request("DELETE", "/finance/api/funds/" + fund.id);
-        });
-        cy.setFamilyEnvelope(2, 0);
     });
 
     it("imports a mixed file and keeps pledges as full commitments with their source dates", () => {
@@ -163,8 +175,6 @@ describe("Admin finance CSV import", () => {
                 });
             });
         });
-        deleteRecords(2, "Mixed Pledge");
-        deleteRecords(2, "Mixed Gift");
     });
 
     it("rolls back the file and new fund when a row cannot be saved", () => {
