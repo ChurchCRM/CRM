@@ -54,6 +54,7 @@ const CSV_CORE_FIELD_LABELS = [
     'Suffix'         => 'Suffix',
     'Gender'         => 'Gender',
     'Envelope'       => 'Envelope',
+    'ExternalPersonID' => 'External Person ID',
     'Address1'       => 'Address 1',
     'Address2'       => 'Address 2',
     'City'           => 'City',
@@ -93,6 +94,7 @@ const CSV_FIELD_ALIASES = [
     'Suffix'         => ['suffix'],
     'Gender'         => ['gender', 'sex'],
     'Envelope'       => ['envelope', 'envelope_number', 'envelope number'],
+    'ExternalPersonID' => ['externalpersonid', 'external_person_id', 'external person id', 'externalid', 'external_id', 'external id'],
     'Address1'       => ['address1', 'address_1', 'address', 'street', 'street_address'],
     'Address2'       => ['address2', 'address_2'],
     'City'           => ['city', 'town'],
@@ -122,7 +124,7 @@ const CSV_FIELD_ALIASES = [
     'Grade'          => ['grade', 'grade level', 'grade_level', 'gradelevel', 'school grade', 'school_grade'],
 ];
 
-function autoMapHeader(string $header, array $extensionFields = []): ?string
+function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
 {
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
@@ -133,13 +135,13 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
     // NOT match "BirthDay" here and falls through to the alias lookup, where the
     // 'birthday' entry in BirthDate's alias list correctly routes it to BirthDate.
     foreach (array_keys(CSV_FIELD_ALIASES) as $field) {
-        if ($field === $trimmed) {
+        if ($field !== 'ExternalPersonID' && $field === $trimmed) {
             return $field;
         }
     }
     // Priority 2: alias lookup for human-readable variants.
     foreach (CSV_FIELD_ALIASES as $field => $aliases) {
-        if (in_array($normalized, $aliases, true)) {
+        if ($field !== 'ExternalPersonID' && in_array($normalized, $aliases, true)) {
             return $field;
         }
     }
@@ -152,6 +154,10 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
     foreach ($extensionFields as $field) {
         $label = strtolower(trim($field['label']));
         if ($label === $normalized) {
+            // The template gives the existing extension field a qualified column of its own.
+            if ($trimmed === 'ExternalPersonID' && in_array(csvColumnHeaderFor($field), $headers, true)) {
+                continue;
+            }
             return $field['key'];
         }
         if (!empty($field['groupTag'])) {
@@ -161,7 +167,8 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
             }
         }
     }
-    return null;
+    // Preserve existing custom field and property mappings for bare headers.
+    return in_array($normalized, CSV_FIELD_ALIASES['ExternalPersonID'], true) ? 'ExternalPersonID' : null;
 }
 
 /**
@@ -559,7 +566,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $mappings = [];
         foreach ($headers as $header) {
-            $mappings[$header] = autoMapHeader($header, $extensionFields);
+            $mappings[$header] = autoMapHeader($header, $extensionFields, $headers);
         }
 
         return SlimUtils::renderJSON($response, [
@@ -815,6 +822,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope']))   $person->setEnvelope((int) $data['Envelope']);
+                // A string, so "0" and leading zeros survive.
+                if (($data['ExternalPersonID'] ?? '') !== '') $person->setExternalId($data['ExternalPersonID']);
 
                 // Gender: Male=1, Female=2, unknown=0
                 if (!empty($data['Gender'])) {
