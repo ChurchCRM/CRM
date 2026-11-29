@@ -50,11 +50,10 @@ $cost10 = new User();
 $cost10->setPassword(password_hash('correct horse', PASSWORD_BCRYPT, ['cost' => 10]));
 $refusalSamples = [];
 $cost10Samples = [];
-for ($sample = 0; $sample < 3; $sample++) {
+for ($sample = 0; $sample < 5; $sample++) {
     $refusalSamples[] = $timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
     $cost10Samples[] = $timed(static fn () => $cost10->isPasswordValid('wrong'));
 }
-sort($refusalSamples);
-sort($cost10Samples);
+// Fastest samples: a busy runner slows CPU work, and the fastest run is the least slowed.
 Assert::false($cost10->isPasswordValid('wrong'));
-Assert::true($cost10Samples[1] >= 0.6 * $refusalSamples[1], 'Cost-10 refusal median matches the sign-in refusal work');
+Assert::true(min($cost10Samples) >= 0.6 * min($refusalSamples), 'Cost-10 refusal time matches the sign-in refusal work');
