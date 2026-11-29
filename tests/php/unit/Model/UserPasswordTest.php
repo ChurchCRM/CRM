@@ -48,12 +48,24 @@ $timed = static function (callable $work): float {
 };
 $cost10 = new User();
 $cost10->setPassword(password_hash('correct horse', PASSWORD_BCRYPT, ['cost' => 10]));
-$refusalSamples = [];
-$cost10Samples = [];
-for ($sample = 0; $sample < 5; $sample++) {
-    $refusalSamples[] = $timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
-    $cost10Samples[] = $timed(static fn () => $cost10->isPasswordValid('wrong'));
+// Warm up both paths once: a first call can carry one-off class-loading
+// costs that are not bcrypt work.
+$timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
+$timed(static fn () => $cost10->isPasswordValid('wrong'));
+$ratios = [];
+for ($sample = 0; $sample < 7; $sample++) {
+    $refusalMs = $timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
+    $cost10Ms = $timed(static fn () => $cost10->isPasswordValid('wrong'));
+    $ratios[] = $cost10Ms / $refusalMs;
 }
-// Fastest samples: a busy runner slows CPU work, and the fastest run is the least slowed.
+sort($ratios);
+// Median paired ratio: each pair runs back to back, so runner load at that
+// moment slows both sides together and cancels out of the ratio. Comparing
+// the fastest sample of each side instead (the earlier approach) can pair a
+// fast sample of one side with a slow sample of the other: the refusal side
+// is all CPU work, while the cost-10 side is a quarter CPU plus a usleep()
+// wait in verifyAtTimingCost(), so load skews the two sides differently.
+// With the timing padding removed each pair's ratio is about 0.25, so the
+// median still catches that regression.
 Assert::false($cost10->isPasswordValid('wrong'));
-Assert::true(min($cost10Samples) >= 0.6 * min($refusalSamples), 'Cost-10 refusal time matches the sign-in refusal work');
+Assert::true($ratios[3] >= 0.6, 'Cost-10 refusal time matches the sign-in refusal work');
