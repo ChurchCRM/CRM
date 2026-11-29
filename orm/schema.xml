@@ -782,6 +782,17 @@
         </vendor>
     </table>
 
+    <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
+        <column name="fir_id" phpName="Id" type="VARCHAR" size="32" primaryKey="true" required="true"/>
+        <column name="fir_user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="fir_created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="fir_summary" phpName="Summary" type="LONGVARCHAR" required="true"/>
+        <index name="idx_fir_user_created">
+            <index-column name="fir_user_id"/>
+            <index-column name="fir_created_at"/>
+        </index>
+    </table>
+
     <table name="userconfig_ucfg" idMethod="native" phpName="UserConfig">
         <column name="ucfg_per_id" phpName="PeronId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
         <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>

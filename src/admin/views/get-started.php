@@ -87,6 +87,20 @@ $demoLoaded = InstallSetupService::isDemoDataLoaded();
 
     </div>
 
+    <div class="mb-4">
+        <a href="<?= SystemURLs::getRootPath() ?>/admin/import/finance" class="gs-card gs-card--blue">
+            <div class="gs-card-icon">
+                <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+            </div>
+            <h5><?= gettext('Import Finance Records') ?></h5>
+            <p><?= gettext('Bring in pledges or giving history after your families are in ChurchCRM.') ?></p>
+            <span class="gs-card-cta">
+                <?= gettext('Import Finance Records') ?>
+                <i class="fa-solid fa-arrow-right fa-sm" aria-hidden="true"></i>
+            </span>
+        </a>
+    </div>
+
     <!-- ── External integrations ─────────────────────────────── -->
     <div class="gs-divider">
         <span><?= gettext('or connect an external service') ?></span>

@@ -18,6 +18,7 @@ export const COVERAGE = {
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
     "src/finance/routes/api/statement-config-api.php": { rows: ["finance-statement-settings"] },

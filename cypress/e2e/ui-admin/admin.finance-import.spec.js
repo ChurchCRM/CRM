@@ -1,0 +1,172 @@
+describe("Admin finance CSV import", () => {
+    const path = "/admin/import/finance";
+    const headers = "User ID,Last Name,First Name,Date,Category,Campaign,Source,Batch,Details,Note,Check #,Amount,Tax Deductible,Fee,Family ID";
+    const newFund = "Migration Mission Gifts";
+    const payments = [
+        headers,
+        "200,Hart,Demo,2022-03-15,Pledges,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
+        `201,Lewis,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Lewis`,
+        "202,Unknown,Demo,2023-01-06,Pledges,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
+    ].join("\n");
+
+    function submit(action = "next") {
+        cy.get(`button[name="action"][value="${action}"]`).click();
+        cy.wait("@financeImport").its("response.statusCode").should("eq", 303);
+    }
+
+    function upload(csv, mode = "Payment") {
+        cy.get(`input[name="mode"][value="${mode}"]`).check();
+        submit();
+        cy.get("#finance-import-file").selectFile({
+            contents: Cypress.Buffer.from(csv),
+            fileName: "finance-export.csv",
+            mimeType: "text/csv",
+        });
+        submit();
+    }
+
+    function count(key, value) {
+        cy.get(`#finance-import-counts [data-count="${key}"]`).should("have.text", String(value));
+    }
+
+    function readRecords(familyId, marker) {
+        return cy.request(`/api/payments/family/${familyId}/list?fyid=0`).then(({ body }) =>
+            body.data.filter((record) => record.Comment === marker),
+        );
+    }
+
+    function deleteRecords(familyId, marker) {
+        readRecords(familyId, marker).then((records) => {
+            for (const record of records) {
+                cy.request("DELETE", "/api/payments/" + encodeURIComponent(record.GroupKey));
+            }
+        });
+    }
+
+    beforeEach(() => {
+        cy.setupAdminSession();
+        cy.intercept("POST", "**/admin/import/finance").as("financeImport");
+    });
+
+    it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
+        cy.setFamilyEnvelope(2, 9600);
+        cy.setupAdminSession();
+        cy.visit("/admin/get-started");
+        cy.get(`a[href$="${path}"]`).should("be.visible").click();
+        upload(payments);
+        cy.get("#finance-map-family").select("14");
+        submit();
+
+        cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
+        cy.get("#finance-unmatched").should("contain.text", "Missing Import Family");
+        cy.contains("summary", "Review automatic matches").click();
+        cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart");
+        cy.get("#finance-matched tbody tr").eq(1).should("contain.text", "Lewis");
+        submit("skip-unmatched");
+        cy.get("#finance-fund-0").select("create");
+        submit();
+
+        count("matched", 2);
+        count("unmatched", 1);
+        count("imported", 2);
+        cy.get('[data-totals="byFund"]').should("contain.text", newFund).and("contain.text", "125.05").and("contain.text", "50.25");
+        cy.get('[data-totals="byYear"]').contains("tr", "2022").should("contain.text", "125.05");
+        cy.get('[data-totals="byYear"]').contains("tr", "2023").should("contain.text", "50.25");
+        submit("commit");
+        count("imported", 2);
+        count("fundsCreated", 1);
+        cy.get("#finance-import-skipped").should("contain.text", "No family selected");
+
+        readRecords(2, "Envelope import").then((records) => {
+            expect(records).to.have.length(1);
+            expect(records[0]).to.include({ Fund: "Pledges", Method: "CHECK", Date: "2022-03-15" });
+            cy.request("/api/payments/pledges/" + encodeURIComponent(records[0].GroupKey)).its("body").should("include", { depositId: null });
+        });
+        readRecords(3, "Name import").then((records) => {
+            expect(records).to.have.length(1);
+            expect(records[0].Fund).to.eq(newFund);
+            expect(Number(records[0].Nondeductible)).to.eq(50.25);
+        });
+
+        cy.location("pathname").then((summaryPath) => {
+            cy.contains("a", "Close Summary").click();
+            cy.get(`a[href="${summaryPath}"]`).click();
+            count("imported", 2);
+        });
+
+        cy.contains("a", "Close Summary").click();
+        upload(payments);
+        cy.get("#finance-map-family").select("14");
+        submit();
+        submit("skip-unmatched");
+        submit();
+        count("skipped", 3);
+        count("imported", 0);
+        cy.get("#finance-duplicates tbody tr").should("have.length", 2);
+        cy.get('#finance-duplicates input[name="include[2]"]').check();
+        cy.get('button[value="commit"]').should("be.disabled");
+        submit("preview");
+        count("imported", 1);
+        cy.get('#finance-duplicates input[name="include[2]"]').uncheck();
+        submit("preview");
+        count("imported", 0);
+        submit("commit");
+        count("imported", 0);
+        count("skipped", 3);
+        readRecords(2, "Envelope import").should("have.length", 1);
+        readRecords(3, "Name import").should("have.length", 1);
+
+        deleteRecords(2, "Envelope import");
+        deleteRecords(3, "Name import");
+        cy.request("/api/donation-funds").then(({ body }) => {
+            const fund = body.funds.find((item) => item.name === newFund);
+            cy.request("DELETE", "/finance/api/funds/" + fund.id);
+        });
+        cy.setFamilyEnvelope(2, 0);
+    });
+
+    it("imports a mixed file and keeps pledges as full commitments with their source dates", () => {
+        cy.visit(path);
+        upload([
+            "Family Name,Record Type,Date,Amount,Pledge Start,Pledge End,Pledged Amount,Frequency,Note",
+            "Hart,Payment,2022-05-15,20.50,,,,,Mixed Gift",
+            "Hart,Pledge,,,2022-05-15,2023-05-15,275.50,Monthly,Mixed Pledge",
+        ].join("\n"), "both");
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        count("imported", 2);
+        cy.get('[data-totals="byYear"]').should("contain.text", "20.50").and("contain.text", "275.50");
+        submit("commit");
+
+        readRecords(2, "Mixed Pledge").then(([pledge]) => {
+            expect(pledge).to.include({ Schedule: "Monthly", PledgeOrPayment: "Pledge" });
+            expect(Number(pledge.Amount)).to.eq(275.5);
+            cy.request("/api/payments/pledges/" + encodeURIComponent(pledge.GroupKey)).its("body")
+                .should("include", { amountBasis: "total", firstInstallment: "2022-05-15", lastInstallment: "2023-05-15" });
+        });
+        deleteRecords(2, "Mixed Pledge");
+        deleteRecords(2, "Mixed Gift");
+    });
+
+    it("rolls back the file and new fund when a row cannot be saved", () => {
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund,Method,Check Number,Note",
+            "Hart,2022-06-01,10,Rollback Fund,Cash,,Rollback Gift",
+            "Lewis,2022-06-02,20,Rollback Fund,Cash,9434,Rollback Gift",
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").select("create");
+        submit();
+        submit("commit");
+        cy.get('[role="alert"]').should("contain.text", "No records or funds were imported").and("contain.text", "CSV record 3");
+        readRecords(2, "Rollback Gift").should("have.length", 0);
+        cy.request("/api/donation-funds").its("body.funds").should((funds) => {
+            expect(funds.map((fund) => fund.name)).not.to.include("Rollback Fund");
+        });
+        submit("cancel");
+    });
+});

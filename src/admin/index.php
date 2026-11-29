@@ -54,6 +54,7 @@ require __DIR__ . '/routes/api/upgrade.php';
 require __DIR__ . '/routes/api/user-admin.php';
 require __DIR__ . '/routes/api/import.php';
 require __DIR__ . '/routes/import.php';
+require __DIR__ . '/routes/finance-import.php';
 require __DIR__ . '/routes/export.php';
 require __DIR__ . '/routes/system.php';
 require __DIR__ . '/routes/settings.php';
