@@ -167,6 +167,17 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($draft['sources'] === []): ?>
                             <p><?= gettext('There are no matched records to assign to a fund.') ?></p>
                         <?php endif; ?>
+                        <?php $skippedSources = array_diff(array_unique(array_column($draft['records'], 'fund')), $draft['sources']); ?>
+                        <?php if ($skippedSources !== []): ?>
+                            <details class="mb-3">
+                                <summary><?= gettext('Funds on skipped records only') ?></summary>
+                                <ul class="mt-2">
+                                    <?php foreach ($skippedSources as $source): ?>
+                                        <li><?= $source === '' ? gettext('Records with no source fund') : $escape($source) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </details>
+                        <?php endif; ?>
                         <?php foreach ($draft['sources'] as $index => $source): ?>
                             <?php
                             $selected = $draft['fundChoices'][$index] ?? '';
@@ -204,6 +215,12 @@ $revision = $draft['revision'] ?? '';
                     case 6:
                     case 7: ?>
                         <?php $result = $summary ?? $draft['preview']; ?>
+                        <?php if (isset($result['refusal'])): ?>
+                            <div class="alert alert-danger" role="alert">
+                                <strong><?= gettext('No records or funds were imported.') ?></strong>
+                                <?= $escape($result['refusal']) ?>
+                            </div>
+                        <?php endif; ?>
                         <div id="finance-import-counts" class="row g-3 mb-4">
                             <?php foreach ([
                                 'matched' => [gettext('Matched Records'), $result['matched']],
@@ -273,7 +290,11 @@ $revision = $draft['revision'] ?? '';
                                 <summary><?= gettext('Skipped Records') ?></summary>
                                 <ul class="mt-2" id="finance-import-skipped">
                                     <?php foreach ($result['skipped'] as $number => $reason): ?>
-                                        <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, $reason === 'duplicate' ? gettext('Likely duplicate') : gettext('No family selected')) ?></li>
+                                        <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
+                                            'duplicate' => gettext('Likely duplicate'),
+                                            'refused' => gettext('The file was refused'),
+                                            default => gettext('No family selected'),
+                                        }) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
                             </details>

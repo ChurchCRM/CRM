@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Throwable;
+use UnexpectedValueException;
 
 final class FinanceImportService
 {
@@ -203,7 +204,7 @@ final class FinanceImportService
                             'Comment' => $record['note'],
                         ]],
                     ], historical: true);
-                } catch (InvalidArgumentException $error) {
+                } catch (InvalidArgumentException | UnexpectedValueException $error) {
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %1$d: %2$s'), $number, $error->getMessage()), previous: $error);
                 } catch (Throwable $error) {
                     LoggerUtils::getAppLogger()->error('Finance import row failed', ['record' => $number, 'exception' => $error::class]);
@@ -212,12 +213,7 @@ final class FinanceImportService
             }
             unset($result['included'], $result['duplicates']);
             $result['fundsCreated'] = count($created);
-            (new FinanceImportReceipt())
-                ->setId($id)
-                ->setUserId($userId)
-                ->setCreatedAt(new \DateTimeImmutable())
-                ->setSummary(json_encode($result, JSON_THROW_ON_ERROR))
-                ->save($connection);
+            $this->saveReceipt($id, $userId, $result, $connection);
             $connection->commit();
 
             return $result;
@@ -227,6 +223,26 @@ final class FinanceImportService
             }
             throw $error;
         }
+    }
+
+    public function recordRefusal(array $preview, string $reason): string
+    {
+        $id = bin2hex(random_bytes(16));
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $skipped = $preview['skipped'] + array_fill_keys($preview['included'], 'refused');
+        ksort($skipped);
+        $this->saveReceipt($id, $userId, [
+            'matched' => $preview['matched'],
+            'unmatched' => $preview['unmatched'],
+            'imported' => 0,
+            'fundsCreated' => 0,
+            'skipped' => $skipped,
+            'byFund' => [],
+            'byYear' => [],
+            'refusal' => $reason,
+        ]);
+
+        return $id;
     }
 
     public function receipt(string $id, int $userId, ?ConnectionInterface $connection = null): ?array
@@ -240,6 +256,16 @@ final class FinanceImportService
     {
         return FinanceImportReceiptQuery::create()->filterByUserId($userId)
             ->orderByCreatedAt('desc')->orderById('desc')->limit(20)->find();
+    }
+
+    private function saveReceipt(string $id, int $userId, array $summary, ?ConnectionInterface $connection = null): void
+    {
+        (new FinanceImportReceipt())
+            ->setId($id)
+            ->setUserId($userId)
+            ->setCreatedAt(new \DateTimeImmutable())
+            ->setSummary(json_encode($summary, JSON_THROW_ON_ERROR))
+            ->save($connection);
     }
 
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string

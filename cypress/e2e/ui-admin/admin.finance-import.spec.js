@@ -143,8 +143,25 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Mixed Pledge").then(([pledge]) => {
             expect(pledge).to.include({ Schedule: "Monthly", PledgeOrPayment: "Pledge" });
             expect(Number(pledge.Amount)).to.eq(275.5);
-            cy.request("/api/payments/pledges/" + encodeURIComponent(pledge.GroupKey)).its("body")
-                .should("include", { amountBasis: "total", firstInstallment: "2022-05-15", lastInstallment: "2023-05-15" });
+            const groupKey = encodeURIComponent(pledge.GroupKey);
+            cy.request("/api/payments/pledges/" + groupKey).then(({ body }) => {
+                expect(body).to.include({ amountBasis: "total", firstInstallment: "2022-05-15", lastInstallment: "2023-05-15" });
+                cy.request("PUT", "/api/payments/" + groupKey, {
+                    FamilyID: 2,
+                    Date: body.date,
+                    FYID: body.fyId,
+                    type: "Pledge",
+                    schedule: "Monthly",
+                    amountBasis: "total",
+                    iMethod: null,
+                    DepositID: null,
+                    FundSplit: JSON.stringify([{ FundID: 1, Amount: 275.5, Comment: "Mixed Pledge" }]),
+                });
+                cy.request("/api/payments/pledges/" + groupKey).its("body").should("include", {
+                    firstInstallment: "2022-05-15",
+                    lastInstallment: "2023-05-15",
+                });
+            });
         });
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
@@ -163,10 +180,17 @@ describe("Admin finance CSV import", () => {
         submit();
         submit("commit");
         cy.get('[role="alert"]').should("contain.text", "No records or funds were imported").and("contain.text", "CSV record 3");
+        count("imported", 0);
+        count("skipped", 2);
         readRecords(2, "Rollback Gift").should("have.length", 0);
         cy.request("/api/donation-funds").its("body.funds").should((funds) => {
             expect(funds.map((fund) => fund.name)).not.to.include("Rollback Fund");
         });
-        submit("cancel");
+        cy.location("pathname").then((summaryPath) => {
+            cy.contains("a", "Close Summary").click();
+            submit("cancel");
+            cy.get(`a[href="${summaryPath}"]`).click();
+            cy.get('[role="alert"]').should("contain.text", "CSV record 3");
+        });
     });
 });

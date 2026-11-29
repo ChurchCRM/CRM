@@ -361,14 +361,14 @@ class FinancialService
             return;
         }
         if ($method === 'CASH') {
-            throw new \InvalidArgumentException(gettext("Check number not valid for 'CASH' payment"));
+            throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
         if ($method === 'CHECK' && !$historical && !empty($payment->FamilyID) && $this->locateFamilyCheck($checkNumber, (string) $payment->FamilyID, $excludeGroupKey)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
     }
 
-    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null, bool $historical = false)
+    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null, bool $historical = false, ?array $pledgePeriod = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
         // Only set PledgeOrPayment when the record is first created.
@@ -422,9 +422,9 @@ class FinancialService
                     $pledge->setInstallmentAmount($Fund->InstallmentAmount)
                         ->setFirstInstallment($payment->firstInstallment)
                         ->setLastInstallment($payment->lastInstallment);
-                } elseif ($historical && $payment->type === 'Pledge') {
-                    $pledge->setFirstInstallment($payment->firstInstallment)
-                        ->setLastInstallment($payment->lastInstallment);
+                } elseif ($pledgePeriod !== null) {
+                    $pledge->setFirstInstallment($pledgePeriod[0])
+                        ->setLastInstallment($pledgePeriod[1]);
                 }
                 if (!empty($payment->schedule)) {
                     $pledge->setSchedule($payment->schedule);
@@ -506,7 +506,11 @@ class FinancialService
         $this->validateChecks($payment, historical: $historical);
         $this->validateDate($payment);
 
-        return $this->insertPledgeorPayment($payment, historical: $historical);
+        $pledgePeriod = $historical && $payment->type === 'Pledge'
+            ? [$payment->firstInstallment, $payment->lastInstallment]
+            : null;
+
+        return $this->insertPledgeorPayment($payment, historical: $historical, pledgePeriod: $pledgePeriod);
     }
 
     /**
@@ -533,8 +537,8 @@ class FinancialService
         try {
             // Existence check is inside the transaction so the check, denomination
             // cleanup, and pledge delete are all atomic — avoids a TOCTOU race.
-            $existingCount = PledgeQuery::create()->filterByGroupKey($groupKey)->count($con);
-            if ($existingCount === 0) {
+            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->findOne($con);
+            if ($existing === null) {
                 // No explicit rollBack() here — the catch (\Throwable) block below
                 // handles rollback for every exception thrown inside this try{},
                 // including \InvalidArgumentException.  Calling rollBack() here first
@@ -579,8 +583,11 @@ class FinancialService
                     throw $e;
                 }
             }
+            $pledgePeriod = $existing->getPledgeOrPayment() === 'Pledge' && $payment->type === 'Pledge' && $existing->getInstallmentAmount() === null
+                ? [$existing->getFirstInstallment('Y-m-d'), $existing->getLastInstallment('Y-m-d')]
+                : null;
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
-            $this->insertPledgeorPayment($payment, $groupKey);
+            $this->insertPledgeorPayment($payment, $groupKey, pledgePeriod: $pledgePeriod);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();

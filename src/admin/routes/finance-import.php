@@ -110,10 +110,15 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         break;
                     case 6:
                         if ($action === 'commit') {
-                            $service->commit($draft['id'], $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
-                            unset($_SESSION['financeImportDraft'][$userId]);
+                            $summaryId = $draft['id'];
+                            try {
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                                unset($_SESSION['financeImportDraft'][$userId]);
+                            } catch (InvalidArgumentException $error) {
+                                $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
+                            }
 
-                            return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $draft['id']);
+                            return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
                         }
                         $requested = financeImportChoices($body, 'include');
                         $draft['overrides'] = array_values(array_intersect($draft['preview']['duplicates'], array_keys($requested)));
