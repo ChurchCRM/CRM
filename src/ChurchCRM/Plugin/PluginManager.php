@@ -79,12 +79,17 @@ class PluginManager
      */
     public static function discoverPlugins(): void
     {
-        self::$discoveredPlugins = [];
+        self::$discoveredPlugins = self::scanPluginMetadata(self::$pluginsPath, true);
+    }
 
+    /** @return array<string, PluginMetadata> */
+    private static function scanPluginMetadata(string $pluginsPath, bool $logDiscovery): array
+    {
+        $plugins = [];
         $directories = ['core', 'community'];
 
         foreach ($directories as $type) {
-            $typePath = self::$pluginsPath . '/' . $type;
+            $typePath = $pluginsPath . '/' . $type;
 
             if (!is_dir($typePath)) {
                 continue;
@@ -100,21 +105,27 @@ class PluginManager
                     $metadata = PluginMetadata::fromJsonFile($manifestPath);
 
                     if ($metadata !== null && $metadata->isValid()) {
-                        self::$discoveredPlugins[$metadata->getId()] = $metadata;
+                        $plugins[$metadata->getId()] = $metadata;
 
-                        LoggerUtils::getAppLogger()->debug("Discovered plugin: {$metadata->getId()}", [
-                            'type' => $metadata->getType(),
-                            'version' => $metadata->getVersion(),
-                        ]);
+                        if ($logDiscovery) {
+                            LoggerUtils::getAppLogger()->debug("Discovered plugin: {$metadata->getId()}", [
+                                'type' => $metadata->getType(),
+                                'version' => $metadata->getVersion(),
+                            ]);
+                        }
                     }
                 } catch (\Throwable $e) {
-                    LoggerUtils::getAppLogger()->warning(
-                        'Failed to load plugin manifest: ' . $dir->getFilename(),
-                        ['error' => $e->getMessage(), 'path' => $dir->getPathname()]
-                    );
+                    if ($logDiscovery) {
+                        LoggerUtils::getAppLogger()->warning(
+                            'Failed to load plugin manifest: ' . $dir->getFilename(),
+                            ['error' => $e->getMessage(), 'path' => $dir->getPathname()]
+                        );
+                    }
                 }
             }
         }
+
+        return $plugins;
     }
 
     /**
@@ -559,12 +570,13 @@ class PluginManager
 
     /**
      * Metadata of every discovered plugin, active or not.
+     * An explicit path reads manifests without initializing the plugin runtime.
      *
      * @return array<string, PluginMetadata>
      */
-    public static function getDiscoveredPluginMetadata(): array
+    public static function getDiscoveredPluginMetadata(?string $pluginsPath = null): array
     {
-        return self::$discoveredPlugins;
+        return $pluginsPath === null ? self::$discoveredPlugins : self::scanPluginMetadata($pluginsPath, false);
     }
 
     /**
