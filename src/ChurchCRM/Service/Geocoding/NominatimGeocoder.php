@@ -118,9 +118,9 @@ class NominatimGeocoder extends AbstractHttpGeocoder
     }
 
     /**
-     * The matched address from Nominatim's "address" object, with blanks dropped.
+     * The matched address from Nominatim's "address" object. A blank house number identifies a non-building match.
      *
-     * @return array{street?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string}
+     * @return array{street?: string, houseNumber?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string}
      */
     private static function addressParts(mixed $address): array
     {
@@ -137,6 +137,6 @@ class NominatimGeocoder extends AbstractHttpGeocoder
             'zip'     => (string) ($address['postcode'] ?? ''),
             'country' => (string) ($address['country'] ?? ''),
             'countryCode' => strtoupper((string) ($address['country_code'] ?? '')),
-        ], static fn (string $value): bool => $value !== '');
+        ], static fn (string $value): bool => $value !== '') + ['houseNumber' => trim((string) ($address['house_number'] ?? ''))];
     }
 }

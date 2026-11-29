@@ -36,6 +36,25 @@ Assert::same(
     AddressComparator::differences($stored('350 5th Avenue', zip: '10001'), ['street' => '5th Avenue', 'city' => 'New York', 'zip' => '10010', 'countryCode' => 'US']),
     'A match without the house number is only a road',
 );
+$roadMatch = ['street' => 'Main Street', 'city' => 'Buffalo', 'stateCode' => 'NY', 'zip' => '14202', 'countryCode' => 'US'];
+Assert::same(
+    [],
+    AddressComparator::differences($stored('12 Main Street', 'Fort Erie', 'ON', 'L2A 1A1', 'CA'), $roadMatch),
+    'A road match cannot replace an existing country',
+);
+Assert::same(
+    ['country' => 'US'],
+    AddressComparator::differences($stored('12 Main Street', 'Buffalo', 'NY', '14202', ''), $roadMatch),
+    'A road match can still suggest a missing country',
+);
+Assert::same(
+    [],
+    AddressComparator::differences(
+        $stored('Hauptstraße 12', 'Berlin', '', '10115', 'DE'),
+        ['street' => 'Route 50', 'houseNumber' => '', 'countryCode' => 'US'],
+    ),
+    'A Nominatim road number is not a house number',
+);
 Assert::same(
     [],
     AddressComparator::differences(

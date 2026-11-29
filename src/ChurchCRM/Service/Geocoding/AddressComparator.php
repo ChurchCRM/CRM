@@ -39,19 +39,14 @@ final class AddressComparator
      * A field the provider did not answer, or that cannot be compared reliably, is left out.
      *
      * @param array{street: string, city: string, state: string, zip: string, country: string} $stored
-     * @param array{street?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string} $matched
+     * @param array{street?: string, houseNumber?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string} $matched
      *
      * @return array{street?: string, city?: string, state?: string, zip?: string, country?: string}
      */
     public static function differences(array $stored, array $matched): array
     {
-        $differences = [];
-
         $storedCountry = Countries::toISO(trim($stored['country']));
         $matchedCountry = self::countryCode($matched);
-        if ($matchedCountry !== null && $storedCountry !== $matchedCountry) {
-            $differences['country'] = $matchedCountry;
-        }
 
         $storedStreet = trim($stored['street']);
         $matchedStreet = trim($matched['street'] ?? '');
@@ -59,8 +54,13 @@ final class AddressComparator
         $matchedNumber = self::houseNumberPosition($matchedStreet);
         // Without a house number the provider matched a road or a town, not this address.
         // "Highway 50" ends in a number too, so it does not answer for "12 Main St".
-        if (($storedNumber === 'first' && $matchedNumber !== 'first') || ($storedNumber === 'last' && $matchedNumber === null)) {
-            return $differences;
+        if (($matched['houseNumber'] ?? null) === '' || $matchedNumber === null || ($storedNumber === 'first' && $matchedNumber !== 'first')) {
+            return $storedCountry === '' && $matchedCountry !== null ? ['country' => $matchedCountry] : [];
+        }
+
+        $differences = [];
+        if ($matchedCountry !== null && $storedCountry !== $matchedCountry) {
+            $differences['country'] = $matchedCountry;
         }
 
         $country = $matchedCountry ?? ($storedCountry !== '' ? $storedCountry : GeocoderChain::resolveCountry(null));
