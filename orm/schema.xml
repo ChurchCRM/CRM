@@ -68,6 +68,7 @@
         <column name="per_Latitude" phpName="Latitude" type="DOUBLE" description="Geocoded latitude of the person's own address; NULL when not geocoded"/>
         <column name="per_Longitude" phpName="Longitude" type="DOUBLE" description="Geocoded longitude of the person's own address; NULL when not geocoded"/>
         <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
+        <column name="per_ExternalID" phpName="ExternalId" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
         <index name="per_ID">
             <index-column name="per_ID"/>
         </index>
@@ -82,6 +83,9 @@
         </index>
         <index name="idx_per_grd_ID">
             <index-column name="per_grd_ID"/>
+        </index>
+        <index name="idx_per_ExternalID">
+            <index-column name="per_ExternalID"/>
         </index>
         <foreign-key foreignTable="family_fam">
             <reference local="per_fam_ID" foreign="fam_ID"/>
