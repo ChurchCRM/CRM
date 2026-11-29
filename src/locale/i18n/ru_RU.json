@@ -7118,5 +7118,6 @@
   "Understand how ChurchCRM is installed and run": "Узнайте, как ChurchCRM устанавливается и запускается",
   "Not CSP-ready": "Не готово к CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Некоторые страницы могут не работать. Если они перестанут работать, отключите Content Security Policy в разделе Переключатели функций.",
-  "No additional filters applied.": "Дополнительные фильтры не применены."
+  "No additional filters applied.": "Дополнительные фильтры не применены.",
+  "Columns": "Столбцы"
 }

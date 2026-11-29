@@ -7048,5 +7048,6 @@
   "Understand how ChurchCRM is installed and run": "ChurchCRM எவ்வாறு நிறுவப்பட்டு இயக்கப்படுகிறது என்பதைப் புரிந்துகொள்ளுங்கள்",
   "Not CSP-ready": "CSP-க்குத் தயாராக இல்லை",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "சில பக்கங்கள் வேலை செய்யாமல் போகலாம். அவை செயலிழந்தால், சிறப்பு வசதி தலைப்புகள் என்பதில் உள்ளடக்க பாதுகாப்பு கொள்கை என்பதை அணைக்கவும்.",
-  "No additional filters applied.": "கூடுதல் வடிகட்டிகள் எதுவும் பயன்படுத்தப்படவில்லை."
+  "No additional filters applied.": "கூடுதல் வடிகட்டிகள் எதுவும் பயன்படுத்தப்படவில்லை.",
+  "Columns": "நெடுவரிசைகள்"
 }

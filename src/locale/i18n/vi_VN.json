@@ -7013,5 +7013,6 @@
   "Understand how ChurchCRM is installed and run": "Hiểu cách ChurchCRM được cài đặt và vận hành",
   "Not CSP-ready": "Chưa sẵn sàng cho CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Một số trang có thể không hoạt động. Nếu chúng bị lỗi, hãy tắt Content Security Policy trong Các Công tắc Tính năng.",
-  "No additional filters applied.": "Không có bộ lọc bổ sung nào được áp dụng."
+  "No additional filters applied.": "Không có bộ lọc bổ sung nào được áp dụng.",
+  "Columns": "Cột"
 }

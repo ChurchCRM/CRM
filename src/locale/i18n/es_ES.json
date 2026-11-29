@@ -7048,5 +7048,6 @@
   "Understand how ChurchCRM is installed and run": "Comprenda cómo se instala y ejecuta ChurchCRM",
   "Not CSP-ready": "No compatible con CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Es posible que algunas páginas no funcionen. Si dejan de funcionar, desactive la Política de seguridad de contenido en Alternar características.",
-  "No additional filters applied.": "No se aplicaron filtros adicionales."
+  "No additional filters applied.": "No se aplicaron filtros adicionales.",
+  "Columns": "Columnas"
 }
