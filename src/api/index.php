@@ -46,6 +46,7 @@ require __DIR__ . '/routes/finance/finance-donation-funds.php';
 require __DIR__ . '/routes/finance/finance-fiscalyear.php';
 require __DIR__ . '/routes/finance/finance-fundraisers.php';
 require __DIR__ . '/routes/finance/finance-payments.php';
+require __DIR__ . '/routes/people/address-suggestions.php';
 require __DIR__ . '/routes/people/people-family.php';
 require __DIR__ . '/routes/people/people-families.php';
 require __DIR__ . '/routes/people/people-groups.php';

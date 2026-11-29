@@ -63,7 +63,8 @@ class GeoUtils
 
         // Strip trailing unit designators, with or without a separating comma/space.
         // Loop: "Apt 215 Suite 3300" stacks two, and the anchored pattern removes one per pass.
-        $unitPattern = '/\s*(?:' . self::UNIT_DESIGNATORS . ')\s*[\w-]+\s*$/iu';
+        // A designator is a whole word, so "Winchester" and "Charlotte" keep their endings.
+        $unitPattern = '/\s*(?:#|(?<!\p{L})(?=\p{L})(?:' . self::UNIT_DESIGNATORS . ')(?!\p{L}))\s*[\w-]+\s*$/iu';
         do {
             $before = $street;
             $street = preg_replace($unitPattern, '', $street) ?? $street;

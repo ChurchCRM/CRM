@@ -9,7 +9,7 @@ namespace ChurchCRM\Service\Geocoding;
 final class GeocodeResult
 {
     /**
-     * @param array{street?: string, city?: string, state?: string, zip?: string, country?: string} $address
+     * @param array{street?: string, city?: string, state?: string, stateCode?: string, zip?: string, country?: string, countryCode?: string} $address
      */
     public function __construct(
         public readonly float $latitude,

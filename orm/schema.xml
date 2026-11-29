@@ -2054,4 +2054,35 @@
         </vendor>
     </table>
 
+    <table name="address_suggestion_asg" idMethod="native" phpName="AddressSuggestion" description="An address correction a geocoding service proposed for a family or a person (exactly one of the two). A NULL address column proposes no change to that field. A person accepts or rejects it; it is never applied automatically.">
+        <column name="asg_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="asg_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="asg_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="asg_Provider" phpName="Provider" type="VARCHAR" size="50" required="true"/>
+        <column name="asg_Address1" phpName="Address1" type="VARCHAR" size="255"/>
+        <column name="asg_City" phpName="City" type="VARCHAR" size="50"/>
+        <column name="asg_State" phpName="State" type="VARCHAR" size="50"/>
+        <column name="asg_Zip" phpName="Zip" type="VARCHAR" size="50"/>
+        <column name="asg_Country" phpName="Country" type="VARCHAR" size="50"/>
+        <column name="asg_Status" phpName="Status" type="VARCHAR" size="20" required="true"/>
+        <column name="asg_AddressHash" phpName="AddressHash" type="CHAR" size="40" required="true" description="Fingerprint of the stored address the suggestion was made against; a changed address makes the suggestion stale"/>
+        <column name="asg_DateCreated" phpName="DateCreated" type="TIMESTAMP" required="true"/>
+        <column name="asg_DateResolved" phpName="DateResolved" type="TIMESTAMP"/>
+        <column name="asg_ResolvedBy_per_ID" phpName="ResolvedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="idx_asg_fam_ID">
+            <index-column name="asg_fam_ID"/>
+        </index>
+        <index name="idx_asg_per_ID">
+            <index-column name="asg_per_ID"/>
+        </index>
+        <index name="idx_asg_Status">
+            <index-column name="asg_Status"/>
+        </index>
+        <foreign-key foreignTable="family_fam" onDelete="cascade">
+            <reference local="asg_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="asg_per_ID" foreign="per_ID"/>
+        </foreign-key>
+    </table>
 </database>
