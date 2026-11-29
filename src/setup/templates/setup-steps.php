@@ -28,6 +28,21 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <form id="setup-form" novalidate>
+        <div class="card setup-card">
+            <div class="card-body">
+                <div class="mb-0">
+                    <label for="LOCALE" class="form-label"><?= gettext('Language') ?></label>
+                    <select id="LOCALE" name="LOCALE" class="form-select">
+                        <?php foreach ($locales as $name => $locale): ?>
+                            <option value="<?= InputUtils::escapeAttribute($locale['locale']) ?>"<?= $locale['locale'] === $selectedLocale ? ' selected' : '' ?>>
+                                <?= InputUtils::escapeHTML($locale['nativeName'] ?? $name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="invalid-feedback"></div>
+                </div>
+            </div>
+        </div>
         <div class="card setup-summary">
             <section id="step-prerequisites" class="setup-row">
                 <div id="status-banner" class="setup-row-main status-checking" role="status" aria-live="polite">

@@ -1,5 +1,36 @@
 /// <reference types="cypress" />
 
+import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
+
+function captureSetupLayout(page, selector) {
+    cy.document().then((document) => {
+        const root = document.documentElement;
+        const originalTheme = root.getAttribute('data-bs-theme');
+
+        for (const theme of ['light', 'dark']) {
+            for (const { width, height } of ACCOUNT_VIEWPORTS) {
+                cy.viewport(width, height);
+                cy.then(() => root.setAttribute('data-bs-theme', theme));
+                cy.get(selector).should('be.visible');
+                cy.document().should(({ documentElement }) => {
+                    expect(documentElement.scrollWidth, 'no horizontal page scroll')
+                        .to.be.at.most(documentElement.clientWidth + 1);
+                });
+                cy.screenshot(`account-layout/${page}-${width}-${theme}`, { capture: 'fullPage', overwrite: true });
+            }
+        }
+
+        cy.then(() => {
+            if (originalTheme === null) {
+                root.removeAttribute('data-bs-theme');
+            } else {
+                root.setAttribute('data-bs-theme', originalTheme);
+            }
+        });
+        cy.viewport(Cypress.config('viewportWidth'), Cypress.config('viewportHeight'));
+    });
+}
+
 /**
  * Setup Wizard Tests (Step 1-2)
  * 
@@ -170,13 +201,28 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
-        it('should complete full installation with database setup', () => {
-            cy.visit('/setup');
+        it('preselects US English for an English browser and allows another choice', () => {
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
+            fillDatabase();
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('request.body.LOCALE').should('eq', 'pt_BR');
+        });
+
+        it('installs with the browser locale and opens the localized first login', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'es_MX');
+            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            captureSetupLayout('setup-wizard', '#LOCALE');
 
             fillDatabase();
             cy.get('#submit-setup').click();
             
+            cy.wait('@setupPost').its('response.body.correct').should('eq', true);
+
             // Wait for setup modal to appear
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             
@@ -195,6 +241,8 @@ describe('01 - Setup Wizard', () => {
             // Should redirect to login page
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
+            cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión en su cuenta');
+            captureSetupLayout('setup-first-sign-in', '#UserBox');
         });
     });
 
@@ -207,7 +255,7 @@ describe('01 - Setup Wizard', () => {
             // NeedPasswordChange=true on fresh install → forced change page
             cy.url({ timeout: 15000 }).should('include', '/account/password');
             cy.get('.login-card').should('be.visible');
-            cy.contains('Password Change Required').should('be.visible');
+            cy.contains('.login-card', 'Se requiere cambio de contraseña').should('be.visible');
         });
 
         it('should complete forced password change and open the Setup Dashboard', () => {
@@ -223,6 +271,19 @@ describe('01 - Setup Wizard', () => {
             cy.get('button[type=submit]').click();
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
+            cy.get('#setupLanguage').should('have.value', 'es_MX');
+            captureSetupLayout('setup-dashboard', '#setupLanguage');
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
+
+            cy.request({
+                method: 'POST',
+                url: '/admin/api/system/config/sSetupLocale',
+                body: { value: 'pt_BR' },
+                failOnStatusCode: false,
+            }).its('status').should('eq', 400);
+            cy.request('POST', '/admin/api/system/config/sLanguage', { value: 'en_US' })
+                .its('body.value').should('eq', 'en_US');
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
         });
     });
 

@@ -291,7 +291,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         ?>
         <?php if ($setupMode): ?>
         <div class="nav-item ms-1">
-          <select class="form-select form-select-sm" id="setupLanguage" aria-label="<?= gettext('Language') ?>">
+          <select class="form-select form-select-sm" id="setupLanguage"<?= SystemConfig::getValue('sSetupLocale') !== '' ? ' data-language-selected' : '' ?> aria-label="<?= gettext('Language') ?>">
             <?php foreach (LocaleService::getSupportedLocales() as $_localeName => $_locale): ?>
               <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === SystemConfig::getValue('sLanguage') ? ' selected' : '' ?>>
                 <?= InputUtils::escapeHTML($_locale['nativeName'] ?: $_localeName) ?>

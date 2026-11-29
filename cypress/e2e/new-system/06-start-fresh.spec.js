@@ -47,7 +47,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.get('#notificationCenterMenu').click();
         cy.get('[data-notification-id="demo-mode"] .js-start-fresh').click();
         cy.get('.bootbox .btn-danger').click();
-        cy.get('.bootbox', { timeout: 60000 }).should('contain.text', 'Ready for your church');
+        cy.get('.bootbox', { timeout: 60000 }).should('contain.text', 'Listo para su iglesia');
         cy.get('.bootbox .btn-primary').click();
         cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
     });

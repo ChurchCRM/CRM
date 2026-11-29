@@ -642,7 +642,13 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        return array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $properties = array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $setupLocale = SystemConfig::isInitialized() ? SystemConfig::getConfigItem('sSetupLocale')?->getValue() : null;
+        if (is_string($setupLocale) && $setupLocale !== '') {
+            $properties['setup_locale'] = $setupLocale;
+        }
+
+        return $properties;
     }
 
     public static function databaseProperties(string $serverVersion): array

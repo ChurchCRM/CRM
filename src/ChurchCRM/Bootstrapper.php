@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
@@ -69,10 +70,11 @@ class Bootstrapper
      * @param bool $bLockURL Whether to enforce URL restrictions
      * @param array $URL Array of allowed URLs
      * @param bool $installedByWizard Whether the setup wizard created Config.php
+     * @param ?string $setupLocale Locale chosen in the setup wizard
      * 
      * @throws \InvalidArgumentException If required parameters are empty
      */
-    public static function init(string $sSERVERNAME, $dbPort, string $sUSER, string $sPASSWORD, string $sDATABASE, string $sRootPath, bool $bLockURL, array $URL, bool $installedByWizard = false): void
+    public static function init(string $sSERVERNAME, $dbPort, string $sUSER, string $sPASSWORD, string $sDATABASE, string $sRootPath, bool $bLockURL, array $URL, bool $installedByWizard = false, ?string $setupLocale = null): void
     {
         // Prevent double initialization
         if (self::$initialized) {
@@ -122,7 +124,7 @@ class Bootstrapper
 
         if (self::isDatabaseEmpty()) {
             try {
-                self::installChurchCRMSchema();
+                self::installChurchCRMSchema($installedByWizard ? $setupLocale : null);
             } catch (\Throwable $e) {
                 TelemetryService::captureInstallFailure($e instanceof SQLImportException ? 'schema_import_failed' : 'other');
                 throw $e;
@@ -505,7 +507,7 @@ class Bootstrapper
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
-    private static function installChurchCRMSchema(): void
+    private static function installChurchCRMSchema(?string $setupLocale): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
         $connection = Propel::getConnection();
@@ -513,8 +515,16 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $version->setUpdateEnd(new \DateTime());
-        $version->save();
+        $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+            if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
+                SystemConfig::init(ConfigQuery::create()->find($connection), true);
+                SystemConfig::setValue('sLanguage', $setupLocale);
+                SystemConfig::setValue('sSetupLocale', $setupLocale, true);
+            }
+
+            $version->setUpdateEnd(new \DateTime());
+            $version->save($connection);
+        });
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**
