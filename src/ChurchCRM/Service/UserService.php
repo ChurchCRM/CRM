@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
 use ChurchCRM\Emails\users\ResetPasswordTokenEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Token;
@@ -14,11 +15,14 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\model\ChurchCRM\UserSettingQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Propel;
 
 class UserService
 {
@@ -26,6 +30,22 @@ class UserService
      * Matches the usr_UserName column width in orm/schema.xml / Install.sql.
      */
     public const MAX_USERNAME_LENGTH = 50;
+
+    public static function saveLocale(int $userId, string $locale, bool $onlyIfUnset = false): void
+    {
+        $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
+        $connection->transaction(function () use ($connection, $userId, $locale, $onlyIfUnset): void {
+            // Lock the user row so the first preference and an explicit choice can be saved in either order.
+            UserQuery::create()->filterById($userId)->select(['Id'])->lockForUpdate()->findOne($connection);
+            $setting = UserSettingQuery::create()->findPk([$userId, UserSetting::UI_LOCALE], $connection);
+            if ($setting !== null && $onlyIfUnset) {
+                return;
+            }
+
+            $setting ??= (new UserSetting())->setUserId($userId)->setName(UserSetting::UI_LOCALE);
+            $setting->setValue($locale)->save($connection);
+        });
+    }
 
     /**
      * Get all users

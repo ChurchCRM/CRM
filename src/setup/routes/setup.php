@@ -30,7 +30,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $view['locales'] = LocaleService::getSupportedLocales();
-            $view['selectedLocale'] = LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
+            $view['selectedLocale'] = LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
+                ?? LocaleService::DEFAULT_LOCALE;
         }
 
         return $renderer->render($response, $renderPage, $view)->withAddedHeader('Vary', 'Accept-Language');

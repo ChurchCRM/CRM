@@ -177,17 +177,55 @@ describe("Member Portal — the page's language", () => {
     });
 
     it("follows the church's language under Church default", () => {
+        cy.signInAsMember(LENA, { acceptLanguage: "pt-BR" });
+        saveProfile({ language: "" }).its("body.updated").should("deep.eq", ["language"]);
+
         setConfig("sLanguage", "fr_FR");
-        cy.signInAsMember(LENA);
+        cy.signInAsMember(LENA, { acceptLanguage: "pt-BR" });
         cy.visit("/portal/profile/edit");
         cy.get("#portal-language").should("have.value", "");
         cy.get("#portal-language option").first().invoke("text").should("match", /Français$/);
         expectFrenchNav();
 
         setConfig("sLanguage", "en_US");
-        cy.signInAsMember(LENA);
+        cy.signInAsMember(LENA, { acceptLanguage: "es-MX" });
         cy.visit("/portal/");
         expectEnglishNav();
+    });
+
+    it("persists the browser language at sign-in and honors the member's English choice", () => {
+        cy.signInAsMember(LENA, { acceptLanguage: "pt-BR" });
+        cy.visit("/portal/");
+        cy.get("html").should("have.attr", "lang", "pt-BR");
+        cy.get(".portal-nav-list").should("contain", "Calendário");
+
+        cy.signInAsMember(LENA, { acceptLanguage: "es-MX" });
+        cy.intercept("POST", "**/api/portal/me").as("saveLanguage");
+        cy.visit("/portal/profile/edit");
+        cy.get("#portal-language").should("have.value", "pt_BR").select("en_US");
+        cy.get("#portal-profile-save").click();
+        cy.wait("@saveLanguage").its("response.body.updated").should("deep.eq", ["language"]);
+        cy.get("html").should("have.attr", "lang", "en-US");
+
+        cy.signInAsMember(LENA, { acceptLanguage: "pt-BR" });
+        cy.visit("/portal/");
+        expectEnglishNav();
+    });
+
+    it("uses the church language until a browser sends a supported preference", () => {
+        setConfig("sLanguage", "fr_FR");
+        cy.signInAsMember(LENA, { acceptLanguage: "zz-ZZ" });
+        cy.intercept("POST", "**/api/portal/me").as("saveProfile");
+        cy.visit("/portal/profile/edit");
+        expectFrenchNav();
+        cy.get("#portal-language").should("have.value", "");
+        cy.get("#portal-profile-save").click();
+        cy.wait("@saveProfile").its("response.body.updated").should("deep.eq", []);
+        cy.get(".portal-flash-success").should("contain", "Rien n'avait changé, donc rien n'a été enregistré.");
+
+        cy.signInAsMember(LENA, { acceptLanguage: "pt-BR" });
+        cy.visit("/portal/");
+        cy.get("html").should("have.attr", "lang", "pt-BR");
     });
 
     it("falls back to the church's language when the stored one is no longer shipped", () => {

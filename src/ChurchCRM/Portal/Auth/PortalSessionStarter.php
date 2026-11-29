@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Utils\DateTimeUtils;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -62,6 +63,9 @@ final class PortalSessionStarter
                 $state->setProvenEmail($provenEmail)->setProvenAt($now);
             }
             $state->save();
+            if ($method->appliesMemberRule() && $state->getLanguage() === null) {
+                MemberLanguage::chooseFromBrowser($personId, $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+            }
         }
 
         $principal = new PortalPrincipal(

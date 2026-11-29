@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\Base\UserSetting as BaseUserSetting;
 class UserSetting extends BaseUserSetting
 {
     public const UI_STYLE = 'ui.style';
+    public const UI_LOCALE = 'ui.locale';
     public const UI_BOXED = 'ui.boxed';
     public const UI_SIDEBAR = 'ui.sidebar';
     public const UI_SIDEBAR_FOLDED = 'ui.sidebar.folded';

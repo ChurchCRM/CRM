@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -56,7 +57,7 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
         $value = ((array) $request->getParsedBody())['value'] ?? null;
         $classColumn = '(' . implode('|', UserSetting::SUNDAYSCHOOL_CLASS_COLUMNS) . ')';
         $formats = [
-            'ui.locale' => '/^([a-z]{2,3}(_[A-Za-z0-9]{2,8})*)?$/',
+            UserSetting::UI_LOCALE => '/^([a-z]{2,3}(_[A-Za-z0-9]{2,8})*)?$/',
             'ui.table.size' => '/^-?\d{1,4}$/',
             'ui.sidebar.folded' => '/^[01]$/',
             'ui.landing' => '/^(people|groups|sundayschool|events|finance|deposits)$/',
@@ -72,8 +73,13 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
         ) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid setting name or value'), [], 400);
         }
-        $user->setSetting($settingName, (string) $value);
+        $value = (string) $value;
+        if ($settingName === UserSetting::UI_LOCALE) {
+            UserService::saveLocale($user->getId(), $value);
+        } else {
+            $user->setSetting($settingName, $value);
+        }
 
-        return SlimUtils::renderJSON($response, ['value' => $user->getSetting($settingName)->getValue()]);
+        return SlimUtils::renderJSON($response, ['value' => $value]);
     });
 })->add(UserMiddleware::class);
