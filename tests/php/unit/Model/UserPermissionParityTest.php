@@ -112,6 +112,8 @@ Assert::false($editor->isAddRecordsEnabled());
 $owner = (new User())->setPersonId(102)->setIsOwner(true);
 Assert::true($owner->isAdmin());
 Assert::true($owner->isFinanceEnabled());
+Assert::true($owner->isEnabledSecurity('bPluginExample'));
+Assert::false(PortalMemberUser::forPerson(103)->setIsOwner(true)->isEnabledSecurity('bPluginExample'));
 applyModules(['bEnabledFinance' => false]);
 Assert::false($owner->isFinanceEnabled());
 Assert::false($owner->isEnabledSecurity('bFinance'));

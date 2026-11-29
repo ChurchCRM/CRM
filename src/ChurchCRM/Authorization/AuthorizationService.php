@@ -37,7 +37,7 @@ final class AuthorizationService
         $staffDefault = $permission === 'directory.read' || $permission === 'events.read';
         $principal = new AccessPrincipal(
             false,
-            !$staffDefault && ($user->isNew() || self::hasRoleSchema()) && (bool) $user->getIsOwner(),
+            !$staffDefault && $this->isOwner($user),
             $staffDefault ? [] : $this->roleKeysFor($user),
             [], // This compatibility seam asks only for whole-church grants.
             $modules,
@@ -68,7 +68,9 @@ final class AuthorizationService
 
         // Plugin menu items can name a per-user permission from userconfig_ucfg.
         return !$user instanceof PortalMemberUser
-            && (in_array('legacy-administrator', $this->roleKeysFor($user), true) || $this->hasUserConfigGrant($user, $name));
+            && ($this->isOwner($user)
+                || in_array('legacy-administrator', $this->roleKeysFor($user), true)
+                || $this->hasUserConfigGrant($user, $name));
     }
 
     public function decide(AccessPrincipal $principal, string $permission): Decision
@@ -144,6 +146,11 @@ final class AuthorizationService
     private static function hasRoleSchema(): bool
     {
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
+    }
+
+    private function isOwner(User $user): bool
+    {
+        return ($user->isNew() || self::hasRoleSchema()) && (bool) $user->getIsOwner();
     }
 
     private function hasUserConfigGrant(User $user, string $name): bool
