@@ -7013,5 +7013,6 @@
   "Understand how ChurchCRM is installed and run": "ทำความเข้าใจว่า ChurchCRM ถูกติดตั้งและทำงานอย่างไร",
   "Not CSP-ready": "ไม่พร้อมสำหรับ CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "บางหน้าอาจไม่ทำงาน หากหน้าเหล่านั้นเสีย ให้ปิด Content Security Policy ใน สวิตช์คุณลักษณะ",
-  "No additional filters applied.": "ไม่มีการใช้ตัวกรองเพิ่มเติม"
+  "No additional filters applied.": "ไม่มีการใช้ตัวกรองเพิ่มเติม",
+  "Columns": "คอลัมน์"
 }

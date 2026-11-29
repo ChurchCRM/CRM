@@ -3,7 +3,7 @@
 > **BLUF**
 > A church keeps each building or address once: a name, an address, and contact details. The list is shared. A person manages it only with the Manage places permission, which is not the same as adding an event. Events are the first feature that will pick from it, and that work is [RFC 0007](0007-event-locations.md). This RFC does not add an event picker, a room, or a calendar. The place list, its API, and its admin pages can ship on their own.
 
-**Status:** Proposed, open for review; no release commitment
+**Status:** Accepted (Nov 28, 2026) — scheduled for 7.9.0; the two implementation issues are filed from §5
 **Audience:** Technical — maintainer only; no community discussion.
 **Date:** 2026-10-23
 **Owner:** George Dawoud
@@ -11,10 +11,10 @@
 **Numbering:** `0006`
 Code is cited by symbol on `master` as of 2026-10-23.
 
-## Questions still open
+## Questions — decided on acceptance (Nov 28, 2026)
 
-1. Keep the existing `schema.xml` relation to `events_event.location_id`, set `skipSql="true"` on it, and add no SQL foreign key (D4)?
-2. Widen the 45-character address, city, and email columns in the same migration (D3)?
+1. **Yes** — keep the existing `schema.xml` relation to `events_event.location_id`, set `skipSql="true"` on it, and add no SQL foreign key (D4).
+2. **Yes** — widen the 45-character address, city, and email columns to 255 in the same migration (D3).
 
 ## 1. What master has today
 

@@ -7048,5 +7048,6 @@
   "Understand how ChurchCRM is installed and run": "Kuptoni se si instalohet dhe ekzekutohet ChurchCRM",
   "Not CSP-ready": "Jo gati për CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Disa faqe mund të mos funksionojnë. Nëse prishen, çaktivizoni Politika e Sigurimit të Përmbajtjes te Çelësat e Funksionit.",
-  "No additional filters applied.": "Nuk janë aplikuar filtra shtesë."
+  "No additional filters applied.": "Nuk janë aplikuar filtra shtesë.",
+  "Columns": "Kolona"
 }
