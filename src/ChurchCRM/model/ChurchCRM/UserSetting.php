@@ -35,6 +35,7 @@ class UserSetting extends BaseUserSetting
     public const SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY = 'sundayschool.attendance.firstSunday';
     public const SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY = 'sundayschool.attendance.lastSunday';
     public const SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL = 'sundayschool.attendance.noSchool';
+    public const SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR = 1000;
 
     public function set(User $user, $name, $value): void
     {

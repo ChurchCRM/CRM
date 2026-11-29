@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
+use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
@@ -26,6 +27,7 @@ use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -334,7 +336,9 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             ->filterByType(4)
             ->find();
 
-        $savedDate = static fn (string $name): string => DateTimeUtils::formatForDatePicker(DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name)));
+        $savedDate = static fn (string $name): string => DateTimeUtils::formatForDatePicker(
+            DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR)
+        );
         $calDates = [
             'firstSunday' => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY),
             'lastSunday'  => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY),
@@ -371,16 +375,27 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         // A non-blank value that does not parse keeps the saved date; only a blank field clears it.
         $saveDate = static function (string $name, string $raw) use ($currentUser): string {
             $raw = trim($raw);
-            $date = $raw === '' ? '' : (DateTimeUtils::normalizeDate($raw) ?: DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name)));
+            $date = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate($raw), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR);
+            if ($raw !== '' && $date === '') {
+                return DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR);
+            }
             $currentUser->setSetting($name, $date);
 
             return $date;
         };
 
-        $dFirstSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY, (string) ($post['FirstSunday'] ?? ''));
-        $dLastSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY, (string) ($post['LastSunday'] ?? ''));
-        for ($i = 1; $i <= 8; $i++) {
-            $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i, (string) ($post['NoSchool' . $i] ?? ''));
+        $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $dFirstSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY, (string) ($post['FirstSunday'] ?? ''));
+            $dLastSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY, (string) ($post['LastSunday'] ?? ''));
+            for ($i = 1; $i <= 8; $i++) {
+                $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i, (string) ($post['NoSchool' . $i] ?? ''));
+            }
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
         }
 
         // Build group ID list

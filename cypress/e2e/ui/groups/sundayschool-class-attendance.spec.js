@@ -167,5 +167,8 @@ describe("Attendance sheet dates are remembered per user", () => {
         cy.request({ method: "POST", url: `${SETTING}.noSchool3`, body: { value: "11/29/2026" }, failOnStatusCode: false })
             .its("status").should("eq", 400);
         cy.request("POST", `${SETTING}.noSchool3`, { value: "2026-11-29" }).its("body.value").should("eq", "2026-11-29");
+        cy.request({ method: "POST", url: `${SETTING}.noSchool3`, body: { value: "2026-02-30" }, failOnStatusCode: false })
+            .its("status").should("eq", 400);
+        saved("noSchool3").should("eq", "2026-11-29");
     });
 });

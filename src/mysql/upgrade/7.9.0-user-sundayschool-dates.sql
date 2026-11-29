@@ -14,9 +14,10 @@ SET @ss_has_cols = (
                           'usr_CalNoSchool4', 'usr_CalNoSchool5', 'usr_CalNoSchool6', 'usr_CalNoSchool7', 'usr_CalNoSchool8')
 );
 
+-- The legacy columns hold the live values when a destination key already exists.
 SET @_sql = IF(
     @ss_has_cols = 10,
-    'INSERT IGNORE INTO `user_settings` (`user_id`, `setting_name`, `setting_value`)
+    'REPLACE INTO `user_settings` (`user_id`, `setting_name`, `setting_value`)
      SELECT `usr_per_ID`, ''sundayschool.attendance.firstSunday'', DATE_FORMAT(`usr_CalStart`, ''%Y-%m-%d'') FROM `user_usr` WHERE YEAR(`usr_CalStart`) > 0
      UNION ALL SELECT `usr_per_ID`, ''sundayschool.attendance.lastSunday'', DATE_FORMAT(`usr_CalEnd`, ''%Y-%m-%d'') FROM `user_usr` WHERE YEAR(`usr_CalEnd`) > 0
      UNION ALL SELECT `usr_per_ID`, ''sundayschool.attendance.noSchool1'', DATE_FORMAT(`usr_CalNoSchool1`, ''%Y-%m-%d'') FROM `user_usr` WHERE YEAR(`usr_CalNoSchool1`) > 0
