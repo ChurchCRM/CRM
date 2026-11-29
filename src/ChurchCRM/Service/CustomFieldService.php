@@ -275,6 +275,30 @@ class CustomFieldService
         $connection->exec("ALTER TABLE `$table` ADD `$column` $columnType DEFAULT NULL");
     }
 
+    public function createGroupPropertyTable(int $groupId): void
+    {
+        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec(
+            "CREATE TABLE IF NOT EXISTS groupprop_$groupId (
+                per_ID mediumint(8) unsigned NOT NULL default '0',
+                PRIMARY KEY (per_ID),
+                UNIQUE KEY per_ID (per_ID)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+        );
+    }
+
+    public function dropGroupPropertyTable(int $groupId): void
+    {
+        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE groupprop_$groupId");
+    }
+
+    public function dropFieldColumn(string $table, string $column): void
+    {
+        $this->assertTable($table);
+        $this->assertColumn($column);
+
+        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("ALTER TABLE `$table` DROP `$column`");
+    }
+
     private function clearColumn(string $table, string $column, int $personId): void
     {
         $this->assertTable($table);
