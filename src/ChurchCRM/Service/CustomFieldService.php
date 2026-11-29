@@ -229,7 +229,8 @@ class CustomFieldService
 
     /**
      * Compares two members' values for one group's properties (`groupprop_N`), in property
-     * order. A value only the second member holds is a fill; two different values are a conflict.
+     * order. A value only the second member holds is a fill (a first member with no row holds
+     * none); two different values are a conflict.
      *
      * @return array{conflicts: list<array{id: string, name: string, winner: string, duplicate: string}>, fills: list<array{id: string, name: string, value: string}>}
      */
@@ -237,7 +238,7 @@ class CustomFieldService
     {
         $rows = $this->getGroupPropertyValues($groupId, [$winnerId, $duplicateId]);
         $result = ['conflicts' => [], 'fills' => []];
-        if (!isset($rows[$duplicateId], $rows[$winnerId])) {
+        if (!isset($rows[$duplicateId])) {
             return $result;
         }
         foreach (GroupPropMasterQuery::create()->filterByGrpId($groupId)->orderByPropId()->find() as $property) {

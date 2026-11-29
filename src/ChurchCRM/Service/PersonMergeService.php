@@ -138,8 +138,14 @@ final class PersonMergeService
         foreach ($this->groupRoleConflicts((int) $winner->getId(), (int) $duplicate->getId(), $con) as $groupId => [$name, $winnerRole, $duplicateRole]) {
             $conflicts[] = ['key' => 'group:' . $groupId, 'label' => sprintf(gettext('Role in %s'), $name), 'winner' => $winnerRole, 'duplicate' => $duplicateRole];
         }
-        foreach ($this->sharedGroupsWithProperties((int) $winner->getId(), (int) $duplicate->getId(), $con) as $groupId => $groupName) {
-            $values = (new CustomFieldService())->compareGroupPropertyValues($groupId, (int) $winner->getId(), (int) $duplicate->getId());
+        $customFields = new CustomFieldService();
+        $stored = [
+            'custom' => [$customFields->getPersonValues((int) $winner->getId()), $customFields->getPersonValues((int) $duplicate->getId())],
+            'groupprop' => [],
+        ];
+        foreach ($this->duplicateGroupsWithProperties((int) $duplicate->getId(), $con) as $groupId => $groupName) {
+            $stored['groupprop'][$groupId] = $customFields->getGroupPropertyValues($groupId, [(int) $winner->getId(), (int) $duplicate->getId()]);
+            $values = $customFields->compareGroupPropertyValues($groupId, (int) $winner->getId(), (int) $duplicate->getId());
             foreach ($values['conflicts'] as $field) {
                 $conflicts[] = ['key' => 'groupprop:' . $groupId . ':' . $field['id'], 'label' => $groupName . ': ' . $field['name'], 'winner' => $field['winner'], 'duplicate' => $field['duplicate']];
             }
@@ -162,18 +168,21 @@ final class PersonMergeService
                 'duplicate' => $this->familiesLeftWithoutHead($winner, $duplicate, true, $con),
             ],
         ];
-        $plan['planHash'] = self::hashPlan($plan);
+        $plan['planHash'] = self::hashPlan($plan, $stored);
 
         return $plan;
     }
 
     /**
      * Fingerprint of everything the confirmation shows about the outcome: values, fills,
-     * counts, the login outcome and the warnings. A merge runs only against the same plan.
+     * counts, the login outcome and the warnings, plus the stored custom field and group
+     * property values behind them, since a displayed name can stand for more than one stored
+     * person id. A merge runs only against the same plan.
      *
      * @param array<string, mixed> $plan
+     * @param array<string, mixed> $stored
      */
-    private static function hashPlan(array $plan): string
+    private static function hashPlan(array $plan, array $stored): string
     {
         return hash('sha256', (string) json_encode([
             (int) $plan['winner']['id'],
@@ -184,6 +193,7 @@ final class PersonMergeService
             $plan['account'],
             $plan['warnings'],
             $plan['headless'],
+            $stored,
         ]));
     }
 
@@ -299,17 +309,16 @@ final class PersonMergeService
     }
 
     /**
-     * Groups with group-specific properties that both people belong to.
+     * Groups with group-specific properties that the duplicate belongs to.
      *
      * @return array<int, string> group id => group name
      */
-    private function sharedGroupsWithProperties(int $winnerId, int $duplicateId, ?ConnectionInterface $con): array
+    private function duplicateGroupsWithProperties(int $duplicateId, ?ConnectionInterface $con): array
     {
         $groups = [];
-        foreach (Person2group2roleP2g2rQuery::create()->filterByPersonId($duplicateId)->find($con) as $membership) {
+        foreach (Person2group2roleP2g2rQuery::create()->filterByPersonId($duplicateId)->orderByGroupId()->find($con) as $membership) {
             $group = GroupQuery::create()->findPk($membership->getGroupId(), $con);
-            if ($group !== null && $group->getHasSpecialProps()
-                && Person2group2roleP2g2rQuery::create()->filterByPersonId($winnerId)->filterByGroupId($group->getId())->exists($con)) {
+            if ($group !== null && $group->getHasSpecialProps()) {
                 $groups[(int) $group->getId()] = (string) $group->getName();
             }
         }
