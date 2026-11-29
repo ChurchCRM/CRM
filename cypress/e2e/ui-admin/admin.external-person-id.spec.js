@@ -2,27 +2,37 @@
 
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
-    const personIds = [];
 
     const peopleByFirstName = () =>
         cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
-            const ids = body.map((hit) => Number(hit.objid));
             const people = {};
-            ids.forEach((id) => {
-                personIds.push(id);
-                cy.request(`/api/person/${id}`).then(({ body: person }) => {
+            body.forEach(({ objid }) => {
+                cy.request(`/api/person/${objid}`).then(({ body: person }) => {
                     people[person.FirstName] = person;
                 });
             });
             return cy.wrap(people);
         });
 
-    before(() => {
+    const uploadCsv = (fileName, csv) => {
+        cy.visit("admin/import/csv");
+        // A submit before the page binds its handler posts the form natively.
+        cy.window().should((win) => {
+            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        });
+        cy.get("#csvFile").selectFile({ contents: Cypress.Buffer.from(csv), fileName, mimeType: "text/csv" }, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.get("#mapping-card").should("be.visible");
+    };
+
+    beforeEach(() => {
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
     });
 
     after(() => {
-        cy.cleanupPeople([...new Set(personIds)]);
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            cy.cleanupPeople(body.map((hit) => hit.objid));
+        });
     });
 
     it("sets an External Person ID in the editor and loads more from a CSV", () => {
@@ -33,16 +43,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get('button[name="PersonSubmit"]').click();
         cy.get("#personExternalId").should("contain.text", "0001042");
 
-        cy.visit("admin/import/csv");
-        cy.get("#csvFile").selectFile(
-            {
-                contents: Cypress.Buffer.from(`FirstName,LastName,Member Code\nImported,${lastName},0001078\n`),
-                fileName: "external-ids.csv",
-                mimeType: "text/csv",
-            },
-            { force: true },
-        );
-        cy.get("#csv-import-form").submit();
+        uploadCsv("external-ids.csv", `FirstName,LastName,Member Code\nImported,${lastName},0001078\n`);
         cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
         cy.get("#execute-import").click();
         cy.get("#summary-imported").should("have.text", "1");
@@ -51,6 +52,7 @@ describe("An administrator records the church's own member numbers", () => {
             expect(people.Imported.ExternalId).to.eq("0001078");
             expect(people.Edited.ExternalId).to.eq("0001042");
 
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
             cy.visit(`PersonEditor.php?PersonID=${people.Edited.Id}`);
             cy.get("#ExternalID").should("have.value", "0001042").clear();
             cy.get('button[name="PersonSubmit"]').click();
@@ -60,16 +62,7 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("auto-maps the template column", () => {
-        cy.visit("admin/import/csv");
-        cy.get("#csvFile").selectFile(
-            {
-                contents: Cypress.Buffer.from("FirstName,LastName,ExternalPersonID\n"),
-                fileName: "external-ids-header.csv",
-                mimeType: "text/csv",
-            },
-            { force: true },
-        );
-        cy.get("#csv-import-form").submit();
+        uploadCsv("external-ids-header.csv", "FirstName,LastName,ExternalPersonID\n");
         cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
     });
 });
