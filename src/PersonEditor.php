@@ -22,6 +22,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\GroupService;
@@ -498,8 +500,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
 
         // If a person already exists, update the preexisting record.
         $personAlreadyExist = $iPersonID > 0;
+        $familyStatus = new FamilyStatusService();
+        $wasActiveMember = null;
         if ($personAlreadyExist) {
             $person = PersonQuery::create()->findOneById($iPersonID);
+            $wasActiveMember = $familyStatus->isActiveMember($person);
             $person
                 ->setDateLastEdited(date('YmdHis'))
                 ->setEditedBy(AuthenticationManager::getCurrentUser()->getId());
@@ -577,6 +582,13 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             $connection->rollBack();
 
             throw $e;
+        }
+
+        if ($wasActiveMember !== null) {
+            $familyMessage = $familyStatus->followMember($person, $wasActiveMember, AuthenticationManager::getCurrentUser()->getId());
+            if ($familyMessage !== null) {
+                FlashService::set(InputUtils::escapeHTML($familyMessage), 'warning');
+            }
         }
 
         if ($person->hasOwnAddress() && $person->getGeocodeStatus() === Person::GEOCODE_UNTRIED) {

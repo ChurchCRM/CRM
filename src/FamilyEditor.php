@@ -14,6 +14,8 @@ use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\GradeService;
@@ -368,6 +370,8 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             $family = FamilyQuery::create()->findPk($iFamilyID);
             $family->updateLanLng();
         } else {
+            $familyStatus = new FamilyStatusService();
+            $changedMembers = [];
             for ($iCount = 1; $iCount <= $iFamilyMemberRows; $iCount++) {
                 if (strlen($aFirstNames[$iCount]) > 0) {
                     if (strlen($aBirthYears[$iCount]) < 4) {
@@ -379,6 +383,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
                         ? $aLastNames[$iCount]
                         : $sName;
                     $person = $members[(int) $aPersonIDs[$iCount]];
+                    $wasActiveMember = $familyStatus->isActiveMember($person);
                     $person
                         ->setFirstName($aFirstNames[$iCount])
                         ->setMiddleName($aMiddleNames[$iCount])
@@ -396,8 +401,21 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
                         $person->setBirthYear($aBirthYears[$iCount]);
                     }
                     $person->save();
+                    $changedMembers[] = [$person, $wasActiveMember];
                 }
             }
+
+            // Reactivations first, so a swap of who is active leaves the family active.
+            usort($changedMembers, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
+            $familyMessages = [];
+            foreach ($changedMembers as [$member, $wasActiveMember]) {
+                $familyMessages[] = $familyStatus->followMember($member, $wasActiveMember, AuthenticationManager::getCurrentUser()->getId());
+            }
+            $familyMessages = array_unique(array_filter($familyMessages));
+            if ($familyMessages !== []) {
+                FlashService::set(InputUtils::escapeHTML(implode(' ', $familyMessages)), 'warning');
+            }
+
             $family = FamilyQuery::create()->findPk($iFamilyID);
             $family->updateLanLng();
         }
