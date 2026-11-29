@@ -1,5 +1,10 @@
 FROM churchcrm/crm:latest-php8-apache
 
+# The production image sets this from the install-source change onward; the
+# adapter builds on the latest released image, which predates it, so set it
+# here to keep the adapter image equivalent.
+ENV CHURCHCRM_INSTALL_SOURCE=docker
+
 # Render has no Blueprint user override for initializing an attached disk.
 # Root is required only so the entrypoint can initialize a root-owned disk:
 # it chowns the disk to www-data and Apache serves as UID 33 (VERIFICATION.md).
