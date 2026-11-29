@@ -1,0 +1,30 @@
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+
+/* The screen preview is as wide as the paper, so the row heights measured on screen fit one sheet. */
+.calendar-print-sheet {
+  max-width: 60rem;
+}
+
+.calendar-print-sheet,
+.calendar-print-sheet * {
+  print-color-adjust: exact;
+}
+
+.calendar-print-event {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Seven columns cannot shrink to a phone; the sheet scrolls sideways instead. */
+@media screen {
+  .calendar-print-scroll {
+    overflow-x: auto;
+  }
+
+  .calendar-print-grid {
+    min-width: 40rem;
+  }
+}

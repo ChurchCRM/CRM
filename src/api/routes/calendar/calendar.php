@@ -17,6 +17,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\CalendarWriteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -242,8 +243,8 @@ function getUserCalendarFullCalendarEvents(Request $request, Response $response,
     $start = $request->getQueryParams()['start'];
     $end = $request->getQueryParams()['end'];
     $Events = EventQuery::create()
-        ->filterByStart(['min' => $start])
-        ->filterByEnd(['max' => $end])
+        ->filterByStart($end, Criteria::LESS_THAN)
+        ->filterByEnd(['min' => $start])
         ->filterByCalendar($calendar)
         ->find();
     if (!$Events) {

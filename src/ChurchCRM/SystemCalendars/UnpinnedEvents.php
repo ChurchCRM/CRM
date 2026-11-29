@@ -41,8 +41,8 @@ class UnpinnedEvents implements SystemCalendar
     public function getEvents(string $start, string $end): ObjectCollection
     {
         return EventQuery::create()
-            ->filterByStart(['min' => $start])
-            ->filterByEnd(['max' => $end])
+            ->filterByStart($end, Criteria::LESS_THAN)
+            ->filterByEnd(['min' => $start])
             ->useCalendarEventQuery(null, Criteria::LEFT_JOIN)
                 ->filterByCalendarId(null)
             ->endUse()

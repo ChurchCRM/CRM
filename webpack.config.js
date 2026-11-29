@@ -148,6 +148,7 @@ module.exports = {
     'event-checkin': './webpack/event-checkin',
     'event-calendars': './webpack/event-calendars',
     'external-calendar': './webpack/external-calendar',
+    'calendar-print': './webpack/calendar-print',
     'event-types': './webpack/event-types',
     'event-editor': './webpack/event-editor',
     'event-types-list': './webpack/event-types-list',
