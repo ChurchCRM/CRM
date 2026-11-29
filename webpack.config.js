@@ -131,6 +131,7 @@ module.exports = {
     'people-map-neighbors': './webpack/people/map-neighbors',
     'people-self-register': './webpack/people/self-register',
     'people-labels-modal': './webpack/people/labels-modal',
+    'people-attendance-report': './webpack/people/attendance-report.js',
     'people-sign-in-email': './webpack/people/sign-in-email.ts',
     'people-custom-fields-editor': './webpack/people/custom-fields-editor',
     'email-history-modal': './webpack/people/email-history-modal',
