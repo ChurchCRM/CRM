@@ -55,6 +55,7 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
 
         $value = ((array) $request->getParsedBody())['value'] ?? null;
         $classColumn = '(' . implode('|', UserSetting::SUNDAYSCHOOL_CLASS_COLUMNS) . ')';
+        $isoDate = '/^(\d{4}-\d{2}-\d{2})?$/';
         $formats = [
             'ui.locale' => '/^([a-z]{2,3}(_[A-Za-z0-9]{2,8})*)?$/',
             'ui.table.size' => '/^-?\d{1,4}$/',
@@ -63,7 +64,12 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
             'ui.dashboard.people.days' => '/^(7|14|30|60|90|180)$/',
             'ui.dashboard.finance.range' => '/^(days:(30|90|365)|fy|all)$/',
             UserSetting::SUNDAYSCHOOL_CLASS_HIDDEN_COLUMNS => '/^(' . $classColumn . '(,' . $classColumn . ')*)?$/',
+            UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY => $isoDate,
+            UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY => $isoDate,
         ];
+        for ($i = 1; $i <= 8; $i++) {
+            $formats[UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i] = $isoDate;
+        }
         if (
             !preg_match('/^[A-Za-z0-9_.-]{1,50}$/', $settingName)
             || !is_scalar($value)

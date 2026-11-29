@@ -31,6 +31,11 @@ class UserSetting extends BaseUserSetting
     /** Roster columns a user may hide on a Sunday School class page, in table order. */
     public const SUNDAYSCHOOL_CLASS_COLUMNS = ['grade', 'age', 'mobile', 'email', 'father', 'mother'];
 
+    /** Attendance-sheet dates this user last printed, ISO Y-m-d. No-school days append 1 to 8 to their key. */
+    public const SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY = 'sundayschool.attendance.firstSunday';
+    public const SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY = 'sundayschool.attendance.lastSunday';
+    public const SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL = 'sundayschool.attendance.noSchool';
+
     public function set(User $user, $name, $value): void
     {
         $this->setUser($user);

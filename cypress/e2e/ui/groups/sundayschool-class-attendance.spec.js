@@ -121,3 +121,51 @@ describe("Attendance portraits and configured initials", () => {
         });
     });
 });
+
+describe("Attendance sheet dates are remembered per user", () => {
+    const SETTING = "/api/user/1/setting/sundayschool.attendance";
+    const saved = (name) => cy.request(`${SETTING}.${name}`).its("body.value");
+    const submit = (fields) => cy.request({
+        method: "POST",
+        url: "/groups/sundayschool/reports",
+        form: true,
+        followRedirect: false,
+        body: { "GroupID[]": ANGELS_CLASS_GROUP_ID, ExtraStudents: 0, ExtraTeachers: 0, ...fields },
+    });
+    const names = ["firstSunday", "lastSunday", ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `noSchool${i}`)];
+
+    beforeEach(() => cy.setupAdminSession());
+
+    after(() => {
+        cy.setupAdminSession();
+        names.forEach((name) => cy.request("POST", `${SETTING}.${name}`, { value: "" }));
+    });
+
+    it("saves the dates and fills the form with them next time", () => {
+        submit({ FirstSunday: "2026-09-06", LastSunday: "2026-12-27", NoSchool1: "2026-11-29" })
+            .its("headers.location").should("include", "FirstSunday=2026-09-06");
+        saved("firstSunday").should("eq", "2026-09-06");
+        saved("lastSunday").should("eq", "2026-12-27");
+        saved("noSchool1").should("eq", "2026-11-29");
+        saved("noSchool2").should("eq", "");
+
+        cy.visit("/groups/sundayschool/reports");
+        cy.get("#FirstSunday").invoke("val").should("not.be.empty");
+        cy.get("#LastSunday").invoke("val").should("not.be.empty");
+        cy.get('input[name="NoSchool1"]').invoke("val").should("not.be.empty");
+        cy.get('input[name="NoSchool2"]').should("have.value", "");
+    });
+
+    it("keeps a saved date when the typed one does not parse and clears it when blank", () => {
+        submit({ FirstSunday: "2026-09-06", LastSunday: "2026-12-27", NoSchool1: "2026-11-29" });
+        submit({ FirstSunday: "not a date", LastSunday: "2026-12-27", NoSchool1: "" });
+        saved("firstSunday").should("eq", "2026-09-06");
+        saved("noSchool1").should("eq", "");
+    });
+
+    it("the settings API accepts only ISO dates for these keys", () => {
+        cy.request({ method: "POST", url: `${SETTING}.noSchool3`, body: { value: "11/29/2026" }, failOnStatusCode: false })
+            .its("status").should("eq", 400);
+        cy.request("POST", `${SETTING}.noSchool3`, { value: "2026-11-29" }).its("body.value").should("eq", "2026-11-29");
+    });
+});

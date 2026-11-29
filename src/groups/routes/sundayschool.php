@@ -11,7 +11,6 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
-use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\ClassAttendanceService;
 use ChurchCRM\Service\ClassListService;
@@ -329,20 +328,19 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     // Sunday School Reports
     $group->get('/reports', function (Request $request, Response $response) {
         $currentUser = AuthenticationManager::getCurrentUser();
-        $userRecord = UserQuery::create()->findPk($currentUser->getId());
 
         $groups = GroupQuery::create()
             ->orderByName(Criteria::ASC)
             ->filterByType(4)
             ->find();
 
+        $savedDate = static fn (string $name): string => DateTimeUtils::formatForDatePicker(DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name)));
         $calDates = [
-            'firstSunday' => $userRecord->getCalStart()?->format(DateTimeUtils::datePickerFormat()) ?? '',
-            'lastSunday'  => $userRecord->getCalEnd()?->format(DateTimeUtils::datePickerFormat()) ?? '',
+            'firstSunday' => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY),
+            'lastSunday'  => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY),
         ];
         for ($i = 1; $i <= 8; $i++) {
-            $getter = 'getCalNoSchool' . $i;
-            $calDates['noSchool' . $i] = $userRecord->$getter()?->format(DateTimeUtils::datePickerFormat()) ?? '';
+            $calDates['noSchool' . $i] = $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i);
         }
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -367,32 +365,23 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     $group->post('/reports', function (Request $request, Response $response) {
         $post = $request->getParsedBody();
         $currentUser = AuthenticationManager::getCurrentUser();
-        $userRecord = UserQuery::create()->findPk($currentUser->getId());
 
         $iFYID = FiscalYearUtils::getCurrentFiscalYearId();
 
         // A non-blank value that does not parse keeps the saved date; only a blank field clears it.
-        $dateOrKeep = static function (string $raw, ?string $current): ?string {
+        $saveDate = static function (string $name, string $raw) use ($currentUser): string {
             $raw = trim($raw);
-            if ($raw === '') {
-                return null;
-            }
+            $date = $raw === '' ? '' : (DateTimeUtils::normalizeDate($raw) ?: DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name)));
+            $currentUser->setSetting($name, $date);
 
-            return DateTimeUtils::normalizeDate($raw) ?: $current;
+            return $date;
         };
 
-        $dFirstSunday = $dateOrKeep((string) ($post['FirstSunday'] ?? ''), $userRecord->getCalStart('Y-m-d'));
-        $dLastSunday = $dateOrKeep((string) ($post['LastSunday'] ?? ''), $userRecord->getCalEnd('Y-m-d'));
-
-        // Save calendar settings to user record
-        $userRecord->setCalStart($dFirstSunday);
-        $userRecord->setCalEnd($dLastSunday);
+        $dFirstSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY, (string) ($post['FirstSunday'] ?? ''));
+        $dLastSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY, (string) ($post['LastSunday'] ?? ''));
         for ($i = 1; $i <= 8; $i++) {
-            $getter = 'getCalNoSchool' . $i;
-            $setter = 'setCalNoSchool' . $i;
-            $userRecord->$setter($dateOrKeep((string) ($post['NoSchool' . $i] ?? ''), $userRecord->$getter('Y-m-d')));
+            $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i, (string) ($post['NoSchool' . $i] ?? ''));
         }
-        $userRecord->save();
 
         // Build group ID list
         $groupIds = [];
