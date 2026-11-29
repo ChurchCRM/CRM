@@ -8,6 +8,8 @@ use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -30,15 +32,17 @@ class FamilyStatusService
     /**
      * Activate or deactivate a family together with its people.
      *
-     * The editor and the only administrator who can sign in are never deactivated this way.
+     * The editor and the only administrator who can sign in are never deactivated this way,
+     * and only an administrator changes people with a staff account or portal permissions.
      */
-    public function setFamilyActive(Family $family, bool $active, int $editorId): ?string
+    public function setFamilyActive(Family $family, bool $active, User $editor): ?string
     {
         if ($family->isActive() === $active) {
             return null;
         }
 
-        return Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME)->transaction(function () use ($family, $active, $editorId): ?string {
+        return Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME)->transaction(function () use ($family, $active, $editor): ?string {
+            $editorId = (int) $editor->getId();
             $this->saveFamilyStatus(
                 $family,
                 $active,
@@ -46,7 +50,7 @@ class FamilyStatusService
                 $editorId
             );
 
-            return $active ? $this->reactivateMembers($family, $editorId) : $this->deactivateMembers($family, $editorId);
+            return $active ? $this->reactivateMembers($family, $editor) : $this->deactivateMembers($family, $editor);
         });
     }
 
@@ -63,7 +67,18 @@ class FamilyStatusService
             return null;
         }
 
-        $family = FamilyQuery::create()->findPk($familyId);
+        // Locked so two edits to one family cannot each act on the other's stale view.
+        return Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME)->transaction(
+            fn (): ?string => $this->moveFamily($familyId, $isActive, $editorId)
+        );
+    }
+
+    private function moveFamily(int $familyId, bool $isActive, int $editorId): ?string
+    {
+        $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        PersonDeletionService::lockFamily($familyId, $connection);
+        $family = FamilyQuery::create()->findPk($familyId, $connection);
+        $family?->reload(false, $connection);
         if ($family === null || $family->isActive() === $isActive) {
             return null;
         }
@@ -93,11 +108,19 @@ class FamilyStatusService
             ->count() > 0;
     }
 
-    private function deactivateMembers(Family $family, int $editorId): ?string
+    /** Staff accounts and portal permissions are an administrator's to switch off or back on. */
+    private function isReservedForAdmin(Person $person, User $editor): bool
     {
+        return !$editor->isAdmin() && (new SignInEmailPolicy())->needsAdministrator($person);
+    }
+
+    private function deactivateMembers(Family $family, User $editor): ?string
+    {
+        $editorId = (int) $editor->getId();
         $userService = new UserService();
         $deactivated = [];
         $kept = [];
+        $reserved = [];
         foreach (PersonQuery::create()->filterByFamId($family->getId())->find() as $person) {
             if (!$this->isActiveMember($person)) {
                 continue;
@@ -105,6 +128,10 @@ class FamilyStatusService
             $personId = (int) $person->getId();
             if ($personId === $editorId || $userService->isLastSignInCapableAdmin($personId)) {
                 $kept[] = $person->getFullName();
+                continue;
+            }
+            if ($this->isReservedForAdmin($person, $editor)) {
+                $reserved[] = $person->getFullName();
                 continue;
             }
             $this->saveMemberStatus($person, false, $editorId);
@@ -118,24 +145,40 @@ class FamilyStatusService
         if ($kept !== []) {
             $messages[] = sprintf(gettext('Still active, because you cannot deactivate yourself or the only administrator who can sign in: %s.'), implode(', ', $kept));
         }
+        if ($reserved !== []) {
+            $messages[] = sprintf(gettext('Still active, because only an administrator can deactivate people with a staff account or portal permissions: %s.'), implode(', ', $reserved));
+        }
 
         return $messages === [] ? null : implode(' ', $messages);
     }
 
-    private function reactivateMembers(Family $family, int $editorId): ?string
+    private function reactivateMembers(Family $family, User $editor): ?string
     {
         $reactivated = [];
+        $reserved = [];
         $members = PersonQuery::create()
             ->filterByFamId($family->getId())
             ->filterByDateDeactivated(null, Criteria::ISNOTNULL)
             ->filterByLiving()
             ->find();
         foreach ($members as $person) {
-            $this->saveMemberStatus($person, true, $editorId);
+            if ($this->isReservedForAdmin($person, $editor)) {
+                $reserved[] = $person->getFullName();
+                continue;
+            }
+            $this->saveMemberStatus($person, true, (int) $editor->getId());
             $reactivated[] = $person->getFullName();
         }
 
-        return $reactivated === [] ? null : sprintf(gettext('Reactivated with the family: %s.'), implode(', ', $reactivated));
+        $messages = [];
+        if ($reactivated !== []) {
+            $messages[] = sprintf(gettext('Reactivated with the family: %s.'), implode(', ', $reactivated));
+        }
+        if ($reserved !== []) {
+            $messages[] = sprintf(gettext('Still inactive, because only an administrator can reactivate people with a staff account or portal permissions: %s.'), implode(', ', $reserved));
+        }
+
+        return $messages === [] ? null : implode(' ', $messages);
     }
 
     private function saveFamilyStatus(Family $family, bool $active, string $noteText, int $editorId): void

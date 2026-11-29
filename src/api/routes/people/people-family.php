@@ -302,7 +302,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      * @OA\Post(
      *     path="/family/{familyId}/activate/{status}",
      *     summary="Activate or deactivate a family",
-     *     description="Pass status=true to activate or status=false to deactivate the family. Its people follow: deactivating deactivates each active member (never the caller or the only administrator who can sign in), activating reactivates each living deactivated member.",
+     *     description="Pass status=true to activate or status=false to deactivate the family. Its people follow: deactivating deactivates each active member (never the caller or the only administrator who can sign in), activating reactivates each living deactivated member. People with a staff account or portal permissions change only when the caller is an administrator.",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
@@ -330,7 +330,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Invalid status'), [], 400);
         }
 
-        $message = (new FamilyStatusService())->setFamilyActive($family, $newStatus, AuthenticationManager::getCurrentUser()->getId());
+        $message = (new FamilyStatusService())->setFamilyActive($family, $newStatus, AuthenticationManager::getCurrentUser());
 
         return SlimUtils::renderJSON($response, ['success' => true, 'message' => $message]);
     })->add(EditRecordsRoleAuthMiddleware::class);

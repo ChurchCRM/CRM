@@ -65,8 +65,8 @@ const toggleOnFamilyPage = (family) => {
 };
 
 const readAlert = (text) => {
-    cy.contains(".bootbox-body", text).should("be.visible");
-    cy.get(".bootbox-accept").click();
+    // The confirm dialog may still be fading out behind the alert.
+    cy.contains(".bootbox", text).should("be.visible").find(".bootbox-accept").click();
     cy.get(".bootbox").should("not.exist");
 };
 
