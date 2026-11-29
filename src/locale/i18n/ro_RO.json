@@ -7083,5 +7083,6 @@
   "Understand how ChurchCRM is installed and run": "Înțelegeți cum este instalat și rulat ChurchCRM",
   "Not CSP-ready": "Nu este pregătit pentru CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Unele pagini pot să nu funcționeze. Dacă se defectează, dezactivați Politica de securitate a conținutului în Comutatoare de caracteristici.",
-  "No additional filters applied.": "Nu sunt aplicate filtre suplimentare."
+  "No additional filters applied.": "Nu sunt aplicate filtre suplimentare.",
+  "Columns": "Coloane"
 }

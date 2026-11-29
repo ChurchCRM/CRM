@@ -7118,5 +7118,6 @@
   "Understand how ChurchCRM is installed and run": "Zistite, ako je ChurchCRM nainštalovaný a spustený",
   "Not CSP-ready": "Nepripravené na CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Niektoré stránky nemusia fungovať. Ak prestanú fungovať, vypnite Content Security Policy v sekcii Prepínače funkcií.",
-  "No additional filters applied.": "Neboli použité žiadne ďalšie filtre."
+  "No additional filters applied.": "Neboli použité žiadne ďalšie filtre.",
+  "Columns": "Stĺpce"
 }
