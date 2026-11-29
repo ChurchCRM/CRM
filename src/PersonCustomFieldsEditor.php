@@ -4,14 +4,18 @@ require_once __DIR__ . '/Include/Config.php';
 require_once __DIR__ . '/Include/PageInit.php';
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonCustomTableMap;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 // Security: user must be administrator to use this page
 AuthenticationManager::redirectHomeIfNotAdmin();
@@ -38,25 +42,19 @@ require_once __DIR__ . '/Include/Header.php'; ?>
     // Does the user want to save changes to text fields?
     if (isset($_POST['SaveChanges'])) {
         // Fill in the other needed custom field data arrays not gathered from the form submit
-        $sSQL = 'SELECT * FROM person_custom_master ORDER BY custom_Order';
-        $rsCustomFields = RunQuery($sSQL);
-        $numRows = mysqli_num_rows($rsCustomFields);
+        $customMasters = PersonCustomMasterQuery::create()->orderByOrder()->find();
+        $numRows = count($customMasters);
 
-        for ($row = 1; $row <= $numRows; $row++) {
-            $aRow = mysqli_fetch_array($rsCustomFields, MYSQLI_BOTH);
-            extract($aRow);
-
-            $aFieldFields[$row] = $custom_Field;
-            $aTypeFields[$row] = $type_ID;
-            if (isset($custom_Special)) {
-                $aSpecialFields[$row] = $custom_Special;
-            } else {
-                $aSpecialFields[$row] = 'NULL';
-            }
+        $row = 1;
+        foreach ($customMasters as $customField) {
+            $aFieldFields[$row] = $customField->getId();
+            $aTypeFields[$row] = $customField->getTypeId();
+            $aSpecialFields[$row] = $customField->getSpecial();
+            $row++;
         }
 
         for ($iFieldID = 1; $iFieldID <= $numRows; $iFieldID++) {
-            $aNameFields[$iFieldID] = InputUtils::legacyFilterInput($_POST[$iFieldID . 'name']);
+            $aNameFields[$iFieldID] = InputUtils::sanitizeText($_POST[$iFieldID . 'name']);
 
             if (strlen($aNameFields[$iFieldID]) === 0) {
                 $aNameErrors[$iFieldID] = true;
@@ -98,48 +96,26 @@ require_once __DIR__ . '/Include/Header.php'; ?>
     } else {
         // Check if we're adding a field
         if (isset($_POST['AddField'])) {
-            $newFieldType = InputUtils::legacyFilterInput($_POST['newFieldType'], 'int');
-            $newFieldName = InputUtils::legacyFilterInput($_POST['newFieldName']);
+            $newFieldType = InputUtils::filterInt($_POST['newFieldType']);
+            $newFieldName = InputUtils::sanitizeText($_POST['newFieldName']);
             $newFieldSec = InputUtils::legacyFilterInput($_POST['newFieldSec'], 'int');
 
             if (strlen($newFieldName) === 0) {
                 $bNewNameError = true;
-            } elseif (strlen($newFieldType) === 0 || $newFieldType < 1) {
-                // This should never happen, but check anyhow.
-                // $bNewTypeError = true;
-            } else {
-                $sSQL = 'SELECT custom_Name FROM person_custom_master';
-                $rsCustomNames = RunQuery($sSQL);
-                while ($aRow = mysqli_fetch_array($rsCustomNames)) {
-                    if ($aRow[0] == $newFieldName) {
-                        $bDuplicateNameError = true;
-                        break;
-                    }
-                }
+            } elseif (isset(CustomFieldService::COLUMN_TYPES[$newFieldType])) {
+                $bDuplicateNameError = PersonCustomMasterQuery::create()->filterByName($newFieldName)->count() > 0;
 
                 if (!$bDuplicateNameError) {
-                    $connection = Bootstrapper::getMysqliConnection();
-                    // Find the highest existing field number in the table to determine the next free one.
-                    // This is essentially an auto-incrementing system where deleted numbers are not re-used.
-                    $fields = mysqli_query($connection, 'SHOW COLUMNS FROM person_custom');
-                    $last = mysqli_num_rows($fields) - 1;
-
-                    // Set the new field number based on the highest existing.  Chop off the"c" at the beginning of the old one's name.
-                    // The"c#" naming scheme is necessary because MySQL 3.23 doesn't allow numeric-only field (table column) names.
-                    $fields = mysqli_query($connection, 'SELECT * FROM person_custom');
-                    $fieldInfo = mysqli_fetch_field_direct($fields, $last);
-                    $newFieldNum = (int) mb_substr($fieldInfo->name, 1) + 1;
+                    $customFieldService = new CustomFieldService();
+                    ['column' => $column, 'order' => $newOrderID] = $customFieldService->getNextFieldColumn(PersonCustomTableMap::TABLE_NAME);
+                    $customFieldService->addFieldColumn(PersonCustomTableMap::TABLE_NAME, $column, $newFieldType);
 
                     // If we're inserting a new custom-list type field, create a new list and get its ID
                     if ($newFieldType == 12) {
                         // Get the first available lst_ID for insertion.  lst_ID 0-9 are reserved for permanent lists.
-                        $sSQL = 'SELECT MAX(lst_ID) FROM list_lst';
-                        $aTemp = mysqli_fetch_array(RunQuery($sSQL));
-                        if ($aTemp[0] > 9) {
-                            $newListID = $aTemp[0] + 1;
-                        } else {
-                            $newListID = 10;
-                        }
+                        $maxList = ListOptionQuery::create()->orderById(Criteria::DESC)->findOne();
+                        $maxListId = (int) ($maxList?->getId() ?? 0);
+                        $newListID = $maxListId > 9 ? $maxListId + 1 : 10;
 
                         // Insert into the lists table with an example option.
                         $listOption = new ListOption();
@@ -153,61 +129,15 @@ require_once __DIR__ . '/Include/Header.php'; ?>
                     } // end if ($newFieldType == 12)
 
                     // Insert into the master table via ORM (avoids SQL injection from user-supplied field name/type)
-                    $newOrderID = $last + 1;
                     $personCustomMaster = new PersonCustomMaster();
                     $personCustomMaster
                         ->setOrder($newOrderID)
-                        ->setId('c' . $newFieldNum)
+                        ->setId($column)
                         ->setName($newFieldName)
                         ->setSpecial($newFieldType == 12 ? $newListID : null)
                         ->setFieldSecurity($newFieldSec)
                         ->setTypeId($newFieldType);
                     $personCustomMaster->save();
-
-                        // Insert into the custom fields table
-                    // $newFieldNum is (int)-cast from a DB column count; DDL identifiers cannot be parameterised.
-                    $sSQL = 'ALTER TABLE person_custom ADD c' . $newFieldNum . ' '; // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
-
-                    switch ($newFieldType) {
-                        case 1:
-                            $sSQL .="ENUM('false', 'true')";
-                            break;
-                        case 2:
-                            $sSQL .= 'DATE';
-                            break;
-                        case 3:
-                            $sSQL .= 'VARCHAR(50)';
-                            break;
-                        case 4:
-                            $sSQL .= 'VARCHAR(100)';
-                            break;
-                        case 5:
-                            $sSQL .= 'TEXT';
-                            break;
-                        case 6:
-                            $sSQL .= 'YEAR';
-                            break;
-                        case 7:
-                            $sSQL .="ENUM('winter', 'spring', 'summer', 'fall')";
-                            break;
-                        case 8:
-                            $sSQL .= 'INT';
-                            break;
-                        case 9:
-                            $sSQL .= 'MEDIUMINT(9)';
-                            break;
-                        case 10:
-                            $sSQL .= 'DECIMAL(10,2)';
-                            break;
-                        case 11:
-                            $sSQL .= 'VARCHAR(30)';
-                            break;
-                        case 12:
-                            $sSQL .= 'TINYINT(4)';
-                    }
-
-                    $sSQL .= ' DEFAULT NULL ;';
-                    RunQuery($sSQL); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
 
                     $bNewNameError = false;
                 }
@@ -215,33 +145,33 @@ require_once __DIR__ . '/Include/Header.php'; ?>
         }
 
         // Get data for the form as it now exists..
-        $sSQL = 'SELECT * FROM person_custom_master ORDER BY custom_Order';
+        $customMasters = PersonCustomMasterQuery::create()->orderByOrder()->find();
+        $numRows = count($customMasters);
 
-        $rsCustomFields = RunQuery($sSQL);
-        $numRows = mysqli_num_rows($rsCustomFields);
-
-        // Create arrays of the fields.
-        for ($row = 1; $row <= $numRows; $row++) {
-            $aRow = mysqli_fetch_array($rsCustomFields, MYSQLI_BOTH);
-            extract($aRow);
-
-            $aNameFields[$row] = $custom_Name;
-            $aSpecialFields[$row] = $custom_Special;
-            $aFieldFields[$row] = $custom_Field;
-            $aTypeFields[$row] = $type_ID;
-            $aFieldSecurity[$row] = $custom_FieldSec;
+        $row = 1;
+        foreach ($customMasters as $customField) {
+            $aNameFields[$row] = $customField->getName();
+            $aSpecialFields[$row] = $customField->getSpecial();
+            $aFieldFields[$row] = $customField->getId();
+            $aTypeFields[$row] = $customField->getTypeId();
+            $aFieldSecurity[$row] = $customField->getFieldSecurity();
+            $row++;
         }
     }
     // Prepare Security Group list
-    $sSQL = 'SELECT * FROM list_lst WHERE lst_ID = 5 ORDER BY lst_OptionSequence';
-    $rsSecurityGrp = RunQuery($sSQL);
     $aSecurityType = [];
-
     $aSecurityGrp = [];
-    while ($aRow = mysqli_fetch_array($rsSecurityGrp)) {
-        $aSecurityGrp[] = $aRow;
-        extract($aRow);
-        $aSecurityType[$lst_OptionID] = $lst_OptionName;
+    foreach (ListOptionQuery::create()->filterById(5)->orderByOptionSequence()->find() as $option) {
+        $aSecurityGrp[] = [
+            'lst_OptionID' => $option->getOptionId(),
+            'lst_OptionName' => $option->getOptionName(),
+        ];
+        $aSecurityType[$option->getOptionId()] = $option->getOptionName();
+    }
+
+    $personFieldGroups = [];
+    foreach (GroupQuery::create()->orderByName()->find() as $group) {
+        $personFieldGroups[] = ['grp_ID' => $group->getId(), 'grp_Name' => $group->getName()];
     }
     function GetSecurityList($aSecGrp, $fld_name, $currOpt = 'bAll')
     {
@@ -380,17 +310,12 @@ require_once __DIR__ . '/Include/Header.php'; ?>
                                     echo '<select name="' . $row . 'special" class="form-select form-select-sm">';
                                     echo '<option value="0" selected>' . gettext('Select a group') . '</option>';
 
-                                    $sSQL = 'SELECT grp_ID,grp_Name FROM group_grp ORDER BY grp_Name';
-                                    $rsGroupList = RunQuery($sSQL);
-
-                                    while ($aRow = mysqli_fetch_array($rsGroupList)) {
-                                        extract($aRow);
-
-                                        echo '<option value="' . htmlspecialchars($grp_ID, ENT_QUOTES, 'UTF-8') . '"';
-                                        if ($aSpecialFields[$row] == $grp_ID) {
+                                    foreach ($personFieldGroups as $groupOption) {
+                                        echo '<option value="' . htmlspecialchars($groupOption['grp_ID'], ENT_QUOTES, 'UTF-8') . '"';
+                                        if ($aSpecialFields[$row] == $groupOption['grp_ID']) {
                                             echo ' selected';
                                         }
-                                        echo '>' . htmlspecialchars($grp_Name, ENT_QUOTES, 'UTF-8') . '</option>';
+                                        echo '>' . htmlspecialchars($groupOption['grp_Name'], ENT_QUOTES, 'UTF-8') . '</option>';
                                     }
 
                                     echo '</select>';

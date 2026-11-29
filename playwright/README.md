@@ -31,7 +31,9 @@ npm run docker:ci:new-system:down   # tear down the instance when you're done
    `localhost`; an IP address can't carry them.
 
    Mailpit binds `MAILSERVER_PORT` and `MAILSERVER_GUI_PORT`, 1025 and 8025
-   by default: the dev and test stacks' ports. Start the pipeline on its own
+   by default: the dev and test stacks' ports. Only one ChurchCRM stack runs
+   at a time: stop the main stack first (`docker compose -p docker stop`) and
+   start it again after the teardown. Start the pipeline on its own
    compose project and Mailpit ports, and run the captures with the same
    `MAILSERVER_GUI_PORT` (or `CHURCHCRM_MAILPIT_URL`) so they read that
    Mailpit:

@@ -40,19 +40,27 @@ runs:
           FLAGS="$FLAGS --no-dev"
         fi
 
-        # Retry: transient GitHub API 500s on package zipball downloads are
-        # common, and --no-interaction disables composer's own source-fallback
-        # retry.
-        for attempt in 1 2 3; do
+        # Retry with backoff: transient GitHub API 500s on package zipball
+        # downloads are common, and --no-interaction disables composer's own
+        # source-fallback retry. Downloads can also hit codeload HTTP 429
+        # rate limits, which a fixed 5s wait cannot outlast (run 46163809725:
+        # all 3 attempts inside ~47s hit the same 429 for mpdf/mpdf), so the
+        # waits grow: 15s, 45s, then 120s before the final attempt.
+        for attempt in 1 2 3 4; do
           if (cd src && composer install $FLAGS); then
             break
           fi
-          if [ "$attempt" -eq 3 ]; then
-            echo "::error::composer install failed after 3 attempts"
+          if [ "$attempt" -eq 4 ]; then
+            echo "::error::composer install failed after 4 attempts"
             exit 1
           fi
-          echo "::warning::composer install failed (attempt $attempt/3); retrying in 5s"
-          sleep 5
+          case "$attempt" in
+            1) wait=15 ;;
+            2) wait=45 ;;
+            *) wait=120 ;;
+          esac
+          echo "::warning::composer install failed (attempt $attempt/4); retrying in ${wait}s"
+          sleep "$wait"
         done
       env:
         COMPOSER_MEMORY_LIMIT: -1

@@ -7,14 +7,12 @@ and `docker/production/compose.yaml`.
 Stable releases publish `churchcrm/crm:<version>-php8-apache` and
 `churchcrm/crm:<version>-php8-fpm`. Only the release currently marked latest on
 GitHub updates `latest-php8-apache` / `latest-php8-fpm`, and `latest`, which is
-the Apache image. Prefer a version tag or image digest for production
-deployments. Re-running a build can replace a version tag; DockerHub tag
-immutability is a separate registry policy. The one exception is the production
-compose file: `docker/production/compose.yaml` intentionally tracks
-`latest-php8-apache` rather than a versioned tag, per the latest-only support
-policy (anything outside latest is unsupported, and an unstable build gets
-deleted or fast-followed), so new compose deployments always land on the
-current release without a per-release pin bump.
+the Apache image. The latest stable Apache build and
+[docker/production/compose.yaml](production/compose.yaml) are the standard
+ChurchCRM install for VPS and managed container hosting. Production Compose
+tracks `latest-php8-apache`. ChurchCRM support covers the latest stable Apache
+build. The church or hosting provider maintains the host OS, reverse proxy,
+and TLS. See [decision #11753](https://github.com/ChurchCRM/CRM/issues/11753).
 
 Apache is the supported variant. The FPM tags are published, but they require a
 web server in front and ChurchCRM's routing depends on Apache's rewrite rules,
@@ -118,10 +116,10 @@ Dockerfiles and workflow helpers. Human publication of a draft triggers the
 normal release event. Workflow runs are serialized; GitHub concurrency retains
 only one pending run, so rerun any displaced release explicitly.
 
-PHP image references pin PHP 8.4.27, Debian Trixie and the multi-platform digest.
+PHP image references pin PHP 8.5.13, Debian Trixie and the multi-platform digest.
 Update both the tag and digest together, keep builder and runtime references
 identical, and rerun production image tests. The `PHP_IMAGE` build argument must
-remain a compatible PHP 8.4+ image of the same server flavor and Debian suite.
+remain a compatible PHP 8.5 image of the same server flavor and Debian suite.
 Pinning does not replace regular security updates. Debian packages are still
 resolved from live repositories, so builds are not bit-for-bit reproducible.
 
