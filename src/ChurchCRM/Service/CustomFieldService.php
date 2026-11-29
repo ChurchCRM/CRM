@@ -228,22 +228,76 @@ class CustomFieldService
     }
 
     /**
-     * Gives a member's group property values (`groupprop_N`) to another member of the same
-     * group. A member who already has values keeps them, and the first member's are removed.
+     * Compares two members' values for one group's properties (`groupprop_N`), in property
+     * order. A value only the second member holds is a fill; two different values are a conflict.
+     *
+     * @return array{conflicts: list<array{id: string, name: string, winner: string, duplicate: string}>, fills: list<array{id: string, name: string, value: string}>}
      */
-    public function moveGroupPropertyValues(int $groupId, int $fromPersonId, int $toPersonId): void
+    public function compareGroupPropertyValues(int $groupId, int $winnerId, int $duplicateId): array
+    {
+        $rows = $this->getGroupPropertyValues($groupId, [$winnerId, $duplicateId]);
+        $result = ['conflicts' => [], 'fills' => []];
+        if (!isset($rows[$duplicateId], $rows[$winnerId])) {
+            return $result;
+        }
+        foreach (GroupPropMasterQuery::create()->filterByGrpId($groupId)->orderByPropId()->find() as $property) {
+            $id = $property->getField();
+            $winnerValue = trim((string) ($rows[$winnerId][$id] ?? ''));
+            $duplicateValue = trim((string) ($rows[$duplicateId][$id] ?? ''));
+            if ($duplicateValue === '' || $duplicateValue === $winnerValue) {
+                continue;
+            }
+            $display = fn (string $value): string => (string) CustomFieldUtils::display((int) $property->getTypeId(), $value, $property->getSpecial());
+            if ($winnerValue === '') {
+                $result['fills'][] = ['id' => $id, 'name' => (string) $property->getName(), 'value' => $display($duplicateValue)];
+            } else {
+                $result['conflicts'][] = ['id' => $id, 'name' => (string) $property->getName(), 'winner' => $display($winnerValue), 'duplicate' => $display($duplicateValue)];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Gives a member's group property values (`groupprop_N`) to another member of the same
+     * group. When both have values, the second member keeps theirs, takes each value they lack,
+     * and takes the first member's value for the properties listed in $takeFromDuplicate; the
+     * first member's row is then removed.
+     *
+     * @param string[] $takeFromDuplicate property ids (c1, c2, ...)
+     */
+    public function moveGroupPropertyValues(int $groupId, int $fromPersonId, int $toPersonId, array $takeFromDuplicate = []): void
     {
         $table = 'groupprop_' . $groupId;
-        $this->assertTable($table);
-        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
-
-        $existing = $connection->prepare('SELECT COUNT(*) FROM `' . $table . '` WHERE per_ID = ?');
-        $existing->execute([$toPersonId]);
-        if ((int) $existing->fetchColumn() > 0) {
-            $connection->prepare('DELETE FROM `' . $table . '` WHERE per_ID = ?')->execute([$fromPersonId]);
-        } else {
-            $connection->prepare('UPDATE `' . $table . '` SET per_ID = ? WHERE per_ID = ?')->execute([$toPersonId, $fromPersonId]);
+        $rows = $this->getGroupPropertyValues($groupId, [$fromPersonId, $toPersonId]);
+        if (!isset($rows[$fromPersonId])) {
+            return;
         }
+        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        $from = (new Criteria(PersonCustomTableMap::DATABASE_NAME))->setPrimaryTableName($table);
+        $from->add($table . '.per_ID', $fromPersonId);
+
+        if (!isset($rows[$toPersonId])) {
+            $rekey = new Criteria(PersonCustomTableMap::DATABASE_NAME);
+            $rekey->add($table . '.per_ID', $toPersonId);
+            $from->doUpdate($rekey, $connection);
+
+            return;
+        }
+
+        $values = [];
+        foreach ($rows[$fromPersonId] as $column => $value) {
+            if ($column === 'per_ID' || trim((string) $value) === '') {
+                continue;
+            }
+            if (trim((string) ($rows[$toPersonId][$column] ?? '')) === '' || in_array($column, $takeFromDuplicate, true)) {
+                $values[(string) $column] = (string) $value;
+            }
+        }
+        if ($values !== []) {
+            $this->updateColumns($table, 'per_ID', $toPersonId, $values);
+        }
+        $from->doDelete($connection);
     }
 
     /**

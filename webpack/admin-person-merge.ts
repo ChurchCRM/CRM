@@ -72,6 +72,7 @@ async function merge(form: HTMLFormElement): Promise<void> {
         winnerId: Number(form.dataset.winnerId),
         duplicateId: Number(form.dataset.duplicateId),
         picks: picks(form),
+        planHash: form.dataset.planHash ?? "",
         confirmNoHead: (document.getElementById("merge-confirm-no-head") as HTMLInputElement | null)?.checked === true,
       }),
     });

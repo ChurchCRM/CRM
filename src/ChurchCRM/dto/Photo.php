@@ -233,15 +233,19 @@ class Photo
 
     /**
      * Gives the uploaded photo to another record of the same type when that record has none,
-     * then removes this record's photo files.
+     * then removes this record's photo files. Returns false, and removes nothing, when the
+     * photo could not be moved.
      */
-    public function moveTo(int $id): void
+    public function moveTo(int $id): bool
     {
         if ($this->photoURI !== null && !(new self($this->photoType, $id))->hasUploadedPhoto()) {
             $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-            rename($this->photoURI, SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $id . '.' . $extension);
+            if (!rename($this->photoURI, SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $id . '.' . $extension)) {
+                return false;
+            }
         }
-        $this->delete();
+
+        return $this->delete();
     }
 
     /**

@@ -91,6 +91,7 @@ $headlessText = static fn (array $families): string => $families === []
                   data-duplicate-name="<?= InputUtils::escapeAttribute($plan['duplicate']['name']) ?>"
                   data-winner-name="<?= InputUtils::escapeAttribute($plan['winner']['name']) ?>"
                   data-csrf-token="<?= InputUtils::escapeAttribute((string) $csrfToken) ?>"
+                  data-plan-hash="<?= InputUtils::escapeAttribute($plan['planHash']) ?>"
                   data-headless-winner="<?= InputUtils::escapeAttribute($headlessText($plan['headless']['winner'])) ?>"
                   data-headless-duplicate="<?= InputUtils::escapeAttribute($headlessText($plan['headless']['duplicate'])) ?>">
                 <div class="card mb-3" id="merge-conflicts">

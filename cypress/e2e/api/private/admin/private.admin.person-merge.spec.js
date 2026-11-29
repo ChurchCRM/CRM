@@ -10,6 +10,9 @@ import {
 
 const LAST_NAME = "Mergeapi";
 
+const previewMerge = (winnerId, duplicateId) =>
+    cy.makePrivateAdminAPICall("GET", `/admin/api/person-merge/preview?winner=${winnerId}&duplicate=${duplicateId}`, null, 200).its("body");
+
 const readPerson = (id) => cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 200).its("body");
 
 const createPaymentForFamily = (familyId, groupKeys) =>
@@ -90,18 +93,38 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     });
 
     it("refuses to strand a family's giving on a family with no members", () => {
-        cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId: ids.winner, duplicateId: ids.solo }, 409)
+        cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId: ids.winner, duplicateId: ids.solo, planHash: "unseen" }, 409)
             .its("body.message")
             .should("contain", "Merge the two families first");
         readPerson(ids.solo).its("FirstName").should("equal", `Solo${suffix}`);
     });
 
+    it("refuses a merge confirmed against a plan that no longer matches the records", () => {
+        cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId: ids.winner, duplicateId: ids.duplicate, planHash: "0".repeat(64) }, 409)
+            .its("body.message")
+            .should("contain", "Review the merge again");
+        readPerson(ids.duplicate).its("Email").should("equal", `jordan.dup${suffix}@example.test`);
+    });
+
     it("moves everything to the kept person, takes the picked values, removes the duplicate and records the merge", () => {
-        cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", {
-            winnerId: ids.winner,
-            duplicateId: ids.duplicate,
-            picks: { "person:Email": "duplicate", [`group:${groupId}`]: "duplicate" },
-        }, 200).then(({ body }) => {
+        previewMerge(ids.winner, ids.duplicate).then((plan) => {
+            expect(plan.blockers).to.deep.equal([]);
+            const conflict = plan.conflicts.find((row) => row.key === "person:Email");
+            expect(conflict.winner).to.equal(`jordan.keep${suffix}@example.test`);
+            expect(conflict.duplicate).to.equal(`jordan.dup${suffix}@example.test`);
+            expect(plan.conflicts.map((row) => row.key)).to.include(`group:${groupId}`);
+            expect(plan.fills.map((row) => row.label)).to.include("Work Phone");
+            const listed = Object.fromEntries(plan.moves.map((kind) => [kind.label, kind.count]));
+            expect(listed["Attendance and check-ins"]).to.equal(2);
+            expect(listed["Volunteer assignments"]).to.equal(1);
+
+            return cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", {
+                winnerId: ids.winner,
+                duplicateId: ids.duplicate,
+                picks: { "person:Email": "duplicate", [`group:${groupId}`]: "duplicate" },
+                planHash: plan.planHash,
+            }, 200);
+        }).then(({ body }) => {
             expect(body.url).to.match(new RegExp(`/people/view/${ids.winner}$`));
             const moved = Object.fromEntries(body.moved.map((kind) => [kind.label, kind.count]));
             expect(moved["Attendance and check-ins"]).to.equal(2);

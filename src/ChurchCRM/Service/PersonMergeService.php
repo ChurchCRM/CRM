@@ -91,7 +91,8 @@ final class PersonMergeService
      *     moves: list<array{label: string, count: int}>,
      *     account: list<string>,
      *     warnings: list<string>,
-     *     headless: array{winner: list<string>, duplicate: list<string>}
+     *     headless: array{winner: list<string>, duplicate: list<string>},
+     *     planHash: string
      * }
      */
     public function preview(Person $winner, Person $duplicate, int $actorId, ?ConnectionInterface $con = null): array
@@ -137,8 +138,17 @@ final class PersonMergeService
         foreach ($this->groupRoleConflicts((int) $winner->getId(), (int) $duplicate->getId(), $con) as $groupId => [$name, $winnerRole, $duplicateRole]) {
             $conflicts[] = ['key' => 'group:' . $groupId, 'label' => sprintf(gettext('Role in %s'), $name), 'winner' => $winnerRole, 'duplicate' => $duplicateRole];
         }
+        foreach ($this->sharedGroupsWithProperties((int) $winner->getId(), (int) $duplicate->getId(), $con) as $groupId => $groupName) {
+            $values = (new CustomFieldService())->compareGroupPropertyValues($groupId, (int) $winner->getId(), (int) $duplicate->getId());
+            foreach ($values['conflicts'] as $field) {
+                $conflicts[] = ['key' => 'groupprop:' . $groupId . ':' . $field['id'], 'label' => $groupName . ': ' . $field['name'], 'winner' => $field['winner'], 'duplicate' => $field['duplicate']];
+            }
+            foreach ($values['fills'] as $field) {
+                $fills[] = ['label' => $groupName . ': ' . $field['name'], 'value' => $field['value']];
+            }
+        }
 
-        return [
+        $plan = [
             'winner' => $this->summary($winner, $winnerUser),
             'duplicate' => $this->summary($duplicate, $duplicateUser),
             'blockers' => $this->blockers($winner, $duplicate, $winnerUser, $duplicateUser, $actorId, $con),
@@ -152,36 +162,73 @@ final class PersonMergeService
                 'duplicate' => $this->familiesLeftWithoutHead($winner, $duplicate, true, $con),
             ],
         ];
+        $plan['planHash'] = self::hashPlan($plan);
+
+        return $plan;
+    }
+
+    /**
+     * Fingerprint of everything the confirmation shows about the outcome: values, fills,
+     * counts, the login outcome and the warnings. A merge runs only against the same plan.
+     *
+     * @param array<string, mixed> $plan
+     */
+    private static function hashPlan(array $plan): string
+    {
+        return hash('sha256', (string) json_encode([
+            (int) $plan['winner']['id'],
+            (int) $plan['duplicate']['id'],
+            $plan['conflicts'],
+            $plan['fills'],
+            $plan['moves'],
+            $plan['account'],
+            $plan['warnings'],
+            $plan['headless'],
+        ]));
     }
 
     /**
      * Merges the duplicate into the winner and removes the duplicate.
      *
      * @param array<string, string> $picks conflict key => TAKE_DUPLICATE for each conflict the duplicate's value wins
+     * @param string $planHash the `planHash` of the preview the administrator confirmed
      *
      * @return list<array{label: string, count: int}> what moved, by kind
      */
-    public function merge(int $winnerId, int $duplicateId, array $picks, bool $confirmNoHead, int $actorId): array
+    public function merge(int $winnerId, int $duplicateId, array $picks, bool $confirmNoHead, string $planHash, int $actorId): array
     {
         if ($winnerId === $duplicateId) {
             throw new PersonMergeBlockedException(gettext('Choose two different people to merge.'));
         }
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $changed = gettext('The two records changed since the confirmation was shown. Review the merge again.');
+        // Read before the transaction opens, so its snapshot starts after the locks below.
+        $familyIds = $this->familyIds([$winnerId, $duplicateId], $con);
         $pooling = Propel::isInstancePoolingEnabled();
         Propel::disableInstancePooling();
         $con->beginTransaction();
         try {
+            // Family rows first, then people, the order note writers and deletion use.
+            foreach ($familyIds as $familyId) {
+                PersonDeletionService::lockFamily($familyId, $con);
+            }
             PersonDeletionService::lockPeople([$winnerId, $duplicateId], $con);
             $winner = PersonQuery::create()->findPk($winnerId, $con);
             $duplicate = PersonQuery::create()->findPk($duplicateId, $con);
             if ($winner === null || $duplicate === null) {
                 throw new PersonMergeBlockedException(gettext('One of the two people no longer exists.'));
             }
+            if ($this->familyIds([$winnerId, $duplicateId], $con) !== $familyIds) {
+                throw new PersonMergeBlockedException($changed);
+            }
 
             $plan = $this->preview($winner, $duplicate, $actorId, $con);
             if ($plan['blockers'] !== []) {
                 throw new PersonMergeBlockedException(implode(' ', $plan['blockers']));
+            }
+            if (!hash_equals($plan['planHash'], $planHash)) {
+                throw new PersonMergeBlockedException($changed);
             }
             $conflictKeys = array_column($plan['conflicts'], 'key');
             $taken = [];
@@ -190,7 +237,7 @@ final class PersonMergeService
                     continue;
                 }
                 if (!in_array($key, $conflictKeys, true)) {
-                    throw new PersonMergeBlockedException(gettext('The two records changed since the confirmation was shown. Review the merge again.'));
+                    throw new PersonMergeBlockedException($changed);
                 }
                 $taken[] = (string) $key;
             }
@@ -229,10 +276,45 @@ final class PersonMergeService
         }
 
         // Files cannot roll back, so the photo moves only after the merge has committed.
-        $photo->moveTo($winnerId);
+        if (!$photo->moveTo($winnerId)) {
+            LoggerUtils::getAppLogger()->error('Merged person photo could not be moved; it stays under the removed id', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId]);
+        }
         LoggerUtils::getAppLogger()->info('Person records merged', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId, 'actorId' => $actorId]);
 
         return $plan['moves'];
+    }
+
+    /**
+     * @param int[] $personIds
+     *
+     * @return list<int> the families these people belong to, sorted
+     */
+    private function familyIds(array $personIds, ConnectionInterface $con): array
+    {
+        $ids = array_map('intval', PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
+        $ids = array_values(array_unique(array_filter($ids)));
+        sort($ids);
+
+        return $ids;
+    }
+
+    /**
+     * Groups with group-specific properties that both people belong to.
+     *
+     * @return array<int, string> group id => group name
+     */
+    private function sharedGroupsWithProperties(int $winnerId, int $duplicateId, ?ConnectionInterface $con): array
+    {
+        $groups = [];
+        foreach (Person2group2roleP2g2rQuery::create()->filterByPersonId($duplicateId)->find($con) as $membership) {
+            $group = GroupQuery::create()->findPk($membership->getGroupId(), $con);
+            if ($group !== null && $group->getHasSpecialProps()
+                && Person2group2roleP2g2rQuery::create()->filterByPersonId($winnerId)->filterByGroupId($group->getId())->exists($con)) {
+                $groups[(int) $group->getId()] = (string) $group->getName();
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -292,9 +374,7 @@ final class PersonMergeService
     {
         return match ($key) {
             'Gender' => $person->getGenderName(),
-            'BirthDate' => (int) $person->getBirthYear() > 0
-                ? DateTimeUtils::formatDate(sprintf('%04d-%02d-%02d', (int) $person->getBirthYear(), max(1, (int) $person->getBirthMonth()), max(1, (int) $person->getBirthDay())))
-                : sprintf('%02d/%02d', (int) $person->getBirthMonth(), (int) $person->getBirthDay()),
+            'BirthDate' => $this->displayBirthDate($person),
             'Address' => implode(', ', array_filter(array_map('trim', [
                 (string) $person->getAddress1(), (string) $person->getAddress2(), (string) $person->getCity(),
                 (string) $person->getState(), (string) $person->getZip(), (string) $person->getCountry(),
@@ -304,6 +384,21 @@ final class PersonMergeService
             'MembershipDate', 'FriendDate', 'DateDeceased' => DateTimeUtils::formatDate($person->getByName($key)?->format('Y-m-d')),
             default => (string) $person->getByName($key),
         };
+    }
+
+    private function displayBirthDate(Person $person): string
+    {
+        $month = (int) $person->getBirthMonth();
+        $day = (int) $person->getBirthDay();
+        $year = (int) $person->getBirthYear();
+        if ($month > 0 && $day > 0) {
+            return $year > 0
+                ? DateTimeUtils::formatDate(sprintf('%04d-%02d-%02d', $year, $month, $day))
+                // 2000 is a leap year, so 29 February formats; the format has no year.
+                : (new \DateTimeImmutable(sprintf('2000-%02d-%02d', $month, $day)))->format(SystemConfig::getValue('sDateFormatNoYear'));
+        }
+
+        return $year > 0 ? (string) $year : '';
     }
 
     /** A family role is picked whenever the winner belongs to a family and the two roles differ. */
@@ -357,9 +452,17 @@ final class PersonMergeService
             }
         }
 
+        if ($duplicateUser !== null && $winnerUser === null && !$duplicateUser->canSignIn()) {
+            $blockers[] = gettext("The duplicate's login cannot sign in now, and moving it would let it sign in again. Keep the duplicate's record instead.");
+        }
+        if ($winnerUser !== null && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())
+            && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
+            $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
+        }
+
         $familyId = (int) $duplicate->getFamId();
         if ($familyId > 0 && $familyId !== (int) $winner->getFamId()
-            && PersonQuery::create()->filterByFamId($familyId)->count($con) === 1
+            && PersonDeletionService::countFamilyMembers($familyId, $con) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($con)
         ) {
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
@@ -595,7 +698,12 @@ final class PersonMergeService
                 Person2group2roleP2g2rQuery::create()->filterByPersonId($duplicateId)->filterByGroupId($groupId)->update(['PersonId' => $winnerId], $con);
             }
             if (GroupQuery::create()->findPk($groupId, $con)?->getHasSpecialProps()) {
-                $customFields->moveGroupPropertyValues($groupId, $duplicateId, $winnerId);
+                $prefix = 'groupprop:' . $groupId . ':';
+                $columns = array_map(
+                    fn (string $key): string => substr($key, strlen($prefix)),
+                    array_values(array_filter($taken, fn (string $key): bool => str_starts_with($key, $prefix))),
+                );
+                $customFields->moveGroupPropertyValues($groupId, $duplicateId, $winnerId, $columns);
             }
         }
         $customFields->replacePersonReferences($duplicateId, $winnerId);
