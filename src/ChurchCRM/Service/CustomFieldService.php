@@ -157,6 +157,96 @@ class CustomFieldService
     }
 
     /**
+     * Compares two people's person custom field values, in display order. A value only the
+     * second person holds is a fill; two different values are a conflict.
+     *
+     * @return array{conflicts: list<array{id: string, name: string, winner: string, duplicate: string}>, fills: list<array{id: string, name: string, value: string}>}
+     */
+    public function comparePersonValues(int $winnerId, int $duplicateId): array
+    {
+        $winner = $this->getPersonValues($winnerId);
+        $duplicate = $this->getPersonValues($duplicateId);
+        $result = ['conflicts' => [], 'fills' => []];
+        foreach ($this->getVisiblePersonFields() as $field) {
+            $id = $field->getId();
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            $duplicateValue = trim((string) ($duplicate[$id] ?? ''));
+            if ($duplicateValue === '' || $duplicateValue === $winnerValue) {
+                continue;
+            }
+            $display = fn (string $value): string => (string) CustomFieldUtils::display((int) $field->getTypeId(), $value, $field->getSpecial());
+            if ($winnerValue === '') {
+                $result['fills'][] = ['id' => $id, 'name' => $field->getName(), 'value' => $display($duplicateValue)];
+            } else {
+                $result['conflicts'][] = ['id' => $id, 'name' => $field->getName(), 'winner' => $display($winnerValue), 'duplicate' => $display($duplicateValue)];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Gives the winner each person custom field value it lacks from the duplicate, and the
+     * duplicate's value for the conflicting fields listed in $takeFromDuplicate.
+     *
+     * @param string[] $takeFromDuplicate field ids (c1, c2, ...)
+     */
+    public function mergePersonValues(int $winnerId, int $duplicateId, array $takeFromDuplicate): void
+    {
+        $winner = $this->getPersonValues($winnerId);
+        $duplicate = $this->getPersonValues($duplicateId);
+        $values = [];
+        foreach ($duplicate as $id => $value) {
+            $value = trim((string) $value);
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            if ($value !== '' && ($winnerValue === '' || in_array($id, $takeFromDuplicate, true))) {
+                $values[$id] = $value;
+            }
+        }
+        if ($values === []) {
+            return;
+        }
+
+        if (PersonCustomQuery::create()->findOneByPerId($winnerId) === null) {
+            (new PersonCustom())->setPerId($winnerId)->save();
+        }
+        $this->updateColumns('person_custom', 'per_ID', $winnerId, $values);
+    }
+
+    /**
+     * Points every "Person from Group" value (custom field type 9) that names one person at
+     * another, in person custom fields and in group properties.
+     */
+    public function replacePersonReferences(int $fromPersonId, int $toPersonId): void
+    {
+        foreach (GroupPropMasterQuery::create()->filterByTypeId(9)->find() as $property) {
+            $this->replaceColumnValue('groupprop_' . $property->getGrpId(), $property->getField(), $fromPersonId, $toPersonId);
+        }
+        foreach (PersonCustomMasterQuery::create()->filterByTypeId(9)->find() as $field) {
+            $this->replaceColumnValue('person_custom', $field->getId(), $fromPersonId, $toPersonId);
+        }
+    }
+
+    /**
+     * Gives a member's group property values (`groupprop_N`) to another member of the same
+     * group. A member who already has values keeps them, and the first member's are removed.
+     */
+    public function moveGroupPropertyValues(int $groupId, int $fromPersonId, int $toPersonId): void
+    {
+        $table = 'groupprop_' . $groupId;
+        $this->assertTable($table);
+        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+
+        $existing = $connection->prepare('SELECT COUNT(*) FROM `' . $table . '` WHERE per_ID = ?');
+        $existing->execute([$toPersonId]);
+        if ((int) $existing->fetchColumn() > 0) {
+            $connection->prepare('DELETE FROM `' . $table . '` WHERE per_ID = ?')->execute([$fromPersonId]);
+        } else {
+            $connection->prepare('UPDATE `' . $table . '` SET per_ID = ? WHERE per_ID = ?')->execute([$toPersonId, $fromPersonId]);
+        }
+    }
+
+    /**
      * Saves the submitted values of the family custom fields the signed-in user may see.
      * Every other column keeps its stored value.
      *
@@ -301,6 +391,11 @@ class CustomFieldService
 
     private function clearColumn(string $table, string $column, int $personId): void
     {
+        $this->replaceColumnValue($table, $column, $personId, null);
+    }
+
+    private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement): void
+    {
         $this->assertTable($table);
         $this->assertColumn($column);
 
@@ -318,7 +413,7 @@ class CustomFieldService
         $select = new Criteria(PersonCustomTableMap::DATABASE_NAME);
         $select->add($table . '.' . $column, $personId);
         $update = new Criteria(PersonCustomTableMap::DATABASE_NAME);
-        $update->add($table . '.' . $column, null);
+        $update->add($table . '.' . $column, $replacement);
 
         $select->doUpdate($update, Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
     }
