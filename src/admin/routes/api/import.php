@@ -54,6 +54,7 @@ const CSV_CORE_FIELD_LABELS = [
     'Suffix'         => 'Suffix',
     'Gender'         => 'Gender',
     'Envelope'       => 'Envelope',
+    'ExternalPersonID' => 'External Person ID',
     'Address1'       => 'Address 1',
     'Address2'       => 'Address 2',
     'City'           => 'City',
@@ -93,6 +94,7 @@ const CSV_FIELD_ALIASES = [
     'Suffix'         => ['suffix'],
     'Gender'         => ['gender', 'sex'],
     'Envelope'       => ['envelope', 'envelope_number', 'envelope number'],
+    'ExternalPersonID' => ['externalpersonid', 'external_person_id', 'external person id', 'externalid', 'external_id', 'external id'],
     'Address1'       => ['address1', 'address_1', 'address', 'street', 'street_address'],
     'Address2'       => ['address2', 'address_2'],
     'City'           => ['city', 'town'],
@@ -815,6 +817,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope']))   $person->setEnvelope((int) $data['Envelope']);
+                // A string, so "0" and leading zeros survive.
+                if (($data['ExternalPersonID'] ?? '') !== '') $person->setExternalId($data['ExternalPersonID']);
 
                 // Gender: Male=1, Female=2, unknown=0
                 if (!empty($data['Gender'])) {
