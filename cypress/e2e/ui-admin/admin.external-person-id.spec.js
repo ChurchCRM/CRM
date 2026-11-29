@@ -2,6 +2,7 @@
 
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
+    let customFieldId;
 
     const peopleByFirstName = () =>
         cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
@@ -33,6 +34,9 @@ describe("An administrator records the church's own member numbers", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
             cy.cleanupPeople(body.map((hit) => hit.objid));
         });
+        if (customFieldId) {
+            cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${customFieldId}`, null, 200);
+        }
     });
 
     it("sets an External Person ID in the editor and loads more from a CSV", () => {
@@ -64,5 +68,24 @@ describe("An administrator records the church's own member numbers", () => {
     it("auto-maps the template column", () => {
         uploadCsv("external-ids-header.csv", "FirstName,LastName,ExternalPersonID\n");
         cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
+    });
+
+    it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
+        cy.visit("/PersonCustomFieldsEditor.php");
+        cy.get("#newFieldType").select("1");
+        cy.get("#newFieldName").type("ExternalPersonID");
+        cy.get('button[name="AddField"]').click();
+        cy.get('input[value="ExternalPersonID"]')
+            .closest("tr")
+            .find(".js-delete-field")
+            .invoke("attr", "data-field-id")
+            .then((fieldId) => {
+                customFieldId = fieldId;
+                uploadCsv("existing-custom.csv", "FirstName,LastName,ExternalPersonID\n");
+                cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", `pcustom_${fieldId}`);
+                uploadCsv("template-columns.csv", "FirstName,LastName,ExternalPersonID,ExternalPersonID (Person Custom)\n");
+                cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
+                cy.get('.mapping-select[data-header="ExternalPersonID (Person Custom)"]').should("have.value", `pcustom_${fieldId}`);
+            });
     });
 });

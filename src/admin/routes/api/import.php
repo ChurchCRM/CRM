@@ -124,7 +124,7 @@ const CSV_FIELD_ALIASES = [
     'Grade'          => ['grade', 'grade level', 'grade_level', 'gradelevel', 'school grade', 'school_grade'],
 ];
 
-function autoMapHeader(string $header, array $extensionFields = []): ?string
+function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
 {
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
@@ -135,13 +135,13 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
     // NOT match "BirthDay" here and falls through to the alias lookup, where the
     // 'birthday' entry in BirthDate's alias list correctly routes it to BirthDate.
     foreach (array_keys(CSV_FIELD_ALIASES) as $field) {
-        if ($field === $trimmed) {
+        if ($field !== 'ExternalPersonID' && $field === $trimmed) {
             return $field;
         }
     }
     // Priority 2: alias lookup for human-readable variants.
     foreach (CSV_FIELD_ALIASES as $field => $aliases) {
-        if (in_array($normalized, $aliases, true)) {
+        if ($field !== 'ExternalPersonID' && in_array($normalized, $aliases, true)) {
             return $field;
         }
     }
@@ -154,6 +154,10 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
     foreach ($extensionFields as $field) {
         $label = strtolower(trim($field['label']));
         if ($label === $normalized) {
+            // The template gives the existing extension field a qualified column of its own.
+            if ($trimmed === 'ExternalPersonID' && in_array(csvColumnHeaderFor($field), $headers, true)) {
+                continue;
+            }
             return $field['key'];
         }
         if (!empty($field['groupTag'])) {
@@ -163,7 +167,8 @@ function autoMapHeader(string $header, array $extensionFields = []): ?string
             }
         }
     }
-    return null;
+    // Preserve existing custom field and property mappings for bare headers.
+    return in_array($normalized, CSV_FIELD_ALIASES['ExternalPersonID'], true) ? 'ExternalPersonID' : null;
 }
 
 /**
@@ -561,7 +566,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $mappings = [];
         foreach ($headers as $header) {
-            $mappings[$header] = autoMapHeader($header, $extensionFields);
+            $mappings[$header] = autoMapHeader($header, $extensionFields, $headers);
         }
 
         return SlimUtils::renderJSON($response, [
