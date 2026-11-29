@@ -58,6 +58,11 @@ Assert::same(
     AddressComparator::differences($stored('351 5th Avenue Rm 4'), $census),
     'A room number is kept',
 );
+Assert::same(
+    ['street' => '350 5th Ave#231'],
+    AddressComparator::differences($stored('351 5th Avenue#231'), $census),
+    'A unit written against the street is kept',
+);
 $ranch = ['street' => '11200 RM 620', 'city' => 'Austin', 'state' => 'TX', 'zip' => '78726', 'countryCode' => 'US'];
 Assert::same(
     ['street' => '11200 RM 620'],

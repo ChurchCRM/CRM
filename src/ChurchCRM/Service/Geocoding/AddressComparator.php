@@ -32,7 +32,7 @@ final class AddressComparator
 
     private const POSTAL_STATE_COUNTRIES = ['US', 'CA', 'AU'];
 
-    private const UNIT_PATTERN = '/(?:\s+(?:#\s*[\w-]+|(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room)(?!\p{L})\.?\s*#?\s*[\w-]+))+$/iu';
+    private const UNIT_PATTERN = '/(?:\s*#\s*[\w-]+|\s+(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|rm|room)(?!\p{L})\.?\s*#?\s*[\w-]+)+$/iu';
 
     /**
      * The values the matched address suggests, keyed by the field they would replace.

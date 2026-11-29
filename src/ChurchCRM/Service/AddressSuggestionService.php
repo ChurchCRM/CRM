@@ -113,7 +113,8 @@ class AddressSuggestionService
             $families[$family->getId()] = $family;
         }
         $people = [];
-        foreach (PersonQuery::create()->filterById($personIds)->filterByDateDeactivated(null)->find() as $person) {
+        $living = PersonQuery::create()->filterById($personIds)->filterByDateDeactivated(null)->filterByDateDeceased(null);
+        foreach ($living->find() as $person) {
             $people[$person->getId()] = $person;
         }
 
