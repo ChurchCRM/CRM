@@ -20,7 +20,9 @@ final class BuiltinRoles
      */
     public static function all(): array
     {
-        return [
+        static $roles;
+
+        return $roles ??= [
             'people.add' => self::grantsFor([
                 'people.create',
                 'families.create',
@@ -52,9 +54,11 @@ final class BuiltinRoles
                 'fundraisers.manage',
             ]),
             'ministries.manage-all' => self::grantsFor([
+                'ministries.access',
                 'ministries.manage',
             ]),
             'ministries.manage-mine' => [
+                self::grant('ministries.access', self::SCOPE_ALL),
                 self::grant('ministries.manage', self::SCOPE_MY_MINISTRIES),
             ],
             'notes' => self::grantsFor([
