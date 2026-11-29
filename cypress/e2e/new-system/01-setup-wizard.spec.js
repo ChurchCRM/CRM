@@ -44,6 +44,13 @@ function captureSetupLayout(page, selector) {
  */
 
 describe('01 - Setup Wizard', () => {
+    beforeEach(() => {
+        // Exercise the installation's language through the first-run flow.
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = '*';
+        });
+    });
+
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',

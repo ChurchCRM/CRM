@@ -8,6 +8,12 @@
  */
 
 describe('06 - Explore demo data, start fresh, restore a backup', () => {
+    beforeEach(() => {
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = '*';
+        });
+    });
+
     const username = 'admin';
     const newPassword = 'Cypress@01!';
     let backupFile;

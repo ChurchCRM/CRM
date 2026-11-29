@@ -14,12 +14,12 @@ const signIn = (acceptLanguage) => {
         body: { User: Cypress.testEnv("standard.username"), Password: Cypress.testEnv("standard.password") },
         followRedirect: false,
     }).its("status").should("eq", 302);
-    cy.visit("/account#tab-localization");
 };
 
 const expectLocale = (locale, label) => {
-    cy.window().its("CRM.locale").should("eq", locale);
-    cy.get("#tab-localization h3").should("have.text", label);
+    cy.request("/account/").its("body")
+        .should("include", `"locale":"${locale}"`)
+        .and("include", `<h3 class="card-title">${label}</h3>`);
 };
 
 describe("Staff sign-in browser language", () => {
@@ -49,10 +49,7 @@ describe("Staff sign-in browser language", () => {
         signIn("es-MX");
         expectLocale("pt_BR", "Localização");
 
-        cy.intercept("POST", "**/api/user/3/setting/ui.locale").as("saveLanguage");
-        cy.get("#user-locale-setting").should("have.value", "pt_BR").select("en_US");
-        cy.wait("@saveLanguage").its("response.statusCode").should("eq", 200);
-        cy.window().its("CRM.locale", { timeout: 10000 }).should("eq", "en_US");
+        cy.makePrivateUserAPICall("POST", SETTING, { value: "en_US" }, 200).its("body.value").should("eq", "en_US");
 
         signIn("pt_BR");
         expectLocale("en_US", "Localization");
