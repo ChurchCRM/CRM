@@ -27,7 +27,9 @@ class AddressSuggestionService
 {
     private const SETTING = 'bSuggestAddressCorrections';
 
-    private const MAX_LENGTHS = ['street' => 255, 'city' => 50, 'state' => 50, 'zip' => 50, 'country' => 50];
+    private const MAX_LENGTH = 50;
+
+    private const MAX_FAMILY_STREET_LENGTH = 255;
 
     public function isEnabled(): bool
     {
@@ -44,9 +46,10 @@ class AddressSuggestionService
         try {
             $this->queryFor($record)->filterByStatus(AddressSuggestion::STATUS_PENDING)->delete();
 
+            // A value too long for its column is not offered: saving it would cut it off.
             $values = array_filter(
                 AddressComparator::differences($this->storedAddress($record), $result->address),
-                static fn (string $value, string $field): bool => mb_strlen($value) <= self::MAX_LENGTHS[$field],
+                static fn (string $value, string $field): bool => mb_strlen($value) <= ($field === 'street' && $record instanceof Family ? self::MAX_FAMILY_STREET_LENGTH : self::MAX_LENGTH),
                 ARRAY_FILTER_USE_BOTH,
             );
             if ($values === [] || $this->wasRejected($record, $values)) {
