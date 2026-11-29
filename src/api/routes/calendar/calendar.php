@@ -279,7 +279,7 @@ function getUserCalendarEvents(Request $request, Response $response, array $args
     if (($start !== '' && DateTimeUtils::parseIsoDate($start, 1) === '')
         || ($end !== '' && DateTimeUtils::parseIsoDate($end, 1) === '')
     ) {
-        return SlimUtils::renderErrorJSON($response, 'Start and end must be valid ISO dates (YYYY-MM-DD).', [], 400);
+        return SlimUtils::renderErrorJSON($response, gettext('Dates must be written as YYYY-MM-DD.'), [], 400);
     }
 
     $query = EventQuery::create()->filterByCalendar($calendar);
