@@ -74,4 +74,25 @@ describe("API Private Admin — CSV Export", () => {
             expect(response.body).to.not.include("Jon & Sandra Olson");
         });
     });
+
+    it("combines a longer multi-select filter with a shorter one", () => {
+        cy.request({
+            method: "POST",
+            url: "/admin/export/csv",
+            form: true,
+            body: {
+                Format: "Default",
+                Source: "filters",
+                "Classification[0]": 1,
+                "Classification[1]": 2,
+                "Classification[2]": 3,
+                "FamilyRole[0]": 1,
+                "FamilyRole[1]": 2,
+            },
+        }).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.headers["content-type"]).to.include("text/csv");
+            expect(response.body.trim().split("\n").length).to.be.greaterThan(1);
+        });
+    });
 });
