@@ -36,7 +36,7 @@ class UserService
         $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
         $connection->transaction(function () use ($connection, $userId, $locale, $onlyIfUnset): void {
             // Lock the user row so the first preference and an explicit choice can be saved in either order.
-            UserQuery::create()->filterById($userId)->select(['Id'])->lockForUpdate()->findOne($connection);
+            UserQuery::create()->filterByPersonId($userId)->select(['PersonId'])->lockForUpdate()->findOne($connection);
             $setting = UserSettingQuery::create()->findPk([$userId, UserSetting::UI_LOCALE], $connection);
             if ($setting !== null && $onlyIfUnset) {
                 return;

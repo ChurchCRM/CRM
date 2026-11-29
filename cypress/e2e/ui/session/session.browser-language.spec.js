@@ -38,8 +38,8 @@ describe("Staff sign-in browser language", () => {
     });
 
     after(() => {
-        cy.makePrivateUserAPICall("POST", SETTING, { value: "en_US" }, 200);
         cy.restoreSystemConfig("sLanguage", savedSystemLanguage);
+        cy.makePrivateUserAPICall("POST", SETTING, { value: "en_US" }, 200);
     });
 
     it("persists the best supported browser language and honors an explicit English choice", () => {

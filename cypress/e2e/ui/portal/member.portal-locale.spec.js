@@ -119,9 +119,9 @@ describe("Member Portal — the page's language", () => {
 
     after(() => {
         clearLanguages([LENA, ALICE]);
-        setStaffLanguage("");
         cy.restoreSystemConfig("sLanguage", savedLanguage);
         cy.then(() => cy.shareMemberPortalCalendars(savedCalendars));
+        setStaffLanguage("");
     });
 
     it("renders the portal and the next page in the language the member picks", () => {
