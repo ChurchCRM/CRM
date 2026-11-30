@@ -343,6 +343,21 @@ Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
 
 Table name suffixes take an `(int)` cast (`'groupprop_' . (int)$groupId`). Schema changes: `db-schema-migration.md`.
 
+## New Columns on Core Models: The Upgrade Shadow
+
+Propel builds every query's SELECT list from the model definition. Adding a column to a core model (`Person`, `User`, `Family`) changes every query for that model everywhere, including shipped upgrade scripts. Upgrade scripts run in version order against the database as it exists at their step, but they execute today's model code. A column created by step N therefore breaks every earlier step that queries its model: the query names a column the database does not have yet, throws `Unknown column`, and the step rolls back.
+
+This has bitten twice, both times in `7.8.6-volunteer-v1-removal.php`:
+
+- `usr_IsOwner` (added to `User` by RBAC, created in the 7.8.8 step) broke upgrades from 7.8.5 and older. Fixed by PR #11938: a guarded, idempotent add of the column at the top of the endangered script, so the later step's ALTER no-ops.
+- `per_ExternalID` (added to `Person` in 7.9.0) broke the same script on 6.0.0 upgrades. Fixed by PR #12184: the column is lazy-loaded.
+
+### The rule
+
+- A new column on `Person`, `User`, or `Family` ships **lazy-loaded**: mark it `lazyLoad="true"` in `orm/schema.xml` so it stays out of default SELECT lists and is fetched on first access. A setter for a lazy column that must record a change to `null` force-loads the stored value first (see `Person::setExternalId()`).
+- Eager is the exception: it needs a written justification in the PR that no shipped upgrade step queries the model before the column's creation step, naming the steps checked.
+- When the failure has already shipped, fix it one of two ways: make the column lazy (PR #12184), or guard-add the column idempotently at the top of the earliest endangered upgrade script so the creating step's ALTER no-ops (PR #11938). Never edit a shipped upgrade script's existing statements; prepend only.
+
 ## Files
 
 - ORM configuration: `orm/schema.xml`, `orm/propel.php.dist`
