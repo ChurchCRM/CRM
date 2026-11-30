@@ -15,7 +15,7 @@ Database access uses Perpl ORM Query classes (`perplorm/perpl`, a Propel2 fork).
 - Cast dynamic IDs to `(int)`
 - `=== null` for missing objects
 - Properties through getters: `$obj->getName()`
-- `mysqli_fetch_array()` / `extract()` values are strings: cast to `(int)` before strict comparison (`code-standards.md` → "Strict vs Loose Comparisons")
+- Cast numeric values from string inputs before strict comparison (`code-standards.md` → "Strict vs Loose Comparisons")
 
 ## Perpl Specifics
 
@@ -331,13 +331,14 @@ $schedule->save();
 
 ## DDL
 
-`ALTER TABLE`, `CREATE TABLE`, and `DROP` run through `FunctionsUtils::runQuery()`. Validate interpolated identifiers:
+Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write connection. Validate interpolated identifiers:
 
 ```php
 if (!preg_match('/^c\d+$/', $sField)) {          // custom field columns: c1, c2, ...
     RedirectUtils::redirect('PersonCustomFieldsEditor.php');
 }
-FunctionsUtils::runQuery('ALTER TABLE `person_custom` DROP IF EXISTS `' . $sField . '`');
+Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
+    ->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');
 ```
 
 Table name suffixes take an `(int)` cast (`'groupprop_' . (int)$groupId`). Schema changes: `db-schema-migration.md`.

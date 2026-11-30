@@ -109,6 +109,7 @@ module.exports = {
     'telemetry-consent': './webpack/telemetry-consent',
     // Admin → Member Portal (#9864): theme picker, portal settings, statistics.
     'admin-member-portal': './webpack/admin-member-portal.ts',
+    'admin-person-merge': './webpack/admin-person-merge.ts',
     // Admin → Convert Volunteer Opportunities (#10606).
     // Shared note / Why Came modal on the person and family views.
     'note-why-came-modal': './webpack/note-why-came-modal.ts',
@@ -131,6 +132,7 @@ module.exports = {
     'people-map-neighbors': './webpack/people/map-neighbors',
     'people-self-register': './webpack/people/self-register',
     'people-labels-modal': './webpack/people/labels-modal',
+    'people-attendance-report': './webpack/people/attendance-report.js',
     'people-sign-in-email': './webpack/people/sign-in-email.ts',
     'people-custom-fields-editor': './webpack/people/custom-fields-editor',
     'email-history-modal': './webpack/people/email-history-modal',
