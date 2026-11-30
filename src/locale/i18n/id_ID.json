@@ -7014,5 +7014,8 @@
   "Not CSP-ready": "Tidak siap untuk CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Beberapa halaman mungkin tidak berfungsi. Jika rusak, matikan Content Security Policy di Pengalih Fitur.",
   "No additional filters applied.": "Tidak ada filter tambahan yang diterapkan.",
-  "Columns": "Kolom"
+  "Columns": "Kolom",
+  "External Person ID": "ID Eksternal Orang",
+  "Select a language.": "Pilih bahasa.",
+  "The setup locale is set during installation.": "Lokal pengaturan ditetapkan selama penginstalan."
 }

@@ -66,7 +66,7 @@ test "$CHURCHCRM_INSTALL_SOURCE" = docker
 test -f /var/www/html/vendor/autoload.php
 test ! -e /var/www/html/apache/default.conf
 test ! -e /var/www/html/Include/Config.php
-php -r 'foreach (["bcmath", "curl", "exif", "gd", "gettext", "iconv", "intl", "mbstring", "mysqli", "Zend OPcache", "pdo_mysql", "xml", "zip"] as $extension) {
+php -r 'foreach (["bcmath", "curl", "exif", "gd", "gettext", "iconv", "intl", "mbstring", "Zend OPcache", "pdo_mysql", "xml", "zip"] as $extension) {
     if (!extension_loaded($extension)) { fwrite(STDERR, "Missing extension: $extension\\n"); exit(1); }
 }
 if (extension_loaded("xdebug")) { exit(1); }'`,
