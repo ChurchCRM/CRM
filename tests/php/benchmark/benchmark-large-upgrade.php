@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Propel\Runtime\Propel;
 use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\VersionUtils;
 
 $root = dirname(__DIR__, 3);
@@ -23,12 +24,10 @@ if (!$resume && $db->query('SHOW TABLES')->fetch(PDO::FETCH_NUM) !== false) {
 }
 
 require $root . '/src/vendor/autoload.php';
-require_once $root . '/src/ChurchCRM/Utils/SQLUtils.php';
 $host = getenv('UPGRADE_BENCHMARK_HOST') ?: '127.0.0.1';
 $port = (int) (getenv('UPGRADE_BENCHMARK_PORT') ?: '3306');
-$mysqli = new mysqli($host, $user, $password, (string) $db->query('SELECT DATABASE()')->fetchColumn(), $port);
 if (!$resume) {
-    ChurchCRM\Utils\SQLUtils::sqlImport($root . '/cypress/fixtures/upgrade/churchinfo-1.3.1.sql', $mysqli);
+    SQLUtils::sqlImport($root . '/cypress/fixtures/upgrade/churchinfo-1.3.1.sql', $db);
 }
 
 $config = $root . '/src/Include/Config.php';

@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "Jo gati për CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Disa faqe mund të mos funksionojnë. Nëse prishen, çaktivizoni Politika e Sigurimit të Përmbajtjes te Çelësat e Funksionit.",
   "No additional filters applied.": "Nuk janë aplikuar filtra shtesë.",
-  "Columns": "Kolona"
+  "Columns": "Kolona",
+  "External Person ID": "ID e jashtme e personit",
+  "Select a language.": "Zgjidhni një gjuhë.",
+  "The setup locale is set during installation.": "Lokali i konfigurimit caktohet gjatë instalimit."
 }

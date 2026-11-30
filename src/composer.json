@@ -30,7 +30,6 @@
     "ext-gettext": "*",
     "ext-iconv": "*",
     "ext-mbstring": "*",
-    "ext-mysqli": "*",
     "ext-session": "*",
     "ext-zip": "*",
     "ext-zlib": "*",

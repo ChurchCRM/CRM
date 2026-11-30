@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "Não compatível com CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Algumas páginas podem não funcionar. Se deixarem de funcionar, desative a Política de segurança de conteúdo em Alternadores de recursos.",
   "No additional filters applied.": "Não foram aplicados filtros adicionais.",
-  "Columns": "Colunas"
+  "Columns": "Colunas",
+  "External Person ID": "ID externo de pessoa",
+  "Select a language.": "Escolha um idioma.",
+  "The setup locale is set during installation.": "O idioma/região é definido durante a instalação."
 }

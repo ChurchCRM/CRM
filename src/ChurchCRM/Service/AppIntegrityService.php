@@ -246,7 +246,6 @@ class AppIntegrityService
             new Prerequisite('cURL', fn (): bool => function_exists('curl_init')),
             new Prerequisite('locale gettext', fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(), true),
             new Prerequisite('PHP ZipArchive', fn (): bool => class_exists('ZipArchive')),
-            new Prerequisite('Mysqli Functions', fn (): bool => function_exists('mysqli_connect')),
         ];
     }
 
