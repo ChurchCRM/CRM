@@ -10,7 +10,7 @@ use ChurchCRM\model\ChurchCRM\DonatedItem;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Event;
-use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\EventAttend;
 use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\Family;
@@ -62,9 +62,12 @@ use ChurchCRM\dto\SystemURLs;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
+use Generator;
 use JsonException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 class DemoDataService
 {
@@ -73,6 +76,8 @@ class DemoDataService
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
     private const DEMO_NOTIFICATION_REASON = 'demo data import';
+
+    private const EVENT_SEASON_WEEKS = 12;
 
     private array $importResult = [
         'success' => false,
@@ -1009,7 +1014,7 @@ class DemoDataService
     /**
      * Import demo events from events.csv.
      *
-     * Each CSV row becomes an Event record. The `category` column is mapped
+     * Each occurrence becomes an Event record. The `category` column is mapped
      * to an EventType — reusing existing types by name or creating new ones.
      * The `calendars` column pins it to calendars.csv rows by their `id`.
      *
@@ -1031,7 +1036,7 @@ class DemoDataService
             return;
         }
 
-        $header = fgetcsv($handle);
+        $header = fgetcsv($handle, escape: '');
         if ($header === false) {
             fclose($handle);
             $this->addWarning('Event import skipped: empty events.csv');
@@ -1046,12 +1051,10 @@ class DemoDataService
             $typeMap[$et->getName()] = (int) $et->getId();
         }
 
-        while (($row = fgetcsv($handle)) !== false) {
-            if (count($row) < count($header)) {
-                continue;
-            }
-            $data = array_combine($header, $row);
+        $now = DateTimeUtils::getToday();
+        $today = (clone $now)->setTime(0, 0);
 
+        foreach ($this->demoEventOccurrences($handle, $header) as $data) {
             try {
                 // Resolve or create event type from category
                 $category = trim($data['category'] ?? '');
@@ -1077,10 +1080,7 @@ class DemoDataService
                     $startTime   = trim($data['start_time'] ?? '') ?: '09:00:00';
                     $durationMin = max(0, (int) ($data['duration_minutes'] ?? 0));
 
-                    $start = new DateTime('today');
-                    if ($offsetDays !== 0) {
-                        $start->modify(($offsetDays > 0 ? '+' : '') . $offsetDays . ' days');
-                    }
+                    $start = (clone $today)->modify(sprintf('%+d days', $offsetDays));
                     $weekday = ucfirst(strtolower(trim($data['weekday'] ?? '')));
                     if (in_array($weekday, ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], true)) {
                         $start->modify('-1 day')->modify('next ' . $weekday);
@@ -1097,16 +1097,14 @@ class DemoDataService
                     // Absolute date fallback for backwards-compatible CSV rows
                     $startStr = $data['start'] ?? '';
                     $endStr   = $data['end'] ?? '';
-                    $start = new DateTime($startStr);
-                    $end   = new DateTime($endStr);
+                    $start = new DateTime($startStr, $now->getTimezone());
+                    $end   = new DateTime($endStr, $now->getTimezone());
                 }
 
                 $linkGroupNames  = array_values(array_unique(array_filter(
                     array_map('trim', explode(';', $data['link_groups'] ?? '')),
                     fn (string $s) => $s !== ''
                 )));
-                $attendedFraction = (float) ($data['attended_fraction'] ?? 0);
-
                 $event = new Event();
                 $event->setType($typeId);
                 $event->setTitle($data['title'] ?? '');
@@ -1123,25 +1121,11 @@ class DemoDataService
                         $this->addWarning("Event '{$event->getTitle()}': calendar '{$calendarKey}' not found — skipping");
                     }
                 }
+                $this->linkEventGroups($event, $linkGroupNames);
                 $event->save();
 
-                // Wire group links (event_audience) and seed attendance
-                if (!empty($linkGroupNames)) {
-                    $this->linkEventGroups($event, $linkGroupNames);
-                    $event->save(); // persist cross-ref rows
-                }
-
-                // Collect the IDs of groups successfully linked to this event
-                // (only when link_groups was specified — avoids an unnecessary SELECT)
-                $linkedGroupIds = [];
-                if (!empty($linkGroupNames)) {
-                    foreach ($event->getGroups() as $grp) {
-                        $linkedGroupIds[] = (int) $grp->getId();
-                    }
-                }
-
-                if ($attendedFraction > 0 && !empty($linkedGroupIds)) {
-                    $this->seedEventAttendance($event, $linkedGroupIds, $attendedFraction);
+                if ($end < $now && (float) ($data['attended_fraction'] ?? 0) > 0) {
+                    $this->seedEventAttendance($event, $data);
                 }
 
                 $this->importResult['imported']['events']++;
@@ -1157,6 +1141,34 @@ class DemoDataService
             'event_audience'   => $this->importResult['imported']['event_audience'],
             'event_attendance' => $this->importResult['imported']['event_attendance'],
         ]);
+    }
+
+    /**
+     * @param resource $handle
+     * @param string[] $header
+     * @return Generator<array<string, string>>
+     */
+    private function demoEventOccurrences($handle, array $header): Generator
+    {
+        while (($row = fgetcsv($handle, escape: '')) !== false) {
+            if (count($row) !== count($header)) {
+                continue;
+            }
+
+            $data = array_combine($header, $row);
+            if (($data['weekly'] ?? '') !== 'true') {
+                yield $data;
+                continue;
+            }
+
+            // Weekday alignment moves forward at most six days. These bounds keep both seasons off today.
+            for ($week = -self::EVENT_SEASON_WEEKS; $week < 0; $week++) {
+                yield array_replace($data, ['start_offset_days' => (string) ($week * 7)]);
+            }
+            for ($week = 0; $week < self::EVENT_SEASON_WEEKS; $week++) {
+                yield array_replace($data, ['start_offset_days' => (string) (1 + $week * 7), 'attended_fraction' => '0']);
+            }
+        }
     }
 
     /**
@@ -1199,71 +1211,61 @@ class DemoDataService
     }
 
     /**
-     * Seed realistic mixed attendance for a past event.
-     *
-     * Only runs when:
-     *  - the event has already ended (event_end < now)
-     *  - $fraction > 0
-     *  - at least one linked group ID was provided
-     *
-     * Checks in the first ceil($fraction × memberCount) distinct members
-     * (ordered by person ID) via EventAttend rows with checkin_date set.
-     * The remaining members receive NO event_attend row — they appear in
-     * PR #8994's "Did Not Attend" query (event_attend.event_id IS NULL).
-     *
-     * @param int[]  $linkedGroupIds Group IDs whose members are the candidate pool
-     * @param float  $fraction       0.0–1.0 fraction to check in
+     * @param array<string, string> $data Demo event occurrence
      */
-    private function seedEventAttendance(Event $event, array $linkedGroupIds, float $fraction): void
+    private function seedEventAttendance(Event $event, array $data): void
     {
-        $eventEnd = $event->getEnd();
-        if ($eventEnd === null || $eventEnd >= new DateTime() || $fraction <= 0 || empty($linkedGroupIds)) {
-            return;
-        }
-
-        // Fetch distinct person IDs for all linked groups, ordered deterministically
-        $memberships = Person2group2roleP2g2rQuery::create()
-            ->filterByGroupId($linkedGroupIds, Criteria::IN)
-            ->orderByPersonId()
-            ->find();
-
-        // Deduplicate person IDs (a person may be in multiple linked groups)
-        $seenIds   = [];
-        $memberIds = [];
-        foreach ($memberships as $m) {
-            $pid = (int) $m->getPersonId();
-            if (!isset($seenIds[$pid])) {
-                $seenIds[$pid] = true;
-                $memberIds[]   = $pid;
+        $people = $this->personMap;
+        if (($data['attendance_scope'] ?? '') !== 'congregation') {
+            $groupIds = $event->getGroups()->getPrimaryKeys(false);
+            if ($groupIds === []) {
+                return;
             }
+            $memberIds = Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId($groupIds, Criteria::IN)
+                ->select('PersonId')
+                ->distinct()
+                ->find()
+                ->toArray();
+            $people = array_intersect_key($people, array_flip($memberIds));
         }
 
-        if (empty($memberIds)) {
+        $personIds = array_keys(array_filter($people, static fn (Person $person): bool => $person->isActive() && !$person->isDeceased()));
+        if ($personIds === []) {
             return;
         }
 
-        $checkInCount = (int) ceil($fraction * count($memberIds));
+        $series = $data['id'] ?? $event->getTitle();
+        $weeklyRandom = new Randomizer(new Mt19937(crc32($series . ':' . ($data['start_offset_days'] ?? ''))));
+        $fraction = (float) $data['attended_fraction'];
+        if (($data['weekly'] ?? '') === 'true') {
+            $fraction += $weeklyRandom->getInt(-12, 12) / 100;
+        }
+        $checkInCount = (int) round(max(0, min(1, $fraction)) * count($personIds));
 
-        foreach (array_slice($memberIds, 0, $checkInCount) as $pid) {
+        // Keep a core of regulars and rotate the rest of the check-ins each week.
+        $seriesRandom = new Randomizer(new Mt19937(crc32($series)));
+        $roster = $seriesRandom->shuffleArray($personIds);
+        $regularCount = intdiv($checkInCount, 2);
+        $attendees = array_merge(
+            array_slice($roster, 0, $regularCount),
+            array_slice($weeklyRandom->shuffleArray(array_slice($roster, $regularCount)), 0, $checkInCount - $regularCount)
+        );
+
+        foreach ($attendees as $personId) {
             try {
-                // findOneOrCreate upserts on (event_id, person_id) unique key,
-                // making repeated demo imports idempotent.
-                $att = EventAttendQuery::create()
-                    ->filterByEvent($event)
-                    ->filterByPersonId($pid)
-                    ->findOneOrCreate();
-                $att->setCheckinDate($eventEnd);
-                // checkin_id / checkout_* intentionally left null
-                $att->save();
+                $attendance = new EventAttend();
+                $attendance->setEventId($event->getId());
+                $attendance->setPersonId($personId);
+                $attendance->setCheckinDate($event->getStart('Y-m-d H:i:s'));
+                $attendance->save();
                 $this->importResult['imported']['event_attendance']++;
             } catch (Exception $e) {
                 $this->addWarning(
-                    "Attendance for person {$pid} on event '{$event->getTitle()}' could not be saved: {$e->getMessage()}"
+                    "Attendance for person {$personId} on event '{$event->getTitle()}' could not be saved: {$e->getMessage()}"
                 );
             }
         }
-        // Remaining members: intentionally NO event_attend row
-        // → they surface as "Did Not Attend" in PR #8994's IS NULL query
     }
 
     /**

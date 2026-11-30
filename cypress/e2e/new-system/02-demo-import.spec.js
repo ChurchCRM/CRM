@@ -171,6 +171,95 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Verify Events and Attendance Demo Data', () => {
+        const eventDay = (event) => event.Start.slice(0, 10);
+        const checkSeason = (events, title, today, weekday) => {
+            const days = events.filter((event) => event.Title === title).map(eventDay).sort();
+            const past = days.filter((day) => day < today);
+            const future = days.filter((day) => day > today);
+            expect(days, title).to.have.length(24);
+            for (const season of [past, future]) {
+                expect(season, title).to.have.length(12);
+                const dates = season.map((day) => new Date(day));
+                expect(dates.every((date) => date.getUTCDay() === weekday), title).to.equal(true);
+                dates.slice(1).forEach((date, index) => {
+                    expect((date - dates[index]) / 86400000, title).to.equal(7);
+                });
+            }
+        };
+        const attendanceReport = (type, from, to, group) => cy.request({
+            url: '/people/reports/attendance',
+            qs: { eventType: type, from, to, ...(group ? { group } : {}) },
+        }).then(({ body }) => {
+            const report = Cypress.$(body);
+            expect(report.find('#attendanceEvents').text()).to.equal('12');
+            const weeks = JSON.parse(report.find('#attendanceChart').attr('data-weeks'));
+            const counts = weeks.map(({ attendees }) => attendees);
+            expect(counts.filter((count) => count > 0)).to.have.length(12);
+            expect(new Set(counts).size, 'weekly headcounts vary').to.be.greaterThan(1);
+            const percentages = report.find('#reportResults tr[data-person-id] td:nth-child(4)')
+                .map((_, cell) => parseInt(cell.textContent.trim(), 10)).get();
+            expect(percentages.some((value) => value > 0 && value < 100)).to.equal(true);
+            return counts;
+        });
+        const calendarEvents = (calendars, name) => {
+            const calendar = calendars.find(({ Name }) => Name === name);
+            expect(calendar, name).to.exist;
+            return cy.request(`/api/calendars/${calendar.Id}/events`).its('body');
+        };
+
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('shows a season behind and ahead on the church, class, and youth calendars', () => {
+            cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
+                calendarEvents(calendars, 'Church Events').then((events) => {
+                    const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
+                    checkSeason(events, 'Sunday Worship Service', today, 0);
+                    checkSeason(events, 'Adult Bible Study', today, 3);
+                    expect(eventDay(events.find(({ Title }) => Title === 'Community Supper'))).to.be.greaterThan(today);
+
+                    calendarEvents(calendars, 'Sunday School').then((classes) => {
+                        checkSeason(classes, 'Sunday School - Angels Class', today, 0);
+                        checkSeason(classes, 'Sunday School - Class 1-3', today, 0);
+                    });
+                    calendarEvents(calendars, 'Youth Ministry').then((meetings) => {
+                        checkSeason(meetings, 'Youth Group Night', today, 5);
+                        checkSeason(meetings, 'Boys Scouts Troop Meeting', today, 2);
+                    });
+                });
+            });
+        });
+
+        it('reports varied congregation and class attendance and leaves upcoming rosters open', () => {
+            cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
+                calendarEvents(calendars, 'Church Events').then((events) => {
+                    const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
+                    const pastWorship = events.filter((event) => event.Title === 'Sunday Worship Service' && eventDay(event) < today);
+                    const from = pastWorship.map(eventDay).sort()[0];
+                    attendanceReport(pastWorship[0].Type, from, today).then((counts) => {
+                        expect(Math.min(...counts.filter((count) => count > 0)), 'worship check-ins').to.be.greaterThan(50);
+                    });
+
+                    calendarEvents(calendars, 'Sunday School').then((events) => {
+                        const angels = events.filter((event) => event.Title === 'Sunday School - Angels Class');
+                        const past = angels.find((event) => eventDay(event) < today);
+                        const future = angels.find((event) => eventDay(event) > today);
+                        cy.request(`/api/events/${past.Id}/roster`).its('body').then(({ groups, stats }) => {
+                            expect(stats.checkedIn).to.be.within(1, stats.total - 1);
+                            attendanceReport(past.Type, from, today, groups[0].id);
+                        });
+                        cy.request(`/api/events/${future.Id}/roster`).its('body.stats').then((stats) => {
+                            expect(stats.total).to.be.greaterThan(0);
+                            expect(stats.checkedIn).to.equal(0);
+                        });
+                    });
+                });
+            });
+        });
+    });
+
     describe('Verify Finance Demo Data', () => {
         beforeEach(() => {
             loginAsAdmin();

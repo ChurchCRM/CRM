@@ -1,26 +1,21 @@
-id,category,title,description,event_text,start_offset_days,start_time,duration_minutes,link_groups,attended_fraction,inactive,external_url,calendars,weekday
-evt-past-worship,Church Service,Sunday Worship Service,Weekly worship and sermon,"<h2>Sermon: Faith in Action</h2><p>Congregational worship, hymns, and message.</p>",-7,10:30:00,90,Worship Service,0.6,false,,cal-1,Sunday
-evt-past-ss,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,-7,09:30:00,45,Angels class,0.5,false,,cal-3,Sunday
-evt-past-youth,Youth,Youth Group Night,"Games, worship, small groups (grades 6-12)",<p>Youth ministry weekly gathering.</p>,-3,18:30:00,90,Youth Meeting,0.4,false,,cal-2,
-evt-past-outreach,Outreach,Neighborhood Food Drive,Volunteer food collection and distribution,<p>Community outreach event.</p>,-14,09:00:00,240,Boys Scouts;Girl Scouts,0.5,false,,cal-1,
-evt-today-prayer,Prayer,Midweek Prayer Meeting,Midday prayer,<p>Come as you are.</p>,0,12:00:00,45,,0,false,,cal-1,
-evt-today-study,Study,Adult Bible Study,"Book of Romans, week 3",<p>Small-group discussion.</p>,0,19:00:00,90,Church Board,0,false,,cal-1,
-evt-future-service,Church Service,Sunday Worship Service,Weekly worship and sermon,"<h2>Upcoming Sermon</h2><p>Join us this Sunday.</p>",+4,10:30:00,90,Worship Service,0,false,,cal-1,Sunday
-evt-future-choir,Music,Choir Rehearsal,Practice for Sunday service,<p>All voices welcome.</p>,+5,19:00:00,120,,0,false,,cal-1,
-evt-future-outreach,Outreach,Community Outreach Day,Volunteer outreach and food drive,<p>Serving our neighbors.</p>,+10,09:00:00,240,Boys Scouts;Girl Scouts,0,false,,cal-1,
-evt-future-board,Meeting,Church Board Meeting,Monthly leadership meeting,<p>Agenda circulated in advance.</p>,+12,19:00:00,120,Church Board;Clergy,0,false,,,
-evt-future-retreat,Retreat,Spring Volunteer Retreat,Weekend retreat for volunteers,"<p>Rest, training, and planning.</p>",+21,15:00:00,1260,,0,true,,cal-1,
-evt-future-vbs,Program,Vacation Bible School,Kids summer program (Mon-Fri),"<p>Songs, games, and lessons.</p>",+30,09:00:00,180,,0,false,,cal-1,
-evt-future-service-2,Church Service,Sunday Worship Service,Weekly worship and sermon,"<h2>Upcoming Sermon</h2><p>Join us this Sunday.</p>",+11,10:30:00,90,Worship Service,0,false,,cal-1,Sunday
-evt-future-service-3,Church Service,Sunday Worship Service,Weekly worship and sermon,"<h2>Upcoming Sermon</h2><p>Join us this Sunday.</p>",+18,10:30:00,90,Worship Service,0,false,,cal-1,Sunday
-evt-future-service-4,Church Service,Sunday Worship Service,Weekly worship and sermon,"<h2>Upcoming Sermon</h2><p>Join us this Sunday.</p>",+25,10:30:00,90,Worship Service,0,false,,cal-1,Sunday
-evt-future-ss-angels-1,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,+4,09:30:00,45,Angels class,0,false,,cal-3,Sunday
-evt-future-ss-angels-2,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,+11,09:30:00,45,Angels class,0,false,,cal-3,Sunday
-evt-future-ss-angels-3,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,+18,09:30:00,45,Angels class,0,false,,cal-3,Sunday
-evt-future-ss-angels-4,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,+25,09:30:00,45,Angels class,0,false,,cal-3,Sunday
-evt-future-ss-class13-1,Sunday School,Sunday School - Class 1-3,Elementary class (grades 1-3),<p>Bible lesson and memory verse.</p>,+4,09:30:00,45,Class 1-3,0,false,,cal-3,Sunday
-evt-future-ss-class13-2,Sunday School,Sunday School - Class 1-3,Elementary class (grades 1-3),<p>Bible lesson and memory verse.</p>,+11,09:30:00,45,Class 1-3,0,false,,cal-3,Sunday
-evt-future-ss-class13-3,Sunday School,Sunday School - Class 1-3,Elementary class (grades 1-3),<p>Bible lesson and memory verse.</p>,+18,09:30:00,45,Class 1-3,0,false,,cal-3,Sunday
-evt-future-ss-class13-4,Sunday School,Sunday School - Class 1-3,Elementary class (grades 1-3),<p>Bible lesson and memory verse.</p>,+25,09:30:00,45,Class 1-3,0,false,,cal-3,Sunday
-evt-future-youth-1,Youth,Youth Group Night,"Games, worship, small groups (grades 6-12)",<p>Youth ministry weekly gathering.</p>,+4,18:30:00,90,Youth Meeting,0,false,,cal-2,
-evt-future-youth-2,Youth,Youth Group Night,"Games, worship, small groups (grades 6-12)",<p>Youth ministry weekly gathering.</p>,+11,18:30:00,90,Youth Meeting,0,false,,cal-2,
+id,category,title,description,event_text,start_offset_days,start_time,duration_minutes,link_groups,attended_fraction,inactive,external_url,calendars,weekday,weekly,attendance_scope
+worship,Church Service,Sunday Worship Service,Weekly worship and sermon,"<p>Congregational worship, hymns, and a message.</p>",,10:30:00,90,Worship Service,0.72,false,,cal-1,Sunday,true,congregation
+angels,Sunday School,Sunday School - Angels Class,Pre-K class (ages 3-5),<p>Bible story circle and craft.</p>,,09:30:00,45,Angels class,0.72,false,,cal-3,Sunday,true,
+class-1-3,Sunday School,Sunday School - Class 1-3,Elementary class (grades 1-3),<p>Bible lesson and memory verse.</p>,,09:30:00,45,Class 1-3,0.72,false,,cal-3,Sunday,true,
+class-4-5,Sunday School,Sunday School - Class 4-5,Elementary class (grades 4-5),<p>Bible lesson and activities.</p>,,09:30:00,45,Class 4-5,0.72,false,,cal-3,Sunday,true,
+class-6-7,Sunday School,Sunday School - Class 6-7,Middle school class (grades 6-7),<p>Scripture and discussion.</p>,,09:30:00,45,Class 6-7,0.72,false,,cal-3,Sunday,true,
+high-school,Sunday School,Sunday School - High School Class,High school class,<p>Scripture and discussion.</p>,,09:30:00,45,High School Class,0.72,false,,cal-3,Sunday,true,
+youth,Youth,Youth Group Night,"Games, worship, and small groups",<p>Youth ministry weekly gathering.</p>,,18:30:00,90,Youth Meeting,0.62,false,,cal-2,Friday,true,
+boys-scouts,Small Group,Boys Scouts Troop Meeting,Weekly troop meeting,<p>Skills practice and service project planning.</p>,,18:00:00,75,Boys Scouts,0.74,false,,cal-2,Tuesday,true,
+girl-scouts,Small Group,Girl Scouts Troop Meeting,Weekly troop meeting,<p>Badge work and community service planning.</p>,,18:00:00,75,Girl Scouts,0.74,false,,cal-2,Thursday,true,
+adult-study,Study,Adult Bible Study,Weekly small-group Bible study,<p>Bring a Bible and join the discussion.</p>,,19:00:00,75,,0,false,,cal-1,Wednesday,true,
+food-drive,Outreach,Neighborhood Food Drive,Volunteer food collection and distribution,<p>Community outreach event.</p>,-14,09:00:00,240,Boys Scouts;Girl Scouts,0.55,false,,cal-1,,,
+prayer,Prayer,Midday Prayer Meeting,Midday prayer,<p>Come as you are.</p>,0,12:00:00,45,,0,false,,cal-1,,,
+choir,Music,Choir Rehearsal,Practice for Sunday service,<p>All voices welcome.</p>,+5,19:00:00,120,,0,false,,cal-1,,,
+outreach,Outreach,Community Outreach Day,Volunteer outreach and food drive,<p>Serving our neighbors.</p>,+10,09:00:00,240,Boys Scouts;Girl Scouts,0,false,,cal-1,Saturday,,
+board,Meeting,Church Board Meeting,Leadership meeting,<p>Agenda circulated in advance.</p>,+12,19:00:00,120,Church Board;Clergy,0,false,,cal-1,,,
+retreat,Retreat,Spring Volunteer Retreat,Weekend retreat for volunteers,"<p>Rest, training, and planning.</p>",+21,15:00:00,1260,,0,true,,cal-1,Saturday,,
+vbs,Program,Vacation Bible School,Kids summer program (Mon-Fri),"<p>Songs, games, and lessons.</p>",+30,09:00:00,180,,0,false,,cal-1,,,
+class-open-house,Program,Sunday School Open House,Meet the Sunday School teachers,<p>Tour the classrooms and meet the teachers after worship.</p>,+30,12:15:00,60,,0,false,,cal-3,Sunday,,
+youth-service,Outreach,Youth Service Saturday,Park cleanup and picnic,<p>Bring work gloves and a water bottle.</p>,+47,09:00:00,180,Youth Meeting,0,false,,cal-2,Saturday,,
+community-supper,Fellowship,Community Supper,Dinner for church families and neighbors,<p>Bring a side dish to share.</p>,+69,17:30:00,120,,0,false,,cal-1,Saturday,,
