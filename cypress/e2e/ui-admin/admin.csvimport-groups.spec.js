@@ -1,3 +1,5 @@
+import { checkImportLayout } from "../../support/import-layout";
+
 describe("Import people and their groups", () => {
     const lastName = `RosterPeople${Date.now()}`;
     const existingGroup = `${lastName} Class`;
@@ -60,16 +62,20 @@ describe("Import people and their groups", () => {
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
         });
+        checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");
         upload(csv);
         cy.get('.mapping-select[data-header="Group"]').should("have.value", "Group");
         cy.get('.mapping-select[data-header="Group Role"]').should("have.value", "GroupRole");
+        checkImportLayout("#mapping-card", "#group-mapping", "#preview-import");
         preview();
         cy.get("#preview-group-names li").should("have.length", 1).and("have.text", newGroup);
         cy.get("#preview-unresolved-groups").should("contain.text", "4");
+        checkImportLayout("#group-preview-card", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
         });
         execute();
+        checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
         cy.get("#summary-imported").should("have.text", "3");
         cy.get("#summary-memberships-added").should("have.text", "3");
         cy.get("#summary-groups-created").should("have.text", "1");

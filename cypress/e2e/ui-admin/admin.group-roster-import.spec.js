@@ -1,3 +1,5 @@
+import { checkImportLayout } from "../../support/import-layout";
+
 describe("Import a season of group rosters", () => {
     const suffix = `SeasonRoster${Date.now()}`;
     const study = `${suffix} Study`;
@@ -63,7 +65,10 @@ describe("Import a season of group rosters", () => {
         });
 
         cy.visit("/admin/get-started");
-        cy.get('a[href$="/admin/import/rosters"]').click();
+        const rosterLink = 'a[href$="/admin/import/rosters"]';
+        checkImportLayout(rosterLink);
+        cy.get(rosterLink).click();
+        checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");
         const csv = [
             "Small Group,Legacy Match,Position",
             `${study},Jordan ${suffix},Teacher`,
@@ -74,16 +79,18 @@ describe("Import a season of group rosters", () => {
             `${unmatchedGroup},${suffix}-004,Teacher`,
         ].join("\n");
 
-        const preview = () => {
+        const preview = (checkLayout = false) => {
             upload(csv, "@upload");
             cy.get('.mapping-select[data-header="Small Group"]').select("Group");
             cy.get('.mapping-select[data-header="Legacy Match"]').select("Person");
             cy.get('.mapping-select[data-header="Position"]').select("GroupRole");
             cy.get("#import-group-type").select("Sunday School Class");
+            if (checkLayout) checkImportLayout("#mapping-card", "#preview-import");
             cy.get("#preview-import").click();
             cy.wait("@preview").its("response.statusCode").should("eq", 200);
             cy.get("#roster-match-card").should("be.visible");
             cy.get("#roster-match-rows tr").should("have.length", 3);
+            if (checkLayout) checkImportLayout("#roster-match-card", "#preview-resolved-roster");
             cy.contains("#roster-match-rows tr", "ID not found").should("contain.text", unmatchedGroup);
             cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper").find("input").type(suffix);
             cy.wait("@personSearch");
@@ -102,11 +109,13 @@ describe("Import a season of group rosters", () => {
             cy.get("#summary-unmatched-people").should("have.text", "2");
         };
 
-        preview();
+        preview(true);
         cy.contains("#preview-roster-groups tr", study).find("td").then(($cells) => {
             expect($cells.toArray().map((cell) => cell.textContent)).to.deep.eq([study, "Create Group", "2", "1"]);
         });
+        checkImportLayout("#group-preview-card", "#execute-group-import");
         execute();
+        checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
         cy.get("#summary-memberships-added").should("have.text", "3");
         cy.get("#summary-memberships-skipped").should("have.text", "1");
         cy.get("#summary-groups-created").should("have.text", "2");
