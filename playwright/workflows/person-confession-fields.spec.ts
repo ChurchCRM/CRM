@@ -110,12 +110,26 @@ for (const shot of shots) {
           const date = page.getByLabel(LAST_CONFESSION.name, { exact: true });
           await humanSelect(confessor, { label: 'Andrew Adams' });
           await humanType(date, '2026-11-15');
-          await date.blur();
+          await date.press('Tab');
+          await expect(page.locator('.datepicker-dropdown')).toBeHidden();
           await expect(confessor.locator('option:checked')).toHaveText('Andrew Adams');
           await expect(date).toHaveValue('2026-11-15');
           await frameCard(page, `#${fieldIds[0]}`);
         } else {
-          await frameCard(page, shot.stage === 'configuration' ? `.js-delete-field[data-field-id="${fieldIds[0]}"]` : '#newFieldType');
+          await frameCard(
+            page,
+            shot.stage === 'configuration' ? `.js-delete-field[data-field-id="${fieldIds[0]}"]` : '#newFieldType'
+          );
+          if (shot.stage === 'configuration') {
+            await page.addStyleTag({
+              content: `
+                @media (max-width: 575px) {
+                  form[data-custom-field-type="person"] table { width: 600px; zoom: 0.6; }
+                  form[data-custom-field-type="person"] table input[type="text"] { min-width: 150px; }
+                }
+              `,
+            });
+          }
         }
 
         await captureScreen(page, testInfo, {
