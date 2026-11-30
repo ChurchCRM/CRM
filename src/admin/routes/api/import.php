@@ -587,37 +587,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         return $response;
     });
 
-    /**
-     * @OA\Post(
-     *     path="/admin/api/import/csv/upload",
-     *     summary="Upload a CSV file and return headers with auto-detected field mappings",
-     *     tags={"Import"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(
-     *         @OA\MediaType(mediaType="multipart/form-data",
-     *             @OA\Schema(@OA\Property(property="csvFile", type="string", format="binary"))
-     *         )
-     *     ),
-     *     @OA\Response(response=200, description="Headers and auto-mapped suggestions returned"),
-     *     @OA\Response(response=400, description="Invalid file"),
-     *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Admin role required")
-     * )
-     * @OA\Post(
-     *     path="/admin/api/import/roster/upload",
-     *     summary="Upload a group roster and suggest column mappings",
-     *     tags={"Import"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="multipart/form-data",
-     *         @OA\Schema(required={"csvFile"}, @OA\Property(property="csvFile", type="string", format="binary"))
-     *     )),
-     *     @OA\Response(response=200, description="Upload token, headers, sample, field mappings and group types"),
-     *     @OA\Response(response=400, description="Invalid file"),
-     *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Admin role required")
-     * )
-     */
-    $group->post('/{mode:csv|roster}/upload', function (Request $request, Response $response, array $args): Response {
+    $uploadCsv = function (Request $request, Response $response, array $args): Response {
         $mode = $args['mode'];
         $uploadedFiles = $request->getUploadedFiles();
 
@@ -646,7 +616,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // when a user manually adds columns to the template). Catch it and
         // return a clean 400 instead of a raw 500.
         try {
-            $csv = Reader::createFromPath($tmpPath, 'r');
+            $csv = Reader::fromPath($tmpPath, 'r');
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
@@ -698,7 +668,43 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'sample'   => $sample,
             'groupTypes' => GroupImportService::groupTypes(),
         ]);
-    });
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/upload",
+     *     summary="Upload a CSV file and return headers with auto-detected field mappings",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(
+     *         @OA\MediaType(mediaType="multipart/form-data",
+     *             @OA\Schema(@OA\Property(property="csvFile", type="string", format="binary"))
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Headers and auto-mapped suggestions returned"),
+     *     @OA\Response(response=400, description="Invalid file"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/csv/upload', $uploadCsv)->setArgument('mode', 'csv');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/upload",
+     *     summary="Upload a group roster and suggest column mappings",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="multipart/form-data",
+     *         @OA\Schema(required={"csvFile"}, @OA\Property(property="csvFile", type="string", format="binary"))
+     *     )),
+     *     @OA\Response(response=200, description="Upload token, headers, sample, field mappings and group types"),
+     *     @OA\Response(response=400, description="Invalid file"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/upload', $uploadCsv)->setArgument('mode', 'roster');
 
     /**
      * @OA\Post(
@@ -731,7 +737,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         try {
             $type = csvGroupType($body);
-            $csv = Reader::createFromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
+            $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
             $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
             $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), new ImportPersonMatcher($con));
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
@@ -746,42 +752,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         }
     });
 
-    /**
-     * @OA\Post(
-     *     path="/admin/api/import/roster/preview",
-     *     summary="Resolve people and preview additions and duplicate skips per group",
-     *     tags={"Import"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
-     *         @OA\Property(property="token", type="string", description="Session upload token"),
-     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person","Position":"GroupRole"}),
-     *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups"),
-     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
-     *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
-     *     )),
-     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows and unmatched people"),
-     *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
-     *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Admin role required")
-     * )
-     * @OA\Post(
-     *     path="/admin/api/import/roster/execute",
-     *     summary="Commit an unchanged, reviewed group roster import",
-     *     tags={"Import"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
-     *         @OA\Property(property="token", type="string", description="Session upload token associated with the reviewed preview"),
-     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person"}),
-     *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
-     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
-     *     )),
-     *     @OA\Response(response=200, description="Group and membership totals and unmatched person row numbers"),
-     *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
-     *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Admin role required")
-     * )
-     */
-    $group->post('/roster/{action:preview|execute}', function (Request $request, Response $response, array $args): Response {
+    $processRoster = function (Request $request, Response $response, array $args): Response {
         $body = (array) $request->getParsedBody();
         $token = $body['token'] ?? '';
         if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token] ?? '') !== 'roster') {
@@ -807,7 +778,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $transaction = true;
             }
 
-            $csv = Reader::createFromPath($tmpPath, 'r')->setHeaderOffset(0);
+            $csv = Reader::fromPath($tmpPath, 'r')->setHeaderOffset(0);
             $roster = new GroupRosterImportService($con, $type);
             $plan = $roster->plan($csv, $mapping, $resolutions);
             $previewKey = csvGroupPreviewKey($mapping, $type, $plan);
@@ -841,7 +812,48 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 GroupImportService::unlock($con);
             }
         }
-    });
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/preview",
+     *     summary="Resolve people and preview additions and duplicate skips per group",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
+     *         @OA\Property(property="token", type="string", description="Session upload token"),
+     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person","Position":"GroupRole"}),
+     *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups"),
+     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
+     *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
+     *     )),
+     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows and unmatched people"),
+     *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/preview', $processRoster)->setArgument('action', 'preview');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/execute",
+     *     summary="Commit an unchanged, reviewed group roster import",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
+     *         @OA\Property(property="token", type="string", description="Session upload token associated with the reviewed preview"),
+     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person"}),
+     *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
+     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
+     *     )),
+     *     @OA\Response(response=200, description="Group and membership totals and unmatched person row numbers"),
+     *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/execute', $processRoster)->setArgument('action', 'execute');
     /**
      * @OA\Post(
      *     path="/admin/api/import/csv/execute",
@@ -872,7 +884,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
 
-        $csv = Reader::createFromPath($tmpPath, 'r');
+        $csv = Reader::fromPath($tmpPath, 'r');
         $csv->setHeaderOffset(0);
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
