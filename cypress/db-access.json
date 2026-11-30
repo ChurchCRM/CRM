@@ -37,6 +37,10 @@
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."
         },
+        "cypress/support/people-status-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
+        },
         "cypress/support/member-sign-in.js": {
             "kind": "fixture",
             "reason": "Member sign-in row 5 (#10463): turns member sign-in on, ends the sign-in throttle windows and reads the sign-in audit and requests, none of which has an HTTP surface until row 9."
