@@ -60,7 +60,7 @@ using [docker/Config.php](docker/Config.php). The local placeholders in
 `changeme`, host `database:3306` inside Docker. They are development fixtures.
 
 PHP requirements come from [src/composer.json](src/composer.json): PDO, bcmath,
-curl, fileinfo, filter, gd, gettext, iconv, mbstring, mysqli, session, zip, zlib.
+curl, fileinfo, filter, gd, gettext, iconv, mbstring, session, zip, zlib.
 The [installer](src/ChurchCRM/Service/AppIntegrityService.php) also checks UTF-8
 PCRE, Phar, SimpleXML, GD functions, rewriting, and writable Include/Images
 (including Person/Family) directories. The image supplies pdo_mysql for the ORM,

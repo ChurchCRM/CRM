@@ -44,7 +44,6 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
         iconv \
         intl \
         mbstring \
-        mysqli \
         pdo_mysql \
         xml \
         zip
@@ -148,7 +147,6 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
         iconv \
         intl \
         mbstring \
-        mysqli \
         pdo_mysql \
         xml \
         zip
