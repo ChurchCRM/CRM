@@ -64,6 +64,16 @@ class Person extends BasePerson implements PhotoInterface
      */
     private ?array $hookDataSnapshot = null;
 
+    public function setExternalId($value): self
+    {
+        if ($value === null) {
+            // Perpl compares against the in-memory value, which starts at null for a lazy column.
+            $this->getExternalId();
+        }
+
+        return parent::setExternalId($value);
+    }
+
     public function getFullName(): string
     {
         return $this->getFormattedName(SystemConfig::getIntValue('iPersonNameStyle'));
