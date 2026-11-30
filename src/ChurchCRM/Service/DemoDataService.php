@@ -70,6 +70,8 @@ class DemoDataService
 {
     private const DATA_PATH = __DIR__ . '/../../admin/demo';
 
+    private const PORTRAIT_REFERENCE_YEAR = 2026;
+
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
     private const DEMO_NOTIFICATION_REASON = 'demo data import';
@@ -371,18 +373,11 @@ class DemoDataService
                 $this->familyMap[$family->getId()] = $family;
                 $this->importResult['imported']['families']++;
 
-                // Import demo photo for family (if provided)
-                if (!empty($famData['photo'])) {
-                    $basename = basename($famData['photo']);
-                    $src = self::DATA_PATH . '/images/families/' . $basename;
-
-                    if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
-                        $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
-                    }
+                $members = $famData['members'] ?? [];
+                if ($members !== []) {
+                    $this->importDemoPortrait($family, self::familyPortrait($family, $members));
                 }
 
-                // members
-                $members = $famData['members'] ?? [];
                 foreach ($members as $m) {
                     try {
                         $person = new Person();
@@ -429,15 +424,7 @@ class DemoDataService
                         $this->personMap[$person->getId()] = $person;
                         $this->importResult['imported']['people']++;
 
-                        // Simplified import: demo photos are stored in DATA_PATH/images/people/<basename>
-                        if (!empty($m['photo'])) {
-                            $basename = basename($m['photo']);
-                            $src = self::DATA_PATH . '/images/people/' . $basename;
-
-                            if (!$this->importDemoPhotoForEntity($src, $person, 'Person')) {
-                                $this->addWarning("Failed to import person photo for {$person->getFirstName()} {$person->getLastName()}", ['src' => $src, 'person_id' => $person->getId()]);
-                            }
-                        }
+                        $this->importDemoPortrait($person, self::personPortrait($m));
 
                         // person notes
                         $pnotes = $m['notes'] ?? [];
@@ -548,6 +535,7 @@ class DemoDataService
                 $person->save();
                 $this->personMap[$person->getId()] = $person;
                 $this->importResult['imported']['people']++;
+                $this->importDemoPortrait($person, self::personPortrait($m));
 
                 $pnotes = $m['notes'] ?? [];
                 foreach ($pnotes as $pn) {
@@ -1995,36 +1983,64 @@ class DemoDataService
         return $sundays;
     }
 
-    /**
-     * Copy demo photo file to an entity (person|family) Images folder and refresh photo state.
-     * Returns true on success, false otherwise.
-     */
-    private function importDemoPhotoForEntity(string $src, $entity, string $entityType): bool
+    private static function familyPortrait(Family $family, array $members): string
     {
-        if (!file_exists($src) || !is_file($src)) {
-            return false;
+        if (count($members) === 1) {
+            return self::personPortrait($members[0]);
         }
 
-        try {
-            $ext = pathinfo($src, PATHINFO_EXTENSION);
-            $dst = SystemURLs::getImagesRoot() . '/' . $entityType . '/' . $entity->getId() . '.' . $ext;
+        $size = min(count($members), 6);
+        $variants = match ($size) {
+            2, 3 => 6,
+            4 => 1,
+            5 => 2,
+            6 => 3,
+        };
+        $identity = implode('|', [$family->getName(), $family->getAddress1(), $family->getZip()]);
+        $variant = self::portraitVariant($identity, $variants);
 
-            if (!FileSystemUtils::copyFile($src, $dst)) {
-                return false;
-            }
+        return "families/household-{$size}-{$variant}.jpg";
+    }
 
-            // Refresh photo state
-            try {
-                $entity->getPhoto()->refresh();
-            } catch (\Throwable $e) {
-                // log but consider copy successful
-                $this->addWarning("Photo copied but failed to refresh photo state for {$entityType} id {$entity->getId()}: {$e->getMessage()}");
-            }
+    private static function personPortrait(array $member): string
+    {
+        $birthYear = (int) ($member['birthYear'] ?? 0);
+        $identity = strtolower(trim($member['email'] ?? '')) ?: implode('|', [
+            $member['firstName'] ?? '', $member['middleName'] ?? '', $member['lastName'] ?? '',
+            $birthYear, $member['birthMonth'] ?? '', $member['birthDay'] ?? '',
+        ]);
+        $gender = match (strtolower($member['gender'] ?? '')) {
+            'female' => 'female',
+            'male' => 'male',
+            default => self::portraitVariant('gender:' . $identity, 2) === 1 ? 'female' : 'male',
+        };
 
-            return true;
-        } catch (\Throwable $e) {
-            $this->addWarning("Exception during photo import for {$entityType} id {$entity->getId()}: {$e->getMessage()}");
-            return false;
+        // Compare fixture dates against a fixed year so a rerun preserves the portrait.
+        $age = $birthYear > 0 ? self::PORTRAIT_REFERENCE_YEAR - $birthYear : null;
+        [$ageGroup, $variants] = match (true) {
+            $age !== null && $age < 18 => ['child', 8],
+            $age !== null && $age >= 60 => ['senior', 3],
+            default => ['adult', 5],
+        };
+        $variant = self::portraitVariant($identity, $variants);
+
+        return "people/{$ageGroup}-{$gender}-{$variant}.jpg";
+    }
+
+    private static function portraitVariant(string $identity, int $variants): int
+    {
+        $hash = hash('sha256', 'churchcrm-demo-portraits-v1:' . $identity);
+
+        return (int) hexdec(substr($hash, 0, 4)) % $variants + 1;
+    }
+
+    private function importDemoPortrait(Family|Person $entity, string $asset): void
+    {
+        $type = $entity instanceof Family ? 'Family' : 'Person';
+        $destination = SystemURLs::getImagesRoot() . '/' . $type . '/' . $entity->getId() . '.jpg';
+
+        if (!FileSystemUtils::copyFile(self::DATA_PATH . '/images/' . $asset, $destination)) {
+            $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
         }
     }
 }

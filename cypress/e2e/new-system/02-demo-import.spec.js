@@ -33,6 +33,14 @@ describe('02 - Demo Data Import', () => {
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 
+    const assertLoadedPortrait = (selector, endpoint) => {
+        cy.get(selector).first().scrollIntoView();
+        cy.get(selector).first().should(($portrait) => {
+            expect($portrait.attr('src')).to.match(endpoint);
+            expect($portrait[0].naturalWidth).to.be.greaterThan(0);
+        });
+    };
+
     describe('Import Demo Data via Admin UI', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -168,6 +176,91 @@ describe('02 - Demo Data Import', () => {
             // explicit wait is needed.
             cy.get('table', { timeout: 10000 }).should('exist');
             cy.get('table tbody tr', { timeout: 10000 }).should('have.length.at.least', 1);
+        });
+
+        it('fills the photo directory and opens a person profile with a portrait', () => {
+            const portraitSelector = "#photo-grid .avatar[style*='/photo']";
+            cy.request('/people/photos?photosOnly=0&perPage=0').its('body').then((html) => {
+                const directory = Cypress.$(html);
+                const portraits = directory.find(portraitSelector);
+                expect(portraits.length, 'directory entries with a portrait')
+                    .to.be.greaterThan(directory.find('#photo-grid .card').length * 0.8);
+            });
+
+            cy.visit('/people/photos');
+            cy.get(portraitSelector).first().parent('a').click();
+            assertLoadedPortrait('#uploadImageButton img', /\/api\/person\/\d+\/photo/);
+        });
+
+        it('shows family portraits across the demo households', () => {
+            cy.request('/api/families/latest').its('body.families').then((families) => {
+                expect(families).to.have.length.at.least(5);
+                families.forEach(({ FamilyId }) => {
+                    cy.request(`/api/family/${FamilyId}/photo`).its('headers.content-type').should('eq', 'image/jpeg');
+                });
+                cy.visit(`/people/family/${families[0].FamilyId}`);
+                assertLoadedPortrait('#uploadImageTrigger img', /\/api\/family\/\d+\/photo/);
+            });
+        });
+
+        it('shows a portrait next to a demo attendee in staff check-in', () => {
+            cy.request('/event/checkin').its('body').then((html) => {
+                const eventId = Cypress.$(html).find('#EventSelector option').filter((_, option) =>
+                    option.textContent.includes('Sunday Worship Service'),
+                ).last().val();
+                expect(eventId, 'past demo worship service').to.be.ok;
+                cy.visit(`/event/checkin/${eventId}`);
+                assertLoadedPortrait('#checkedinTable tbody img', /\/api\/person\/\d+\/photo/);
+            });
+        });
+    });
+
+    describe('Verify demo kiosk portraits', () => {
+        let kioskId;
+        let visibility;
+        const visibilityUrl = '/admin/api/system/config/sKioskVisibilityTimestamp';
+
+        after(() => {
+            if (kioskId) {
+                cy.request('DELETE', `/kiosk/api/devices/${kioskId}`);
+            }
+            if (visibility !== undefined) {
+                cy.request('POST', visibilityUrl, { value: visibility });
+            }
+        });
+
+        it('serves portraits for a class roster and a child on the kiosk', () => {
+            loginAsAdmin();
+
+            cy.request(visibilityUrl).its('body.value').then((value) => {
+                visibility = value;
+            });
+            cy.request('/kiosk/api/devices').its('body.KioskDevices').then((before) => {
+                cy.request('POST', '/kiosk/api/allowRegistration');
+                cy.request('/kiosk/device/');
+                cy.request('/kiosk/api/devices').its('body.KioskDevices').then((after) => {
+                    const added = after.filter(({ Id }) => !before.some((device) => device.Id === Id));
+                    expect(added).to.have.length(1);
+                    kioskId = added[0].Id;
+                    cy.request('POST', `/kiosk/api/devices/${kioskId}/accept`);
+                });
+            });
+
+            cy.request('/event/checkin').its('body').then((html) => {
+                const eventId = Cypress.$(html).find('#EventSelector option').filter((_, option) =>
+                    option.textContent.includes('Sunday School - Angels Class'),
+                ).first().val();
+                expect(eventId, 'demo Sunday School class event').to.be.ok;
+                cy.request('POST', `/kiosk/api/devices/${kioskId}/assignment`, { assignmentType: 1, eventId });
+            });
+            cy.request('/kiosk/device/activeClassMembers').its('body.People').then((people) => {
+                expect(people).to.have.length.at.least(3);
+                expect(people.every(({ hasPhoto }) => hasPhoto)).to.eq(true);
+                const student = people.find(({ RoleName }) => RoleName === 'Student');
+                expect(student, 'a demo student on the roster').to.exist;
+                cy.request(`/kiosk/device/activeClassMember/${student.Id}/photo`)
+                    .its('headers.content-type').should('eq', 'image/jpeg');
+            });
         });
     });
 
