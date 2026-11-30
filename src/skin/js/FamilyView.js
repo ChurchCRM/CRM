@@ -345,9 +345,14 @@ function initializeFamilyView() {
         method: "POST",
         path: `family/${window.CRM.currentFamily}/activate/${!window.CRM.currentActive}`,
       }).then((data) => {
-        if (data.success) {
+        if (!data.success) return;
+        const showFamily = () => {
           window.location.href = `${window.CRM.root}/people/family/${window.CRM.currentFamily}`;
-        }
+        };
+        if (!data.message) return showFamily();
+        window.CRM.alertAction(i18next.t("Family members updated"), window.CRM.escapeHtml(data.message), {
+          onClose: showFamily,
+        });
       });
     });
   });

@@ -3,7 +3,7 @@
  * giving summary, Mailchimp tab, photo upload and the Apple Maps directions option.
  * PHP hands over window.CRM.personView = { id, name, active, famId, canEdit, photoWidth, photoHeight }.
  */
-import { confirmAction, promptAction } from "../common/confirm-action";
+import { alertAction, confirmAction, promptAction } from "../common/confirm-action";
 import { initPropertyPopup } from "./property-popup";
 
 const reload = () => window.location.reload();
@@ -23,7 +23,9 @@ function initToolbar(page) {
     const message = `<p class="text-danger">${prompt}: ${window.CRM.escapeHtml(page.name)}</p>`;
     confirmAction(title, message, () => {
       window.CRM.APIRequest({ method: "POST", path: `person/${page.id}/activate/${!page.active}` }).then((data) => {
-        if (data.success) reload();
+        if (!data.success) return;
+        if (!data.message) return reload();
+        alertAction(i18next.t("Family status changed"), window.CRM.escapeHtml(data.message), { onClose: reload });
       });
     });
   });
