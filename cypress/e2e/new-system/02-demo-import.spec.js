@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { pdfText } from '../../support/pdf-text';
+
 /**
  * Demo Data Import Tests (Steps 4-5)
  * 
@@ -11,6 +13,16 @@
  */
 
 describe('02 - Demo Data Import', () => {
+    const signInAsDemoMember = (emailKey) => {
+        cy.env([emailKey, 'demo.portal.code']).then((credentials) => {
+            cy.visit('/portal/login');
+            cy.get('#portalDemoEmail').type(credentials[emailKey]);
+            cy.get('#portalDemoCode').type(credentials['demo.portal.code']);
+            cy.get('#portalDemoSignInForm').submit();
+            cy.location('pathname').should('match', /\/portal\/$/);
+        });
+    };
+
     const isoDay = (offsetDays) => {
         const day = new Date();
         day.setDate(day.getDate() + offsetDays);
@@ -340,6 +352,56 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Explore the Member Portal with demo accounts', () => {
+        it('shows the giving household, its statement and the opted-in directory', () => {
+            signInAsDemoMember('demo.giving.email');
+            cy.visit('/portal/family');
+            cy.get('#portal-family-members').should('contain.text', 'Thomas Hernandez');
+
+            cy.visit('/portal/giving');
+            cy.get('#year').invoke('val').then((year) => {
+                cy.request({ url: '/portal/giving/statement', qs: { year }, encoding: 'binary' }).then(({ body, headers }) => {
+                    expect(headers['content-type']).to.contain('application/pdf');
+                    return pdfText(body);
+                }).then((lines) => {
+                    const title = lines.indexOf('Giving Statement');
+                    expect(lines[title + 2]).to.eq('Hernandez');
+                    expect(lines).to.include('Total contributions');
+                    expect(lines).to.include('Building Fund');
+                });
+            });
+
+            cy.visit('/portal/directory');
+            cy.get('[data-directory-entry^="family-"]').should('have.length.within', 25, 35);
+            cy.contains('[data-directory-entry^="family-"]', 'Nancy Hernandez')
+                .find('img[src*="/api/portal/directory/family/"]')
+                .scrollIntoView()
+                .should(($photo) => expect($photo[0].naturalWidth).to.be.greaterThan(0));
+            cy.get('.portal-directory').should('not.contain.text', 'Brian Robinson');
+        });
+
+        it('shows the volunteer household and its Welcome Desk assignment', () => {
+            signInAsDemoMember('demo.volunteer.email');
+            cy.visit('/portal/family');
+            cy.get('#portal-family-members').should('contain.text', 'Joseph Scott');
+            cy.visit('/portal/volunteer/schedule');
+            cy.get('#assignments-content').should('be.visible').and('contain.text', 'Welcome Desk');
+
+            cy.visit('/people/dashboard');
+            cy.location('pathname').should('match', /\/session\/begin$/);
+        });
+
+        it('refuses a demo account when the code is wrong', () => {
+            cy.env(['demo.giving.email']).then((credentials) => {
+                cy.visit('/portal/login');
+                cy.get('#portalDemoEmail').type(credentials['demo.giving.email']);
+                cy.get('#portalDemoCode').type('000000');
+                cy.get('#portalDemoSignInForm').submit();
+                cy.get('#portalSignInFailed').should('be.visible');
+            });
+        });
+    });
+
     describe('Demo mode settings', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -365,7 +427,7 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should succeed again without duplicating ministries or calendars', () => {
+        it('keeps the demo volunteer sign-in and reuses ministries and calendars', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
@@ -381,6 +443,11 @@ describe('02 - Demo Data Import', () => {
                 const names = body.calendars.map((c) => c.name);
                 expect(names.filter((n) => n === 'Church Events')).to.have.length(1);
             });
+
+            cy.clearCookies();
+            signInAsDemoMember('demo.volunteer.email');
+            cy.visit('/portal/volunteer/schedule');
+            cy.get('#assignments-content').should('contain.text', 'Welcome Desk');
         });
     });
 

@@ -65,6 +65,7 @@
     },
     {
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "173 Clay St",
         "line2": null,
@@ -164,6 +165,7 @@
     },
     {
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "246 Claycomo Rd",
         "line2": null,
@@ -287,6 +289,7 @@
     },
     {
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "319 5th St",
         "line2": null,
@@ -414,6 +417,7 @@
     },
     {
       "name": "Scott",
+      "portalDirectory": true,
       "address": {
         "line1": "392 Raytown Rd",
         "line2": null,
@@ -653,6 +657,7 @@
     },
     {
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "538 Metcalf Ave",
         "line2": null,
@@ -902,6 +907,7 @@
     },
     {
       "name": "Nelson",
+      "portalDirectory": true,
       "address": {
         "line1": "684 Roe Ave",
         "line2": null,
@@ -1269,6 +1275,7 @@
     },
     {
       "name": "Adams",
+      "portalDirectory": true,
       "address": {
         "line1": "903 Santa Fe",
         "line2": null,
@@ -1421,6 +1428,7 @@
     },
     {
       "name": "Thomas",
+      "portalDirectory": true,
       "address": {
         "line1": "976 Santa Fe",
         "line2": null,
@@ -1498,6 +1506,7 @@
     },
     {
       "name": "Clark",
+      "portalDirectory": true,
       "address": {
         "line1": "1049 Oak St",
         "line2": null,
@@ -1729,6 +1738,7 @@
     },
     {
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "1195 Parkway Ave",
         "line2": null,
@@ -1792,6 +1802,7 @@
     },
     {
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1268 Main St",
         "line2": null,
@@ -1907,6 +1918,7 @@
     },
     {
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "1341 Blue Ridge Blvd",
         "line2": null,
@@ -2067,6 +2079,7 @@
     },
     {
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "1487 Marty St",
         "line2": null,
@@ -2130,6 +2143,7 @@
     },
     {
       "name": "Parker",
+      "portalDirectory": true,
       "address": {
         "line1": "1560 Nall Ave",
         "line2": null,
@@ -2256,6 +2270,7 @@
     },
     {
       "name": "Robinson",
+      "portalDirectory": true,
       "address": {
         "line1": "1706 Mission Rd",
         "line2": null,
@@ -2319,6 +2334,7 @@
     },
     {
       "name": "Carter",
+      "portalDirectory": true,
       "address": {
         "line1": "1779 Shawnee Mission Parkway",
         "line2": null,
@@ -2423,6 +2439,7 @@
     },
     {
       "name": "Brown",
+      "portalDirectory": true,
       "address": {
         "line1": "1852 Parallel Rd",
         "line2": null,
@@ -2504,6 +2521,7 @@
     },
     {
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1925 Strang Line Rd",
         "line2": null,
@@ -2914,6 +2932,7 @@
     },
     {
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "2217 Commerce St",
         "line2": null,
@@ -2977,6 +2996,7 @@
     },
     {
       "name": "Harris",
+      "portalDirectory": true,
       "address": {
         "line1": "2290 Raytown Rd",
         "line2": null,
@@ -3047,6 +3067,7 @@
     },
     {
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "2363 Pleasant St",
         "line2": null,
@@ -3265,6 +3286,7 @@
     },
     {
       "name": "Flores",
+      "portalDirectory": true,
       "address": {
         "line1": "2509 Johnson Dr",
         "line2": null,
@@ -3379,6 +3401,7 @@
     },
     {
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "2582 College Blvd",
         "line2": null,
@@ -3637,6 +3660,7 @@
     },
     {
       "name": "Davis",
+      "portalDirectory": true,
       "address": {
         "line1": "2801 Santa Fe",
         "line2": null,
@@ -3768,6 +3792,7 @@
     },
     {
       "name": "Nguyen",
+      "portalDirectory": true,
       "address": {
         "line1": "2874 Santa Fe",
         "line2": null,
@@ -3838,6 +3863,7 @@
     },
     {
       "name": "Evans",
+      "portalDirectory": true,
       "address": {
         "line1": "2947 Walnut St",
         "line2": null,
@@ -4200,6 +4226,7 @@
     },
     {
       "name": "King",
+      "portalDirectory": true,
       "address": {
         "line1": "3239 Blue Ridge Blvd",
         "line2": null,
@@ -4673,6 +4700,7 @@
     },
     {
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "3531 Roe Ave",
         "line2": null,
@@ -5098,6 +5126,7 @@
     },
     {
       "name": "Green",
+      "portalDirectory": true,
       "address": {
         "line1": "3823 Strang Line Rd",
         "line2": null,
@@ -5246,6 +5275,7 @@
     },
     {
       "name": "Hall",
+      "portalDirectory": true,
       "address": {
         "line1": "3969 Armour Blvd",
         "line2": null,
@@ -5412,6 +5442,7 @@
     },
     {
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "4115 Main St",
         "line2": null,
@@ -5835,6 +5866,7 @@
     },
     {
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "4407 Nall Ave",
         "line2": null,
@@ -5913,6 +5945,7 @@
     },
     {
       "name": "Campbell",
+      "portalDirectory": true,
       "address": {
         "line1": "512 Elm Street",
         "line2": null,

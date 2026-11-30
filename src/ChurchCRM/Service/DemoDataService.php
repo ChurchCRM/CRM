@@ -47,7 +47,9 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
+use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Portal\PortalCalendarService;
+use ChurchCRM\Portal\PortalDirectoryService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
@@ -73,6 +75,8 @@ class DemoDataService
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
     private const DEMO_NOTIFICATION_REASON = 'demo data import';
+
+    private const DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
 
     private array $importResult = [
         'success' => false,
@@ -138,6 +142,7 @@ class DemoDataService
             $this->importVolunteers($emailMap);
             $this->importFinancial();
             $this->spreadDashboardActivity();
+            DemoMemberSignIn::seed($this->personMap);
 
             $this->importResult['success'] = true;
             $this->importResult['endTime'] = microtime(true);
@@ -268,6 +273,18 @@ class DemoDataService
         foreach ($classifications as $cls) {
             $classificationMap[$cls->getOptionName()] = $cls->getOptionId();
         }
+        $directoryId = $classificationMap[self::DIRECTORY_CLASSIFICATION] ?? null;
+        if ($directoryId === null) {
+            $directoryId = max([0, ...array_values($classificationMap)]) + 1;
+            (new ListOption())
+                ->setId(1)
+                ->setOptionId($directoryId)
+                ->setOptionName(self::DIRECTORY_CLASSIFICATION)
+                ->setOptionSequence($classifications->count() + 1)
+                ->save();
+        }
+        PortalDirectoryService::save(['listed' => [$directoryId], 'viewers' => [$directoryId]]);
+        SystemConfig::setValue('sMemberSignInClassifications', (string) $directoryId);
 
         $familyIndex = 0;
         $personIndex = 0;
@@ -405,7 +422,9 @@ class DemoDataService
                         if (!empty($m['gender'])) {
                             $person->setGender(strtolower($m['gender']) === 'male' ? 1 : (strtolower($m['gender']) === 'female' ? 2 : 0));
                         }
-                        if (!empty($m['classification']) && isset($classificationMap[$m['classification']])) {
+                        if (($famData['portalDirectory'] ?? false) && ($m['classification'] ?? null) === 'Member') {
+                            $person->setClsId($directoryId);
+                        } elseif (!empty($m['classification']) && isset($classificationMap[$m['classification']])) {
                             $person->setClsId($classificationMap[$m['classification']]);
                         }
                         if (!empty($m['familyRole'])) {

@@ -142,6 +142,8 @@ After `npm run docker:test:start`, the test environment provides:
 
 The default ChurchCRM login is `admin` / `changeme`. Change it in any real deployment.
 
+After a demo import, use the [demo member credentials](README.md#demo-member-portal) at `/portal/login`.
+
 ## Typical development loop
 
 ```bash

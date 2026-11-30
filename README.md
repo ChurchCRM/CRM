@@ -22,6 +22,15 @@ See the real product before you decide:
 - **[Run it with Docker](https://docs.churchcrm.io/installation/docker)** — official `churchcrm/crm` images on Docker Hub, built for amd64 and arm64 from each stable release.
 - **[Read the documentation](https://docs.churchcrm.io/?utm_source=github&utm_medium=referral&utm_campaign=github_content&utm_content=crm_readme_docs)** — installation, configuration, administration, and user guides.
 
+### Demo Member Portal
+
+After importing demo data, open `/portal/login` and use **Demo sign-in** with code `121040`.
+
+| Demo member email | What to explore |
+| --- | --- |
+| `nancy.hernandez@demo.churchcrm.io` | My Family, My Giving statements, and the member directory |
+| `richard.scott2@demo.churchcrm.io` | My Family and a Welcome Desk assignment in My Volunteering |
+
 ## What churches use it for
 
 ChurchCRM supports real church workflows, including:

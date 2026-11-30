@@ -200,7 +200,11 @@
             },
             {
               "name": "Welcome Desk",
-              "qualified": ["cynthia.thomas@demo.churchcrm.io", "stephanie.adams@demo.churchcrm.io"]
+              "qualified": [
+                "cynthia.thomas@demo.churchcrm.io",
+                "stephanie.adams@demo.churchcrm.io",
+                "richard.scott2@demo.churchcrm.io"
+              ]
             }
           ],
           "schedules": [
@@ -256,6 +260,12 @@
                   "position": "Door Greeter",
                   "email": "donna.hernandez48@demo.churchcrm.io",
                   "status": "declined"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Welcome Desk",
+                  "email": "richard.scott2@demo.churchcrm.io",
+                  "status": "accepted"
                 }
               ]
             }
