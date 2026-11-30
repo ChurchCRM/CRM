@@ -190,6 +190,9 @@ if ($person->isMale()) {
                     <?php if (AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) { ?>
                         <a class="dropdown-item" id="addGroup"><i class="fa-solid fa-users me-2"></i><?= gettext("Assign New Group") ?></a>
                     <?php } ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+                        <a class="dropdown-item" id="mergeDuplicatePerson" href="<?= SystemURLs::getRootPath() ?>/admin/people/merge?winner=<?= (int) $iPersonID ?>"><i class="fa-solid fa-code-merge me-2"></i><?= gettext('Merge a Duplicate') ?></a>
+                    <?php } ?>
                     <?php if ($convertToFamilyCsrfToken !== null) { ?>
                         <a class="dropdown-item" href="#" id="convertToFamily" data-person-id="<?= (int) $iPersonID ?>" data-csrf-token="<?= InputUtils::escapeAttribute($convertToFamilyCsrfToken) ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('Convert to Family') ?></a>
                     <?php } ?>
