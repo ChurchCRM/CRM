@@ -13,9 +13,9 @@ final class ImportPersonMatcher
 
     public function __construct(ConnectionInterface $connection)
     {
-        $people = PersonQuery::create()->select(['Id', 'ExternalId', 'FirstName', 'LastName'])->find($connection);
+        $people = PersonQuery::create()->select(['Id', 'ExternalId', 'FirstName', 'LastName', 'DateDeceased'])->find($connection);
         foreach ($people as $person) {
-            $this->remember($person['Id'], (string) $person['ExternalId'], $person['FirstName'] . ' ' . $person['LastName']);
+            $this->remember($person['Id'], (string) $person['ExternalId'], $person['FirstName'] . ' ' . $person['LastName'], $person['DateDeceased'] === null);
         }
     }
 
@@ -30,14 +30,14 @@ final class ImportPersonMatcher
         return $this->names[mb_convert_case(trim($value), MB_CASE_FOLD)] ?? null;
     }
 
-    public function hasPerson(int $personId): bool
+    public function isLiving(int $personId): bool
     {
-        return isset($this->people[$personId]);
+        return $this->people[$personId] ?? false;
     }
 
-    public function remember(int $personId, string $externalId, string $name): void
+    public function remember(int $personId, string $externalId, string $name, bool $living = true): void
     {
-        $this->people[$personId] = true;
+        $this->people[$personId] = $living;
         if ($externalId !== '') {
             $this->ids[$externalId] = isset($this->ids[$externalId]) ? 0 : $personId;
         }

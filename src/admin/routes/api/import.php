@@ -488,6 +488,9 @@ function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $
         }
         $externalId = isset($columns['ExternalPersonID']) ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? '')) : '';
         $personId = peopleImportMatch($people, $externalId, $first, $last);
+        if ($personId !== null && !$people->isLiving($personId)) {
+            $personId = 0;
+        }
         $personMatches[$line] = $personId;
         if ($personId === null) {
             // A negative row number identifies a person the file will create before a database ID exists.

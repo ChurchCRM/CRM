@@ -38,10 +38,13 @@ final class GroupRosterImportService
             $value = trim((string) ($record[$columns['Person']] ?? ''));
             $group = trim((string) ($record[$columns['Group']] ?? ''));
             $personId = $value === '' ? null : ($people->byExternalId($value) ?? $people->byName($value));
+            if ($personId && !$people->isLiving($personId)) {
+                $personId = null;
+            }
             if (!$personId && isset($resolutions[$line])) {
                 $personId = filter_var($resolutions[$line], FILTER_VALIDATE_INT);
-                if (!$personId || !$people->hasPerson($personId)) {
-                    throw new DomainException(gettext('A selected person no longer exists. Choose a person again.'));
+                if (!$personId || !$people->isLiving($personId)) {
+                    throw new DomainException(gettext('A selected person is unavailable. Choose another person.'));
                 }
             }
             if (!$personId) {
@@ -58,10 +61,11 @@ final class GroupRosterImportService
         $plan = $this->groups->plan($entries);
         $plan['entries'] = $entries;
         $plan['unmatched'] = array_values($unmatched);
+        $plan['additions'] = $this->membershipAdditions($plan);
         return $plan;
     }
 
-    public function preview(array $plan): array
+    private function membershipAdditions(array $plan): array
     {
         $groups = $plan['groups'];
         $personIds = array_values(array_unique(array_column($plan['entries'], 'personId')));
@@ -78,6 +82,23 @@ final class GroupRosterImportService
             }
         }
 
+        $additions = [];
+        foreach ($plan['rows'] as $line => [$key]) {
+            $personId = $plan['entries'][$line]['personId'];
+            $group = $groups[$key];
+            $seenKey = $group['id'] === null ? $key : 'id:' . $group['id'];
+            if (!isset($seen[$seenKey][$personId])) {
+                $additions[$line] = true;
+            }
+            $seen[$seenKey][$personId] = true;
+        }
+
+        return $additions;
+    }
+
+    public function preview(array $plan): array
+    {
+        $groups = $plan['groups'];
         foreach ($groups as &$group) {
             $group['membershipsAdded'] = 0;
             $group['membershipsSkipped'] = 0;
@@ -85,12 +106,8 @@ final class GroupRosterImportService
         unset($group);
 
         foreach ($plan['rows'] as $line => [$key]) {
-            $personId = $plan['entries'][$line]['personId'];
-            $group = $groups[$key];
-            $seenKey = $group['id'] === null ? $key : 'id:' . $group['id'];
-            $column = isset($seen[$seenKey][$personId]) ? 'membershipsSkipped' : 'membershipsAdded';
+            $column = isset($plan['additions'][$line]) ? 'membershipsAdded' : 'membershipsSkipped';
             $groups[$key][$column]++;
-            $seen[$seenKey][$personId] = true;
         }
 
         return [
@@ -106,7 +123,10 @@ final class GroupRosterImportService
         $summary = GroupImportService::summary($plan['unresolved']);
         foreach ($plan['rows'] as $line => [$key]) {
             $entry = $plan['entries'][$line];
-            $this->groups->add($plan['groups'][$key], $entry['personId'], $entry['role'], $summary);
+            $added = $this->groups->add($plan['groups'][$key], $entry['personId'], $entry['role'], $summary);
+            if ($added !== isset($plan['additions'][$line])) {
+                throw new DomainException(gettext('Review the group import preview before importing.'));
+            }
         }
         return $summary + ['unmatchedPeopleRows' => array_column($plan['unmatched'], 'line')];
     }

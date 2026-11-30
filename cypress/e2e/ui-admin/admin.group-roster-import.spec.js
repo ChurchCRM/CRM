@@ -3,6 +3,7 @@ describe("Import a season of group rosters", () => {
     const study = `${suffix} Study`;
     const helpers = `${suffix} Helpers`;
     const unmatchedGroup = `${suffix} Skipped`;
+    let deceasedId;
     const upload = (csv, alias) => {
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -23,7 +24,9 @@ describe("Import a season of group rosters", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${suffix}`, null, 200).then(({ body }) => {
-            cy.cleanupPeople(body.map(({ objid }) => objid));
+            const ids = body.map(({ objid }) => objid);
+            if (deceasedId) ids.push(deceasedId);
+            cy.cleanupPeople(ids);
         });
     });
 
@@ -34,6 +37,7 @@ describe("Import a season of group rosters", () => {
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/roster/preview").as("preview");
         cy.intercept("POST", "**/admin/api/import/roster/execute").as("execute");
+        cy.intercept("POST", "**/PersonEditor.php*").as("markDeceased");
         cy.intercept("GET", "**/api/persons/search/**").as("personSearch");
 
         cy.visit("/admin/import/csv");
@@ -42,10 +46,21 @@ describe("Import a season of group rosters", () => {
             `Jordan,${suffix},000142`,
             `Taylor,${suffix},Jordan ${suffix}`,
             `Casey,${suffix},`,
+            `Morgan,${suffix},${suffix}-004`,
         ].join("\n"), "@peopleUpload");
         cy.get("#execute-import").click();
         cy.wait("@peopleImport").its("response.statusCode").should("eq", 200);
-        cy.get("#summary-imported").should("have.text", "3");
+        cy.get("#summary-imported").should("have.text", "4");
+
+        cy.request(`/api/persons/search/${suffix}`).its("body").then((people) => {
+            deceasedId = people.find(({ text }) => text.includes("Morgan")).objid;
+            cy.visit(`/PersonEditor.php?PersonID=${deceasedId}`);
+            cy.get("#IsDeceased").check();
+            cy.get("#DateDeceased").clear().type("2020-01-01");
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.wait("@markDeceased");
+            cy.get("#person-profile-header").should("be.visible");
+        });
 
         cy.visit("/admin/get-started");
         cy.get('a[href$="/admin/import/rosters"]').click();
@@ -56,6 +71,7 @@ describe("Import a season of group rosters", () => {
             `${study},Casey ${suffix},`,
             `${helpers},Renamed person,Teacher`,
             `${unmatchedGroup},ID not found,`,
+            `${unmatchedGroup},${suffix}-004,Teacher`,
         ].join("\n");
 
         const preview = () => {
@@ -67,7 +83,7 @@ describe("Import a season of group rosters", () => {
             cy.get("#preview-import").click();
             cy.wait("@preview").its("response.statusCode").should("eq", 200);
             cy.get("#roster-match-card").should("be.visible");
-            cy.get("#roster-match-rows tr").should("have.length", 2);
+            cy.get("#roster-match-rows tr").should("have.length", 3);
             cy.contains("#roster-match-rows tr", "ID not found").should("contain.text", unmatchedGroup);
             cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper").find("input").type(suffix);
             cy.wait("@personSearch");
@@ -75,6 +91,7 @@ describe("Import a season of group rosters", () => {
             cy.get("#preview-resolved-roster").click();
             cy.wait("@preview").its("response.statusCode").should("eq", 200);
             cy.get("#preview-unmatched-people").should("contain.text", "6");
+            cy.get("#preview-unmatched-people").should("contain.text", "7");
             cy.get("#preview-roster-groups tr").should("have.length", 2);
         };
 
@@ -82,7 +99,7 @@ describe("Import a season of group rosters", () => {
             cy.get("#execute-group-import").click();
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-card").should("be.visible");
-            cy.get("#summary-unmatched-people").should("have.text", "1");
+            cy.get("#summary-unmatched-people").should("have.text", "2");
         };
 
         preview();

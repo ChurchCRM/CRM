@@ -95,7 +95,7 @@ final class GroupImportService
         ];
     }
 
-    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary): void
+    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary): bool
     {
         $name = $plannedGroup['name'];
         $key = self::key($name);
@@ -116,6 +116,7 @@ final class GroupImportService
         $roleId = $this->roles[$key][self::key($roleName)] ?? $group->getDefaultRole();
         $added = $this->groupService->addMembership($group, $personId, $roleId, $this->connection);
         $summary[$added ? 'membershipsAdded' : 'membershipsSkipped']++;
+        return $added;
     }
 
     public static function summary(array $unresolved): array

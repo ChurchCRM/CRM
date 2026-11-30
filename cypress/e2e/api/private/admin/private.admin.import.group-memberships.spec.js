@@ -111,6 +111,24 @@ describe("Admin API group membership imports", () => {
                 });
             });
 
+            upload("roster", csrf, rosterCsv).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 4, reviewUnmatched: true };
+                post("roster/preview", csrf, request).its("groups.0.membershipsSkipped").should("eq", 1);
+                cy.request("/api/groups/").its("body").then((groups) => {
+                    const { Id } = groups.find(({ Name }) => Name === sunday);
+                    cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs.0.PersonId").then((personId) => {
+                        cy.request({
+                            method: "DELETE",
+                            url: `/api/groups/${Id}/removeperson/${personId}`,
+                            headers: { "X-CSRF-Token": csrf },
+                        }).its("status").should("eq", 200);
+                    });
+                });
+                post("roster/execute", csrf, request, 400).its("success").should("eq", false);
+                post("roster/preview", csrf, request).its("groups.0.membershipsAdded").should("eq", 1);
+                post("roster/execute", csrf, request).its("membershipsAdded").should("eq", 1);
+            });
+
             cy.request("/api/groups/").its("body").then((groups) => {
                 expect(groups.some(({ Name }) => Name === refusedGroup)).to.eq(false);
                 for (const [name, expected] of [[study, [["Casey", 1], ["Jordan", 1]]], [kitchen, [["Robin", 1]]], [sunday, [["Taylor", 2]]]]) {
