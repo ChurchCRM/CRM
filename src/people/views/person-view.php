@@ -177,9 +177,9 @@ if ($person->isMale()) {
                 <i class="fa-solid fa-circle-question me-1"></i><?= gettext("Why Came") ?>
             </button>
             <?php } ?>
-            <div class="dropdown">
-                <button class="btn btn-ghost-secondary dropdown-toggle" id="person-actions-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
-                    <i class="fa-solid fa-ellipsis-vertical me-1"></i><?= gettext("Actions") ?>
+            <div class="dropdown ms-auto">
+                <button class="btn btn-ghost-secondary dropdown-toggle" id="person-actions-dropdown" aria-label="<?= gettext('Actions') ?>" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                    <i class="fa-solid fa-ellipsis-vertical me-sm-1"></i><span class="d-none d-sm-inline"><?= gettext("Actions") ?></span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/view/<?= (int) $iPersonID ?>/emails"><i class="fa-solid fa-envelope-open-text me-2"></i><?= gettext('Email History') ?></a>
