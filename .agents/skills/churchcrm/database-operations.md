@@ -337,7 +337,8 @@ Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write 
 if (!preg_match('/^c\d+$/', $sField)) {          // custom field columns: c1, c2, ...
     RedirectUtils::redirect('PersonCustomFieldsEditor.php');
 }
-Propel::getWriteConnection()->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');
+Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
+    ->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');
 ```
 
 Table name suffixes take an `(int)` cast (`'groupprop_' . (int)$groupId`). Schema changes: `db-schema-migration.md`.

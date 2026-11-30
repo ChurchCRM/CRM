@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\model\ChurchCRM\Map\VersionTableMap;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
@@ -25,8 +26,8 @@ try {
     Bootstrapper::init($host[1], $port[1] ?? null, $user, $password, $name, '', false, []);
     Assert::same(1, $connections(), 'bootstrap opens one database connection');
 
-    $connection = Propel::getWriteConnection();
-    Assert::same($connection, Propel::getReadConnection());
+    $connection = Propel::getWriteConnection(VersionTableMap::DATABASE_NAME);
+    Assert::same($connection, Propel::getReadConnection(VersionTableMap::DATABASE_NAME));
     Assert::same('mysql', $connection->getAttribute(PDO::ATTR_DRIVER_NAME));
     Assert::same($name, $connection->query('SELECT DATABASE()')->fetchColumn());
     Assert::same('utf8mb4', $connection->query('SELECT @@character_set_connection')->fetchColumn());
