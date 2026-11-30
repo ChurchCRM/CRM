@@ -85,7 +85,14 @@ try {
     Assert::same($person->getGuid(), PersonQuery::create()->findPk($person->getId())->getGuid());
     Assert::same($family->getGuid(), FamilyQuery::create()->findPk($family->getId())->getGuid());
 
-    $demo = (new DemoDataService())->importDemoData();
+    // The demo loader also reads legacy calendar CSVs that emit PHP 8.4 deprecations.
+    $reporting = error_reporting();
+    error_reporting($reporting & ~E_DEPRECATED);
+    try {
+        $demo = (new DemoDataService())->importDemoData();
+    } finally {
+        error_reporting($reporting);
+    }
     Assert::true($demo['success'], implode("\n", $demo['errors']));
     Assert::true($demo['imported']['people'] > 0);
     Assert::true($demo['imported']['families'] > 0);
