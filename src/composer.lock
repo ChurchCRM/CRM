@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ef2140e50b30832079246de9f58b4128",
+    "content-hash": "b29dc9c0ea2e837aecea011d244431cd",
     "packages": [
         {
             "name": "azuyalabs/yasumi",
@@ -6123,7 +6123,6 @@
         "ext-gettext": "*",
         "ext-iconv": "*",
         "ext-mbstring": "*",
-        "ext-mysqli": "*",
         "ext-session": "*",
         "ext-zip": "*",
         "ext-zlib": "*"

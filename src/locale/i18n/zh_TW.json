@@ -7014,5 +7014,8 @@
   "Not CSP-ready": "CSP 未就緒",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "某些頁面可能無法正常運作。如果頁面出現問題，請在功能開關中關閉內容安全政策。",
   "No additional filters applied.": "未套用其他過濾器。",
-  "Columns": "欄位"
+  "Columns": "欄位",
+  "External Person ID": "外部人員ID",
+  "Select a language.": "選擇一種語言。",
+  "The setup locale is set during installation.": "設定語言環境在安裝期間設定。"
 }

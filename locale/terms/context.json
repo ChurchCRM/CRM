@@ -1,9 +1,0 @@
-{
-  "Select a language.": [
-    "src/setup/routes/setup.php:88"
-  ],
-  "The setup locale is set during installation.": [
-    "src/ChurchCRM/dto/SystemConfig.php:559",
-    "src/admin/routes/api/system/system-config.php:83"
-  ]
-}

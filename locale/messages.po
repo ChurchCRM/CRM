@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 18:06+0000\n"
+"POT-Creation-Date: 2026-11-29 22:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6756,6 +6756,9 @@ msgid "External Backup plugin is not enabled. Please enable and configure it in 
 msgstr ""
 
 msgid "External Calendar API Disabled"
+msgstr ""
+
+msgid "External Person ID"
 msgstr ""
 
 msgid "External calendar sharing is disabled"
