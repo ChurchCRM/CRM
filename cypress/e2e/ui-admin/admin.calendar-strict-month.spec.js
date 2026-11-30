@@ -102,6 +102,7 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
         openPrintView();
         assertAdjacentDays("#calendarPrintGrid");
+        cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
     it("shows only the month on screen with the month setting on, leaving the print view alone", () => {

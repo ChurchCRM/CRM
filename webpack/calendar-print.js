@@ -36,9 +36,10 @@ async function fetchEvents(calendarIds, info) {
       const [type, id] = sourceId.split("-");
       const base = type === "user" ? "calendars" : "systemcalendars";
       const events = await getJSON(`${base}/${id}/fullcalendar?${query}`);
-      return events.map((event) => [
+      // FullCalendar links any event that has a url key, whatever its value.
+      return events.map(({ url, ...event }) => [
         type === "user" ? `user-${event.id}` : `${sourceId}-${event.id}`,
-        { ...event, url: undefined, editable: false },
+        { ...event, editable: false },
       ]);
     }),
   );
