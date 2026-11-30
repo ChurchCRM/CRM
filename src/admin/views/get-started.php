@@ -55,6 +55,20 @@ $demoLoaded = InstallSetupService::isDemoDataLoaded();
             </a>
         </div>
 
+        <div class="col-sm-6 mb-4">
+            <a href="<?= SystemURLs::getRootPath() ?>/admin/import/rosters" class="gs-card gs-card--blue">
+                <div class="gs-card-icon">
+                    <i class="fa-solid fa-people-group"></i>
+                </div>
+                <h5><?= gettext('Import Group Rosters') ?></h5>
+                <p><?= gettext('Add people to groups from a CSV with one membership per row.') ?></p>
+                <span class="gs-card-cta">
+                    <?= gettext('Import CSV') ?>
+                    <i class="fa-solid fa-arrow-right fa-sm"></i>
+                </span>
+            </a>
+        </div>
+
         <!-- Enter Manually -->
         <div class="col-sm-6 mb-4">
             <a href="<?= SystemURLs::getRootPath() ?>/admin/get-started/manual" class="gs-card gs-card--teal">

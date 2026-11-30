@@ -65,7 +65,7 @@ final class GroupImportService
                 $name = trim(InputUtils::sanitizeText($rawName));
                 $key = self::key($name);
                 $matches = $this->existing[$key] ?? [];
-                if ($name === '' || mb_strlen($name) > 50 || count($matches) > 1) {
+                if ($name === '' || !mb_check_encoding($name, 'UTF-8') || mb_strlen($name) > 50 || count($matches) > 1) {
                     $unresolved[$line] = $line;
                     continue;
                 }
@@ -77,9 +77,7 @@ final class GroupImportService
                 $groups[$key] ??= [
                     'name' => $group?->getName() ?? $name,
                     'id' => $group?->getId(),
-                    'count' => 0,
                 ];
-                $groups[$key]['count']++;
                 $rows[$line][] = $key;
             }
         }

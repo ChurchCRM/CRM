@@ -113,7 +113,9 @@ class GroupService
         AuthService::requireUserGroupMembership('bManageGroups');
 
         // Serialize additions for a group before checking its person/group key.
-        GroupQuery::create()->filterById($group->getId())->lockForUpdate()->findOne($connection);
+        if (GroupQuery::create()->filterById($group->getId())->select(['Id'])->lockForUpdate()->findOne($connection) === null) {
+            throw new \DomainException(gettext('Group not found'));
+        }
         $membership = Person2group2roleP2g2rQuery::create()
             ->filterByGroupId($group->getId())
             ->filterByPersonId($personId)

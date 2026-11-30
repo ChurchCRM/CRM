@@ -61,4 +61,21 @@ describe("Admin API CSV Import Validation", () => {
                 .its("status").should("eq", 401);
         });
     });
+
+    for (const action of ["upload", "preview", "execute"]) {
+        it(`requires sign-in for roster ${action}`, () => {
+            cy.clearCookies();
+            cy.apiRequest({
+                method: "POST",
+                url: `/admin/api/import/roster/${action}`,
+                body: {},
+                failOnStatusCode: false,
+            }).its("status").should("eq", 401);
+        });
+    }
+
+    it("rejects roster execution without a session upload", () => {
+        cy.makePrivateAdminAPICall("POST", "/admin/api/import/roster/execute", { token: "a".repeat(32) }, 400)
+            .its("body.success").should("eq", false);
+    });
 });

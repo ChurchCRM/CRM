@@ -6,6 +6,7 @@ import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
 import { buildAdminAPIUrl } from "./api-utils";
 import { notifyError } from "./common/notify";
+import { initPersonSelect } from "./common/person-select";
 
 $(document).ready(() => {
   const $dropzone = $("#dropzone");
@@ -13,7 +14,10 @@ $(document).ready(() => {
   const $fileInfo = $("#fileInfo");
   const $fileName = $("#fileName");
   const $fileSize = $("#fileSize");
-  const headers = { "X-CSRF-Token": $("#csv-import-form").data("csrf") };
+  const $form = $("#csv-import-form");
+  const mode = $form.data("import-mode");
+  const isRoster = mode === "roster";
+  const headers = { "X-CSRF-Token": $form.data("csrf") };
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -21,7 +25,7 @@ $(document).ready(() => {
     autoProceed: false,
     restrictions: { maxNumberOfFiles: 1, allowedFileTypes: [".csv", "text/csv"] },
   }).use(XHRUpload, {
-    endpoint: buildAdminAPIUrl("import/csv/upload"),
+    endpoint: buildAdminAPIUrl(`import/${mode}/upload`),
     fieldName: "csvFile",
     withCredentials: true,
     headers,
@@ -125,12 +129,12 @@ $(document).ready(() => {
     const withGroups = $(mappingSelects)
       .toArray()
       .some((select) => select.value === "Group");
-    $("#group-mapping, #preview-import").toggleClass("d-none", !withGroups);
-    $("#execute-import").toggleClass("d-none", withGroups);
+    $("#group-mapping, #preview-import").toggleClass("d-none", !withGroups && !isRoster);
+    $("#execute-import").toggleClass("d-none", withGroups || isRoster);
   }
   $("#mapping-tbody").on("change", ".mapping-select", updateGroupMapping);
 
-  function importRequest(action) {
+  function importRequest(action, reviewUnmatched = false) {
     const token = $("#mapping-token").val();
     const mapping = Object.fromEntries(
       $(mappingSelects)
@@ -139,38 +143,103 @@ $(document).ready(() => {
         .map((select) => [select.dataset.header, select.value]),
     );
     const groupType = $("#import-group-type").val();
+    const resolutions = Object.fromEntries(
+      $("#roster-match-rows select")
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.line, select.value]),
+    );
 
     return $.ajax({
-      url: buildAdminAPIUrl(`import/csv/${action}`),
+      url: buildAdminAPIUrl(`import/${mode}/${action}`),
       type: "POST",
       contentType: "application/json",
       headers,
-      data: JSON.stringify({ token, mapping, groupType }),
+      data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched }),
     });
   }
 
-  $("#preview-import").on("click", function () {
-    const $button = $(this).prop("disabled", true);
-    importRequest("preview-groups")
-      .done((data) => {
-        const $names = $("#preview-group-names").empty();
-        for (const name of data.newGroups) {
-          $names.append($("<li>").text(name));
+  function clearRosterMatches() {
+    for (const select of $("#roster-match-rows select")) {
+      select.tomselect?.destroy();
+    }
+    $("#roster-match-rows").empty();
+  }
+
+  function showRosterMatches(unmatched) {
+    const $rows = $("#roster-match-rows");
+    for (const { line, person, group } of unmatched) {
+      const $row = $("<tr>");
+      for (const value of [line, person, group]) {
+        $row.append($("<td>").addClass("text-break").text(value));
+      }
+      const $select = $('<select class="form-select">')
+        .attr("data-line", line)
+        .attr("aria-label", i18next.t("Select a person for row {{row}}", { row: line }));
+      $row.append($("<td>").append($select));
+      $rows.append($row);
+      initPersonSelect($select[0], { placeholder: i18next.t("Search by name"), plugins: ["clear_button"] });
+    }
+    $("#mapping-card").addClass("d-none");
+    $("#roster-match-card").removeClass("d-none");
+  }
+
+  function showGroupPreview(data) {
+    const $names = $("#preview-group-names").empty();
+    for (const name of data.newGroups) {
+      $names.append($("<li>").text(name));
+    }
+    $("#preview-new-groups").toggleClass("d-none", data.newGroups.length === 0);
+    $("#preview-existing-groups").toggleClass("d-none", data.newGroups.length > 0);
+    $("#preview-unresolved-groups")
+      .toggleClass("d-none", data.unresolved.length === 0)
+      .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: data.unresolved.join(", ") }));
+    if (isRoster) {
+      const $rows = $("#preview-roster-groups").empty();
+      for (const group of data.groups) {
+        const $row = $("<tr>");
+        const status = group.id === null ? i18next.t("Create Group") : i18next.t("Existing Group");
+        for (const text of [group.name, status, group.membershipsAdded, group.membershipsSkipped]) {
+          $row.append($("<td>").addClass("text-break").text(text));
         }
-        $("#preview-new-groups").toggleClass("d-none", data.newGroups.length === 0);
-        $("#preview-existing-groups").toggleClass("d-none", data.newGroups.length > 0);
-        $("#preview-unresolved-groups")
-          .toggleClass("d-none", data.unresolved.length === 0)
-          .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: data.unresolved.join(", ") }));
-        $("#mapping-card").addClass("d-none");
-        $("#group-preview-card").removeClass("d-none");
+        $rows.append($row);
+      }
+      $("#preview-unmatched-people")
+        .toggleClass("d-none", data.unmatched.length === 0)
+        .text(
+          i18next.t("Rows to skip because no person was matched: {{rows}}", {
+            rows: data.unmatched.map(({ line }) => line).join(", "),
+          }),
+        );
+      $("#edit-roster-matches").toggleClass("d-none", $("#roster-match-rows").children().length === 0);
+    }
+    $("#mapping-card, #roster-match-card").addClass("d-none");
+    $("#group-preview-card").removeClass("d-none");
+  }
+
+  $("#preview-import, #preview-resolved-roster").on("click", function () {
+    const $button = $(this).prop("disabled", true);
+    const resolved = this.id === "preview-resolved-roster";
+    if (!resolved) clearRosterMatches();
+    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+      .done((data) => {
+        if (isRoster && !resolved && data.unmatched.length > 0) {
+          showRosterMatches(data.unmatched);
+        } else {
+          showGroupPreview(data);
+        }
       })
       .fail(showImportError)
       .always(() => $button.prop("disabled", false));
   });
-  $("#edit-import-mapping").on("click", () => {
-    $("#group-preview-card").addClass("d-none");
+  $(".edit-import-mapping").on("click", () => {
+    clearRosterMatches();
+    $("#group-preview-card, #roster-match-card").addClass("d-none");
     $("#mapping-card").removeClass("d-none");
+  });
+  $("#edit-roster-matches").on("click", () => {
+    $("#group-preview-card").addClass("d-none");
+    $("#roster-match-card").removeClass("d-none");
   });
 
   $("#execute-import, #execute-group-import").on("click", function () {
@@ -196,6 +265,7 @@ $(document).ready(() => {
         $("#summary-memberships-skipped").text(data.membershipsSkipped);
         $("#summary-groups-created").text(data.groupsCreated);
         $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
+        $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
         $("#summary-card").removeClass("d-none");
       })
       .fail(showImportError)
@@ -205,10 +275,11 @@ $(document).ready(() => {
   // --- Start Over ---
   function resetImport() {
     uppy.cancelAll();
+    clearRosterMatches();
     $fileInput.val("");
     $fileInfo.addClass("d-none");
     $dropzone.removeClass("has-file");
-    $("#mapping-card, #summary-card, #group-preview-card").addClass("d-none");
+    $("#mapping-card, #summary-card, #group-preview-card, #roster-match-card").addClass("d-none");
     $("#upload-card").removeClass("d-none");
     setStatus("idle");
   }

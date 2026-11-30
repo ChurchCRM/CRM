@@ -9,6 +9,7 @@ final class ImportPersonMatcher
 {
     private array $ids = [];
     private array $names = [];
+    private array $people = [];
 
     public function __construct(ConnectionInterface $connection)
     {
@@ -29,8 +30,14 @@ final class ImportPersonMatcher
         return $this->names[mb_convert_case(trim($value), MB_CASE_FOLD)] ?? null;
     }
 
+    public function hasPerson(int $personId): bool
+    {
+        return isset($this->people[$personId]);
+    }
+
     public function remember(int $personId, string $externalId, string $name): void
     {
+        $this->people[$personId] = true;
         if ($externalId !== '') {
             $this->ids[$externalId] = isset($this->ids[$externalId]) ? 0 : $personId;
         }
