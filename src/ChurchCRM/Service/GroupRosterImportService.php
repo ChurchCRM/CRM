@@ -51,7 +51,7 @@ final class GroupRosterImportService
             $entries[$line] = [
                 'groups' => [$group],
                 'personId' => $personId,
-                'role' => trim((string) ($record[$columns['GroupRole'] ?? ''] ?? '')),
+                'role' => isset($columns['GroupRole']) ? trim((string) ($record[$columns['GroupRole']] ?? '')) : '',
             ];
         }
 

@@ -209,7 +209,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <p class="form-text mb-0"><?= gettext('Each group uses its default role when the role is blank or missing from its role list.') ?></p>
             <?php else: ?>
                 <p class="form-text mb-0"><?= gettext('Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.') ?></p>
-                <p class="form-text mb-0"><?= gettext('Rows with groups reuse a person with the same External Person ID, or an exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name.') ?></p>
+                <p class="form-text mb-0"><?= gettext('When the file contains groups, the import reuses people by External Person ID, or by exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name.') ?></p>
             <?php endif; ?>
         </div>
     </div>

@@ -25,6 +25,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -440,7 +441,7 @@ function csvGroupType(array $body): ?int
     return (int) $type;
 }
 
-function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ImportPersonMatcher $people): array
+function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ConnectionInterface $connection): array
 {
     $columns = [];
     foreach ($mapping as $header => $field) {
@@ -459,24 +460,46 @@ function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $
         throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
     }
 
+    $hasPlacements = false;
+    foreach ($csv->getRecords() as $row) {
+        if (trim((string) ($row[$columns['Group']] ?? '')) !== '') {
+            $hasPlacements = true;
+            break;
+        }
+    }
+    if (!$hasPlacements) {
+        return $groups->plan([]) + ['personMatches' => []];
+    }
+
+    $people = new ImportPersonMatcher($connection);
     $entries = [];
     $unresolved = [];
     $personMatches = [];
     foreach ($csv->getRecords() as $offset => $row) {
         $groupCell = trim((string) ($row[$columns['Group']] ?? ''));
-        if ($groupCell === '') {
-            continue;
-        }
         $line = $offset + 1;
         $first = InputUtils::sanitizeText((string) ($row[$columns['FirstName']] ?? ''));
         $last = InputUtils::sanitizeText((string) ($row[$columns['LastName']] ?? ''));
-        $externalId = InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID'] ?? ''] ?? ''));
+        if (empty($first) || empty($last)) {
+            if ($groupCell !== '') {
+                $unresolved[] = $line;
+            }
+            continue;
+        }
+        $externalId = isset($columns['ExternalPersonID']) ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? '')) : '';
         $personId = peopleImportMatch($people, $externalId, $first, $last);
-        if (empty($first) || empty($last) || $personId === 0) {
+        $personMatches[$line] = $personId;
+        if ($personId === null) {
+            // A negative row number identifies a person the file will create before a database ID exists.
+            $people->remember(-$line, $externalId, $first . ' ' . $last);
+        }
+        if ($groupCell === '') {
+            continue;
+        }
+        if ($personId === 0) {
             $unresolved[] = $line;
             continue;
         }
-        $personMatches[$line] = $personId;
         $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($groupCell))), static fn (string $name): bool => $name !== '');
         $entries[$line] = ['groups' => $names === [] ? [''] : $names];
     }
@@ -739,7 +762,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $type = csvGroupType($body);
             $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
             $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
-            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), new ImportPersonMatcher($con));
+            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), $con);
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
             return SlimUtils::renderJSON($response, [
                 'newGroups' => $plan['newGroups'],
@@ -892,6 +915,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $locked = false;
         $transaction = false;
         $groupSummary = [];
+        $peopleCreated = [];
 
         $imported = 0;
         $skipped = 0;
@@ -965,8 +989,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
             if ($withGroups) {
                 $groups = new GroupImportService($con, $type);
-                $people = new ImportPersonMatcher($con);
-                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $people);
+                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $con);
                 if (($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, $plan)) {
                     throw new DomainException(gettext('Review the group import preview before importing.'));
                 }
@@ -1021,19 +1044,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 $line = $offset + 1;
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
-                if ($withGroups && ($data['Group'] ?? '') !== '') {
-                    $personId = $plan['personMatches'][$line] ?? peopleImportMatch($people, $data['ExternalPersonID'] ?? '', $data['FirstName'], $data['LastName']);
-                    if ($personId !== null) {
-                        if ($personId > 0) {
-                            foreach ($placements as $key) {
-                                $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
-                            }
-                        } elseif (!in_array($line, $plan['unresolved'], true)) {
-                            $groupSummary['unresolvedGroupRows']++;
-                        }
-                        $skipped++;
-                        continue;
+                $personId = $withGroups ? ($plan['personMatches'][$line] ?? null) : null;
+                if ($personId !== null) {
+                    if ($personId < 0) {
+                        $personId = $peopleCreated[-$personId];
                     }
+                    foreach ($placements as $key) {
+                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                    }
+                    $skipped++;
+                    continue;
                 }
 
                 if (empty($data['Country']) && $defaultCountry !== '') {
@@ -1227,7 +1247,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $person->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 $person->save($con);
                 if ($withGroups) {
-                    $people->remember($person->getId(), (string) $person->getExternalId(), $person->getFirstName() . ' ' . $person->getLastName());
+                    $peopleCreated[$line] = $person->getId();
                     foreach ($placements as $key) {
                         $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
                     }
