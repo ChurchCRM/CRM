@@ -68,6 +68,8 @@ function initPrintView() {
     ...strictMonthOptions(args.strict),
     initialView: "dayGridMonth",
     initialDate: `${args.month}-01`,
+    // A printed sheet has no "today": keep the marker off every month.
+    now: "1900-01-01",
     timeZone: args.timeZone,
     locale: window.CRM.lang || "en",
     headerToolbar: false,
