@@ -41,6 +41,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPosition;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerRequirementQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerResponse;
 use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
@@ -1390,6 +1391,9 @@ class DemoDataService
         User $actor,
         VolunteerAssignmentService $assignments
     ): array {
+        $today = DateTimeUtils::getStartOfToday();
+        $historyStart = (clone $today)->modify('-28 days');
+        $history = $data['history'] ?? [];
         $needs = [];
         foreach ($data['needs'] as $need) {
             $defaults = array_map(fn (array $default): array => [
@@ -1414,7 +1418,7 @@ class DemoDataService
         $result = $assignments->createScheduleWithOccurrences($ministry, $follows + [
             'name' => $data['name'],
             'teamId' => (int) $team->getId(),
-            'windowStart' => DateTimeUtils::getToday()->format('Y-m-d'),
+            'windowStart' => ($history === [] ? $today : $historyStart)->format('Y-m-d'),
             'startOffsetMinutes' => (int) ($data['startOffsetMinutes'] ?? 0),
             'endOffsetMinutes' => (int) ($data['endOffsetMinutes'] ?? 0),
             'requirements' => $needs,
@@ -1455,7 +1459,67 @@ class DemoDataService
             $this->importResult['imported']['assignments']++;
         }
 
+        if ($history !== []) {
+            $schedule = $result['schedule'];
+            $pastEvents = $assignments->getScheduleService()->findEvents($schedule, $historyStart, $today->modify('-1 day'));
+            $event = end($pastEvents);
+            if ($event !== false) {
+                $this->importVolunteerHistory($schedule, $event, $history, $positions, $emailMap, $actor);
+            }
+        }
+
         return array_map(static fn (VolunteerOccurrence $occurrence): int => (int) $occurrence->getId(), $occurrences);
+    }
+
+    /**
+     * Import completed service directly so past rosters remain read-only in the
+     * assignment service and never enter the notification outbox.
+     *
+     * @param array<string, string[]> $history served volunteers by position name
+     * @param array<string, VolunteerPosition> $positions the team's positions by name
+     */
+    private function importVolunteerHistory(
+        VolunteerSchedule $schedule,
+        Event $event,
+        array $history,
+        array $positions,
+        array $emailMap,
+        User $actor
+    ): void {
+        $scheduledOn = (clone $event->getStart())->modify('-3 days');
+        $occurrence = new VolunteerOccurrence();
+        $occurrence->setScheduleId((int) $schedule->getId());
+        $occurrence->setEventId((int) $event->getId());
+        $occurrence->setOccurrenceDate($event->getStart('Y-m-d'));
+        $occurrence->setStatus(VolunteerOccurrence::STATUS_SCHEDULED);
+        $occurrence->setGeneratedDate($scheduledOn);
+        $occurrence->save();
+        $this->importResult['imported']['occurrences']++;
+
+        $requirements = [];
+        foreach (VolunteerRequirementQuery::create()
+            ->filterByScheduleId((int) $schedule->getId())
+            ->filterByOccurrenceId(null)
+            ->find() as $requirement) {
+            $requirements[(int) $requirement->getPositionId()] = (int) $requirement->getId();
+        }
+
+        foreach ($history as $positionName => $emails) {
+            $positionId = (int) $positions[$positionName]->getId();
+            foreach ($emails as $email) {
+                $assignment = new VolunteerAssignment();
+                $assignment->setOccurrenceId((int) $occurrence->getId());
+                $assignment->setPositionId($positionId);
+                $assignment->setPersonId($this->volunteerPersonId($emailMap, $email));
+                $assignment->setRequirementId($requirements[$positionId]);
+                $assignment->setStatus(VolunteerAssignment::STATUS_COMPLETED);
+                $assignment->setSource(VolunteerAssignment::SOURCE_COORDINATOR);
+                $assignment->setAssignedDate($scheduledOn);
+                $assignment->setAssignedByPersonId((int) $actor->getId());
+                $assignment->save();
+                $this->importResult['imported']['assignments']++;
+            }
+        }
     }
 
     /** A coordinator or team leader is one of the ministry's volunteers, as the scopes API makes them. */
