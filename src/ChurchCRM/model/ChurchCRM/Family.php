@@ -35,6 +35,7 @@ use Propel\Runtime\Map\TableMap;
 class Family extends BaseFamily implements PhotoInterface
 {
     use GeocodedAddress;
+    use HasRecordGuid;
 
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
@@ -849,7 +850,7 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
         $array['Address'] = $this->getAddress();
         $array['FamilyString'] = $this->getFamilyString();
         // Additive, read-only mailing-address resolution (#9743). `Address` stays the

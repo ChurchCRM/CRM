@@ -308,7 +308,11 @@ CREATE TABLE `family_fam` (
   `fam_GeocodeTriedAt` timestamp NULL default NULL,
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
-  PRIMARY KEY  (`fam_ID`)
+  `fam_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (LOWER(CONCAT_WS('-', HEX(RANDOM_BYTES(4)),
+    HEX(RANDOM_BYTES(2)), CONCAT('4', SUBSTRING(HEX(RANDOM_BYTES(2)), 2)),
+    CONCAT(HEX(128 | (ORD(RANDOM_BYTES(1)) & 63)), HEX(RANDOM_BYTES(1))), HEX(RANDOM_BYTES(6))))),
+  PRIMARY KEY  (`fam_ID`),
+  UNIQUE KEY `fam_guid_uidx` (`fam_Guid`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -586,7 +590,11 @@ CREATE TABLE `person_per` (
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
+  `per_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (LOWER(CONCAT_WS('-', HEX(RANDOM_BYTES(4)),
+    HEX(RANDOM_BYTES(2)), CONCAT('4', SUBSTRING(HEX(RANDOM_BYTES(2)), 2)),
+    CONCAT(HEX(128 | (ORD(RANDOM_BYTES(1)) & 63)), HEX(RANDOM_BYTES(1))), HEX(RANDOM_BYTES(6))))),
   PRIMARY KEY  (`per_ID`),
+  UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
