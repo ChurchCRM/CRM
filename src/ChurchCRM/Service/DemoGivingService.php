@@ -13,11 +13,13 @@ use DateTimeImmutable;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
+use RuntimeException;
 
 final class DemoGivingService
 {
     public const GENERAL_FUND = 'Pledges';
     private const OFFERING = 'Demo Sunday offering';
+    private const ADDITIONAL_FUNDS = ['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10];
 
     /**
      * @param array<int, Family> $families
@@ -26,6 +28,11 @@ final class DemoGivingService
      */
     public function import(array $families, array $funds, DateTimeImmutable $today, ConnectionInterface $con): array
     {
+        $missingFunds = array_diff([self::GENERAL_FUND, ...array_keys(self::ADDITIONAL_FUNDS)], array_keys($funds));
+        if ($missingFunds !== []) {
+            throw new RuntimeException('Missing demo donation funds: ' . implode(', ', $missingFunds));
+        }
+
         $currentYear = FiscalYearUtils::getFiscalYearIdForDate($today->format('Y-m-d'));
         $years = range($currentYear - 2, $currentYear);
         $households = $this->givingHouseholds($families, $funds);
@@ -45,7 +52,7 @@ final class DemoGivingService
         $existingFamilies = FamilyQuery::create()->findPks(array_unique(array_values($existing)), $con)->toKeyIndex('Id');
         $usedEnvelopes = array_flip(FamilyQuery::create()->select('Envelope')->distinct()->find($con)->getData());
         $nextEnvelope = 100;
-        foreach ($households as $key => &$household) {
+        foreach ($households as $key => $household) {
             $family = $household['family'];
             foreach ($years as $year) {
                 $owner = $existing[$groupKeys[$year][$key]] ?? null;
@@ -54,7 +61,11 @@ final class DemoGivingService
                     break;
                 }
             }
-            $household['family'] = $family;
+            if ($family->getDateDeactivated() !== null) {
+                unset($households[$key]);
+                continue;
+            }
+            $households[$key]['family'] = $family;
 
             if ((int) $family->getEnvelope() <= 0) {
                 while (isset($usedEnvelopes[$nextEnvelope])) {
@@ -64,17 +75,11 @@ final class DemoGivingService
                 $usedEnvelopes[$nextEnvelope++] = true;
             }
         }
-        unset($household);
 
         $deposits = [];
         foreach (DepositQuery::create()->filterByComment(self::OFFERING)->find($con) as $deposit) {
             $deposits[$deposit->getDate('Y-m-d')] = $deposit;
         }
-        $payments = array_fill_keys(PledgeQuery::create()->filterByDepId(array_map(
-            static fn (Deposit $deposit): int => (int) $deposit->getId(),
-            $deposits
-        ))->select('GroupKey')->distinct()->find($con)->getData(), true);
-
         $counts = ['pledges' => 0, 'deposits' => 0, 'payments' => 0];
         $latestSunday = $today->modify('Sunday this week');
         if ($latestSunday > $today) {
@@ -134,20 +139,31 @@ final class DemoGivingService
                 $date = $day->format('Y-m-d');
                 $week = intdiv((int) $day->format('j') - 1, 7) + 1;
                 $deposit = $deposits[$date] ?? null;
+                $offerings = [];
                 foreach ($households as $key => $household) {
                     if ($household['schedule'] === 'Monthly' && $household['week'] !== $week) {
                         continue;
                     }
                     $groupKey = hash('sha256', "demo payment|$key|$date");
                     $random = self::random("$key|$date");
-                    if (isset($payments[$groupKey]) || $random->getInt(1, 100) <= 5) {
-                        continue;
+                    if ($random->getInt(1, 100) > 5) {
+                        $offerings[$groupKey] = [$household, $random];
                     }
-                    if ($deposit === null) {
-                        $deposit = new Deposit();
-                        $deposit->setDate($date)->setComment(self::OFFERING)->setType('Bank')->setClosed($day < $latestSunday)->save($con);
-                        $counts['deposits']++;
+                }
+
+                $existingDepositId = $this->removeRecordedOfferings($offerings, $date, $year, $con);
+                if ($deposit === null && $existingDepositId !== null) {
+                    $previous = DepositQuery::create()->findPk($existingDepositId, $con);
+                    if ($previous?->getDate('Y-m-d') === $date) {
+                        $deposit = $previous;
                     }
+                }
+                if ($deposit === null && $offerings !== []) {
+                    $deposit = new Deposit();
+                    $deposit->setDate($date)->setComment(self::OFFERING)->setType('Bank')->setClosed($day < $latestSunday)->save($con);
+                    $counts['deposits']++;
+                }
+                foreach ($offerings as $groupKey => [$household, $random]) {
                     $counts['payments'] += $this->recordOffering($household, $deposit, $groupKey, $year, $date, $random, $con);
                 }
                 if ($deposit !== null && $day < $latestSunday && !$deposit->getClosed()) {
@@ -157,6 +173,38 @@ final class DemoGivingService
         }
 
         return $counts;
+    }
+
+    private function removeRecordedOfferings(array &$offerings, string $date, int $year, ConnectionInterface $con): ?int
+    {
+        if ($offerings === []) {
+            return null;
+        }
+
+        $existingDepositId = null;
+        $yearChanges = [];
+        $rows = PledgeQuery::create()
+            ->filterByGroupKey(array_keys($offerings))
+            ->filterByPledgeOrPayment('Payment')
+            ->select(['GroupKey', 'DepId', 'Date', 'FyId'])
+            ->distinct()
+            ->find($con);
+        foreach ($rows as $row) {
+            unset($offerings[$row['GroupKey']]);
+            $paymentDate = $row['Date'];
+            if ($paymentDate === $date && (int) $row['DepId'] > 0) {
+                $existingDepositId ??= (int) $row['DepId'];
+            }
+            $paymentYear = $paymentDate === $date ? $year : FiscalYearUtils::getFiscalYearIdForDate($paymentDate ?? '');
+            if ((int) $row['FyId'] !== $paymentYear) {
+                $yearChanges[$paymentYear][] = $row['GroupKey'];
+            }
+        }
+        foreach ($yearChanges as $paymentYear => $keys) {
+            PledgeQuery::create()->filterByGroupKey($keys)->filterByPledgeOrPayment('Payment')->update(['FyId' => $paymentYear], $con);
+        }
+
+        return $existingDepositId;
     }
 
     private function givingHouseholds(array $families, array $funds): array
@@ -177,7 +225,7 @@ final class DemoGivingService
             $monthlyDollars = $random->getInt(1, 10) === 1 ? $random->getInt(400, 900) : $random->getInt(45, 350);
             $cents = $monthlyDollars * ($weekly ? 25 : 100);
             $amounts = [$funds[self::GENERAL_FUND] => $cents];
-            foreach (['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10] as $fund => $chance) {
+            foreach (self::ADDITIONAL_FUNDS as $fund => $chance) {
                 if ($random->getInt(1, 100) <= $chance) {
                     $amounts[$funds[$fund]] = (int) round($cents * $random->getInt(8, 32) / 100);
                 }

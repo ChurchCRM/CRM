@@ -1569,15 +1569,21 @@ class DemoDataService
 
         $today = new DateTimeImmutable('today', DateTimeUtils::getConfiguredTimezone());
         $con = Propel::getWriteConnection(DonationFundTableMap::DATABASE_NAME);
-        [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
-            // Serialize demo finance imports on the operating fund seeded at installation.
-            DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
+        try {
+            [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
+                // Serialize demo finance imports on the operating fund seeded at installation.
+                DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
 
-            $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
-            $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
+                $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
+                $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
 
-            return [$fundMap, $counts];
-        });
+                return [$fundMap, $counts];
+            });
+        } catch (Exception $e) {
+            $this->importResult['imported']['funds'] = 0;
+            $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
+            return;
+        }
         $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
         $year = (int) $today->format('Y');
@@ -1599,18 +1605,14 @@ class DemoDataService
                 $fundMap[$name] = $existing->getId();
                 continue;
             }
-            try {
-                $fund = new DonationFund();
-                $fund->setName($name);
-                $fund->setDescription($fd['description'] ?? '');
-                $fund->setActive(isset($fd['active']) ? ($fd['active'] ? 'true' : 'false') : 'true');
-                $fund->setOrder((int)($fd['order'] ?? 1));
-                $fund->save($con);
-                $fundMap[$name] = $fund->getId();
-                $this->importResult['imported']['funds']++;
-            } catch (Exception $e) {
-                $this->addWarning("Fund '{$name}' import failed: {$e->getMessage()}");
-            }
+            $fund = new DonationFund();
+            $fund->setName($name);
+            $fund->setDescription($fd['description'] ?? '');
+            $fund->setActive(isset($fd['active']) ? ($fd['active'] ? 'true' : 'false') : 'true');
+            $fund->setOrder((int)($fd['order'] ?? 1));
+            $fund->save($con);
+            $fundMap[$name] = $fund->getId();
+            $this->importResult['imported']['funds']++;
         }
         return $fundMap;
     }

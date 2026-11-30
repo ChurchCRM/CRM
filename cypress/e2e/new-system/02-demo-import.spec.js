@@ -191,7 +191,7 @@ describe('02 - Demo Data Import', () => {
                     years.forEach((year) => {
                         const yearDeposits = deposits.filter(({ Date }) => Date.startsWith(String(year)));
                         expect(yearDeposits, `weekly offerings in ${year}`).to.have.length.within(52, 53);
-                        expect(yearDeposits.every(({ Date }) => new Date(Date).getUTCDay() === 0)).to.eq(true);
+                        expect(yearDeposits.every(({ Date: date }) => new Date(date).getUTCDay() === 0)).to.eq(true);
 
                         cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
                             expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
@@ -376,7 +376,16 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should succeed again without duplicating ministries or calendars', () => {
+        it('preserves existing giving, ministries and calendars when reloaded', () => {
+            cy.request('/api/deposits/dashboard?all=1').then(({ body }) => {
+                const deposit = body.at(-1);
+                cy.request('POST', `/api/deposits/${deposit.Id}`, {
+                    depositType: deposit.Type,
+                    depositComment: 'Sunday offering (count verified)',
+                    depositDate: deposit.Date,
+                    depositClosed: deposit.Closed,
+                }).its('body.Comment').should('eq', 'Sunday offering (count verified)');
+            });
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
