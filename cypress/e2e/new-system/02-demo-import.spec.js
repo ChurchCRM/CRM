@@ -218,7 +218,8 @@ describe('02 - Demo Data Import', () => {
                     const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
                     checkSeason(events, 'Sunday Worship Service', today, 0);
                     checkSeason(events, 'Adult Bible Study', today, 3);
-                    expect(eventDay(events.find(({ Title }) => Title === 'Community Supper'))).to.be.greaterThan(today);
+                    const supperDay = eventDay(events.find(({ Title }) => Title === 'Community Supper'));
+                    expect(supperDay > today, 'Community Supper is upcoming').to.equal(true);
 
                     calendarEvents(calendars, 'Sunday School').then((classes) => {
                         checkSeason(classes, 'Sunday School - Angels Class', today, 0);
