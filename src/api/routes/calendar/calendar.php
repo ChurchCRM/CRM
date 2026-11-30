@@ -240,13 +240,16 @@ function getUserCalendars(Request $request, Response $response, array $args): Re
 function getUserCalendarFullCalendarEvents(Request $request, Response $response, array $args): Response
 {
     $calendar = $request->getAttribute('calendar');
-    $start = $request->getQueryParams()['start'];
-    $end = $request->getQueryParams()['end'];
-    $Events = EventQuery::create()
-        ->filterByStart($end, Criteria::LESS_THAN)
-        ->filterByEnd(['min' => $start])
-        ->filterByCalendar($calendar)
-        ->find();
+    $start = $request->getQueryParams()['start'] ?? '';
+    $end = $request->getQueryParams()['end'] ?? '';
+    $query = EventQuery::create()->filterByCalendar($calendar);
+    if ($start !== '') {
+        $query->filterByEnd(['min' => $start]);
+    }
+    if ($end !== '') {
+        $query->filterByStart($end, Criteria::LESS_THAN);
+    }
+    $Events = $query->find();
     if (!$Events) {
         throw new HttpNotFoundException($request, 'Events not found!');
     }
