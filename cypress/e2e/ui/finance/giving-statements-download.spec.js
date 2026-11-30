@@ -150,6 +150,14 @@ describe("Canadian reviewed receipts", () => {
         });
     });
     before(() => {
+        // The legacy FamilyEditor this suite creates its families through is a
+        // heavy page load; on a loaded runner its load event can exceed the
+        // project's 30s pageLoadTimeout (master run 46459927860), and the
+        // timeout in this hook orphaned the family being created - its id is
+        // tracked only after the landing completes - tripping the row-count
+        // guard in the after hook. Give this suite's navigations more room,
+        // then restore the project default (same pattern as #11748).
+        Cypress.config("pageLoadTimeout", 120000);
         Object.entries(settings).forEach(([key, value]) => {
             cy.getSystemConfig(key).then((old) => { saved[key] = old; });
             cy.setSystemConfig(key, value);
@@ -171,6 +179,7 @@ describe("Canadian reviewed receipts", () => {
         cy.then(() => undo.splice(0).reverse().forEach((fn) => fn()));
     });
     after(() => {
+        Cypress.config("pageLoadTimeout", 30000);
         baseKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         if (familyIds.length) cy.cleanupFamilies(familyIds);
         cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200);
