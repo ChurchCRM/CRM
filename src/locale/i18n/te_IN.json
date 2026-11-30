@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "CSP-కు సిద్ధంగా లేదు",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "కొన్ని పేజీలు పని చేయకపోవచ్చు. అవి పని చేయకపోతే, ఫీచర్ టోగిల్‌లు విభాగంలో విషయ సంరక్షణ విధానం ఆఫ్ చేయండి.",
   "No additional filters applied.": "అదనపు ఫిల్టర్లు ఏవీ వర్తింపజేయబడలేదు.",
-  "Columns": "నిలువు వరుసలు"
+  "Columns": "నిలువు వరుసలు",
+  "External Person ID": "బాహ్య వ్యక్తి ID",
+  "Select a language.": "ఒక భాషను ఎంచుకోండి.",
+  "The setup locale is set during installation.": "సెటప్ లోకేల్ ఇన్స్టాలేషన్ సమయంలో సెట్ చేయబడుతుంది."
 }

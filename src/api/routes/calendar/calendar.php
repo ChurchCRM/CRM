@@ -18,6 +18,7 @@ use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -240,13 +241,16 @@ function getUserCalendars(Request $request, Response $response, array $args): Re
 function getUserCalendarFullCalendarEvents(Request $request, Response $response, array $args): Response
 {
     $calendar = $request->getAttribute('calendar');
-    $start = $request->getQueryParams()['start'];
-    $end = $request->getQueryParams()['end'];
-    $Events = EventQuery::create()
-        ->filterByStart(['min' => $start])
-        ->filterByEnd(['max' => $end])
-        ->filterByCalendar($calendar)
-        ->find();
+    $start = $request->getQueryParams()['start'] ?? '';
+    $end = $request->getQueryParams()['end'] ?? '';
+    $query = EventQuery::create()->filterByCalendar($calendar);
+    if ($start !== '') {
+        $query->filterByEnd(['min' => $start]);
+    }
+    if ($end !== '') {
+        $query->filterByStart($end, Criteria::LESS_THAN);
+    }
+    $Events = $query->find();
     if (!$Events) {
         throw new HttpNotFoundException($request, 'Events not found!');
     }

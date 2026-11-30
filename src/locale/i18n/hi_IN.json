@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "CSP के लिए तैयार नहीं",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "कुछ पृष्ठ काम नहीं कर सकते हैं। यदि वे टूट जाएँ, तो सुविधा स्विच में सामग्री सुरक्षा नीति बंद कर दें.",
   "No additional filters applied.": "कोई अतिरिक्त फ़िल्टर लागू नहीं किया गया।",
-  "Columns": "कॉलम"
+  "Columns": "कॉलम",
+  "External Person ID": "बाहरी व्यक्ति आईडी",
+  "Select a language.": "एक भाषा चुनें।",
+  "The setup locale is set during installation.": "सेटअप लोकेल इंस्टॉलेशन के दौरान सेट किया जाता है।"
 }
