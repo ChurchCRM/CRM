@@ -5,7 +5,6 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
-use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
@@ -28,8 +27,6 @@ use ChurchCRM\model\ChurchCRM\PaddleNum;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
-use ChurchCRM\model\ChurchCRM\Pledge;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
@@ -46,6 +43,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
+use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -64,6 +62,7 @@ use DateTimeImmutable;
 use Exception;
 use JsonException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 class DemoDataService
@@ -1560,17 +1559,6 @@ class DemoDataService
         }
     }
 
-    /**
-     * Import financial demo data from finance.json.
-     *
-     * All dates are generated dynamically relative to the current date:
-     *  - Previous year: all 12 months (closed deposits)
-     *  - Current year:  Jan through last month (closed) + current month (OPEN)
-     *
-     * The open deposit contains payments dated on each giving family's
-     * assigned collection Sunday, up to and including those that have
-     * already passed this month (up to 3 weeks back).
-     */
     private function importFinancial(): void
     {
         $data = $this->loadJsonFile('finance.json');
@@ -1579,34 +1567,25 @@ class DemoDataService
             return;
         }
 
-        $prevYear   = (int)date('Y') - 1;
-        $currYear   = (int)date('Y');
-        $currMonth  = (int)date('m');
+        $today = new DateTimeImmutable('today', DateTimeUtils::getConfiguredTimezone());
+        $con = Propel::getWriteConnection(DonationFundTableMap::DATABASE_NAME);
+        [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
+            // Serialize demo finance imports on the operating fund seeded at installation.
+            DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
 
-        // 1. Create / reuse donation funds
-        $fundMap = $this->importDonationFunds($data['funds'] ?? []);
+            $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
+            $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
 
-        // 2. Create fundraisers
-        $this->importFundRaisers($data['fundraisers'] ?? [], $fundMap, $prevYear, $currYear);
+            return [$fundMap, $counts];
+        });
+        $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
-        // 3. Create pledges for all families
-        $givingFamilies = $data['giving_families'] ?? [];
-        $this->importFinancialPledges($givingFamilies, $fundMap, $prevYear, $currYear);
-
-        // 4. Generate closed deposits for all months of prev year
-        for ($m = 1; $m <= 12; $m++) {
-            $this->createDepositForMonth($givingFamilies, $fundMap, $prevYear, $m, true);
-        }
-        // 5. Generate closed deposits for completed months of current year
-        for ($m = 1; $m < $currMonth; $m++) {
-            $this->createDepositForMonth($givingFamilies, $fundMap, $currYear, $m, true);
-        }
-        // 6. Generate OPEN deposit for current month (payments from passed Sundays only)
-        $this->createDepositForMonth($givingFamilies, $fundMap, $currYear, $currMonth, false);
+        $year = (int) $today->format('Y');
+        $this->importFundRaisers($data['fundraisers'] ?? [], $fundMap, $year - 1, $year);
     }
 
     /** @param array<array<string,mixed>> $fundsData */
-    private function importDonationFunds(array $fundsData): array
+    private function importDonationFunds(array $fundsData, ConnectionInterface $con): array
     {
         $fundMap = [];
         foreach ($fundsData as $fd) {
@@ -1615,7 +1594,7 @@ class DemoDataService
                 continue;
             }
             // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
-            $existing = DonationFundQuery::create()->filterByName($name)->findOne();
+            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();
                 continue;
@@ -1626,7 +1605,7 @@ class DemoDataService
                 $fund->setDescription($fd['description'] ?? '');
                 $fund->setActive(isset($fd['active']) ? ($fd['active'] ? 'true' : 'false') : 'true');
                 $fund->setOrder((int)($fd['order'] ?? 1));
-                $fund->save();
+                $fund->save($con);
                 $fundMap[$name] = $fund->getId();
                 $this->importResult['imported']['funds']++;
             } catch (Exception $e) {
@@ -1753,14 +1732,6 @@ class DemoDataService
         return sprintf('%04d-%02d-%02d', $year, (int) $fr['end_month'], (int) $fr['end_day']);
     }
 
-    private function demoFamilyId(string $email): ?int
-    {
-        $personId = $this->personEmailToId[strtolower(trim($email))] ?? null;
-        $person = $personId === null ? null : ($this->personMap[$personId] ?? null);
-
-        return $person instanceof Person ? (int) $person->getFamId() : null;
-    }
-
     private function demoPersonId(string $email): ?int
     {
         $email = strtolower(trim($email));
@@ -1773,226 +1744,6 @@ class DemoDataService
         }
 
         return $id;
-    }
-
-    /**
-     * Create one pledge record per family per year per fund.
-     *
-     * @param array<array<string,mixed>> $givingFamilies
-     * @param array<string,int>          $fundMap
-     */
-    private function importFinancialPledges(array $givingFamilies, array $fundMap, int $prevYear, int $currYear): void
-    {
-        $yearMap = ['prev' => $prevYear, 'curr' => $currYear];
-
-        foreach ($givingFamilies as $family) {
-            $email    = strtolower(trim($family['email'] ?? ''));
-            $familyId = $this->demoFamilyId($email);
-            if (!$familyId) {
-                $this->addWarning("Financial pledge skipped: no family for '{$email}'");
-                continue;
-            }
-
-            $pledgeYears = $family['pledge_years'] ?? ['prev', 'curr'];
-            $frequency   = $family['frequency'] ?? 'monthly';
-            // plg_schedule ENUM: 'Weekly','Monthly','Quarterly','Once','Other'
-            $schedule = match ($frequency) {
-                'monthly'   => 'Monthly',
-                'quarterly' => 'Quarterly',
-                default     => 'Once',   // annual and any other
-            };
-
-            foreach ($pledgeYears as $yearKey) {
-                $year = $yearMap[$yearKey] ?? null;
-                if (!$year) {
-                    continue;
-                }
-                // Pledge date is Jan 1; compute FYID respecting the configured fiscal year start month.
-                $fyId = $this->computeFiscalYearId($year, 1);
-
-                foreach ($family['pledges'] ?? [] as $pd) {
-                    $fundName = $pd['fund'] ?? '';
-                    $fundId   = $fundMap[$fundName] ?? null;
-                    if (!$fundId) {
-                        $this->addWarning("Pledge skipped: fund '{$fundName}' not found");
-                        continue;
-                    }
-                    try {
-                        $groupKey = hash('sha256', implode('|', [
-                            $familyId,
-                            $fundId,
-                            $fyId,
-                            $year,
-                            $schedule,
-                            (float)$pd['annual'],
-                        ]));
-                        $pledge = new Pledge();
-                        $pledge->setFamId($familyId);
-                        $pledge->setFundId($fundId);
-                        $pledge->setFyId($fyId);
-                        $pledge->setDate(sprintf('%04d-01-01', $year));
-                        $pledge->setAmount((float)$pd['annual']);
-                        $pledge->setSchedule($schedule);
-                        $pledge->setMethod('CHECK');
-                        $pledge->setNondeductible(0.00);
-                        $pledge->setGroupKey($groupKey);
-                        $pledge->setPledgeOrPayment('Pledge');
-                        $pledge->save();
-                        $this->importResult['imported']['pledges']++;
-                    } catch (Exception $e) {
-                        $this->addWarning("Pledge import failed for '{$email}': {$e->getMessage()}");
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Create one deposit for the given year/month and add payment entries.
-     *
-     * For closed months:  all giving families contribute a single payment
-     *                     dated on the first Sunday of that month.
-     * For the open month: only families whose collection Sunday has already
-     *                     passed contribute; each payment is dated on that
-     *                     family's specific collection Sunday.
-     *
-     * @param array<array<string,mixed>> $givingFamilies
-     * @param array<string,int>          $fundMap
-     */
-    private function createDepositForMonth(array $givingFamilies, array $fundMap, int $year, int $month, bool $closed): void
-    {
-        $fyId      = $this->computeFiscalYearId($year, $month);
-        $monthName = date('F', mktime(0, 0, 0, $month, 1, $year));
-        $firstSunday = $this->firstSundayOfMonth($year, $month);
-        $depositDate = sprintf('%04d-%02d-%02d', $year, $month, $firstSunday);
-
-        // For the open deposit, compute which Sundays have already passed this month
-        $passedSundays = $closed ? [] : $this->passedSundaysInMonth($year, $month);
-
-        try {
-            $deposit = new Deposit();
-            $deposit->setDate($depositDate);
-            $deposit->setComment("{$monthName} {$year} Offering");
-            $deposit->setType('Bank');
-            $deposit->setClosed($closed ? 1 : 0);
-            $deposit->save();
-            $this->importResult['imported']['deposits']++;
-        } catch (Exception $e) {
-            $this->addWarning("Deposit {$year}-{$month} creation failed: {$e->getMessage()}");
-            return;
-        }
-
-        foreach ($givingFamilies as $family) {
-            $email    = strtolower(trim($family['email'] ?? ''));
-            $familyId = $this->demoFamilyId($email);
-            if (!$familyId) {
-                continue;
-            }
-
-            $frequency   = $family['frequency'] ?? 'monthly';
-            $paymentMonth = (int)($family['payment_month'] ?? 12);
-            $skipMonths  = $family['skip_months'] ?? [];
-            $collWeek    = (int)($family['collection_week'] ?? 1);
-
-            // Check whether this family gives during this month at all
-            if (!$this->familyGivesThisMonth($frequency, $month, $paymentMonth)) {
-                continue;
-            }
-            // Partial payers skip certain months
-            if (in_array($month, $skipMonths, true)) {
-                continue;
-            }
-
-            if ($closed) {
-                // Closed deposit: one payment per family on the deposit date
-                $payDate = $depositDate;
-            } else {
-                // Open deposit: payment only if the family's collection Sunday has passed
-                $sundayIndex = $collWeek - 1; // 0-based
-                if (!isset($passedSundays[$sundayIndex])) {
-                    continue; // that Sunday hasn't arrived yet
-                }
-                $payDate = $passedSundays[$sundayIndex];
-            }
-
-            // All fund-split rows for the same family on the same date share one GroupKey.
-            $paymentGroupKey = hash('sha256', implode('|', ['payment', $familyId, $payDate]));
-
-            foreach ($family['payments'] ?? [] as $pd) {
-                $fundName = $pd['fund'] ?? '';
-                $fundId   = $fundMap[$fundName] ?? null;
-                if (!$fundId) {
-                    continue;
-                }
-                try {
-                    $payment = new Pledge();
-                    $payment->setFamId($familyId);
-                    $payment->setFundId($fundId);
-                    $payment->setFyId($fyId);
-                    $payment->setDate($payDate);
-                    $payment->setAmount((float)$pd['amount']);
-                    $payment->setDepId($deposit->getId());
-                    $payment->setMethod('CHECK');
-                    $payment->setNondeductible(0.00);
-                    $payment->setGroupKey($paymentGroupKey);
-                    $payment->setPledgeOrPayment('Payment');
-                    $payment->save();
-                    $this->importResult['imported']['payments']++;
-                } catch (Exception $e) {
-                    $this->addWarning("Payment import failed for '{$email}' in {$year}-{$month}: {$e->getMessage()}");
-                }
-            }
-        }
-    }
-
-    /**
-     * Returns true if the family gives during the given calendar month.
-     */
-    private function familyGivesThisMonth(string $frequency, int $month, int $paymentMonth = 12): bool
-    {
-        return match ($frequency) {
-            'monthly'   => true,
-            'quarterly' => in_array($month, [1, 4, 7, 10], true),
-            'annual'    => $month === $paymentMonth,
-            default     => false,
-        };
-    }
-
-    private function computeFiscalYearId(int $year, int $month): int
-    {
-        return FiscalYearUtils::getFiscalYearIdForDate(sprintf('%04d-%02d-01', $year, $month));
-    }
-
-    /**
-     * Returns the day-of-month of the first Sunday in the given month.
-     */
-    private function firstSundayOfMonth(int $year, int $month): int
-    {
-        $date       = new DateTime(sprintf('%04d-%02d-01', $year, $month));
-        $dayOfWeek  = (int)$date->format('w'); // 0 = Sunday
-        $daysToAdd  = ($dayOfWeek === 0) ? 0 : (7 - $dayOfWeek);
-        return 1 + $daysToAdd;
-    }
-
-    /**
-     * Returns a list of Sunday date strings that have already passed (≤ today)
-     * within the given month, up to a maximum of 3.
-     *
-     * @return string[] e.g. ['2026-02-02', '2026-02-09', '2026-02-16']
-     */
-    private function passedSundaysInMonth(int $year, int $month): array
-    {
-        $today   = new DateTime('today');
-        $firstDay = $this->firstSundayOfMonth($year, $month);
-        $date    = new DateTime(sprintf('%04d-%02d-%02d', $year, $month, $firstDay));
-        $sundays = [];
-
-        while ((int)$date->format('m') === $month && $date <= $today && count($sundays) < 3) {
-            $sundays[] = $date->format('Y-m-d');
-            $date->modify('+1 week');
-        }
-
-        return $sundays;
     }
 
     /**
