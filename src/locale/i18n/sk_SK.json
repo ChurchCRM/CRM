@@ -7119,5 +7119,8 @@
   "Not CSP-ready": "Nepripravené na CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Niektoré stránky nemusia fungovať. Ak prestanú fungovať, vypnite Content Security Policy v sekcii Prepínače funkcií.",
   "No additional filters applied.": "Neboli použité žiadne ďalšie filtre.",
-  "Columns": "Stĺpce"
+  "Columns": "Stĺpce",
+  "External Person ID": "Externé ID osoby",
+  "Select a language.": "Vybrať jazyk.",
+  "The setup locale is set during installation.": "Lokálne nastavenie inštalácie je nastavené počas inštalácie."
 }

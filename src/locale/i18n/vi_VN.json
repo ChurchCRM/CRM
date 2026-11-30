@@ -7014,5 +7014,8 @@
   "Not CSP-ready": "Chưa sẵn sàng cho CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Một số trang có thể không hoạt động. Nếu chúng bị lỗi, hãy tắt Content Security Policy trong Các Công tắc Tính năng.",
   "No additional filters applied.": "Không có bộ lọc bổ sung nào được áp dụng.",
-  "Columns": "Cột"
+  "Columns": "Cột",
+  "External Person ID": "ID Người Bên Ngoài",
+  "Select a language.": "Chọn một ngôn ngữ.",
+  "The setup locale is set during installation.": "Ngôn ngữ địa phương của thiết lập được đặt trong quá trình cài đặt."
 }
