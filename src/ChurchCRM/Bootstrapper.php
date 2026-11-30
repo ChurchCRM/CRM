@@ -54,7 +54,6 @@ class Bootstrapper
     private static ?array $allowableURLs = null;
 
     private static ?Logger $bootStrapLogger = null;
-    private static ?\mysqli $mysqli = null;
     private static ?ServiceContainerInterface $serviceContainer = null;
     private static bool $initialized = false;
 
@@ -412,42 +411,6 @@ class Bootstrapper
             self::$bootStrapLogger->error("Locale configuration failed: " . $e->getMessage());
             // Continue with default locale settings
         }
-    }
-
-    /**
-     * The mysqli connection behind `RunQuery()` and the legacy pages. It opens the first
-     * time one of them asks, so a request the ORM serves alone holds one connection.
-     */
-    public static function getMysqliConnection(): \mysqli
-    {
-        if (self::$mysqli instanceof \mysqli) {
-            return self::$mysqli;
-        }
-
-        self::$bootStrapLogger->debug("Initializing MySQLi to " . self::$databaseServerName . " as " . self::$databaseUser);
-        $connection = false;
-        try {
-            // mysqli reaches 'localhost' only through the socket, so the port applies to other hosts.
-            $connection = self::$databaseServerName === self::LOCALHOST_IDENTIFIER
-                ? mysqli_connect(self::$databaseServerName, self::$databaseUser, self::$databasePassword)
-                : mysqli_connect(self::$databaseServerName, self::$databaseUser, self::$databasePassword, null, self::$databasePort);
-        } catch (\mysqli_sql_exception $e) {
-            self::connectionFailure($e->getMessage(), $e->getCode());
-        }
-        if (!$connection instanceof \mysqli) {
-            self::connectionFailure((string) mysqli_connect_error(), mysqli_connect_errno());
-        }
-        mysqli_set_charset($connection, self::DEFAULT_CHARSET);
-
-        try {
-            if (!mysqli_select_db($connection, self::$databaseName)) {
-                self::systemFailure('Could not select the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>MySQL Error: ' . InputUtils::escapeHTML(mysqli_error($connection)), 'Database Access Failed', 'database_access_failed');
-            }
-        } catch (\mysqli_sql_exception $e) {
-            self::systemFailure('Could not access the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please verify the database name in <strong>Include/Config.php</strong>.<br/>Error: ' . InputUtils::escapeHTML($e->getMessage()), 'Database Access Failed', 'database_access_failed');
-        }
-
-        return self::$mysqli = $connection;
     }
 
     /**

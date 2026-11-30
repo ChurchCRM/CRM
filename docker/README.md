@@ -116,7 +116,7 @@ Use this when you **have Node, PHP, and Composer installed locally**. You build 
 
 * Docker + Docker Compose v2
 * Node/NPM
-* PHP 8.4+ with: `bcmath`, `curl`, `exif`, `gd`, `gettext`, `iconv`, `mbstring`, `mysqli`, `pdo_mysql`, `zip`
+* PHP 8.4+ with: `bcmath`, `curl`, `exif`, `gd`, `gettext`, `iconv`, `mbstring`, `pdo_mysql`, `zip`
 * Composer
 
 ### Quick Start

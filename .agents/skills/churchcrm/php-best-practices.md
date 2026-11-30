@@ -51,7 +51,7 @@ Shared helpers are static methods on `ChurchCRM\Utils\*` classes. Read the class
 | Input filtering and output escaping | `InputUtils` |
 | Redirects | `RedirectUtils` |
 | Paths (containment, safe require) | `PathUtils` (see `security-best-practices.md`) |
-| DDL execution | `FunctionsUtils::runQuery()` |
+| DDL execution | `Propel::getWriteConnection()->exec()` |
 
 ```php
 use ChurchCRM\Utils\DateTimeUtils;

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use ChurchCRM\Bootstrapper;
-use ChurchCRM\Utils\FunctionsUtils;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
@@ -16,7 +15,7 @@ preg_match('/host=([^;]+)/', $dsn, $host);
 preg_match('/port=(\d+)/', $dsn, $port);
 
 $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$name = 'legacy_connection_' . bin2hex(random_bytes(6));
+$name = 'pdo_connection_' . bin2hex(random_bytes(6));
 $admin->exec("CREATE DATABASE `$name`");
 $connections = static fn (): int => (int) $admin
     ->query("SELECT COUNT(*) FROM information_schema.processlist WHERE db = '$name'")
@@ -24,15 +23,17 @@ $connections = static fn (): int => (int) $admin
 
 try {
     Bootstrapper::init($host[1], $port[1] ?? null, $user, $password, $name, '', false, []);
-    Assert::same(1, $connections(), 'a request that uses only the ORM holds one connection');
+    Assert::same(1, $connections(), 'bootstrap opens one database connection');
 
-    FunctionsUtils::runQuery('SELECT 1');
-    Assert::same(2, $connections(), 'legacy code opens the mysqli connection when it first needs it');
+    $connection = Propel::getWriteConnection();
+    Assert::same($connection, Propel::getReadConnection());
+    Assert::same('mysql', $connection->getAttribute(PDO::ATTR_DRIVER_NAME));
+    Assert::same($name, $connection->query('SELECT DATABASE()')->fetchColumn());
+    Assert::same('utf8mb4', $connection->query('SELECT @@character_set_connection')->fetchColumn());
 
-    Assert::same(Bootstrapper::getMysqliConnection(), Bootstrapper::getMysqliConnection(), 'later calls reuse that connection');
-    FunctionsUtils::runQuery('SELECT 1');
-    Assert::same(2, $connections(), 'a second legacy query opens nothing new');
+    Assert::same(1, $connections(), 'reads and writes reuse the bootstrapped PDO connection');
 } finally {
+    unset($connection);
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$name`");
 }
