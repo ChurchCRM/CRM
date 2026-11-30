@@ -11,23 +11,52 @@
         "role": "Teacher"
       },
       {
-        "email": "joseph.scott37@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "daniel.scott2@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
         "email": "paul.nelson94@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "steven.jones@demo.churchcrm.io",
+        "firstName": "Donna",
+        "lastName": "Williams",
         "role": "Student"
       },
       {
-        "email": "lily.turner@demo.churchcrm.io",
+        "firstName": "Patricia",
+        "lastName": "Nelson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Sandra",
+        "lastName": "Lewis",
+        "role": "Student"
+      },
+      {
+        "firstName": "Melissa",
+        "lastName": "Brown",
+        "role": "Student"
+      },
+      {
+        "firstName": "Kenneth",
+        "lastName": "Rivera",
+        "role": "Student"
+      },
+      {
+        "firstName": "Dorothy",
+        "lastName": "Flores",
+        "role": "Student"
+      },
+      {
+        "firstName": "Kenneth",
+        "lastName": "Nelson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Amanda",
+        "lastName": "Hall",
+        "role": "Student"
+      },
+      {
+        "firstName": "Joseph",
+        "lastName": "Thompson",
         "role": "Student"
       }
     ]
@@ -44,19 +73,106 @@
         "role": "Teacher"
       },
       {
-        "email": "joseph.scott37@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "daniel.scott2@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "paul.nelson94@demo.churchcrm.io",
+        "email": "elizabeth.nelson@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "steven.jones@demo.churchcrm.io",
+        "firstName": "Barbara",
+        "lastName": "Williams",
+        "role": "Student"
+      },
+      {
+        "firstName": "Anthony",
+        "lastName": "Baker",
+        "role": "Student"
+      },
+      {
+        "firstName": "Timothy",
+        "lastName": "Adams",
+        "role": "Student"
+      },
+      {
+        "firstName": "Mark",
+        "lastName": "Adams",
+        "role": "Student"
+      },
+      {
+        "firstName": "James",
+        "lastName": "Clark",
+        "role": "Student"
+      },
+      {
+        "firstName": "Margaret",
+        "lastName": "Robinson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Brian",
+        "lastName": "Carter",
+        "role": "Student"
+      },
+      {
+        "firstName": "Edward",
+        "lastName": "Rodriguez",
+        "role": "Student"
+      },
+      {
+        "firstName": "Carol",
+        "lastName": "Rivera",
+        "role": "Student"
+      },
+      {
+        "firstName": "John",
+        "lastName": "Nelson",
+        "role": "Student"
+      },
+      {
+        "firstName": "David",
+        "lastName": "Nelson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Daniel",
+        "lastName": "Evans",
+        "role": "Student"
+      },
+      {
+        "firstName": "Michael",
+        "lastName": "King",
+        "role": "Student"
+      },
+      {
+        "firstName": "Emily",
+        "lastName": "Rivera",
+        "role": "Student"
+      },
+      {
+        "firstName": "Amanda",
+        "lastName": "Thompson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Donna",
+        "lastName": "Green",
+        "role": "Student"
+      },
+      {
+        "firstName": "Ronald",
+        "lastName": "Evans",
+        "role": "Student"
+      },
+      {
+        "firstName": "Timothy",
+        "lastName": "Anderson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Minh",
+        "lastName": "Nguyen",
+        "role": "Student"
+      },
+      {
+        "email": "lily.turner@demo.churchcrm.io",
         "role": "Student"
       }
     ]
@@ -69,27 +185,46 @@
     "peopleTypes": ["Teacher", "Student"],
     "members": [
       {
-        "email": "rebecca.garcia@demo.churchcrm.io",
+        "email": "sarah.carter@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "joseph.scott37@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "daniel.scott2@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "paul.nelson94@demo.churchcrm.io",
+        "email": "kevin.thomas@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "steven.jones@demo.churchcrm.io",
+        "firstName": "Brian",
+        "lastName": "Nelson",
         "role": "Student"
       },
       {
-        "email": "noah.cooper@demo.churchcrm.io",
+        "firstName": "Kimberly",
+        "lastName": "Nguyen",
+        "role": "Student"
+      },
+      {
+        "firstName": "Amanda",
+        "lastName": "Davis",
+        "role": "Student"
+      },
+      {
+        "firstName": "Daniel",
+        "lastName": "King",
+        "role": "Student"
+      },
+      {
+        "firstName": "Michael",
+        "lastName": "Thomas",
+        "role": "Student"
+      },
+      {
+        "firstName": "Matthew",
+        "lastName": "Hall",
+        "role": "Student"
+      },
+      {
+        "firstName": "Cynthia",
+        "lastName": "Hernandez",
         "role": "Student"
       }
     ]
@@ -102,23 +237,75 @@
     "peopleTypes": ["Teacher", "Student"],
     "members": [
       {
-        "email": "steven.thompson11@demo.churchcrm.io",
+        "email": "susan.thomas@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "joseph.scott37@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "daniel.scott2@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "paul.nelson94@demo.churchcrm.io",
+        "email": "joseph.hall@demo.churchcrm.io",
         "role": "Teacher"
       },
       {
-        "email": "steven.jones@demo.churchcrm.io",
+        "firstName": "Carol",
+        "lastName": "Lewis",
+        "role": "Student"
+      },
+      {
+        "firstName": "Deborah",
+        "lastName": "Adams",
+        "role": "Student"
+      },
+      {
+        "firstName": "Kenneth",
+        "lastName": "Rodriguez",
+        "role": "Student"
+      },
+      {
+        "firstName": "Donald",
+        "lastName": "Carter",
+        "role": "Student"
+      },
+      {
+        "firstName": "Elizabeth",
+        "lastName": "Rodriguez",
+        "role": "Student"
+      },
+      {
+        "firstName": "Carol",
+        "lastName": "Lee",
+        "role": "Student"
+      },
+      {
+        "firstName": "Cynthia",
+        "lastName": "Flores",
+        "role": "Student"
+      },
+      {
+        "firstName": "Karen",
+        "lastName": "Thomas",
+        "role": "Student"
+      },
+      {
+        "firstName": "David",
+        "lastName": "Evans",
+        "role": "Student"
+      },
+      {
+        "firstName": "Jennifer",
+        "lastName": "Anderson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Steven",
+        "lastName": "Anderson",
+        "role": "Student"
+      },
+      {
+        "firstName": "Zuri",
+        "lastName": "Okafor",
+        "role": "Student"
+      },
+      {
+        "email": "noah.cooper@demo.churchcrm.io",
         "role": "Student"
       }
     ]
@@ -135,7 +322,43 @@
         "role": "Teacher"
       },
       {
+        "email": "ashley.baker@demo.churchcrm.io",
+        "role": "Teacher"
+      },
+      {
+        "email": "mary.williams@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
         "email": "william.williams@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "joseph.scott37@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "daniel.scott2@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "linda.nelson@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "charles.lewis17@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "lisa.adams12@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "michelle.clark@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "ronald.clark@demo.churchcrm.io",
         "role": "Student"
       },
       {
@@ -143,11 +366,95 @@
         "role": "Student"
       },
       {
-        "email": "paul.nelson94@demo.churchcrm.io",
-        "role": "Teacher"
+        "email": "steven.rodriguez@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "amanda.rodriguez2@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "richard.johnson@demo.churchcrm.io",
+        "role": "Student"
       },
       {
         "email": "dorothy.johnson2@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "emily.rodriguez91@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "charles.rivera@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "matthew.nguyen@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "sandra.flores76@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "sarah.flores@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "emily.davis@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "dorothy.davis@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "stephanie.davis46@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "donald.evans@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "donna.evans67@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "dorothy.king15@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "ryan.rivera@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "charles.thomas@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "betty.young@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "melissa.thompson90@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "betty.evans@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "matthew.evans@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "carol.anderson57@demo.churchcrm.io",
+        "role": "Student"
+      },
+      {
+        "email": "mary.hernandez2@demo.churchcrm.io",
         "role": "Student"
       },
       {
@@ -159,29 +466,173 @@
   {
     "name": "Youth Meeting",
     "description": "Weekly youth meeting for teens (ages 13-18): social and service activities.",
-    "isSundaySchool": true,
-    "type": 4,
-    "peopleTypes": ["Teacher", "Student"],
+    "isSundaySchool": false,
+    "groupType": 1,
+    "peopleTypes": ["Leader", "Member"],
     "members": [
       {
         "email": "andrew.adams@demo.churchcrm.io",
-        "role": "Teacher"
+        "role": "Leader"
       },
       {
-        "email": "lisa.adams12@demo.churchcrm.io",
-        "role": "Student"
+        "email": "stephanie.adams@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "mary.williams@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "william.williams@demo.churchcrm.io",
+        "role": "Member"
       },
       {
         "email": "joseph.scott37@demo.churchcrm.io",
-        "role": "Student"
-      },
-      {
-        "email": "paul.nelson94@demo.churchcrm.io",
-        "role": "Teacher"
+        "role": "Member"
       },
       {
         "email": "daniel.scott2@demo.churchcrm.io",
-        "role": "Student"
+        "role": "Member"
+      },
+      {
+        "email": "linda.nelson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Barbara",
+        "lastName": "Nelson",
+        "role": "Member"
+      },
+      {
+        "email": "charles.lewis17@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "lisa.adams12@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "michelle.clark@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ronald.clark@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "richard.clark87@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "steven.rodriguez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "amanda.rodriguez2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "richard.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.johnson2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "emily.rodriguez91@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "charles.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "matthew.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sandra.flores76@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.flores@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "emily.davis@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.davis@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "stephanie.davis46@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donald.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donna.evans67@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.king15@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ryan.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "John",
+        "lastName": "Rivera",
+        "role": "Member"
+      },
+      {
+        "firstName": "Sandra",
+        "lastName": "Mitchell",
+        "role": "Member"
+      },
+      {
+        "firstName": "Michelle",
+        "lastName": "Mitchell",
+        "role": "Member"
+      },
+      {
+        "email": "charles.thomas@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.young@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "melissa.thompson90@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "matthew.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "carol.anderson57@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "mary.hernandez2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "zoe.parker@demo.churchcrm.io",
+        "role": "Member"
       }
     ]
   },
@@ -197,6 +648,14 @@
         "role": "Leader"
       },
       {
+        "email": "anthony.king57@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "william.williams@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
         "email": "joseph.scott37@demo.churchcrm.io",
         "role": "Member"
       },
@@ -205,11 +664,84 @@
         "role": "Member"
       },
       {
-        "email": "george.scott1@demo.churchcrm.io",
+        "firstName": "Brian",
+        "lastName": "Nelson",
         "role": "Member"
       },
       {
-        "email": "kenneth.johnson22@demo.churchcrm.io",
+        "email": "ronald.clark@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "richard.clark87@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Kenneth",
+        "lastName": "Rodriguez",
+        "role": "Member"
+      },
+      {
+        "email": "steven.rodriguez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "richard.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Donald",
+        "lastName": "Carter",
+        "role": "Member"
+      },
+      {
+        "email": "matthew.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donald.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Daniel",
+        "lastName": "King",
+        "role": "Member"
+      },
+      {
+        "email": "ryan.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "John",
+        "lastName": "Rivera",
+        "role": "Member"
+      },
+      {
+        "email": "charles.thomas@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Michael",
+        "lastName": "Thomas",
+        "role": "Member"
+      },
+      {
+        "firstName": "Matthew",
+        "lastName": "Hall",
+        "role": "Member"
+      },
+      {
+        "firstName": "David",
+        "lastName": "Evans",
+        "role": "Member"
+      },
+      {
+        "firstName": "Steven",
+        "lastName": "Anderson",
+        "role": "Member"
+      },
+      {
+        "email": "noah.cooper@demo.churchcrm.io",
         "role": "Member"
       }
     ]
@@ -222,23 +754,122 @@
     "peopleTypes": ["Leader", "Member"],
     "members": [
       {
-        "email": "cynthia.thompson@demo.churchcrm.io",
+        "email": "emily.evans@demo.churchcrm.io",
         "role": "Leader"
       },
       {
-        "email": "jennifer.thompson@demo.churchcrm.io",
-        "role": "Member"
+        "email": "karen.davis@demo.churchcrm.io",
+        "role": "Leader"
       },
       {
         "email": "mary.williams@demo.churchcrm.io",
         "role": "Member"
       },
       {
-        "email": "george.scott1@demo.churchcrm.io",
+        "firstName": "Barbara",
+        "lastName": "Nelson",
         "role": "Member"
       },
       {
-        "email": "kenneth.johnson22@demo.churchcrm.io",
+        "firstName": "Carol",
+        "lastName": "Lewis",
+        "role": "Member"
+      },
+      {
+        "firstName": "Deborah",
+        "lastName": "Adams",
+        "role": "Member"
+      },
+      {
+        "email": "amanda.rodriguez2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.johnson2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Elizabeth",
+        "lastName": "Rodriguez",
+        "role": "Member"
+      },
+      {
+        "firstName": "Carol",
+        "lastName": "Lee",
+        "role": "Member"
+      },
+      {
+        "firstName": "Cynthia",
+        "lastName": "Flores",
+        "role": "Member"
+      },
+      {
+        "email": "sandra.flores76@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.flores@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "emily.davis@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.davis@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donna.evans67@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "dorothy.king15@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Sandra",
+        "lastName": "Mitchell",
+        "role": "Member"
+      },
+      {
+        "firstName": "Michelle",
+        "lastName": "Mitchell",
+        "role": "Member"
+      },
+      {
+        "firstName": "Karen",
+        "lastName": "Thomas",
+        "role": "Member"
+      },
+      {
+        "email": "betty.young@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Jennifer",
+        "lastName": "Anderson",
+        "role": "Member"
+      },
+      {
+        "email": "carol.anderson57@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "mary.hernandez2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "firstName": "Zuri",
+        "lastName": "Okafor",
+        "role": "Member"
+      },
+      {
+        "email": "zoe.parker@demo.churchcrm.io",
         "role": "Member"
       }
     ]
@@ -259,15 +890,23 @@
         "role": "Member"
       },
       {
-        "email": "george.scott1@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
         "email": "kenneth.johnson22@demo.churchcrm.io",
         "role": "Member"
       },
       {
-        "email": "joshua.rodriguez@demo.churchcrm.io",
+        "email": "christopher.rodriguez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "elizabeth.king@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "matthew.davis11@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jennifer.lee@demo.churchcrm.io",
         "role": "Member"
       }
     ]
@@ -288,15 +927,43 @@
         "role": "Leader"
       },
       {
-        "email": "rebecca.garcia@demo.churchcrm.io",
+        "email": "emily.clark@demo.churchcrm.io",
         "role": "Member"
       },
       {
-        "email": "john.garcia@demo.churchcrm.io",
+        "email": "mary.williams2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kevin.williams28@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "nancy.robinson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "joshua.robinson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.harris66@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kenneth.harris@demo.churchcrm.io",
         "role": "Member"
       },
       {
         "email": "george.scott1@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "lisa.adams12@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "charles.rivera@demo.churchcrm.io",
         "role": "Member"
       }
     ]
@@ -317,15 +984,265 @@
         "role": "Member"
       },
       {
-        "email": "george.scott1@demo.churchcrm.io",
+        "email": "marcus.webb@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Monday Home Group",
+    "description": "Weekly home group hosted by the Hernandez family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "daniel.hernandez@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "donna.hernandez48@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "nancy.hernandez@demo.churchcrm.io",
         "role": "Member"
       },
       {
-        "email": "kenneth.johnson22@demo.churchcrm.io",
+        "firstName": "Thomas",
+        "lastName": "Hernandez",
         "role": "Member"
       },
       {
-        "email": "joshua.rodriguez@demo.churchcrm.io",
+        "firstName": "John",
+        "lastName": "Hernandez",
+        "role": "Member"
+      },
+      {
+        "email": "mary.hernandez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "carol.johnson33@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "edward.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ryan.rodriguez90@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sandra.rodriguez81@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "karen.flores@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kevin.flores@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "richard.flores30@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jennifer.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "cynthia.thomas@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "mark.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "michelle.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "robert.campbell@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "patricia.campbell@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Tuesday Home Group",
+    "description": "Weekly home group hosted by the Lee family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "laura.lee@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "kenneth.lee@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "matthew.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "joseph.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donna.parker32@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "daniel.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "george.baker@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donna.baker@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ronald.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "christopher.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "charles.green42@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jeffrey.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.evans@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Wednesday Home Group",
+    "description": "Weekly home group hosted by the Flores family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "jessica.flores@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "paul.flores14@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "daniel.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "george.carter@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jason.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kevin.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "mary.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ronald.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "michelle.young@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "anthony.anderson@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Thursday Home Group",
+    "description": "Weekly home group hosted by the Harris family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "richard.harris@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "nancy.harris@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "margaret.rodriguez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "robert.brown63@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "edward.lee@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kenneth.lee2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sharon.king@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ryan.brown@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "patricia.brown87@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.hall2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "joseph.hernandez@demo.churchcrm.io",
         "role": "Member"
       }
     ]

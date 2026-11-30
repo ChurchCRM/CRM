@@ -737,6 +737,10 @@ class DemoDataService
 
         // Second pass: create memberships for groups
         // IMPORTANT: Only use roles defined in the group's peopleTypes array
+        $nameIndex = self::personNameIndex(array_map(
+            fn (Person $person): array => [$person->getFirstName(), $person->getLastName()],
+            $this->personMap
+        ));
         foreach ($data as $groupData) {
             try {
                 $groupName = trim((string)($groupData['name'] ?? ''));
@@ -808,16 +812,11 @@ class DemoDataService
                 // Now create memberships, but ONLY if the member's role is in peopleTypes
                 $members = $groupData['members'] ?? [];
                 foreach ($members as $m) {
-                    $email = strtolower(trim($m['email'] ?? ''));
-                    if ($email === '') {
+                    $personId = self::resolveGroupMember($m, $emailMap, $nameIndex);
+                    if (is_string($personId)) {
+                        $this->addWarning("Group '{$groupName}': {$personId}", ['group_name' => $groupName]);
                         continue;
                     }
-                    if (!isset($emailMap[$email])) {
-                        $this->addWarning("Group '{$groupName}': member with email '{$email}' not found", ['group_name' => $groupName, 'email' => $email]);
-                        continue;
-                    }
-
-                    $personId = (int)$emailMap[$email];
                     $roleName = $m['role'] ?? '';
                     
                     // Normalize the role name
@@ -861,6 +860,57 @@ class DemoDataService
 
         // Removed session flag for auth bypass (security fix)
         // If group management permissions are required, ensure import is performed by an authenticated admin.
+    }
+
+    /**
+     * @param array<int, array{0: ?string, 1: ?string}> $names person id => [first name, last name]
+     * @return array<string, ?int> "first last" (lowercase) => person id; null when several people share the name
+     */
+    public static function personNameIndex(array $names): array
+    {
+        $index = [];
+        foreach ($names as $personId => [$firstName, $lastName]) {
+            $key = self::personNameKey($firstName, $lastName);
+            if ($key !== null) {
+                $index[$key] = array_key_exists($key, $index) ? null : (int) $personId;
+            }
+        }
+
+        return $index;
+    }
+
+    /**
+     * A groups.json member names a person by email, or by full first and last name for people
+     * without one (most young children). A shared name is skipped rather than guessed.
+     *
+     * @param array<string, int> $emailMap lowercase email => person id
+     * @param array<string, ?int> $nameIndex from personNameIndex()
+     * @return int|string the person id, or why the member was skipped
+     */
+    public static function resolveGroupMember(array $member, array $emailMap, array $nameIndex): int|string
+    {
+        $email = strtolower(trim((string) ($member['email'] ?? '')));
+        if ($email !== '') {
+            return isset($emailMap[$email]) ? (int) $emailMap[$email] : "member with email '{$email}' not found";
+        }
+
+        $key = self::personNameKey($member['firstName'] ?? null, $member['lastName'] ?? null);
+        if ($key === null) {
+            return 'member has neither an email nor a first and last name';
+        }
+        if (!array_key_exists($key, $nameIndex)) {
+            return "member '{$key}' not found";
+        }
+
+        return $nameIndex[$key] ?? "member name '{$key}' is shared by several people, skipping";
+    }
+
+    private static function personNameKey(?string $firstName, ?string $lastName): ?string
+    {
+        $firstName = mb_strtolower(trim((string) $firstName));
+        $lastName = mb_strtolower(trim((string) $lastName));
+
+        return $firstName === '' || $lastName === '' ? null : "{$firstName} {$lastName}";
     }
 
     private function importNotes(): void
