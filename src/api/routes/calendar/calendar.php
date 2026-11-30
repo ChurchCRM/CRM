@@ -266,8 +266,8 @@ function getUserCalendarFullCalendarEvents(Request $request, Response $response,
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
- *     @OA\Parameter(name="start", in="query", required=false, description="Earliest event start (inclusive, at midnight)", @OA\Schema(type="string", format="date")),
- *     @OA\Parameter(name="end", in="query", required=false, description="Latest event end (inclusive, at midnight)", @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="start", in="query", required=false, description="Return events ending on or after the start of this date", @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="end", in="query", required=false, description="Return events starting before this date (exclusive)", @OA\Schema(type="string", format="date")),
  *     @OA\Response(response=200, description="Array of event objects"),
  *     @OA\Response(response=400, description="Invalid start or end date"),
  *     @OA\Response(response=401, description="Unauthorized"),
@@ -288,10 +288,10 @@ function getUserCalendarEvents(Request $request, Response $response, array $args
 
     $query = EventQuery::create()->filterByCalendar($calendar);
     if ($start !== '') {
-        $query->filterByStart(['min' => $start]);
+        $query->filterByEnd(['min' => $start]);
     }
     if ($end !== '') {
-        $query->filterByEnd(['max' => $end]);
+        $query->filterByStart($end, Criteria::LESS_THAN);
     }
 
     return SlimUtils::renderJSON($response, $query->find()->toArray());

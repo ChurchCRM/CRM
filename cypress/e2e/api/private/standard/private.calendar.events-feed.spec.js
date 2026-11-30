@@ -31,9 +31,10 @@ describe("GET /api/calendars/{id}/events", () => {
         createCalendar("Other events feed calendar");
         cy.then(() => {
             const [calendar, otherCalendar] = calendarIds;
-            createEvent("Starts before the range", "2030-06-09T23:00:00", "2030-06-10T01:00:00", calendar);
-            createEvent("Matches both bounds", "2030-06-10T00:00:00", "2030-06-12T00:00:00", calendar);
-            createEvent("Ends after the range", "2030-06-11T23:00:00", "2030-06-12T01:00:00", calendar);
+            createEvent("Over before the range", "2030-06-09T09:00:00", "2030-06-09T10:00:00", calendar);
+            createEvent("Running at the start", "2030-06-09T23:00:00", "2030-06-10T01:00:00", calendar);
+            createEvent("On the last day", "2030-06-11T09:00:00", "2030-06-11T10:00:00", calendar);
+            createEvent("On the end date", "2030-06-12T09:00:00", "2030-06-12T10:00:00", calendar);
             createEvent("On another calendar", "2030-06-11T09:00:00", "2030-06-11T10:00:00", otherCalendar);
         });
     });
@@ -46,14 +47,11 @@ describe("GET /api/calendars/{id}/events", () => {
     });
 
     const cases = [
-        [
-            "includes events at both bounds and excludes events beyond either bound",
-            "?start=2030-06-10&end=2030-06-12",
-            [1],
-        ],
-        ["applies a start bound on its own", "?start=2030-06-10", [1, 2]],
-        ["applies an end bound on its own", "?end=2030-06-12", [0, 1]],
-        ["returns all events on the selected calendar with neither bound", "", [0, 1, 2]],
+        ["returns events overlapping the range, excluding the end date", "?start=2030-06-10&end=2030-06-12", [1, 2]],
+        ["returns one day's events", "?start=2030-06-11&end=2030-06-12", [2]],
+        ["applies a start bound on its own", "?start=2030-06-10", [1, 2, 3]],
+        ["applies an end bound on its own", "?end=2030-06-12", [0, 1, 2]],
+        ["returns all events on the selected calendar with neither bound", "", [0, 1, 2, 3]],
         ["returns an empty array when no events match", "?start=2030-06-13", []],
     ];
 
