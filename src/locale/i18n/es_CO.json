@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "No se pudo ejecutar la consulta.",
   "Delete": "Eliminar",
   "Cancel": "Cancelar",
   "Save": "Guardar",
@@ -3660,7 +3659,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Enviar automáticamente un correo de felicitación de cumpleaños a los feligreses en su día",
   "Back to Finance": "Volver a finanzas",
   "Back to Group": "Volver al grupo",
-  "Cannot prepare query.": "No se puede preparar la consulta.",
   "Catch JS errors": "Capturar errores de JS",
   "Catch recurring errors": "Capturar errores recurrentes",
   "Check #": "N.° de cheque",

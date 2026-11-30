@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Tidak bisa jalankan kueri.",
   "Delete": "Hapus",
   "Cancel": "Batal",
   "Save": "Simpan",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Secara otomatis kirim email ucapan ulang tahun kepada jemaat pada hari ulang tahun mereka",
   "Back to Finance": "Kembali ke Keuangan",
   "Back to Group": "Kembali ke Kelompok",
-  "Cannot prepare query.": "Tidak dapat menyiapkan kueri.",
   "Catch JS errors": "Tangkap kesalahan JS",
   "Catch recurring errors": "Tangkap kesalahan berulang",
   "Check #": "No. Cek",

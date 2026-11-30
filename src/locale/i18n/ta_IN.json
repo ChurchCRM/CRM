@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "வினவலை இயக்க முடியாது.",
   "Delete": "அழி",
   "Cancel": "ரத்து செய்",
   "Save": "சேமிக்கவும்",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "பிறந்தநாளில் தானாகவே வாழ்த்து மின்னஞ்சல் அனுப்பவும்",
   "Back to Finance": "நிதிக்கு திரும்பு",
   "Back to Group": "குழுவிற்கு திரும்பு",
-  "Cannot prepare query.": "வினவலை தயார் செய்ய இயலவில்லை.",
   "Catch JS errors": "JS பிழைகளை பிடிக்கவும்",
   "Catch recurring errors": "திரும்பத் திரும்ப வரும் பிழைகளை பிடிக்கவும்",
   "Check #": "காசோலை #",

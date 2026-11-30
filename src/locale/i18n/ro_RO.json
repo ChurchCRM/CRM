@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Nu se poate executa interogarea.",
   "Delete": "Șterge",
   "Cancel": "Anulare",
   "Save": "Salveaza",
@@ -3660,7 +3659,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Trimite automat un e-mail de felicitare de ziua de naștere persoanelor în ziua lor",
   "Back to Finance": "Înapoi la Finanțe",
   "Back to Group": "Înapoi la Grup",
-  "Cannot prepare query.": "Nu se poate pregăti interogarea.",
   "Catch JS errors": "Captează erorile JS",
   "Catch recurring errors": "Captează erorile recurente",
   "Check #": "Număr cec",

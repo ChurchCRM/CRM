@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Nije moguće izvršiti upit.",
   "Delete": "Obriši",
   "Cancel": "Odustani",
   "Save": "Spremi",
@@ -3660,7 +3659,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Automatski pošalji čestitku e-poštom na dan rođendana",
   "Back to Finance": "Natrag na financije",
   "Back to Group": "Natrag na grupu",
-  "Cannot prepare query.": "Nije moguće pripremiti upit.",
   "Catch JS errors": "Hvata JS greške",
   "Catch recurring errors": "Hvata ponavljajuće greške",
   "Check #": "Ček #",

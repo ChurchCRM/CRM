@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "क्वेरी निष्पादित नहीं कर सकता",
   "Delete": "मिटाना",
   "Cancel": "बचाना",
   "Save": "सौंपे नहीं गए",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "लोगों को उनके जन्मदिन पर स्वचालित रूप से जन्मदिन शुभकामना ईमेल भेजें",
   "Back to Finance": "वित्त पर वापस जाएं",
   "Back to Group": "समूह पर वापस जाएं",
-  "Cannot prepare query.": "क्वेरी तैयार नहीं की जा सकती।",
   "Catch JS errors": "JS त्रुटियाँ पकड़ें",
   "Catch recurring errors": "बार-बार होने वाली त्रुटियाँ पकड़ें",
   "Check #": "चेक #",

@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Sorgu Yürütülemiyor.",
   "Delete": "Sil",
   "Cancel": "İptal Et",
   "Save": "Kaydet",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Kişilere doğum günlerinde otomatik olarak doğum günü tebrik e-postası gönder",
   "Back to Finance": "Finansa Geri Dön",
   "Back to Group": "Gruba Geri Dön",
-  "Cannot prepare query.": "Sorgu hazırlanamıyor.",
   "Catch JS errors": "JS hatalarını yakala",
   "Catch recurring errors": "Yinelenen hataları yakala",
   "Check #": "Çek #",

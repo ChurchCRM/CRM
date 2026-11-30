@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Kan de query niet uitvoeren.",
   "Delete": "Verwijder",
   "Cancel": "Annuleren",
   "Save": "Opslaan",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Automatisch een verjaardagsgroet per e-mail sturen op iemands verjaardag",
   "Back to Finance": "Terug naar Financiën",
   "Back to Group": "Terug naar Groep",
-  "Cannot prepare query.": "Query kan niet worden voorbereid.",
   "Catch JS errors": "JS-fouten opvangen",
   "Catch recurring errors": "Terugkerende fouten opvangen",
   "Check #": "Cheque #",

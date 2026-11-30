@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "無法執行查詢。",
   "Delete": "刪除",
   "Cancel": "取消",
   "Save": "儲存",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "在會員生日當天自動發送生日祝福電子郵件",
   "Back to Finance": "返回財務",
   "Back to Group": "返回小組",
-  "Cannot prepare query.": "無法準備查詢。",
   "Catch JS errors": "捕獲 JS 錯誤",
   "Catch recurring errors": "捕獲重複錯誤",
   "Check #": "支票號碼",

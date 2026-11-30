@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Dotaz nie je možné vykonať.",
   "Delete": "Odstrániť",
   "Cancel": "Zrušiť",
   "Save": "Uložiť",
@@ -3673,7 +3672,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Automaticky odoslať narodeninový pozdravný e-mail ľuďom v deň ich narodenín",
   "Back to Finance": "Späť na financie",
   "Back to Group": "Späť na skupinu",
-  "Cannot prepare query.": "Nie je možné pripraviť dotaz.",
   "Catch JS errors": "Zachytávať JS chyby",
   "Catch recurring errors": "Zachytávať opakujúce sa chyby",
   "Check #": "Č. šeku",

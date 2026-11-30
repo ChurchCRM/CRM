@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "无法执行查询。",
   "Delete": "删除",
   "Cancel": "取消",
   "Save": "保存",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "在会众生日当天自动发送生日祝福电子邮件",
   "Back to Finance": "返回财务",
   "Back to Group": "返回小组",
-  "Cannot prepare query.": "无法准备查询。",
   "Catch JS errors": "捕获 JS 错误",
   "Catch recurring errors": "捕获重复错误",
   "Check #": "支票号码",

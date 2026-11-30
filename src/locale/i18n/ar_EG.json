@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "لا يمكن تنفيذ الطلب.",
   "Delete": "حذف",
   "Cancel": "الغاء",
   "Save": "حفظ",
@@ -3699,7 +3698,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "إرسال رسالة تهنئة بعيد الميلاد تلقائيًا إلى الأشخاص في أيام ميلادهم",
   "Back to Finance": "العودة إلى المالية",
   "Back to Group": "العودة إلى المجموعة",
-  "Cannot prepare query.": "تعذّر تحضير الاستعلام.",
   "Catch JS errors": "التقاط أخطاء JS",
   "Catch recurring errors": "التقاط الأخطاء المتكررة",
   "Check #": "رقم الشيك",

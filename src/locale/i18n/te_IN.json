@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "అమలు చేయడం సాధ్యపడదు",
   "Delete": "తొలగించండి",
   "Cancel": "రద్దు చేయు",
   "Save": "సేవ్",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "వ్యక్తుల పుట్టినరోజున వారికి స్వయంచాలకంగా శుభాకాంక్షల ఇమెయిల్ పంపండి",
   "Back to Finance": "ఆర్థికానికి తిరిగి వెళ్ళు",
   "Back to Group": "గుంపుకు తిరిగి వెళ్ళు",
-  "Cannot prepare query.": "ప్రశ్నను సిద్ధం చేయలేకపోయింది.",
   "Catch JS errors": "JS లోపాలను పట్టుకో",
   "Catch recurring errors": "పునరావృత లోపాలను పట్టుకో",
   "Check #": "చెక్ #",

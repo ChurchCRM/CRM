@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Kan nie navraag uitvoer nie",
   "Delete": "Skrap",
   "Cancel": "Kanseleer",
   "Save": "Stoor",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Stuur outomaties ʼn verjaardaggroet-e-pos aan mense op hul verjaardag",
   "Back to Finance": "Terug na Finansies",
   "Back to Group": "Terug na Groep",
-  "Cannot prepare query.": "Kan nie navraag voorberei nie.",
   "Catch JS errors": "Vang JS-foute",
   "Catch recurring errors": "Vang herhalende foute",
   "Check #": "Tjek #",

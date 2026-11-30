@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Невозможно выполнить запрос.",
   "Delete": "Удалить",
   "Cancel": "Отмена",
   "Save": "Сохранить",
@@ -3673,7 +3672,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Автоматически отправлять поздравление с днём рождения по электронной почте",
   "Back to Finance": "Вернуться к финансам",
   "Back to Group": "Вернуться к группе",
-  "Cannot prepare query.": "Не удалось подготовить запрос.",
   "Catch JS errors": "Перехватывать ошибки JS",
   "Catch recurring errors": "Перехватывать повторяющиеся ошибки",
   "Check #": "Чек №",

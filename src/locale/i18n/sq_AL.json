@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Nuk mund të ekzekutojë kërkesën.",
   "Delete": "Fshije",
   "Cancel": "Anulo",
   "Save": "Ruaj",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Dërgo automatikisht një email përshëndetës ditëlindjeje tek njerëzit në ditëlindjen e tyre",
   "Back to Finance": "Kthehu tek Financat",
   "Back to Group": "Kthehu tek Grupi",
-  "Cannot prepare query.": "Nuk mund të përgatitet pyetja.",
   "Catch JS errors": "Kap gabimet JS",
   "Catch recurring errors": "Kap gabimet e përsëritura",
   "Check #": "Çek #",
