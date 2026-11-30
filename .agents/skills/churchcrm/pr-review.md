@@ -106,7 +106,7 @@ Apply only the sections that match the changed files. Hard-block items are also 
 - [ ] Explicit nullable params: `?int $param = null`
 - [ ] `use` statements at top of file
 - [ ] Helpers come from `ChurchCRM\\Utils\\*` (the `Functions.php` globals such as `\\MakeFYString()` and `\\FormatDate()` are deleted)
-- [ ] ORM for DB work (no new `RunQuery()` or raw SQL)
+- [ ] ORM for DB work (no raw SQL)
 - [ ] Query View stays frozen: no new features
 - [ ] Dynamic IDs cast to `(int)`
 - [ ] Object properties read as `$obj->prop`

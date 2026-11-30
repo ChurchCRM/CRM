@@ -169,6 +169,7 @@ $iGrade = null;
 $iViewAgeFlag = 0;
 $sPhoneCountry = '';
 
+$sExternalId = '';
 $sFacebook = '';
 $sTwitter = '';
 $sLinkedIn = '';
@@ -339,6 +340,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iupdateBirthYear = InputUtils::legacyFilterInput($_POST['updateBirthYear'], 'int');
     }
 
+    $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     $sFacebook = InputUtils::sanitizeText($_POST['Facebook']);
     $sTwitter = InputUtils::sanitizeText($_POST['Twitter']);
     $sLinkedIn = InputUtils::sanitizeText($_POST['LinkedIn']);
@@ -542,7 +544,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setFlags($per_Flags)
             ->setFacebook($sFacebook)
             ->setTwitter($sTwitter)
-            ->setLinkedIn($sLinkedIn);
+            ->setLinkedIn($sLinkedIn)
+            ->setExternalId($sExternalId !== '' ? $sExternalId : null);
 
         if (strlen($dMembershipDate) > 0) {
             $person->setMembershipDate($dMembershipDate);
@@ -689,6 +692,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iClassification = (int) $person->getClsId();
         $iGrade = GradeService::resolve($person->getGradeId());
 
+        $sExternalId = $person->getExternalId() ?? '';
         $sFacebook = $person->getFacebook() ?? '';
         $sTwitter = $person->getTwitter() ?? '';
         $sLinkedIn = $person->getLinkedIn() ?? '';
@@ -1305,6 +1309,11 @@ require_once __DIR__ . '/Include/Header.php';
                         }
                         ?>
                     </select>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="ExternalID"><?= gettext('External Person ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="MembershipDate"><?= gettext('Membership Date') ?>:</label>

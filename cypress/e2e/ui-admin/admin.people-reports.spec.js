@@ -14,6 +14,7 @@ const REPORTS = [
     "membership-anniversaries",
     "recent-friends",
     "missing-people",
+    "attendance",
     "wedding-anniversaries",
     "people-by-grade",
     "birthdays-anniversaries",
@@ -39,7 +40,7 @@ function rows() {
 describe("People Reports (#9914, #9915)", () => {
     beforeEach(() => cy.setupAdminSession());
 
-    it("lists the eight people reports", () => {
+    it("lists the nine people reports", () => {
         cy.visit("/people/reports");
         cy.get("body").should("not.contain", "Fatal error");
         cy.get("#peopleReports a[id^='report-']").should("have.length", REPORTS.length);

@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "Begrijp hoe ChurchCRM is geïnstalleerd en wordt uitgevoerd",
   "Not CSP-ready": "Niet CSP-gereed",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Sommige pagina's werken mogelijk niet. Als ze kapot gaan, schakel Content Security Policy uit in Functie-schakelaars.",
-  "No additional filters applied.": "Geen aanvullende filters toegepast."
+  "No additional filters applied.": "Geen aanvullende filters toegepast.",
+  "Columns": "Kolommen",
+  "External Person ID": "Externe persoons-ID",
+  "Select a language.": "Selecteer een taal.",
+  "The setup locale is set during installation.": "De taalinstellingen voor de installatie worden ingesteld tijdens de installatie."
 }

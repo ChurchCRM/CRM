@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 20:22+0000\n"
+"POT-Creation-Date: 2026-11-29 22:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3935,6 +3935,9 @@ msgstr ""
 msgid "Column was automatically matched to a ChurchCRM field."
 msgstr ""
 
+msgid "Columns"
+msgstr ""
+
 msgid "Columns per Page"
 msgstr ""
 
@@ -6753,6 +6756,9 @@ msgid "External Backup plugin is not enabled. Please enable and configure it in 
 msgstr ""
 
 msgid "External Calendar API Disabled"
+msgstr ""
+
+msgid "External Person ID"
 msgstr ""
 
 msgid "External calendar sharing is disabled"
@@ -15446,6 +15452,9 @@ msgstr ""
 msgid "Select a group"
 msgstr ""
 
+msgid "Select a language."
+msgstr ""
+
 msgid "Select a person"
 msgstr ""
 
@@ -17714,6 +17723,9 @@ msgid "The selected person was not found."
 msgstr ""
 
 msgid "The server address from your web host."
+msgstr ""
+
+msgid "The setup locale is set during installation."
 msgstr ""
 
 msgid "The sign-in rules let them in, and each has their own email that nobody else who may sign in uses."

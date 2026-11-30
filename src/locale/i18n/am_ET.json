@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "ChurchCRM እንዴት እንደሚጫን እና እንደሚሠራ ይረዱ",
   "Not CSP-ready": "ለCSP ዝግጁ አይደለም",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "አንዳንድ ገጾች ላይሰሩ ይችላሉ። ካልሰሩ፣ በባህሪ ተቀያይሮች ውስጥ Content Security Policyን ያጥፉ።",
-  "No additional filters applied.": "ምንም ተጨማሪ ማጣርያዎች አልተተገበሩም።"
+  "No additional filters applied.": "ምንም ተጨማሪ ማጣርያዎች አልተተገበሩም።",
+  "Columns": "አምዶች",
+  "External Person ID": "የውጫዊ ግለሰብ መለያ",
+  "Select a language.": "ቋንቋ ምረጥ.",
+  "The setup locale is set during installation.": "የማዋቀር አካባቢያዊ ቋንቋው በመጫን ጊዜ ይወሰናል."
 }

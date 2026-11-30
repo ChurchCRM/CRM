@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "Ismerje meg, hogyan van telepítve és futtatva a ChurchCRM",
   "Not CSP-ready": "Nem CSP-kész",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Előfordulhat, hogy egyes oldalak nem működnek. Ha hibát okoznak, kapcsolja ki a Tartalombiztonsági irányelv funkciót a Funkciók kapcsolói menüben.",
-  "No additional filters applied.": "Nincs további szűrő alkalmazva."
+  "No additional filters applied.": "Nincs további szűrő alkalmazva.",
+  "Columns": "Oszlopok",
+  "External Person ID": "Külső személy-azonosító",
+  "Select a language.": "Válasszon nyelvet.",
+  "The setup locale is set during installation.": "A beállítási területi beállítás a telepítés alatt kerül beállításra."
 }

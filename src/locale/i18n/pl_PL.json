@@ -7083,5 +7083,9 @@
   "Understand how ChurchCRM is installed and run": "Dowiedz się, jak ChurchCRM jest instalowany i uruchamiany",
   "Not CSP-ready": "Brak gotowości na CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Niektóre strony mogą nie działać. Jeśli przestaną działać, wyłącz Content Security Policy w sekcji Przełączniki funkcji.",
-  "No additional filters applied.": "Nie zastosowano dodatkowych filtrów."
+  "No additional filters applied.": "Nie zastosowano dodatkowych filtrów.",
+  "Columns": "Kolumny",
+  "External Person ID": "Zewnętrzny identyfikator osoby",
+  "Select a language.": "Wybierz język.",
+  "The setup locale is set during installation.": "Ustawienia regionalne konfiguracji są ustawiane podczas instalacji."
 }

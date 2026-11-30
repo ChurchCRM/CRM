@@ -8,7 +8,7 @@
 #   docker build -f Dockerfile.churchcrm-frankenphp -t churchcrm/crm:frankenphp .
 #
 # Required PHP extensions for ChurchCRM:
-#   bcmath, curl, exif, gd, gettext, iconv, intl, mbstring, mysqli,
+#   bcmath, curl, exif, gd, gettext, iconv, intl, mbstring,
 #   pdo_mysql, sodium, xml, zip
 
 FROM dunglas/frankenphp:1-php8.5 AS base
@@ -44,7 +44,6 @@ RUN install-php-extensions \
     iconv \
     intl \
     mbstring \
-    mysqli \
     pdo_mysql \
     sodium \
     xml \

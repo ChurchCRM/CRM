@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "Saage aru, kuidas ChurchCRM on paigaldatud ja töötab",
   "Not CSP-ready": "Pole CSP-valmis",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Mõned lehed ei pruugi töötada. Kui need katkevad, lülitage Content Security Policy välja jaotises Funktsioonide lülitid.",
-  "No additional filters applied.": "Täiendavaid filtreid ei ole rakendatud."
+  "No additional filters applied.": "Täiendavaid filtreid ei ole rakendatud.",
+  "Columns": "Veerud",
+  "External Person ID": "Välise isiku ID",
+  "Select a language.": "Valige keel.",
+  "The setup locale is set during installation.": "Seadistamise lokaat määratakse paigaldamise ajal."
 }

@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "Förstå hur ChurchCRM är installerat och körs",
   "Not CSP-ready": "Inte CSP-redo",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Vissa sidor kanske inte fungerar. Om de går sönder, stäng av Content Security Policy i Funktionsväxlar.",
-  "No additional filters applied.": "Inga ytterligare filter har tillämpats."
+  "No additional filters applied.": "Inga ytterligare filter har tillämpats.",
+  "Columns": "Kolumner",
+  "External Person ID": "Extern person-ID",
+  "Select a language.": "Välj ett språk.",
+  "The setup locale is set during installation.": "Installationslokalen ställs in under installationen."
 }

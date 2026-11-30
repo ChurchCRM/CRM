@@ -6,6 +6,8 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
@@ -32,6 +34,7 @@ class TelemetryService
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
     private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const PLUGIN_ID_LIMIT = 100;
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
@@ -239,13 +242,14 @@ class TelemetryService
             return null;
         }
 
+        $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
-            return ['event' => 'install_observed', 'properties' => self::lifecycleProperties($currentVersion)];
+            return ['event' => 'install_observed', 'properties' => $properties];
         }
 
         return [
             'event' => 'upgrade_completed',
-            'properties' => array_merge(self::lifecycleProperties($currentVersion), [
+            'properties' => array_merge($properties, [
                 'from_version' => $coveredVersion,
             ]),
         ];
@@ -642,7 +646,53 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        return array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $properties = array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $setupLocale = SystemConfig::isInitialized() ? SystemConfig::getConfigItem('sSetupLocale')?->getValue() : null;
+        if (is_string($setupLocale) && $setupLocale !== '') {
+            $properties['setup_locale'] = $setupLocale;
+        }
+
+        return $properties;
+    }
+
+    private static function pluginProperties(): array
+    {
+        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+            return [];
+        }
+
+        $installed = [];
+        $active = [];
+        $customCount = 0;
+
+        try {
+            $plugins = PluginManager::getDiscoveredPluginMetadata(SystemURLs::getDocumentRoot() . '/plugins');
+            $approved = $plugins === [] ? [] : ApprovedPluginRegistry::all();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        foreach ($plugins as $id => $_metadata) {
+            if (!isset($approved[$id])) {
+                $customCount++;
+                continue;
+            }
+            if (count($installed) === self::PLUGIN_ID_LIMIT) {
+                continue;
+            }
+
+            $registryId = $approved[$id]['id'];
+            $installed[] = $registryId;
+            if (PluginManager::isPluginActive($registryId)) {
+                $active[] = $registryId;
+            }
+        }
+
+        return [
+            'plugins_installed' => $installed,
+            'plugins_active' => $active,
+            'plugins_custom_count' => $customCount,
+        ];
     }
 
     public static function databaseProperties(string $serverVersion): array

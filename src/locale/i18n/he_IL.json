@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "הבינו כיצד ChurchCRM מותקן ומופעל",
   "Not CSP-ready": "לא מוכן ל-CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "ייתכן שחלק מהדפים לא יעבדו. אם הם מפסיקים לעבוד, כבו את מדיניות אבטחת תוכן בהחלפות תכונות.",
-  "No additional filters applied.": "לא הוחלו מסננים נוספים."
+  "No additional filters applied.": "לא הוחלו מסננים נוספים.",
+  "Columns": "עמודות",
+  "External Person ID": "מזהה אדם חיצוני",
+  "Select a language.": "בחר שפה.",
+  "The setup locale is set during installation.": "שפת ההתקנה נקבעת במהלך ההתקנה."
 }

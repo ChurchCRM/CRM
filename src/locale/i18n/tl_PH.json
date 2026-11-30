@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "Unawain kung paano naka-install at pinapatakbo ang ChurchCRM",
   "Not CSP-ready": "Hindi handa sa CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Maaaring hindi gumana ang ilang page. Kung masira ang mga ito, i-off ang Content Security Policy sa Mga Toggle ng Feature.",
-  "No additional filters applied.": "Walang karagdagang filter na inilapat."
+  "No additional filters applied.": "Walang karagdagang filter na inilapat.",
+  "Columns": "Mga Kolumna",
+  "External Person ID": "External na ID ng Tao",
+  "Select a language.": "Pumili ng wika.",
+  "The setup locale is set during installation.": "Ang locale ng setup ay itinatakda sa panahon ng pag-install."
 }

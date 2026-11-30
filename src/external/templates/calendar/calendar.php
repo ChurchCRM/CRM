@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
@@ -60,6 +61,8 @@ window.CRM = window.CRM || {};
 window.CRM.externalCalendarArgs = <?= InputUtils::jsonEncodeForScript([
     'eventSource' => $eventSource,
     'timeZone'    => $churchTz ?: 'local',
+    'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
+    'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
 ]) ?>;
 </script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/external-calendar.min.js') ?>"></script>

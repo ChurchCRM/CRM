@@ -7118,5 +7118,9 @@
   "Understand how ChurchCRM is installed and run": "Дізнайтеся, як ChurchCRM встановлюється та запускається",
   "Not CSP-ready": "Не готово до CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Деякі сторінки можуть не працювати. Якщо вони зламаються, вимкніть Content Security Policy у розділі Перемикачі функцій.",
-  "No additional filters applied.": "Додаткові фільтри не застосовано."
+  "No additional filters applied.": "Додаткові фільтри не застосовано.",
+  "Columns": "Стовпці",
+  "External Person ID": "Зовнішній ідентифікатор особи",
+  "Select a language.": "Виберіть мову.",
+  "The setup locale is set during installation.": "Локаль налаштування встановлюється під час встановлення."
 }

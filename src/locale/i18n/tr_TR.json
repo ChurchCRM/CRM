@@ -7048,5 +7048,9 @@
   "Understand how ChurchCRM is installed and run": "ChurchCRM'in nasıl kurulduğunu ve çalıştırıldığını anlayın",
   "Not CSP-ready": "CSP'ye hazır değil",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Bazı sayfalar çalışmayabilir. Bozulurlarsa, Özellik Değiştirgeleri bölümünde İçerik Güvenliği Politikası'nı kapatın.",
-  "No additional filters applied.": "Ek filtre uygulanmadı."
+  "No additional filters applied.": "Ek filtre uygulanmadı.",
+  "Columns": "Sütunlar",
+  "External Person ID": "Harici Kişi Kimliği",
+  "Select a language.": "Bir dil seçin.",
+  "The setup locale is set during installation.": "Kurulum yerel ayarı, kurulum sırasında ayarlanır."
 }

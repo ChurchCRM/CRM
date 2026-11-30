@@ -7013,5 +7013,9 @@
   "Understand how ChurchCRM is installed and run": "了解 ChurchCRM 的安装和运行方式",
   "Not CSP-ready": "CSP 未就绪",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "某些页面可能无法正常工作。如果页面出现问题，请在功能开关中关闭内容安全策略。",
-  "No additional filters applied.": "未应用其他过滤器。"
+  "No additional filters applied.": "未应用其他过滤器。",
+  "Columns": "列",
+  "External Person ID": "外部人员ID",
+  "Select a language.": "选择一种语言。",
+  "The setup locale is set during installation.": "设置语言环境在安装期间设定。"
 }
