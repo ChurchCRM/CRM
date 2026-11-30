@@ -128,6 +128,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "^2.6.8",
+        "@gglint/cli": "^0.6.0",
         "@playwright/test": "^1.65.1",
         "@types/jquery": "^3.5.33",
         "archiver": "^7.0.1",
