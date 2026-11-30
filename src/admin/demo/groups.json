@@ -927,10 +927,6 @@
         "role": "Leader"
       },
       {
-        "email": "emily.clark@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
         "email": "mary.williams2@demo.churchcrm.io",
         "role": "Member"
       },
@@ -1023,6 +1019,173 @@
         "role": "Member"
       },
       {
+        "email": "donna.parker32@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "daniel.rivera@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "george.baker@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "donna.baker@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ronald.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "christopher.hall@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "charles.green42@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jeffrey.evans@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.evans@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Tuesday Home Group",
+    "description": "Weekly home group hosted by the Lee family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "laura.lee@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "kenneth.lee@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "matthew.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "joseph.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "george.carter@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "jason.johnson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kevin.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "mary.nguyen@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "betty.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ronald.thompson@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "michelle.young@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "anthony.anderson@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Wednesday Home Group",
+    "description": "Weekly home group hosted by the Flores family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "jessica.flores@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "paul.flores14@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "margaret.rodriguez@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "robert.brown63@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "edward.lee@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "kenneth.lee2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sharon.king@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "ryan.brown@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "patricia.brown87@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "sarah.hall2@demo.churchcrm.io",
+        "role": "Member"
+      },
+      {
+        "email": "joseph.hernandez@demo.churchcrm.io",
+        "role": "Member"
+      }
+    ]
+  },
+  {
+    "name": "Thursday Home Group",
+    "description": "Weekly home group hosted by the Harris family: Bible study, prayer, and a shared meal.",
+    "isSundaySchool": false,
+    "groupType": 3,
+    "peopleTypes": ["Leader", "Member"],
+    "members": [
+      {
+        "email": "richard.harris@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
+        "email": "nancy.harris@demo.churchcrm.io",
+        "role": "Leader"
+      },
+      {
         "email": "carol.johnson33@demo.churchcrm.io",
         "role": "Member"
       },
@@ -1072,177 +1235,6 @@
       },
       {
         "email": "patricia.campbell@demo.churchcrm.io",
-        "role": "Member"
-      }
-    ]
-  },
-  {
-    "name": "Tuesday Home Group",
-    "description": "Weekly home group hosted by the Lee family: Bible study, prayer, and a shared meal.",
-    "isSundaySchool": false,
-    "groupType": 3,
-    "peopleTypes": ["Leader", "Member"],
-    "members": [
-      {
-        "email": "laura.lee@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "kenneth.lee@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "matthew.johnson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "joseph.johnson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "donna.parker32@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "daniel.rivera@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "george.baker@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "donna.baker@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "sarah.hall@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "ronald.hall@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "christopher.hall@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "charles.green42@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "jeffrey.evans@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "sarah.evans@demo.churchcrm.io",
-        "role": "Member"
-      }
-    ]
-  },
-  {
-    "name": "Wednesday Home Group",
-    "description": "Weekly home group hosted by the Flores family: Bible study, prayer, and a shared meal.",
-    "isSundaySchool": false,
-    "groupType": 3,
-    "peopleTypes": ["Leader", "Member"],
-    "members": [
-      {
-        "email": "jessica.flores@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "paul.flores14@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "daniel.johnson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "george.carter@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "jason.johnson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "kevin.nguyen@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "mary.nguyen@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "betty.thompson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "ronald.thompson@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "michelle.young@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "anthony.anderson@demo.churchcrm.io",
-        "role": "Member"
-      }
-    ]
-  },
-  {
-    "name": "Thursday Home Group",
-    "description": "Weekly home group hosted by the Harris family: Bible study, prayer, and a shared meal.",
-    "isSundaySchool": false,
-    "groupType": 3,
-    "peopleTypes": ["Leader", "Member"],
-    "members": [
-      {
-        "email": "richard.harris@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "nancy.harris@demo.churchcrm.io",
-        "role": "Leader"
-      },
-      {
-        "email": "margaret.rodriguez@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "robert.brown63@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "edward.lee@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "kenneth.lee2@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "sharon.king@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "ryan.brown@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "patricia.brown87@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "sarah.hall2@demo.churchcrm.io",
-        "role": "Member"
-      },
-      {
-        "email": "joseph.hernandez@demo.churchcrm.io",
         "role": "Member"
       }
     ]

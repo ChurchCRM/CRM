@@ -142,6 +142,24 @@ describe('02 - Demo Data Import', () => {
             });
         });
 
+        it('should import the demo groups with their rosters', () => {
+            const SUNDAY_SCHOOL_TYPE = 4;
+            cy.request('/api/groups/').its('body').then((groups) => {
+                const byName = Object.fromEntries(groups.map((group) => [group.Name, group]));
+
+                expect(Number(byName['Youth Meeting'].Type)).not.to.equal(SUNDAY_SCHOOL_TYPE);
+                ['Angels class', 'Class 1-3', 'Class 4-5', 'Class 6-7', 'High School Class'].forEach((name) => {
+                    expect(Number(byName[name].Type), name).to.equal(SUNDAY_SCHOOL_TYPE);
+                    expect(byName[name].memberCount, name).to.be.greaterThan(2);
+                });
+                ['Monday', 'Tuesday', 'Wednesday', 'Thursday'].forEach((day) => {
+                    const name = `${day} Home Group`;
+                    expect(byName[name], name).to.exist;
+                    expect(byName[name].memberCount, name).to.be.greaterThan(2);
+                });
+            });
+        });
+
         it('should navigate to home page correctly (not setup)', () => {
             cy.visit('/');
             
