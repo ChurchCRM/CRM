@@ -23,7 +23,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </thead>
             <tbody>
                 <?php foreach ($families as $family): ?>
-                <tr data-family-id="<?= (int) $family->getId() ?>">
+                <tr>
                     <td><a href="<?= InputUtils::escapeAttribute($family->getViewURI()) ?>"><?= InputUtils::escapeHTML($family->getName()) ?></a></td>
                     <td><?= gettext('Family is active, but everyone in it is deceased or deactivated') ?></td>
                 </tr>
@@ -52,7 +52,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <tbody>
                 <?php foreach ($people as $person): ?>
                 <?php $family = $person->getFamily(); ?>
-                <tr data-person-id="<?= (int) $person->getId() ?>">
+                <tr>
                     <td><a href="<?= InputUtils::escapeAttribute($person->getViewURI()) ?>"><?= InputUtils::escapeHTML($person->getFullName()) ?></a></td>
                     <td><a href="<?= InputUtils::escapeAttribute($family->getViewURI()) ?>"><?= InputUtils::escapeHTML($family->getName()) ?></a></td>
                     <td><?= gettext('Person is active, but their family is deactivated') ?></td>

@@ -55,7 +55,7 @@ export const STATUS_MISMATCH_GATES = [
         id: "status-mismatches-page",
         audience: "standard",
         classification: "people-records",
-        page: "/people/status-mismatches",
+        page: "/people/reports/status-mismatches",
         allow: editAllow,
         deny: editDeny,
     },

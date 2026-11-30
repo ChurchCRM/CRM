@@ -31,6 +31,7 @@ const createFamily = (name, firstName) =>
         });
 
 const count = (selector) => cy.get(selector).invoke("text").then(Number);
+const expectCount = (selector, expected) => cy.get(selector).should(($badge) => expect(Number($badge.text())).to.eq(expected));
 
 const search = (table, text) => cy.get(`#${table}_wrapper .dt-search input`).clear().type(text);
 
@@ -44,7 +45,7 @@ describe("Secretary cleans up active statuses that disagree", () => {
 
     before(() => {
         cy.setupAdminSession();
-        cy.visit("/people/status-mismatches");
+        cy.visit("/people/reports/status-mismatches");
         count("#familyMismatchCount").then((value) => {
             baseline.families = value;
         });
@@ -61,22 +62,17 @@ describe("Secretary cleans up active statuses that disagree", () => {
         cy.cleanupFamilies(familyIds);
     });
 
-    it("finds both mismatches from the People dashboard and clears each from its record", () => {
-        const [emptiedId, closedId] = familyIds;
+    it("finds both mismatches from People Reports and clears each from its record", () => {
+        const [emptiedId] = familyIds;
         cy.setupAdminSession();
         cy.visit("/people/dashboard");
-        cy.get("#statusMismatchesLink").click();
+        cy.get('a[href$="/status-mismatches"]').should("not.exist");
+        cy.get('.page-header a[href$="/people/reports"]').click();
+        cy.get("#peopleReports").contains("a", "Status Mismatches").click();
+        cy.location("pathname").should("match", /\/people\/reports\/status-mismatches$/);
 
-        cy.then(() => {
-            count("#familyMismatchCount").should((value) => expect(value).to.eq(baseline.families + 1));
-            count("#personMismatchCount").should((value) => expect(value).to.eq(baseline.people + 1));
-        });
-
-        search("personMismatches", closedName);
-        cy.get("#personMismatches tbody tr")
-            .should("have.length", 1)
-            .and("contain", `Bea ${closedName}`)
-            .and("contain", "their family is deactivated");
+        expectCount("#familyMismatchCount", baseline.families + 1);
+        expectCount("#personMismatchCount", baseline.people + 1);
 
         search("familyMismatches", emptiedName);
         cy.get("#familyMismatches tbody tr")
@@ -88,19 +84,24 @@ describe("Secretary cleans up active statuses that disagree", () => {
         confirmFromMenu("#activateDeactivate");
         cy.get("#family-deactivated").should("be.visible");
 
-        cy.visit("/people/status-mismatches");
-        count("#familyMismatchCount").should((value) => expect(value).to.eq(baseline.families));
-        cy.get(`#familyMismatches tr[data-family-id="${emptiedId}"]`).should("not.exist");
+        cy.visit("/people/reports/status-mismatches");
+        expectCount("#familyMismatchCount", baseline.families);
+        search("familyMismatches", emptiedName);
+        cy.get("#familyMismatches tbody").contains("a", emptiedName).should("not.exist");
 
         search("personMismatches", closedName);
-        cy.get("#personMismatches tbody tr").contains("a", `Bea ${closedName}`).click();
-        cy.then(() => cy.location("pathname").should("include", `/people/view/${personIds[closedName]}`));
+        cy.get("#personMismatches tbody tr")
+            .should("have.length", 1)
+            .and("contain", "their family is deactivated")
+            .contains("a", `Bea ${closedName}`)
+            .click();
+        cy.location("pathname").should("include", `/people/view/${personIds[closedName]}`);
         confirmFromMenu("#activateDeactivatePerson");
         cy.get("#person-deactivated").should("be.visible");
 
-        cy.visit("/people/status-mismatches");
-        count("#personMismatchCount").should((value) => expect(value).to.eq(baseline.people));
-        cy.get(`#personMismatches tr[data-person-id="${personIds[closedName]}"]`).should("not.exist");
-        cy.get(`#personMismatches a[href$="/people/family/${closedId}"]`).should("not.exist");
+        cy.visit("/people/reports/status-mismatches");
+        expectCount("#personMismatchCount", baseline.people);
+        search("personMismatches", closedName);
+        cy.get("#personMismatches tbody").contains("a", `Bea ${closedName}`).should("not.exist");
     });
 });
