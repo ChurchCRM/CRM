@@ -31,122 +31,6 @@ servers:
     url: 'http://localhost/churchcrm'
     description: 'Local development at /churchcrm'
 paths:
-  /api/public/user/login:
-    post:
-      tags:
-        - Auth
-      summary: 'Log in and retrieve an API key'
-      description: 'Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.'
-      operationId: userLogin
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              required:
-                - userName
-                - password
-              properties:
-                userName:
-                  type: string
-                  example: admin
-                password:
-                  type: string
-                  format: password
-                  example: secret
-                otp:
-                  description: 'One-time password or recovery code for 2FA (required when 202 is returned)'
-                  type: string
-                  example: '123456'
-              type: object
-      responses:
-        '200':
-          description: 'Login successful'
-          content:
-            application/json:
-              schema:
-                properties:
-                  apiKey: { type: string, example: abc123xyz }
-                type: object
-        '401':
-          description: 'Invalid username or password. Unknown, locked and throttled accounts get the same answer.'
-        '202':
-          description: 'Password valid but 2FA verification required'
-          content:
-            application/json:
-              schema:
-                properties:
-                  requiresOTP: { type: boolean, example: true }
-                type: object
-  /api/public/user/password-reset:
-    post:
-      tags:
-        - Auth
-      summary: 'Request a password reset email'
-      description: 'Sends a password reset link to the email address associated with the given username. Always returns success to avoid user enumeration.'
-      operationId: passwordResetRequest
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              required:
-                - userName
-              properties:
-                userName:
-                  type: string
-                  example: admin
-              type: object
-      responses:
-        '200':
-          description: 'Request accepted (email sent if account exists)'
-          content:
-            application/json:
-              schema:
-                properties:
-                  success: { type: boolean, example: true }
-                type: object
-        '400':
-          description: 'userName field is required'
-  /api/public/echo:
-    get:
-      tags:
-        - Utility
-      summary: 'Health check / echo'
-      description: 'Returns a simple echo response. Useful for verifying the API is reachable.'
-      operationId: getEcho
-      responses:
-        '200':
-          description: 'Echo response'
-          content:
-            application/json:
-              schema:
-                properties:
-                  message: { type: string, example: echo }
-                type: object
-  /api/public/csp-report:
-    post:
-      tags:
-        - Utility
-      summary: 'Log a Content Security Policy violation report'
-      description: 'Receives browser-generated CSP violation reports and logs them server-side.'
-      operationId: logCSPReport
-      requestBody:
-        description: 'CSP violation report object (browser-generated)'
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-            example:
-              csp-report:
-                document-uri: 'https://example.com'
-                violated-directive: script-src
-      responses:
-        '204':
-          description: 'Report logged successfully (no content)'
-        '429':
-          description: 'Too many reports from this address; nothing was logged'
   '/api/public/calendar/{CalendarAccessToken}/events':
     get:
       tags:
@@ -227,6 +111,45 @@ paths:
                   type: object
         '404':
           description: 'Invalid or expired access token'
+  /api/public/echo:
+    get:
+      tags:
+        - Utility
+      summary: 'Health check / echo'
+      description: 'Returns a simple echo response. Useful for verifying the API is reachable.'
+      operationId: getEcho
+      responses:
+        '200':
+          description: 'Echo response'
+          content:
+            application/json:
+              schema:
+                properties:
+                  message: { type: string, example: echo }
+                type: object
+  /api/public/csp-report:
+    post:
+      tags:
+        - Utility
+      summary: 'Log a Content Security Policy violation report'
+      description: 'Receives browser-generated CSP violation reports and logs them server-side.'
+      operationId: logCSPReport
+      requestBody:
+        description: 'CSP violation report object (browser-generated)'
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              csp-report:
+                document-uri: 'https://example.com'
+                violated-directive: script-src
+      responses:
+        '204':
+          description: 'Report logged successfully (no content)'
+        '429':
+          description: 'Too many reports from this address; nothing was logged'
   /api/public/data/countries:
     get:
       tags:
@@ -270,6 +193,83 @@ paths:
                 items:
                   properties: { code: { type: string, example: WA }, name: { type: string, example: Washington } }
                   type: object
+  /api/public/user/login:
+    post:
+      tags:
+        - Auth
+      summary: 'Log in and retrieve an API key'
+      description: 'Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.'
+      operationId: userLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - userName
+                - password
+              properties:
+                userName:
+                  type: string
+                  example: admin
+                password:
+                  type: string
+                  format: password
+                  example: secret
+                otp:
+                  description: 'One-time password or recovery code for 2FA (required when 202 is returned)'
+                  type: string
+                  example: '123456'
+              type: object
+      responses:
+        '200':
+          description: 'Login successful'
+          content:
+            application/json:
+              schema:
+                properties:
+                  apiKey: { type: string, example: abc123xyz }
+                type: object
+        '401':
+          description: 'Invalid username or password. Unknown, locked and throttled accounts get the same answer.'
+        '202':
+          description: 'Password valid but 2FA verification required'
+          content:
+            application/json:
+              schema:
+                properties:
+                  requiresOTP: { type: boolean, example: true }
+                type: object
+  /api/public/user/password-reset:
+    post:
+      tags:
+        - Auth
+      summary: 'Request a password reset email'
+      description: 'Sends a password reset link to the email address associated with the given username. Always returns success to avoid user enumeration.'
+      operationId: passwordResetRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - userName
+              properties:
+                userName:
+                  type: string
+                  example: admin
+              type: object
+      responses:
+        '200':
+          description: 'Request accepted (email sent if account exists)'
+          content:
+            application/json:
+              schema:
+                properties:
+                  success: { type: boolean, example: true }
+                type: object
+        '400':
+          description: 'userName field is required'
   '/api/public/portal-calendar/{token}/calendar.ics':
     get:
       tags:
