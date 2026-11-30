@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "Ikke CSP-klar",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Noen sider fungerer kanskje ikke. Hvis de går i stykker, slå av Content Security Policy i Funksjonsbrytere.",
   "No additional filters applied.": "Ingen tilleggsfiltre er brukt.",
-  "Columns": "Kolonner"
+  "Columns": "Kolonner",
+  "External Person ID": "Ekstern person-ID",
+  "Select a language.": "Velg et språk.",
+  "The setup locale is set during installation.": "Lokalen for oppsettet angis under installasjonen."
 }

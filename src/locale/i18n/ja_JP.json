@@ -7014,5 +7014,8 @@
   "Not CSP-ready": "CSP 未対応",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "一部のページが動作しない場合があります。問題が発生した場合は、機能トグルでコンテンツセキュリティポリシーをオフにしてください。",
   "No additional filters applied.": "追加のフィルターは適用されていません。",
-  "Columns": "列"
+  "Columns": "列",
+  "External Person ID": "外部人物ID",
+  "Select a language.": "言語を選択してください。",
+  "The setup locale is set during installation.": "セットアップロケールはインストール時に設定されます。"
 }

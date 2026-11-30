@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "Haiko tayari kwa CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Baadhi ya kurasa huenda zisifanye kazi. Zikiharibika, zima Content Security Policy katika Swichi za Vipengele.",
   "No additional filters applied.": "Hakuna vichujio vya ziada vilivyotumika.",
-  "Columns": "Safu Wima"
+  "Columns": "Safu Wima",
+  "External Person ID": "Kitambulisho cha Nje cha Mtu",
+  "Select a language.": "Chagua lugha.",
+  "The setup locale is set during installation.": "Eneo la lugha la usanidi huwekwa wakati wa usakinishaji."
 }

@@ -7049,5 +7049,8 @@
   "Not CSP-ready": "Δεν είναι έτοιμο για CSP",
   "Some pages may not work. If they break, turn off Content Security Policy in Feature Toggles.": "Ορισμένες σελίδες ενδέχεται να μην λειτουργούν. Εάν παρουσιάσουν πρόβλημα, απενεργοποιήστε την Πολιτική ασφάλειας περιεχομένου στους Διακόπτες δυνατοτήτων.",
   "No additional filters applied.": "Δεν εφαρμόστηκαν πρόσθετα φίλτρα.",
-  "Columns": "Στήλες"
+  "Columns": "Στήλες",
+  "External Person ID": "Εξωτερικό αναγνωριστικό ατόμου",
+  "Select a language.": "Επιλέξτε μια γλώσσα.",
+  "The setup locale is set during installation.": "Η τοπική ρύθμιση εγκατάστασης ορίζεται κατά την εγκατάσταση."
 }
