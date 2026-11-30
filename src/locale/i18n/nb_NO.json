@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Kan ikke utføre spørringen.",
   "Delete": "Slett",
   "Cancel": "Avbryt",
   "Save": "Lagre",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Send automatisk en bursdagshilsen på e-post til personer på bursdagen deres",
   "Back to Finance": "Tilbake til økonomi",
   "Back to Group": "Tilbake til gruppe",
-  "Cannot prepare query.": "Kan ikke klargjøre spørring.",
   "Catch JS errors": "Fang opp JS-feil",
   "Catch recurring errors": "Fang opp gjentakende feil",
   "Check #": "Sjekknr.",

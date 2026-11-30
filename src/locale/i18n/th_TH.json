@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "ไม่สามารถสืบค้นฐานข้อมูล",
   "Delete": "ลบ",
   "Cancel": "ยกเลิก",
   "Save": "บันทึก",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "ส่งอีเมลอวยพรวันเกิดโดยอัตโนมัติถึงสมาชิกในวันเกิดของพวกเขา",
   "Back to Finance": "กลับไปยังการเงิน",
   "Back to Group": "กลับไปยังกลุ่ม",
-  "Cannot prepare query.": "ไม่สามารถเตรียมคำสั่งค้นหาได้",
   "Catch JS errors": "ดักจับข้อผิดพลาด JS",
   "Catch recurring errors": "ดักจับข้อผิดพลาดที่เกิดซ้ำ",
   "Check #": "เลขที่เช็ค",

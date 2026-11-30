@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Nem hajtható végre a lekérdezést.",
   "Delete": "Törlés",
   "Cancel": "Mégsem",
   "Save": "Mentés",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Születésnapi köszöntő e-mail automatikus küldése a tagoknak születésnapjukon",
   "Back to Finance": "Vissza a pénzügyekhez",
   "Back to Group": "Vissza a csoporthoz",
-  "Cannot prepare query.": "A lekérdezés nem készíthető elő.",
   "Catch JS errors": "JS hibák rögzítése",
   "Catch recurring errors": "Visszatérő hibák rögzítése",
   "Check #": "Csekk #",

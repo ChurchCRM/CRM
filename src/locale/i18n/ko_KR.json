@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "쿼리를 실행하지 못했습니다.",
   "Delete": "삭제",
   "Cancel": "취소",
   "Save": "저장",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "생일에 교인들에게 생일 축하 이메일을 자동으로 발송합니다",
   "Back to Finance": "재정으로 돌아가기",
   "Back to Group": "그룹으로 돌아가기",
-  "Cannot prepare query.": "쿼리를 준비할 수 없습니다.",
   "Catch JS errors": "JS 오류 수집",
   "Catch recurring errors": "반복 오류 수집",
   "Check #": "수표 번호",

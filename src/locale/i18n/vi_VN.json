@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Không thể thực hiện truy vấn.",
   "Delete": "Xóa bỏ",
   "Cancel": "Hủy bỏ",
   "Save": "Lưu lại",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Tự động gửi email chúc mừng sinh nhật cho mọi người vào ngày sinh nhật của họ",
   "Back to Finance": "Quay lại Tài chính",
   "Back to Group": "Quay lại Nhóm",
-  "Cannot prepare query.": "Không thể chuẩn bị truy vấn.",
   "Catch JS errors": "Bắt lỗi JS",
   "Catch recurring errors": "Bắt lỗi lặp lại",
   "Check #": "Số Séc #",

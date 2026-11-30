@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Kan inte utföra förfrågan",
   "Delete": "Radera",
   "Cancel": "Avbryt",
   "Save": "Spara",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Skicka automatiskt ett e-postmeddelande med födelsedagshälsning på personens födelsedag",
   "Back to Finance": "Tillbaka till ekonomi",
   "Back to Group": "Tillbaka till gruppen",
-  "Cannot prepare query.": "Det går inte att förbereda frågan.",
   "Catch JS errors": "Fånga JS-fel",
   "Catch recurring errors": "Fånga återkommande fel",
   "Check #": "Checknr.",

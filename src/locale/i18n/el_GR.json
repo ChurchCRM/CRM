@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Δεν είναι δυνατή αυτή η ενέργεια",
   "Delete": "Διαγραφή",
   "Cancel": "Ακύρωση",
   "Save": "Αποθήκευση",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Αυτόματη αποστολή μηνύματος γενεθλίων στα άτομα κατά την ημέρα των γενεθλίων τους",
   "Back to Finance": "Επιστροφή στα Οικονομικά",
   "Back to Group": "Επιστροφή στην Ομάδα",
-  "Cannot prepare query.": "Αδύνατη η προετοιμασία ερωτήματος.",
   "Catch JS errors": "Καταγραφή σφαλμάτων JS",
   "Catch recurring errors": "Καταγραφή επαναλαμβανόμενων σφαλμάτων",
   "Check #": "Αριθμός Επιταγής #",

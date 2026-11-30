@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Hindi maisagawa ang query.",
   "Delete": "Burahin",
   "Cancel": "Kanselahin",
   "Save": "I-save",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Awtomatikong magpadala ng email na pagbati sa kaarawan sa mga tao sa kanilang kaarawan",
   "Back to Finance": "Bumalik sa Pananalapi",
   "Back to Group": "Bumalik sa Grupo",
-  "Cannot prepare query.": "Hindi maihanda ang query.",
   "Catch JS errors": "Hulihin ang mga JS error",
   "Catch recurring errors": "Hulihin ang mga paulit-ulit na error",
   "Check #": "Tseke #",

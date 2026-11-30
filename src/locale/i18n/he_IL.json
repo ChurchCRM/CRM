@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "לא יכול לבצע שאילתה.",
   "Delete": "מחק",
   "Cancel": "ביטול",
   "Save": "שמירה",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "שלח אוטומטית הודעת ברכת יום הולדת לאנשים ביום הולדתם",
   "Back to Finance": "חזרה לכספים",
   "Back to Group": "חזרה לקבוצה",
-  "Cannot prepare query.": "לא ניתן להכין שאילתה.",
   "Catch JS errors": "לכוד שגיאות JS",
   "Catch recurring errors": "לכוד שגיאות חוזרות",
   "Check #": "מספר צ'ק",

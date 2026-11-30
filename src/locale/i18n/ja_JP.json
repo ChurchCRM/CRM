@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "クエリを実行できません",
   "Delete": "削除",
   "Cancel": "キャンセル",
   "Save": "保存",
@@ -3634,7 +3633,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "誕生日に自動的にお祝いメールを送信する",
   "Back to Finance": "財務に戻る",
   "Back to Group": "グループに戻る",
-  "Cannot prepare query.": "クエリを準備できません。",
   "Catch JS errors": "JSエラーをキャッチ",
   "Catch recurring errors": "繰り返しエラーをキャッチ",
   "Check #": "小切手番号",

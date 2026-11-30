@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Kyselyä ei voi suorittaa.",
   "Delete": "Poista",
   "Cancel": "Peruuta",
   "Save": "Tallenna",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Lähetä syntymäpäiväonnittelusähköposti automaattisesti henkilöille heidän syntymäpäivänään",
   "Back to Finance": "Takaisin talouteen",
   "Back to Group": "Takaisin ryhmään",
-  "Cannot prepare query.": "Kyselyä ei voida valmistella.",
   "Catch JS errors": "Kaappaa JS-virheet",
   "Catch recurring errors": "Kaappaa toistuvat virheet",
   "Check #": "Shekin #",

@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Imeshindikana.",
   "Delete": "Futa",
   "Cancel": "Gharisha",
   "Save": "Hifadhi",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Tuma barua pepe ya salamu za siku ya kuzaliwa kwa watu siku yao ya kuzaliwa kiotomatiki",
   "Back to Finance": "Rudi kwa Fedha",
   "Back to Group": "Rudi kwa Kikundi",
-  "Cannot prepare query.": "Haiwezekani kuandaa ombi.",
   "Catch JS errors": "Kamata makosa ya JS",
   "Catch recurring errors": "Kamata makosa yanayojirudia",
   "Check #": "Nambari ya Hundi #",

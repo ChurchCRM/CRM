@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "ፍለጋውን ማስተናገድ አልተቻለም",
   "Delete": "ሳው",
   "Cancel": "ተወው",
   "Save": "አስቀምጥ",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "በልደት ቀናቸው ለሰዎች ራስ-ሰር የልደት ቀን መልዕክት ኢሜይል ላክ",
   "Back to Finance": "ወደ ፋይናንስ ተመለስ",
   "Back to Group": "ወደ ቡድን ተመለስ",
-  "Cannot prepare query.": "ጥያቄን ማዘጋጀት አልተቻለም።",
   "Catch JS errors": "የ JS ስህተቶችን ያዝ",
   "Catch recurring errors": "ተደጋጋሚ ስህተቶችን ያዝ",
   "Check #": "ቼክ #",

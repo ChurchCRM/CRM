@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "ക്വറി എക്സിക്യൂട്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
   "Delete": "ഇല്ലാതാക്കുക",
   "Cancel": "റദ്ദാക്കുക",
   "Save": "സംരക്ഷിക്കുക",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "ആളുകളുടെ ജന്മദിനത്തിൽ ആശംസ ഇമെയിൽ സ്വയം അയക്കുക",
   "Back to Finance": "ധനകാര്യത്തിലേക്ക് തിരികെ",
   "Back to Group": "ഗ്രൂപ്പിലേക്ക് തിരികെ",
-  "Cannot prepare query.": "ക്വറി തയ്യാറാക്കാൻ കഴിയുന്നില്ല.",
   "Catch JS errors": "JS പിശകുകൾ പിടിക്കുക",
   "Catch recurring errors": "ആവർത്തിക്കുന്ന പിശകുകൾ പിടിക്കുക",
   "Check #": "ചെക്ക് #",

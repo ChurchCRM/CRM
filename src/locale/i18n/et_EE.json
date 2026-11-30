@@ -1,5 +1,4 @@
 {
-  "Cannot execute query.": "Ei saa käsklust käivitada.",
   "Delete": "Kustuta",
   "Cancel": "Tühista",
   "Save": "Salvesta",
@@ -3647,7 +3646,6 @@
   "Automatically send a birthday greeting email to people on their birthday": "Saada inimestele nende sünnipäeval automaatselt sünnipäevatervituse e-kiri",
   "Back to Finance": "Tagasi rahanduse juurde",
   "Back to Group": "Tagasi grupi juurde",
-  "Cannot prepare query.": "Päringut ei saa ette valmistada.",
   "Catch JS errors": "Püüa JS-vigu",
   "Catch recurring errors": "Püüa korduvaid vigu",
   "Check #": "Tšeki nr",
