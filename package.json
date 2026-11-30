@@ -127,7 +127,7 @@
         "tom-select": "^2.7.0"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.6.8",
+        "@biomejs/biome": "^2.6.9",
         "@playwright/test": "^1.65.1",
         "@types/jquery": "^3.5.33",
         "archiver": "^7.0.1",
