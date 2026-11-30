@@ -267,7 +267,7 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
-        shard: ['0', '1', '2', '3']
+        shard: ['0', '1', '2']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
@@ -284,7 +284,7 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
-        shard: ['0', '1', '2', '3', '4', '5']
+        shard: ['0', '1', '2', '3']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
