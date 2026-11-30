@@ -4,6 +4,8 @@
 
 import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
+import { buildAdminAPIUrl } from "./api-utils";
+import { notifyError } from "./common/notify";
 
 $(document).ready(() => {
   const $dropzone = $("#dropzone");
@@ -11,6 +13,7 @@ $(document).ready(() => {
   const $fileInfo = $("#fileInfo");
   const $fileName = $("#fileName");
   const $fileSize = $("#fileSize");
+  const headers = { "X-CSRF-Token": $("#csv-import-form").data("csrf") };
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -18,9 +21,10 @@ $(document).ready(() => {
     autoProceed: false,
     restrictions: { maxNumberOfFiles: 1, allowedFileTypes: [".csv", "text/csv"] },
   }).use(XHRUpload, {
-    endpoint: `${window.CRM.root}/admin/api/import/csv/upload`,
+    endpoint: buildAdminAPIUrl("import/csv/upload"),
     fieldName: "csvFile",
     withCredentials: true,
+    headers,
   });
 
   uppy.on("upload-success", (_file, response) => {
@@ -32,6 +36,11 @@ $(document).ready(() => {
     }
     setStatus("idle");
     showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample);
+    const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
+    for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
+      $groupType.append($("<option>").val(id).text(name));
+    }
+    updateGroupMapping();
   });
 
   uppy.on("upload-error", (_file, error, response) => {
@@ -111,44 +120,86 @@ $(document).ready(() => {
     uppy.upload();
   });
 
-  // --- Execute import ---
-  $("#execute-import").on("click", function () {
-    const token = $("#mapping-token").val();
-    const mapping = {};
-    $("#mapping-tbody .mapping-select").each(function () {
-      const header = $(this).data("header");
-      const field = $(this).val();
-      if (field) mapping[header] = field;
-    });
+  const mappingSelects = "#mapping-tbody .mapping-select";
+  function updateGroupMapping() {
+    const withGroups = $(mappingSelects)
+      .toArray()
+      .some((select) => select.value === "Group");
+    $("#group-mapping, #preview-import").toggleClass("d-none", !withGroups);
+    $("#execute-import").toggleClass("d-none", withGroups);
+  }
+  $("#mapping-tbody").on("change", ".mapping-select", updateGroupMapping);
 
-    if (Object.keys(mapping).length === 0) {
-      window.CRM.notify(i18next.t("Please map at least one column before importing"), { type: "error", delay: 3000 });
+  function importRequest(action) {
+    const token = $("#mapping-token").val();
+    const mapping = Object.fromEntries(
+      $(mappingSelects)
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.header, select.value]),
+    );
+    const groupType = $("#import-group-type").val();
+
+    return $.ajax({
+      url: buildAdminAPIUrl(`import/csv/${action}`),
+      type: "POST",
+      contentType: "application/json",
+      headers,
+      data: JSON.stringify({ token, mapping, groupType }),
+    });
+  }
+
+  $("#preview-import").on("click", function () {
+    const $button = $(this).prop("disabled", true);
+    importRequest("preview-groups")
+      .done((data) => {
+        const $names = $("#preview-group-names").empty();
+        for (const name of data.newGroups) {
+          $names.append($("<li>").text(name));
+        }
+        $("#preview-new-groups").toggleClass("d-none", data.newGroups.length === 0);
+        $("#preview-existing-groups").toggleClass("d-none", data.newGroups.length > 0);
+        $("#preview-unresolved-groups")
+          .toggleClass("d-none", data.unresolved.length === 0)
+          .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: data.unresolved.join(", ") }));
+        $("#mapping-card").addClass("d-none");
+        $("#group-preview-card").removeClass("d-none");
+      })
+      .fail(showImportError)
+      .always(() => $button.prop("disabled", false));
+  });
+  $("#edit-import-mapping").on("click", () => {
+    $("#group-preview-card").addClass("d-none");
+    $("#mapping-card").removeClass("d-none");
+  });
+
+  $("#execute-import, #execute-group-import").on("click", function () {
+    if (
+      !$(mappingSelects)
+        .toArray()
+        .some((select) => select.value)
+    ) {
+      notifyError(i18next.t("Please map at least one column before importing"));
       return;
     }
 
-    const $btn = $(this)
-      .prop("disabled", true)
-      .html(`<span class="spinner-border spinner-border-sm me-2"></span>${i18next.t("Importing...")}`);
-
-    $.ajax({
-      url: `${window.CRM.root}/admin/api/import/csv/execute`,
-      type: "POST",
-      contentType: "application/json",
-      data: JSON.stringify({ token, mapping }),
-    })
+    const $button = $(this).prop("disabled", true);
+    importRequest("execute")
       .done((data) => {
-        $("#mapping-card").addClass("d-none");
+        $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
+        $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
+        $("#summary-memberships-added").text(data.membershipsAdded);
+        $("#summary-memberships-skipped").text(data.membershipsSkipped);
+        $("#summary-groups-created").text(data.groupsCreated);
+        $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
         $("#summary-card").removeClass("d-none");
       })
-      .fail((xhr) => {
-        const msg = xhr.responseJSON?.message || i18next.t("Import failed. Please try again.");
-        window.CRM.notify(msg, { type: "error", delay: 5000 });
-        $btn.prop("disabled", false).html(`<i class="fa-solid fa-file-import me-2"></i>${i18next.t("Import Data")}`);
-      });
+      .fail(showImportError)
+      .always(() => $button.prop("disabled", false));
   });
 
   // --- Start Over ---
@@ -157,13 +208,17 @@ $(document).ready(() => {
     $fileInput.val("");
     $fileInfo.addClass("d-none");
     $dropzone.removeClass("has-file");
-    $("#mapping-card, #summary-card").addClass("d-none");
+    $("#mapping-card, #summary-card, #group-preview-card").addClass("d-none");
     $("#upload-card").removeClass("d-none");
     setStatus("idle");
   }
   $("#restart-import").on("click", resetImport);
   $("#restart-import-summary").on("click", resetImport);
 });
+
+function showImportError(xhr) {
+  notifyError(window.CRM.escapeHtml(xhr.responseJSON?.message || i18next.t("Import failed. Please try again.")));
+}
 
 // --- Mapping step ---
 function showMappingStep(token, headers, mappings, fields, sample) {
@@ -223,8 +278,8 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
   // Manual override styling
   $("#mapping-tbody")
-    .off("change", ".mapping-select")
-    .on("change", ".mapping-select", function () {
+    .off("change.mappingStatus", ".mapping-select")
+    .on("change.mappingStatus", ".mapping-select", function () {
       const $row = $(this).closest("tr");
       $row.removeClass("bg-success-lt bg-warning-lt bg-secondary-lt");
       const val = $(this).val();

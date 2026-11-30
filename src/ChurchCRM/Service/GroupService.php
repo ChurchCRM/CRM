@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
@@ -15,6 +16,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 class GroupService
@@ -87,26 +89,7 @@ class GroupService
         $connection->beginTransaction();
 
         try {
-            // Check whether the person is already a member of this group.
-            $membership = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId($iGroupID)
-                ->filterByPersonId($iPersonID)
-                ->findOne($connection);
-
-            if ($membership === null) {
-                $person2group2role = new Person2group2roleP2g2r();
-                $person2group2role
-                    ->setPersonId($iPersonID)
-                    ->setGroupId($iGroupID)
-                    ->setRoleId($iRoleID);
-                $person2group2role->save($connection);
-            }
-
-            // Check if this group has special properties.
-            if ($group->getHasSpecialProps()) {
-                $this->addPersonToGroupProperties($iGroupID, $iPersonID, $connection);
-            }
-
+            $this->addMembership($group, $iPersonID, $iRoleID, $connection);
             $connection->commit();
         } catch (\Throwable $t) {
             $connection->rollBack();
@@ -123,6 +106,33 @@ class GroupService
         }
 
         return $this->getGroupMembers($iGroupID, $iPersonID);
+    }
+
+    public function addMembership(Group $group, int $personId, int $roleId, ConnectionInterface $connection): bool
+    {
+        AuthService::requireUserGroupMembership('bManageGroups');
+
+        // Serialize additions for a group before checking its person/group key.
+        GroupQuery::create()->filterById($group->getId())->lockForUpdate()->findOne($connection);
+        $membership = Person2group2roleP2g2rQuery::create()
+            ->filterByGroupId($group->getId())
+            ->filterByPersonId($personId)
+            ->lockForUpdate()
+            ->findOne($connection);
+
+        if ($membership === null) {
+            (new Person2group2roleP2g2r())
+                ->setPersonId($personId)
+                ->setGroupId($group->getId())
+                ->setRoleId($roleId)
+                ->save($connection);
+        }
+
+        if ($group->getHasSpecialProps()) {
+            $this->addPersonToGroupProperties($group->getId(), $personId, $connection);
+        }
+
+        return $membership === null;
     }
 
     /**

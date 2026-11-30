@@ -13,8 +13,11 @@ use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Service\GradeService;
+use ChurchCRM\Service\GroupImportService;
+use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -82,6 +85,8 @@ const CSV_CORE_FIELD_LABELS = [
     'Classification' => 'Classification',
     'FamilyRole'     => 'Family Role',
     'Grade'          => 'Grade',
+    'Group'          => 'Group',
+    'GroupRole'      => 'Group Role',
 ];
 
 // Maps ChurchCRM field names to known CSV header aliases (all lowercase)
@@ -122,6 +127,8 @@ const CSV_FIELD_ALIASES = [
     'Classification' => ['classification', 'class', 'member_type', 'member type', 'membertype', 'membership_type', 'membership type'],
     'FamilyRole'     => ['familyrole', 'family_role', 'family role', 'role', 'household_role', 'household role'],
     'Grade'          => ['grade', 'grade level', 'grade_level', 'gradelevel', 'school grade', 'school_grade'],
+    'Group'          => ['group', 'groups', 'group name'],
+    'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
 
 function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
@@ -414,6 +421,72 @@ function formatCustomFieldValue(int $typeId, string $raw)
     }
 }
 
+function csvGroupType(array $body): ?int
+{
+    $type = $body['groupType'] ?? '';
+    if ($type === '') {
+        return null;
+    }
+    if (!is_scalar($type) || !ctype_digit((string) $type)) {
+        throw new DomainException(gettext('Select a valid group type.'));
+    }
+    return (int) $type;
+}
+
+function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ImportPersonMatcher $people): array
+{
+    $columns = [];
+    foreach ($mapping as $header => $field) {
+        if (!in_array($field, ['Group', 'GroupRole', 'FirstName', 'LastName', 'ExternalPersonID'], true)) {
+            continue;
+        }
+        if (isset($columns[$field])) {
+            throw new DomainException(gettext('Map each import field to one CSV column.'));
+        }
+        if (!in_array((string) $header, $csv->getHeader(), true)) {
+            throw new DomainException(gettext('Invalid import request'));
+        }
+        $columns[$field] = $header;
+    }
+    if (!isset($columns['FirstName'], $columns['LastName'])) {
+        throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
+    }
+
+    $entries = [];
+    $unresolved = [];
+    foreach ($csv->getRecords() as $offset => $row) {
+        $groupCell = trim((string) ($row[$columns['Group']] ?? ''));
+        if ($groupCell === '') {
+            continue;
+        }
+        $line = $offset + 1;
+        $first = InputUtils::sanitizeText((string) ($row[$columns['FirstName']] ?? ''));
+        $last = InputUtils::sanitizeText((string) ($row[$columns['LastName']] ?? ''));
+        $externalId = InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID'] ?? ''] ?? ''));
+        if (empty($first) || empty($last) || peopleImportMatch($people, $externalId, $first, $last) === 0) {
+            $unresolved[] = $line;
+            continue;
+        }
+        $names = array_filter(array_map('trim', explode(';', $groupCell)), static fn (string $name): bool => $name !== '');
+        $entries[$line] = ['groups' => $names === [] ? [''] : $names];
+    }
+    $plan = $groups->plan($entries);
+    $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
+    sort($plan['unresolved']);
+    return $plan;
+}
+
+function peopleImportMatch(ImportPersonMatcher $people, string $externalId, string $first, string $last): ?int
+{
+    return $externalId !== '' ? $people->byExternalId($externalId) : $people->byName($first . ' ' . $last);
+}
+
+function peopleImportGroupPreviewKey(array $mapping, ?int $groupType, array $plan): string
+{
+    ksort($mapping);
+    return hash('sha256', serialize([$mapping, $groupType, $plan]));
+}
+
 $app->group('/api/import', function (RouteCollectorProxy $group): void {
     /**
      * @OA\Get(
@@ -576,7 +649,35 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'mappings' => $mappings,
             'fields'   => $fieldCatalog,
             'sample'   => $sample,
+            'groupTypes' => GroupImportService::groupTypes(),
         ]);
+    });
+
+    $group->post('/csv/preview-groups', function (Request $request, Response $response): Response {
+        $body = (array) $request->getParsedBody();
+        $token = $body['token'] ?? '';
+        $mapping = (array) ($body['mapping'] ?? []);
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($_SESSION['csv_import_tokens'][$token]) ||
+            !is_file(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv')) {
+            return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
+        }
+        if (!in_array('Group', $mapping, true) || array_filter($mapping, static fn ($field): bool => !is_string($field))) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
+        }
+
+        try {
+            $type = csvGroupType($body);
+            $csv = Reader::createFromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
+            $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
+            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), new ImportPersonMatcher($con));
+            $_SESSION['csv_group_previews'][$token] = peopleImportGroupPreviewKey($mapping, $type, $plan);
+            return SlimUtils::renderJSON($response, [
+                'newGroups' => $plan['newGroups'],
+                'unresolved' => $plan['unresolved'],
+            ]);
+        } catch (DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        }
     });
     /**
      * @OA\Post(
@@ -595,15 +696,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $token = preg_replace('/[^a-f0-9]/', '', (string) ($body['token'] ?? ''));
         $mapping = (array) ($body['mapping'] ?? []);
 
-        if (empty($token) || empty($mapping)) {
+        if (empty($token) || empty($mapping) || array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
 
         if (empty($_SESSION['csv_import_tokens'][$token])) {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
-        unset($_SESSION['csv_import_tokens'][$token]);
-
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         if (!file_exists($tmpPath)) {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
@@ -613,7 +712,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $csv->setHeaderOffset(0);
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-        $con->beginTransaction();
+        $withGroups = in_array('Group', $mapping, true);
+        $locked = false;
+        $transaction = false;
+        $groupSummary = [];
 
         $imported = 0;
         $skipped = 0;
@@ -677,7 +779,25 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $emailPolicy = new SignInEmailPolicy();
 
         try {
-            foreach ($csv->getRecords() as $row) {
+            if ($withGroups) {
+                $type = csvGroupType($body);
+                GroupImportService::lock($con);
+                $locked = true;
+            }
+            $con->beginTransaction();
+            $transaction = true;
+
+            if ($withGroups) {
+                $groups = new GroupImportService($con, $type);
+                $people = new ImportPersonMatcher($con);
+                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $people);
+                if (($_SESSION['csv_group_previews'][$token] ?? '') !== peopleImportGroupPreviewKey($mapping, $type, $plan)) {
+                    throw new DomainException(gettext('Review the group import preview before importing.'));
+                }
+                $groupSummary = GroupImportService::summary($plan['unresolved']);
+            }
+
+            foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
                 $data           = [];
                 $personCustoms  = [];
@@ -721,6 +841,20 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (empty($data['FirstName']) || empty($data['LastName'])) {
                     $skipped++;
                     continue;
+                }
+
+                $placements = $withGroups ? ($plan['rows'][$offset + 1] ?? []) : [];
+                if ($withGroups && ($data['Group'] ?? '') !== '') {
+                    $personId = peopleImportMatch($people, $data['ExternalPersonID'] ?? '', $data['FirstName'], $data['LastName']);
+                    if ($personId !== null) {
+                        if ($personId > 0) {
+                            foreach ($placements as $key) {
+                                $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                            }
+                        }
+                        $skipped++;
+                        continue;
+                    }
                 }
 
                 if (empty($data['Country']) && $defaultCountry !== '') {
@@ -913,6 +1047,12 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $person->setDateEntered(date('YmdHis'));
                 $person->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 $person->save($con);
+                if ($withGroups) {
+                    $people->remember($person->getId(), (string) $person->getExternalId(), $person->getFirstName() . ' ' . $person->getLastName());
+                    foreach ($placements as $key) {
+                        $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    }
+                }
                 $emailPolicy->recordChange($person, null, EmailChangeChannel::IMPORT, AuthenticationManager::getCurrentUser());
 
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
@@ -930,17 +1070,28 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             }
 
             $con->commit();
+            unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
+            @unlink($tmpPath);
+        } catch (DomainException $e) {
+            if ($transaction) {
+                $con->rollBack();
+            }
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
         } catch (\Throwable $e) {
-            $con->rollBack();
+            if ($transaction) {
+                $con->rollBack();
+            }
             return SlimUtils::renderErrorJSON($response, sprintf(gettext('Import failed: %s'), $e->getMessage()), [], 500, $e, $request);
         } finally {
-            @unlink($tmpPath);
+            if ($locked) {
+                GroupImportService::unlock($con);
+            }
         }
 
         return SlimUtils::renderJSON($response, [
             'imported' => $imported,
             'skipped'  => $skipped,
             'families' => count($familyCache),
-        ]);
+        ] + $groupSummary);
     });
-})->add(AdminRoleAuthMiddleware::class);
+})->add(new CSRFMiddleware())->add(AdminRoleAuthMiddleware::class);

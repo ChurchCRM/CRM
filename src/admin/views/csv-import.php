@@ -1,6 +1,8 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -62,7 +64,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Step 1 — Upload CSV File') ?></h3>
     </div>
     <div class="card-body">
-        <form id="csv-import-form" enctype="multipart/form-data">
+        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
             <div class="mb-3 mb-3">
                 <div id="dropzone" class="dropzone-area text-center p-5 rounded">
                     <input type="file" name="csvFile" id="csvFile" class="d-none" accept=".csv">
@@ -134,6 +136,18 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <div class="card-body d-none" id="group-summary">
+        <dl class="row mb-0">
+            <dt class="col-sm-8"><?= gettext('Memberships Added') ?></dt>
+            <dd class="col-sm-4" id="summary-memberships-added"></dd>
+            <dt class="col-sm-8"><?= gettext('Existing Memberships Skipped') ?></dt>
+            <dd class="col-sm-4" id="summary-memberships-skipped"></dd>
+            <dt class="col-sm-8"><?= gettext('Groups Created') ?></dt>
+            <dd class="col-sm-4" id="summary-groups-created"></dd>
+            <dt class="col-sm-8"><?= gettext('Rows with Unresolved Groups') ?></dt>
+            <dd class="col-sm-4" id="summary-unresolved-groups"></dd>
+        </dl>
+    </div>
     <div class="card-footer">
         <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="btn btn-success">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View People') ?>
@@ -167,15 +181,42 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody id="mapping-tbody"></tbody>
             </table>
         </div>
+        <div class="mt-3 d-none" id="group-mapping">
+            <label class="form-label" for="import-group-type"><?= gettext('Group Type for New Groups') ?></label>
+            <select class="form-select" id="import-group-type">
+                <option value=""><?= gettext('Select a Group Type') ?></option>
+            </select>
+            <p class="form-text mb-0"><?= gettext('Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.') ?></p>
+            <p class="form-text mb-0"><?= gettext('Rows with groups reuse a person with the same External Person ID, or an exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name.') ?></p>
+        </div>
     </div>
     <div class="card-footer">
         <input type="hidden" id="mapping-token">
         <button class="btn btn-primary" id="execute-import">
             <i class="fa-solid fa-file-import me-2"></i><?= gettext('Import Data') ?>
         </button>
+        <button class="btn btn-primary d-none" id="preview-import"><?= gettext('Preview Import') ?></button>
         <button class="btn btn-outline-secondary ms-2" id="restart-import">
             <i class="fa-solid fa-rotate-left me-2"></i><?= gettext('Start Over') ?>
         </button>
+    </div>
+</div>
+
+<div class="card d-none" id="group-preview-card">
+    <div class="card-header">
+        <h3 class="card-title"><?= gettext('Preview Import') ?></h3>
+    </div>
+    <div class="card-body">
+        <div id="preview-new-groups" class="d-none">
+            <h4><?= gettext('Groups to Create') ?></h4>
+            <ul id="preview-group-names"></ul>
+        </div>
+        <p id="preview-existing-groups" class="d-none"><?= gettext('This import will create no groups.') ?></p>
+        <p class="d-none mb-0" id="preview-unresolved-groups"></p>
+    </div>
+    <div class="card-footer">
+        <button class="btn btn-primary" id="execute-group-import"><?= gettext('Import Data') ?></button>
+        <button class="btn btn-outline-secondary ms-2" id="edit-import-mapping"><?= gettext('Back to Mapping') ?></button>
     </div>
 </div>
 

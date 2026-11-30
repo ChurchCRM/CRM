@@ -44,4 +44,21 @@ describe("Admin API CSV Import Validation", () => {
             });
         });
     });
+
+    describe("POST /admin/api/import/csv/preview-groups", () => {
+        it("rejects an upload token from outside this session", () => {
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/admin/api/import/csv/preview-groups",
+                { token: "a".repeat(32), mapping: { Group: "Group" } },
+                400,
+            ).its("body.success").should("eq", false);
+        });
+
+        it("requires an authenticated administrator", () => {
+            cy.clearCookies();
+            cy.apiRequest({ method: "POST", url: "/admin/api/import/csv/preview-groups", body: {}, failOnStatusCode: false })
+                .its("status").should("eq", 401);
+        });
+    });
 });
