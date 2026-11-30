@@ -124,13 +124,15 @@ class DemoDataService
         try {
             $this->logger->info('Demo data import started');
 
+            $reloadingDemo = InstallSetupService::isDemoDataLoaded();
+
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
 
-            $emailMap = $this->importCongregation();
+            $emailMap = $this->importCongregation($reloadingDemo);
             $this->personEmailToId = $emailMap;
 
             $this->importGroups($emailMap);
@@ -234,10 +236,10 @@ class DemoDataService
     }
 
     /**
-     * Import congregation data (families, people, notes) from `people.json` created under src/admin/demo
-     * Returns email -> personId map for use in group membership linking
+     * Import the named demo fixtures and generated households.
+     * Return an email-to-ID map for the demo slices that link to specific people.
      */
-    private function importCongregation(): array
+    private function importCongregation(bool $reloadingDemo): array
     {
         $logger = LoggerUtils::getAppLogger();
         $emailMap = [];
@@ -259,7 +261,30 @@ class DemoDataService
             return $emailMap;
         }
 
-        $families = $json['families'] ?? $json['data'] ?? [];
+        $families = array_merge(
+            $json['families'] ?? $json['data'] ?? [],
+            DemoCongregation::families(self::DATA_PATH . '/kansas-city-addresses.csv')
+        );
+        $existingFamilies = [];
+        $existingPeople = [];
+        $existingIndividuals = [];
+        if ($reloadingDemo) {
+            // Reuse matching records so later demo slices keep the original family and person IDs.
+            foreach (FamilyQuery::create()->orderById(Criteria::DESC)->find() as $family) {
+                $existingFamilies[self::congregationKey(
+                    $family->getName(), $family->getAddress1(), $family->getAddress2(), $family->getCity(), $family->getState(), $family->getZip()
+                )] = $family;
+            }
+            foreach (PersonQuery::create()->orderById(Criteria::DESC)->find() as $person) {
+                if ($person->getFamId() > 0) {
+                    $existingPeople[$person->getFamId()][self::congregationKey(
+                        $person->getFirstName(), $person->getLastName(), (string)$person->getFmrId()
+                    )] = $person;
+                } elseif ($person->getEmail()) {
+                    $existingIndividuals[strtolower($person->getEmail())] = $person;
+                }
+            }
+        }
         $logger->info('Starting families import', ['total_families' => count($families)]);
 
         // Build classification name to ID map
@@ -275,115 +300,30 @@ class DemoDataService
         
         foreach ($families as $famData) {
             try {
-                $family = new Family();
-                if (!empty($famData['name'])) {
-                    $family->setName($famData['name']);
-                }
                 $addr = $famData['address'] ?? [];
-                $family->setAddress1($addr['line1'] ?? null);
-                $family->setAddress2($addr['line2'] ?? null);
-                $family->setCity($addr['city'] ?? null);
-                $family->setState($addr['state'] ?? null);
-                $family->setZip($addr['zip'] ?? null);
-                $family->setCountry($addr['country'] ?? null);
-
-                $second = $famData['secondAddress'] ?? [];
-                if (!empty($second['line1'])) {
-                    $family->setSecondAddress1($second['line1']);
-                    $family->setSecondAddress2($second['line2'] ?? null);
-                    $family->setSecondCity($second['city'] ?? null);
-                    $family->setSecondState($second['state'] ?? null);
-                    $family->setSecondZip($second['zip'] ?? null);
-                    $family->setSecondCountry($second['country'] ?? null);
-                    $family->setSecondIsMailing(!empty($second['isMailing']));
+                $key = self::congregationKey(
+                    $famData['name'] ?? null, $addr['line1'] ?? null, $addr['line2'] ?? null,
+                    $addr['city'] ?? null, $addr['state'] ?? null, $addr['zip'] ?? null
+                );
+                $family = $existingFamilies[$key] ?? null;
+                $newFamily = $family === null;
+                if ($newFamily) {
+                    $family = $this->importDemoFamily($famData, $today, $familyIndex === 0);
                 }
-
-                // If demo JSON provides lat/lng, use them to set family's location
-                if (isset($addr['latitude']) || isset($addr['lat']) || isset($addr['longitude']) || isset($addr['lng'])) {
-                    $lat = $addr['latitude'] ?? $addr['lat'] ?? null;
-                    $lon = $addr['longitude'] ?? $addr['lng'] ?? null;
-                    if ($lat !== null && $lon !== null) {
-                        // normalize to float when possible
-                        $nLat = is_numeric($lat) ? (float)$lat : null;
-                        $nLon = is_numeric($lon) ? (float)$lon : null;
-                        if ($nLat !== null && $nLon !== null) {
-                            try {
-                                $family->setLatitude($nLat);
-                                $family->setLongitude($nLon);
-                            } catch (Exception $e) {
-                                $this->addWarning("Failed to set lat/lng for family '{$famData['name']}'", ['error' => $e->getMessage(), 'lat' => $lat, 'lon' => $lon]);
-                            }
-                        } else {
-                            $this->addWarning("Invalid lat/lng values for family '{$famData['name']}'", ['lat' => $lat, 'lon' => $lon]);
-                        }
-                    }
-                }
-
-                $contact = $famData['contact'] ?? [];
-                $phone = $contact['phone'] ?? [];
-                $family->setHomePhone($phone['home'] ?? null);
-
-                // Override first family's wedding date to today, otherwise use JSON data
-                if ($familyIndex === 0) {
-                    $family->setWeddingDate($today);
-                } elseif (!empty($famData['weddingDate'])) {
-                    try {
-                        $family->setWeddingDate(new DateTime($famData['weddingDate']));
-                    } catch (Exception $e) {
-                        $familyName = $famData['name'] ?? 'unknown';
-                        $msg = "Invalid wedding date for family '{$familyName}': {$e->getMessage()}";
-                        $this->addWarning($msg);
-                        $logger->warning('Family wedding date parse failed', [
-                            'family_name' => $familyName,
-                            'weddingDate' => $famData['weddingDate'] ?? null,
-                            'error' => $e->getMessage()
-                        ]);
-                    }
-                }
-
-                if (!empty($famData['createdAt'])) {
-                    try {
-                        $family->setDateEntered(new DateTime($famData['createdAt']));
-                    } catch (Exception $e) {
-                        $familyName = $famData['name'] ?? 'unknown';
-                        $msg = "Invalid createdAt for family '{$familyName}': {$e->getMessage()}";
-                        $this->addWarning($msg);
-                        $logger->warning('Family createdAt parse failed', [
-                            'family_name' => $familyName,
-                            'createdAt' => $famData['createdAt'] ?? null,
-                            'error' => $e->getMessage()
-                        ]);
-                    }
-                }
-
-                $family->setSendNewsletter((isset($famData['sendNewsletter']) && $famData['sendNewsletter']) ? 'TRUE' : 'FALSE');
+                $this->familyMap[$family->getId()] = $family;
                 $familySelfRegistered = !empty($famData['selfRegistered']);
                 $familyNeedsReview = $familySelfRegistered && ($famData['needsReview'] ?? true);
-                if ($familySelfRegistered) {
-                    $family->setEnteredBy(Person::SELF_REGISTER);
-                    $family->setNeedsReview($familyNeedsReview);
-                }
-                if (($famData['active'] ?? true) === false) {
-                    $family->setDateDeactivated($today);
-                }
-                $family->save();
-
-                $this->familyMap[$family->getId()] = $family;
-                $this->importResult['imported']['families']++;
-
-                // Import demo photo for family (if provided)
-                if (!empty($famData['photo'])) {
-                    $basename = basename($famData['photo']);
-                    $src = self::DATA_PATH . '/images/families/' . $basename;
-
-                    if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
-                        $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
-                    }
-                }
 
                 // members
                 $members = $famData['members'] ?? [];
                 foreach ($members as $m) {
+                    $firstPerson = $personIndex++ === 0;
+                    $key = self::congregationKey($m['firstName'] ?? null, $m['lastName'] ?? null, (string)($m['familyRole'] ?? 0));
+                    $existingPerson = $existingPeople[$family->getId()][$key] ?? null;
+                    if ($existingPerson !== null) {
+                        $this->personMap[$existingPerson->getId()] = $existingPerson;
+                        continue;
+                    }
                     try {
                         $person = new Person();
                         $person->setFamId($family->getId());
@@ -392,7 +332,7 @@ class DemoDataService
                         $person->setMiddleName($m['middleName'] ?? null);
                         
                         // Override first person's birthday to today, otherwise use JSON data
-                        if ($personIndex === 0) {
+                        if ($firstPerson) {
                             $person->setBirthYear((int)$today->format('Y'));
                             $person->setBirthMonth((int)$today->format('m'));
                             $person->setBirthDay((int)$today->format('d'));
@@ -413,6 +353,9 @@ class DemoDataService
                         }
                         $person->setEmail($m['email'] ?? null);
                         $person->setHomePhone($m['phone'] ?? null);
+                        $person->setCellPhone($m['cellPhone'] ?? null);
+                        $person->setMembershipDate($m['membershipDate'] ?? null);
+                        $person->setEnvelope($m['envelope'] ?? null);
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -462,11 +405,10 @@ class DemoDataService
                         $msg = "Member import failed: {$e->getMessage()}";
                         $this->addWarning($msg, ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
                     }
-                    $personIndex++;
                 }
 
                 // family notes
-                $fnotes = $famData['notes'] ?? [];
+                $fnotes = $newFamily ? ($famData['notes'] ?? []) : [];
                 foreach ($fnotes as $fn) {
                     try {
                         $note = new Note();
@@ -512,6 +454,11 @@ class DemoDataService
         $individuals = $json['individuals'] ?? [];
         $logger->info('Starting individuals import', ['total_individuals' => count($individuals)]);
         foreach ($individuals as $m) {
+            $existingPerson = $existingIndividuals[strtolower($m['email'] ?? '')] ?? null;
+            if ($existingPerson !== null) {
+                $this->personMap[$existingPerson->getId()] = $existingPerson;
+                continue;
+            }
             try {
                 $person = new Person();
                 $person->setFirstName($m['firstName'] ?? null);
@@ -593,6 +540,121 @@ class DemoDataService
         }
         
         return $emailMap;
+    }
+
+    private static function congregationKey(?string ...$parts): string
+    {
+        return implode("\x1f", array_map(static fn (?string $part): string => strtolower(trim($part ?? '')), $parts));
+    }
+
+    private function importDemoFamily(array $famData, DateTime $today, bool $firstFamily): Family
+    {
+        $family = new Family();
+        if (!empty($famData['name'])) {
+            $family->setName($famData['name']);
+        }
+        $addr = $famData['address'] ?? [];
+        $family->setAddress1($addr['line1'] ?? null);
+        $family->setAddress2($addr['line2'] ?? null);
+        $family->setCity($addr['city'] ?? null);
+        $family->setState($addr['state'] ?? null);
+        $family->setZip($addr['zip'] ?? null);
+        $family->setCountry($addr['country'] ?? null);
+
+        $second = $famData['secondAddress'] ?? [];
+        if (!empty($second['line1'])) {
+            $family->setSecondAddress1($second['line1']);
+            $family->setSecondAddress2($second['line2'] ?? null);
+            $family->setSecondCity($second['city'] ?? null);
+            $family->setSecondState($second['state'] ?? null);
+            $family->setSecondZip($second['zip'] ?? null);
+            $family->setSecondCountry($second['country'] ?? null);
+            $family->setSecondIsMailing(!empty($second['isMailing']));
+        }
+
+        // If demo JSON provides lat/lng, use them to set family's location
+        if (isset($addr['latitude']) || isset($addr['lat']) || isset($addr['longitude']) || isset($addr['lng'])) {
+            $lat = $addr['latitude'] ?? $addr['lat'] ?? null;
+            $lon = $addr['longitude'] ?? $addr['lng'] ?? null;
+            if ($lat !== null && $lon !== null) {
+                // normalize to float when possible
+                $nLat = is_numeric($lat) ? (float)$lat : null;
+                $nLon = is_numeric($lon) ? (float)$lon : null;
+                if ($nLat !== null && $nLon !== null) {
+                    try {
+                        $family->setLatitude($nLat);
+                        $family->setLongitude($nLon);
+                    } catch (Exception $e) {
+                        $this->addWarning("Failed to set lat/lng for family '{$famData['name']}'", ['error' => $e->getMessage(), 'lat' => $lat, 'lon' => $lon]);
+                    }
+                } else {
+                    $this->addWarning("Invalid lat/lng values for family '{$famData['name']}'", ['lat' => $lat, 'lon' => $lon]);
+                }
+            }
+        }
+
+        $contact = $famData['contact'] ?? [];
+        $phone = $contact['phone'] ?? [];
+        $family->setHomePhone($phone['home'] ?? null);
+        $family->setEnvelope($famData['envelope'] ?? 0);
+
+        // Override first family's wedding date to today, otherwise use JSON data
+        if ($firstFamily) {
+            $family->setWeddingDate($today);
+        } elseif (!empty($famData['weddingDate'])) {
+            try {
+                $family->setWeddingDate(new DateTime($famData['weddingDate']));
+            } catch (Exception $e) {
+                $familyName = $famData['name'] ?? 'unknown';
+                $msg = "Invalid wedding date for family '{$familyName}': {$e->getMessage()}";
+                $this->addWarning($msg);
+                $this->logger->warning('Family wedding date parse failed', [
+                    'family_name' => $familyName,
+                    'weddingDate' => $famData['weddingDate'] ?? null,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        if (!empty($famData['createdAt'])) {
+            try {
+                $family->setDateEntered(new DateTime($famData['createdAt']));
+            } catch (Exception $e) {
+                $familyName = $famData['name'] ?? 'unknown';
+                $msg = "Invalid createdAt for family '{$familyName}': {$e->getMessage()}";
+                $this->addWarning($msg);
+                $this->logger->warning('Family createdAt parse failed', [
+                    'family_name' => $familyName,
+                    'createdAt' => $famData['createdAt'] ?? null,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        $family->setSendNewsletter((isset($famData['sendNewsletter']) && $famData['sendNewsletter']) ? 'TRUE' : 'FALSE');
+        $familySelfRegistered = !empty($famData['selfRegistered']);
+        if ($familySelfRegistered) {
+            $family->setEnteredBy(Person::SELF_REGISTER);
+            $family->setNeedsReview($famData['needsReview'] ?? true);
+        }
+        if (($famData['active'] ?? true) === false) {
+            $family->setDateDeactivated($today);
+        }
+        $family->save();
+
+        $this->importResult['imported']['families']++;
+
+        // Import demo photo for family (if provided)
+        if (!empty($famData['photo'])) {
+            $basename = basename($famData['photo']);
+            $src = self::DATA_PATH . '/images/families/' . $basename;
+
+            if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
+                $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
+            }
+        }
+
+        return $family;
     }
 
     /**

@@ -10,6 +10,8 @@
  * Prerequisites: Setup wizard must have completed (01-setup-wizard.spec.js)
  */
 
+import { pdfText } from '../../support/pdf-text';
+
 describe('02 - Demo Data Import', () => {
     const isoDay = (offsetDays) => {
         const day = new Date();
@@ -74,10 +76,17 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.get('[data-notification-id="demo-mode"]').should('not.exist');
 
+            cy.intercept('POST', '**/admin/api/demo/load').as('loadDemo');
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
 
+            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+                expect(response.statusCode).to.eq(200);
+                expect(response.body.success).to.eq(true);
+                expect(response.body.imported.families).to.be.at.least(300);
+                expect(response.body.imported.people).to.be.at.least(700);
+            });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
@@ -89,34 +98,55 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should have people in the system after demo import', () => {
-            // Check people API - use /latest endpoint which returns recent people
-            cy.request({
-                method: 'GET',
-                url: '/api/persons/latest',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                expect(response.body).to.have.property('people');
-                // Demo data should have returned people
-                expect(response.body.people.length).to.be.greaterThan(0);
-                cy.log(`Found ${response.body.people.length} people in latest list`);
+        it('shows the full congregation on the People dashboard and in the family list', () => {
+            cy.visit('/people/dashboard');
+            cy.get('#peopleStatsDashboard').should(($count) => expect(Number($count.text())).to.be.at.least(700));
+            cy.get('#familyCountDashboard').should(($count) => expect(Number($count.text())).to.be.at.least(300));
+            cy.get('#classification-stats').should('contain.text', 'Regular Attender');
+            cy.get('#family-role-stats').should('contain.text', 'Other Relative');
+
+            cy.request('/people/family').its('body').then((html) => {
+                expect(Cypress.$(html).find('#families tbody tr').length).to.be.at.least(300);
             });
         });
 
-        it('should have families in the system after demo import', () => {
-            // Check families API - use /latest endpoint which returns recent families
+        it('prints a directory with addresses from the expanded congregation', () => {
             cy.request({
-                method: 'GET',
-                url: '/api/families/latest',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                expect(response.body).to.have.property('families');
-                // Demo data should have returned families
-                expect(response.body.families.length).to.be.greaterThan(0);
-                cy.log(`Found ${response.body.families.length} families in latest list`);
+                method: 'POST',
+                url: '/people/reports/directory',
+                encoding: 'binary',
+                form: true,
+                body: {
+                    sDirClassifications: [1, 2, 3, 5],
+                    sDirRoleHead: [1],
+                    sDirRoleSpouse: [2],
+                    sDirRoleChild: [3],
+                    bDirAddress: '1',
+                    NumCols: '2',
+                    PageSize: 'letter',
+                    FSize: '10',
+                },
+            }).then(({ body, headers }) => {
+                expect(headers['content-type']).to.include('application/pdf');
+                return pdfText(body);
+            }).then((lines) => {
+                expect(lines.join(' ')).to.include('2620 Woodland Ave').and.to.include('6139 Harrison St');
             });
+        });
+
+        it('renders the geocoded congregation around Kansas City', () => {
+            cy.intercept('GET', '**/api/map/families').as('demoMap');
+            cy.visit('/people/map');
+            cy.wait('@demoMap').its('response.body').then((families) => {
+                expect(families.length).to.be.at.least(300);
+                expect(new Set(families.map(({ latitude, longitude }) => `${latitude},${longitude}`)).size).to.be.at.least(250);
+                for (const family of families) {
+                    expect(family.latitude).to.be.within(38.85, 39.25);
+                    expect(family.longitude).to.be.within(-94.85, -94.35);
+                }
+            });
+            cy.get('#map').should('be.visible');
+            cy.get('.leaflet-overlay-pane path').should('have.length.at.least', 250);
         });
 
         it('should import inactive families as deactivated', () => {
@@ -365,13 +395,17 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should succeed again without duplicating ministries or calendars', () => {
+        it('should succeed again without duplicating families, people, ministries or calendars', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
                 body: { force: true },
                 timeout: 300000,
-            }).its('body.success').should('eq', true);
+            }).its('body').should(({ success, imported }) => {
+                expect(success).to.eq(true);
+                expect(imported.families).to.eq(0);
+                expect(imported.people).to.eq(0);
+            });
 
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const names = body.ministries.map((m) => m.name);
