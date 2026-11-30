@@ -127,17 +127,29 @@
     },
     {
       "title": "Christmas Bazaar",
-      "description": "Crafts, a bake table, and a small raffle during the first weekend of Advent.",
+      "description": "The bazaar supports the building fund with a silent auction, crafts, and a bake table. Early lots have closed and the remaining auction lots are still open.",
       "type": "Mixed",
       "status": "Active",
       "goal": "4000.00",
       "fund": "Building Fund",
-      "date_offset_days": 60,
-      "end_offset_days": 61,
+      "date_offset_days": 0,
+      "end_offset_days": 2,
       "entered_offset_days": -10,
       "paddles": [
         { "number": 7, "email": "nancy.hernandez@demo.churchcrm.io" },
-        { "number": 8, "email": "carol.williams@demo.churchcrm.io" }
+        { "number": 8, "email": "carol.williams@demo.churchcrm.io" },
+        { "number": 9, "email": "jason.johnson85@demo.churchcrm.io" },
+        { "number": 10, "email": "richard.scott2@demo.churchcrm.io" },
+        { "number": 11, "email": "andrew.baker@demo.churchcrm.io" },
+        { "number": 12, "email": "elizabeth.nelson@demo.churchcrm.io" },
+        { "number": 13, "email": "melissa.lewis@demo.churchcrm.io" },
+        { "number": 14, "email": "stephanie.adams@demo.churchcrm.io" },
+        { "number": 15, "email": "kevin.thomas@demo.churchcrm.io" },
+        { "number": 16, "email": "george.clark@demo.churchcrm.io" },
+        { "number": 17, "email": "laura.lee@demo.churchcrm.io" },
+        { "number": 18, "email": "margaret.rodriguez@demo.churchcrm.io" },
+        { "number": 19, "email": "nancy.robinson@demo.churchcrm.io" },
+        { "number": 20, "email": "george.carter@demo.churchcrm.io" }
       ],
       "items": [
         {
@@ -150,7 +162,11 @@
           "minimum": "5.00",
           "sell": "8.00",
           "material": "3.00",
-          "purchases": [{ "email": "nancy.hernandez@demo.churchcrm.io", "count": 4 }]
+          "purchases": [
+            { "email": "nancy.hernandez@demo.churchcrm.io", "count": 4 },
+            { "email": "stephanie.adams@demo.churchcrm.io", "count": 2 },
+            { "email": "george.clark@demo.churchcrm.io", "count": 3 }
+          ]
         },
         {
           "code": "C2",
@@ -162,6 +178,105 @@
           "minimum": "8.00",
           "sell": "12.00",
           "material": "4.00"
+        },
+        {
+          "code": "C3",
+          "title": "Holiday cookie boxes",
+          "description": "A dozen assorted cookies from the bake table.",
+          "donor": "elizabeth.nelson@demo.churchcrm.io",
+          "multibuy": true,
+          "estimate": "18.00",
+          "minimum": "12.00",
+          "sell": "15.00",
+          "material": "6.00",
+          "purchases": [
+            { "email": "melissa.lewis@demo.churchcrm.io", "count": 2 },
+            { "email": "kevin.thomas@demo.churchcrm.io", "count": 3 },
+            { "email": "margaret.rodriguez@demo.churchcrm.io", "count": 1 }
+          ]
+        },
+        {
+          "code": "C4",
+          "title": "Winter porch planter",
+          "description": "A cedar planter filled with evergreen branches and winter berries.",
+          "donor": "margaret.rodriguez@demo.churchcrm.io",
+          "buyer": "laura.lee@demo.churchcrm.io",
+          "estimate": "65.00",
+          "minimum": "25.00",
+          "sell": "70.00",
+          "material": "24.00"
+        },
+        {
+          "code": "C5",
+          "title": "Kansas City supper basket",
+          "description": "Local barbecue sauces, rubs, and a gift card for dinner.",
+          "donor": "george.carter@demo.churchcrm.io",
+          "buyer": "andrew.baker@demo.churchcrm.io",
+          "estimate": "100.00",
+          "minimum": "40.00",
+          "sell": "115.00"
+        },
+        {
+          "code": "C6",
+          "title": "Pottery lesson for two",
+          "description": "An afternoon at the wheel with clay and firing included.",
+          "donor": "stephanie.adams@demo.churchcrm.io",
+          "buyer": "melissa.lewis@demo.churchcrm.io",
+          "estimate": "140.00",
+          "minimum": "60.00",
+          "sell": "155.00"
+        },
+        {
+          "code": "C7",
+          "title": "Handcrafted entryway bench",
+          "description": "A solid oak bench built and finished by a congregation member.",
+          "donor": "richard.scott2@demo.churchcrm.io",
+          "buyer": "jason.johnson85@demo.churchcrm.io",
+          "estimate": "450.00",
+          "minimum": "175.00",
+          "sell": "510.00",
+          "material": "140.00"
+        },
+        {
+          "code": "C8",
+          "title": "Hearthside reading basket",
+          "description": "Three paperbacks, tea, and a hand-knit lap blanket.",
+          "donor": "nancy.robinson@demo.churchcrm.io",
+          "estimate": "55.00",
+          "minimum": "20.00",
+          "material": "18.00"
+        },
+        {
+          "code": "C9",
+          "title": "Family portrait session",
+          "description": "An outdoor portrait session in Loose Park and ten edited photos.",
+          "donor": "laura.lee@demo.churchcrm.io",
+          "estimate": "240.00",
+          "minimum": "95.00"
+        },
+        {
+          "code": "C10",
+          "title": "Holiday brass concert tickets",
+          "description": "Four seats for an evening of holiday music in Kansas City.",
+          "donor": "kevin.thomas@demo.churchcrm.io",
+          "estimate": "160.00",
+          "minimum": "65.00"
+        },
+        {
+          "code": "C11",
+          "title": "Garden cleanup crew",
+          "description": "Four volunteers for a morning of pruning, raking, and hauling garden debris.",
+          "donor": "andrew.baker@demo.churchcrm.io",
+          "estimate": "180.00",
+          "minimum": "75.00"
+        },
+        {
+          "code": "C12",
+          "title": "Lake cabin weekend",
+          "description": "Two nights at a family cabin for up to six guests.",
+          "donor": "george.clark@demo.churchcrm.io",
+          "estimate": "650.00",
+          "minimum": "250.00"
         }
       ]
     }

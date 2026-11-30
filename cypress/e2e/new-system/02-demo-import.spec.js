@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { pdfText } from '../../support/pdf-text';
+
 /**
  * Demo Data Import Tests (Steps 4-5)
  * 
@@ -242,6 +244,43 @@ describe('02 - Demo Data Import', () => {
             cy.contains('Finance Dashboard').should('be.visible');
         });
 
+        it('shows an active bazaar with donated lots, winners, and registered buyers', () => {
+            cy.visit('/fundraiser/');
+            cy.contains('#fundraisers tbody tr', 'Christmas Bazaar').within(() => {
+                cy.contains('td', /^Active$/).should('be.visible');
+                cy.contains('a', 'Christmas Bazaar').click();
+            });
+
+            cy.contains('.page-title', 'Christmas Bazaar').should('be.visible');
+            cy.get('table tbody tr').should('have.length.at.least', 10);
+            cy.contains('table tbody tr', 'Handcrafted entryway bench')
+                .should('contain.text', 'Jason Johnson')
+                .and('contain.text', 'Sold');
+            cy.contains('table tbody tr', 'Lake cabin weekend').should('contain.text', 'Unsold');
+
+            cy.contains('a', 'View Buyers').click();
+            cy.get('table tbody tr').should('have.length.at.least', 12);
+            cy.contains('table tbody tr', 'Kevin Thomas').within(() => {
+                cy.contains('a', /^15$/).should('be.visible');
+            });
+        });
+
+        it('includes multibuy purchases in the bazaar buyer statements', () => {
+            cy.request('/api/fundraisers').then(({ body }) => {
+                const bazaar = body.fundraisers.find((fundraiser) => fundraiser.title === 'Christmas Bazaar');
+                expect(bazaar, 'imported bazaar').to.exist;
+                cy.request({
+                    url: `/fundraiser/${bazaar.id}/reports/statement`,
+                    encoding: 'binary',
+                }).then(({ body: pdf, headers }) => {
+                    expect(headers['content-type']).to.include('application/pdf');
+                    return pdfText(pdf).then((lines) => {
+                        expect(lines.join(' ')).to.include('C3 3 Holiday cookie boxes');
+                    });
+                });
+            });
+        });
+
     });
 
     describe('Verify Volunteer Demo Data', () => {
@@ -365,7 +404,7 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should succeed again without duplicating ministries or calendars', () => {
+        it('should succeed again without duplicating ministries, calendars, or fundraisers', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
@@ -380,6 +419,10 @@ describe('02 - Demo Data Import', () => {
             cy.request('/admin/api/member-portal/calendars').then(({ body }) => {
                 const names = body.calendars.map((c) => c.name);
                 expect(names.filter((n) => n === 'Church Events')).to.have.length(1);
+            });
+            cy.request('/api/fundraisers').then(({ body }) => {
+                expect(body.fundraisers.filter((fundraiser) => fundraiser.title === 'Christmas Bazaar'))
+                    .to.have.length(1);
             });
         });
     });

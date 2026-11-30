@@ -18,6 +18,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
+use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
@@ -46,6 +47,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
+use ChurchCRM\model\ChurchCRM\Map\FundRaiserTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -1642,13 +1644,29 @@ class DemoDataService
      */
     private function importFundRaisers(array $fundraisers, array $fundMap, int $prevYear, int $currYear): void
     {
+        $connection = Propel::getWriteConnection(FundRaiserTableMap::DATABASE_NAME);
         foreach ($fundraisers as $fr) {
             $title = (string) ($fr['title'] ?? 'Fundraiser');
+            $type = (string) ($fr['type'] ?? 'Auction');
+            $fundId = $fundMap[(string) ($fr['fund'] ?? '')] ?? null;
+
+            // Demo fundraisers use the model's default EnteredBy of 0.
+            $existing = FundRaiserQuery::create()
+                ->filterByTitle($title)
+                ->filterByType($type)
+                ->filterByFundId($fundId)
+                ->filterByEnteredBy(0)
+                ->exists($connection);
+            if ($existing) {
+                continue;
+            }
+
+            $connection->beginTransaction();
             try {
                 $fundraiser = new FundRaiser();
                 $fundraiser->setTitle($title);
                 $fundraiser->setDescription((string) ($fr['description'] ?? ''));
-                $fundraiser->setType((string) ($fr['type'] ?? 'Auction'));
+                $fundraiser->setType($type);
                 $fundraiser->setStatus((string) ($fr['status'] ?? 'Active'));
                 $fundraiser->setDate($this->demoFundraiserDate($fr, 'date_offset_days', $prevYear, $currYear));
                 $fundraiser->setEnteredDate($this->demoFundraiserDate($fr, 'entered_offset_days', $prevYear, $currYear, true));
@@ -1659,12 +1677,8 @@ class DemoDataService
                 if (isset($fr['goal']) && $fr['goal'] !== '') {
                     $fundraiser->setGoalAmount((float) $fr['goal']);
                 }
-                $fundName = (string) ($fr['fund'] ?? '');
-                if ($fundName !== '' && isset($fundMap[$fundName])) {
-                    $fundraiser->setFundId($fundMap[$fundName]);
-                }
-                $fundraiser->save();
-                $this->importResult['imported']['fundraisers']++;
+                $fundraiser->setFundId($fundId);
+                $fundraiser->save($connection);
 
                 foreach ($fr['paddles'] ?? [] as $paddle) {
                     $personId = $this->demoPersonId((string) ($paddle['email'] ?? ''));
@@ -1675,7 +1689,7 @@ class DemoDataService
                     $row->setPnFrId($fundraiser->getId());
                     $row->setPnNum((int) ($paddle['number'] ?? 0));
                     $row->setPnPerId($personId);
-                    $row->save();
+                    $row->save($connection);
                 }
 
                 $enteredOn = $fundraiser->getEnteredDate();
@@ -1704,7 +1718,7 @@ class DemoDataService
                     $donated->setMaterialValue((float) ($item['material'] ?? 0));
                     $donated->setEnteredby(1);
                     $donated->setEntereddate($entered);
-                    $donated->save();
+                    $donated->save($connection);
 
                     foreach ($item['purchases'] ?? [] as $purchase) {
                         $buyer = $this->demoPersonId((string) ($purchase['email'] ?? ''));
@@ -1715,10 +1729,13 @@ class DemoDataService
                         $multibuy->setMbPerId($buyer);
                         $multibuy->setMbItemId($donated->getId());
                         $multibuy->setMbCount((int) ($purchase['count'] ?? 1));
-                        $multibuy->save();
+                        $multibuy->save($connection);
                     }
                 }
-            } catch (Exception $e) {
+                $connection->commit();
+                $this->importResult['imported']['fundraisers']++;
+            } catch (\Throwable $e) {
+                $connection->rollBack();
                 $this->addWarning("Fundraiser '{$title}' import failed: {$e->getMessage()}");
             }
         }
