@@ -464,6 +464,13 @@ final class PersonMergeService
         if ($duplicateUser !== null && $winnerUser === null && !$duplicateUser->canSignIn()) {
             $blockers[] = gettext("The duplicate's login cannot sign in now, and moving it would let it sign in again. Keep the duplicate's record instead.");
         }
+        // The duplicate's sign-in record moves here, and its disabled flag also blocks a staff login.
+        if ($winnerUser !== null && $duplicateUser === null
+            && $this->portalMoves((int) $winner->getId(), false, $con)
+            && PersonSigninQuery::create()->filterByPersonId((int) $duplicate->getId())->filterBySignInDisabled(true)->exists($con)
+        ) {
+            $blockers[] = gettext("Sign-in is disabled for the duplicate, and merging would disable the kept record's login. Enable sign-in on the duplicate first.");
+        }
         if ($winnerUser !== null && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())
             && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
             $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
