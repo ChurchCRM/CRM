@@ -75,6 +75,7 @@ function initPrintView() {
     // Wider than the default so a whole month fits one landscape sheet.
     aspectRatio: 1.8,
     eventDisplay: "block",
+    eventClass: "calendar-print-chip",
     dayMaxEvents: false,
     eventContent,
     datesSet: (info) => {

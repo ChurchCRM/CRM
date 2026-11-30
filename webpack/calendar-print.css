@@ -13,6 +13,13 @@
   print-color-adjust: exact;
 }
 
+/* The FullCalendar theme prints events as white outlines; keep the calendar colour fill. */
+@media print {
+  .calendar-print-grid .calendar-print-chip {
+    background-color: color-mix(in oklab, var(--fc-event-color) 30%, #fff);
+  }
+}
+
 .calendar-print-event {
   overflow-wrap: anywhere;
   white-space: normal;
