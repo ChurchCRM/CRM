@@ -212,7 +212,8 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
         $options[$key] = $service->getOptionsForType($param['type']);
     }
 
-    $rows = $missing === [] ? $service->run($slug, $values) : null;
+    $attendance = $slug === 'attendance' ? $service->attendance($values) : null;
+    $rows = $attendance['rows'] ?? ($missing === [] ? $service->run($slug, $values) : null);
     $reportParams = peopleReportQueryParams($report, $values);
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -232,6 +233,7 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
         'submitted' => $request->getQueryParams() !== [],
         'options' => $options,
         'rows' => $rows,
+        'attendance' => $attendance,
         'reportParams' => $reportParams,
         'csvQuery' => http_build_query($reportParams),
     ]);

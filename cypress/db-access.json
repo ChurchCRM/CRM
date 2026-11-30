@@ -80,6 +80,10 @@
         "cypress/support/person-deletion-fixtures.js": {
             "kind": "fixture",
             "reason": "Deterministic legacy history fixtures and stored relationship snapshots for #10485 where no complete HTTP surface exists. The behavior spec uses HTTP for supported operations and person/family deletion."
+        },
+        "cypress/support/person-merge-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Person merge (#12115): a volunteer assignment and qualification and a fundraiser paddle number on each duplicate, and their person references after the merge. The test stack seeds no volunteer schedule and these rows have no HTTP read by person; the merge itself, notes, attendance, groups and giving go through HTTP."
         }
     },
     "baseline": {

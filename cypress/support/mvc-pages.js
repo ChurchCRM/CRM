@@ -32,6 +32,7 @@ export const MVC_PAGES = {
     admin: [
         "/admin/",
         "/admin/people",
+        "/admin/people/merge",
         "/admin/finance",
         "/admin/properties/person/new",
         "/admin/export",
