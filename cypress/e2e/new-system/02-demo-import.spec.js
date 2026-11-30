@@ -261,7 +261,9 @@ describe('02 - Demo Data Import', () => {
             cy.contains('a', 'View Buyers').click();
             cy.get('table tbody tr').should('have.length.at.least', 12);
             cy.contains('table tbody tr', 'Kevin Thomas').within(() => {
-                cy.contains('a', /^15$/).should('be.visible');
+                cy.get('td').eq(1).find('a').should(($paddle) => {
+                    expect($paddle.text().trim()).to.eq('15');
+                });
             });
         });
 
