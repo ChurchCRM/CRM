@@ -20,7 +20,7 @@ class LocaleService
 
     private const LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
 
-    private const TRADITIONAL_CHINESE_SUBTAGS = ['hant', 'tw', 'hk', 'mo'];
+    private const TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
 
     /**
      * Resolve the document root even when SystemURLs has not been
@@ -151,7 +151,10 @@ class LocaleService
         $subtags = explode('-', $tag);
         $subtags[0] = self::LANGUAGE_ALIASES[$subtags[0]] ?? $subtags[0];
         if ($subtags[0] === 'zh') {
-            return array_intersect($subtags, self::TRADITIONAL_CHINESE_SUBTAGS) === [] ? 'zh-cn' : 'zh-tw';
+            $traditional = in_array('hant', $subtags, true)
+                || (!in_array('hans', $subtags, true) && array_intersect($subtags, self::TRADITIONAL_CHINESE_REGIONS) !== []);
+
+            return $traditional ? 'zh-tw' : 'zh-cn';
         }
 
         return implode('-', $subtags);
