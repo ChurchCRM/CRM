@@ -1,8 +1,12 @@
 {
   "Active families with no active people": "",
   "Active people in deactivated families": "",
+  "External Family ID": "",
+  "External Family ID can be at most %d characters. This one has %d.": "",
   "Families and people whose active status disagrees": "",
   "Family is active, but everyone in it is deceased or deactivated": "",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "",
   "Person is active, but their family is deactivated": "",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "",
   "Status Mismatches": ""
 }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:43+0000\n"
+"POT-Creation-Date: 2026-12-01 15:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6826,6 +6826,13 @@ msgstr ""
 msgid "External Calendar API Disabled"
 msgstr ""
 
+msgid "External Family ID"
+msgstr ""
+
+#, php-format
+msgid "External Family ID can be at most %d characters. This one has %d."
+msgstr ""
+
 msgid "External Person ID"
 msgstr ""
 
@@ -12426,6 +12433,9 @@ msgstr ""
 msgid "Nothing to qualify yet"
 msgstr ""
 
+msgid "Nothing was imported. Correct these rows in your file and upload it again."
+msgstr ""
+
 msgid "Nothing was saved. Please check the highlighted fields."
 msgstr ""
 
@@ -15055,6 +15065,10 @@ msgid "Romanian - Romania"
 msgstr ""
 
 msgid "Root Path"
+msgstr ""
+
+#, php-format
+msgid "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d."
 msgstr ""
 
 msgid "Rows per page"
