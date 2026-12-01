@@ -7103,5 +7103,15 @@
   "What moves to %s": "转移到 %s 的内容",
   "Who attended over a date range, with the attendance percentage of each person": "在某个日期范围内谁出席了，以及每个人的出席百分比",
   "With a group chosen, events linked only to other groups are not counted.": "选择群组后，仅与其他群组关联的活动将不计入。",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "您正以重复记录的身份登录。请以另一位管理员身份登录时进行合并，或改为保留您自己的记录。"
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "您正以重复记录的身份登录。请以另一位管理员身份登录时进行合并，或改为保留您自己的记录。",
+  "Active families with no active people": "没有活跃成员的活跃家庭",
+  "Active people in deactivated families": "已停用家庭中的活跃人员",
+  "External Family ID": "外部家庭ID",
+  "External Family ID can be at most %d characters. This one has %d.": "外部家庭ID最多 %d 个字符。此ID有 %d 个字符。",
+  "Families and people whose active status disagrees": "活跃状态不一致的家庭和人员",
+  "Family is active, but everyone in it is deceased or deactivated": "家庭处于活跃状态，但其中所有人都已故或已停用",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "未导入任何内容。请更正文件中这些行，然后重新上传。",
+  "Person is active, but their family is deactivated": "人员处于活跃状态，但其家庭已停用",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "第 %d 行，列 \"%s\"（外部家庭ID）：%d 个字符，上限为 %d 个字符。",
+  "Status Mismatches": "状态不一致"
 }

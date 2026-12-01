@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -21,6 +22,8 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -47,6 +50,7 @@ const CSV_GROUP_TAGS = [
 // Human-readable labels for the built-in Person/Family columns. Keys must match CSV_FIELD_ALIASES.
 const CSV_CORE_FIELD_LABELS = [
     'FamilyID'       => 'Family ID',
+    'ExternalFamilyID' => 'External Family ID',
     'Title'          => 'Title',
     'FirstName'      => 'First Name',
     'MiddleName'     => 'Middle Name',
@@ -87,6 +91,7 @@ const CSV_CORE_FIELD_LABELS = [
 // Maps ChurchCRM field names to known CSV header aliases (all lowercase)
 const CSV_FIELD_ALIASES = [
     'FamilyID'       => ['familyid', 'family_id', 'family id', 'fid'],
+    'ExternalFamilyID' => ['externalfamilyid', 'external_family_id', 'external family id'],
     'Title'          => ['title', 'prefix', 'salutation'],
     'FirstName'      => ['firstname', 'first_name', 'first name', 'fname', 'first', 'given_name', 'given name'],
     'MiddleName'     => ['middlename', 'middle_name', 'middle name', 'mname', 'middle'],
@@ -128,6 +133,8 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
 {
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
+    // A custom field or property already using one of these names keeps its column.
+    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID'];
     // Priority 1: exact case-sensitive match on the canonical machine key.
     // This ensures the template round-trips cleanly: a downloaded "BirthDay"
     // header maps back to 'BirthDay', not to the 'birthday' alias of 'BirthDate'.
@@ -135,13 +142,13 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
     // NOT match "BirthDay" here and falls through to the alias lookup, where the
     // 'birthday' entry in BirthDate's alias list correctly routes it to BirthDate.
     foreach (array_keys(CSV_FIELD_ALIASES) as $field) {
-        if ($field !== 'ExternalPersonID' && $field === $trimmed) {
+        if (!in_array($field, $extensionFirst, true) && $field === $trimmed) {
             return $field;
         }
     }
     // Priority 2: alias lookup for human-readable variants.
     foreach (CSV_FIELD_ALIASES as $field => $aliases) {
-        if ($field !== 'ExternalPersonID' && in_array($normalized, $aliases, true)) {
+        if (!in_array($field, $extensionFirst, true) && in_array($normalized, $aliases, true)) {
             return $field;
         }
     }
@@ -155,7 +162,7 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
         $label = strtolower(trim($field['label']));
         if ($label === $normalized) {
             // The template gives the existing extension field a qualified column of its own.
-            if ($trimmed === 'ExternalPersonID' && in_array(csvColumnHeaderFor($field), $headers, true)) {
+            if (in_array($trimmed, $extensionFirst, true) && in_array(csvColumnHeaderFor($field), $headers, true)) {
                 continue;
             }
             return $field['key'];
@@ -168,7 +175,13 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
         }
     }
     // Preserve existing custom field and property mappings for bare headers.
-    return in_array($normalized, CSV_FIELD_ALIASES['ExternalPersonID'], true) ? 'ExternalPersonID' : null;
+    foreach ($extensionFirst as $field) {
+        if (in_array($normalized, CSV_FIELD_ALIASES[$field], true)) {
+            return $field;
+        }
+    }
+
+    return null;
 }
 
 /**
@@ -259,7 +272,7 @@ function csvColumnHeaderFor(array $field): string
  * @param array<string, string> $values  column name (e.g. "c1") => raw CSV value
  * @param array<string, int>    $typeMap column name => custom field type_ID
  */
-function writeCustomFields(\Propel\Runtime\Connection\ConnectionInterface $con, string $table, string $pkColumn, int $recordId, array $values, array $typeMap): void
+function writeCustomFields(ConnectionInterface $con, string $table, string $pkColumn, int $recordId, array $values, array $typeMap): void
 {
     if (empty($values)) {
         return;
@@ -307,7 +320,7 @@ function writeCustomFields(\Propel\Runtime\Connection\ConnectionInterface $con, 
  * @param array<int, string>       $assignments property_pro.pro_ID => raw CSV value
  * @param array<int, string|null>  $promptMap   property_pro.pro_ID => pro_Prompt text (null/empty means promptless)
  */
-function writeProperties(\Propel\Runtime\Connection\ConnectionInterface $con, int $recordId, array $assignments, array $promptMap): void
+function writeProperties(ConnectionInterface $con, int $recordId, array $assignments, array $promptMap): void
 {
     foreach ($assignments as $proId => $raw) {
         $prompt = $promptMap[$proId] ?? '';
@@ -352,7 +365,7 @@ function writeProperties(\Propel\Runtime\Connection\ConnectionInterface $con, in
  * that note's text to "Imported from CSV" so the timeline makes the provenance
  * of imported records explicit, without duplicating the note.
  */
-function markCreateNoteAsImported(\Propel\Runtime\Connection\ConnectionInterface $con, ?int $personId = null, ?int $familyId = null): void
+function markCreateNoteAsImported(ConnectionInterface $con, ?int $personId = null, ?int $familyId = null): void
 {
     $query = NoteQuery::create()->filterByType('create');
     if ($personId !== null) {
@@ -412,6 +425,97 @@ function formatCustomFieldValue(int $typeId, string $raw)
         default:
             return $raw;
     }
+}
+
+/**
+ * Read the mapped, sanitized core value of a CSV row. As in the import loop,
+ * the last column mapped to a field wins.
+ *
+ * @param array<string, string> $row
+ * @param array<string, string> $columnFor CRM field key => CSV header
+ */
+function csvCoreValue(array $row, array $columnFor, string $field): string
+{
+    $header = $columnFor[$field] ?? null;
+    if ($header === null || !isset($row[$header])) {
+        return '';
+    }
+
+    return InputUtils::sanitizeText(trim((string) $row[$header]));
+}
+
+/**
+ * Check the External Family ID column before anything is written.
+ *
+ * Collects the rows whose value is too long to store, naming the spreadsheet
+ * row (the header is row 1) and column, and the first value given for each
+ * Family ID so a household's number applies whichever of its rows carries it.
+ * Rows without a first and last name are skipped, as the import skips them.
+ *
+ * @param iterable<int, array<string, string>> $records rows keyed by their file offset
+ * @param array<string, string> $mapping CSV header => CRM field key
+ * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
+ */
+function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
+{
+    $columnFor = [];
+    foreach ($mapping as $csvHeader => $crmField) {
+        if (in_array($crmField, ['FirstName', 'LastName', 'FamilyID', 'ExternalFamilyID'], true)) {
+            $columnFor[$crmField] = (string) $csvHeader;
+        }
+    }
+
+    $result = ['rowErrors' => [], 'externalIds' => []];
+    if (!isset($columnFor['ExternalFamilyID'])) {
+        return $result;
+    }
+
+    foreach ($records as $offset => $row) {
+        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
+            continue;
+        }
+        $externalId = csvCoreValue($row, $columnFor, 'ExternalFamilyID');
+        if ($externalId === '') {
+            continue;
+        }
+        if (!Family::externalIdFits($externalId)) {
+            $sourceRow = $offset + 1;
+            $result['rowErrors'][] = [
+                'row'     => $sourceRow,
+                'column'  => $columnFor['ExternalFamilyID'],
+                'field'   => 'ExternalFamilyID',
+                'message' => sprintf(
+                    gettext('Row %d, column "%s" (External Family ID): %d characters, the limit is %d.'),
+                    $sourceRow,
+                    $columnFor['ExternalFamilyID'],
+                    mb_strlen($externalId, 'UTF-8'),
+                    Family::EXTERNAL_ID_MAX_LENGTH
+                ),
+            ];
+            continue;
+        }
+        $familyId = csvCoreValue($row, $columnFor, 'FamilyID');
+        if ($familyId !== '') {
+            $result['externalIds'][$familyId] ??= $externalId;
+        }
+    }
+
+    return $result;
+}
+
+/**
+ * The one active family holding an External Family ID, or null when none or several do.
+ */
+function findFamilyByExternalId(ConnectionInterface $con, string $externalId): ?Family
+{
+    $families = FamilyQuery::create()
+        ->filterByExternalId($externalId, Criteria::EQUAL)
+        ->where('CAST(Family.ExternalId AS BINARY) = ?', $externalId)
+        ->filterByDateDeactivated(null, Criteria::ISNULL)
+        ->limit(2)
+        ->find($con);
+
+    return $families->count() === 1 ? $families->getFirst() : null;
 }
 
 $app->group('/api/import', function (RouteCollectorProxy $group): void {
@@ -612,13 +716,33 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $csv = Reader::createFromPath($tmpPath, 'r');
         $csv->setHeaderOffset(0);
 
+        // Reject the whole file before writing anything, so a bad row never
+        // leaves a partial import behind.
+        $scan = scanCsvExternalFamilyIds($csv->getRecords(), $mapping);
+        if ($scan['rowErrors'] !== []) {
+            @unlink($tmpPath);
+
+            return SlimUtils::renderErrorJSON(
+                $response,
+                gettext('Nothing was imported. Correct these rows in your file and upload it again.')
+                    . ' ' . implode(' ', array_column($scan['rowErrors'], 'message')),
+                ['rowErrors' => $scan['rowErrors']],
+                400,
+                null,
+                $request,
+            );
+        }
+
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $con->beginTransaction();
 
         $imported = 0;
         $skipped = 0;
-        // Cache families created during this import keyed by FamilyID from CSV
+        // Families resolved during this import, keyed by the CSV's Family ID or,
+        // for rows without one, its External Family ID.
         $familyCache = [];
+        $createdFamilyIds = [];
+        $claimedFamilyIds = [];
 
         // List IDs are stable schema constants: 1 = Classifications, 2 = Family Roles
         $classificationListId = 1;
@@ -728,12 +852,29 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 // Resolve or create Family
-                $csvFamilyId = $data['FamilyID'] ?? null;
+                $csvFamilyId = $data['FamilyID'] ?? '';
+                $externalFamilyId = $data['ExternalFamilyID'] ?? '';
+                // A mapped External Family ID can identify the household using source ID "0".
+                $hasCsvFamilyId = !empty($csvFamilyId)
+                    || ($csvFamilyId === '0' && isset($scan['externalIds'][0]));
+                if ($hasCsvFamilyId) {
+                    $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
+                    $familyKey = 'id:' . $csvFamilyId;
+                } else {
+                    $familyKey = $externalFamilyId !== '' ? 'external:' . $externalFamilyId : null;
+                }
                 $family = null;
 
-                if (!empty($csvFamilyId)) {
-                    if (isset($familyCache[$csvFamilyId])) {
-                        $family = $familyCache[$csvFamilyId];
+                if ($familyKey !== null) {
+                    if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
+                        $match = findFamilyByExternalId($con, $externalFamilyId);
+                        // A family takes one Family ID per file, so two households sharing a number never merge.
+                        if ($match !== null && (!$hasCsvFamilyId || !isset($claimedFamilyIds[$match->getId()]))) {
+                            $familyCache[$familyKey] = $match;
+                        }
+                    }
+                    if (isset($familyCache[$familyKey])) {
+                        $family = $familyCache[$familyKey];
                     } else {
                         $family = new Family();
                         $family->setName($data['LastName'] ?? gettext('Unknown'));
@@ -774,10 +915,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                                 $family->setWeddingdate($wedding);
                             }
                         }
+                        // A string, so "0" and leading zeros survive.
+                        if ($externalFamilyId !== '') $family->setExternalId($externalFamilyId);
                         $family->setDateEntered(date('YmdHis'));
                         $family->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                         $family->save($con);
-                        $familyCache[$csvFamilyId] = $family;
+                        $familyCache[$familyKey] = $family;
+                        $createdFamilyIds[$family->getId()] = true;
 
                         // Note provenance is a best-effort side effect — don't fail the import if the rewrite hits an edge case.
                         try {
@@ -790,11 +934,19 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         }
                     }
 
+                    if ($hasCsvFamilyId) {
+                        $claimedFamilyIds[$family->getId()] = true;
+                    }
+
                     // Apply family custom fields / properties every row (not just on
                     // family creation) so values that first appear on a later row for
-                    // the same FamilyID aren't silently dropped. writeCustomFields()
+                    // the same family aren't silently dropped. writeCustomFields()
                     // and writeProperties() are both no-ops when the row supplies
-                    // nothing relevant for the family.
+                    // nothing relevant for the family. A family that was matched
+                    // rather than created by this file keeps its record as it is.
+                    if (!isset($createdFamilyIds[$family->getId()])) {
+                        $familyCustoms = $familyProps = [];
+                    }
                     if (!empty($familyCustoms)) {
                         writeCustomFields($con, 'family_custom', 'fam_ID', $family->getId(), $familyCustoms, $familyCustomTypes);
                     }
@@ -940,7 +1092,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         return SlimUtils::renderJSON($response, [
             'imported' => $imported,
             'skipped'  => $skipped,
-            'families' => count($familyCache),
+            'families' => count($createdFamilyIds),
         ]);
     });
 })->add(AdminRoleAuthMiddleware::class);

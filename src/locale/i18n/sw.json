@@ -7138,5 +7138,15 @@
   "What moves to %s": "Nini huhamia kwa %s",
   "Who attended over a date range, with the attendance percentage of each person": "Ni nani aliyehudhuria katika kipindi cha tarehe, pamoja na asilimia ya mahudhurio ya kila mtu",
   "With a group chosen, events linked only to other groups are not counted.": "Kikundi kikichaguliwa, matukio yaliyounganishwa tu na vikundi vingine hayahesabiwi.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Umeingia kama rekodi rudufu. Iunganishe ukiwa umeingia kama msimamizi mwingine, au baki na rekodi yako mwenyewe badala yake."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Umeingia kama rekodi rudufu. Iunganishe ukiwa umeingia kama msimamizi mwingine, au baki na rekodi yako mwenyewe badala yake.",
+  "Active families with no active people": "Familia hai ambazo hazina watu hai",
+  "Active people in deactivated families": "Watu hai katika familia zilizozimwa",
+  "External Family ID": "Kitambulisho cha Nje cha Familia",
+  "External Family ID can be at most %d characters. This one has %d.": "Kitambulisho cha Nje cha Familia kinaweza kuwa na herufi zisizozidi %d. Hiki kina %d.",
+  "Families and people whose active status disagrees": "Familia na watu ambao hali yao ya uhai haifanani",
+  "Family is active, but everyone in it is deceased or deactivated": "Familia ni hai, lakini kila mtu ndani yake amefariki au amezimwa",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Hakuna kilichoingizwa. Sahihisha safu hizi katika faili yako na uipakie tena.",
+  "Person is active, but their family is deactivated": "Mtu ni hai, lakini familia yake imezimwa",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Safu %d, safu wima \"%s\" (Kitambulisho cha Nje cha Familia): herufi %d, kikomo ni %d.",
+  "Status Mismatches": "Kutofanana kwa Hali"
 }

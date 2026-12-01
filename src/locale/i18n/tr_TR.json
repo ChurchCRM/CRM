@@ -7138,5 +7138,15 @@
   "What moves to %s": "%s kaydına ne taşınır",
   "Who attended over a date range, with the attendance percentage of each person": "Bir tarih aralığında kimlerin katıldığı, her kişinin katılım yüzdesiyle birlikte",
   "With a group chosen, events linked only to other groups are not counted.": "Bir grup seçildiğinde, yalnızca başka gruplara bağlı etkinlikler sayılmaz.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Yinelenen kayıt olarak oturum açtınız. Başka bir yönetici olarak oturum açmışken birleştirin veya bunun yerine kendi kaydınızı tutun."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Yinelenen kayıt olarak oturum açtınız. Başka bir yönetici olarak oturum açmışken birleştirin veya bunun yerine kendi kaydınızı tutun.",
+  "Active families with no active people": "Aktif kişisi olmayan aktif aileler",
+  "Active people in deactivated families": "Devre dışı bırakılmış ailelerdeki aktif kişiler",
+  "External Family ID": "Harici Aile Kimliği",
+  "External Family ID can be at most %d characters. This one has %d.": "Harici Aile Kimliği en fazla %d karakter olabilir. Bu, %d karakterdir.",
+  "Families and people whose active status disagrees": "Aktiflik durumu uyuşmayan aileler ve kişiler",
+  "Family is active, but everyone in it is deceased or deactivated": "Aile aktif, ancak içindeki herkes vefat etmiş veya devre dışı bırakılmış",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Hiçbir şey içe aktarılmadı. Dosyanızdaki bu satırları düzeltin ve tekrar yükleyin.",
+  "Person is active, but their family is deactivated": "Kişi aktif, ancak ailesi devre dışı bırakılmış",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Satır %d, sütun \"%s\" (Harici Aile Kimliği): %d karakter, sınır %d.",
+  "Status Mismatches": "Durum Uyuşmazlıkları"
 }

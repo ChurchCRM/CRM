@@ -7173,5 +7173,15 @@
   "What moves to %s": "Ce se mută în %s",
   "Who attended over a date range, with the attendance percentage of each person": "Cine a participat într-un interval de date, cu procentul de prezență al fiecărei persoane",
   "With a group chosen, events linked only to other groups are not counted.": "Cu un grup ales, evenimentele legate doar de alte grupuri nu sunt numărate.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Sunteți autentificat ca înregistrarea duplicat. Fuzionați-o în timp ce sunteți autentificat ca alt administrator sau păstrați în schimb propria înregistrare."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Sunteți autentificat ca înregistrarea duplicat. Fuzionați-o în timp ce sunteți autentificat ca alt administrator sau păstrați în schimb propria înregistrare.",
+  "Active families with no active people": "Familii active fără persoane active",
+  "Active people in deactivated families": "Persoane active în familii dezactivate",
+  "External Family ID": "ID extern al familiei",
+  "External Family ID can be at most %d characters. This one has %d.": "ID-ul extern al familiei poate avea cel mult %d caractere. Acesta are %d.",
+  "Families and people whose active status disagrees": "Familii și persoane ale căror statuturi active nu se potrivesc",
+  "Family is active, but everyone in it is deceased or deactivated": "Familia este activă, dar toate persoanele din ea sunt decedate sau dezactivate",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Nu s-a importat nimic. Corectați aceste rânduri din fișierul dvs. și încărcați-l din nou.",
+  "Person is active, but their family is deactivated": "Persoana este activă, dar familia ei este dezactivată",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rândul %d, coloana \"%s\" (ID extern al familiei): %d caractere, limita este %d.",
+  "Status Mismatches": "Neconcordanțe de statut"
 }

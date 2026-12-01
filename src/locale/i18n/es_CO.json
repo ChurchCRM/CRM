@@ -7173,5 +7173,15 @@
   "What moves to %s": "Qué se traslada a %s",
   "Who attended over a date range, with the attendance percentage of each person": "Quién asistió en un rango de fechas, con el porcentaje de asistencia de cada persona",
   "With a group chosen, events linked only to other groups are not counted.": "Con un grupo elegido, los eventos vinculados solo a otros grupos no se cuentan.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Has iniciado sesión como el registro duplicado. Fusiónalo mientras inicias sesión como otro administrador, o conserva tu propio registro en su lugar."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Has iniciado sesión como el registro duplicado. Fusiónalo mientras inicias sesión como otro administrador, o conserva tu propio registro en su lugar.",
+  "Active families with no active people": "Familias activas sin personas activas",
+  "Active people in deactivated families": "Personas activas en familias desactivadas",
+  "External Family ID": "ID externo de familia",
+  "External Family ID can be at most %d characters. This one has %d.": "El ID externo de familia puede tener como máximo %d caracteres. Este tiene %d.",
+  "Families and people whose active status disagrees": "Familias y personas cuyo estado de actividad no coincide",
+  "Family is active, but everyone in it is deceased or deactivated": "La familia está activa, pero todas las personas que la componen han fallecido o están desactivadas",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "No se importó nada. Corrija estas filas en su archivo y vuelva a cargarlo.",
+  "Person is active, but their family is deactivated": "La persona está activa, pero su familia está desactivada",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Fila %d, columna \"%s\" (ID externo de familia): %d caracteres, el límite es %d.",
+  "Status Mismatches": "Discrepancias de estado"
 }

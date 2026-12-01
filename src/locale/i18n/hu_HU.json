@@ -7138,5 +7138,15 @@
   "What moves to %s": "Mi kerül át ide: %s",
   "Who attended over a date range, with the attendance percentage of each person": "Ki vett részt egy dátumtartományban, minden személy részvételi százalékával",
   "With a group chosen, events linked only to other groups are not counted.": "Csoport kiválasztása esetén a csak más csoportokhoz kapcsolódó események nem számítanak bele.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ön a duplikált rekordként van bejelentkezve. Egyesítse azt, amikor másik rendszergazdaként van bejelentkezve, vagy tartsa meg inkább a saját rekordját."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ön a duplikált rekordként van bejelentkezve. Egyesítse azt, amikor másik rendszergazdaként van bejelentkezve, vagy tartsa meg inkább a saját rekordját.",
+  "Active families with no active people": "Aktív családok aktív személyek nélkül",
+  "Active people in deactivated families": "Aktív személyek deaktivált családokban",
+  "External Family ID": "Külső család-azonosító",
+  "External Family ID can be at most %d characters. This one has %d.": "A külső család-azonosító legfeljebb %d karakter lehet. Ez %d karakterből áll.",
+  "Families and people whose active status disagrees": "Családok és személyek, akiknek az aktív állapota nem egyezik",
+  "Family is active, but everyone in it is deceased or deactivated": "A család aktív, de minden tagja elhunyt vagy deaktivált",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Semmi sem lett importálva. Javítsa ki ezeket a sorokat a fájlban, és töltse fel újra.",
+  "Person is active, but their family is deactivated": "A személy aktív, de a családja deaktivált",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d. sor, \"%s\" oszlop (külső család-azonosító): %d karakter, a korlát %d.",
+  "Status Mismatches": "Állapoteltérések"
 }

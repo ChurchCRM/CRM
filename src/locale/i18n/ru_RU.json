@@ -7208,5 +7208,15 @@
   "What moves to %s": "Что перемещается в %s",
   "Who attended over a date range, with the attendance percentage of each person": "Кто присутствовал за диапазон дат, с процентом посещаемости каждой персоны",
   "With a group chosen, events linked only to other groups are not counted.": "Когда выбрана группа, мероприятия, связанные только с другими группами, не учитываются.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Вы вошли как дубликат записи. Объедините его, войдя как другой администратор, или вместо этого сохраните свою собственную запись."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Вы вошли как дубликат записи. Объедините его, войдя как другой администратор, или вместо этого сохраните свою собственную запись.",
+  "Active families with no active people": "Активные семьи без активных людей",
+  "Active people in deactivated families": "Активные люди в деактивированных семьях",
+  "External Family ID": "Внешний идентификатор семьи",
+  "External Family ID can be at most %d characters. This one has %d.": "Внешний идентификатор семьи не может быть длиннее %d символов. Этот имеет %d.",
+  "Families and people whose active status disagrees": "Семьи и люди, чей статус активности не совпадает",
+  "Family is active, but everyone in it is deceased or deactivated": "Семья активна, но все в ней умерли или деактивированы",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Ничего не было импортировано. Исправьте эти строки в файле и загрузите его снова.",
+  "Person is active, but their family is deactivated": "Человек активен, но его семья деактивирована",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Строка %d, столбец \"%s\" (Внешний идентификатор семьи): %d символов, ограничение — %d.",
+  "Status Mismatches": "Несоответствия статуса"
 }

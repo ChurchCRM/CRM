@@ -7103,5 +7103,15 @@
   "What moves to %s": "สิ่งใดย้ายไปยัง %s",
   "Who attended over a date range, with the attendance percentage of each person": "ใครเข้าร่วมในช่วงวันที่ พร้อมกับเปอร์เซ็นต์การเข้าร่วมของแต่ละบุคคล",
   "With a group chosen, events linked only to other groups are not counted.": "เมื่อเลือกกลุ่มแล้ว กิจกรรมที่เชื่อมโยงกับกลุ่มอื่นเท่านั้นจะไม่ถูกนับ",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "คุณเข้าสู่ระบบในฐานะระเบียนซ้ำ โปรดรวมระเบียนนั้นขณะเข้าสู่ระบบในฐานะผู้ดูแลระบบคนอื่น หรือเก็บระเบียนของคุณเองไว้แทน"
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "คุณเข้าสู่ระบบในฐานะระเบียนซ้ำ โปรดรวมระเบียนนั้นขณะเข้าสู่ระบบในฐานะผู้ดูแลระบบคนอื่น หรือเก็บระเบียนของคุณเองไว้แทน",
+  "Active families with no active people": "ครอบครัวที่ใช้งานอยู่แต่ไม่มีคนที่ใช้งานอยู่",
+  "Active people in deactivated families": "คนที่ใช้งานอยู่ในครอบครัวที่ปิดใช้งานแล้ว",
+  "External Family ID": "ID ครอบครัวภายนอก",
+  "External Family ID can be at most %d characters. This one has %d.": "ID ครอบครัวภายนอกยาวได้ไม่เกิน %d ตัวอักษร อันนี้มี %d",
+  "Families and people whose active status disagrees": "ครอบครัวและคนที่มีสถานะการใช้งานไม่ตรงกัน",
+  "Family is active, but everyone in it is deceased or deactivated": "ครอบครัวใช้งานอยู่ แต่ทุกคนในครอบครัวเสียชีวิตแล้วหรือปิดใช้งานแล้ว",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "ไม่มีอะไรถูกนำเข้า โปรดแก้ไขแถวเหล่านี้ในไฟล์ของคุณและอัปโหลดอีกครั้ง",
+  "Person is active, but their family is deactivated": "บุคคลใช้งานอยู่ แต่ครอบครัวของเขาปิดใช้งานแล้ว",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "แถว %d, คอลัมน์ \"%s\" (ID ครอบครัวภายนอก): %d ตัวอักษร ขีดจำกัดคือ %d",
+  "Status Mismatches": "สถานะไม่ตรงกัน"
 }

@@ -7138,5 +7138,15 @@
   "What moves to %s": "ఏది %sకు తరలించబడుతుంది",
   "Who attended over a date range, with the attendance percentage of each person": "తేదీ పరిధిలో ఎవరు హాజరయ్యారు, ప్రతి వ్యక్తి హాజరు శాతంతో పాటు",
   "With a group chosen, events linked only to other groups are not counted.": "ఒక సమూహాన్ని ఎంచుకున్నప్పుడు, ఇతర సమూహాలకు మాత్రమే అనుసంధానించబడిన కార్యక్రమాలు లెక్కించబడవు.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "మీరు నకిలీ రికార్డుగా సైన్-ఇన్ చేశారు. మరొక నిర్వాహకుడిగా సైన్-ఇన్ చేసినప్పుడు దానిని విలీనం చేయండి, లేదా బదులుగా మీ స్వంత రికార్డును ఉంచుకోండి."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "మీరు నకిలీ రికార్డుగా సైన్-ఇన్ చేశారు. మరొక నిర్వాహకుడిగా సైన్-ఇన్ చేసినప్పుడు దానిని విలీనం చేయండి, లేదా బదులుగా మీ స్వంత రికార్డును ఉంచుకోండి.",
+  "Active families with no active people": "చురుకైన వ్యక్తులు లేని చురుకైన కుటుంబాలు",
+  "Active people in deactivated families": "నిష్క్రియం చేయబడిన కుటుంబాలలోని చురుకైన వ్యక్తులు",
+  "External Family ID": "బాహ్య కుటుంబం ID",
+  "External Family ID can be at most %d characters. This one has %d.": "బాహ్య కుటుంబం ID గరిష్టంగా %d అక్షరాలు ఉండవచ్చు. దీనిలో %d అక్షరాలు ఉన్నాయి.",
+  "Families and people whose active status disagrees": "చురుకైన స్థితి ఏకీభవించని కుటుంబాలు మరియు ప్రజలు",
+  "Family is active, but everyone in it is deceased or deactivated": "కుటుంబం చురుకుగా ఉంది, కానీ అందులోని ప్రతి ఒక్కరూ మరణించారు లేదా నిష్క్రియం చేయబడ్డారు",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "ఏదీ దిగుమతి చేయబడలేదు. మీ ఫైల్‌లో ఈ వరుసలను సరిచేసి మళ్ళీ అప్‌లోడ్ చేయండి.",
+  "Person is active, but their family is deactivated": "వ్యక్తి చురుకుగా ఉన్నారు, కానీ వారి కుటుంబం నిష్క్రియం చేయబడింది",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "వరుస %d, నిలువు వరుస \"%s\" (బాహ్య కుటుంబం ID): %d అక్షరాలు, పరిమితి %d.",
+  "Status Mismatches": "స్థితి అసమతుల్యతలు"
 }

@@ -7138,5 +7138,15 @@
   "What moves to %s": "Ano ang lilipat sa %s",
   "Who attended over a date range, with the attendance percentage of each person": "Sino ang dumalo sa loob ng isang saklaw ng petsa, kasama ang porsyento ng presensya ng bawat tao",
   "With a group chosen, events linked only to other groups are not counted.": "Kapag may napiling grupo, hindi binibilang ang mga kaganapang nakakabit lamang sa ibang grupo.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Naka-sign in ka bilang duplicate na rekord. Pagsamahin ito habang naka-sign in bilang ibang tagapangasiwa, o itira na lang ang sarili mong rekord."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Naka-sign in ka bilang duplicate na rekord. Pagsamahin ito habang naka-sign in bilang ibang tagapangasiwa, o itira na lang ang sarili mong rekord.",
+  "Active families with no active people": "Mga aktibong pamilya na walang aktibong tao",
+  "Active people in deactivated families": "Mga aktibong tao sa mga na-deactivate na pamilya",
+  "External Family ID": "External na ID ng Pamilya",
+  "External Family ID can be at most %d characters. This one has %d.": "Ang External na ID ng Pamilya ay maaaring hanggang %d karakter lang. Ang isang ito ay may %d.",
+  "Families and people whose active status disagrees": "Mga pamilya at tao na hindi magkatugma ang aktibong katayuan",
+  "Family is active, but everyone in it is deceased or deactivated": "Aktibo ang pamilya, ngunit ang lahat ng nasa loob nito ay yumao na o na-deactivate",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Walang na-import. Itama ang mga row na ito sa iyong file at i-upload itong muli.",
+  "Person is active, but their family is deactivated": "Aktibo ang tao, ngunit na-deactivate ang kanyang pamilya",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Row %d, column \"%s\" (External na ID ng Pamilya): %d karakter, ang limitasyon ay %d.",
+  "Status Mismatches": "Mga Hindi Pagtutugma ng Katayuan"
 }

@@ -7138,5 +7138,15 @@
   "What moves to %s": "%s में क्या स्थानांतरित होता है",
   "Who attended over a date range, with the attendance percentage of each person": "किसी तिथि सीमा में कौन उपस्थित हुआ, प्रत्येक व्यक्ति के उपस्थिति प्रतिशत के साथ",
   "With a group chosen, events linked only to other groups are not counted.": "एक समूह चुने जाने पर, केवल अन्य समूहों से जुड़े कार्यक्रम नहीं गिने जाते।",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "आप डुप्लिकेट रिकॉर्ड के रूप में साइन इन हैं। किसी अन्य प्रशासक के रूप में साइन इन रहते हुए इसे मर्ज करें, या इसके बजाय अपना रिकॉर्ड रखें."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "आप डुप्लिकेट रिकॉर्ड के रूप में साइन इन हैं। किसी अन्य प्रशासक के रूप में साइन इन रहते हुए इसे मर्ज करें, या इसके बजाय अपना रिकॉर्ड रखें.",
+  "Active families with no active people": "सक्रिय परिवार जिनमें कोई सक्रिय लोग नहीं हैं",
+  "Active people in deactivated families": "निष्क्रिय किए गए परिवारों में सक्रिय लोग",
+  "External Family ID": "बाहरी परिवार आईडी",
+  "External Family ID can be at most %d characters. This one has %d.": "बाहरी परिवार आईडी अधिकतम %d अक्षरों की हो सकती है। इसमें %d अक्षर हैं।",
+  "Families and people whose active status disagrees": "परिवार और लोग जिनकी सक्रिय स्थिति मेल नहीं खाती",
+  "Family is active, but everyone in it is deceased or deactivated": "परिवार सक्रिय है, लेकिन इसमें हर कोई दिवंगत है या निष्क्रिय किया गया है",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "कुछ भी आयात नहीं किया गया। अपनी फ़ाइल में इन पंक्तियों को ठीक करें और उसे पुनः अपलोड करें।",
+  "Person is active, but their family is deactivated": "व्यक्ति सक्रिय है, लेकिन उसका परिवार निष्क्रिय किया गया है",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "पंक्ति %d, कॉलम \"%s\" (बाहरी परिवार आईडी): %d अक्षर, सीमा %d है।",
+  "Status Mismatches": "स्थिति बेमेल"
 }
