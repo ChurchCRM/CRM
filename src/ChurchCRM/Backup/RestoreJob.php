@@ -17,8 +17,6 @@ use Propel\Runtime\Propel;
 
 class RestoreJob extends JobBase
 {
-    private const array ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
     private \SplFileInfo $RestoreFile;
     public array $Messages = [];
 
@@ -218,9 +216,7 @@ class RestoreJob extends JobBase
             }
 
             $filePath = $file->getPathname();
-            $extension = strtolower($file->getExtension());
-
-            if (!\in_array($extension, self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+            if (!ImageSupportUtils::isAllowedExtension($file->getExtension())) {
                 LoggerUtils::getAppLogger()->warning('Restore: removing file with non-image extension from backup: ' . $filePath);
                 if (!unlink($filePath)) {
                     throw new Exception('Restore aborted: could not remove non-image file from backup (' . $file->getFilename() . '). Check file permissions.');

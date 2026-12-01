@@ -156,6 +156,20 @@ describe('03 - Backup and Restore', () => {
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
         });
+
+        it('restores photos only when their extension is allowed', () => {
+            cy.visit('/admin/system/restore');
+            cy.task('backup:withPhotoFixtures', restoreFile).then((archivePath) => {
+                cy.get('#restoreFile').selectFile(archivePath, { force: true });
+            });
+            cy.get('#submitRestore').click();
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+
+            cy.readFile('cypress/data/images/people/2.png', 'base64').then((photo) => {
+                cy.readFile('src/Images/Person/cypress-restore-photo.PNG', 'base64').should('equal', photo);
+            });
+            cy.readFile('src/Images/Person/cypress-restore-photo.bin', null, { timeout: 1000 }).should('not.exist');
+        });
     });
 
     describe('Step 8: Verify Restored Data', () => {
