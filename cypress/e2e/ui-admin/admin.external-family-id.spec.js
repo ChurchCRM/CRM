@@ -77,12 +77,14 @@ describe("An administrator records the church's own household numbers", () => {
                     `LateSecond,${lastName},2,${lateId},Shelbyville`,
                     `TwinFirst,${lastName},3,${sharedId},Ogdenville`,
                     `TwinSecond,${lastName},4,${sharedId},Ogdenville`,
+                    `ClaimFirst,${lastName},5,${editedId},Elsewhere`,
+                    `ClaimSecond,${lastName},6,${editedId},Elsewhere`,
                 ].join("\n"),
             );
             cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
             cy.get("#execute-import").click();
-            cy.get("#summary-imported").should("have.text", "7");
-            cy.get("#summary-families").should("have.text", "4");
+            cy.get("#summary-imported").should("have.text", "9");
+            cy.get("#summary-families").should("have.text", "5");
 
             peopleByFirstName().then((people) => {
                 expect(people.Joined.FamId).to.eq(editedFamilyId);
@@ -90,6 +92,8 @@ describe("An administrator records the church's own household numbers", () => {
                 expect(people.Sibling.FamId).to.eq(people.Created.FamId);
                 expect(people.LateSecond.FamId).to.eq(people.LateFirst.FamId);
                 expect(people.TwinSecond.FamId).to.not.eq(people.TwinFirst.FamId);
+                expect(people.ClaimFirst.FamId).to.eq(editedFamilyId);
+                expect(people.ClaimSecond.FamId).to.not.eq(editedFamilyId);
 
                 family(editedFamilyId).then((matched) => {
                     expect(matched.ExternalId).to.eq(editedId);

@@ -741,6 +741,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // for rows without one, its External Family ID.
         $familyCache = [];
         $createdFamilyIds = [];
+        $claimedFamilyIds = [];
 
         // List IDs are stable schema constants: 1 = Classifications, 2 = Family Roles
         $classificationListId = 1;
@@ -863,8 +864,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if ($familyKey !== null) {
                     if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
                         $match = findFamilyByExternalId($con, $externalFamilyId);
-                        // Two Family IDs in one file stay two households, even when they share a number.
-                        if ($match !== null && (empty($csvFamilyId) || !isset($createdFamilyIds[$match->getId()]))) {
+                        // A family takes one Family ID per file, so two households sharing a number never merge.
+                        if ($match !== null && (empty($csvFamilyId) || !isset($claimedFamilyIds[$match->getId()]))) {
                             $familyCache[$familyKey] = $match;
                         }
                     }
@@ -927,6 +928,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                                 'error'    => $e->getMessage(),
                             ]);
                         }
+                    }
+
+                    if (!empty($csvFamilyId)) {
+                        $claimedFamilyIds[$family->getId()] = true;
                     }
 
                     // Apply family custom fields / properties every row (not just on
