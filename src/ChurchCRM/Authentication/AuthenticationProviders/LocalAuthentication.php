@@ -30,6 +30,7 @@ class LocalAuthentication implements IAuthenticationProvider
     private ?int $tPendingTwoFactorStarted = null;
     private bool $authenticated = false;
     private ?int $tLastOperationTimestamp = null;
+    private ?string $passwordStamp = null;
 
     public function __serialize(): array
     {
@@ -41,6 +42,7 @@ class LocalAuthentication implements IAuthenticationProvider
             'tPendingTwoFactorStarted' => $this->tPendingTwoFactorStarted,
             'authenticated' => $this->authenticated,
             'tLastOperationTimestamp' => $this->tLastOperationTimestamp,
+            'passwordStamp' => $this->passwordStamp,
         ];
     }
 
@@ -52,6 +54,7 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->tPendingTwoFactorStarted = $data['tPendingTwoFactorStarted'] ?? null;
         $this->authenticated = $data['authenticated'] ?? false;
         $this->tLastOperationTimestamp = $data['tLastOperationTimestamp'] ?? null;
+        $this->passwordStamp = $data['passwordStamp'] ?? null;
     }
 
     public function getPasswordChangeURL(): string
@@ -89,6 +92,16 @@ class LocalAuthentication implements IAuthenticationProvider
         }
 
         return $this->currentUser;
+    }
+
+    /**
+     * A session is valid only while the stored password hash is the one it signed in with,
+     * so any password change ends every other session of the account. Only a digest of the
+     * hash is kept in the session.
+     */
+    public function rememberPassword(User $user): void
+    {
+        $this->passwordStamp = hash('sha256', $user->getPassword());
     }
 
     private function setCurrentUser(?User $user): void
@@ -139,6 +152,7 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Initialize session variables (global message will be set only when needed)
         $this->tLastOperationTimestamp = time();
+        $this->rememberPassword($this->currentUser);
 
         // Pledge and payment preferences
         //$_SESSION['idefaultFY'] = CurrentFY(); // Improve the chance of getting the correct fiscal year assigned to new transactions
@@ -304,6 +318,15 @@ class LocalAuthentication implements IAuthenticationProvider
                 'User with active session no longer exists in the database.  Expiring session',
                 ['userId' => $this->currentUserId]
             );
+            AuthenticationManager::endSession(true);
+            $authenticationResult->isAuthenticated = false;
+
+            return $authenticationResult;
+        }
+        // A session saved before the stamp existed adopts the current one.
+        $this->passwordStamp ??= hash('sha256', $user->getPassword());
+        if (!hash_equals($this->passwordStamp, hash('sha256', $user->getPassword()))) {
+            LoggerUtils::getAuthLogger()->info('Password changed since sign-in; expiring session', ['userId' => $this->currentUserId]);
             AuthenticationManager::endSession(true);
             $authenticationResult->isAuthenticated = false;
 
