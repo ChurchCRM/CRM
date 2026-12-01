@@ -56,6 +56,8 @@ describe("A new staff member is walked through the menu", () => {
     });
 
     after(() => {
+        // With the new account's session cookie, the server would act as that account.
+        cy.clearCookies();
         cy.makePrivateAdminAPICall("DELETE", `/admin/api/user/${personId}/`, null, 200);
         cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 200);
     });
