@@ -18,6 +18,10 @@ class LocaleService
 {
     public const DEFAULT_LOCALE = 'en_US';
 
+    private const LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
+
+    private const TRADITIONAL_CHINESE_SUBTAGS = ['hant', 'tw', 'hk', 'mo'];
+
     /**
      * Resolve the document root even when SystemURLs has not been
      * initialised yet (setup wizard path).
@@ -131,6 +135,7 @@ class LocaleService
         }
 
         foreach (array_keys($preferences) as $tag) {
+            $tag = self::canonicalTag($tag);
             $language = explode('-', $tag, 2)[0];
             $locale = $exact[$tag] ?? $byLanguage[$language] ?? null;
             if ($locale !== null) {
@@ -139,6 +144,17 @@ class LocaleService
         }
 
         return self::DEFAULT_LOCALE;
+    }
+
+    private static function canonicalTag(string $tag): string
+    {
+        $subtags = explode('-', $tag);
+        $subtags[0] = self::LANGUAGE_ALIASES[$subtags[0]] ?? $subtags[0];
+        if ($subtags[0] === 'zh') {
+            return array_intersect($subtags, self::TRADITIONAL_CHINESE_SUBTAGS) === [] ? 'zh-cn' : 'zh-tw';
+        }
+
+        return implode('-', $subtags);
     }
 
     /**
