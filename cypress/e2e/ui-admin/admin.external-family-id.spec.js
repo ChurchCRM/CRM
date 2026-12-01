@@ -77,7 +77,7 @@ describe("An administrator records the church's own household numbers", () => {
                     `LateSecond,${lastName},2,${lateId},Shelbyville`,
                     `TwinFirst,${lastName},3,${sharedId},Ogdenville`,
                     `TwinSecond,${lastName},4,${sharedId},Ogdenville`,
-                    `ClaimFirst,${lastName},5,${editedId},Elsewhere`,
+                    `ClaimFirst,${lastName},0,${editedId},Elsewhere`,
                     `ClaimSecond,${lastName},6,${editedId},Elsewhere`,
                 ].join("\n"),
             );
@@ -109,6 +109,20 @@ describe("An administrator records the church's own household numbers", () => {
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#family-profile-header").should("be.visible");
             cy.get("#familyExternalId").should("not.exist");
+        });
+    });
+
+    it("keeps identifiers that differ in case on separate families", () => {
+        const externalId = `abc-${run}`;
+        createFamily("Lowercase", externalId).then((familyId) => {
+            uploadCsv("case-sensitive-family.csv", `FirstName,LastName,ExternalFamilyID\nUppercase,${lastName},${externalId.toUpperCase()}\n`);
+            cy.get("#execute-import").click();
+            cy.get("#summary-families").should("have.text", "1");
+
+            peopleByFirstName().then((people) => {
+                expect(people.Uppercase.FamId).to.not.eq(familyId);
+                family(people.Uppercase.FamId).its("ExternalId").should("eq", externalId.toUpperCase());
+            });
         });
     });
 

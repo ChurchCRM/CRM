@@ -510,6 +510,7 @@ function findFamilyByExternalId(ConnectionInterface $con, string $externalId): ?
 {
     $families = FamilyQuery::create()
         ->filterByExternalId($externalId, Criteria::EQUAL)
+        ->where('CAST(Family.ExternalId AS BINARY) = ?', $externalId)
         ->filterByDateDeactivated(null, Criteria::ISNULL)
         ->limit(2)
         ->find($con);
@@ -853,7 +854,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 // Resolve or create Family
                 $csvFamilyId = $data['FamilyID'] ?? '';
                 $externalFamilyId = $data['ExternalFamilyID'] ?? '';
-                if (!empty($csvFamilyId)) {
+                // A mapped External Family ID can identify the household using source ID "0".
+                $hasCsvFamilyId = !empty($csvFamilyId)
+                    || ($csvFamilyId === '0' && isset($scan['externalIds'][0]));
+                if ($hasCsvFamilyId) {
                     $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
                     $familyKey = 'id:' . $csvFamilyId;
                 } else {
@@ -865,7 +869,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
                         $match = findFamilyByExternalId($con, $externalFamilyId);
                         // A family takes one Family ID per file, so two households sharing a number never merge.
-                        if ($match !== null && (empty($csvFamilyId) || !isset($claimedFamilyIds[$match->getId()]))) {
+                        if ($match !== null && (!$hasCsvFamilyId || !isset($claimedFamilyIds[$match->getId()]))) {
                             $familyCache[$familyKey] = $match;
                         }
                     }
@@ -930,7 +934,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         }
                     }
 
-                    if (!empty($csvFamilyId)) {
+                    if ($hasCsvFamilyId) {
                         $claimedFamilyIds[$family->getId()] = true;
                     }
 
