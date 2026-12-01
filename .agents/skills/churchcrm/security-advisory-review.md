@@ -62,8 +62,8 @@ Commit subject: `security: fix {GHSA_ID} - {short description}`. The body states
 ## Lifecycle
 
 1. Fix merged to `master`. Commits are public. The advisory metadata (description, severity, CVE details) stays private until release.
-2. Keep the advisory in `draft`, set the patched version to the next unreleased version, and request a CVE ID if none exists. Users get time to upgrade before disclosure.
-3. On release day the advisory moves to `published`. GitHub sends security alerts and admins see upgrade notices.
+2. In the same session as the merge, the maintainer moves the advisory from `triage` to `draft`, sets the patched version to the first release published after the merge, and references the fix PR on the advisory. Unpublished advisories are not accessible to the automation account (the advisory API returns 403 for it), so the edit is a maintainer click; the agent's part is to name the advisory, the fix PR, and the patched version in the merge report, so the step is never missed. SA work never gets a public issue: the repo's issue-management security guard labels, closes, and deletes security-worded issues, so a fix is worked from a prompt the maintainer runs, never from a tracker issue.
+3. At release publish, in the same session as the reporter notifications, publish every draft advisory whose patched version is the release being published, requesting a CVE in the publish flow for any advisory that lacks one (release runbook step 4.8). An advisory never publishes before a release containing its fix exists, so users get time to upgrade before disclosure. On publish, GitHub sends security alerts and admins see upgrade notices.
 
 ## Severity: admin-only vulnerabilities
 
