@@ -55,6 +55,17 @@ export const ADDRESS_SUGGESTION_GATES = [
     editRecordsRow("address-suggestions-page", { page: "/people/address-suggestions" }),
 ];
 
+export const STATUS_MISMATCH_GATES = [
+    {
+        id: "status-mismatches-page",
+        audience: "standard",
+        classification: "people-records",
+        page: "/people/reports/status-mismatches",
+        allow: editAllow,
+        deny: editDeny,
+    },
+];
+
 export const RECORD_GATES = [
     recordRow("person-photo-upload-api", "POST", "/api/person/2/photo", "edit"),
     recordRow("why-came-api", "POST", "/api/person/2/why-came", "edit"),

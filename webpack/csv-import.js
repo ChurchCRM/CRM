@@ -4,6 +4,7 @@
 
 import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
+import { escapeHtml } from "./utils/escape-html";
 
 $(document).ready(() => {
   const $dropzone = $("#dropzone");
@@ -146,6 +147,14 @@ $(document).ready(() => {
       })
       .fail((xhr) => {
         const msg = xhr.responseJSON?.message || i18next.t("Import failed. Please try again.");
+        if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
+          // The file has to be corrected and uploaded again, so keep the row list
+          // on screen until it is dismissed and return to the upload step.
+          window.CRM.notify(escapeHtml(msg), { type: "error", delay: 0 });
+          resetImport();
+          $btn.prop("disabled", false).html(`<i class="fa-solid fa-file-import me-2"></i>${i18next.t("Import Data")}`);
+          return;
+        }
         window.CRM.notify(msg, { type: "error", delay: 5000 });
         $btn.prop("disabled", false).html(`<i class="fa-solid fa-file-import me-2"></i>${i18next.t("Import Data")}`);
       });

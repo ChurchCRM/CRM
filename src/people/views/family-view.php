@@ -191,6 +191,9 @@ $currentUser = AuthenticationManager::getCurrentUser();
                     <?php if (!SystemConfig::getBooleanValue("bHideFamilyNewsletter")) { ?>
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
+                    <?php if ((string) $family->getExternalId() !== '') { ?>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External Family ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
                     <?php } ?>

@@ -2273,6 +2273,7 @@ paths:
         -
           name: start
           in: query
+          description: 'Return events ending on or after the start of this date'
           required: false
           schema:
             type: string
@@ -2280,6 +2281,7 @@ paths:
         -
           name: end
           in: query
+          description: 'Return events starting before this date (exclusive)'
           required: false
           schema:
             type: string
@@ -2287,6 +2289,8 @@ paths:
       responses:
         '200':
           description: 'Array of event objects'
+        '400':
+          description: 'Invalid start or end date'
         '401':
           description: Unauthorized
         '404':
@@ -5034,7 +5038,7 @@ paths:
       tags:
         - Families
       summary: 'Activate or deactivate a family'
-      description: 'Pass status=true to activate or status=false to deactivate the family.'
+      description: 'Pass status=true to activate or status=false to deactivate the family. Its people follow: deactivating deactivates each active member (never the caller or the only administrator who can sign in), activating reactivates each living deactivated member. People with a staff account or portal permissions change only when the caller is an administrator.'
       parameters:
         -
           name: familyId
@@ -5059,6 +5063,7 @@ paths:
               schema:
                 properties:
                   success: { type: boolean }
+                  message: { description: "What changed for the family's people, to show the user; null when nobody else changed", type: string, nullable: true }
                 type: object
         '400':
           description: 'Invalid status value'
@@ -5714,7 +5719,7 @@ paths:
       tags:
         - People
       summary: 'Activate or deactivate a person (EditRecords role required)'
-      description: 'Pass status=true to activate or status=false to deactivate the person. Cannot deactivate yourself.'
+      description: 'Pass status=true to activate or status=false to deactivate the person. Cannot deactivate yourself. Deactivating the last active member deactivates the family; activating a member of an inactive family reactivates the family.'
       operationId: activatePerson
       parameters:
         -
@@ -5742,6 +5747,7 @@ paths:
               schema:
                 properties:
                   success: { type: boolean, example: true }
+                  message: { description: "What changed for the person's family, to show the user; null when it did not change", type: string, nullable: true }
                 type: object
         '400':
           description: 'Invalid status value'
@@ -11969,6 +11975,111 @@ paths:
           description: 'Admin role required — or database is not a fresh install'
         '500':
           description: 'Demo data import failed'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/person-merge/preview:
+    get:
+      tags:
+        - Admin
+      summary: 'What merging a duplicate person into a kept person would do (Admin role)'
+      description: 'Values that differ (each with a pick key), values the kept person takes because theirs are empty, counts of what moves by kind, the login outcome, warnings, blockers, the families left with no Head of Household for each family-role pick, and the planHash a merge must send back.'
+      operationId: previewPersonMerge
+      parameters:
+        -
+          name: winner
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 12
+        -
+          name: duplicate
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 34
+      responses:
+        '200':
+          description: 'The merge plan'
+          content:
+            application/json:
+              schema:
+                properties:
+                  blockers: { type: array, items: { type: string } }
+                  conflicts: { type: array, items: { properties: { key: { type: string, example: 'person:Email' }, label: { type: string, example: Email }, winner: { type: string }, duplicate: { type: string } }, type: object } }
+                  fills: { type: array, items: { properties: { label: { type: string }, value: { type: string } }, type: object } }
+                  moves: { type: array, items: { properties: { label: { type: string, example: Notes }, count: { type: integer, example: 3 } }, type: object } }
+                  account: { type: array, items: { type: string } }
+                  warnings: { type: array, items: { type: string } }
+                  planHash: { type: string }
+                type: object
+        '400':
+          description: 'Missing ids'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+        '404':
+          description: 'Person not found'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/person-merge:
+    post:
+      tags:
+        - Admin
+      summary: 'Merge a duplicate person into the record that is kept, then remove the duplicate (Admin role)'
+      description: "Everything attached to the duplicate moves to the kept person and the duplicate is deleted. One-way. Each conflicting value keeps the kept person's value unless its pick key is sent as 'duplicate'. planHash must be the one GET /admin/api/person-merge/preview returned; when the records have changed since, nothing happens. A note on the kept person records the merge."
+      operationId: mergePersonRecords
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - winnerId
+                - duplicateId
+                - planHash
+              properties:
+                winnerId:
+                  type: integer
+                  example: 12
+                duplicateId:
+                  type: integer
+                  example: 34
+                picks:
+                  description: "Conflict key => 'duplicate'"
+                  type: object
+                  example: { 'person:Email': duplicate, 'group:5': duplicate }
+                planHash:
+                  description: 'planHash from GET /admin/api/person-merge/preview'
+                  type: string
+                confirmNoHead:
+                  description: 'Required when the merge leaves a family with no Head of Household'
+                  type: boolean
+                  example: false
+              type: object
+      responses:
+        '200':
+          description: Merged
+          content:
+            application/json:
+              schema:
+                properties:
+                  success: { type: boolean, example: true }
+                  url: { type: string, example: /people/view/12 }
+                  moved: { type: array, items: { properties: { label: { type: string, example: Notes }, count: { type: integer, example: 3 } }, type: object } }
+                type: object
+        '400':
+          description: 'Missing ids or planHash'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required, or an invalid CSRF token'
+        '409':
+          description: 'The merge is blocked, or the records changed since the confirmation; nothing changed'
       security:
         -
           ApiKeyAuth: []

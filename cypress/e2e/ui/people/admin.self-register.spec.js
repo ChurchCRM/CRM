@@ -98,8 +98,11 @@ describe("Self Registrations review page", () => {
             registerPerson().then(({ lastName }) => {
                 cy.visit("people/self-register");
                 row(lastName);
-                const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
-                cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                cy.getSystemConfig("sTimeZone").then((value) => {
+                    const timeZone = value || "America/Detroit";
+                    const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone });
+                    cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                });
                 row(lastName).find("td").eq(4).invoke("text").should("match", /\d{4}/);
             });
         });
