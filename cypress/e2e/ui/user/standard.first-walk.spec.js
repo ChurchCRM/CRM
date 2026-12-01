@@ -1,11 +1,11 @@
 /// <reference types="cypress" />
 
-import { createPersonInEditor } from "../../../support/person-editor";
-
 const SAVE = "**/api/user/*/setting/ui.first.walk";
 const password = "Welcome-Tour-2026!";
 const userName = `tour.staff.${Date.now()}`;
-let personId;
+// Dave Simmons, a seeded person with no account. Only the login is deleted:
+// a person who has signed in has history, so could not be.
+const personId = 71;
 
 const signIn = () => {
     cy.clearCookies();
@@ -32,34 +32,25 @@ const walkToTheLastStep = () => {
 };
 
 describe("A new staff member is walked through the menu", () => {
+    const postAsAdmin = (url, tokenPage, body) =>
+        cy.sessionCsrfToken(tokenPage).then((token) =>
+            cy.request({ method: "POST", url, form: true, body: { csrf_token: token, ...body }, followRedirect: false }),
+        );
+
     before(() => {
-        createPersonInEditor({ FirstName: "Tour", LastName: "Staff", Gender: 1 }).then((id) => {
-            personId = id;
-            cy.sessionCsrfToken(`/admin/system/users/new?personId=${id}`).then((token) =>
-                cy.request({
-                    method: "POST",
-                    url: "/admin/system/users/new",
-                    form: true,
-                    body: { csrf_token: token, PersonID: id, UserName: userName, save: "" },
-                    followRedirect: false,
-                }),
-            );
-            cy.sessionCsrfToken(`/admin/system/user/${id}/changePassword`).then((token) =>
-                cy.request({
-                    method: "POST",
-                    url: `/admin/system/user/${id}/changePassword`,
-                    form: true,
-                    body: { csrf_token: token, NewPassword1: password, NewPassword2: password },
-                }),
-            );
+        cy.setupAdminSession({ forceLogin: true });
+        postAsAdmin("/admin/system/users/new", `/admin/system/users/new?personId=${personId}`, {
+            PersonID: personId,
+            UserName: userName,
+            save: "",
         });
+        const passwordPage = `/admin/system/user/${personId}/changePassword`;
+        postAsAdmin(passwordPage, passwordPage, { NewPassword1: password, NewPassword2: password });
     });
 
     after(() => {
-        // With the new account's session cookie, the server would act as that account.
         cy.clearCookies();
         cy.makePrivateAdminAPICall("DELETE", `/admin/api/user/${personId}/`, null, 200);
-        cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 200);
     });
 
     beforeEach(() => {
