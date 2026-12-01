@@ -128,13 +128,17 @@ class DemoDataService
         try {
             $this->logger->info('Demo data import started');
 
+            // The demo sign-in code is public, and its setup replaces the portal audiences:
+            // neither may happen to an install that already holds people.
+            $isFreshInstall = PersonQuery::create()->count() === 1;
+
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
 
-            $emailMap = $this->importCongregation();
+            $emailMap = $this->importCongregation($isFreshInstall);
             $this->personEmailToId = $emailMap;
 
             $this->importGroups($emailMap);
@@ -142,7 +146,7 @@ class DemoDataService
             $this->importVolunteers($emailMap);
             $this->importFinancial();
             $this->spreadDashboardActivity();
-            DemoMemberSignIn::seed($this->personMap);
+            DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);
 
             $this->importResult['success'] = true;
             $this->importResult['endTime'] = microtime(true);
@@ -242,7 +246,7 @@ class DemoDataService
      * Import congregation data (families, people, notes) from `people.json` created under src/admin/demo
      * Returns email -> personId map for use in group membership linking
      */
-    private function importCongregation(): array
+    private function importCongregation(bool $isFreshInstall): array
     {
         $logger = LoggerUtils::getAppLogger();
         $emailMap = [];
@@ -273,18 +277,21 @@ class DemoDataService
         foreach ($classifications as $cls) {
             $classificationMap[$cls->getOptionName()] = $cls->getOptionId();
         }
-        $directoryId = $classificationMap[self::DIRECTORY_CLASSIFICATION] ?? null;
-        if ($directoryId === null) {
-            $directoryId = max([0, ...array_values($classificationMap)]) + 1;
-            (new ListOption())
-                ->setId(1)
-                ->setOptionId($directoryId)
-                ->setOptionName(self::DIRECTORY_CLASSIFICATION)
-                ->setOptionSequence($classifications->count() + 1)
-                ->save();
+        $directoryId = null;
+        if ($isFreshInstall) {
+            $directoryId = $classificationMap[self::DIRECTORY_CLASSIFICATION] ?? null;
+            if ($directoryId === null) {
+                $directoryId = max([0, ...array_values($classificationMap)]) + 1;
+                (new ListOption())
+                    ->setId(1)
+                    ->setOptionId($directoryId)
+                    ->setOptionName(self::DIRECTORY_CLASSIFICATION)
+                    ->setOptionSequence($classifications->count() + 1)
+                    ->save();
+            }
+            PortalDirectoryService::save(['listed' => [$directoryId], 'viewers' => [$directoryId]]);
+            SystemConfig::setValue('sMemberSignInClassifications', (string) $directoryId);
         }
-        PortalDirectoryService::save(['listed' => [$directoryId], 'viewers' => [$directoryId]]);
-        SystemConfig::setValue('sMemberSignInClassifications', (string) $directoryId);
 
         $familyIndex = 0;
         $personIndex = 0;
@@ -422,7 +429,7 @@ class DemoDataService
                         if (!empty($m['gender'])) {
                             $person->setGender(strtolower($m['gender']) === 'male' ? 1 : (strtolower($m['gender']) === 'female' ? 2 : 0));
                         }
-                        if (($famData['portalDirectory'] ?? false) && ($m['classification'] ?? null) === 'Member') {
+                        if ($directoryId !== null && ($famData['portalDirectory'] ?? false) && ($m['classification'] ?? null) === 'Member') {
                             $person->setClsId($directoryId);
                         } elseif (!empty($m['classification']) && isset($classificationMap[$m['classification']])) {
                             $person->setClsId($classificationMap[$m['classification']]);

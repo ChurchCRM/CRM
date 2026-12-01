@@ -24,7 +24,7 @@ See the real product before you decide:
 
 ### Demo Member Portal
 
-After importing demo data, open `/portal/login` and use **Demo sign-in** with code `121040`.
+After importing demo data into a fresh install, open `/portal/login` and use **Demo sign-in** with code `121040`.
 
 | Demo member email | What to explore |
 | --- | --- |
