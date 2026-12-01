@@ -1,0 +1,23 @@
+{
+  "Active families with no active people": [
+    "src/people/views/status-mismatches.php:12"
+  ],
+  "Active people in deactivated families": [
+    "src/people/views/status-mismatches.php:39"
+  ],
+  "Families and people whose active status disagrees": [
+    "src/people/routes/reports.php:59",
+    "src/people/routes/reports.php:101"
+  ],
+  "Family is active, but everyone in it is deceased or deactivated": [
+    "src/people/views/status-mismatches.php:28"
+  ],
+  "Person is active, but their family is deactivated": [
+    "src/people/views/status-mismatches.php:58"
+  ],
+  "Status Mismatches": [
+    "src/people/routes/reports.php:58",
+    "src/people/routes/reports.php:100",
+    "src/people/routes/reports.php:104"
+  ]
+}
