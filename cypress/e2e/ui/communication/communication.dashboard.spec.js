@@ -12,7 +12,7 @@ describe("Communication Menu and Dashboards", () => {
 
     it("keeps the People cleanup links below Email History", () => {
         cy.visit("/people/email");
-        cy.get("#email-log-card").next(".card").within(() => {
+        cy.get("#email-log-card").nextAll("#email-tools-card").within(() => {
             cy.contains("h3", "Email Tools");
             cy.contains("a", "Duplicates").should("have.attr", "href").and("match", /\/people\/email\/duplicate$/);
             cy.contains("a", "People Without Emails").should("have.attr", "href").and("match", /\/people\/email\/missing$/);

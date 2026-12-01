@@ -14,7 +14,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <?php include SystemURLs::getDocumentRoot() . '/people/views/partials/email-log-table.php'; ?>
 
-<div class="card mb-3">
+<div class="card mb-3" id="email-tools-card">
     <div class="card-header">
         <h3 class="card-title"><i class="fa-solid fa-envelope me-2"></i><?= gettext('Email Tools') ?></h3>
     </div>
@@ -29,6 +29,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 </div>
+
+<?php if ($bEmailEnabled): ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/email-composer.min.js') ?>" defer nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
