@@ -211,6 +211,11 @@ describe('01 - Setup Wizard', () => {
             cy.wait('@setupPost').its('request.body.LOCALE').should('eq', 'pt_BR');
         });
 
+        it('preselects a shipped language for a browser tag written differently', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'zh-Hant,en;q=0.8' } });
+            cy.get('#LOCALE').should('have.value', 'zh_TW');
+        });
+
         it('installs with the browser locale and opens the localized first login', () => {
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
