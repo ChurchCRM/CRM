@@ -1,3 +1,5 @@
+import { absoluteUrl } from "../../../support/urls";
+
 describe("People Cleanup links", () => {
     const tools = {
         "Status Mismatches": "/people/reports/status-mismatches",
@@ -26,10 +28,15 @@ describe("People Cleanup links", () => {
             }
 
             for (const title of allowed) {
-                cy.contains("#peopleCleanup a", title).click();
-                cy.location("pathname").should("satisfy", (path) => path.endsWith(tools[title]));
-                cy.contains(".page-header h2", title).should("be.visible");
-                cy.go("back");
+                cy.contains("#peopleCleanup a", title).should("be.visible").then(($link) => {
+                    const url = $link.prop("href");
+                    expect(url).to.equal(absoluteUrl(tools[title]));
+                    cy.request({ url, followRedirect: false }).then(({ status, body }) => {
+                        expect(status).to.equal(200);
+                        const page = new DOMParser().parseFromString(body, "text/html");
+                        expect(page.querySelector(".page-header h2")?.textContent).to.equal(title);
+                    });
+                });
             }
         });
     }
