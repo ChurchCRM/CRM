@@ -1,12 +1,15 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
+use ChurchCRM\Service\FamilyStatusReportService;
 use ChurchCRM\Service\PeopleReportService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
@@ -25,6 +28,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
     $group->get('/letters-and-labels', 'getLettersAndLabels');
+    $group->get('/status-mismatches', 'getStatusMismatches')->add(EditRecordsRoleAuthMiddleware::class);
     $group->get('/{slug:[a-z-]+}', 'getPeopleReport');
     $group->get('/{slug:[a-z-]+}/csv', 'getPeopleReportCsv');
     $group->post('/directory', 'postPeopleDirectory');
@@ -35,7 +39,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
  */
 function peopleReportLinks(): array
 {
-    return [
+    $links = [
         [
             'href' => '/DirectoryReports.php',
             'title' => gettext('People Directory'),
@@ -47,11 +51,33 @@ function peopleReportLinks(): array
             'description' => gettext('Generate letters and mailing labels'),
         ],
     ];
+
+    if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
+        $links[] = [
+            'href' => '/people/reports/status-mismatches',
+            'title' => gettext('Status Mismatches'),
+            'description' => gettext('Families and people whose active status disagrees'),
+        ];
+    }
+
+    return $links;
 }
 
 function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $links = peopleReportLinks();
+
+    foreach ((new PeopleReportService())->getReports() as $slug => $report) {
+        $links[] = [
+            'id' => 'report-' . $slug,
+            'href' => '/people/reports/' . $slug,
+            'title' => $report['name'],
+            'description' => $report['description'],
+        ];
+    }
+    $collator = new Collator((string) Bootstrapper::getCurrentLocale()->getLocale());
+    usort($links, static fn (array $left, array $right): int => $collator->compare($left['title'], $right['title']));
 
     return $renderer->render($response, 'reports-index.php', [
         'sRootPath' => SystemURLs::getRootPath(),
@@ -60,8 +86,25 @@ function getPeopleReportsIndex(Request $request, Response $response, array $args
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('People Reports')],
         ]),
-        'reports' => (new PeopleReportService())->getReports(),
-        'links' => peopleReportLinks(),
+        'links' => $links,
+    ]);
+}
+
+function getStatusMismatches(Request $request, Response $response): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $report = new FamilyStatusReportService();
+
+    return $renderer->render($response, 'status-mismatches.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Status Mismatches'),
+        'sPageSubtitle' => gettext('Families and people whose active status disagrees'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People Reports'), '/people/reports'],
+            [gettext('Status Mismatches')],
+        ]),
+        'families' => $report->getActiveFamiliesWithoutActivePeople(),
+        'people' => $report->getActivePeopleInInactiveFamilies(),
     ]);
 }
 
@@ -212,7 +255,8 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
         $options[$key] = $service->getOptionsForType($param['type']);
     }
 
-    $rows = $missing === [] ? $service->run($slug, $values) : null;
+    $attendance = $slug === 'attendance' ? $service->attendance($values) : null;
+    $rows = $attendance['rows'] ?? ($missing === [] ? $service->run($slug, $values) : null);
     $reportParams = peopleReportQueryParams($report, $values);
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -232,6 +276,7 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
         'submitted' => $request->getQueryParams() !== [],
         'options' => $options,
         'rows' => $rows,
+        'attendance' => $attendance,
         'reportParams' => $reportParams,
         'csvQuery' => http_build_query($reportParams),
     ]);

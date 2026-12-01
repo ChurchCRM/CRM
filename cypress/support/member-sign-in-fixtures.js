@@ -67,6 +67,9 @@ export const recordFamilyEmailMoves = (moves) => {
 /** Leaves the person awaiting review, as a registration or a member's proposal does. */
 export const markAwaitingReview = (personId) => db("UPDATE person_per SET per_NeedsReview = 1 WHERE per_ID = ?", [personId]);
 
+/** An inactive family whose people are still active: deactivating through the API takes them with it. */
+export const markFamilyInactiveOnly = (familyId) => db("UPDATE family_fam SET fam_DateDeactivated = NOW() WHERE fam_ID = ?", [familyId]);
+
 /** Takes the people out of review; the Approve action is only for self-registrations. */
 export const clearAwaitingReview = (personIds) =>
     db(`UPDATE person_per SET per_NeedsReview = 0 WHERE per_ID IN (${personIds.map(() => "?").join(",")})`, personIds);

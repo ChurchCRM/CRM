@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 00:41+0000\n"
+"POT-Creation-Date: 2026-11-30 04:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,6 +75,14 @@ msgstr ""
 
 #, php-format
 msgid "%1$s is not an event of %2$s"
+msgstr ""
+
+#, php-format
+msgid "%1$s leaves the %2$s family. %3$s stays in their own family."
+msgstr ""
+
+#, php-format
+msgid "%1$s merged the duplicate record %2$s (#%3$d) into this person."
 msgstr ""
 
 #, php-format
@@ -313,6 +321,10 @@ msgstr[1] ""
 
 #, php-format
 msgid "%d% of interface text is translated for this language."
+msgstr ""
+
+#, php-format
+msgid "%s (empty on the kept record)"
 msgstr ""
 
 #, php-format
@@ -653,6 +665,10 @@ msgid "A household. Stores the shared mailing address and home phone."
 msgstr ""
 
 msgid "A map will appear here once coordinates are saved — either auto-detected from your address or entered manually above."
+msgstr ""
+
+#, php-format
+msgid "A merge cannot be undone. %s is removed once everything has moved."
 msgstr ""
 
 msgid "A minimum count is required"
@@ -1511,6 +1527,9 @@ msgstr ""
 msgid "All Funds"
 msgstr ""
 
+msgid "All Groups"
+msgstr ""
+
 msgid "All Individuals"
 msgstr ""
 
@@ -2180,16 +2199,28 @@ msgstr ""
 msgid "Attendance"
 msgstr ""
 
+msgid "Attendance %"
+msgstr ""
+
 msgid "Attendance Count Categories"
 msgstr ""
 
 msgid "Attendance Counts"
 msgstr ""
 
+msgid "Attendance Report"
+msgstr ""
+
 msgid "Attendance Sheet"
 msgstr ""
 
+msgid "Attendance and check-ins"
+msgstr ""
+
 msgid "Attendance record deleted."
+msgstr ""
+
+msgid "Attended at Least Once"
 msgstr ""
 
 msgid "Auction Reports"
@@ -2285,6 +2316,9 @@ msgid "Automatically send birthday emails (requires background job scheduler)"
 msgstr ""
 
 msgid "Available after the event is saved."
+msgstr ""
+
+msgid "Average Attendance"
 msgstr ""
 
 msgid "Avg Click Rate"
@@ -2574,6 +2608,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Belize"
+msgstr ""
+
+msgid "Below Threshold"
 msgstr ""
 
 #. Context: countries
@@ -2988,16 +3025,10 @@ msgstr ""
 msgid "Cannot encode the private tax signature."
 msgstr ""
 
-msgid "Cannot execute query."
-msgstr ""
-
 msgid "Cannot move field in that direction"
 msgstr ""
 
 msgid "Cannot move property in that direction"
-msgstr ""
-
-msgid "Cannot prepare query."
 msgstr ""
 
 msgid "Cannot read the private tax signature."
@@ -3552,6 +3583,9 @@ msgstr ""
 msgid "Choose the last day of this permission."
 msgstr ""
 
+msgid "Choose the person to keep and the duplicate."
+msgstr ""
+
 #, php-format
 msgid "Choose the position of %1$s that the teachers of %2$s are qualified for. Teachers: %3$d"
 msgstr ""
@@ -3562,10 +3596,16 @@ msgstr ""
 msgid "Choose the theme members see, turn portal sections on or off, and see who is using the portal."
 msgstr ""
 
+msgid "Choose the two records"
+msgstr ""
+
 msgid "Choose the week of the month, from 1st to 5th"
 msgstr ""
 
 msgid "Choose total commitment or installment amount."
+msgstr ""
+
+msgid "Choose two different people to merge."
 msgstr ""
 
 msgid "Choose weekly, monthly or yearly"
@@ -3935,7 +3975,13 @@ msgstr ""
 msgid "Column was automatically matched to a ChurchCRM field."
 msgstr ""
 
+msgid "Columns"
+msgstr ""
+
 msgid "Columns per Page"
+msgstr ""
+
+msgid "Combine two records of the same person into the one you keep"
 msgstr ""
 
 msgid "Comma separated list of classifications that should appear as inactive"
@@ -3985,6 +4031,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Comoros (‫جزر القمر‬‎)"
+msgstr ""
+
+msgid "Compare"
 msgstr ""
 
 msgid "Compare family pledge totals for two fiscal years."
@@ -4100,6 +4149,9 @@ msgid "Confirm family details"
 msgstr ""
 
 msgid "Confirm selected"
+msgstr ""
+
+msgid "Confirm that the family will have no Head of Household."
 msgstr ""
 
 msgid "Confirm this email only after checking, in person or by phone, that it is this person's own address. Once confirmed, it can be used to sign in to the Member Portal."
@@ -4887,6 +4939,10 @@ msgid "Deactivated Ministries"
 msgstr ""
 
 #, php-format
+msgid "Deactivated with the family: %s."
+msgstr ""
+
+#, php-format
 msgid ""
 "Dear %s Family,\n"
 "\n"
@@ -5594,6 +5650,9 @@ msgid "Duplicate copy / Copie duplicata"
 msgstr ""
 
 msgid "Duplicate envelope number"
+msgstr ""
+
+msgid "Duplicate to merge and remove"
 msgstr ""
 
 msgid "Duplicates"
@@ -6492,6 +6551,9 @@ msgstr ""
 msgid "Event already exists. Redirecting to check-in..."
 msgstr ""
 
+msgid "Event contacts"
+msgstr ""
+
 msgid "Event created. Redirecting to check-in..."
 msgstr ""
 
@@ -6535,6 +6597,9 @@ msgid "Event type has no valid day-of-month configured for monthly recurrence"
 msgstr ""
 
 msgid "Events"
+msgstr ""
+
+msgid "Events Attended"
 msgstr ""
 
 msgid "Events Dashboard"
@@ -6753,6 +6818,9 @@ msgid "External Backup plugin is not enabled. Please enable and configure it in 
 msgstr ""
 
 msgid "External Calendar API Disabled"
+msgstr ""
+
+msgid "External Person ID"
 msgstr ""
 
 msgid "External calendar sharing is disabled"
@@ -7330,6 +7398,9 @@ msgstr ""
 msgid "Family is inactive"
 msgstr ""
 
+msgid "Family members updated"
+msgstr ""
+
 msgid "Family name is required"
 msgstr ""
 
@@ -7343,6 +7414,9 @@ msgid "Family not found"
 msgstr ""
 
 msgid "Family or individual record layout"
+msgstr ""
+
+msgid "Family reactivated automatically with a member"
 msgstr ""
 
 msgid "Family removed from cart"
@@ -7361,6 +7435,12 @@ msgid "Family roles treated as spouse in the directory and member sign-in."
 msgstr ""
 
 msgid "Family roles whose members may sign in to the Member Portal, as a comma-separated list of role ids."
+msgstr ""
+
+msgid "Family set inactive automatically: no active members remain"
+msgstr ""
+
+msgid "Family status changed"
 msgstr ""
 
 msgid "Family verification"
@@ -7408,6 +7488,9 @@ msgid "Female"
 msgstr ""
 
 msgid "Fetching latest registry…"
+msgstr ""
+
+msgid "Field"
 msgstr ""
 
 msgid "Field Selection"
@@ -7927,6 +8010,9 @@ msgid "Fundraiser Overview"
 msgstr ""
 
 msgid "Fundraiser is disabled"
+msgstr ""
+
+msgid "Fundraiser items, purchases and paddle numbers"
 msgstr ""
 
 msgid "Fundraiser not found"
@@ -8661,6 +8747,9 @@ msgstr ""
 msgid "Highest Sale"
 msgstr ""
 
+msgid "Highlight Below (%)"
+msgstr ""
+
 #. Context: locales
 msgid "Hindi - India"
 msgstr ""
@@ -8832,6 +8921,10 @@ msgid "I can't"
 msgstr ""
 
 msgid "I compared with the retained original: donor, amount, serial and text are unchanged. This is not a correction or replacement."
+msgstr ""
+
+#, php-format
+msgid "I understand that the %s family will have no Head of Household after this merge."
 msgstr ""
 
 msgid "I will retain the issued PDF and an external receipt log at the charity's Canadian records location."
@@ -9512,6 +9605,9 @@ msgstr ""
 msgid "Its occurrences will be made without positions to fill. Edit the schedule to add its staffing needs."
 msgstr ""
 
+msgid "Its password, two-factor authentication, API key, passkeys and remembered devices stop working."
+msgstr ""
+
 msgid "Its plugin is not installed"
 msgstr ""
 
@@ -9593,11 +9689,17 @@ msgstr ""
 msgid "Keep them on {{className}}"
 msgstr ""
 
+msgid "Keep this record"
+msgstr ""
+
 msgid "Keeps it"
 msgstr ""
 
 #. Context: countries
 msgid "Kenya"
+msgstr ""
+
+msgid "Kept record"
 msgstr ""
 
 msgid "Key People"
@@ -9896,6 +9998,12 @@ msgid "Leave filters empty to include all payments. These settings apply to the 
 msgstr ""
 
 msgid "Leave open"
+msgstr ""
+
+msgid "Leave out the days of the previous and next months from the month view."
+msgstr ""
+
+msgid "Leave out the days of the previous and next months when a calendar is printed."
 msgstr ""
 
 #. Context: countries
@@ -10211,6 +10319,10 @@ msgstr ""
 msgid "Login to your account"
 msgstr ""
 
+#, php-format
+msgid "Login: %s"
+msgstr ""
+
 msgid "Long Date Format"
 msgstr ""
 
@@ -10508,7 +10620,13 @@ msgstr ""
 msgid "Marked the Person as Active"
 msgstr ""
 
+msgid "Marked the Person as Active with the family"
+msgstr ""
+
 msgid "Marked the Person as Inactive"
+msgstr ""
+
+msgid "Marked the Person as Inactive with the family"
 msgstr ""
 
 #. Context: countries
@@ -10655,6 +10773,12 @@ msgstr ""
 msgid "Member or family records"
 msgstr ""
 
+msgid "Member portal access grants"
+msgstr ""
+
+msgid "Member portal sign-in, passkeys and devices"
+msgstr ""
+
 msgid "Member sign-in"
 msgstr ""
 
@@ -10769,6 +10893,18 @@ msgid "Menu name must be 50 characters or less"
 msgstr ""
 
 msgid "Menu name must be at least 2 characters"
+msgstr ""
+
+msgid "Merge Duplicate People"
+msgstr ""
+
+msgid "Merge Records"
+msgstr ""
+
+msgid "Merge a Duplicate"
+msgstr ""
+
+msgid "Merge {{duplicate}} into {{winner}}? Everything moves to {{winner}} and {{duplicate}} is removed. This cannot be undone."
 msgstr ""
 
 msgid "Message"
@@ -10982,6 +11118,9 @@ msgid "Month"
 msgstr ""
 
 msgid "Month &amp; Year"
+msgstr ""
+
+msgid "Month View Shows Only Its Month"
 msgstr ""
 
 msgid "Month, 2 digits"
@@ -11465,6 +11604,9 @@ msgstr ""
 msgid "No active funds configured."
 msgstr ""
 
+msgid "No additional filters applied."
+msgstr ""
+
 msgid "No address on file"
 msgstr ""
 
@@ -11600,6 +11742,9 @@ msgid "No events found for %s."
 msgstr ""
 
 msgid "No events linked to this class."
+msgstr ""
+
+msgid "No events match these filters."
 msgstr ""
 
 msgid "No events on the calendar use {{name}} as their class between {{from}} and {{to}}."
@@ -12227,6 +12372,12 @@ msgstr ""
 msgid "Notes access"
 msgstr ""
 
+msgid "Nothing else is attached to the duplicate."
+msgstr ""
+
+msgid "Nothing else moved."
+msgstr ""
+
 msgid "Nothing had changed, so nothing was saved."
 msgstr ""
 
@@ -12448,6 +12599,9 @@ msgid "One of the calendars does not exist"
 msgstr ""
 
 msgid "One of the events does not exist"
+msgstr ""
+
+msgid "One of the two people no longer exists."
 msgstr ""
 
 msgid "One of those calendars is not shared with members."
@@ -13416,6 +13570,9 @@ msgstr ""
 msgid "Pick someone who has already agreed to take your place. Your coordinator will confirm it."
 msgstr ""
 
+msgid "Pick the value the kept record ends up with. The kept value is selected."
+msgstr ""
+
 msgid "Pickup Request"
 msgstr ""
 
@@ -13888,6 +14045,9 @@ msgstr ""
 msgid "Printable directory of all people, grouped by family"
 msgstr ""
 
+msgid "Printed Calendar Shows Only Its Month"
+msgstr ""
+
 msgid "Printed after the date range in the opening line of the zero-givers letter."
 msgstr ""
 
@@ -14006,6 +14166,10 @@ msgid "Property type deleted"
 msgstr ""
 
 msgid "Property type not found"
+msgstr ""
+
+#, php-format
+msgid "Property: %s"
 msgstr ""
 
 msgid "Proposed"
@@ -14152,6 +14316,10 @@ msgid "Re-install current version"
 msgstr ""
 
 msgid "Reactivate"
+msgstr ""
+
+#, php-format
+msgid "Reactivated with the family: %s."
 msgstr ""
 
 msgid "Read more"
@@ -14511,6 +14679,9 @@ msgstr ""
 msgid "Remove {{personName}} from this class?"
 msgstr ""
 
+msgid "Removed after the merge"
+msgstr ""
+
 msgid "Removed from cart successfully"
 msgstr ""
 
@@ -14836,6 +15007,10 @@ msgid "Role added successfully."
 msgstr ""
 
 msgid "Role deleted successfully."
+msgstr ""
+
+#, php-format
+msgid "Role in %s"
 msgstr ""
 
 msgid "Role in Family"
@@ -15441,6 +15616,9 @@ msgid "Select a fund"
 msgstr ""
 
 msgid "Select a group"
+msgstr ""
+
+msgid "Select a language."
 msgstr ""
 
 msgid "Select a person"
@@ -16064,6 +16242,9 @@ msgstr ""
 msgid "Sign-in is disabled"
 msgstr ""
 
+msgid "Sign-in is disabled for the duplicate, and merging would disable the kept record's login. Enable sign-in on the duplicate first."
+msgstr ""
+
 msgid "Sign-in is disabled for this person."
 msgstr ""
 
@@ -16225,6 +16406,9 @@ msgid "Some application prerequisites are not met"
 msgstr ""
 
 msgid "Some calendars have access tokens, but external calendar sharing is currently disabled. Enable it via Calendar Settings to allow external apps to subscribe to your calendars."
+msgstr ""
+
+msgid "Some events could not be loaded. Reload the page before printing."
 msgstr ""
 
 msgid "Some files on the server do not match the ChurchCRM release."
@@ -16483,6 +16667,18 @@ msgstr ""
 msgid "Still Owed"
 msgstr ""
 
+#, php-format
+msgid "Still active, because only an administrator can deactivate people with a staff account or portal permissions: %s."
+msgstr ""
+
+#, php-format
+msgid "Still active, because you cannot deactivate yourself or the only administrator who can sign in: %s."
+msgstr ""
+
+#, php-format
+msgid "Still inactive, because only an administrator can reactivate people with a staff account or portal permissions: %s."
+msgstr ""
+
 msgid "Still queued, to be sent automatically: {{total}}"
 msgstr ""
 
@@ -16678,6 +16874,9 @@ msgstr ""
 
 #. Context: locales
 msgid "Swahili"
+msgstr ""
+
+msgid "Swap"
 msgstr ""
 
 #. Context: countries
@@ -17111,7 +17310,19 @@ msgid "The %s covers the configuration checks."
 msgstr ""
 
 #, php-format
+msgid "The %s family has no active members left and was set inactive."
+msgstr ""
+
+#, php-format
 msgid "The %s family has no living members to invite to the member portal."
+msgstr ""
+
+#, php-format
+msgid "The %s family was inactive and has been reactivated."
+msgstr ""
+
+#, php-format
+msgid "The %s family will have no members. It is kept, not deleted."
 msgstr ""
 
 #, php-format
@@ -17321,6 +17532,28 @@ msgstr ""
 msgid "The device is signed out."
 msgstr ""
 
+msgid "The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in."
+msgstr ""
+
+msgid "The duplicate is removed once everything has moved."
+msgstr ""
+
+msgid "The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members."
+msgstr ""
+
+#, php-format
+msgid "The duplicate's login %s was removed."
+msgstr ""
+
+msgid "The duplicate's login cannot sign in now, and moving it would let it sign in again. Keep the duplicate's record instead."
+msgstr ""
+
+msgid "The duplicate's login is the last administrator. Keep that record, or make the kept record's login an administrator first."
+msgstr ""
+
+msgid "The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead."
+msgstr ""
+
 #, php-format
 msgid "The email address %2$s was removed from your record at %1$s. You have been signed out of the Member Portal on every device."
 msgstr ""
@@ -17413,6 +17646,9 @@ msgstr ""
 msgid "The head of household and spouse both have their own email"
 msgstr ""
 
+msgid "The kept record takes everything from the duplicate."
+msgstr ""
+
 msgid "The last administrator cannot be deleted."
 msgstr ""
 
@@ -17437,10 +17673,25 @@ msgstr ""
 msgid "The list of eligible volunteers could not be loaded"
 msgstr ""
 
+#, php-format
+msgid "The login %1$s moves to %2$s, with its password, two-factor authentication, roles and settings."
+msgstr ""
+
+#, php-format
+msgid "The login %s is removed with the duplicate. Nothing from it moves to the kept login."
+msgstr ""
+
+#, php-format
+msgid "The login %s stays as it is."
+msgstr ""
+
 msgid "The mailing address is incomplete. A street, city, province, and postal code are required."
 msgstr ""
 
 msgid "The maximum count cannot be below the minimum count"
+msgstr ""
+
+msgid "The merge failed. Nothing was changed."
 msgstr ""
 
 msgid "The message could not be queued"
@@ -17713,6 +17964,9 @@ msgstr ""
 msgid "The server address from your web host."
 msgstr ""
 
+msgid "The setup locale is set during installation."
+msgstr ""
+
 msgid "The sign-in rules let them in, and each has their own email that nobody else who may sign in uses."
 msgstr ""
 
@@ -17806,6 +18060,12 @@ msgid "The theme folder was not found."
 msgstr ""
 
 msgid "The time of day (HH:MM, in the church's time zone) the daily email listing unfilled volunteer positions is sent to coordinators."
+msgstr ""
+
+msgid "The two records changed since the confirmation was shown. Review the merge again."
+msgstr ""
+
+msgid "The two records hold no conflicting values."
 msgstr ""
 
 msgid "The type a new event on a ministry's Calendar tab starts with. It can still be changed for each event, for example for a class that needs headcount categories."
@@ -17976,6 +18236,9 @@ msgid "These people exist in ChurchCRM with email addresses but are not subscrib
 msgstr ""
 
 msgid "These plugins have been reviewed and approved by the ChurchCRM maintainers. Click Install to download and install one — the plugin will not be enabled automatically."
+msgstr ""
+
+msgid "These records can't be merged"
 msgstr ""
 
 msgid "These scheduled positions still need someone."
@@ -19586,6 +19849,9 @@ msgstr ""
 msgid "Value is set - leave blank to keep current"
 msgstr ""
 
+msgid "Values that differ"
+msgstr ""
+
 #. Context: countries
 msgid "Vanuatu"
 msgstr ""
@@ -19840,10 +20106,16 @@ msgstr ""
 msgid "Volunteer assignment"
 msgstr ""
 
+msgid "Volunteer assignments"
+msgstr ""
+
 msgid "Volunteer declined"
 msgstr ""
 
 msgid "Volunteer ministries, teams, schedules and assignments"
+msgstr ""
+
+msgid "Volunteer notifications"
 msgstr ""
 
 msgid "Volunteer positions still need to be filled"
@@ -19852,7 +20124,13 @@ msgstr ""
 msgid "Volunteer positions to fill in the coming days"
 msgstr ""
 
+msgid "Volunteer qualifications, scopes and standing slots"
+msgstr ""
+
 msgid "Volunteer reminder"
+msgstr ""
+
+msgid "Volunteer responses and swaps"
 msgstr ""
 
 msgid "Volunteer sign-up"
@@ -20129,6 +20407,9 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
+msgid "Weekly Attendance"
+msgstr ""
+
 msgid "Weekly on"
 msgstr ""
 
@@ -20181,6 +20462,10 @@ msgid "What members can see and do in the portal, and where each permission come
 msgstr ""
 
 msgid "What members can use"
+msgstr ""
+
+#, php-format
+msgid "What moves to %s"
 msgstr ""
 
 msgid "What needs changing?"
@@ -20285,6 +20570,9 @@ msgstr ""
 msgid "Which role is the spouse?"
 msgstr ""
 
+msgid "Who attended over a date range, with the attendance percentage of each person"
+msgstr ""
+
 msgid "Who can see it"
 msgstr ""
 
@@ -20347,6 +20635,9 @@ msgid "Wishing you a wonderful %d year birthday!"
 msgstr ""
 
 msgid "Wishing you a wonderful birthday!"
+msgstr ""
+
+msgid "With a group chosen, events linked only to other groups are not counted."
 msgstr ""
 
 msgid "With the token the device replaced moments ago"
@@ -20489,6 +20780,9 @@ msgid "You are on the schedule"
 msgstr ""
 
 msgid "You are running a pre-release version."
+msgstr ""
+
+msgid "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead."
 msgstr ""
 
 msgid "You are signed out on every device."

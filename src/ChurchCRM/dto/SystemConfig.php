@@ -276,6 +276,8 @@ class   SystemConfig
             // above 0; dismissing the notice or turning sign-in on sets it to 0.
             'iMemberSignInFormerAccounts'          => new ConfigItem('iMemberSignInFormerAccounts', 'number', '0'),
             'sChurchLogoURL'                       => new ConfigItem('sChurchLogoURL', 'text', '', gettext('Fallback logo URL for email templates, used only when no church logo has been uploaded on the Church Information page. The application\'s own pages ignore this setting and always use the uploaded logo or the default ChurchCRM logo. Must be an absolute http(s) URL. For best rendering across email clients, use a wide banner image at roughly a 3.5:1 aspect ratio (for example 350×100 px), PNG or JPG, served over HTTPS. Leave blank or enter an invalid value to fall back to the default ChurchCRM logo.')),
+            'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
+            'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
@@ -345,6 +347,7 @@ class   SystemConfig
 
             'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', 'default', gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.'), '', json_encode(self::getTelemetryLevelChoices())),
             'sInstallDataProfile'                  => new ConfigItem('sInstallDataProfile', 'choice', 'production', '', '', json_encode(['production' => 'production', 'demo' => 'demo', 'test' => 'test'])),
+            'sSetupLocale'                         => new ConfigItem('sSetupLocale', 'text', ''),
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
             'sTelemetryAskedVersion'               => new ConfigItem('sTelemetryAskedVersion', 'text', ''),
             'sTelemetryLifecycleVersion'            => new ConfigItem('sTelemetryLifecycleVersion', 'text', ''),
@@ -395,7 +398,7 @@ class   SystemConfig
 
     public static function getConfigItem(string $name)
     {
-        return self::$configs[$name];
+        return self::$configs[$name] ?? null;
     }
 
     /**
@@ -554,6 +557,10 @@ class   SystemConfig
 
     public static function setValue(string $name, $value, bool $serverManaged = false): void
     {
+        if ($name === 'sSetupLocale' && (!$serverManaged || self::getValue($name) !== '')) {
+            throw new \InvalidArgumentException('The setup locale is set during installation.');
+        }
+
         if ($name === 'sTaxSignatureAsset' && !$serverManaged) {
             throw new \InvalidArgumentException(gettext('Use signature upload or removal to change this setting.'));
         }

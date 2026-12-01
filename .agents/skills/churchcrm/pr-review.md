@@ -106,7 +106,7 @@ Apply only the sections that match the changed files. Hard-block items are also 
 - [ ] Explicit nullable params: `?int $param = null`
 - [ ] `use` statements at top of file
 - [ ] Helpers come from `ChurchCRM\\Utils\\*` (the `Functions.php` globals such as `\\MakeFYString()` and `\\FormatDate()` are deleted)
-- [ ] ORM for DB work (no new `RunQuery()` or raw SQL)
+- [ ] ORM for DB work (no raw SQL)
 - [ ] Query View stays frozen: no new features
 - [ ] Dynamic IDs cast to `(int)`
 - [ ] Object properties read as `$obj->prop`
@@ -178,6 +178,7 @@ Rules live in `frontend-development.md`; check the diff against it.
 ### Database / existing installs (hard block if upgrade is unsafe)
 
 - [ ] Schema change has a script under `src/mysql/upgrade/` and `upgrade.json`
+- [ ] Free of edits to shipped upgrade scripts: a fix to one is a new next-release script
 - [ ] New columns nullable or defaulted
 - [ ] ORM schema regenerated when the schema changed
 

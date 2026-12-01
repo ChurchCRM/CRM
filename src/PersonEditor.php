@@ -22,6 +22,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\GroupService;
@@ -51,7 +53,7 @@ $isNewPerson = $iPersonID === 0;
 
 $sPreviousPage = '';
 if (array_key_exists('previousPage', $_GET)) {
-    $sPreviousPage = InputUtils::legacyFilterInput($_GET['previousPage']);
+    $sPreviousPage = InputUtils::sanitizeText($_GET['previousPage']);
 }
 
 $queryParamFamilyId = null;
@@ -167,6 +169,7 @@ $iGrade = null;
 $iViewAgeFlag = 0;
 $sPhoneCountry = '';
 
+$sExternalId = '';
 $sFacebook = '';
 $sTwitter = '';
 $sLinkedIn = '';
@@ -267,11 +270,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     }
 
     //Get all the variables from the request object and assign them locally
-    $sTitle = InputUtils::legacyFilterInput($_POST['Title']);
-    $sFirstName = InputUtils::legacyFilterInput($_POST['FirstName']);
-    $sMiddleName = InputUtils::legacyFilterInput($_POST['MiddleName']);
-    $sLastName = InputUtils::legacyFilterInput($_POST['LastName']);
-    $sSuffix = InputUtils::legacyFilterInput($_POST['Suffix']);
+    $sTitle = InputUtils::sanitizeText($_POST['Title']);
+    $sFirstName = InputUtils::sanitizeText($_POST['FirstName']);
+    $sMiddleName = InputUtils::sanitizeText($_POST['MiddleName']);
+    $sLastName = InputUtils::sanitizeText($_POST['LastName']);
+    $sSuffix = InputUtils::sanitizeText($_POST['Suffix']);
     $iGender = InputUtils::legacyFilterInput($_POST['Gender'], 'int');
 
     // Person address stuff is normally suppressed in favor of family address info
@@ -281,16 +284,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     $sZip = '';
     $sCountry = '';
     if (array_key_exists('Address1', $_POST)) {
-        $sAddress1 = InputUtils::legacyFilterInput($_POST['Address1']);
+        $sAddress1 = InputUtils::sanitizeText($_POST['Address1']);
     }
     if (array_key_exists('Address2', $_POST)) {
-        $sAddress2 = InputUtils::legacyFilterInput($_POST['Address2']);
+        $sAddress2 = InputUtils::sanitizeText($_POST['Address2']);
     }
     if (array_key_exists('City', $_POST)) {
-        $sCity = InputUtils::legacyFilterInput($_POST['City']);
+        $sCity = InputUtils::sanitizeText($_POST['City']);
     }
     if (array_key_exists('Zip', $_POST)) {
-        $sZip = InputUtils::legacyFilterInput($_POST['Zip']);
+        $sZip = InputUtils::sanitizeText($_POST['Zip']);
     }
 
     if (SystemConfig::getBooleanValue('bForceUppercaseZip')) {
@@ -298,7 +301,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     }
 
     if (array_key_exists('Country', $_POST)) {
-        $sCountry = InputUtils::legacyFilterInput($_POST['Country']);
+        $sCountry = InputUtils::sanitizeText($_POST['Country']);
     }
 
     $iFamily = InputUtils::legacyFilterInput($_POST['Family'], 'int');
@@ -309,16 +312,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     // State handling: API determines which countries have states; JS toggles UI visibility
     $sState = '';
     if (array_key_exists('State', $_POST)) {
-        $sState = InputUtils::legacyFilterInput($_POST['State']);
+        $sState = InputUtils::sanitizeText($_POST['State']);
     } elseif (array_key_exists('StateTextbox', $_POST)) {
-        $sState = InputUtils::legacyFilterInput($_POST['StateTextbox']);
+        $sState = InputUtils::sanitizeText($_POST['StateTextbox']);
     }
 
-    $sHomePhone = InputUtils::legacyFilterInput($_POST['HomePhone']);
-    $sWorkPhone = InputUtils::legacyFilterInput($_POST['WorkPhone']);
-    $sCellPhone = InputUtils::legacyFilterInput($_POST['CellPhone']);
-    $sEmail = InputUtils::legacyFilterInput($_POST['Email']);
-    $sWorkEmail = InputUtils::legacyFilterInput($_POST['WorkEmail']);
+    $sHomePhone = InputUtils::sanitizeText($_POST['HomePhone']);
+    $sWorkPhone = InputUtils::sanitizeText($_POST['WorkPhone']);
+    $sCellPhone = InputUtils::sanitizeText($_POST['CellPhone']);
+    $sEmail = InputUtils::sanitizeText($_POST['Email']);
+    $sWorkEmail = InputUtils::sanitizeText($_POST['WorkEmail']);
     $iBirthMonth = InputUtils::legacyFilterInput($_POST['BirthMonth'], 'int');
     $iBirthDay = InputUtils::legacyFilterInput($_POST['BirthDay'], 'int');
     $iBirthYear = InputUtils::legacyFilterInput($_POST['BirthYear'], 'int');
@@ -337,6 +340,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iupdateBirthYear = InputUtils::legacyFilterInput($_POST['updateBirthYear'], 'int');
     }
 
+    $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     $sFacebook = InputUtils::sanitizeText($_POST['Facebook']);
     $sTwitter = InputUtils::sanitizeText($_POST['Twitter']);
     $sLinkedIn = InputUtils::sanitizeText($_POST['LinkedIn']);
@@ -498,8 +502,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
 
         // If a person already exists, update the preexisting record.
         $personAlreadyExist = $iPersonID > 0;
+        $familyStatus = new FamilyStatusService();
+        $wasActiveMember = null;
         if ($personAlreadyExist) {
             $person = PersonQuery::create()->findOneById($iPersonID);
+            $wasActiveMember = $familyStatus->isActiveMember($person);
             $person
                 ->setDateLastEdited(date('YmdHis'))
                 ->setEditedBy(AuthenticationManager::getCurrentUser()->getId());
@@ -537,7 +544,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setFlags($per_Flags)
             ->setFacebook($sFacebook)
             ->setTwitter($sTwitter)
-            ->setLinkedIn($sLinkedIn);
+            ->setLinkedIn($sLinkedIn)
+            ->setExternalId($sExternalId !== '' ? $sExternalId : null);
 
         if (strlen($dMembershipDate) > 0) {
             $person->setMembershipDate($dMembershipDate);
@@ -577,6 +585,13 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             $connection->rollBack();
 
             throw $e;
+        }
+
+        if ($wasActiveMember !== null) {
+            $familyMessage = $familyStatus->followMember($person, $wasActiveMember, AuthenticationManager::getCurrentUser()->getId());
+            if ($familyMessage !== null) {
+                FlashService::set(InputUtils::escapeHTML($familyMessage), 'warning');
+            }
         }
 
         if ($person->hasOwnAddress() && $person->getGeocodeStatus() === Person::GEOCODE_UNTRIED) {
@@ -619,9 +634,12 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
 
         // Check for redirection to another page after saving information: (ie. PersonEditor.php?previousPage=prev.php?a=1;b=2;c=3)
         if ($sPreviousPage !== '') {
-            $sPreviousPage = str_replace(';', '&', $sPreviousPage);
-            RedirectUtils::redirect($sPreviousPage . $iPersonID);
-        } elseif (isset($_POST['PersonSubmit'])) {
+            $returnUrl = RedirectUtils::validateRedirectUrl(str_replace(';', '&', $sPreviousPage) . $iPersonID, '');
+            if ($returnUrl !== '') {
+                RedirectUtils::redirect($returnUrl);
+            }
+        }
+        if (isset($_POST['PersonSubmit'])) {
             //Send to the view of this person
             RedirectUtils::redirect(Person::getViewURIForId($iPersonID));
         } else {
@@ -674,6 +692,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iClassification = (int) $person->getClsId();
         $iGrade = GradeService::resolve($person->getGradeId());
 
+        $sExternalId = $person->getExternalId() ?? '';
         $sFacebook = $person->getFacebook() ?? '';
         $sTwitter = $person->getTwitter() ?? '';
         $sLinkedIn = $person->getLinkedIn() ?? '';
@@ -1290,6 +1309,11 @@ require_once __DIR__ . '/Include/Header.php';
                         }
                         ?>
                     </select>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="ExternalID"><?= gettext('External Person ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="MembershipDate"><?= gettext('Membership Date') ?>:</label>

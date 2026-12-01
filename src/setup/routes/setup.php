@@ -27,7 +27,13 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
-        return $renderer->render($response, $renderPage, ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '']);
+        $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
+        if ($renderPage === 'setup-steps.php') {
+            $view['locales'] = LocaleService::getSupportedLocales();
+            $view['selectedLocale'] = LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
+        }
+
+        return $renderer->render($response, $renderPage, $view)->withAddedHeader('Vary', 'Accept-Language');
     };
 
     $group->get('', $getHandler);
@@ -41,23 +47,18 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
     $group->get('SystemPrerequisiteCheck', function (Request $request, Response $response, array $args): Response {
         $required = AppIntegrityService::getApplicationPrerequisites();
-        AppIntegrityService::reportUnmet($required);
 
         return SlimUtils::renderJSON($response, $required);
     });
 
     $group->get('SystemFilesystemCheck', function (Request $request, Response $response, array $args): Response {
         $filesystem = AppIntegrityService::getFilesystemPrerequisites();
-        AppIntegrityService::reportUnmet($filesystem);
 
         return SlimUtils::renderJSON($response, $filesystem);
     });
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
         $localeInfo = LocaleService::getLocaleSetupInfo();
-        if (empty($localeInfo['systemLocaleDetected'])) {
-            TelemetryService::captureInstallGaps([], [], ['Server locale']);
-        }
 
         return SlimUtils::renderJSON($response, $localeInfo);
     });
@@ -70,7 +71,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             return $response->withStatus(403, 'Setup is already complete.');
         }
 
-        $setupData = $request->getParsedBody();
+        $setupData = (array) $request->getParsedBody();
 
         // One plain sentence per field the installer has to fix.
         $checks = [
@@ -82,6 +83,11 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
         ];
+        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
+        $supportedLocales = array_column(LocaleService::getSupportedLocales(), 'locale');
+        $checks['LOCALE'] = [fn ($value): bool => in_array($value, $supportedLocales, true), gettext('Select a language.')];
+        $setupData['LOCALE'] = $locale;
+
         $errors = [];
         foreach ($checks as $field => [$isValid, $message]) {
             $value = $setupData[$field] ?? null;
@@ -121,13 +127,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $template = file_get_contents($docRoot . '/Include/Config.php.example');
         $template = strtr($template, [
-            '||DB_SERVER_NAME||' => escape_php_single_quoted($dbServerName),
-            '||DB_SERVER_PORT||' => escape_php_single_quoted($dbServerPort),
-            '||DB_NAME||'        => escape_php_single_quoted($dbName),
-            '||DB_USER||'        => escape_php_single_quoted($dbUser),
-            '||DB_PASSWORD||'    => escape_php_single_quoted($dbPassword),
-            '||ROOT_PATH||'      => escape_php_single_quoted($rootPath),
-            '||URL||'            => escape_php_single_quoted($url),
+            '||DB_SERVER_NAME||'   => escape_php_single_quoted($dbServerName),
+            '||DB_SERVER_PORT||'   => escape_php_single_quoted($dbServerPort),
+            '||DB_NAME||'          => escape_php_single_quoted($dbName),
+            '||DB_USER||'          => escape_php_single_quoted($dbUser),
+            '||DB_PASSWORD||'      => escape_php_single_quoted($dbPassword),
+            '||ROOT_PATH||'        => escape_php_single_quoted($rootPath),
+            '||URL||'              => escape_php_single_quoted($url),
+            '// ||WIZARD_INSTALL||' => '$installedByWizard = true;',
+            '// ||SETUP_LOCALE||'   => '$setupLocale = \''
+                . escape_php_single_quoted($locale) . '\';',
         ]);
 
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.

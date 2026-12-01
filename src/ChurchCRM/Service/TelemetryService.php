@@ -6,6 +6,8 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
@@ -32,6 +34,7 @@ class TelemetryService
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
     private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const PLUGIN_ID_LIMIT = 100;
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
@@ -133,6 +136,17 @@ class TelemetryService
         }
     }
 
+    public static function stampWizardInstallSource(): void
+    {
+        try {
+            if (SystemConfig::isInitialized() && trim((string) SystemConfig::getValue('sInstallSource')) === '') {
+                SystemConfig::setValue('sInstallSource', 'wizard');
+            }
+        } catch (\Throwable) {
+            // Lifecycle provenance is best-effort during bootstrap.
+        }
+    }
+
     public static function getLevel(): string
     {
         return SystemConfig::getValue('sTelemetryLevel') === self::LEVEL_FULL
@@ -228,13 +242,14 @@ class TelemetryService
             return null;
         }
 
+        $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
-            return ['event' => 'install_observed', 'properties' => self::lifecycleProperties($currentVersion)];
+            return ['event' => 'install_observed', 'properties' => $properties];
         }
 
         return [
             'event' => 'upgrade_completed',
-            'properties' => array_merge(self::lifecycleProperties($currentVersion), [
+            'properties' => array_merge($properties, [
                 'from_version' => $coveredVersion,
             ]),
         ];
@@ -374,8 +389,7 @@ class TelemetryService
 
     /**
      * What an install is missing: release files that were not uploaded, files that do not match the
-     * release, and named checks (PHP extensions, writable folders, locale). Sent at every level, once
-     * per distinct list per UTC day. Paths stay repo-relative. No hashes and no install path.
+     * release, and named checks. Sent at every level, once per installation per UTC day.
      *
      * @param string[] $missingFiles
      * @param string[] $changedFiles
@@ -385,36 +399,21 @@ class TelemetryService
     {
         $missingFiles = self::relativeReportPaths($missingFiles);
         $changedFiles = self::relativeReportPaths($changedFiles);
-        $unmetChecks = array_values(array_unique(array_filter(array_map(
-            static fn ($name): string => is_string($name) ? mb_substr(trim($name), 0, 80) : '',
-            $unmetChecks
-        ))));
         sort($missingFiles);
         sort($changedFiles);
         sort($unmetChecks);
         if ($missingFiles === [] && $changedFiles === [] && $unmetChecks === []) {
             return;
         }
-        $installId = '';
-        try {
-            if (SystemConfig::isInitialized()) {
-                $installId = (string) SystemConfig::getValue('sSystemID');
-            }
-        } catch (\Throwable) {
-            $installId = '';
-        }
-        if ($installId === '') {
-            $installId = self::unconfiguredInstallId() ?? '';
-        }
-        $key = 'install_gaps|' . implode('|', $missingFiles) . '|' . implode('|', $changedFiles) . '|' . implode('|', $unmetChecks);
-        if ($installId === '' || !self::firstLogToday($key)) {
+        $installId = self::installId();
+        if ($installId === null || !self::firstLogToday('install_gaps', $installId)) {
             return;
         }
-        self::capture('install_gaps', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+        self::capture('install_gaps', [
             'missing_files' => $missingFiles,
             'changed_files' => $changedFiles,
             'unmet_checks' => $unmetChecks,
-        ]), $installId);
+        ], $installId);
     }
 
     /** @param string[] $paths
@@ -427,11 +426,11 @@ class TelemetryService
             if (!is_string($path)) {
                 continue;
             }
-            $path = str_replace('\\', '/', trim($path));
-            if ($path === '' || str_contains($path, '..') || str_starts_with($path, '/') || strlen($path) > 180) {
+            if (preg_match('~\A[\w.() -]+(?:/[\w.() -]+)*\z~u', $path) !== 1
+                || preg_match('~(?:^|/)\.\.?(?:/|$)~', $path) === 1) {
                 continue;
             }
-            $safe[] = $path;
+            $safe[] = 'src/' . $path;
         }
 
         return array_values(array_unique($safe));
@@ -592,23 +591,29 @@ class TelemetryService
             // Raw request paths and remote_ip can identify church records or users.
         ]);
 
+        if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
+            $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
+            $properties['required_role'] = $record->context['role_name'];
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+        }
+
         self::capture('log_error', $properties);
     }
 
     /**
-     * A misconfigured server can log the same warning on every request; send each message once per UTC day.
-     * ponytail: one marker file per message per day in the temp directory; the OS temp cleaner removes old ones.
+     * Claim a daily event marker atomically across requests.
      */
-    private static function firstLogToday(string $key): bool
+    private static function firstLogToday(string $key, ?string $installId = null): bool
     {
         $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-            return true;
+            return $installId === null;
         }
-        $marker = $directory . '/' . sha1(gmdate('Y-m-d') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '') . '|' . $key);
+        $scope = $installId ?? (self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : ''));
+        $marker = $directory . '/' . sha1(gmdate('Y-m-d') . '|' . $scope . '|' . $key);
         $handle = @fopen($marker, 'x');
         if ($handle === false) {
-            return !file_exists($marker);
+            return $installId === null && !file_exists($marker);
         }
         fclose($handle);
 
@@ -647,7 +652,53 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        return array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $properties = array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $setupLocale = SystemConfig::isInitialized() ? SystemConfig::getConfigItem('sSetupLocale')?->getValue() : null;
+        if (is_string($setupLocale) && $setupLocale !== '') {
+            $properties['setup_locale'] = $setupLocale;
+        }
+
+        return $properties;
+    }
+
+    private static function pluginProperties(): array
+    {
+        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+            return [];
+        }
+
+        $installed = [];
+        $active = [];
+        $customCount = 0;
+
+        try {
+            $plugins = PluginManager::getDiscoveredPluginMetadata(SystemURLs::getDocumentRoot() . '/plugins');
+            $approved = $plugins === [] ? [] : ApprovedPluginRegistry::all();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        foreach ($plugins as $id => $_metadata) {
+            if (!isset($approved[$id])) {
+                $customCount++;
+                continue;
+            }
+            if (count($installed) === self::PLUGIN_ID_LIMIT) {
+                continue;
+            }
+
+            $registryId = $approved[$id]['id'];
+            $installed[] = $registryId;
+            if (PluginManager::isPluginActive($registryId)) {
+                $active[] = $registryId;
+            }
+        }
+
+        return [
+            'plugins_installed' => $installed,
+            'plugins_active' => $active,
+            'plugins_custom_count' => $customCount,
+        ];
     }
 
     public static function databaseProperties(string $serverVersion): array
@@ -671,6 +722,7 @@ class TelemetryService
             'crm_version' => VersionUtils::getInstalledVersion(),
             'install_profile' => self::installProfile(),
             'locale'      => SystemConfig::isInitialized() ? (SystemConfig::getValue('sLanguage') ?: 'en_US') : 'en_US',
+            'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
@@ -700,6 +752,19 @@ class TelemetryService
         }
 
         return $properties;
+    }
+
+    private static function installTimezone(): string
+    {
+        try {
+            $timezone = SystemConfig::isInitialized() ? SystemConfig::getValue('sTimeZone') : null;
+        } catch (\Exception) {
+            $timezone = null;
+        }
+
+        return in_array($timezone, timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true)
+            ? $timezone
+            : date_default_timezone_get();
     }
 
     /**

@@ -53,7 +53,7 @@ function run(selected, { repo = root, env = process.env, spawn = spawnSync } = {
             });
             fs.mkdirSync(path.join(childEnv.PHP_TEST_APP_ROOT, 'logs'), { recursive: true });
         }
-        const args = [tester, '-j', '1', '--timeout', selected.suite === 'unit' ? '120' : '300', '-o', 'console-lines'];
+        const args = [tester, '-j', selected.suite === 'unit' ? '4' : '1', '--timeout', selected.suite === 'unit' ? '120' : '300', '-o', 'console-lines'];
         if (selected.junit) {
             const reports = path.join(repo, 'temp', 'php-tests');
             fs.mkdirSync(reports, { recursive: true });

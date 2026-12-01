@@ -294,7 +294,6 @@ CREATE TABLE `family_fam` (
   `fam_SecondCountry` varchar(50) default NULL,
   `fam_SecondIsMailing` tinyint(1) unsigned NOT NULL default '0',
   `fam_HomePhone` varchar(30) default NULL,
-  `fam_Email` varchar(100) default NULL,
   `fam_WeddingDate` date default NULL,
   `fam_DateEntered` datetime NOT NULL,
   `fam_DateLastEdited` datetime default NULL,
@@ -586,11 +585,13 @@ CREATE TABLE `person_per` (
   `per_Latitude` double default NULL,
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
+  `per_ExternalID` varchar(50) default NULL,
   PRIMARY KEY  (`per_ID`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
-  INDEX `idx_per_grd_ID` (`per_grd_ID`)
+  INDEX `idx_per_grd_ID` (`per_grd_ID`),
+  INDEX `idx_per_ExternalID` (`per_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --

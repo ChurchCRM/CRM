@@ -1,5 +1,7 @@
 # ChurchCRM
 
+<img src="src/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM logo" width="240">
+
 ChurchCRM helps churches organize people and families, groups, events, attendance, giving, volunteers, and reports in one place.
 
 **Free. No subscription. Your data is yours.**
@@ -93,6 +95,7 @@ Follow us for release announcements, tips, and community highlights:
 [![Facebook](https://img.shields.io/badge/Facebook-getChurchCRM-1877F2?logo=facebook&logoColor=white)](https://www.facebook.com/getChurchCRM)
 [![Instagram](https://img.shields.io/badge/Instagram-@getchurchcrm-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/getchurchcrm/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-ChurchCRM-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/company/getchurchcrm/)
+[![YouTube](https://img.shields.io/badge/YouTube-ChurchCRM-FF0000?logo=youtube&logoColor=white)](https://www.youtube.com/@churchcrm8674)
 [![Discord Chat](https://img.shields.io/badge/Discord-Chat-5865F2?logo=discord&logoColor=white)](https://discord.gg/tuWyFzj3Nj)
 
 Happy coding and community building! 🎉

@@ -7,14 +7,12 @@ and `docker/production/compose.yaml`.
 Stable releases publish `churchcrm/crm:<version>-php8-apache` and
 `churchcrm/crm:<version>-php8-fpm`. Only the release currently marked latest on
 GitHub updates `latest-php8-apache` / `latest-php8-fpm`, and `latest`, which is
-the Apache image. Prefer a version tag or image digest for production
-deployments. Re-running a build can replace a version tag; DockerHub tag
-immutability is a separate registry policy. The one exception is the production
-compose file: `docker/production/compose.yaml` intentionally tracks
-`latest-php8-apache` rather than a versioned tag, per the latest-only support
-policy (anything outside latest is unsupported, and an unstable build gets
-deleted or fast-followed), so new compose deployments always land on the
-current release without a per-release pin bump.
+the Apache image. The latest stable Apache build and
+[docker/production/compose.yaml](production/compose.yaml) are the standard
+ChurchCRM install for VPS and managed container hosting. Production Compose
+tracks `latest-php8-apache`. ChurchCRM support covers the latest stable Apache
+build. The church or hosting provider maintains the host OS, reverse proxy,
+and TLS. See [decision #11753](https://github.com/ChurchCRM/CRM/issues/11753).
 
 Apache is the supported variant. The FPM tags are published, but they require a
 web server in front and ChurchCRM's routing depends on Apache's rewrite rules,
@@ -125,17 +123,40 @@ remain a compatible PHP 8.5 image of the same server flavor and Debian suite.
 Pinning does not replace regular security updates. Debian packages are still
 resolved from live repositories, so builds are not bit-for-bit reproducible.
 
+## Apache persistent storage
+
+Set `CHURCHCRM_PERSISTENT_DATA=1` and mount a disk at `/var/lib/churchcrm` for
+platforms that provide a single persistent disk per service. The image runs as
+UID 33; the disk must be writable by that user. Docker named volumes inherit the
+mount point's ownership. Platforms that bootstrap as root initialize ownership
+in the entrypoint before Apache starts its workers as `www-data`.
+
+This mode links `Include/Config.php`, `Images/Person` and `Images/Family` to the
+disk. The configuration's bootstrap link points back into the current image.
+Application code stays in the image, and photo access rules refresh on container
+replacement. The entrypoint sets a private umask for configuration writes.
+
+Use a fresh installation, or restore a backup into `Config.php`, `Person/` and
+`Family/` on the disk with UID 33 ownership. Existing local configuration or
+photos cause startup to stop so migration cannot silently discard them. Follow
+the [migration steps](paas/README.md#image-prerequisite) to restore the database
+separately, update connection settings, and remove legacy mounts. Back up
+this disk together with the database; it contains credentials and personal data.
+The production Compose mounts work independently of this opt-in.
+
 ## Validation
 
 ```bash
 node --test tests/docker/test-release-context.test.js
 node docker/prepare-release-context.js ChurchCRM-7.7.0.zip build-context
 mkdir -p build-context/apache
-cp docker/apache/default.conf build-context/apache/default.conf
+cp docker/apache/* build-context/apache/
 docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:apache build-context
 docker build --target prod -f docker/Dockerfile.churchcrm-fpm-php8 -t churchcrm-check:fpm build-context
 node tests/docker/test-production-image.js churchcrm-check:apache apache
 node tests/docker/test-production-image.js churchcrm-check:fpm fpm
+docker build --pull -f docker/paas/render/Dockerfile -t churchcrm-check:render .
+node tests/docker/test-production-image.js churchcrm-check:render apache --root-bootstrap
 ```
 
 The PR validation workflow repeats these builds on amd64 without registry

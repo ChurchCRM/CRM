@@ -148,8 +148,30 @@ jobs:
 
       # Rolling branch: while the terms PR is open, each later burst updates the same PR, so it always
       # shows everything master has not merged yet. GITHUB_TOKEN: the PR still needs a person's merge.
-      - name: Open or update the terms PR
+      # A forced run sets has_changes even when the build changed nothing publishable; handing
+      # create-pull-request an empty change set fails the run, so gate it on real file changes in
+      # the paths it would commit: a meaningful messages.po diff (header timestamps do not count)
+      # or any change under the queue, context or catalog paths.
+      - name: Check for publishable changes
+        id: check_publishable
         if: steps.check_changes.outputs.has_changes == 'true'
+        run: |
+          po_tmp="$(mktemp)"
+          GITHUB_OUTPUT="$po_tmp" node locale/scripts/lib/locale-po-changes.js
+          publishable=false
+          if grep -q 'has_changes=true' "$po_tmp"; then
+            publishable=true
+          fi
+          if [ -n "$(git status --porcelain -- locale/terms/missing locale/terms/context.json src/locale/i18n)" ]; then
+            publishable=true
+          fi
+          echo "publishable=$publishable" >> "$GITHUB_OUTPUT"
+          if [ "$publishable" = "false" ]; then
+            echo "Nothing publishable in the terms PR paths; the terms PR step is skipped."
+          fi
+
+      - name: Open or update the terms PR
+        if: steps.check_publishable.outputs.publishable == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ github.token }}
