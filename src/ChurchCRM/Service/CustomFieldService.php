@@ -324,6 +324,61 @@ class CustomFieldService
     }
 
     /**
+     * Compares two families' family custom field values, in display order. A value only the
+     * second family holds is a fill; two different values are a conflict.
+     *
+     * @return array{conflicts: list<array{id: string, name: string, winner: string, duplicate: string}>, fills: list<array{id: string, name: string, value: string}>}
+     */
+    public function compareFamilyValues(int $winnerId, int $duplicateId): array
+    {
+        $winner = $this->getFamilyValues($winnerId);
+        $duplicate = $this->getFamilyValues($duplicateId);
+        $result = ['conflicts' => [], 'fills' => []];
+        foreach ($this->getVisibleFamilyFields() as $field) {
+            $id = $field->getField();
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            $duplicateValue = trim((string) ($duplicate[$id] ?? ''));
+            if ($duplicateValue === '' || $duplicateValue === $winnerValue) {
+                continue;
+            }
+            $display = fn (string $value): string => (string) CustomFieldUtils::display((int) $field->getTypeId(), $value, $field->getCustomSpecial());
+            if ($winnerValue === '') {
+                $result['fills'][] = ['id' => $id, 'name' => $field->getName(), 'value' => $display($duplicateValue)];
+            } else {
+                $result['conflicts'][] = ['id' => $id, 'name' => $field->getName(), 'winner' => $display($winnerValue), 'duplicate' => $display($duplicateValue)];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Gives the winning family each family custom field value it lacks from the duplicate
+     * family, and the duplicate's value for the conflicting fields listed in $takeFromDuplicate.
+     *
+     * @param string[] $takeFromDuplicate field ids (c1, c2, ...)
+     */
+    public function mergeFamilyValues(int $winnerId, int $duplicateId, array $takeFromDuplicate): void
+    {
+        $winner = $this->getFamilyValues($winnerId);
+        $duplicate = $this->getFamilyValues($duplicateId);
+        $values = [];
+        foreach ($duplicate as $id => $value) {
+            $value = trim((string) $value);
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            if ($value !== '' && ($winnerValue === '' || in_array($id, $takeFromDuplicate, true))) {
+                $values[$id] = $value;
+            }
+        }
+        if ($values === []) {
+            return;
+        }
+
+        $this->ensureFamilyRow($winnerId);
+        $this->updateColumns('family_custom', 'fam_ID', $winnerId, $values);
+    }
+
+    /**
      * Makes sure a family has a row for its custom field values.
      */
     public function ensureFamilyRow(int $familyId): void

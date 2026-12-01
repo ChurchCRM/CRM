@@ -315,6 +315,10 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                             <i class="fa-solid fa-power-off me-2"></i><?= ($family->isActive() ? gettext('Set Inactive') : gettext('Set Active')) ?>
                         </a>
                     <?php } ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" id="mergeDuplicateFamily" href="<?= SystemURLs::getRootPath() ?>/admin/families/merge?winner=<?= (int) $family->getId() ?>"><i class="fa-solid fa-code-merge me-2"></i><?= gettext('Merge a Duplicate Family') ?></a>
+                    <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
                         <div class="dropdown-divider"></div>
                         <button type="button" class="dropdown-item text-danger delete-family" id="deleteFamilyBtn" data-family_id="<?= $family->getId() ?>" data-family_name="<?= InputUtils::escapeAttribute($family->getName()) ?>">
