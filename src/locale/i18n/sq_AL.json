@@ -7138,5 +7138,15 @@
   "What moves to %s": "Çfarë zhvendoset te %s",
   "Who attended over a date range, with the attendance percentage of each person": "Kush mori pjesë gjatë një intervali datash, me përqindjen e pjesëmarrjes së secilit person",
   "With a group chosen, events linked only to other groups are not counted.": "Me një grup të zgjedhur, ngjarjet e lidhura vetëm me grupe të tjera nuk numërohen.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ju jeni identifikuar si rekordi i dyfishtë. Bashkojeni ndërsa jeni identifikuar si një administrator tjetër, ose mbani në vend të kësaj rekordin tuaj."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ju jeni identifikuar si rekordi i dyfishtë. Bashkojeni ndërsa jeni identifikuar si një administrator tjetër, ose mbani në vend të kësaj rekordin tuaj.",
+  "Active families with no active people": "Familje aktive pa njerëz aktivë",
+  "Active people in deactivated families": "Njerëz aktivë në familje të çaktivizuara",
+  "External Family ID": "ID e jashtme e familjes",
+  "External Family ID can be at most %d characters. This one has %d.": "ID e jashtme e familjes mund të jetë më së shumti %d karaktere. Kjo ka %d.",
+  "Families and people whose active status disagrees": "Familje dhe njerëz, statusi aktiv i të cilëve nuk përputhet",
+  "Family is active, but everyone in it is deceased or deactivated": "Familja është aktive, por të gjithë në të janë të ndjerë ose të çaktivizuar",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Asgjë nuk u importua. Korrigjoni këto rreshta në skedarin tuaj dhe ngarkojeni përsëri.",
+  "Person is active, but their family is deactivated": "Personi është aktiv, por familja e tij është e çaktivizuar",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rreshti %d, kolona \"%s\" (ID e jashtme e familjes): %d karaktere, kufiri është %d.",
+  "Status Mismatches": "Mospërputhje të statusit"
 }

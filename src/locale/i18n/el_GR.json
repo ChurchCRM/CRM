@@ -7138,5 +7138,15 @@
   "What moves to %s": "Τι μετακινείται στο %s",
   "Who attended over a date range, with the attendance percentage of each person": "Ποιοι παρευρέθηκαν σε ένα εύρος ημερομηνιών, με το ποσοστό παρουσίας κάθε ατόμου",
   "With a group chosen, events linked only to other groups are not counted.": "Με επιλεγμένη μια ομάδα, οι εκδηλώσεις που συνδέονται μόνο με άλλες ομάδες δεν υπολογίζονται.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Είστε συνδεδεμένοι ως η διπλότυπη εγγραφή. Συγχωνεύστε την ενώ είστε συνδεδεμένοι ως άλλος διαχειριστής ή διατηρήστε αντ' αυτού τη δική σας εγγραφή."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Είστε συνδεδεμένοι ως η διπλότυπη εγγραφή. Συγχωνεύστε την ενώ είστε συνδεδεμένοι ως άλλος διαχειριστής ή διατηρήστε αντ' αυτού τη δική σας εγγραφή.",
+  "Active families with no active people": "Ενεργές οικογένειες χωρίς ενεργά μέλη",
+  "Active people in deactivated families": "Ενεργά μέλη σε απενεργοποιημένες οικογένειες",
+  "External Family ID": "Εξωτερικό αναγνωριστικό οικογένειας",
+  "External Family ID can be at most %d characters. This one has %d.": "Το εξωτερικό αναγνωριστικό οικογένειας μπορεί να έχει το πολύ %d χαρακτήρες. Αυτό έχει %d.",
+  "Families and people whose active status disagrees": "Οικογένειες και μέλη των οποίων η κατάσταση ενεργοποίησης διαφωνεί",
+  "Family is active, but everyone in it is deceased or deactivated": "Η οικογένεια είναι ενεργή, αλλά όλοι σε αυτήν είναι αποβιώσαντες ή απενεργοποιημένοι",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Δεν εισήχθη τίποτα. Διορθώστε αυτές τις γραμμές στο αρχείο σας και μεταφορτώστε το ξανά.",
+  "Person is active, but their family is deactivated": "Το μέλος είναι ενεργό, αλλά η οικογένειά του είναι απενεργοποιημένη",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Γραμμή %d, στήλη \"%s\" (Εξωτερικό αναγνωριστικό οικογένειας): %d χαρακτήρες, το όριο είναι %d.",
+  "Status Mismatches": "Αναντιστοιχίες κατάστασης"
 }

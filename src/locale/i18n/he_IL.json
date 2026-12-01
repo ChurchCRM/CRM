@@ -7138,5 +7138,15 @@
   "What moves to %s": "מה עובר אל %s",
   "Who attended over a date range, with the attendance percentage of each person": "מי השתתף בטווח תאריכים, עם אחוז הנוכחות של כל אדם",
   "With a group chosen, events linked only to other groups are not counted.": "כאשר נבחרה קבוצה, אירועים המקושרים רק לקבוצות אחרות אינם נספרים.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "אתם מחוברים כרשומה הכפולה. מזגו אותה כשאתם מחוברים כמנהל מערכת אחר, או שמרו במקום זאת את הרשומה שלכם."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "אתם מחוברים כרשומה הכפולה. מזגו אותה כשאתם מחוברים כמנהל מערכת אחר, או שמרו במקום זאת את הרשומה שלכם.",
+  "Active families with no active people": "משפחות פעילות ללא אנשים פעילים",
+  "Active people in deactivated families": "אנשים פעילים במשפחות מושבתות",
+  "External Family ID": "מזהה משפחה חיצוני",
+  "External Family ID can be at most %d characters. This one has %d.": "מזהה משפחה חיצוני יכול להכיל לכל היותר %d תווים. זה מכיל %d.",
+  "Families and people whose active status disagrees": "משפחות ואנשים שסטטוס הפעילות שלהם אינו תואם",
+  "Family is active, but everyone in it is deceased or deactivated": "המשפחה פעילה, אך כל מי שבה נפטר או הושבת",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "דבר לא יובא. תקנו שורות אלה בקובץ שלכם והעלו אותו שוב.",
+  "Person is active, but their family is deactivated": "האדם פעיל, אך משפחתו מושבתת",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "שורה %d, עמודה \"%s\" (מזהה משפחה חיצוני): %d תווים, המגבלה היא %d.",
+  "Status Mismatches": "אי-התאמות סטטוס"
 }
