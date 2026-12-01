@@ -1,150 +1,158 @@
 {
-    "$comment": "Who may use raw SQL / cy.dbQuery() under cypress/ (#10377). approved: a dedicated schema spec or a fixture/reset utility, never an ordinary behavior spec. baseline: what each existing spec used when the guard arrived; it only goes down. Checked by npm run lint.",
-    "approved": {
-        "cypress/configs/_shared.ts": {
-            "kind": "fixture",
-            "reason": "Defines the db:query task behind cy.dbQuery()."
-        },
-        "cypress/configs/row-count-guard.ts": {
-            "kind": "fixture",
-            "reason": "Read-only row counts for the test-database drift guard (#9769)."
-        },
-        "cypress/e2e/api/private/admin/private.admin.family-email-move.spec.js": {
-            "kind": "schema",
-            "reason": "Migration spec for the 7.8.3 family email move and the 7.9.0 drop of fam_Email: the app no longer writes a family email, so the fixtures, the upgrade blocks and the marker table are reached in SQL."
-        },
-        "cypress/e2e/api/private/admin/private.admin.portal-calendar-upgrade.spec.js": {
-            "kind": "schema",
-            "reason": "Migration spec for the 7.8.3 block that retires bPortalShowCalendar: the application no longer reads or writes the switch, so its pre-upgrade config row and the upgrade block are reached in SQL."
-        },
-        "cypress/e2e/api/private/admin/private.admin.member-sign-in-cutover.spec.js": {
-            "kind": "schema",
-            "reason": "Migration spec for the 7.8.3 release-day cutover (member sign-in row 13): the application no longer makes self-service accounts, so the pre-upgrade accounts, their per-user rows, the history that names them and the upgrade block are reached in SQL."
-        },
-        "cypress/e2e/api/private/admin/private.admin.user-settings-cascade.spec.js": {
-            "kind": "schema",
-            "reason": "Schema spec for #8672: the user_settings foreign key, its ON DELETE CASCADE and the 7.8.5 upgrade block that removes orphaned settings have no HTTP surface."
-        },
-        "cypress/e2e/api/private/standard/private.portal.signin-schema.spec.js": {
-            "kind": "schema",
-            "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
-        },
-        "cypress/e2e/api/private/standard/private.volunteer.setup.spec.js": {
-            "kind": "schema",
-            "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
-        },
-        "cypress/support/api-commands.js": {
-            "kind": "fixture",
-            "reason": "Registers cy.dbQuery()."
-        },
-        "cypress/support/member-sign-in.js": {
-            "kind": "fixture",
-            "reason": "Member sign-in row 5 (#10463): turns member sign-in on, ends the sign-in throttle windows and reads the sign-in audit and requests, none of which has an HTTP surface until row 9."
-        },
-        "cypress/support/install-age.js": {
-            "kind": "fixture",
-            "reason": "Setup Dashboard (#11802): install age is time passing. The installer writes the first version_ver row and no route moves it."
-        },
-        "cypress/support/member-sign-in-fixtures.js": {
-            "kind": "fixture",
-            "reason": "Sign-in fixtures for states no HTTP route writes, including WebAuthn passkeys, legacy migration data, unavailable languages and staff with no saved language, plus time-based states and cleanup."
-        },
-        "cypress/support/member-session.js": {
-            "kind": "fixture",
-            "reason": "Member sign-in row 13 (#10463): opens the member rule for a spec that acts as a member and puts the seed's settings back after it; members have no account to sign in with since the cutover."
-        },
-        "cypress/support/remembered-device.js": {
-            "kind": "fixture",
-            "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
-        },
-        "cypress/support/sign-in-audit-retention.js": {
-            "kind": "fixture",
-            "reason": "Member sign-in (#10463): audit rows from weeks ago for the retention spec; only time makes them, and the audit has no HTTP surface until the admin pages."
-        },
-        "cypress/support/sign-in-email-fixtures.js": {
-            "kind": "fixture",
-            "reason": "Member sign-in row 9b (#10463): an address moved from the family email (written only by the 7.8.3 upgrade) or replaced after a sign-in, and the shared personal emails Fix shared emails resolves, have no HTTP surface but the legacy person editor form, which also audits and mails; each spec's seed emails, sign-in rows and grants are put back."
-        },
-        "cypress/support/sign-in-throttle.js": {
-            "kind": "fixture",
-            "reason": "Ends a sign-in throttle window (#10197) so specs need not wait out a 15-minute lockout; the server still decides what an ended window means."
-        },
-        "cypress/support/password-reset-fixtures.js": {
-            "kind": "fixture",
-            "reason": "Deterministic password-reset token fixtures (including legacy/expired links) and exact user/token snapshots and restoration for #10201. Password hashes and token uses have no HTTP read surface; the spec exercises GET and POST through HTTP."
-        },
-        "cypress/support/person-deletion-fixtures.js": {
-            "kind": "fixture",
-            "reason": "Deterministic legacy history fixtures and stored relationship snapshots for #10485 where no complete HTTP surface exists. The behavior spec uses HTTP for supported operations and person/family deletion."
-        }
+  "$comment": "Who may use raw SQL / cy.dbQuery() under cypress/ (#10377). approved: a dedicated schema spec or a fixture/reset utility, never an ordinary behavior spec. baseline: what each existing spec used when the guard arrived; it only goes down. Checked by npm run lint.",
+  "approved": {
+    "cypress/configs/_shared.ts": {
+      "kind": "fixture",
+      "reason": "Defines the db:query task behind cy.dbQuery()."
     },
-    "baseline": {
-        "cypress/e2e/api/private/admin/private.admin.email-change-rules.spec.js": 26,
-        "cypress/e2e/api/private/admin/private.admin.member-portal-lists.spec.js": 29,
-        "cypress/e2e/api/private/admin/private.admin.portal-permissions.spec.js": 17,
-        "cypress/e2e/api/private/plugins/private.portal.plugin-permissions.spec.js": 13,
-        "cypress/e2e/api/private/standard/private.portal.email-change.spec.js": 17,
-        "cypress/e2e/api/private/standard/private.portal.session.spec.js": 19,
-        "cypress/e2e/api/private/standard/private.volunteer.anchored.spec.js": 90,
-        "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
-        "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
-        "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
-        "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
-        "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
-        "cypress/e2e/api/private/standard/private.volunteer.default-team.spec.js": 22,
-        "cypress/e2e/api/private/standard/private.volunteer.e2e-coffee-bar.spec.js": 52,
-        "cypress/e2e/api/private/standard/private.volunteer.e2e-worship.spec.js": 49,
-        "cypress/e2e/api/private/standard/private.volunteer.event-audience.spec.js": 39,
-        "cypress/e2e/api/private/standard/private.volunteer.event-ministry.spec.js": 99,
-        "cypress/e2e/api/private/standard/private.volunteer.generate-guidance.spec.js": 24,
-        "cypress/e2e/api/private/standard/private.volunteer.horizon.spec.js": 78,
-        "cypress/e2e/api/private/standard/private.volunteer.ministry-calendar.spec.js": 51,
-        "cypress/e2e/api/private/standard/private.volunteer.ministry-events.spec.js": 54,
-        "cypress/e2e/api/private/standard/private.volunteer.ministry-group.spec.js": 38,
-        "cypress/e2e/api/private/standard/private.volunteer.ministry-page.spec.js": 58,
-        "cypress/e2e/api/private/standard/private.volunteer.notifications.spec.js": 141,
-        "cypress/e2e/api/private/standard/private.volunteer.pools-qualifications.spec.js": 32,
-        "cypress/e2e/api/private/standard/private.volunteer.recruiting.spec.js": 15,
-        "cypress/e2e/api/private/standard/private.volunteer.schedule-defaults.spec.js": 65,
-        "cypress/e2e/api/private/standard/private.volunteer.schedule.spec.js": 58,
-        "cypress/e2e/api/private/standard/private.volunteer.self-service.spec.js": 58,
-        "cypress/e2e/api/private/standard/private.volunteer.setup-api.spec.js": 65,
-        "cypress/e2e/api/private/standard/private.volunteer.staff-after-create.spec.js": 51,
-        "cypress/e2e/api/private/standard/private.volunteer.sunday-school-switch.spec.js": 32,
-        "cypress/e2e/api/private/standard/private.volunteer.swap.spec.js": 60,
-        "cypress/e2e/api/private/standard/private.volunteer.team-class.spec.js": 44,
-        "cypress/e2e/api/private/standard/private.volunteer.team-leader.spec.js": 37,
-        "cypress/e2e/ui-admin/admin.csvimport-email-audit.spec.js": 7,
-        "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
-        "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.anchored.spec.js": 17,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.calendar-grants.spec.js": 27,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.generate-guidance.spec.js": 8,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.menu.spec.js": 4,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-events.spec.js": 22,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-2.spec.js": 11,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-3.spec.js": 12,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-4.spec.js": 7,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.occurrence.spec.js": 10,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.staffing-labels.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.staffing.spec.js": 18,
-        "cypress/e2e/ui-admin/admin.volunteer-v2.sunday-school.spec.js": 15,
-        "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,
-        "cypress/e2e/ui/groups/volunteer-v2.e2e.spec.js": 45,
-        "cypress/e2e/ui/people/volunteer-v2.member.spec.js": 47,
-        "cypress/e2e/ui/portal/member.portal-calendar-legend.spec.js": 9,
-        "cypress/e2e/ui/portal/member.portal-opportunities-layout.spec.js": 31,
-        "cypress/e2e/ui/portal/member.portal-passkeys.spec.js": 11,
-        "cypress/e2e/ui/portal/member.portal-remembered-devices.spec.js": 6,
-        "cypress/e2e/ui/portal/member.portal-sign-in-email.spec.js": 1,
-        "cypress/e2e/ui/portal/member.portal-sign-in-refusals.spec.js": 1,
-        "cypress/e2e/ui/portal/member.portal-teams.spec.js": 39,
-        "cypress/e2e/ui/portal/member.portal-volunteer.spec.js": 46,
-        "cypress/e2e/ui/portal/portal.e2e-member-week.spec.js": 42,
-        "cypress/e2e/ui/portal/portal.e2e-team-leader.spec.js": 37,
-        "cypress/e2e/ui/session/session.empty-password.spec.js": 8
+    "cypress/configs/row-count-guard.ts": {
+      "kind": "fixture",
+      "reason": "Read-only row counts for the test-database drift guard (#9769)."
+    },
+    "cypress/e2e/api/private/admin/private.admin.family-email-move.spec.js": {
+      "kind": "schema",
+      "reason": "Migration spec for the 7.8.3 family email move and the 7.9.0 drop of fam_Email: the app no longer writes a family email, so the fixtures, the upgrade blocks and the marker table are reached in SQL."
+    },
+    "cypress/e2e/api/private/admin/private.admin.portal-calendar-upgrade.spec.js": {
+      "kind": "schema",
+      "reason": "Migration spec for the 7.8.3 block that retires bPortalShowCalendar: the application no longer reads or writes the switch, so its pre-upgrade config row and the upgrade block are reached in SQL."
+    },
+    "cypress/e2e/api/private/admin/private.admin.member-sign-in-cutover.spec.js": {
+      "kind": "schema",
+      "reason": "Migration spec for the 7.8.3 release-day cutover (member sign-in row 13): the application no longer makes self-service accounts, so the pre-upgrade accounts, their per-user rows, the history that names them and the upgrade block are reached in SQL."
+    },
+    "cypress/e2e/api/private/admin/private.admin.user-settings-cascade.spec.js": {
+      "kind": "schema",
+      "reason": "Schema spec for #8672: the user_settings foreign key, its ON DELETE CASCADE and the 7.8.5 upgrade block that removes orphaned settings have no HTTP surface."
+    },
+    "cypress/e2e/api/private/standard/private.portal.signin-schema.spec.js": {
+      "kind": "schema",
+      "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
+    },
+    "cypress/e2e/api/private/standard/private.volunteer.setup.spec.js": {
+      "kind": "schema",
+      "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
+    },
+    "cypress/support/api-commands.js": {
+      "kind": "fixture",
+      "reason": "Registers cy.dbQuery()."
+    },
+    "cypress/support/people-status-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
+    },
+    "cypress/support/member-sign-in.js": {
+      "kind": "fixture",
+      "reason": "Member sign-in row 5 (#10463): turns member sign-in on, ends the sign-in throttle windows and reads the sign-in audit and requests, none of which has an HTTP surface until row 9."
+    },
+    "cypress/support/install-age.js": {
+      "kind": "fixture",
+      "reason": "Setup Dashboard (#11802): install age is time passing. The installer writes the first version_ver row and no route moves it."
+    },
+    "cypress/support/member-sign-in-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Sign-in fixtures for states no HTTP route writes (Member sign-in, #10463 and #10377): a passkey, which only a WebAuthn ceremony registers; a remembered device with a chosen label; the 7.8.3 family email move rows; legacy migration data; a person awaiting review; an inactive family whose people are still active; a stored grant the give API refuses; a language the profile page no longer offers and staff with no saved language; plus time-based states (a grant's last day, an expired link or sign-in request, old audit rows, past sign-ins and confirmations) and the resets that remove them."
+    },
+    "cypress/support/member-session.js": {
+      "kind": "fixture",
+      "reason": "Member sign-in row 13 (#10463): opens the member rule for a spec that acts as a member and puts the seed's settings back after it; members have no account to sign in with since the cutover."
+    },
+    "cypress/support/remembered-device.js": {
+      "kind": "fixture",
+      "reason": "Member sign-in (#10463): ends the one-minute grace of a remembered device's replaced token, so specs need not wait it out; the server still decides what an ended grace means."
+    },
+    "cypress/support/sign-in-audit-retention.js": {
+      "kind": "fixture",
+      "reason": "Member sign-in (#10463): audit rows from weeks ago for the retention spec; only time makes them, and the audit has no HTTP surface until the admin pages."
+    },
+    "cypress/support/sign-in-email-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Member sign-in row 9b (#10463): an address moved from the family email (written only by the 7.8.3 upgrade) or replaced after a sign-in, and the shared personal emails Fix shared emails resolves, have no HTTP surface but the legacy person editor form, which also audits and mails; each spec's seed emails, sign-in rows and grants are put back."
+    },
+    "cypress/support/sign-in-throttle.js": {
+      "kind": "fixture",
+      "reason": "Ends a sign-in throttle window (#10197) so specs need not wait out a 15-minute lockout; the server still decides what an ended window means."
+    },
+    "cypress/support/password-reset-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Deterministic password-reset token fixtures (including legacy/expired links) and exact user/token snapshots and restoration for #10201. Password hashes and token uses have no HTTP read surface; the spec exercises GET and POST through HTTP."
+    },
+    "cypress/support/person-deletion-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Deterministic legacy history fixtures and stored relationship snapshots for #10485 where no complete HTTP surface exists. The behavior spec uses HTTP for supported operations and person/family deletion."
+    },
+    "cypress/support/person-merge-fixtures.js": {
+      "kind": "fixture",
+      "reason": "Person merge (#12115): a volunteer assignment and qualification and a fundraiser paddle number on each duplicate, and their person references after the merge. The test stack seeds no volunteer schedule and these rows have no HTTP read by person; the merge itself, notes, attendance, groups and giving go through HTTP."
     }
+  },
+  "baseline": {
+    "cypress/e2e/api/private/admin/private.admin.email-change-rules.spec.js": 26,
+    "cypress/e2e/api/private/admin/private.admin.member-portal-lists.spec.js": 29,
+    "cypress/e2e/api/private/admin/private.admin.portal-permissions.spec.js": 17,
+    "cypress/e2e/api/private/plugins/private.portal.plugin-permissions.spec.js": 13,
+    "cypress/e2e/api/private/standard/private.portal.email-change.spec.js": 17,
+    "cypress/e2e/api/private/standard/private.portal.session.spec.js": 19,
+    "cypress/e2e/api/private/standard/private.volunteer.anchored.spec.js": 90,
+    "cypress/e2e/api/private/standard/private.volunteer.assignment.spec.js": 67,
+    "cypress/e2e/api/private/standard/private.volunteer.authorization.spec.js": 45,
+    "cypress/e2e/api/private/standard/private.volunteer.calendar-grants.spec.js": 43,
+    "cypress/e2e/api/private/standard/private.volunteer.class-events.spec.js": 84,
+    "cypress/e2e/api/private/standard/private.volunteer.dashboard.spec.js": 54,
+    "cypress/e2e/api/private/standard/private.volunteer.default-team.spec.js": 22,
+    "cypress/e2e/api/private/standard/private.volunteer.e2e-coffee-bar.spec.js": 52,
+    "cypress/e2e/api/private/standard/private.volunteer.e2e-worship.spec.js": 49,
+    "cypress/e2e/api/private/standard/private.volunteer.event-audience.spec.js": 39,
+    "cypress/e2e/api/private/standard/private.volunteer.event-ministry.spec.js": 99,
+    "cypress/e2e/api/private/standard/private.volunteer.generate-guidance.spec.js": 24,
+    "cypress/e2e/api/private/standard/private.volunteer.horizon.spec.js": 78,
+    "cypress/e2e/api/private/standard/private.volunteer.ministry-calendar.spec.js": 51,
+    "cypress/e2e/api/private/standard/private.volunteer.ministry-events.spec.js": 54,
+    "cypress/e2e/api/private/standard/private.volunteer.ministry-group.spec.js": 38,
+    "cypress/e2e/api/private/standard/private.volunteer.ministry-page.spec.js": 58,
+    "cypress/e2e/api/private/standard/private.volunteer.notifications.spec.js": 141,
+    "cypress/e2e/api/private/standard/private.volunteer.pools-qualifications.spec.js": 32,
+    "cypress/e2e/api/private/standard/private.volunteer.recruiting.spec.js": 15,
+    "cypress/e2e/api/private/standard/private.volunteer.schedule-defaults.spec.js": 65,
+    "cypress/e2e/api/private/standard/private.volunteer.schedule.spec.js": 58,
+    "cypress/e2e/api/private/standard/private.volunteer.self-service.spec.js": 58,
+    "cypress/e2e/api/private/standard/private.volunteer.setup-api.spec.js": 65,
+    "cypress/e2e/api/private/standard/private.volunteer.staff-after-create.spec.js": 51,
+    "cypress/e2e/api/private/standard/private.volunteer.sunday-school-switch.spec.js": 32,
+    "cypress/e2e/api/private/standard/private.volunteer.swap.spec.js": 60,
+    "cypress/e2e/api/private/standard/private.volunteer.team-class.spec.js": 44,
+    "cypress/e2e/api/private/standard/private.volunteer.team-leader.spec.js": 37,
+    "cypress/e2e/ui-admin/admin.csvimport-email-audit.spec.js": 7,
+    "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
+    "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
+    "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.anchored.spec.js": 17,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.calendar-grants.spec.js": 27,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.generate-guidance.spec.js": 8,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.menu.spec.js": 4,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-events.spec.js": 22,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-2.spec.js": 11,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-3.spec.js": 12,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.ministry-page-4.spec.js": 7,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.occurrence.spec.js": 10,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.staffing-labels.spec.js": 6,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.staffing.spec.js": 18,
+    "cypress/e2e/ui-admin/admin.volunteer-v2.sunday-school.spec.js": 15,
+    "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,
+    "cypress/e2e/ui/groups/volunteer-v2.e2e.spec.js": 45,
+    "cypress/e2e/ui/people/volunteer-v2.member.spec.js": 47,
+    "cypress/e2e/ui/portal/member.portal-calendar-legend.spec.js": 9,
+    "cypress/e2e/ui/portal/member.portal-opportunities-layout.spec.js": 31,
+    "cypress/e2e/ui/portal/member.portal-passkeys.spec.js": 11,
+    "cypress/e2e/ui/portal/member.portal-remembered-devices.spec.js": 6,
+    "cypress/e2e/ui/portal/member.portal-sign-in-email.spec.js": 1,
+    "cypress/e2e/ui/portal/member.portal-sign-in-refusals.spec.js": 1,
+    "cypress/e2e/ui/portal/member.portal-teams.spec.js": 39,
+    "cypress/e2e/ui/portal/member.portal-volunteer.spec.js": 46,
+    "cypress/e2e/ui/portal/portal.e2e-member-week.spec.js": 42,
+    "cypress/e2e/ui/portal/portal.e2e-team-leader.spec.js": 37,
+    "cypress/e2e/ui/session/session.empty-password.spec.js": 8
+  }
 }

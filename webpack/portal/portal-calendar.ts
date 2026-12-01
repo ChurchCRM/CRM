@@ -25,6 +25,7 @@ import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/forma/theme.css";
 import "fullcalendar/themes/forma/palettes/blue.css";
 import { applyFcLocale } from "../common/fc-locale";
+import { strictMonthOptions, strictWhilePrinting } from "../common/fc-strict-month";
 import { initCalendarSubscription } from "./portal-calendar-subscribe";
 import { reloadWhenSignedOut } from "./portal-session";
 
@@ -56,6 +57,8 @@ interface PortalCalendarConfig {
   eventsUrl: string;
   timeZone: string;
   maxWindowDays: number;
+  strictMonth: boolean;
+  strictPrint: boolean;
   /** The member's own subscription (design §5.3, "Subscribing"). */
   subscriptionUrl: string;
   subscriptionResetUrl: string;
@@ -278,6 +281,7 @@ function initCalendar(): void {
 
   const calendar = new Calendar(grid, {
     plugins: [formaTheme],
+    ...strictMonthOptions(settings.strictMonth),
     initialView: isNarrow ? "listMonth" : "dayGridMonth",
     headerToolbar: {
       start: "prev,next today",
@@ -328,6 +332,7 @@ function initCalendar(): void {
   });
 
   wireDetailClose();
+  strictWhilePrinting(() => calendar, settings);
 
   // The Subscribe dialog is independent of FullCalendar — it only needs the
   // two endpoints — but it lives on this page, so it is wired up here.

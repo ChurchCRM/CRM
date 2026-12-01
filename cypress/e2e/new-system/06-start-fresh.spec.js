@@ -18,8 +18,26 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     const newPassword = 'Cypress@01!';
     let backupFile;
 
+    // Start Fresh (and Restore) return to /session/begin as soon as the
+    // redirect lands, but the fresh schema reinstall can still be settling:
+    // on master run 46314343538 the first GET /session/begin after
+    // start-fresh answered 500 for about a second (concurrent requests raced
+    // the Bootstrapper's reinstall) and 200 immediately after. cy.visit()
+    // treats that 500 as a hard failure, so poll until the page answers 200
+    // before visiting it.
+    const waitForSignInPage = (attempt = 1) => {
+        cy.request({ url: '/session/begin', failOnStatusCode: false }).then((resp) => {
+            if (resp.status !== 200) {
+                expect(attempt, 'sign-in page still not ready after 30 polls').to.be.lessThan(30);
+                cy.wait(1000);
+                waitForSignInPage(attempt + 1);
+            }
+        });
+    };
+
     const signIn = (password) => {
         cy.clearCookies();
+        waitForSignInPage();
         cy.visit('/session/begin');
         cy.get('input[name=User]', { timeout: 15000 }).type(username);
         cy.get('input[name=Password]').type(`${password}{enter}`);

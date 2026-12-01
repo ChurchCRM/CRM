@@ -1,0 +1,140 @@
+/// <reference types="cypress" />
+
+/**
+ * Strict month settings: the Month view and the printed calendar show only their month's days.
+ * https://github.com/ChurchCRM/CRM/issues/9573
+ */
+const MONTH = "2031-03";
+// March 2031 starts on a Saturday and ends on a Monday, so its grid has days on both sides.
+const LEADING_DAY = "2031-02-28";
+const TRAILING_DAY = "2031-04-02";
+const PREFIX = "STRICTMONTH";
+const CROSSING = `${PREFIX} Retreat`;
+const NEXT_MONTH = `${PREFIX} April Only`;
+const SETTINGS = ["bCalendarStrictMonth", "bCalendarStrictPrint"];
+
+const day = (grid, isoDay) => cy.get(`${grid} [data-date="${isoDay}"]`);
+
+const setStrict = (month, print) => {
+    cy.setSystemConfig("bCalendarStrictMonth", month ? "1" : "0");
+    cy.setSystemConfig("bCalendarStrictPrint", print ? "1" : "0");
+    cy.setupAdminSession();
+};
+
+const assertStrict = (grid) => {
+    day(grid, `${MONTH}-01`).should("exist");
+    day(grid, `${MONTH}-31`).should("exist");
+    day(grid, LEADING_DAY).should("not.exist");
+    day(grid, TRAILING_DAY).should("not.exist");
+    cy.get(grid).should("contain", CROSSING).and("not.contain", NEXT_MONTH);
+};
+
+const assertAdjacentDays = (grid) => {
+    day(grid, LEADING_DAY).should("exist");
+    day(grid, TRAILING_DAY).should("exist");
+    cy.get(grid).should("contain", CROSSING).and("contain", NEXT_MONTH);
+};
+
+const openMonthView = () => {
+    cy.visit("event/calendars");
+    cy.window({ timeout: 20000 }).should((win) => {
+        expect(win.CRM.fullcalendar, "calendar").to.exist;
+    });
+    cy.get(".calendarSelectionBox").should("exist");
+    cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+};
+
+const openPrintView = () => {
+    cy.visit(`event/calendars/print?month=${MONTH}&calendars=user-1`);
+    cy.get('#calendarPrintSheet[data-loaded="true"]', { timeout: 20000 }).should("exist");
+};
+
+describe("Administrator keeps each calendar month on its own sheet", () => {
+    const original = {};
+    const eventTitles = [CROSSING, NEXT_MONTH];
+
+    before(() => {
+        cy.rememberTestEnv(["admin.api.key"]);
+        SETTINGS.forEach((name) => {
+            cy.getSystemConfig(name).then((value) => {
+                original[name] = value;
+            });
+        });
+        [
+            [CROSSING, `${LEADING_DAY}T10:00:00`, `${MONTH}-02T11:00:00`],
+            [NEXT_MONTH, `${TRAILING_DAY}T10:00:00`, `${TRAILING_DAY}T11:00:00`],
+        ].forEach(([Title, Start, End]) => {
+            cy.makePrivateAdminAPICall("POST", "/api/events", {
+                Title,
+                Type: 1,
+                Start,
+                End,
+                PinnedCalendars: [1],
+            });
+        });
+    });
+
+    after(() => {
+        SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
+        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then(({ body }) => {
+            cy.cleanupEvents(body.Events.filter((event) => eventTitles.includes(event.Title)).map((event) => event.Id));
+        });
+    });
+
+    it("saves both settings from the Calendar section of Admin Settings", () => {
+        setStrict(false, false);
+        cy.visit("admin/settings#publicCalendarSettings");
+        cy.get("#publicCalendarSettings .settings-panel-fields").should("not.be.disabled");
+        SETTINGS.forEach((name) => {
+            cy.intercept("POST", `**/admin/api/system/config/${name}`).as(name);
+            cy.get(`#publicCalendarSettings [name="${name}"]`).check({ force: true });
+            cy.wait(`@${name}`).its("response.statusCode").should("eq", 200);
+        });
+        cy.reload();
+        SETTINGS.forEach((name) => cy.get(`#publicCalendarSettings [name="${name}"]`).should("be.checked"));
+    });
+
+    it("shows the adjacent months on screen and on paper while both settings are off", () => {
+        setStrict(false, false);
+
+        openMonthView();
+        assertAdjacentDays("#calendar");
+
+        openPrintView();
+        assertAdjacentDays("#calendarPrintGrid");
+        cy.get("#calendarPrintGrid a").should("not.exist");
+    });
+
+    it("shows only the month on screen with the month setting on, leaving the print view alone", () => {
+        setStrict(true, false);
+
+        openMonthView();
+        assertStrict("#calendar");
+
+        openPrintView();
+        assertAdjacentDays("#calendarPrintGrid");
+    });
+
+    it("prints only the month with the print setting on, from the print view and the browser's print", () => {
+        setStrict(false, true);
+
+        openMonthView();
+        assertAdjacentDays("#calendar");
+        cy.window().then((win) => win.dispatchEvent(new win.Event("beforeprint")));
+        assertStrict("#calendar");
+        cy.window().then((win) => win.dispatchEvent(new win.Event("afterprint")));
+        assertAdjacentDays("#calendar");
+
+        // Cypress cannot follow window.print(), so stop at the page the Print button opens.
+        cy.get("#calendarPrintLink").click();
+        cy.location("pathname").should("match", /\/event\/calendars\/print$/);
+        cy.location("search").should("include", `month=${MONTH}`).and("include", "user-1");
+        cy.get('#calendarPrintSheet[data-loaded="true"]', { timeout: 20000 }).should("exist");
+        assertStrict("#calendarPrintGrid");
+        cy.get("#calendarPrintButton").should("be.enabled");
+
+        cy.get("#calendarPrintNext").click();
+        day("#calendarPrintGrid", TRAILING_DAY).should("exist");
+        day("#calendarPrintGrid", `${MONTH}-31`).should("not.exist");
+    });
+});

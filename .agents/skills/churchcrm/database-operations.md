@@ -15,7 +15,7 @@ Database access uses Perpl ORM Query classes (`perplorm/perpl`, a Propel2 fork).
 - Cast dynamic IDs to `(int)`
 - `=== null` for missing objects
 - Properties through getters: `$obj->getName()`
-- `mysqli_fetch_array()` / `extract()` values are strings: cast to `(int)` before strict comparison (`code-standards.md` → "Strict vs Loose Comparisons")
+- Cast numeric values from string inputs before strict comparison (`code-standards.md` → "Strict vs Loose Comparisons")
 
 ## Perpl Specifics
 
@@ -331,16 +331,32 @@ $schedule->save();
 
 ## DDL
 
-`ALTER TABLE`, `CREATE TABLE`, and `DROP` run through `FunctionsUtils::runQuery()`. Validate interpolated identifiers:
+Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write connection. Validate interpolated identifiers:
 
 ```php
 if (!preg_match('/^c\d+$/', $sField)) {          // custom field columns: c1, c2, ...
     RedirectUtils::redirect('PersonCustomFieldsEditor.php');
 }
-FunctionsUtils::runQuery('ALTER TABLE `person_custom` DROP IF EXISTS `' . $sField . '`');
+Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
+    ->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');
 ```
 
 Table name suffixes take an `(int)` cast (`'groupprop_' . (int)$groupId`). Schema changes: `db-schema-migration.md`.
+
+## New Columns on Core Models: The Upgrade Shadow
+
+Propel builds every query's SELECT list from the model definition. Adding a column to a core model (`Person`, `User`, `Family`) changes every query for that model everywhere, including shipped upgrade scripts. Upgrade scripts run in version order against the database as it exists at their step, but they execute today's model code. A column created by step N therefore breaks every earlier step that queries its model: the query names a column the database does not have yet, throws `Unknown column`, and the step rolls back.
+
+This has bitten twice, both times in `7.8.6-volunteer-v1-removal.php`:
+
+- `usr_IsOwner` (added to `User` by RBAC, created in the 7.8.8 step) broke upgrades from 7.8.5 and older. Fixed by PR #11938: a guarded, idempotent add of the column at the top of the endangered script, so the later step's ALTER no-ops.
+- `per_ExternalID` (added to `Person` in 7.9.0) broke the same script on 6.0.0 upgrades. Fixed by PR #12184: the column is lazy-loaded.
+
+### The rule
+
+- A new column on `Person`, `User`, or `Family` ships **lazy-loaded**: mark it `lazyLoad="true"` in `orm/schema.xml` so it stays out of default SELECT lists and is fetched on first access. A setter for a lazy column that must record a change to `null` force-loads the stored value first (see `Person::setExternalId()`).
+- Eager is the exception: it needs a written justification in the PR that no shipped upgrade step queries the model before the column's creation step, naming the steps checked.
+- When the failure has already shipped, fix it one of two ways: make the column lazy (PR #12184), or guard-add the column idempotently at the top of the earliest endangered upgrade script so the creating step's ALTER no-ops (PR #11938). Never edit a shipped upgrade script's existing statements; prepend only.
 
 ## Files
 
