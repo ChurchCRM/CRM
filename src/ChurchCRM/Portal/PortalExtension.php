@@ -243,18 +243,23 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     /**
      * @param list<array{id: string, label: string, url: string, icon: string}> $nav
      *
-     * @return array{steps: list<array<string, string>>, current: int, total: int, exits: array{install: string, import: string}|null}|null
+     * @return array{steps: list<array<string, string>>, current: int, total: int, exits: list<array{label: string, url: string}>|null}|null
      */
     private function getFirstWalk(array $nav): ?array
     {
         if (!$this->isMemberSession()) {
             return null;
         }
-        $steps = FirstWalkService::portalSteps($nav);
+        // The template builds each link with url(), so only a page of this install gets "Show me".
+        $root = SystemURLs::getRootPath();
+        $steps = array_map(
+            static fn (array $step): array => $step + ['path' => str_starts_with($step['url'], $root . '/') ? substr($step['url'], strlen($root)) : ''],
+            FirstWalkService::portalSteps($nav)
+        );
         // A demo install ends on the two ways to a real one.
         $exits = InstallSetupService::isDemoDataLoaded() ? [
-            'install' => SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk'),
-            'import' => SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk'),
+            ['label' => gettext('Start your own install'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')],
+            ['label' => gettext('Bring your data over'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')],
         ] : null;
         $total = count($steps) + ($exits === null ? 0 : 1);
         $current = FirstWalkService::currentStep(FirstWalkService::stateForPerson(PortalContext::principal()->personId), $total);
