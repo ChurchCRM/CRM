@@ -20,7 +20,12 @@ describe("People Reports for staff users (#10570)", () => {
             cy.visit("/people/reports");
             cy.url().should("include", "/people/reports");
             cy.get("#report-birthdays").should("exist");
+            cy.get('#peopleReports a[href$="/people/reports/status-mismatches"]').should("not.exist");
             cy.get("#report-missing-people").should("exist");
+            cy.get("#peopleReports a.fw-bold").should(($links) => {
+                const titles = [...$links].map((link) => link.textContent.trim());
+                expect(titles).to.deep.equal(titles.toSorted((left, right) => left.localeCompare(right, "en")));
+            });
             cy.get("#report-attendance").should("exist");
 
             cy.visit("/people/reports/birthdays?month=7");
