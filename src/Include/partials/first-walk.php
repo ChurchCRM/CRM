@@ -59,15 +59,9 @@ $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
     <div data-first-walk-step="<?= $firstWalkIndex ?>"<?= $firstWalkIndex === $firstWalk['current'] ? '' : ' class="d-none"' ?>>
       <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Step %1$d of %2$d'), $firstWalkIndex + 1, $firstWalkTotal)) ?></div>
       <h4 class="mb-1"><?= gettext('Ready for your church') ?></h4>
-      <p class="text-secondary mb-3"><?= gettext('Everything here is sample data. Start your own install, or bring the data of your church over.') ?></p>
       <div class="btn-list">
-        <?php if ($currentUser->isAdmin()): ?>
-        <button type="button" class="btn btn-outline-warning js-start-fresh"><?= gettext('Start Fresh') ?></button>
-        <a class="btn btn-outline-primary" data-first-walk-exit href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/admin/import/csv') ?>"><?= gettext('Bring your data over') ?></a>
-        <?php else: ?>
         <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')) ?>"><?= gettext('Start your own install') ?></a>
         <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')) ?>"><?= gettext('Bring your data over') ?></a>
-        <?php endif; ?>
       </div>
     </div>
     <?php endif; ?>

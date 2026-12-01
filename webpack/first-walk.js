@@ -69,18 +69,11 @@ document.addEventListener("click", (event) => {
   if (!panel) return;
 
   const endButton = event.target.closest("[data-first-walk-end]");
-  const exit = event.target.closest("[data-first-walk-exit]");
   if (event.target.closest("[data-first-walk-next]")) {
     const step = Number(panel.dataset.step) + 1;
     showStep(panel, step);
     save(panel, String(step)).catch(() => reportFailure(panel));
   } else if (endButton) {
     end(panel, endButton.dataset.firstWalkEnd).catch(() => {});
-  } else if (exit) {
-    event.preventDefault();
-    end(panel, "finished").then(
-      () => window.location.assign(exit.href),
-      () => {},
-    );
   }
 });
