@@ -10,6 +10,7 @@ use ChurchCRM\Authentication\Requests\LocalUsernamePasswordRequest;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -118,11 +119,15 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Set the LastLogin and Increment the LoginCount
         $date = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+        $isFirstSignIn = (int) $this->currentUser->getLoginCount() === 0;
         $this->currentUser->setLastLogin($date->format('Y-m-d H:i:s'));
         $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');
+        if ($isFirstSignIn) {
+            FirstWalkService::startForNewAccount($this->currentUser);
+        }
 
         // Create the Cart
         $_SESSION['aPeopleCart'] = [];

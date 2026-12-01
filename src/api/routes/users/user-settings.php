@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -59,6 +60,7 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
             'ui.locale' => '/^([a-z]{2,3}(_[A-Za-z0-9]{2,8})*)?$/',
             'ui.table.size' => '/^-?\d{1,4}$/',
             'ui.sidebar.folded' => '/^[01]$/',
+            FirstWalkService::SETTING => FirstWalkService::VALUE_PATTERN,
             'ui.landing' => '/^(people|groups|sundayschool|events|finance|deposits)$/',
             'ui.dashboard.people.days' => '/^(7|14|30|60|90|180)$/',
             'ui.dashboard.finance.range' => '/^(days:(30|90|365)|fy|all)$/',

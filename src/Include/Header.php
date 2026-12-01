@@ -642,6 +642,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     </div><!-- /.page-header -->
     <div class="page-body" id="main-content" tabindex="-1">
       <div class="container-xl">
+<?php require __DIR__ . '/partials/first-walk.php'; ?>
 <?php
 require __DIR__ . '/PageTelemetry.php';
 
