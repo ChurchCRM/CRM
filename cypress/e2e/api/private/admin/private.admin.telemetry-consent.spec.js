@@ -24,6 +24,7 @@ function curl_exec($handle) { return 'Ok'; }
 function curl_getinfo($handle, $option) { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+ini_set('memory_limit', '${level === "default" ? "128M" : "-1"}');
 \ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
 \ChurchCRM\dto\SystemConfig::init();
 $configs = new \ReflectionProperty(\ChurchCRM\dto\SystemConfig::class, 'configs');
@@ -166,6 +167,8 @@ describe("Admin chooses whether to share page usage", () => {
                     expect(JSON.stringify(roleDenial)).not.to.match(/92837465|telemetry-private-user/);
                 }
                 expect(captures.map((capture) => capture.event)).to.deep.eq(level === "full" ? ["page_view", "log_error", "log_error", "log_error", "heartbeat"] : ["log_error", "log_error", "log_error", "log_error", "heartbeat"]);
+                const heartbeat = captures.find((capture) => capture.event === "heartbeat");
+                expect(heartbeat.properties.memory_limit_mb).to.eq(level === "default" ? 128 : -1);
             });
         };
         cy.on("window:before:load", (win) => {

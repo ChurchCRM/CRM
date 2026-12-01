@@ -16,7 +16,7 @@ foreach ($files as $file) {
 }
 
 $run = static function (string $script, string $disabledFunctions = ''): string {
-    $process = proc_open([PHP_BINARY, '-d', 'disable_functions=' . $disabledFunctions, '-r', $script], [
+    $process = proc_open([PHP_BINARY, '-d', 'memory_limit=128M', '-d', 'disable_functions=' . $disabledFunctions, '-r', $script], [
         0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w'],
     ], $pipes);
     Assert::true(is_resource($process));
@@ -52,6 +52,7 @@ try {
                 Assert::match('~' . preg_quote($name, '~') . '</th>\s*<td class="text-danger">Failed</td>~', $html);
             }
             Assert::contains('PHP Session', $html);
+            Assert::match('~PHP memory_limit 256MB or higher</th>\s*<td class="text-warning">Warning</td>~', $html);
             Assert::notContains('Fatal error', $html);
             Assert::notContains('<form', $html);
             Assert::true(file_exists($directory . '/Include/Config.php'));
@@ -110,7 +111,10 @@ try {
         . 'try { require ' . var_export($directory . '/Include/LoadConfigs.php', true) . '; } '
         . 'catch (\\Error $error) { echo json_encode([http_response_code(), $error->getMessage(), gettext("Hello"), ngettext("one", "many", 2), '
         . 'array_values(array_map(fn ($check) => [$check->getName(), $check->isBlocking()], array_filter(\\ChurchCRM\\Service\\AppIntegrityService::getPhpPrerequisites(), fn ($check) => !$check->isPrerequisiteMet())))]); }', 'gettext,_,ngettext,dgettext,bindtextdomain,bind_textdomain_codeset,textdomain');
-    Assert::same([false, 'Bootstrap failed', 'Hello', 'many', [['locale gettext', false]]], json_decode($softOnly, true, 512, JSON_THROW_ON_ERROR));
+    Assert::same([false, 'Bootstrap failed', 'Hello', 'many', [
+        ['PHP memory_limit 256MB or higher', false],
+        ['locale gettext', false],
+    ]], json_decode($softOnly, true, 512, JSON_THROW_ON_ERROR));
 
     $healthy = $run('namespace ChurchCRM; class Bootstrapper { public static function init(...$args) {} public static function isDBCurrent() { return false; } } '
         . 'namespace ChurchCRM\\Service; function extension_loaded($name) { throw new \\Error("Requirements must not run"); } '

@@ -93,6 +93,30 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_NAME').should('be.visible');
         });
 
+        it('shows a low PHP memory warning and lets the installer continue', () => {
+            const memoryCheck = 'PHP memory_limit 256MB or higher';
+            const warning = 'Set PHP memory_limit to at least 256 MB, or ask your web host to change it.';
+            cy.intercept('GET', '**/setup/SystemPrerequisiteCheck', (request) => {
+                request.continue((response) => {
+                    const prerequisite = response.body.find((check) => check.Name === memoryCheck);
+                    expect(prerequisite).to.include({ Satisfied: true, Soft: true, WarningMessage: warning });
+                    prerequisite.Satisfied = false;
+                    response.send({ body: response.body });
+                });
+            }).as('serverCheck');
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck', { status: 'success', files: [] });
+
+            cy.visit('/setup');
+            cy.wait('@serverCheck');
+            cy.get('#status-banner').should('have.class', 'status-warning').and('contain', 'Ready');
+            cy.get('[data-bs-target="#server-details"]').click();
+            cy.contains('#php-extensions tr', memoryCheck).within(() => {
+                cy.contains('Warning').should('be.visible');
+                cy.contains(warning).should('be.visible');
+            });
+            cy.get('#submit-setup').should('be.enabled');
+        });
+
         it('explains missing and changed release files and still allows setup', () => {
             const missing = 'Include/Config.php.example';
             const changed = 'index.php';

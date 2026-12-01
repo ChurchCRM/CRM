@@ -225,6 +225,17 @@ class AppIntegrityService
 
         return [
             new Prerequisite('PHP ' . $requiredPhp . '+', fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
+            new Prerequisite(
+                'PHP memory_limit 256MB or higher',
+                static function (): bool {
+                    $limit = SystemService::getMemoryLimitMb();
+
+                    return $limit === -1.0 || $limit >= 256;
+                },
+                soft: true,
+                warningMessage: gettext('Set PHP memory_limit to at least 256 MB, or ask your web host to change it.'),
+                docsAnchor: 'php-memory-limit',
+            ),
             new Prerequisite('PCRE and UTF-8 Support', fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
             new Prerequisite('Multibyte Encoding', fn (): bool => function_exists('mb_strlen')),
             new Prerequisite('PHP Phar', fn (): bool => class_exists('PharData')),
@@ -244,7 +255,12 @@ class AppIntegrityService
             ),
             new Prerequisite('FileInfo Extension for image manipulation', fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
             new Prerequisite('cURL', fn (): bool => function_exists('curl_init')),
-            new Prerequisite('locale gettext', fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(), true),
+            new Prerequisite(
+                'locale gettext',
+                fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(),
+                soft: true,
+                warningMessage: gettext('Some text will stay in English until the gettext PHP extension is enabled.'),
+            ),
             new Prerequisite('PHP ZipArchive', fn (): bool => class_exists('ZipArchive')),
         ];
     }
