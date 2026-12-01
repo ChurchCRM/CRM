@@ -28,6 +28,16 @@ class ApprovedPluginRegistry
     /** Required keys on every entry. */
     private const REQUIRED_KEYS = ['id', 'name', 'version', 'downloadUrl', 'sha256', 'risk', 'riskSummary'];
 
+    /**
+     * Seconds the remote registry fetch may take before it is abandoned.
+     * The fetch runs lazily inside a request (and, since the lifecycle
+     * event, during bootstrap), so it must not inherit PHP's 60-second
+     * default_socket_timeout: on a server whose outbound traffic to
+     * GitHub is silently dropped, one stalled fetch would hold the
+     * request for the full minute.
+     */
+    private const REMOTE_FETCH_TIMEOUT_SECONDS = 5;
+
     /** Allowed values for the `risk` field. Ordered low → high for display. */
     public const RISK_LEVELS = ['low', 'medium', 'high'];
 
@@ -121,7 +131,10 @@ class ApprovedPluginRegistry
     public static function fetchRemoteRegistry(): void
     {
         try {
-            $contents = file_get_contents(self::registrySource());
+            $context = stream_context_create([
+                'http' => ['timeout' => self::REMOTE_FETCH_TIMEOUT_SECONDS],
+            ]);
+            $contents = file_get_contents(self::registrySource(), false, $context);
             if ($contents === false) {
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
                 $_SESSION['RemotePluginRegistry'] = [];

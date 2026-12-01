@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\RequirePortalCapability;
@@ -59,6 +60,8 @@ $calendarHandler = function (Request $request, Response $response): Response {
                 // the member is reading from (timezone-handling.md).
                 'timeZone' => DateTimeUtils::getConfiguredTimezone()->getName(),
                 'maxWindowDays' => PortalCalendarService::MAX_WINDOW_DAYS,
+                'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
+                'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
                 // The Subscribe dialog talks to these three; the feed address
                 // itself is never rendered into the page, because the dialog
                 // fetches it only when a member opens it and it is a bearer

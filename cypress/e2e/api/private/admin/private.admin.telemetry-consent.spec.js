@@ -36,17 +36,41 @@ $values['sTelemetryHeartbeatDate'] = $value('2000-01-01');
 $configs->setValue(null, $values);
 $idPath = sys_get_temp_dir() . '/cypress-telemetry-' . bin2hex(random_bytes(8)) . '.php';
 (new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, 'path'))->setValue(null, $idPath);
+$dedupeDirectory = $idPath . '-dedupe';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $dedupeDirectory);
 $GLOBALS['captures'] = [];
 TelemetryService::capturePageView('/admin/system/debug');
 $handler = new \ChurchCRM\Logging\PostHogLogHandler();
 foreach (['/people/person/123?personId=456', '/api/person/%31%32%33/photo/456?token=private', '/api/person/private@example.org/token/private-token'] as $url) {
-    $handler->handle(new \Monolog\LogRecord(new \DateTimeImmutable(), 'app', \Monolog\Level::Error, 'Cypress telemetry ' . bin2hex(random_bytes(8)), extra: ['url' => $url]));
+    $handler->handle(new \Monolog\LogRecord(new \DateTimeImmutable(), 'app', \Monolog\Level::Error, 'Cypress telemetry ' . bin2hex(random_bytes(8)),
+        context: ['route_pattern' => $url, 'role_name' => 'Admin', 'role_flags' => ['isAdmin' => false]], extra: ['url' => $url]));
+}
+if ('${level}' === 'default') {
+    $user = (new \ChurchCRM\model\ChurchCRM\User())->setPersonId(92837465)->setUserName('telemetry-private-user')->setAdmin(false)->setEditRecords(true);
+    $provider = new \ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication();
+    $provider->__unserialize(['currentUserId' => $user->getId()]);
+    (new \ReflectionProperty($provider, 'currentUser'))->setValue($provider, $user);
+    \ChurchCRM\Authentication\AuthenticationManager::restoreSessionProvider($provider);
+    $logger = new \Monolog\Logger('app', [$handler]);
+    (new \ReflectionProperty(\ChurchCRM\Utils\LoggerUtils::class, 'appLogger'))->setValue(null, $logger);
+    $app = \Slim\Factory\AppFactory::create();
+    $app->addRoutingMiddleware();
+    $app->post('/api/groups/{id}', static fn () => new \Laminas\Diactoros\Response())
+        ->add(new \ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware());
+    $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('POST', '/api/groups/92837465');
+    if ($app->handle($request)->getStatusCode() !== 403) {
+        throw new \RuntimeException('Expected the Admin middleware to deny the request');
+    }
 }
 $capture = new \ReflectionMethod(TelemetryService::class, 'capture');
 $send = static fn ($event, $properties) => $capture->invoke(null, $event, $properties);
 TelemetryService::syncLifecycle($send);
 TelemetryService::syncLifecycle($send);
 @unlink($idPath);
+foreach (glob($dedupeDirectory . '/*') as $marker) {
+    unlink($marker);
+}
+rmdir($dedupeDirectory);
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode("${btoa(script)}"));'`;
     // CI's host PHP differs from the application runtime in the selected Compose service.
@@ -123,11 +147,25 @@ describe("Admin chooses whether to share page usage", () => {
                 expect(scripts.some((url) => url.includes("web-vitals"))).to.eq(false);
             });
             serverCaptures(level).then((captures) => {
-                captures.filter((capture) => capture.event === "log_error").forEach((capture) => {
+                const logs = captures.filter((capture) => capture.event === "log_error");
+                const roleDenial = logs.find((capture) => capture.properties.message === "User lacks required role");
+                logs.filter((capture) => capture !== roleDenial).forEach((capture) => {
                     expect(capture.properties).not.to.have.property("route");
+                    expect(capture.properties).not.to.have.any.keys("route_pattern", "required_role", "role_flags");
                     expect(JSON.stringify(capture)).not.to.match(/personId|private@example|private-token|%31%32%33/);
                 });
-                expect(captures.map((capture) => capture.event)).to.deep.eq(level === "full" ? ["page_view", "log_error", "log_error", "log_error", "heartbeat"] : ["log_error", "log_error", "log_error", "heartbeat"]);
+                if (level === "default") {
+                    expect(roleDenial?.properties).to.include({
+                        level: "Warning",
+                        route_pattern: "/api/groups/{id}",
+                        required_role: "Admin",
+                    });
+                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: true });
+                    Object.values(roleDenial.properties.role_flags).forEach((flag) => expect(flag).to.be.a("boolean"));
+                    expect(roleDenial.properties).not.to.have.any.keys("path", "user", "username", "user_id");
+                    expect(JSON.stringify(roleDenial)).not.to.match(/92837465|telemetry-private-user/);
+                }
+                expect(captures.map((capture) => capture.event)).to.deep.eq(level === "full" ? ["page_view", "log_error", "log_error", "log_error", "heartbeat"] : ["log_error", "log_error", "log_error", "log_error", "heartbeat"]);
             });
         };
         cy.on("window:before:load", (win) => {

@@ -7,6 +7,7 @@ use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Note;
+use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
@@ -273,13 +274,16 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     path="/person/{personId}/activate/{status}",
      *     operationId="activatePerson",
      *     summary="Activate or deactivate a person (EditRecords role required)",
-     *     description="Pass status=true to activate or status=false to deactivate the person. Cannot deactivate yourself.",
+     *     description="Pass status=true to activate or status=false to deactivate the person. Cannot deactivate yourself. Deactivating the last active member deactivates the family; activating a member of an inactive family reactivates the family.",
      *     tags={"People"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=42)),
      *     @OA\Parameter(name="status", in="path", required=true, description="true to activate, false to deactivate", @OA\Schema(type="string", enum={"true","false"})),
      *     @OA\Response(response=200, description="Person activation status updated",
-     *         @OA\JsonContent(@OA\Property(property="success", type="boolean", example=true))
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", nullable=true, description="What changed for the person's family, to show the user; null when it did not change")
+     *         )
      *     ),
      *     @OA\Response(response=400, description="Invalid status value"),
      *     @OA\Response(response=401, description="Unauthorized"),
@@ -304,6 +308,9 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         }
 
         $currentStatus = $person->isActive();
+        $familyStatus = new FamilyStatusService();
+        $wasActiveMember = $familyStatus->isActiveMember($person);
+        $message = null;
 
         if ($currentStatus && $newStatus === false && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
             return SlimUtils::renderErrorJSON($response, gettext("Can't deactivate the only administrator who can sign in"), [], 403);
@@ -332,9 +339,11 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
             $person->setDateLastEdited($currentDate);
             $person->setEditedBy($currentUser->getId());
             $person->saveWithoutUpdateNote();
+
+            $message = $familyStatus->followMember($person, $wasActiveMember, $currentUser->getId());
         }
 
-        return SlimUtils::renderJSON($response, ['success' => true]);
+        return SlimUtils::renderJSON($response, ['success' => true, 'message' => $message]);
     })->add(EditRecordsRoleAuthMiddleware::class);
 
     // Set person role
