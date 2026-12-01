@@ -7208,5 +7208,15 @@
   "What moves to %s": "Čo sa presúva do %s",
   "Who attended over a date range, with the attendance percentage of each person": "Kto sa zúčastnil v danom období, s percentom dochádzky každej osoby",
   "With a group chosen, events linked only to other groups are not counted.": "Keď je vybraná skupina, udalosti prepojené iba s inými skupinami sa nezapočítavajú.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ste prihlásení ako duplicitný záznam. Zlúčte ho, keď budete prihlásení ako iný správca, alebo namiesto toho ponechajte svoj vlastný záznam."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ste prihlásení ako duplicitný záznam. Zlúčte ho, keď budete prihlásení ako iný správca, alebo namiesto toho ponechajte svoj vlastný záznam.",
+  "Active families with no active people": "Aktívne rodiny bez aktívnych ľudí",
+  "Active people in deactivated families": "Aktívni ľudia v deaktivovaných rodinách",
+  "External Family ID": "Externé ID rodiny",
+  "External Family ID can be at most %d characters. This one has %d.": "Externé ID rodiny nemôže byť dlhšie ako %d znakov. Toto má %d.",
+  "Families and people whose active status disagrees": "Rodiny a ľudia, ktorých stav aktivity sa nezhoduje",
+  "Family is active, but everyone in it is deceased or deactivated": "Rodina je aktívna, ale všetci v nej sú zosnulí alebo deaktivovaní",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Nič nebolo importované. Opravte tieto riadky v súbore a nahrajte ho znova.",
+  "Person is active, but their family is deactivated": "Osoba je aktívna, ale jej rodina je deaktivovaná",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Riadok %d, stĺpec \"%s\" (Externé ID rodiny): %d znakov, limit je %d.",
+  "Status Mismatches": "Nezhody stavu"
 }

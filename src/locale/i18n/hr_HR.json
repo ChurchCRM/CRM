@@ -7173,5 +7173,15 @@
   "What moves to %s": "Što se premješta u %s",
   "Who attended over a date range, with the attendance percentage of each person": "Tko je prisustvovao u određenom rasponu datuma, s postotkom prisutnosti svake osobe",
   "With a group chosen, events linked only to other groups are not counted.": "Kada je odabrana skupina, događaji povezani samo s drugim skupinama ne broje se.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Prijavljeni ste kao duplikat zapisa. Spojite ga dok ste prijavljeni kao drugi administrator ili umjesto toga zadržite vlastiti zapis."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Prijavljeni ste kao duplikat zapisa. Spojite ga dok ste prijavljeni kao drugi administrator ili umjesto toga zadržite vlastiti zapis.",
+  "Active families with no active people": "Aktivne obitelji bez aktivnih osoba",
+  "Active people in deactivated families": "Aktivne osobe u deaktiviranim obiteljima",
+  "External Family ID": "Vanjski ID obitelji",
+  "External Family ID can be at most %d characters. This one has %d.": "Vanjski ID obitelji ne može biti duži od %d znakova. Ovaj ima %d.",
+  "Families and people whose active status disagrees": "Obitelji i osobe čiji se status aktivnosti ne podudara",
+  "Family is active, but everyone in it is deceased or deactivated": "Obitelj je aktivna, ali svi u njoj su preminuli ili deaktivirani",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Ništa nije uvezeno. Ispravite ove retke u datoteci i ponovno je učitajte.",
+  "Person is active, but their family is deactivated": "Osoba je aktivna, ali njezina obitelj je deaktivirana",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Redak %d, stupac \"%s\" (Vanjski ID obitelji): %d znakova, ograničenje je %d.",
+  "Status Mismatches": "Nepodudaranja statusa"
 }

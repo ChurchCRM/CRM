@@ -7138,5 +7138,15 @@
   "What moves to %s": "എന്താണ് %s ലേക്ക് നീങ്ങുന്നത്",
   "Who attended over a date range, with the attendance percentage of each person": "ഒരു തീയതി പരിധിയിൽ ആരാണ് ഹാജരായത്, ഓരോ വ്യക്തിയുടെയും ഹാജർ ശതമാനത്തോടൊപ്പം",
   "With a group chosen, events linked only to other groups are not counted.": "ഒരു ഗ്രൂപ്പ് തിരഞ്ഞെടുത്താൽ, മറ്റ് ഗ്രൂപ്പുകളുമായി മാത്രം ബന്ധിപ്പിച്ച പരിപാടികൾ കണക്കാക്കില്ല.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "നിങ്ങൾ ഡ്യൂപ്ലിക്കേറ്റ് രേഖയായി സൈൻ-ഇൻ ചെയ്തിരിക്കുന്നു. മറ്റൊരു അഡ്മിനിസ്ട്രേറ്ററായി സൈൻ-ഇൻ ചെയ്തിരിക്കുമ്പോൾ അത് ലയിപ്പിക്കുക, അല്ലെങ്കിൽ പകരം നിങ്ങളുടെ സ്വന്തം രേഖ സൂക്ഷിക്കുക."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "നിങ്ങൾ ഡ്യൂപ്ലിക്കേറ്റ് രേഖയായി സൈൻ-ഇൻ ചെയ്തിരിക്കുന്നു. മറ്റൊരു അഡ്മിനിസ്ട്രേറ്ററായി സൈൻ-ഇൻ ചെയ്തിരിക്കുമ്പോൾ അത് ലയിപ്പിക്കുക, അല്ലെങ്കിൽ പകരം നിങ്ങളുടെ സ്വന്തം രേഖ സൂക്ഷിക്കുക.",
+  "Active families with no active people": "സജീവമായ ആളുകളില്ലാത്ത സജീവ കുടുംബങ്ങൾ",
+  "Active people in deactivated families": "നിഷ്ക്രിയമാക്കിയ കുടുംബങ്ങളിലെ സജീവമായ ആളുകൾ",
+  "External Family ID": "ബാഹ്യ കുടുംബം ID",
+  "External Family ID can be at most %d characters. This one has %d.": "ബാഹ്യ കുടുംബം ID പരമാവധി %d അക്ഷരങ്ങൾ ആകാം. ഇതിന് %d അക്ഷരങ്ങളുണ്ട്.",
+  "Families and people whose active status disagrees": "സജീവ നില പൊരുത്തപ്പെടാത്ത കുടുംബങ്ങളും ആളുകളും",
+  "Family is active, but everyone in it is deceased or deactivated": "കുടുംബം സജീവമാണ്, പക്ഷേ അതിലെ എല്ലാവരും മരണപ്പെട്ടവരോ നിഷ്ക്രിയമാക്കിയവരോ ആണ്",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "ഒന്നും ഇറക്കുമതി ചെയ്തില്ല. നിങ്ങളുടെ ഫയലിൽ ഈ വരികൾ തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക.",
+  "Person is active, but their family is deactivated": "വ്യക്തി സജീവമാണ്, പക്ഷേ അവരുടെ കുടുംബം നിഷ്ക്രിയമാക്കിയിരിക്കുന്നു",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "വരി %d, നിര \"%s\" (ബാഹ്യ കുടുംബം ID): %d അക്ഷരങ്ങൾ, പരിധി %d ആണ്.",
+  "Status Mismatches": "നില പൊരുത്തക്കേടുകൾ"
 }
