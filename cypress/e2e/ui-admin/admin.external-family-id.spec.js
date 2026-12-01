@@ -7,6 +7,8 @@ describe("An administrator records the church's own household numbers", () => {
     const editedId = `00${run}`;
     const newId = `07${run}`;
     const lateId = `08${run}`;
+    const sharedId = `11${run}`;
+    const inactiveId = `12${run}`;
 
     const peopleByFirstName = () =>
         cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
@@ -73,18 +75,21 @@ describe("An administrator records the church's own household numbers", () => {
                     `Sibling,${lastName},,${newId},Springfield`,
                     `LateFirst,${lastName},2,,Shelbyville`,
                     `LateSecond,${lastName},2,${lateId},Shelbyville`,
+                    `TwinFirst,${lastName},3,${sharedId},Ogdenville`,
+                    `TwinSecond,${lastName},4,${sharedId},Ogdenville`,
                 ].join("\n"),
             );
             cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
             cy.get("#execute-import").click();
-            cy.get("#summary-imported").should("have.text", "5");
-            cy.get("#summary-families").should("have.text", "2");
+            cy.get("#summary-imported").should("have.text", "7");
+            cy.get("#summary-families").should("have.text", "4");
 
             peopleByFirstName().then((people) => {
                 expect(people.Joined.FamId).to.eq(editedFamilyId);
                 expect(people.Created.FamId).to.not.eq(editedFamilyId);
                 expect(people.Sibling.FamId).to.eq(people.Created.FamId);
                 expect(people.LateSecond.FamId).to.eq(people.LateFirst.FamId);
+                expect(people.TwinSecond.FamId).to.not.eq(people.TwinFirst.FamId);
 
                 family(editedFamilyId).then((matched) => {
                     expect(matched.ExternalId).to.eq(editedId);
@@ -100,6 +105,22 @@ describe("An administrator records the church's own household numbers", () => {
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#family-profile-header").should("be.visible");
             cy.get("#familyExternalId").should("not.exist");
+        });
+    });
+
+    it("does not add imported people to a deactivated family", () => {
+        createFamily("Dormant", inactiveId).then((familyId) => {
+            cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
+
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("deactivated-family.csv", `FirstName,LastName,Household Number\nArrival,${lastName},${inactiveId}\n`);
+            cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
+            cy.get("#execute-import").click();
+            cy.get("#summary-families").should("have.text", "1");
+
+            peopleByFirstName().then((people) => {
+                expect(people.Arrival.FamId).to.not.eq(familyId);
+            });
         });
     });
 

@@ -504,12 +504,13 @@ function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
 }
 
 /**
- * The one family holding an External Family ID, or null when none or several do.
+ * The one active family holding an External Family ID, or null when none or several do.
  */
 function findFamilyByExternalId(ConnectionInterface $con, string $externalId): ?Family
 {
     $families = FamilyQuery::create()
         ->filterByExternalId($externalId, Criteria::EQUAL)
+        ->filterByDateDeactivated(null, Criteria::ISNULL)
         ->limit(2)
         ->find($con);
 
@@ -862,7 +863,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if ($familyKey !== null) {
                     if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
                         $match = findFamilyByExternalId($con, $externalFamilyId);
-                        if ($match !== null) {
+                        // Two Family IDs in one file stay two households, even when they share a number.
+                        if ($match !== null && (empty($csvFamilyId) || !isset($createdFamilyIds[$match->getId()]))) {
                             $familyCache[$familyKey] = $match;
                         }
                     }
