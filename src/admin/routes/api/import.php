@@ -414,6 +414,67 @@ function formatCustomFieldValue(int $typeId, string $raw)
     }
 }
 
+/**
+ * Find rows whose mapped values cannot be stored, before anything is written.
+ *
+ * Mirrors the import loop: a core field takes the sanitized value of the last
+ * column mapped to it, and rows without a first and last name are skipped (not
+ * reported). Each entry names the spreadsheet row (the header is row 1) and the
+ * column so the administrator can correct the file and import it again.
+ *
+ * @param iterable<int, array<string, string>> $records rows keyed by their file offset
+ * @param array<string, string> $mapping CSV header => CRM field key
+ * @return list<array{row: int, column: string, field: string, message: string}>
+ */
+function findUnstorableCsvRows(iterable $records, array $mapping): array
+{
+    $columnFor = [];
+    foreach ($mapping as $csvHeader => $crmField) {
+        if (in_array($crmField, ['FirstName', 'LastName', 'ExternalPersonID'], true)) {
+            $columnFor[$crmField] = (string) $csvHeader;
+        }
+    }
+    if (!isset($columnFor['ExternalPersonID'])) {
+        return [];
+    }
+
+    $valueOf = static function (array $row, string $field) use ($columnFor): string {
+        $header = $columnFor[$field] ?? null;
+        if ($header === null || !isset($row[$header])) {
+            return '';
+        }
+
+        return InputUtils::sanitizeText(trim((string) $row[$header]));
+    };
+
+    $errors = [];
+    foreach ($records as $offset => $row) {
+        // Same test as the import loop, which skips rows missing either name.
+        if (empty($valueOf($row, 'FirstName')) || empty($valueOf($row, 'LastName'))) {
+            continue;
+        }
+        $externalId = $valueOf($row, 'ExternalPersonID');
+        if (Person::externalIdFits($externalId)) {
+            continue;
+        }
+        $sourceRow = $offset + 1;
+        $errors[] = [
+            'row'     => $sourceRow,
+            'column'  => $columnFor['ExternalPersonID'],
+            'field'   => 'ExternalPersonID',
+            'message' => sprintf(
+                gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
+                $sourceRow,
+                $columnFor['ExternalPersonID'],
+                mb_strlen($externalId, 'UTF-8'),
+                Person::EXTERNAL_ID_MAX_LENGTH
+            ),
+        ];
+    }
+
+    return $errors;
+}
+
 $app->group('/api/import', function (RouteCollectorProxy $group): void {
     /**
      * @OA\Get(
@@ -611,6 +672,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $csv = Reader::createFromPath($tmpPath, 'r');
         $csv->setHeaderOffset(0);
+
+        // Reject the whole file before writing anything, so a bad row never
+        // leaves a partial import behind.
+        $rowErrors = findUnstorableCsvRows($csv->getRecords(), $mapping);
+        if ($rowErrors !== []) {
+            @unlink($tmpPath);
+
+            return SlimUtils::renderErrorJSON(
+                $response,
+                gettext('Nothing was imported. Correct these rows in your file and upload it again.')
+                    . ' ' . implode(' ', array_column($rowErrors, 'message')),
+                ['rowErrors' => $rowErrors],
+                400,
+                null,
+                $request,
+            );
+        }
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $con->beginTransaction();

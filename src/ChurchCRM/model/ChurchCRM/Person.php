@@ -43,6 +43,15 @@ class Person extends BasePerson implements PhotoInterface
     use GeocodedAddress;
 
     public const SELF_REGISTER = -1;
+
+    /** Characters (not bytes) person_per.per_ExternalID holds. */
+    public const EXTERNAL_ID_MAX_LENGTH = 50;
+
+    /** Whether an External Person ID fits the column, counting characters so multibyte IDs are not cut short. */
+    public static function externalIdFits(string $externalId): bool
+    {
+        return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
     public const SELF_VERIFY = -2;
     public const SCHEDULED_TASK = -3;
     public const UPGRADE = -4;
