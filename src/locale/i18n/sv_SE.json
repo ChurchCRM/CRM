@@ -7138,5 +7138,15 @@
   "What moves to %s": "Vad som flyttas till %s",
   "Who attended over a date range, with the attendance percentage of each person": "Vilka som deltog under ett datumintervall, med varje persons närvaroandel",
   "With a group chosen, events linked only to other groups are not counted.": "När en grupp är vald räknas inte evenemang som bara är kopplade till andra grupper.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Du är inloggad som dubblettposten. Slå samman den medan du är inloggad som en annan administratör, eller behåll din egen post i stället."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Du är inloggad som dubblettposten. Slå samman den medan du är inloggad som en annan administratör, eller behåll din egen post i stället.",
+  "Active families with no active people": "Aktiva familjer utan aktiva personer",
+  "Active people in deactivated families": "Aktiva personer i inaktiverade familjer",
+  "External Family ID": "Extern familj-ID",
+  "External Family ID can be at most %d characters. This one has %d.": "Extern familj-ID får vara högst %d tecken. Den här har %d.",
+  "Families and people whose active status disagrees": "Familjer och personer vars aktiva status inte stämmer överens",
+  "Family is active, but everyone in it is deceased or deactivated": "Familjen är aktiv, men alla i den är avlidna eller inaktiverade",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Inget importerades. Rätta dessa rader i din fil och ladda upp den igen.",
+  "Person is active, but their family is deactivated": "Personen är aktiv, men personens familj är inaktiverad",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rad %d, kolumn \"%s\" (Extern familj-ID): %d tecken, gränsen är %d.",
+  "Status Mismatches": "Statuskonflikter"
 }

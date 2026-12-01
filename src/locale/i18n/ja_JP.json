@@ -7103,5 +7103,15 @@
   "What moves to %s": "%s に移動するもの",
   "Who attended over a date range, with the attendance percentage of each person": "日付範囲で誰が出席したか、各人の出席率とともに",
   "With a group chosen, events linked only to other groups are not counted.": "グループを選択すると、他のグループにのみ関連付けられたイベントは数えられません。",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "重複レコードとしてサインインしています。別の管理者としてサインインしているときに統合するか、代わりに自分のレコードを保持してください。"
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "重複レコードとしてサインインしています。別の管理者としてサインインしているときに統合するか、代わりに自分のレコードを保持してください。",
+  "Active families with no active people": "有効な人物がいない有効な家族",
+  "Active people in deactivated families": "無効化された家族の中の有効な人物",
+  "External Family ID": "外部家族ID",
+  "External Family ID can be at most %d characters. This one has %d.": "外部家族IDは最大 %d 文字です。これは %d 文字です。",
+  "Families and people whose active status disagrees": "有効ステータスが一致しない家族と人物",
+  "Family is active, but everyone in it is deceased or deactivated": "家族は有効ですが、その全員が故人または無効化されています",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "何もインポートされませんでした。ファイルのこれらの行を修正して、再度アップロードしてください。",
+  "Person is active, but their family is deactivated": "人物は有効ですが、その家族は無効化されています",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d 行目、列 \"%s\"（外部家族ID）：%d 文字、制限は %d 文字です。",
+  "Status Mismatches": "ステータスの不一致"
 }

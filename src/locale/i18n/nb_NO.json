@@ -7138,5 +7138,15 @@
   "What moves to %s": "Hva som flyttes til %s",
   "Who attended over a date range, with the attendance percentage of each person": "Hvem som deltok i et datointervall, med hver persons oppmøteprosent",
   "With a group chosen, events linked only to other groups are not counted.": "Når en gruppe er valgt, telles ikke arrangementer som bare er knyttet til andre grupper.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Du er logget inn som duplikatoppføringen. Slå den sammen mens du er logget inn som en annen administrator, eller behold din egen oppføring i stedet."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Du er logget inn som duplikatoppføringen. Slå den sammen mens du er logget inn som en annen administrator, eller behold din egen oppføring i stedet.",
+  "Active families with no active people": "Aktive familier uten aktive personer",
+  "Active people in deactivated families": "Aktive personer i deaktiverte familier",
+  "External Family ID": "Ekstern familie-ID",
+  "External Family ID can be at most %d characters. This one has %d.": "Ekstern familie-ID kan være maksimalt %d tegn. Denne har %d.",
+  "Families and people whose active status disagrees": "Familier og personer der den aktive statusen ikke stemmer overens",
+  "Family is active, but everyone in it is deceased or deactivated": "Familien er aktiv, men alle i den er avdøde eller deaktiverte",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Ingenting ble importert. Rett disse radene i filen din og last den opp igjen.",
+  "Person is active, but their family is deactivated": "Personen er aktiv, men familien deres er deaktivert",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rad %d, kolonne \"%s\" (Ekstern familie-ID): %d tegn, grensen er %d.",
+  "Status Mismatches": "Statusavvik"
 }

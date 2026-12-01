@@ -7103,5 +7103,15 @@
   "What moves to %s": "Những gì chuyển sang %s",
   "Who attended over a date range, with the attendance percentage of each person": "Ai đã tham dự trong một khoảng ngày, kèm theo phần trăm điểm danh của mỗi người",
   "With a group chosen, events linked only to other groups are not counted.": "Khi một nhóm được chọn, các sự kiện chỉ liên kết với các nhóm khác sẽ không được tính.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Bạn đang đăng nhập với tư cách bản ghi trùng lặp. Hãy hợp nhất nó khi đăng nhập với tư cách quản trị viên khác, hoặc giữ lại bản ghi của chính bạn thay vào đó."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Bạn đang đăng nhập với tư cách bản ghi trùng lặp. Hãy hợp nhất nó khi đăng nhập với tư cách quản trị viên khác, hoặc giữ lại bản ghi của chính bạn thay vào đó.",
+  "Active families with no active people": "Gia đình đang kích hoạt mà không có thành viên đang kích hoạt nào",
+  "Active people in deactivated families": "Thành viên đang kích hoạt trong các gia đình đã hủy kích hoạt",
+  "External Family ID": "ID Gia đình Bên Ngoài",
+  "External Family ID can be at most %d characters. This one has %d.": "ID Gia đình Bên Ngoài có thể dài tối đa %d ký tự. ID này có %d.",
+  "Families and people whose active status disagrees": "Gia đình và thành viên có trạng thái kích hoạt không khớp",
+  "Family is active, but everyone in it is deceased or deactivated": "Gia đình đang kích hoạt, nhưng mọi người trong gia đình đã qua đời hoặc đã hủy kích hoạt",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Không có gì được nhập. Hãy sửa các hàng này trong tệp của bạn và tải lên lại.",
+  "Person is active, but their family is deactivated": "Thành viên đang kích hoạt, nhưng gia đình của họ đã hủy kích hoạt",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Hàng %d, cột \"%s\" (ID Gia đình Bên Ngoài): %d ký tự, giới hạn là %d.",
+  "Status Mismatches": "Trạng thái Không Khớp"
 }

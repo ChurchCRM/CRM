@@ -7138,5 +7138,15 @@
   "What moves to %s": "Mitä siirtyy kohteeseen %s",
   "Who attended over a date range, with the attendance percentage of each person": "Ketkä osallistuivat ajanjaksolla, sekä kunkin henkilön läsnäoloprosentti",
   "With a group chosen, events linked only to other groups are not counted.": "Kun ryhmä on valittu, tapahtumia, jotka on liitetty vain muihin ryhmiin, ei lasketa.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Olet kirjautunut sisään kaksoiskappaletietueena. Yhdistä se, kun olet kirjautunut sisään toisena ylläpitäjänä, tai säilytä sen sijaan oma tietueesi."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Olet kirjautunut sisään kaksoiskappaletietueena. Yhdistä se, kun olet kirjautunut sisään toisena ylläpitäjänä, tai säilytä sen sijaan oma tietueesi.",
+  "Active families with no active people": "Aktiiviset perheet, joissa ei ole aktiivisia henkilöitä",
+  "Active people in deactivated families": "Aktiiviset henkilöt deaktivoiduissa perheissä",
+  "External Family ID": "Ulkoinen perhetunnus",
+  "External Family ID can be at most %d characters. This one has %d.": "Ulkoinen perhetunnus voi olla enintään %d merkkiä. Tässä on %d.",
+  "Families and people whose active status disagrees": "Perheet ja henkilöt, joiden aktiivisuustila ei täsmää",
+  "Family is active, but everyone in it is deceased or deactivated": "Perhe on aktiivinen, mutta kaikki sen jäsenet ovat kuolleita tai deaktivoituja",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Mitään ei tuotu. Korjaa nämä rivit tiedostossasi ja lataa se uudelleen.",
+  "Person is active, but their family is deactivated": "Henkilö on aktiivinen, mutta hänen perheensä on deaktivoitu",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rivi %d, sarake \"%s\" (Ulkoinen perhetunnus): %d merkkiä, raja on %d.",
+  "Status Mismatches": "Tilaristiriidat"
 }

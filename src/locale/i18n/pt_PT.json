@@ -7138,5 +7138,15 @@
   "What moves to %s": "O que é transferido para %s",
   "Who attended over a date range, with the attendance percentage of each person": "Quem esteve presente num intervalo de datas, com a percentagem de presença de cada pessoa",
   "With a group chosen, events linked only to other groups are not counted.": "Com um grupo escolhido, os eventos associados apenas a outros grupos não são contados.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Iniciou sessão como o registo duplicado. Fundir esse registo enquanto tiver sessão iniciada como outro administrador, ou mantenha, em vez disso, o seu próprio registo."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Iniciou sessão como o registo duplicado. Fundir esse registo enquanto tiver sessão iniciada como outro administrador, ou mantenha, em vez disso, o seu próprio registo.",
+  "Active families with no active people": "Famílias ativas sem pessoas ativas",
+  "Active people in deactivated families": "Pessoas ativas em famílias desativadas",
+  "External Family ID": "ID externo de família",
+  "External Family ID can be at most %d characters. This one has %d.": "O ID externo de família pode ter no máximo %d caracteres. Este tem %d.",
+  "Families and people whose active status disagrees": "Famílias e pessoas cujo estado de atividade não coincide",
+  "Family is active, but everyone in it is deceased or deactivated": "A família está ativa, mas todas as pessoas nela estão falecidas ou desativadas",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Nada foi importado. Corrija estas linhas no seu ficheiro e carregue-o novamente.",
+  "Person is active, but their family is deactivated": "A pessoa está ativa, mas a sua família está desativada",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Linha %d, coluna \"%s\" (ID externo de família): %d caracteres, o limite é %d.",
+  "Status Mismatches": "Discrepâncias de estado"
 }

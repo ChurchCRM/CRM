@@ -7138,5 +7138,15 @@
   "What moves to %s": "Was nach %s verschoben wird",
   "Who attended over a date range, with the attendance percentage of each person": "Wer in einem Datumsbereich anwesend war, mit dem Anwesenheitsprozentsatz jeder Person",
   "With a group chosen, events linked only to other groups are not counted.": "Wenn eine Gruppe gewählt ist, werden Veranstaltungen, die nur mit anderen Gruppen verknüpft sind, nicht gezählt.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Sie sind als der doppelte Datensatz angemeldet. Führen Sie ihn zusammen, während Sie als ein anderer Administrator angemeldet sind, oder behalten Sie stattdessen Ihren eigenen Datensatz."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Sie sind als der doppelte Datensatz angemeldet. Führen Sie ihn zusammen, während Sie als ein anderer Administrator angemeldet sind, oder behalten Sie stattdessen Ihren eigenen Datensatz.",
+  "Active families with no active people": "Aktive Familien ohne aktive Personen",
+  "Active people in deactivated families": "Aktive Personen in deaktivierten Familien",
+  "External Family ID": "Externe Familien-ID",
+  "External Family ID can be at most %d characters. This one has %d.": "Die externe Familien-ID darf höchstens %d Zeichen enthalten. Diese enthält %d.",
+  "Families and people whose active status disagrees": "Familien und Personen, deren Aktivstatus nicht übereinstimmt",
+  "Family is active, but everyone in it is deceased or deactivated": "Die Familie ist aktiv, aber alle Personen in ihr sind verstorben oder deaktiviert",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Es wurde nichts importiert. Korrigieren Sie diese Zeilen in Ihrer Datei und laden Sie sie erneut hoch.",
+  "Person is active, but their family is deactivated": "Die Person ist aktiv, aber ihre Familie ist deaktiviert",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Zeile %d, Spalte \"%s\" (Externe Familien-ID): %d Zeichen, das Limit beträgt %d.",
+  "Status Mismatches": "Statusabweichungen"
 }
