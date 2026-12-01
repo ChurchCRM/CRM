@@ -363,7 +363,12 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
                 lenaPhoto = bytes;
             }),
         );
-        after(() => cy.writeFile(LENA_PHOTO, lenaPhoto, null));
+        // The upload is stored under Lena's GUID (#10195); remove it so the tracked
+        // legacy 100.png is her photo again.
+        after(() => {
+            cy.makePrivateAdminAPICall("DELETE", "/api/person/100/photo", null, 200);
+            cy.writeFile(LENA_PHOTO, lenaPhoto, null);
+        });
 
         const PNG_1PX =
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";

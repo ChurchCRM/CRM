@@ -23,6 +23,19 @@ trait HasRecordGuid
         return $this->exportingRecord ? null : parent::getGuid($con);
     }
 
+    /**
+     * The GUID for photo file names (#10195), or null when it cannot be read, for example on a
+     * schema from before the GUID columns while an upgrade runs.
+     */
+    protected function getGuidForPhoto(): ?string
+    {
+        try {
+            return $this->getGuid();
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
     protected function setGuid($value): static
     {
         if ($this->isNew()) {

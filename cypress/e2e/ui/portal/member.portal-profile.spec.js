@@ -22,7 +22,7 @@
  * administrator turns it on.
  */
 describe("Member Portal — Profile", () => {
-    // Uploading Lena's photo writes Images/Person/100.png, which the test stack
+    // Uploading Lena's photo replaces Images/Person/100.png, which the test stack
     // bind-mounts from a tracked fixture, so its bytes are put back afterwards.
     const LENA_PHOTO = "cypress/data/images/people/100.png";
     let lenaPhoto = null;
@@ -31,7 +31,12 @@ describe("Member Portal — Profile", () => {
             lenaPhoto = bytes;
         }),
     );
-    after(() => cy.writeFile(LENA_PHOTO, lenaPhoto, null));
+    // The upload is stored under Lena's GUID (#10195); remove it so the tracked
+    // legacy 100.png is her photo again.
+    after(() => {
+        cy.makePrivateAdminAPICall("DELETE", "/api/person/100/photo", null, 200);
+        cy.writeFile(LENA_PHOTO, lenaPhoto, null);
+    });
 
     const login = () => {
         cy.signInAsMember(100);

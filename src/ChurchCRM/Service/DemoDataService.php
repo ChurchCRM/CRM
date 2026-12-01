@@ -58,7 +58,6 @@ use ChurchCRM\Volunteer\Service\VolunteerQualificationService;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\FileSystemUtils;
-use ChurchCRM\dto\SystemURLs;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -2007,7 +2006,7 @@ class DemoDataService
 
         try {
             $ext = pathinfo($src, PATHINFO_EXTENSION);
-            $dst = SystemURLs::getImagesRoot() . '/' . $entityType . '/' . $entity->getId() . '.' . $ext;
+            $dst = $entity->getPhoto()->getStoragePath($ext);
 
             if (!FileSystemUtils::copyFile($src, $dst)) {
                 return false;
