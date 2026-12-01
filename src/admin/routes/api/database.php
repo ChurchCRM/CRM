@@ -8,6 +8,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
@@ -109,7 +110,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
     $group->post('/restore', function (Request $request, Response $response, array $args): Response {
         try {
             $RestoreJob = new RestoreJob();
-            $RestoreJob->execute();
+            SchemaRebuildLock::run(fn () => $RestoreJob->execute());
 
             return SlimUtils::renderJSON(
                 $response,
@@ -154,36 +155,40 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         $logger->info('Database reset started');
 
         try {
-            // Disable foreign key checks to avoid constraint violations during drop
-            $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
+            $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
+                // Disable foreign key checks to avoid constraint violations during drop
+                $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
-            // Get all tables and views
-            $statement = $connection->prepare('SHOW FULL TABLES;');
-            $statement->execute();
-            $dbObjects = $statement->fetchAll();
+                // Get all tables and views
+                $statement = $connection->prepare('SHOW FULL TABLES;');
+                $statement->execute();
+                $dbObjects = $statement->fetchAll();
 
-            $droppedCount = 0;
-            foreach ($dbObjects as $dbObject) {
-                $objectName = $dbObject[0];
-                $objectType = $dbObject[1];
+                $droppedCount = 0;
+                foreach ($dbObjects as $dbObject) {
+                    $objectName = $dbObject[0];
+                    $objectType = $dbObject[1];
 
-                try {
-                    if ($objectType === 'VIEW') {
-                        $dropSQL ="DROP VIEW `$objectName`;";
-                    } else {
-                        $dropSQL ="DROP TABLE `$objectName`;";
+                    try {
+                        if ($objectType === 'VIEW') {
+                            $dropSQL ="DROP VIEW `$objectName`;";
+                        } else {
+                            $dropSQL ="DROP TABLE `$objectName`;";
+                        }
+
+                        $connection->exec($dropSQL);
+                        $droppedCount++;
+                        $logger->debug("Dropped $objectType: $objectName");
+                    } catch (\PDOException $e) {
+                        $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
                     }
-
-                    $connection->exec($dropSQL);
-                    $droppedCount++;
-                    $logger->debug("Dropped $objectType: $objectName");
-                } catch (\PDOException $e) {
-                    $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
                 }
-            }
 
-            // Re-enable foreign key checks
-            $connection->exec('SET FOREIGN_KEY_CHECKS = 1;');
+                // Re-enable foreign key checks
+                $connection->exec('SET FOREIGN_KEY_CHECKS = 1;');
+
+                return $droppedCount;
+            });
 
             $logger->info("Database reset completed - dropped $droppedCount objects (tables and views)");
 
