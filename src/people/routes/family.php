@@ -242,5 +242,10 @@ function viewFamily(Request $request, Response $response, array $args): Response
         $pageArgs['taxYears'] = $finService->getFamilyPaymentYears($familyId, $maxTaxYears > 0 ? $maxTaxYears : 0);
     }
 
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+    $pageArgs['sGlobalMessage'] = $sGlobalMessage ?? '';
+    $pageArgs['sGlobalMessageClass'] = $sGlobalMessageClass ?? 'success';
+
     return $renderer->render($response, 'family-view.php', $pageArgs);
 }
