@@ -43,6 +43,8 @@ describe("Sender follows the mail they queued", () => {
         cy.location("pathname").should("match", /\/people\/email$/);
         cy.get("#email-log-sent-by").should("not.exist");
         cy.get("#email-delete-queue").should("not.exist");
+        cy.get(".page-header [data-email-endpoint='people/emails']").should("be.visible");
+        cy.get(".page-header a[href$='/admin/email'], .page-header a[href$='/admin/email/debug']").should("not.exist");
 
         cy.get("#email-log-card .dt-search input").type(tag);
         cy.contains("#email-log-table tbody tr", `${tag} mine`).should("have.attr", "data-email-status", "queued");

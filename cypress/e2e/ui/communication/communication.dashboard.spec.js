@@ -10,13 +10,13 @@ describe("Communication Menu and Dashboards", () => {
         cy.get("#sidebar-menu").contains("Text").should("be.visible");
     });
 
-    it("Email page shows the email tools and links an administrator to Email Settings", () => {
-        cy.visit("people/email");
-        cy.contains("h2", "Email");
-        cy.contains("Email Tools");
-        cy.contains("Duplicates");
-        cy.contains("People Without Emails");
-        cy.contains("a", "Email Settings").should("have.attr", "href").and("include", "/admin/email");
+    it("keeps the People cleanup links below Email History", () => {
+        cy.visit("/people/email");
+        cy.get("#email-log-card").next(".card").within(() => {
+            cy.contains("h3", "Email Tools");
+            cy.contains("a", "Duplicates").should("have.attr", "href").and("match", /\/people\/email\/duplicate$/);
+            cy.contains("a", "People Without Emails").should("have.attr", "href").and("match", /\/people\/email\/missing$/);
+        });
     });
 
     it("Email Settings shows the integrations and the settings form", () => {
@@ -39,6 +39,76 @@ describe("Communication Menu and Dashboards", () => {
         cy.get(".alert").should("exist");
         cy.contains("Text Tools");
         cy.get(".page-header a[href$='/admin/settings#textMessageSettings']").should("contain", "Text Settings");
+    });
+});
+
+describe("Email dashboard operations", () => {
+    it("lets an administrator search and narrow another sender's history", () => {
+        cy.setupPersonaSession("admin-finance-disabled");
+        cy.intercept("GET", "**/api/email/log?*").as("emailLog");
+        cy.visit("/people/email");
+        cy.wait("@emailLog");
+
+        cy.get("#email-disabled-banner").should("not.exist");
+        cy.get("#main-content .card").first().should("have.id", "email-log-card");
+        cy.get(".page-header").within(() => {
+            cy.contains("a", "Email Settings").should("have.attr", "href").and("match", /\/admin\/email$/);
+            cy.contains("a", "Email Debug").should("have.attr", "href").and("match", /\/admin\/email\/debug$/);
+        });
+        cy.contains("#email-log-table tbody tr", "Welcome to the choir").should("be.visible");
+
+        cy.get("#email-log-sent-by").select("1");
+        cy.wait("@emailLog").its("request.query.sentBy").should("eq", "1");
+        cy.get("#email-log-table tbody").should("not.contain.text", "Happy Birthday from Main St. Cathedral");
+
+        cy.get("#email-log-status").select("failed");
+        cy.wait("@emailLog").its("request.query.status").should("eq", "failed");
+        cy.contains("#email-log-table tbody tr", "Potluck this Sunday").should("have.attr", "data-email-status", "failed");
+        cy.get("#email-log-table tbody").should("not.contain.text", "Welcome to the choir");
+
+        cy.get("#email-log-kind").select("birthday");
+        cy.wait("@emailLog").its("response.body.total").should("eq", 0);
+        cy.get("#email-log-table tbody .dt-empty").should("be.visible");
+        cy.get("#email-log-kind").select("composer");
+        cy.wait("@emailLog").its("request.query.kind").should("eq", "composer");
+
+        cy.get("#email-log-card .dt-search input").type("Potluck this Sunday");
+        cy.contains("#email-log-table tbody tr", "Potluck this Sunday").should("be.visible");
+        cy.get("#email-log-table tbody tr[data-email-log-row]").should("have.length", 1);
+    });
+
+    it("guides a staff member with no sends to the composer", () => {
+        cy.setupPersonaSession("office-staff");
+        cy.intercept("GET", "**/api/people/emails").as("peopleEmails");
+        cy.visit("/people/email");
+        cy.get("#email-log-empty").should("contain.text", "No emails have been sent yet.")
+            .and("contain.text", "Use Email All to compose your first message.");
+        cy.get("#email-log-facets").should("not.exist");
+
+        cy.get(".page-header [data-email-endpoint='people/emails']").click();
+        cy.wait("@peopleEmails").its("response.statusCode").should("eq", 200);
+        cy.get("#crm-email-composer-modal").should("be.visible");
+    });
+});
+
+describe("Email dashboard with sending disabled", () => {
+    let originalEmailSetting;
+
+    before(() => {
+        cy.getSystemConfig("bEnabledEmail").then((value) => { originalEmailSetting = value; });
+        cy.setSystemConfig("bEnabledEmail", "0");
+    });
+
+    after(() => cy.restoreSystemConfig("bEnabledEmail", originalEmailSetting));
+
+    it("shows the warning above history and lets staff read a previous message", () => {
+        cy.setupAdminSession();
+        cy.visit("/people/email");
+        cy.get("#email-disabled-banner").should("contain.text", "Email is Disabled");
+        cy.get("#email-disabled-banner").next().should("have.id", "email-log-card");
+        cy.get(".page-header [data-email-composer]").should("not.exist");
+        cy.contains("#email-log-table a", "Welcome to the choir").click();
+        cy.get("#email-history-modal").should("be.visible").and("contain.text", "Welcome to the choir");
     });
 });
 

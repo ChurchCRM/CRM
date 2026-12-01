@@ -13,10 +13,13 @@ use ChurchCRM\Utils\InputUtils;
  *   pageUrl         root-relative path of the page, for the status badge links
  *   showSender      bool, offer the Sent by filter (administrators)
  *   canDeleteQueue  bool, offer Delete Queue
+ *   empty           optional bool, show the dashboard empty state in place of the table
+ *   emptyHint       optional string, point to a compose action in the empty state
  */
 $emailLogFacets = $emailLog['facets'];
 $emailLogFailed = (int) $emailLogFacets['failed'];
 $emailLogQueued = (int) $emailLogFacets['queued'];
+$emailLogEmpty = $emailLog['empty'] ?? false;
 $emailLogStatusUrl = SystemURLs::getRootPath() . $emailLog['pageUrl'] . '?status=';
 ?>
 <div class="card mb-3" id="email-log-card">
@@ -41,11 +44,19 @@ $emailLogStatusUrl = SystemURLs::getRootPath() . $emailLog['pageUrl'] . '?status
                 <i class="fa-solid fa-triangle-exclamation me-1"></i><?= sprintf(gettext('%d failed (all time)'), $emailLogFailed) ?>
             </a>
         <?php endif; ?>
-        <?php if (!$emailLog['showSender']) : ?>
+        <?php if (!$emailLog['showSender'] && !$emailLogEmpty) : ?>
             <span class="ms-auto text-body-secondary small"><?= gettext('Only the email you sent is shown.') ?></span>
         <?php endif; ?>
     </div>
-    <div class="card-body border-bottom py-3">
+    <?php if ($emailLogEmpty) : ?>
+    <div class="card-body" id="email-log-empty">
+        <p class="mb-0"><?= gettext('No emails have been sent yet.') ?></p>
+        <?php if (!empty($emailLog['emptyHint'])) : ?>
+            <p class="text-body-secondary mb-0"><?= InputUtils::escapeHTML($emailLog['emptyHint']) ?></p>
+        <?php endif; ?>
+    </div>
+    <?php else : ?>
+    <div class="card-body border-bottom py-3" id="email-log-facets">
         <div class="row g-2">
             <div class="col-6 col-md-4">
                 <select id="email-log-status" class="form-select" aria-label="<?= gettext('Status') ?>">
@@ -90,9 +101,12 @@ $emailLogStatusUrl = SystemURLs::getRootPath() . $emailLog['pageUrl'] . '?status
             </thead>
         </table>
     </div>
+    <?php endif; ?>
 </div>
+<?php if (!$emailLogEmpty) : ?>
 <?php include __DIR__ . '/email-history-modal.php'; ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-log-table.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<?php endif; ?>
 <?php if ($emailLog['canDeleteQueue'] && $emailLogQueued > 0) : ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-delete-queue.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php endif; ?>

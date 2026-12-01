@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\EmailLogService;
@@ -23,25 +24,51 @@ function getPeopleEmailDashboard(Request $request, Response $response, array $ar
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/email/');
     $user = AuthenticationManager::getCurrentUser();
+    $isAdmin = $user->isAdmin();
+    $emailEnabled = SystemConfig::isEmailEnabled();
+    $facets = (new EmailLogService())->getLogFacets($isAdmin ? null : (int) $user->getId());
+
+    $buttons = [];
+    if ($emailEnabled) {
+        $buttons[] = [
+            'label' => gettext('Email All'),
+            'icon' => 'fa-envelope',
+            'class' => 'btn-primary',
+            'adminOnly' => false,
+            'js' => true,
+            'data' => ['email-composer' => '', 'email-endpoint' => 'people/emails', 'email-title' => gettext('Email All Members')],
+        ];
+        if (Cart::countPeople() > 0) {
+            $buttons[] = [
+                'label' => gettext('Email Cart Members'),
+                'icon' => 'fa-paper-plane',
+                'adminOnly' => false,
+                'js' => true,
+                'data' => ['email-composer' => '', 'email-endpoint' => 'cart/emails', 'email-title' => gettext('Email Cart Members')],
+            ];
+        }
+    }
+    if ($isAdmin) {
+        $buttons[] = ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'];
+        $buttons[] = ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'];
+    }
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
         'sPageTitle'         => gettext('Email'),
-        'sPageSubtitle'      => gettext('Find duplicate addresses and people with no email'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs([
             [gettext('People'), '/people/dashboard'],
             [gettext('Email')],
         ]),
-        'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'],
-        ]),
-        'bEmailEnabled'      => SystemConfig::getBooleanValue('bEnabledEmail'),
-        'isAdmin'            => $user->isAdmin(),
+        'sPageHeaderButtons' => PageHeader::buttons($buttons),
+        'bEmailEnabled'      => $emailEnabled,
         'emailLog'           => [
-            'facets'         => (new EmailLogService())->getLogFacets($user->isAdmin() ? null : (int) $user->getId()),
+            'facets'         => $facets,
             'pageUrl'        => '/people/email',
-            'showSender'     => $user->isAdmin(),
+            'showSender'     => $isAdmin,
             'canDeleteQueue' => false,
+            'empty'          => $facets['kinds'] === [],
+            'emptyHint'      => $emailEnabled ? gettext('Use Email All to compose your first message.') : '',
         ],
     ];
 

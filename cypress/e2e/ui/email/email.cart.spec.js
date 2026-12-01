@@ -83,4 +83,12 @@ describe("Cart view — email composer button", () => {
                 expect(parseInt(text.trim(), 10)).to.be.at.least(1);
             });
     });
+
+    it("composes to the current cart from the Email dashboard", () => {
+        cy.intercept("GET", "**/api/cart/emails").as("cartEmailsApi");
+        cy.visit("/people/email");
+        cy.get(".page-header [data-email-endpoint='cart/emails']").click();
+        cy.wait("@cartEmailsApi").its("response.body.emails").should("deep.eq", ["mathew.campbell@example.com"]);
+        cy.get("#crm-email-composer-modal").should("be.visible");
+    });
 });
