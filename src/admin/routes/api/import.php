@@ -431,42 +431,36 @@ function formatCustomFieldValue(int $typeId, string $raw)
  * Find rows whose mapped values cannot be stored, before anything is written.
  *
  * Mirrors the import loop: a core field takes the sanitized value of the last
- * column mapped to it, and rows without a first and last name are skipped (not
- * reported). Each entry names the spreadsheet row (the header is row 1) and the
+ * present column mapped to it, and rows without a first and last name are skipped.
+ * Each entry names the spreadsheet row (the header is row 1) and the
  * column so the administrator can correct the file and import it again.
  *
- * @param iterable<int, array<string, string>> $records rows keyed by their file offset
+ * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
  * @return list<array{row: int, column: string, field: string, message: string}>
  */
 function findUnstorableCsvRows(iterable $records, array $mapping): array
 {
-    $columnFor = [];
-    foreach ($mapping as $csvHeader => $crmField) {
-        if (in_array($crmField, ['FirstName', 'LastName', 'ExternalPersonID'], true)) {
-            $columnFor[$crmField] = (string) $csvHeader;
-        }
-    }
-    if (!isset($columnFor['ExternalPersonID'])) {
+    $relevantMapping = array_filter(
+        $mapping,
+        static fn ($field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID'], true)
+    );
+    if (!in_array('ExternalPersonID', $relevantMapping, true)) {
         return [];
     }
 
-    $valueOf = static function (array $row, string $field) use ($columnFor): string {
-        $header = $columnFor[$field] ?? null;
-        if ($header === null || !isset($row[$header])) {
-            return '';
-        }
-
-        return InputUtils::sanitizeText(trim((string) $row[$header]));
-    };
-
     $errors = [];
     foreach ($records as $offset => $row) {
-        // Same test as the import loop, which skips rows missing either name.
-        if (empty($valueOf($row, 'FirstName')) || empty($valueOf($row, 'LastName'))) {
+        $columnFor = [];
+        foreach ($relevantMapping as $csvHeader => $crmField) {
+            if (isset($row[$csvHeader])) {
+                $columnFor[$crmField] = (string) $csvHeader;
+            }
+        }
+        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
             continue;
         }
-        $externalId = $valueOf($row, 'ExternalPersonID');
+        $externalId = csvCoreValue($row, $columnFor, 'ExternalPersonID');
         if (Person::externalIdFits($externalId)) {
             continue;
         }
@@ -486,10 +480,13 @@ function findUnstorableCsvRows(iterable $records, array $mapping): array
     }
 
     return $errors;
+}
+
+/**
  * Read the mapped, sanitized core value of a CSV row. As in the import loop,
  * the last column mapped to a field wins.
  *
- * @param array<string, string> $row
+ * @param array<string, string|null> $row
  * @param array<string, string> $columnFor CRM field key => CSV header
  */
 function csvCoreValue(array $row, array $columnFor, string $field): string
@@ -574,7 +571,6 @@ function findFamilyByExternalId(ConnectionInterface $con, string $externalId): ?
         ->find($con);
 
     return $families->count() === 1 ? $families->getFirst() : null;
-
 }
 
 $app->group('/api/import', function (RouteCollectorProxy $group): void {

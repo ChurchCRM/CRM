@@ -1322,14 +1322,6 @@ require_once __DIR__ . '/Include/Header.php';
                     </select>
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
-                    <label for="ExternalID"><?= gettext('External Person ID') ?>:</label>
-                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
-                    <?php if ($sExternalIdError) { ?>
-                        <span class="text-danger small" id="ExternalIDError"><?= $sExternalIdError ?></span>
-                    <?php } ?>
-                </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="MembershipDate"><?= gettext('Membership Date') ?>:</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fa-solid fa-calendar"></i></span>
@@ -1420,7 +1412,10 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="col-12 col-sm-6 col-md-4">
                     <label for="ExternalID"><?= gettext('External ID') ?>:</label>
                     <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
+                    <?php if ($sExternalIdError !== '') { ?>
+                        <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($sExternalIdError) ?></span>
+                    <?php } ?>
                 </div>
             </div>
         </div>
