@@ -11,6 +11,8 @@ use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
@@ -90,6 +92,7 @@ class DepositService {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
             $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
+            $closing = $depositClosed && !$deposit->getClosed();
             // Validate the date before deleting anything: setDate() throws on
             // an invalid date, so a rejected date must stop the request before
             // the purge, not after it has already deleted payments.
@@ -122,6 +125,9 @@ class DepositService {
             } catch (\Throwable $e) {
                 $connection->rollBack();
                 throw $e;
+            }
+            if ($closing) {
+                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
             }
         } else {
             $deposit = new Deposit();
