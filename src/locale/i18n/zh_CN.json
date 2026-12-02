@@ -7109,5 +7109,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "未导入任何内容。请更正文件中这些行，然后重新上传。",
   "Person is active, but their family is deactivated": "人员处于活跃状态，但其家庭已停用",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "第 %d 行，列 \"%s\"（外部家庭ID）：%d 个字符，上限为 %d 个字符。",
-  "Status Mismatches": "状态不一致"
+  "Status Mismatches": "状态不一致",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit 是 %s。请将其设置为至少 256 MB，或请您的网络主机商更改它。",
+  "People Cleanup": "人员清理"
 }

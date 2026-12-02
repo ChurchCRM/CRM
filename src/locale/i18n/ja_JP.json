@@ -7109,5 +7109,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "何もインポートされませんでした。ファイルのこれらの行を修正して、再度アップロードしてください。",
   "Person is active, but their family is deactivated": "人物は有効ですが、その家族は無効化されています",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d 行目、列 \"%s\"（外部家族ID）：%d 文字、制限は %d 文字です。",
-  "Status Mismatches": "ステータスの不一致"
+  "Status Mismatches": "ステータスの不一致",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP の memory_limit は %s です。少なくとも 256 MB に設定するか、ウェブホストに変更してもらってください。",
+  "People Cleanup": "人物クリーンアップ"
 }

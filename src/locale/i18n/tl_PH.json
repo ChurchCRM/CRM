@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Walang na-import. Itama ang mga row na ito sa iyong file at i-upload itong muli.",
   "Person is active, but their family is deactivated": "Aktibo ang tao, ngunit na-deactivate ang kanyang pamilya",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Row %d, column \"%s\" (External na ID ng Pamilya): %d karakter, ang limitasyon ay %d.",
-  "Status Mismatches": "Mga Hindi Pagtutugma ng Katayuan"
+  "Status Mismatches": "Mga Hindi Pagtutugma ng Katayuan",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "Ang PHP memory_limit ay %s. Itakda ito sa hindi bababa sa 256 MB, o hilingin sa iyong web host na baguhin ito.",
+  "People Cleanup": "Paglilinis ng mga Tao"
 }

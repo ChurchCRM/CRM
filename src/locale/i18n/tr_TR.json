@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Hiçbir şey içe aktarılmadı. Dosyanızdaki bu satırları düzeltin ve tekrar yükleyin.",
   "Person is active, but their family is deactivated": "Kişi aktif, ancak ailesi devre dışı bırakılmış",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Satır %d, sütun \"%s\" (Harici Aile Kimliği): %d karakter, sınır %d.",
-  "Status Mismatches": "Durum Uyuşmazlıkları"
+  "Status Mismatches": "Durum Uyuşmazlıkları",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s değerindedir. Bunu en az 256 MB olarak ayarlayın veya web barındırıcınızdan değiştirmesini isteyin.",
+  "People Cleanup": "İnsanlar Temizliği"
 }

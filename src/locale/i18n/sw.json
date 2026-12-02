@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Hakuna kilichoingizwa. Sahihisha safu hizi katika faili yako na uipakie tena.",
   "Person is active, but their family is deactivated": "Mtu ni hai, lakini familia yake imezimwa",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Safu %d, safu wima \"%s\" (Kitambulisho cha Nje cha Familia): herufi %d, kikomo ni %d.",
-  "Status Mismatches": "Kutofanana kwa Hali"
+  "Status Mismatches": "Kutofanana kwa Hali",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit ni %s. Iweke kuwa angalau 256 MB, au mwulize mwenyeji wako wa wavuti aibadilishe.",
+  "People Cleanup": "Usafishaji wa Watu"
 }

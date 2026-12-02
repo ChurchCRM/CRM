@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Er is niets geïmporteerd. Corrigeer deze rijen in uw bestand en upload het opnieuw.",
   "Person is active, but their family is deactivated": "De persoon is actief, maar diens gezin is gedeactiveerd",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rij %d, kolom \"%s\" (Externe gezins-ID): %d tekens, de limiet is %d.",
-  "Status Mismatches": "Statusafwijkingen"
+  "Status Mismatches": "Statusafwijkingen",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit is %s. Stel deze in op ten minste 256 MB, of vraag uw webhost om deze te wijzigen.",
+  "People Cleanup": "Personen opruimen"
 }

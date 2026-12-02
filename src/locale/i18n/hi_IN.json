@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "कुछ भी आयात नहीं किया गया। अपनी फ़ाइल में इन पंक्तियों को ठीक करें और उसे पुनः अपलोड करें।",
   "Person is active, but their family is deactivated": "व्यक्ति सक्रिय है, लेकिन उसका परिवार निष्क्रिय किया गया है",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "पंक्ति %d, कॉलम \"%s\" (बाहरी परिवार आईडी): %d अक्षर, सीमा %d है।",
-  "Status Mismatches": "स्थिति बेमेल"
+  "Status Mismatches": "स्थिति बेमेल",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s है। इसे कम से कम 256 MB पर सेट करें, या अपने वेब होस्ट से इसे बदलने के लिए कहें।",
+  "People Cleanup": "लोगों की सफ़ाई"
 }

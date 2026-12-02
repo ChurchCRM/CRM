@@ -1,8 +1,0 @@
-{
-  "People Cleanup": [
-    "src/people/views/reports-index.php:16"
-  ],
-  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": [
-    "src/ChurchCRM/Service/AppIntegrityService.php:236"
-  ]
-}

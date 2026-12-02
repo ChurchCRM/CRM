@@ -7214,5 +7214,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Nič nebolo importované. Opravte tieto riadky v súbore a nahrajte ho znova.",
   "Person is active, but their family is deactivated": "Osoba je aktívna, ale jej rodina je deaktivovaná",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Riadok %d, stĺpec \"%s\" (Externé ID rodiny): %d znakov, limit je %d.",
-  "Status Mismatches": "Nezhody stavu"
+  "Status Mismatches": "Nezhody stavu",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit je %s. Nastavte ho na aspoň 256 MB, alebo požiadajte svojho webového hostiteľa o jeho zmenu.",
+  "People Cleanup": "Čistenie ľudí"
 }
