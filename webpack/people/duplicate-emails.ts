@@ -31,7 +31,7 @@ function mergeUrl(winner: number, duplicate: number): string {
 
 function mergeAction(people: Sharer[]): string {
   const label = `<i class="fa-solid fa-code-merge me-1"></i>${escapeHtml(i18next.t("Merge Records"))}`;
-  const className = "btn btn-sm btn-outline-primary text-nowrap merge-people";
+  const className = "btn btn-sm btn-outline-primary text-nowrap mt-2 merge-people";
   if (people.length === 2) {
     return `<a class="${className}" href="${escapeAttribute(mergeUrl(people[0].id, people[1].id))}">${label}</a>`;
   }
@@ -68,19 +68,11 @@ function init(): void {
       // Search and sort on names, not on the markup around them.
       render: (people: Sharer[], type: string) =>
         type === "display"
-          ? peopleList(people, canMerge && people.length > 2)
+          ? peopleList(people, canMerge && people.length > 2) + (canMerge ? mergeAction(people) : "")
           : people.map(({ name, familyName }) => `${name} ${familyName ?? ""}`).join(" "),
     },
   ];
   if (canMerge) {
-    columns.push({
-      title: "",
-      data: "people",
-      orderable: false,
-      searchable: false,
-      className: "text-end",
-      render: mergeAction,
-    });
     table.addEventListener("change", ({ target }) => {
       if (target instanceof HTMLInputElement && target.classList.contains("merge-pick")) {
         onPick(target);
