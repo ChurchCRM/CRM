@@ -53,8 +53,9 @@ $birthdayBadge = static function (?int $days) use ($today): string {
         default => (clone $today)->modify("+$days days")->format(SystemConfig::getValue('sDateFormatNoYear')),
     };
 
-    return '<span class="badge bg-warning-lt text-warning ss-birthday"><i class="fa-solid fa-cake-candles me-1"></i>'
-        . InputUtils::escapeHTML($label) . '</span>';
+    $label = InputUtils::escapeAttribute($label);
+
+    return '<span class="text-warning ss-birthday" role="img" title="' . $label . '" aria-label="' . $label . '"><i class="fa-solid fa-cake-candles"></i></span>';
 };
 
 $rosterColumns = [
@@ -364,7 +365,7 @@ if ($bCanManageGroups) {
                                             <a href="<?= Person::getViewURIForId($child['kidId']) ?>">
                                                 <strong><?= InputUtils::escapeHTML($child['LastName'] . ', ' . $child['firstName']) ?></strong>
                                             </a>
-                                            <div><?= $birthdayBadge($child['birthdayIn']) ?></div>
+                                            <?= $birthdayBadge($child['birthdayIn']) ?>
                                         </div>
                                     </div>
                                 </td>
