@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "எதுவும் இறக்குமதி செய்யப்படவில்லை. உங்கள் கோப்பில் இந்த வரிசைகளைச் சரிசெய்து மீண்டும் பதிவேற்றவும்.",
   "Person is active, but their family is deactivated": "நபர் செயலில் உள்ளார், ஆனால் அவரது குடும்பம் செயலிழக்கச் செய்யப்பட்டுள்ளது",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "வரிசை %d, நெடுவரிசை \"%s\" (வெளிப்புற குடும்ப ஐடி): %d எழுத்துகள், வரம்பு %d ஆகும்.",
-  "Status Mismatches": "நிலை பொருத்தமின்மைகள்"
+  "Status Mismatches": "நிலை பொருத்தமின்மைகள்",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s ஆகும். இதைக் குறைந்தது 256 MB ஆக அமைக்கவும், அல்லது உங்கள் வலை ஹோஸ்டிடம் இதை மாற்றுமாறு கேட்கவும்.",
+  "People Cleanup": "மக்கள் சுத்தம் செய்தல்"
 }

@@ -7179,5 +7179,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Nu s-a importat nimic. Corectați aceste rânduri din fișierul dvs. și încărcați-l din nou.",
   "Person is active, but their family is deactivated": "Persoana este activă, dar familia ei este dezactivată",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rândul %d, coloana \"%s\" (ID extern al familiei): %d caractere, limita este %d.",
-  "Status Mismatches": "Neconcordanțe de statut"
+  "Status Mismatches": "Neconcordanțe de statut",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit este %s. Setați-o la cel puțin 256 MB sau cereți furnizorului de găzduire să o modifice.",
+  "People Cleanup": "Curățare persoane"
 }

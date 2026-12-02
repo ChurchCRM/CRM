@@ -7214,5 +7214,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Нічого не було імпортовано. Виправте ці рядки у файлі та завантажте його знову.",
   "Person is active, but their family is deactivated": "Особа активна, але її сім'я деактивована",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Рядок %d, стовпець \"%s\" (Зовнішній ідентифікатор сім'ї): %d символів, обмеження — %d.",
-  "Status Mismatches": "Невідповідності статусу"
+  "Status Mismatches": "Невідповідності статусу",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit становить %s. Встановіть його на щонайменше 256 MB або попросіть свого веб-хоста змінити його.",
+  "People Cleanup": "Очищення людей"
 }

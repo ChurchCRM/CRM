@@ -7284,5 +7284,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "لم يتم استيراد أي شيء. صحّحوا هذه الصفوف في ملفكم وارفعوه مجددًا.",
   "Person is active, but their family is deactivated": "الشخص نشط، لكن أسرته مُعطَّلة",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "الصف %d، العمود \"%s\" (معرّف الأسرة الخارجي): %d حرفًا، والحد هو %d.",
-  "Status Mismatches": "عدم تطابق الحالات"
+  "Status Mismatches": "عدم تطابق الحالات",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit هو %s. حددوه بـ 256 MB على الأقل، أو اطلبوا من مضيف الويب لديكم تغييره.",
+  "People Cleanup": "تنظيف الأشخاص"
 }
