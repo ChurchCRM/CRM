@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 08:08+0000\n"
+"POT-Creation-Date: 2026-12-02 19:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4803,9 +4803,6 @@ msgstr ""
 msgid "Database Upgrade Failed"
 msgstr ""
 
-msgid "Database dump only (.sql)"
-msgstr ""
-
 msgid "Database engine and major/minor version"
 msgstr ""
 
@@ -9569,6 +9566,9 @@ msgid "Issue Locality"
 msgstr ""
 
 msgid "Issues detected"
+msgstr ""
+
+msgid "It cannot be restored through this server until the limit is raised."
 msgstr ""
 
 msgid "It is strongly recommended to have a backup before proceeding."
@@ -14891,6 +14891,9 @@ msgstr ""
 msgid "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system."
 msgstr ""
 
+msgid "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed."
+msgstr ""
+
 msgid "Restore from a backup file. Erases existing data."
 msgstr ""
 
@@ -15927,6 +15930,10 @@ msgid "Session Timeout (seconds)"
 msgstr ""
 
 msgid "Session ended"
+msgstr ""
+
+#, php-format
+msgid "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s."
 msgstr ""
 
 msgid "Set Active"
@@ -18365,6 +18372,10 @@ msgid "This assignment is %1$s and cannot be changed to %2$s"
 msgstr ""
 
 msgid "This assignment is no longer active"
+msgstr ""
+
+#, php-format
+msgid "This backup is larger than this server's upload limit of %s"
 msgstr ""
 
 msgid "This browser cannot make passkeys."
