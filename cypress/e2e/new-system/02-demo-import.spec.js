@@ -83,15 +83,11 @@ describe('02 - Demo Data Import', () => {
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
             cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
-                expect(response.body.success).to.eq(true);
-                importedPeople = response.body.imported.people;
-            });
-
-            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
                 expect(response.body.imported.families).to.be.at.least(300);
                 expect(response.body.imported.people).to.be.at.least(700);
+                importedPeople = response.body.imported.people;
             });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
             cy.get('#notificationCenterMenu').click();
@@ -222,7 +218,7 @@ describe('02 - Demo Data Import', () => {
                     const { PersonId, Person } = leaders[0];
                     expect(Person).to.include({ FirstName: 'Thomas', LastName: 'Hernandez', Email: null });
 
-                    cy.visit(`/people/person/${PersonId}`);
+                    cy.visit(`/people/view/${PersonId}`);
                     cy.get('#personExternalId').should('contain.text', 'P-00004');
                     cy.visit(`/people/family/${Person.FamId}`);
                     cy.get('#familyExternalId').should('contain.text', 'F-00002');
