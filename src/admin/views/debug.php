@@ -33,7 +33,7 @@ $appPrereqs = AppIntegrityService::getApplicationPrerequisites();
 $fsPrereqs = AppIntegrityService::getFilesystemPrerequisites();
 $prereqFailingCount = 0;
 foreach (array_merge($appPrereqs, $fsPrereqs) as $p) {
-    if ($p->isBlocking()) {
+    if (!$p->isPrerequisiteMet()) {
         $prereqFailingCount++;
     }
 }
@@ -169,12 +169,15 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
     <li class="list-group-item px-0 py-1">
         <i class="fa <?= $iconClass ?> me-2"></i>
         <?php if (in_array($prerequisite, $appPrereqs, true)): ?>
-            <a href="<?= $prerequisite->getWikiLink() ?>" target="_blank" rel="noopener noreferrer"><?= $prerequisite->getName() ?></a>
+            <a href="<?= InputUtils::escapeAttribute($prerequisite->getWikiLink()) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($prerequisite->getName()) ?></a>
         <?php else: ?>
-            <?= $prerequisite->getName() ?>
+            <?= InputUtils::escapeHTML($prerequisite->getName()) ?>
         <?php endif; ?>
         <?php if (!$isOk && $prerequisite->isSoft()): ?>
-            <div class="small text-secondary"><?= gettext('Some text will stay in English until the gettext PHP extension is enabled.') ?></div>
+            <div class="small text-warning"><?= InputUtils::escapeHTML($prerequisite->getStatusText()) ?></div>
+            <?php if ($prerequisite->getWarningMessage() !== null): ?>
+                <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
+            <?php endif; ?>
         <?php endif; ?>
     </li>
     <?php

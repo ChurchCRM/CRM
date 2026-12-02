@@ -13,6 +13,8 @@ import { pdfText } from "../../support/pdf-text.js";
  */
 
 describe('02 - Demo Data Import', () => {
+    let importedPeople;
+
     const isoDay = (offsetDays) => {
         const day = new Date();
         day.setDate(day.getDate() + offsetDays);
@@ -80,6 +82,10 @@ describe('02 - Demo Data Import', () => {
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
+            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+                expect(response.body.success).to.eq(true);
+                importedPeople = response.body.imported.people;
+            });
 
             cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
@@ -198,6 +204,77 @@ describe('02 - Demo Data Import', () => {
             // explicit wait is needed.
             cy.get('table', { timeout: 10000 }).should('exist');
             cy.get('table tbody tr', { timeout: 10000 }).should('have.length.at.least', 1);
+        });
+    });
+
+    describe('Verify Demo Group Rosters', () => {
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('gives every imported person a roster and keeps home groups small', () => {
+            expect(importedPeople).to.be.greaterThan(0);
+            const memberIds = new Set();
+            cy.request('/api/groups/').then(({ body }) => {
+                const groups = body.filter((group) => group.ministryId === null);
+                const homeGroups = groups.filter((group) => group.Name.startsWith('Home Group '));
+                expect(homeGroups).to.have.length.at.least(4);
+                expect(groups.map((group) => group.Name)).to.include.members([
+                    'Worship Service', 'Welcome Team', 'Community Care Team', 'Senior Fellowship', 'Youth Meeting',
+                ]);
+                expect(groups.find((group) => group.Name === 'Youth Meeting').Type).not.to.eq(4);
+                groups.forEach((group) => {
+                    expect(group.memberCount, group.Name).to.be.greaterThan(0);
+                    cy.request(`/api/groups/${group.Id}/events`).then(({ body: members }) => {
+                        members.forEach((member) => memberIds.add(member.PersonId));
+                        if (homeGroups.includes(group)) {
+                            expect(members.length, group.Name).to.be.within(8, 12);
+                            const hosts = members.filter((member) => group.roles[member.RoleId - 1] === 'Leader');
+                            expect(hosts, `${group.Name} host`).to.have.length(1);
+                            expect(hosts[0].Person.FamId, `${group.Name} host household`).to.be.greaterThan(0);
+                        }
+                    });
+                });
+            }).then(() => {
+                expect(memberIds.size, 'unique people on demo rosters').to.eq(importedPeople);
+            });
+        });
+
+        it('shows teachers and students in the matching Sunday School grades', () => {
+            const classLevels = {
+                'Angels class': [4, 5],
+                'Class 1-3': [6, 8],
+                'Class 4-5': [9, 10],
+                'Class 6-8': [11, 13],
+                'High School Class': [14, 17],
+            };
+            const students = new Set();
+            cy.request('/api/groups/').then(({ body }) => {
+                const classes = body.filter((group) => group.Type === 4);
+                expect(classes.map((group) => group.Name)).to.have.members(Object.keys(classLevels));
+                classes.forEach((group) => {
+                    cy.request(`/api/groups/${group.Id}/events`).then(({ body: members }) => {
+                        const teachers = members.filter((member) => group.roles[member.RoleId - 1] === 'Teacher');
+                        const roster = members.filter((member) => group.roles[member.RoleId - 1] === 'Student');
+                        expect(teachers, `${group.Name} teachers`).to.have.length.at.least(2);
+                        expect(roster, `${group.Name} students`).not.to.be.empty;
+                        expect(roster.some((member) => member.Person.GradeId !== null), `${group.Name} grades`).to.eq(true);
+                        roster.forEach(({ PersonId, Person: { GradeId } }) => {
+                            expect(students.has(PersonId), `student ${PersonId} belongs to one class`).to.eq(false);
+                            students.add(PersonId);
+                            if (group.Name !== 'Angels class' || GradeId !== null) {
+                                expect(GradeId, `${group.Name} student grade`).to.be.within(...classLevels[group.Name]);
+                            }
+                        });
+                    });
+                });
+
+                const elementary = classes.find((group) => group.Name === 'Class 1-3');
+                cy.visit(`/groups/sundayschool/class/${elementary.Id}`);
+                cy.get('.ss-member[data-role="Teacher"]').should('have.length.at.least', 2);
+                cy.get('#sundayschool tr[data-role="Student"] td:nth-child(2)').first()
+                    .invoke('text').should('match', /^[123](st|nd|rd)$/);
+            });
         });
     });
 

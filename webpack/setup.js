@@ -50,7 +50,6 @@ window.moment = moment;
   // Setup state
   const state = {
     prerequisites: {},
-    prerequisitesStatus: false,
     checksComplete: false, // Track if all checks are done
     validatedNavigation: null, // Track validated navigation to prevent loops
   };
@@ -107,28 +106,19 @@ window.moment = moment;
   }
 
   function updatePrerequisitesUI() {
-    // Recalculate prerequisites status based on actual checks
-    if (state.checksComplete) {
-      let allPassed = true;
-      for (const key in state.prerequisites) {
-        if (Object.hasOwn(state.prerequisites, key)) {
-          if (state.prerequisites[key] !== true) {
-            allPassed = false;
-            break;
-          }
-        }
-      }
-      state.prerequisitesStatus = allPassed;
-    }
-
     if (!state.checksComplete) {
       return;
     }
-    const blocking = Object.entries(state.prerequisites).some(
-      ([key, passed]) => passed !== true && (key.startsWith("php-") || key.startsWith("filesystem-")),
-    );
-    if (state.prerequisitesStatus) {
-      updateStatusBanner("success", i18next.t("Ready"), "");
+    const checks = Object.entries(state.prerequisites);
+    const failed = checks.filter(([, status]) => status !== true && status !== "warning");
+    const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
+    if (failed.length === 0) {
+      const hasWarnings = checks.some(([, status]) => status === "warning");
+      updateStatusBanner(
+        hasWarnings ? "warning" : "success",
+        i18next.t("Ready"),
+        hasWarnings ? i18next.t("Warnings") : "",
+      );
     } else if (blocking) {
       updateStatusBanner(
         "error",
@@ -173,7 +163,7 @@ window.moment = moment;
 
     const isSoftMiss = normalizedStatus === false && prerequisite.Soft === true;
     if (isSoftMiss) {
-      storedValue = true;
+      storedValue = "warning";
     }
     const td = isSoftMiss
       ? statusConfig.soft
@@ -192,7 +182,7 @@ window.moment = moment;
       .append($("<td>", { text: prerequisite.Name }))
       .append(
         isSoftMiss
-          ? buildStatusCell(td, i18next.t("Some text will stay in English until the gettext PHP extension is enabled."))
+          ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
           : $("<td>", td),
       );
 
@@ -449,7 +439,6 @@ window.moment = moment;
 
   function checkPrerequisites() {
     state.prerequisites = {};
-    state.prerequisitesStatus = false;
     state.checksComplete = false;
 
     Object.keys(GROUP_CONFIG).forEach((key) => {
