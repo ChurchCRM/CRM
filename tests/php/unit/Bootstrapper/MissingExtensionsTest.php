@@ -52,7 +52,7 @@ try {
                 Assert::match('~' . preg_quote($name, '~') . '</th>\s*<td class="text-danger">Failed</td>~', $html);
             }
             Assert::contains('PHP Session', $html);
-            Assert::match('~PHP memory_limit 256MB or higher</th>\s*<td class="text-warning">Warning</td>~', $html);
+            Assert::match('~PHP memory_limit</th>\s*<td class="text-warning">Warning</td>~', $html);
             Assert::notContains('Fatal error', $html);
             Assert::notContains('<form', $html);
             Assert::true(file_exists($directory . '/Include/Config.php'));
@@ -112,7 +112,7 @@ try {
         . 'catch (\\Error $error) { echo json_encode([http_response_code(), $error->getMessage(), gettext("Hello"), ngettext("one", "many", 2), '
         . 'array_values(array_map(fn ($check) => [$check->getName(), $check->isBlocking()], array_filter(\\ChurchCRM\\Service\\AppIntegrityService::getPhpPrerequisites(), fn ($check) => !$check->isPrerequisiteMet())))]); }', 'gettext,_,ngettext,dgettext,bindtextdomain,bind_textdomain_codeset,textdomain');
     Assert::same([false, 'Bootstrap failed', 'Hello', 'many', [
-        ['PHP memory_limit 256MB or higher', false],
+        ['PHP memory_limit', false],
         ['locale gettext', false],
     ]], json_decode($softOnly, true, 512, JSON_THROW_ON_ERROR));
 

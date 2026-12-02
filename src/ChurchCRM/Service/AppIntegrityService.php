@@ -226,7 +226,7 @@ class AppIntegrityService
         return [
             new Prerequisite('PHP ' . $requiredPhp . '+', fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
             new Prerequisite(
-                'PHP memory_limit 256MB or higher',
+                'PHP memory_limit',
                 static function (): bool {
                     $limit = SystemService::getMemoryLimitMb();
 
