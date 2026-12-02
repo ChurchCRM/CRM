@@ -260,6 +260,7 @@ class   SystemConfig
             // Member sign-in (#10463, design §11.1, §13). No category: their home
             // is the Admin → Member Portal → Sign-in tab.
             'bMemberSignIn'                        => new ConfigItem('bMemberSignIn', 'boolean', '0', gettext('Let members sign in to the Member Portal with their own email address. It can only be turned on while email sending works.')),
+            'sWebRootLanding'                      => new ConfigItem('sWebRootLanding', 'choice', 'chooser', gettext('Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.'), '', json_encode(['Choices' => [gettext('Sign-in choices') . ':chooser', gettext('Congregation login') . ':portal', gettext('Staff login') . ':staff']])),
             'sMemberSignInFamilyRoles'             => new ConfigItem('sMemberSignInFamilyRoles', 'text', '1,2', gettext('Family roles whose members may sign in to the Member Portal, as a comma-separated list of role ids.')),
             'sMemberSignInClassifications'         => new ConfigItem('sMemberSignInClassifications', 'text', '', gettext('Classifications whose members may sign in to the Member Portal, as a comma-separated list of classification ids.')),
             'iMemberSignInMinAge'                  => new ConfigItem('iMemberSignInMinAge', 'number', '13', gettext('Youngest age at which a person may sign in to the Member Portal. When the birth date is unknown, only a head of household or spouse qualifies.')),

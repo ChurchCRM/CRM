@@ -8,6 +8,7 @@
 const URL = "/admin/api/member-portal/sign-in";
 const KEYS = [
     "bMemberSignIn",
+    "sWebRootLanding",
     "sMemberSignInFamilyRoles",
     "sMemberSignInClassifications",
     "iMemberSignInMinAge",
@@ -59,6 +60,7 @@ describe("Member sign-in settings API", () => {
 
     it("saves every setting and returns what it stored", () => {
         save({
+            sWebRootLanding: "staff",
             sMemberSignInFamilyRoles: [3, 1, 2],
             sMemberSignInClassifications: "2, 1",
             iMemberSignInMinAge: 16,
@@ -71,6 +73,7 @@ describe("Member sign-in settings API", () => {
             bLoginAsPersonCanWrite: true,
         }).then(({ body }) => {
             expect(body.values).to.include({
+                sWebRootLanding: "staff",
                 sMemberSignInFamilyRoles: "1,2,3",
                 sMemberSignInClassifications: "1,2",
                 iMemberSignInMinAge: "16",
@@ -117,6 +120,10 @@ describe("Member sign-in settings API", () => {
             expect(body.message).to.be.a("string").and.not.be.empty;
         });
         settings().its("values.iSignInLinkMinutes").should("eq", "45");
+    });
+
+    it("stores an unknown home page choice as the sign-in choices", () => {
+        save({ sWebRootLanding: "elsewhere" }).its("body.values.sWebRootLanding").should("eq", "chooser");
     });
 
     it("keeps people without their own email, and the deceased, off the office list", () => {
