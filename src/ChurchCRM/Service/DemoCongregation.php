@@ -110,6 +110,7 @@ final class DemoCongregation
                 $emailChance = $age >= 18 ? 88 : ($age >= 13 ? 35 : 0);
                 $cellChance = $age >= 18 ? 83 : ($age >= 13 ? 45 : 0);
                 $members[] = [
+                    'externalId' => sprintf('P-%05d', 10000 + $personNumber),
                     'firstName' => $firstName,
                     'lastName' => $lastName,
                     'gender' => $gender,
@@ -131,6 +132,7 @@ final class DemoCongregation
             }
 
             $families[] = [
+                'externalId' => sprintf('F-%05d', 10000 + $familyId),
                 'name' => $lastName,
                 'address' => [
                     'line1' => $street,

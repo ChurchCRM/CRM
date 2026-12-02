@@ -642,14 +642,6 @@ require_once __DIR__ . '/Include/Header.php';
                     <?php } ?>
                 </div>
                 <?php } /* Wedding date can be hidden - General Settings */ ?>
-                <div class="mb-3 col-12 col-sm-6 col-md-4">
-                    <label for="ExternalID"><?= gettext('External Family ID') ?>:</label>
-                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
-                    <?php if ($sExternalIdError) { ?>
-                        <span class="text-danger small" id="ExternalIDError"><?= $sExternalIdError ?></span>
-                    <?php } ?>
-                </div>
             </div>
         </div>
     </div>
@@ -1050,6 +1042,22 @@ require_once __DIR__ . '/Include/Header.php';
                                 </div>
                                 <?php } ?>
                             <?php } ?>
+                        </div>
+                    </div>
+
+                    <!-- External ID -->
+                    <div class="card clearfix mt-3" id="external-id-card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-4">
+                                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
+                                    <?php if ($sExternalIdError) { ?>
+                                        <span class="text-danger small" id="ExternalIDError"><?= $sExternalIdError ?></span>
+                                    <?php } ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

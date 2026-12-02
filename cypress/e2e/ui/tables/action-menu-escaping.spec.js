@@ -328,7 +328,7 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
             // AJAX has usually fired before the test body runs. Wait on the rendered
             // rows rather than on an intercept that would arrive too late to register.
             cy.visit("/people/dashboard");
-            cy.get("#latest-ppl-tab").click();
+            cy.get('label[for="people-who-ppl"]').click();
 
             cy.get(`button.delete-person[data-person_id="${created.personId}"]`, { timeout: 15000 })
                 .should("exist")

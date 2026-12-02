@@ -124,7 +124,7 @@ describe("API Finance Funds - DELETE", () => {
     });
 
     it("Returns 409 when deleting a fund referenced by pledges", () => {
-        // Fund id=1 ("Pledges") is referenced by rows in pledge_plg in seed data
+        // Fund id=1 ("General Fund") is referenced by rows in pledge_plg in seed data
         cy.makePrivateAdminAPICall("DELETE", `${BASE}/1`, null, 409).then((resp) => {
             expect(resp.body).to.have.property("success", false);
             expect(resp.body).to.have.property("message");

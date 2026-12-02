@@ -75,6 +75,9 @@ class DemoDataService
 
     private const GROUP_ROSTER_SEED = 12121;
 
+    /** The operating fund Install.sql seeds; older installs call it "Pledges". */
+    private const OPERATING_FUND_ID = 1;
+
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
     private const DEMO_NOTIFICATION_REASON = 'demo data import';
@@ -274,14 +277,24 @@ class DemoDataService
         $existingFamilies = [];
         $existingPeople = [];
         $existingIndividuals = [];
+        $existingFamiliesByExternalId = [];
+        $existingPeopleByExternalId = [];
         if ($reloadingDemo) {
             // Reuse matching records so later demo slices keep the original family and person IDs.
             foreach (FamilyQuery::create()->orderById(Criteria::DESC)->find() as $family) {
+                $externalId = $family->getExternalId();
+                if ($externalId !== null && $externalId !== '') {
+                    $existingFamiliesByExternalId[$externalId] = $family;
+                }
                 $existingFamilies[self::congregationKey(
                     $family->getName(), $family->getAddress1(), $family->getAddress2(), $family->getCity(), $family->getState(), $family->getZip()
                 )] = $family;
             }
             foreach (PersonQuery::create()->orderById(Criteria::DESC)->find() as $person) {
+                $externalId = $person->getExternalId();
+                if ($externalId !== null && $externalId !== '') {
+                    $existingPeopleByExternalId[$externalId] = $person;
+                }
                 if ($person->getFamId() > 0) {
                     $existingPeople[$person->getFamId()][self::congregationKey(
                         $person->getFirstName(), $person->getLastName(), (string)$person->getFmrId()
@@ -311,10 +324,12 @@ class DemoDataService
                     $famData['name'] ?? null, $addr['line1'] ?? null, $addr['line2'] ?? null,
                     $addr['city'] ?? null, $addr['state'] ?? null, $addr['zip'] ?? null
                 );
-                $family = $existingFamilies[$key] ?? null;
+                $family = $existingFamiliesByExternalId[$famData['externalId'] ?? ''] ?? $existingFamilies[$key] ?? null;
                 $newFamily = $family === null;
                 if ($newFamily) {
                     $family = $this->importDemoFamily($famData, $today, $familyIndex === 0);
+                } else {
+                    $this->backfillDemoExternalId($family, $famData['externalId'] ?? null);
                 }
                 $this->familyMap[$family->getId()] = $family;
                 $familySelfRegistered = !empty($famData['selfRegistered']);
@@ -325,13 +340,15 @@ class DemoDataService
                 foreach ($members as $m) {
                     $firstPerson = $personIndex++ === 0;
                     $key = self::congregationKey($m['firstName'] ?? null, $m['lastName'] ?? null, (string)($m['familyRole'] ?? 0));
-                    $existingPerson = $existingPeople[$family->getId()][$key] ?? null;
-                    if ($existingPerson !== null) {
-                        $this->personMap[$existingPerson->getId()] = $existingPerson;
-                        continue;
-                    }
+                    $existingPerson = $existingPeopleByExternalId[$m['externalId'] ?? ''] ?? $existingPeople[$family->getId()][$key] ?? null;
                     try {
+                        if ($existingPerson !== null) {
+                            $this->backfillDemoExternalId($existingPerson, $m['externalId'] ?? null);
+                            $this->personMap[$existingPerson->getId()] = $existingPerson;
+                            continue;
+                        }
                         $person = new Person();
+                        $person->setExternalId($m['externalId'] ?? null);
                         $person->setFamId($family->getId());
                         $person->setFirstName($m['firstName'] ?? null);
                         $person->setLastName($m['lastName'] ?? null);
@@ -460,13 +477,15 @@ class DemoDataService
         $individuals = $json['individuals'] ?? [];
         $logger->info('Starting individuals import', ['total_individuals' => count($individuals)]);
         foreach ($individuals as $m) {
-            $existingPerson = $existingIndividuals[strtolower($m['email'] ?? '')] ?? null;
-            if ($existingPerson !== null) {
-                $this->personMap[$existingPerson->getId()] = $existingPerson;
-                continue;
-            }
+            $existingPerson = $existingPeopleByExternalId[$m['externalId'] ?? ''] ?? $existingIndividuals[strtolower($m['email'] ?? '')] ?? null;
             try {
+                if ($existingPerson !== null) {
+                    $this->backfillDemoExternalId($existingPerson, $m['externalId'] ?? null);
+                    $this->personMap[$existingPerson->getId()] = $existingPerson;
+                    continue;
+                }
                 $person = new Person();
+                $person->setExternalId($m['externalId'] ?? null);
                 $person->setFirstName($m['firstName'] ?? null);
                 $person->setLastName($m['lastName'] ?? null);
                 $person->setMiddleName($m['middleName'] ?? null);
@@ -553,9 +572,18 @@ class DemoDataService
         return implode("\x1f", array_map(static fn (?string $part): string => strtolower(trim($part ?? '')), $parts));
     }
 
+    private function backfillDemoExternalId(Family|Person $record, ?string $externalId): void
+    {
+        if ($externalId !== null && (string)$record->getExternalId() === '') {
+            $record->setExternalId($externalId);
+            $record->save();
+        }
+    }
+
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
     {
         $family = new Family();
+        $family->setExternalId($famData['externalId'] ?? null);
         if (!empty($famData['name'])) {
             $family->setName($famData['name']);
         }
@@ -776,6 +804,14 @@ class DemoDataService
 
     private function buildDemoGroupRosters(array $groups, array $emailMap, DateTimeImmutable $today): array
     {
+        $externalIdMap = [];
+        foreach ($this->personMap as $id => $person) {
+            $externalId = $person->getExternalId();
+            if ($externalId !== null && $externalId !== '') {
+                $externalIdMap[$externalId] = $id;
+            }
+        }
+
         $random = new Randomizer(new Mt19937(self::GROUP_ROSTER_SEED));
         $schoolYearStart = $this->demoSchoolYearStart($today);
         $people = [];
@@ -802,8 +838,16 @@ class DemoDataService
                     return $age !== null && $age >= $min && $age <= $max
                         && (!isset($rule['gender']) || $person['gender'] === $rule['gender']);
                 });
-                $preferredIds = array_intersect_key($emailMap, array_flip($rule['preferred'] ?? []));
-                $preferred = array_intersect_key($eligible, array_flip($preferredIds));
+                $preferredIds = [];
+                foreach ($rule['preferred'] ?? [] as $reference) {
+                    $personId = $externalIdMap[$reference] ?? $emailMap[strtolower(trim($reference))] ?? null;
+                    if ($personId === null) {
+                        $this->addWarning("Unmatched preferred roster reference '{$reference}' for '{$groupData['name']}' ({$role})");
+                        continue;
+                    }
+                    $preferredIds[$personId] = true;
+                }
+                $preferred = array_intersect_key($eligible, $preferredIds);
                 $eligibleIds = [...array_keys($preferred), ...$random->shuffleArray(array_keys(array_diff_key($eligible, $preferred)))];
                 foreach (array_slice($eligibleIds, 0, $rule['limit'] ?? null) as $personId) {
                     $members[$personId] = $role;
@@ -1677,7 +1721,12 @@ class DemoDataService
         try {
             [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
                 // Serialize demo finance imports on the operating fund seeded at installation.
-                DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
+                DonationFundQuery::create()
+                    ->filterByName(DemoGivingService::GENERAL_FUND)
+                    ->_or()
+                    ->filterById(self::OPERATING_FUND_ID)
+                    ->lockForUpdate()
+                    ->find($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
                 $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
@@ -1704,8 +1753,11 @@ class DemoDataService
             if ($name === '') {
                 continue;
             }
-            // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
-            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
+            // Reuse the existing fund with that name. The demo's general fund is the install's
+            // operating fund even when an older install still calls it something else, so a
+            // reload keeps its offerings on the fund earlier demo pledges use.
+            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con)
+                ?? ($name === DemoGivingService::GENERAL_FUND ? DonationFundQuery::create()->findPk(self::OPERATING_FUND_ID, $con) : null);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();
                 continue;

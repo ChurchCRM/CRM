@@ -54,10 +54,10 @@ describe("Member chooses a contribution statement year", () => {
             expect(lines[title + 2], "household name").to.equal("Black");
             const gifts = lines.indexOf("AMOUNT") + 1;
             expect(lines.slice(gifts, gifts + 24), "family 20 payments on 2018-03-04").to.deep.equal([
-                "March 04 2018", "Pledges", "CHECK #100", "$ 500.00",
+                "March 04 2018", "General Fund", "CHECK #100", "$ 500.00",
                 "March 04 2018", "New Building Fund", "CHECK #100", "$ 100.00",
                 "March 04 2018", "Music Ministry", "CHECK #100", "$ 100.00",
-                "March 04 2018", "Pledges", "CHECK #5532", "$ 25.00",
+                "March 04 2018", "General Fund", "CHECK #5532", "$ 25.00",
                 "March 04 2018", "New Building Fund", "CHECK #5532", "$ 25.00",
                 "March 04 2018", "Music Ministry", "CHECK #5532", "$ 25.00",
             ]);

@@ -1,6 +1,18 @@
 {
-  "It cannot be restored through this server until the limit is raised.": "",
-  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "",
-  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "",
-  "This backup is larger than this server's upload limit of %s": ""
+  "%d checks passed": "",
+  "Buyer number %d is already taken in this fundraiser.": "",
+  "Church setup": "",
+  "Denied access: page pattern, required permission and permission flags": "",
+  "External ID": "",
+  "Find permission problems": "",
+  "Fix installation and upgrade failures": "",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "",
+  "Latest release: %s": "",
+  "Manage settings, users and system health": "",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "",
+  "Sept": "",
+  "Time zone and whether installed in a subdirectory": "",
+  "Tomorrow": "",
+  "Understand plugin usage": "",
+  "User names or emails": ""
 }

@@ -48,8 +48,8 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see Quick Start section (demo data moved to /admin/get-started)
-            cy.contains('Quick Start').should('be.visible');
+            // Should see the setup tasks (demo data moved to /admin/get-started)
+            cy.contains('Church setup').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {
@@ -208,6 +208,24 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
+        it('assigns the preferred Welcome Team leader by external ID without an email', () => {
+            cy.request('/api/groups/').then(({ body: groups }) => {
+                const welcomeTeam = groups.find((group) => group.Name === 'Welcome Team');
+                expect(welcomeTeam, 'Welcome Team').to.exist;
+                cy.request(`/api/groups/${welcomeTeam.Id}/events`).then(({ body: members }) => {
+                    const leaders = members.filter((member) => welcomeTeam.roles[member.RoleId - 1] === 'Leader');
+                    expect(leaders).to.have.length(1);
+                    const { PersonId, Person } = leaders[0];
+                    expect(Person).to.include({ FirstName: 'Thomas', LastName: 'Hernandez', Email: null });
+
+                    cy.visit(`/people/view/${PersonId}`);
+                    cy.get('#personExternalId').should('contain.text', 'P-00004');
+                    cy.visit(`/people/family/${Person.FamId}`);
+                    cy.get('#familyExternalId').should('contain.text', 'F-00002');
+                });
+            });
+        });
+
         it('gives every imported person a roster and keeps home groups small', () => {
             expect(importedPeople).to.be.greaterThan(0);
             const memberIds = new Set();
@@ -297,7 +315,7 @@ describe('02 - Demo Data Import', () => {
                         cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
                             expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
                             expect(funds.map(({ name }) => name)).to.include.members([
-                                'Pledges', 'Missions & Outreach', 'Building Fund', 'Benevolence',
+                                'General Fund', 'Missions & Outreach', 'Building Fund', 'Benevolence',
                             ]);
 
                             const deposit = yearDeposits[3];
