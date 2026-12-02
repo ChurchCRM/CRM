@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d행, \"%s\" 열(외부 가족 ID): %d자, 제한은 %d자입니다.",
   "Status Mismatches": "상태 불일치",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit가 %s입니다. 최소 256 MB로 설정하거나 웹 호스트에 변경을 요청하세요.",
-  "People Cleanup": "사람 정리"
+  "People Cleanup": "사람 정리",
+  "It cannot be restored through this server until the limit is raised.": "제한이 상향되기 전까지는 이 서버를 통해 복원할 수 없습니다.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "복원 실패: 압축된 백업 파일이 손상되었거나 불완전합니다. 데이터베이스는 변경되지 않았습니다.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini 또는 호스팅 제어판에서 %s와 %s를 파일 크기보다 크게 설정한 다음 웹 서버를 다시 시작하세요. Docker에서는 .ini 파일을 %s에 추가하세요.",
+  "This backup is larger than this server's upload limit of %s": "이 백업은 이 서버의 업로드 제한인 %s보다 큽니다"
 }

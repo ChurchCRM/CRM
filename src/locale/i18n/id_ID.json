@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Baris %d, kolom \"%s\" (ID Eksternal Keluarga): %d karakter, batasnya adalah %d.",
   "Status Mismatches": "Ketidaksesuaian Status",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit adalah %s. Atur menjadi setidaknya 256 MB, atau minta host web Anda untuk mengubahnya.",
-  "People Cleanup": "Pembersihan Orang"
+  "People Cleanup": "Pembersihan Orang",
+  "It cannot be restored through this server until the limit is raised.": "Ini tidak dapat dipulihkan melalui server ini sampai batasnya dinaikkan.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Pemulihan gagal: file cadangan terkompresi rusak atau tidak lengkap. Database tidak diubah.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Atur %s dan %s di atas ukuran file dalam php.ini atau panel kontrol hosting Anda, lalu mulai ulang web server. Di Docker, tambahkan file .ini ke %s.",
+  "This backup is larger than this server's upload limit of %s": "Cadangan ini lebih besar dari batas unggahan server ini sebesar %s"
 }

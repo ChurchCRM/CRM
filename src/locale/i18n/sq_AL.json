@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rreshti %d, kolona \"%s\" (ID e jashtme e familjes): %d karaktere, kufiri është %d.",
   "Status Mismatches": "Mospërputhje të statusit",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit është %s. Vendoseni në të paktën 256 MB, ose kërkojini hostit tuaj të uebit ta ndryshojë.",
-  "People Cleanup": "Pastrimi i personave"
+  "People Cleanup": "Pastrimi i personave",
+  "It cannot be restored through this server until the limit is raised.": "Nuk mund të rikthehet përmes këtij serveri derisa të rritet kufiri.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Rikthimi dështoi: skedari i ngjeshur i kopjes rezervë është i dëmtuar ose i paplotë. Baza e të dhënave nuk u ndryshua.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Vendosni %s dhe %s mbi madhësinë e skedarit në php.ini ose në panelin e kontrollit të hostimit tuaj, pastaj rinisni serverin ueb. Në Docker, shtoni një skedar .ini te %s.",
+  "This backup is larger than this server's upload limit of %s": "Kjo kopje rezervë është më e madhe se kufiri i ngarkimit të këtij serveri prej %s"
 }

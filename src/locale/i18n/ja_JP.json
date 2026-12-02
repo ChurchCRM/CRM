@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d 行目、列 \"%s\"（外部家族ID）：%d 文字、制限は %d 文字です。",
   "Status Mismatches": "ステータスの不一致",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP の memory_limit は %s です。少なくとも 256 MB に設定するか、ウェブホストに変更してもらってください。",
-  "People Cleanup": "人物クリーンアップ"
+  "People Cleanup": "人物クリーンアップ",
+  "It cannot be restored through this server until the limit is raised.": "制限が引き上げられるまで、このサーバーでは復元できません。",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "復元に失敗しました：圧縮されたバックアップファイルが破損しているか不完全です。データベースは変更されていません。",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini またはホスティングコントロールパネルで %s と %s をファイルサイズより大きく設定し、Webサーバを再起動してください。Docker では、.ini ファイルを %s に追加してください。",
+  "This backup is larger than this server's upload limit of %s": "このバックアップは、このサーバーのアップロード制限 %s より大きいです"
 }

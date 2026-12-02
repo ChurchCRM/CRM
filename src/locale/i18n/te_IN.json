@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "వరుస %d, నిలువు వరుస \"%s\" (బాహ్య కుటుంబం ID): %d అక్షరాలు, పరిమితి %d.",
   "Status Mismatches": "స్థితి అసమతుల్యతలు",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s. దీన్ని కనీసం 256 MBకి సెట్ చేయండి, లేదా మీ వెబ్ హోస్ట్‌ని దీన్ని మార్చమని అడగండి.",
-  "People Cleanup": "వ్యక్తుల శుభ్రపరచడం"
+  "People Cleanup": "వ్యక్తుల శుభ్రపరచడం",
+  "It cannot be restored through this server until the limit is raised.": "పరిమితి పెంచే వరకు ఈ సర్వర్ ద్వారా దీన్ని పునరుద్ధరించలేరు.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "పునరుద్ధరణ విఫలమైంది: కుదించిన బ్యాకప్ ఫైల్ దెబ్బతింది లేదా అసంపూర్ణంగా ఉంది. డేటాబేస్ మార్చబడలేదు.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini లేదా మీ హోస్టింగ్ నియంత్రణ ప్యానెల్‌లో %s మరియు %s లను ఫైల్ పరిమాణం కంటే ఎక్కువగా సెట్ చేసి, ఆపై వెబ్ సర్వర్‌ను పునఃప్రారంభించండి. Dockerలో, ఒక .ini ఫైల్‌ను %sకు జోడించండి.",
+  "This backup is larger than this server's upload limit of %s": "ఈ బ్యాకప్ ఈ సర్వర్ యొక్క అప్‌లోడ్ పరిమితి %s కంటే పెద్దది"
 }

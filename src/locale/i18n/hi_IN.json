@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "पंक्ति %d, कॉलम \"%s\" (बाहरी परिवार आईडी): %d अक्षर, सीमा %d है।",
   "Status Mismatches": "स्थिति बेमेल",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s है। इसे कम से कम 256 MB पर सेट करें, या अपने वेब होस्ट से इसे बदलने के लिए कहें।",
-  "People Cleanup": "लोगों की सफ़ाई"
+  "People Cleanup": "लोगों की सफ़ाई",
+  "It cannot be restored through this server until the limit is raised.": "जब तक सीमा नहीं बढ़ाई जाती, तब तक इसे इस सर्वर के माध्यम से पुनर्स्थापित नहीं किया जा सकता।",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "पुनर्स्थापना विफल रही: संपीड़ित बैकअप फ़ाइल क्षतिग्रस्त या अधूरी है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini या अपने होस्टिंग कंट्रोल पैनल में %s और %s को फ़ाइल के आकार से अधिक पर सेट करें, फिर वेब सर्वर को पुनः आरंभ करें। Docker में, %s में एक .ini फ़ाइल जोड़ें।",
+  "This backup is larger than this server's upload limit of %s": "यह बैकअप इस सर्वर की %s की अपलोड सीमा से बड़ा है"
 }

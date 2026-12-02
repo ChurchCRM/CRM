@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "%d. sor, \"%s\" oszlop (külső család-azonosító): %d karakter, a korlát %d.",
   "Status Mismatches": "Állapoteltérések",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "A PHP memory_limit értéke %s. Állítsa legalább 256 MB-ra, vagy kérje meg webtárhely-szolgáltatóját, hogy módosítsa.",
-  "People Cleanup": "Személyek tisztítása"
+  "People Cleanup": "Személyek tisztítása",
+  "It cannot be restored through this server until the limit is raised.": "Addig nem állítható vissza ezen a szerveren keresztül, amíg a korlátot meg nem emelik.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "A visszaállítás sikertelen: a tömörített biztonsági mentési fájl sérült vagy hiányos. Az adatbázis nem változott.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Állítsa a %s és a %s értékét a fájl mérete fölé a php.ini fájlban vagy a tárhely vezérlőpultján, majd indítsa újra a webszervert. Docker esetén adjon hozzá egy .ini fájlt a következőhöz: %s.",
+  "This backup is larger than this server's upload limit of %s": "Ez a biztonsági mentés nagyobb, mint ennek a szervernek a feltöltési korlátja: %s"
 }

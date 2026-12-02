@@ -7215,5 +7215,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Строка %d, столбец \"%s\" (Внешний идентификатор семьи): %d символов, ограничение — %d.",
   "Status Mismatches": "Несоответствия статуса",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit равен %s. Установите его как минимум на 256 MB или попросите вашего веб-хоста изменить его.",
-  "People Cleanup": "Очистка людей"
+  "People Cleanup": "Очистка людей",
+  "It cannot be restored through this server until the limit is raised.": "Её нельзя восстановить через этот сервер, пока лимит не будет повышен.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Восстановление не удалось: сжатый файл резервной копии повреждён или неполон. База данных не была изменена.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Установите %s и %s выше размера файла в php.ini или в панели управления хостингом, а затем перезапустите веб-сервер. В Docker добавьте файл .ini в %s.",
+  "This backup is larger than this server's upload limit of %s": "Эта резервная копия больше лимита загрузки этого сервера, составляющего %s"
 }

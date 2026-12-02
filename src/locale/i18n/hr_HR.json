@@ -7180,5 +7180,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Redak %d, stupac \"%s\" (Vanjski ID obitelji): %d znakova, ograničenje je %d.",
   "Status Mismatches": "Nepodudaranja statusa",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit je %s. Postavite ga na najmanje 256 MB ili zamolite svog pružatelja web-hostinga da ga promijeni.",
-  "People Cleanup": "Čišćenje vjernika"
+  "People Cleanup": "Čišćenje vjernika",
+  "It cannot be restored through this server until the limit is raised.": "Ne može se obnoviti putem ovog poslužitelja dok se ograničenje ne poveća.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Obnavljanje nije uspjelo: komprimirana datoteka sigurnosne kopije oštećena je ili nepotpuna. Baza podataka nije promijenjena.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Postavite %s i %s iznad veličine datoteke u php.ini ili na upravljačkoj ploči hostinga, a zatim ponovno pokrenite web-poslužitelj. U Docker dodajte .ini datoteku u %s.",
+  "This backup is larger than this server's upload limit of %s": "Ova sigurnosna kopija veća je od ograničenja učitavanja ovog poslužitelja koje iznosi %s"
 }

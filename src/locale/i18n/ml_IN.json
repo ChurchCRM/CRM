@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "വരി %d, നിര \"%s\" (ബാഹ്യ കുടുംബം ID): %d അക്ഷരങ്ങൾ, പരിധി %d ആണ്.",
   "Status Mismatches": "നില പൊരുത്തക്കേടുകൾ",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s ആണ്. ഇത് കുറഞ്ഞത് 256 MB ആയി സജ്ജമാക്കുക, അല്ലെങ്കിൽ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ഇത് മാറ്റാൻ ആവശ്യപ്പെടുക.",
-  "People Cleanup": "ആളുകൾ ശുചീകരണം"
+  "People Cleanup": "ആളുകൾ ശുചീകരണം",
+  "It cannot be restored through this server until the limit is raised.": "പരിധി ഉയർത്തുന്നതുവരെ ഈ സെർവർ വഴി ഇത് പുനഃസ്ഥാപിക്കാൻ കഴിയില്ല.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: കംപ്രസ് ചെയ്ത ബാക്കപ്പ് ഫയൽ കേടായതോ അപൂർണ്ണമോ ആണ്. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini-യിലോ നിങ്ങളുടെ ഹോസ്റ്റിംഗ് കൺട്രോൾ പാനലിലോ %s, %s എന്നിവ ഫയലിന്റെ വലുപ്പത്തേക്കാൾ കൂടുതലായി സജ്ജമാക്കുക, തുടർന്ന് വെബ് സർവ്വർ പുനരാരംഭിക്കുക. Docker-ൽ, ഒരു .ini ഫയൽ %s-ലേക്ക് ചേർക്കുക.",
+  "This backup is larger than this server's upload limit of %s": "ഈ ബാക്കപ്പ് ഈ സെർവറിന്റെ അപ്‌ലോഡ് പരിധിയായ %s-നേക്കാൾ വലുതാണ്"
 }

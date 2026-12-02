@@ -7215,5 +7215,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Riadok %d, stĺpec \"%s\" (Externé ID rodiny): %d znakov, limit je %d.",
   "Status Mismatches": "Nezhody stavu",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit je %s. Nastavte ho na aspoň 256 MB, alebo požiadajte svojho webového hostiteľa o jeho zmenu.",
-  "People Cleanup": "Čistenie ľudí"
+  "People Cleanup": "Čistenie ľudí",
+  "It cannot be restored through this server until the limit is raised.": "Nedá sa obnoviť prostredníctvom tohto servera, kým sa limit nezvýši.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Obnovenie zlyhalo: komprimovaný súbor zálohy je poškodený alebo neúplný. Databáza nebola zmenená.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Nastavte %s a %s nad veľkosť súboru v php.ini alebo v ovládacom paneli hostingu a potom reštartujte webový server. V Docker pridajte súbor .ini do %s.",
+  "This backup is larger than this server's upload limit of %s": "Táto záloha je väčšia ako limit nahrávania tohto servera, ktorý je %s"
 }

@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "แถว %d, คอลัมน์ \"%s\" (ID ครอบครัวภายนอก): %d ตัวอักษร ขีดจำกัดคือ %d",
   "Status Mismatches": "สถานะไม่ตรงกัน",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit คือ %s. ตั้งค่าให้เป็นอย่างน้อย 256 MB หรือขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณเปลี่ยนให้",
-  "People Cleanup": "การทำความสะอาดคน"
+  "People Cleanup": "การทำความสะอาดคน",
+  "It cannot be restored through this server until the limit is raised.": "ไม่สามารถกู้คืนผ่านเซิร์ฟเวอร์นี้ได้จนกว่าจะเพิ่มขีดจำกัด",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "การกู้คืนล้มเหลว: ไฟล์สำรองข้อมูลที่บีบอัดเสียหายหรือไม่สมบูรณ์ ฐานข้อมูลไม่ถูกเปลี่ยนแปลง",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "ตั้งค่า %s และ %s ให้สูงกว่าขนาดของไฟล์ใน php.ini หรือแผงควบคุมโฮสติ้งของคุณ จากนั้นรีสตาร์ทเว็บเซิร์ฟเวอร์ ใน Docker ให้เพิ่มไฟล์ .ini ไปยัง %s",
+  "This backup is larger than this server's upload limit of %s": "ข้อมูลสำรองนี้มีขนาดใหญ่กว่าขีดจำกัดการอัปโหลดของเซิร์ฟเวอร์นี้ที่ %s"
 }
