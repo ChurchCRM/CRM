@@ -233,7 +233,7 @@ class AppIntegrityService
                     return $limit === -1.0 || $limit >= 256;
                 },
                 soft: true,
-                warningMessage: gettext('Set PHP memory_limit to at least 256 MB, or ask your web host to change it.'),
+                warningMessage: sprintf(gettext('PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.'), ini_get('memory_limit')),
                 docsAnchor: 'php-memory-limit',
             ),
             new Prerequisite('PCRE and UTF-8 Support', fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),

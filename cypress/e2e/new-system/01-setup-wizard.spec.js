@@ -95,11 +95,12 @@ describe('01 - Setup Wizard', () => {
 
         it('shows a low PHP memory warning and lets the installer continue', () => {
             const memoryCheck = 'PHP memory_limit 256MB or higher';
-            const warning = 'Set PHP memory_limit to at least 256 MB, or ask your web host to change it.';
+            const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
             cy.intercept('GET', '**/setup/SystemPrerequisiteCheck', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === memoryCheck);
-                    expect(prerequisite).to.include({ Satisfied: true, Soft: true, WarningMessage: warning });
+                    expect(prerequisite).to.include({ Satisfied: true, Soft: true });
+                    expect(prerequisite.WarningMessage).to.match(warning);
                     prerequisite.Satisfied = false;
                     response.send({ body: response.body });
                 });
