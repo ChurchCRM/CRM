@@ -1704,7 +1704,7 @@ class DemoDataService
             if ($name === '') {
                 continue;
             }
-            // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
+            // Reuse existing fund with the same name (e.g. "General Fund" seeded by Install.sql)
             $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();

@@ -297,7 +297,7 @@ describe('02 - Demo Data Import', () => {
                         cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
                             expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
                             expect(funds.map(({ name }) => name)).to.include.members([
-                                'Pledges', 'Missions & Outreach', 'Building Fund', 'Benevolence',
+                                'General Fund', 'Missions & Outreach', 'Building Fund', 'Benevolence',
                             ]);
 
                             const deposit = yearDeposits[3];

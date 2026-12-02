@@ -17,7 +17,7 @@ use RuntimeException;
 
 final class DemoGivingService
 {
-    public const GENERAL_FUND = 'Pledges';
+    public const GENERAL_FUND = 'General Fund';
     private const OFFERING = 'Demo Sunday offering';
     private const ADDITIONAL_FUNDS = ['Missions & Outreach' => 30, 'Building Fund' => 24, 'Benevolence' => 18, 'Youth Ministry' => 10];
 
