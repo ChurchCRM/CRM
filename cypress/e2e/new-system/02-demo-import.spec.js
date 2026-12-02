@@ -13,6 +13,8 @@ import { pdfText } from "../../support/pdf-text.js";
  */
 
 describe('02 - Demo Data Import', () => {
+    let importedPeople;
+
     const isoDay = (offsetDays) => {
         const day = new Date();
         day.setDate(day.getDate() + offsetDays);
@@ -76,10 +78,21 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.get('[data-notification-id="demo-mode"]').should('not.exist');
 
+            cy.intercept('POST', '**/admin/api/demo/load').as('loadDemo');
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
+            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+                expect(response.body.success).to.eq(true);
+                importedPeople = response.body.imported.people;
+            });
 
+            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+                expect(response.statusCode).to.eq(200);
+                expect(response.body.success).to.eq(true);
+                expect(response.body.imported.families).to.be.at.least(300);
+                expect(response.body.imported.people).to.be.at.least(700);
+            });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
@@ -91,34 +104,55 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should have people in the system after demo import', () => {
-            // Check people API - use /latest endpoint which returns recent people
-            cy.request({
-                method: 'GET',
-                url: '/api/persons/latest',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                expect(response.body).to.have.property('people');
-                // Demo data should have returned people
-                expect(response.body.people.length).to.be.greaterThan(0);
-                cy.log(`Found ${response.body.people.length} people in latest list`);
+        it('shows the full congregation on the People dashboard and in the family list', () => {
+            cy.visit('/people/dashboard');
+            cy.get('#peopleStatsDashboard').should(($count) => expect(Number($count.text())).to.be.at.least(700));
+            cy.get('#familyCountDashboard').should(($count) => expect(Number($count.text())).to.be.at.least(300));
+            cy.get('#classification-stats').should('contain.text', 'Regular Attender');
+            cy.get('#family-role-stats').should('contain.text', 'Other Relative');
+
+            cy.request('/people/family').its('body').then((html) => {
+                expect(Cypress.$(html).find('#families tbody tr').length).to.be.at.least(300);
             });
         });
 
-        it('should have families in the system after demo import', () => {
-            // Check families API - use /latest endpoint which returns recent families
+        it('prints a directory with addresses from the expanded congregation', () => {
             cy.request({
-                method: 'GET',
-                url: '/api/families/latest',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                expect(response.body).to.have.property('families');
-                // Demo data should have returned families
-                expect(response.body.families.length).to.be.greaterThan(0);
-                cy.log(`Found ${response.body.families.length} families in latest list`);
+                method: 'POST',
+                url: '/people/reports/directory',
+                encoding: 'binary',
+                form: true,
+                body: {
+                    sDirClassifications: [1, 2, 3, 5],
+                    sDirRoleHead: [1],
+                    sDirRoleSpouse: [2],
+                    sDirRoleChild: [3],
+                    bDirAddress: '1',
+                    NumCols: '2',
+                    PageSize: 'letter',
+                    FSize: '10',
+                },
+            }).then(({ body, headers }) => {
+                expect(headers['content-type']).to.include('application/pdf');
+                return pdfText(body);
+            }).then((lines) => {
+                expect(lines.join(' ')).to.include('2620 Woodland Ave').and.to.include('6139 Harrison St');
             });
+        });
+
+        it('renders the geocoded congregation around Kansas City', () => {
+            cy.intercept('GET', '**/api/map/families').as('demoMap');
+            cy.visit('/people/map');
+            cy.wait('@demoMap').its('response.body').then((families) => {
+                expect(families.length).to.be.at.least(300);
+                expect(new Set(families.map(({ latitude, longitude }) => `${latitude},${longitude}`)).size).to.be.at.least(250);
+                for (const family of families) {
+                    expect(family.latitude).to.be.within(38.85, 39.25);
+                    expect(family.longitude).to.be.within(-94.85, -94.35);
+                }
+            });
+            cy.get('#map').should('be.visible');
+            cy.get('.leaflet-overlay-pane path').should('have.length.at.least', 250);
         });
 
         it('should import inactive families as deactivated', () => {
@@ -170,6 +204,77 @@ describe('02 - Demo Data Import', () => {
             // explicit wait is needed.
             cy.get('table', { timeout: 10000 }).should('exist');
             cy.get('table tbody tr', { timeout: 10000 }).should('have.length.at.least', 1);
+        });
+    });
+
+    describe('Verify Demo Group Rosters', () => {
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('gives every imported person a roster and keeps home groups small', () => {
+            expect(importedPeople).to.be.greaterThan(0);
+            const memberIds = new Set();
+            cy.request('/api/groups/').then(({ body }) => {
+                const groups = body.filter((group) => group.ministryId === null);
+                const homeGroups = groups.filter((group) => group.Name.startsWith('Home Group '));
+                expect(homeGroups).to.have.length.at.least(4);
+                expect(groups.map((group) => group.Name)).to.include.members([
+                    'Worship Service', 'Welcome Team', 'Community Care Team', 'Senior Fellowship', 'Youth Meeting',
+                ]);
+                expect(groups.find((group) => group.Name === 'Youth Meeting').Type).not.to.eq(4);
+                groups.forEach((group) => {
+                    expect(group.memberCount, group.Name).to.be.greaterThan(0);
+                    cy.request(`/api/groups/${group.Id}/events`).then(({ body: members }) => {
+                        members.forEach((member) => memberIds.add(member.PersonId));
+                        if (homeGroups.includes(group)) {
+                            expect(members.length, group.Name).to.be.within(8, 12);
+                            const hosts = members.filter((member) => group.roles[member.RoleId - 1] === 'Leader');
+                            expect(hosts, `${group.Name} host`).to.have.length(1);
+                            expect(hosts[0].Person.FamId, `${group.Name} host household`).to.be.greaterThan(0);
+                        }
+                    });
+                });
+            }).then(() => {
+                expect(memberIds.size, 'unique people on demo rosters').to.eq(importedPeople);
+            });
+        });
+
+        it('shows teachers and students in the matching Sunday School grades', () => {
+            const classLevels = {
+                'Angels class': [4, 5],
+                'Class 1-3': [6, 8],
+                'Class 4-5': [9, 10],
+                'Class 6-8': [11, 13],
+                'High School Class': [14, 17],
+            };
+            const students = new Set();
+            cy.request('/api/groups/').then(({ body }) => {
+                const classes = body.filter((group) => group.Type === 4);
+                expect(classes.map((group) => group.Name)).to.have.members(Object.keys(classLevels));
+                classes.forEach((group) => {
+                    cy.request(`/api/groups/${group.Id}/events`).then(({ body: members }) => {
+                        const teachers = members.filter((member) => group.roles[member.RoleId - 1] === 'Teacher');
+                        const roster = members.filter((member) => group.roles[member.RoleId - 1] === 'Student');
+                        expect(teachers, `${group.Name} teachers`).to.have.length.at.least(2);
+                        expect(roster, `${group.Name} students`).not.to.be.empty;
+                        expect(roster.some((member) => member.Person.GradeId !== null), `${group.Name} grades`).to.eq(true);
+                        roster.forEach(({ PersonId, Person: { GradeId } }) => {
+                            expect(students.has(PersonId), `student ${PersonId} belongs to one class`).to.eq(false);
+                            students.add(PersonId);
+                            if (group.Name !== 'Angels class' || GradeId !== null) {
+                                expect(GradeId, `${group.Name} student grade`).to.be.within(...classLevels[group.Name]);
+                            }
+                        });
+                    });
+                });
+
+                const elementary = classes.find((group) => group.Name === 'Class 1-3');
+                cy.visit(`/groups/sundayschool/class/${elementary.Id}`);
+                cy.get('.ss-member[data-role="Teacher"]').should('have.length.at.least', 2);
+                cy.get('#sundayschool tr[data-role="Student"] td:nth-child(2)').first()
+                    .invoke('text').should('match', /^[123](st|nd|rd)$/);
+            });
         });
     });
 
@@ -256,7 +361,7 @@ describe('02 - Demo Data Import', () => {
     });
 
     describe('Verify Volunteer Demo Data', () => {
-        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry"];
+        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry", 'Production'];
 
         const demoStaffing = () => {
             const assignments = [];
@@ -281,18 +386,43 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should create ministries with teams, positions and schedules', () => {
+        it('should give each serving team a qualified roster and staffed shifts', () => {
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const ministries = body.ministries.filter((m) => DEMO_MINISTRIES.includes(m.name));
                 expect(ministries.map((m) => m.name)).to.have.members(DEMO_MINISTRIES);
-                ministries.forEach((ministry) => {
-                    cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
-                        expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(2);
-                        expect(detail.positions, `${ministry.name} positions`).to.have.length.at.least(2);
+                cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                    ministries.forEach((ministry) => {
+                        cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
+                            expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(1);
+                            detail.teams.forEach((team) => {
+                                const shifts = dashboard.upcoming.filter((shift) => shift.teamId === team.id);
+                                expect(shifts, team.name).to.have.length.at.least(3);
+                                expect(shifts.some((shift) => shift.requiredCount > 0 && shift.gapCount === 0), team.name)
+                                    .to.eq(true);
+                                cy.request(`/api/ministries/teams/${team.id}/members`).then(({ body: roster }) => {
+                                    const qualified = roster.members.filter((member) => member.inPool && member.qualifications.length > 0);
+                                    expect(qualified, team.name).to.have.length.at.least(4);
+                                });
+                            });
+                        });
                     });
-                    cy.request(`/api/ministries/ministries/${ministry.id}/schedules`)
-                        .its('body.schedules')
-                        .should('have.length.at.least', 1);
+                });
+            });
+        });
+
+        it('should show completed service on past rosters across all four ministries', () => {
+            cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                cy.request(`/api/ministries/occurrences?from=${isoDay(-30)}&to=${dashboard.from}`).then(({ body }) => {
+                    const past = body.occurrences.filter((shift) => shift.occurrenceDate < dashboard.from);
+                    expect(past, 'historical team shifts').to.have.length(5);
+                    expect(new Set(past.map((shift) => shift.ministryId)).size).to.eq(DEMO_MINISTRIES.length);
+                    past.forEach((shift) => {
+                        cy.request(`/api/ministries/occurrences/${shift.id}/staffing`).then(({ body: roster }) => {
+                            const served = roster.requirements.flatMap((requirement) => requirement.assignments);
+                            expect(served, shift.scheduleName).to.have.length(shift.requiredCount);
+                            served.forEach((assignment) => expect(assignment.status).to.eq('completed'));
+                        });
+                    });
                 });
             });
         });
@@ -376,7 +506,7 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('preserves existing giving, ministries and calendars when reloaded', () => {
+        it('preserves existing families, people, giving, ministries and calendars when reloaded', () => {
             cy.request('/api/deposits/dashboard?all=1').then(({ body }) => {
                 const deposit = body.at(-1);
                 cy.request('POST', `/api/deposits/${deposit.Id}`, {
@@ -393,6 +523,10 @@ describe('02 - Demo Data Import', () => {
                 timeout: 300000,
             }).its('body').should(({ success, imported }) => {
                 expect(success).to.eq(true);
+                expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
+                expect(imported.assignments, 'new volunteer assignments').to.eq(0);
+                expect(imported.families).to.eq(0);
+                expect(imported.people).to.eq(0);
                 expect(imported.pledges).to.eq(0);
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);

@@ -78,16 +78,9 @@ and cannot be linked to real person records; it is not read by the importer.
 
 ## Group links
 
-Groups in `link_groups` must exist in `groups.json` and be imported:
-
-- **Sunday School groups** (`isSundaySchool: true` in `groups.json`, e.g. `Angels class`,
-  `Youth Meeting`) are only imported when the _Include Sunday School_ option is checked.
-  If the group is not found, a warning is logged and the link is skipped (no error).
-- **Non–Sunday-School groups** (`Worship Service`, `Boys Scouts`, `Girl Scouts`,
-  `Church Board`, `Clergy`) are always imported.
-
-This ensures the "Did Not Attend" card (PR #8994) works even when Sunday School is excluded,
-because `evt-past-worship` is linked to `Worship Service` (always present).
+List linked group names from `groups.json` in `link_groups`. The importer creates
+Sunday School classes such as `Angels class` and ministry groups such as `Youth Meeting`
+before it loads events. It logs a warning and skips any link it cannot resolve.
 
 ## Notes
 
