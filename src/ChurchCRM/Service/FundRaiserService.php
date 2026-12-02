@@ -12,6 +12,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Service class for Fundraiser module aggregations.
@@ -272,6 +273,19 @@ class FundRaiserService
     {
         $this->logger->debug('FundRaiserService::getActiveFundraiserCount');
         return count($this->getActiveFundraiserCollection());
+    }
+
+    /**
+     * The paddle number to suggest for a new buyer: one past the highest number in use.
+     */
+    public function getNextPaddleNumber(int $fundraiserId): int
+    {
+        $highest = PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)
+            ->orderByPnNum(Criteria::DESC)
+            ->findOne();
+
+        return $highest !== null ? (int) $highest->getPnNum() + 1 : 1;
     }
 
     /**

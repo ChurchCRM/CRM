@@ -10,6 +10,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\PaddleNum;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -104,8 +105,7 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         $iNum   = $thePaddleNum->getPnNum();
         $iPerID = $thePaddleNum->getPnPerId();
     } else {
-        // Adding: set default next paddle number
-        $iNum = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->count() + 1;
+        $iNum = (new FundRaiserService())->getNextPaddleNumber($fundraiserId);
     }
 
     // Get multibuy counts for this person
