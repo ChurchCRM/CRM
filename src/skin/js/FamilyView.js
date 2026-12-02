@@ -116,6 +116,18 @@ function initializeFamilyView() {
           },
         },
         { title: i18next.t("Fund"), data: "Fund" },
+        {
+          title: i18next.t("Given by"),
+          data: "GivenBy",
+          render: (data, type) => {
+            if (type !== "display") {
+              return data || "";
+            }
+            return data
+              ? window.CRM.escapeHtml(data)
+              : `<span class="text-body-secondary">${window.CRM.escapeHtml(i18next.t("Household"))}</span>`;
+          },
+        },
         { title: i18next.t("Date"), type: "date", data: "Date" },
         {
           title: i18next.t("Amount"),
