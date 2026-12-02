@@ -1,0 +1,124 @@
+/// <reference types="cypress" />
+
+// Seed: in the Diaz family (9) Natalie (43) is head of household and Rhonda (44) is spouse.
+// Nothing is recorded in 2016.
+const parseCsv = (text) => {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') {
+                field += '"';
+                i++;
+            } else if (c === '"') {
+                quoted = false;
+            } else {
+                field += c;
+            }
+        } else if (c === '"') {
+            quoted = true;
+        } else if (c === ",") {
+            row.push(field);
+            field = "";
+        } else if (c === "\n" || c === "\r") {
+            if (c === "\r" && text[i + 1] === "\n") i++;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+        } else {
+            field += c;
+        }
+    }
+    if (field !== "" || row.length) {
+        row.push(field);
+        rows.push(row);
+    }
+    const [header, ...data] = rows.filter((r) => r.some((cell) => cell !== ""));
+    const names = header.map((name) => name.replace(/^﻿/, ""));
+    return data.map((cells) => Object.fromEntries(names.map((name, i) => [name, cells[i]])));
+};
+
+describe("Treasurer chooses who gets a giving statement", () => {
+    const year = 2016;
+    const createdKeys = [];
+    let savedMode;
+
+    const gift = (amount, giver, check) => ({
+        type: "Payment",
+        iMethod: "CHECK",
+        iCheckNo: String(check),
+        Date: `${year}-05-01`,
+        FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
+        ...giver,
+    });
+
+    const statements = () =>
+        cy
+            .request(`/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment&output=csv`)
+            .then((response) => {
+                const byStatement = {};
+                parseCsv(response.body).forEach((row) => {
+                    byStatement[row.statement] ??= { gifts: 0, total: 0 };
+                    byStatement[row.statement].gifts += 1;
+                    byStatement[row.statement].total += Number(row.plg_amount);
+                });
+                return byStatement;
+            });
+
+    before(() => {
+        cy.getSystemConfig("sGivingStatementMode").then((value) => {
+            savedMode = value;
+        });
+        [
+            gift(100, { FamilyID: 9 }, 7101),
+            gift(40, { PersonID: 44 }, 7102),
+            gift(25, { PersonID: 43 }, 7103),
+            gift(500, { FamilyID: null }, 7104),
+        ].forEach((body) =>
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body, 200).then(({ body: created }) => {
+                createdKeys.push(created.groupKey);
+            }),
+        );
+    });
+
+    beforeEach(() => cy.setupAdminSession());
+
+    after(() => {
+        cy.restoreSystemConfig("sGivingStatementMode", savedMode);
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+    });
+
+    it("puts every gift on exactly one statement in each mode, and the anonymous gift on none", () => {
+        cy.setSystemConfig("sGivingStatementMode", "household");
+        statements().should("deep.equal", { Diaz: { gifts: 3, total: 165 } });
+
+        cy.setSystemConfig("sGivingStatementMode", "individual");
+        statements().should("deep.equal", {
+            "Natalie Diaz": { gifts: 2, total: 125 },
+            "Rhonda Diaz": { gifts: 1, total: 40 },
+        });
+
+        cy.setSystemConfig("sGivingStatementMode", "both");
+        statements().should("deep.equal", {
+            Diaz: { gifts: 2, total: 125 },
+            "Rhonda Diaz": { gifts: 1, total: 40 },
+        });
+    });
+
+    it("shows Given by on a household statement and offers the mode on Statement Settings", () => {
+        cy.setSystemConfig("sGivingStatementMode", "household");
+        cy.request(`/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment&output=csv`)
+            .its("body")
+            .then((body) => {
+                const givers = parseCsv(body).map((row) => row.given_by).sort();
+                expect(givers).to.deep.equal(["", "Natalie Diaz", "Rhonda Diaz"]);
+            });
+
+        cy.visit("/finance/statements/settings");
+        cy.get("[name='sGivingStatementMode']").should("exist");
+    });
+});

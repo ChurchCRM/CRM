@@ -97,7 +97,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByFamily($criteria))
+            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
             : null;
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -144,7 +144,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         return SlimUtils::renderJSON($response, GivingStatementService::summary(
-            GivingStatementService::paymentsByFamily(GivingStatementService::criteriaFromQuery($input))
+            GivingStatementService::paymentsByStatement(GivingStatementService::criteriaFromQuery($input))
         ));
     });
 
@@ -174,7 +174,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             }
         }
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria);
         if ($groups === []) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
@@ -217,7 +217,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $familyId, 'year' => $year]);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD);
         if ($groups === []) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=NoData');
         }
