@@ -18,6 +18,11 @@ describe('Admin Restore Database', () => {
     it('should warn how to raise the limit when the selected file is too large', () => {
         cy.visit('/admin/system/restore');
         cy.get('#uploadLimitWarning').should('not.be.visible');
+        // jQuery binds the page handlers asynchronously, possibly after the load event
+        cy.get("#restoreFile").should(($input) => {
+            const win = $input[0].ownerDocument.defaultView;
+            expect(win.jQuery._data($input[0], "events")).to.have.property("change");
+        });
         cy.window().then((win) => {
             win.CRM.maxUploadSizeBytes = '10';
         });
