@@ -40,6 +40,7 @@ src/skin/external
 
 # Configuration files with passwords
 src/Include/Config.php
+src/Include/SystemID.php
 src/Include/Config.php.*.bak
 orm/propel.php
 
@@ -84,3 +85,6 @@ cy.log
 /.obsidian
 .claude/settings.local.json
 cypress/fixtures/plugin-registry
+
+# Generated gettext catalogs — compiled from src/locale/i18n at build time (npm run locale:compile), never committed
+src/locale/textdomain/

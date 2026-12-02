@@ -19,7 +19,7 @@ function freshAdminLogin() {
     // One retry: under CI load the submit occasionally lands back on the login
     // page although the server logged the login (a lost cookie on the redirect).
     cy.url().then((url) => {
-        if (/\/admin\/$/.test(new URL(url).pathname)) {
+        if (/\/admin\/$|\/session\/begin$/.test(new URL(url).pathname)) {
             cy.get("input[name=User]").clear().type(Cypress.testEnv("admin.username"));
             cy.get("input[name=Password]").clear().type(Cypress.testEnv("admin.password") + "{enter}");
         }
@@ -61,8 +61,8 @@ describe("Volunteer Management with Ministries only — navigation (#10606)", ()
 
     it("offers no volunteer experience choice on Feature Toggles", () => {
         cy.visit("/admin/system/feature-toggles");
-        cy.get("#featureTogglesContainer .feature-toggle").should("have.length.greaterThan", 0);
-        cy.get("[data-setting='sVolunteerVersion']").should("not.exist");
+        cy.get("#featureTogglesContainer input[data-type=boolean]").should("have.length.greaterThan", 0);
+        cy.get("[name='sVolunteerVersion']").should("not.exist");
     });
 
     it("lists no Volunteer Opportunities on People Settings", () => {

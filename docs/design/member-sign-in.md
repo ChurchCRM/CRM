@@ -239,13 +239,15 @@ So Disable sign-in, a change to the rule, a deactivated family or "sign out ever
 
 Requests over a limit get the same answer screen and no email. They are audited as "throttled".
 
-**Behind a proxy or shared hosting.** These per-IP limits, and #10197's limit on failed staff sign-ins, count the address PHP sees (`REMOTE_ADDR`). An IPv6 address counts by its /64.
-- ChurchCRM doesn't read `X-Forwarded-For` itself, because any visitor can send it.
-- Some sites sit behind a reverse proxy, a CDN or a shared-hosting front end that doesn't pass the visitor's address on. There every visitor shares one address, and they all reach the limit together.
-- Such a site has two choices:
+**Behind a proxy or shared hosting.** These per-IP limits, and #10197's limit on failed staff sign-ins, count the address PHP sees (`REMOTE_ADDR`), or the visitor's address that a trusted proxy passes on. An IPv6 address counts by its /64.
+- ChurchCRM reads `X-Forwarded-For` only when `REMOTE_ADDR` is listed in `CHURCHCRM_TRUSTED_PROXIES`, because any visitor can send it. It walks the header from the right, past the listed proxies, and counts the first address that is not one.
+- Each listed proxy must append the address it received the request from. The list must name proxies only: every listed address is believed, so a visitor inside a listed range could choose the address it is counted by.
+- Some sites sit behind a reverse proxy, a CDN or a shared-hosting front end, so PHP sees the front end's address. Unless the site takes one of the choices below, every visitor shares that address, and they all reach the limit together.
+- Such a site has three choices:
+  - list its proxies in `CHURCHCRM_TRUSTED_PROXIES`;
   - have the web server take the real address from its trusted proxy (Apache `mod_remoteip`, nginx `real_ip`);
   - or set the per-IP limits to 0 (`iMemberSignInRequestsPerIP`, `iMaxFailedLoginsPerIP`).
-- The per-address and per-person limits still apply either way. The settings' help text says this.
+- The per-address and per-person limits still apply in every case. The settings' help text says this.
 
 ### 6.2 Remembered devices
 
@@ -522,7 +524,7 @@ For each family whose email isn't empty (compared trimmed and in lower case):
 - The notes are ordinary family notes, written with `Family::createTimeLineNote()` (`Family.php:551`). Staff who can see the family's timeline can read them.
 - The move is plain SQL in the 7.8.3 upgrade script (`src/mysql/upgrade/7.8.3.sql`), the same file the other 7.8.3 work adds to. It uses no window functions, so it runs on every database ChurchCRM supports.
 - **Some people lose email:** those who were reached only through the family email, and who aren't the head or spouse who receives it. Most are children. The Sign-in tab's "Email needs attention" list shows them.
-- The `fam_Email` column stays empty for one release, then a later upgrade drops it (§16, row 17). Nothing in core writes it during that release. The drop runs the same move again first, in case other code wrote an address.
+- The 7.9.0 upgrade (`src/mysql/upgrade/7.9.0-drop-fam-email.sql`) runs this same move for any family email still set, then drops `fam_Email`. A new install does not create the column. `family_email_move_fem` stays, because sign-in confirmation and the "Family emails not moved" list still read it.
 
 ### 10.2 After the move
 
@@ -540,7 +542,7 @@ For each family whose email isn't empty (compared trimmed and in lower case):
     - **Member Portal API:** `email` on `/api/portal/family`. It stays empty unless the member may see the family's contacts (§8.4) or is the person it comes from.
   - The API docs mark the field deprecated. Each of those responses carries a `Deprecation` header (RFC 9745) and a `Link` to the endpoint's docs page.
   - A write that sends a family email still succeeds, but the email isn't stored. A warning naming the endpoint is logged. The only API write that took it is `POST /api/portal/family`.
-  - The field goes away with the column (§16, row 17). The release notes list it as an API change.
+  - 7.9.0 removes that read-only field, the `Deprecation` header, and the warning. A family response has no `Email`. A portal family write that still sends `email` is ignored. Public registration still saves a family `Email` onto the person who registered. The release notes list it as an API change.
 - **Plugins:** no core plugin reads the family email any more; MailChimp's family status uses the head-then-spouse rule. Neither community plugin in the plugin registry (hello-world, meeting-outlines) reads it. The release notes still ask plugin authors to check theirs.
 - **Printed member directory:**
   - the "Family Email" option (`bDirFamilyEmail`) and its line on family records are removed;
@@ -654,7 +656,7 @@ New tables. All are keyed by `per_ID` with `ON DELETE CASCADE`, except the capab
   - the per-IP limits `iMemberSignInRequestsPerIP` and `iMaxFailedLoginsPerIP` (§6.1).
   - The portal's calendar switch goes away: the calendar page follows the shared calendars (§8.4), and the upgrade clears the selection where the switch was off.
 - **Capabilities** live in code (core, and plugins at boot), not in a table. Only given grants are stored.
-- **Migration:** everything is plain SQL in `src/mysql/upgrade/7.8.3.sql`: the new tables and settings, copying the portal data, deleting the self-service accounts and moving the family emails (§10, §12). `Install.sql` gets the same tables; the Cypress seed adds only the rows its tests need. `fam_Email` is dropped a release later.
+- **Migration:** everything is plain SQL in `src/mysql/upgrade/7.8.3.sql`: the new tables and settings, copying the portal data, deleting the self-service accounts and moving the family emails (§10, §12). `Install.sql` gets the same tables; the Cypress seed adds only the rows its tests need. 7.9.0 drops `fam_Email`.
 
 ## 14. Security notes
 
@@ -742,7 +744,7 @@ This work does not wait for #10511's F0, as George said on 10-10. It is built so
 | # | Work | Needs |
 |---|---|---|
 | 16 | Google and Microsoft sign-in (§6.6) | 5 |
-| 17 | Drop `fam_Email` | 11, one release later |
+| 17 | Drop `fam_Email` | 11; ships in 7.9.0 |
 
 **Separate proposals:**
 - the mobile app and its API (George);

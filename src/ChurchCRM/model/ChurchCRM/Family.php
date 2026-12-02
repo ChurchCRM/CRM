@@ -15,7 +15,6 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\FamilyPortalInvitationService;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -36,6 +35,15 @@ use Propel\Runtime\Map\TableMap;
 class Family extends BaseFamily implements PhotoInterface
 {
     use GeocodedAddress;
+
+    /** Characters (not bytes) family_fam.fam_ExternalID holds. */
+    public const EXTERNAL_ID_MAX_LENGTH = 50;
+
+    /** Whether an External Family ID fits the column, counting characters so multibyte IDs are not cut short. */
+    public static function externalIdFits(string $externalId): bool
+    {
+        return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
 
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
@@ -851,12 +859,6 @@ class Family extends BaseFamily implements PhotoInterface
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
         $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
-        $emailKey = FamilyTableMap::translateFieldName('Email', TableMap::TYPE_PHPNAME, $keyType);
-        if (FamilyEmailDeprecationMiddleware::isHandling()) {
-            $array[$emailKey] = FamilyEmailDeprecationMiddleware::emailOf($this);
-        } else {
-            unset($array[$emailKey]);
-        }
         $array['Address'] = $this->getAddress();
         $array['FamilyString'] = $this->getFamilyString();
         // Additive, read-only mailing-address resolution (#9743). `Address` stays the
@@ -953,6 +955,9 @@ class Family extends BaseFamily implements PhotoInterface
     {
         $names = [];
         foreach ($this->getPeopleSorted() as $person) {
+            if ($person->getNeedsReview()) {
+                continue;
+            }
             $names[] = $person->getFirstName();
         }
 

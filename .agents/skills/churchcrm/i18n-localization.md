@@ -9,7 +9,7 @@ Locale list: `src/locale/locales.json`.
 Locale loop: [docs/maintainers/locale-pipeline.md](../../../docs/maintainers/locale-pipeline.md). Design: [docs/maintainers/locale-design.md](../../../docs/maintainers/locale-design.md).
 Translation-agent rules: [Locale Translation](./locale-translation-workflow.md).
 Feature localization guidance: `locale/README.md`.
-Translations live in the repo: `src/locale/i18n/<locale>.json` is the source of truth, and each locale `.po`/`.mo` is built from it (`npm run locale:apply`). There is no outside translation service.
+Translations live in the repo: `src/locale/i18n/<locale>.json` is the source of truth, and each locale `.po`/`.mo` is compiled from it at build time (`npm run locale:compile`, part of `npm run build`). The `.po`/`.mo` are gitignored: never commit them. After a fresh checkout or a JSON edit, run `npm run locale:compile` before testing a non-English page. There is no outside translation service.
 Extract job: `.github/workflows/locale-generate-terms.yml` (`Locale: extract terms`: waits 15 minutes after the last merge to `master`, then `npm run locale:build` (extract, prune, missing queue) and one terms PR, `locale: new terms from code (+N / -M) - <date>`, on `locale/terms/<version>`).
 The terms PR body lists each new and removed msgid, where it is in the code, and **Needs a look** flags (code-like, HTML, whitespace, near-duplicate, reworded term that loses translations). Generator: `locale/scripts/lib/locale-terms-diff.js`; run it locally with `node locale/scripts/lib/locale-terms-diff.js --base HEAD` after `npm run locale:build` to see what your PR will add.
 
@@ -18,7 +18,7 @@ The terms PR body lists each new and removed msgid, where it is in the code, and
 1. Wrap PHP UI text in `gettext()`
 2. Wrap JS UI text in `i18next.t()`
 3. Before introducing a msgid, compare it against `locale/messages.po` for case, punctuation, whitespace, and near-identical wording. Reuse the existing key for the same meaning; keep distinct wording when its context or meaning differs.
-4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. CI enforces this step: the `Locale: terms guard` check runs the comparison on the PR diff and fails on flags; an intentional variant passes with the `locale-terms-ok` label.
+4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. The pre-commit hook runs this comparison on the staged strings (`locale-terms-guard.js --staged`), and the `Locale: terms guard` CI check runs it on the PR diff. An intentional variant passes CI with the `locale-terms-ok` label.
 5. Commit the source only; `messages.po` and `locale:build` run on merge to `master`
 
 ## Phrases

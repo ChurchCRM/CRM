@@ -62,7 +62,7 @@ Translations live in this repo, one file per language: `src/locale/i18n/<locale>
 
 **Fix or add a translation with a pull request:**
 1. Edit the value next to the English text in your language's file (you can [edit it in the browser](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files) on GitHub)
-2. Open a pull request; a maintainer rebuilds the gettext files (`npm run locale:apply`) and merges it
+2. Open a pull request; a maintainer reviews and merges it (the gettext files are compiled at build time, not committed)
 3. It ships in the next release
 
 Missing terms are listed by `npm run locale:missing`. To ask for a new language, open an issue.
@@ -135,7 +135,7 @@ Fix bugs, add features, improve performance, and expand test coverage in the mai
 1. Make sure you have a [GitHub account](https://github.com/signup/free)
 2. Join [Discord](https://discord.gg/tuWyFzj3Nj) and introduce yourself
 3. Ask in Discord what's a good place to start — maintainers will point you to something concrete
-4. Set up your [development environment](DEVELOPING.md)
+4. Clone with `git clone --filter=blob:none` ([why](DEVELOPING.md#get-the-code-fast-clone)), then set up your [development environment](DEVELOPING.md)
 5. Open a pull request
 
 **Using Claude Code?** If you're using [Claude Code](https://claude.com/claude-code), start with [ONBOARDING.md](ONBOARDING.md) for a guided setup and workflow tailored to this project.
@@ -144,7 +144,7 @@ Fix bugs, add features, improve performance, and expand test coverage in the mai
 
 **Quick rule:** Check for existing work, agree on the outcome and how to verify it, resolve blocking design/security questions, and claim the issue before coding. Keep the PR focused; a human maintainer owns approval and merge.
 
-Before starting work, read the [issue readiness and sizing guide](docs/contributing/issue-readiness.md) to check for existing work, understand when to split an epic, and see what qualifies as a `good first issue`. Before opening a PR, read [What maintainers look for](docs/contributing/pr-review.md), which defines hard blocks versus follow-ups. Matching the guides does not guarantee merge. Approve and merge are always a human maintainer decision.
+Before starting work, read the [issue readiness and sizing guide](docs/contributing/issue-readiness.md) to check for existing work, understand when to split an epic, and see what qualifies as a `good first issue`. For how work moves from report to release — and what *approved*, *ready*, and *scheduled* each mean — see the [feature lifecycle guide](docs/contributing/feature-lifecycle.md). Before opening a PR, read [What maintainers look for](docs/contributing/pr-review.md), which defines hard blocks versus follow-ups. Matching the guides does not guarantee merge. Approve and merge are always a human maintainer decision.
 
 ### Propose a feature, review an RFC, or help set priorities
 

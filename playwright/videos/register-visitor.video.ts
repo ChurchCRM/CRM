@@ -19,8 +19,12 @@ test('register-first-time-visitor', async ({ page }, testInfo) => {
 
   await humanClick(page.getByRole('button', { name: 'Add Note' }));
   const followUp = 'Welcome team: call Avery this week to thank them for visiting and invite them to Sunday coffee.';
-  await humanType(page.locator('#noteText'), followUp);
+  await humanType(page.locator('#noteText .ql-editor'), followUp);
+  // Save posts the note, then reloads the person page after the click has
+  // already returned. Wait for that load before touching the notes tab.
+  const reloaded = page.waitForEvent('load');
   await humanClick(page.locator('#noteWhyCameSave'));
+  await reloaded;
   await humanClick(page.locator('#nav-item-notes'));
   const savedNote = page.locator('#notes .note-preview').filter({ hasText: followUp });
   await expect(savedNote).toBeVisible();
@@ -30,7 +34,7 @@ test('register-first-time-visitor', async ({ page }, testInfo) => {
   await captureScreen(page, testInfo, {
     name: 'register-first-time-visitor',
     title: 'Welcome a First-Time Visitor',
-    category: 'Recordings',
+    category: 'People & Families',
     purpose: 'Help a front-desk volunteer register a visitor and save a welcome-team follow-up note on their record',
   });
 });

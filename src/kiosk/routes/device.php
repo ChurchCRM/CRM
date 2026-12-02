@@ -11,6 +11,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\KioskGuestService;
+use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -43,6 +44,15 @@ function getKioskRosterIds(object $assignment): array
     }
 
     return $ids;
+}
+
+/**
+ * True when the kiosk may record $personId: on the active roster, or already attending the event (a checked-out guest).
+ */
+function isKioskRosterMember(object $assignment, int $personId): bool
+{
+    return in_array($personId, getKioskRosterIds($assignment), true)
+        || EventAttendQuery::create()->filterByEventId($assignment->getEventId())->filterByPersonId($personId)->count() > 0;
 }
 
 /**
@@ -209,7 +219,11 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         if ($result instanceof Response) {
             return $result;
         }
-        [, , $event] = $result;
+        [, $assignment, $event] = $result;
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
+        }
 
         if ($checkedInById !== null && !isKioskGuardianOf($personId, $checkedInById)) {
             return SlimUtils::renderErrorJSON($response, gettext('Checked-in-by person is not an adult family member'), [], 403);
@@ -233,7 +247,11 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         if ($result instanceof Response) {
             return $result;
         }
-        [, , $event] = $result;
+        [, $assignment, $event] = $result;
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
+        }
 
         if ($checkedOutById !== null && !isKioskGuardianOf($personId, $checkedOutById)) {
             return SlimUtils::renderErrorJSON($response, gettext('Checked-out-by person is not an adult family member'), [], 403);
@@ -245,10 +263,20 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
     });
 
     $group->post('/triggerNotification', function (Request $request, Response $response) use ($getKioskFromCookie): Response {
+        $result = requireAcceptedKioskWithEvent($getKioskFromCookie, $response);
+        if ($result instanceof Response) {
+            return $result;
+        }
+        [$kiosk, $assignment, $event] = $result;
+
         $input = $request->getParsedBody();
         $personId = InputUtils::filterInt($input['PersonId'] ?? 0);
         if ($personId <= 0) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
+        }
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
         }
 
         $Person = PersonQuery::create()
@@ -258,12 +286,6 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
 
-        $result = requireAcceptedKioskWithEvent($getKioskFromCookie, $response);
-        if ($result instanceof Response) {
-            return $result;
-        }
-        [, , $event] = $result;
-        
         // Get event/group name for the notification
         $groups = $event->getGroups();
         $eventName = $groups->count() > 0 ? $groups->getFirst()->getName() : $event->getTitle();
@@ -276,6 +298,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
                 'eventName' => $eventName,
             ]);
             return SlimUtils::renderErrorJSON($response, gettext('Person has no family'), [], 404);
+        }
+
+        $limiter = new RateLimiter('kiosk.notification', 10, 60);
+        $kioskKey = (string) $kiosk->getId();
+        if (!$limiter->attempt($kioskKey)) {
+            $response = $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($kioskKey)));
+
+            return SlimUtils::renderErrorJSON($response, gettext('Too many attempts'), [], 429);
         }
 
         LoggerUtils::getAppLogger()->info('triggerNotification: Sending notification', [

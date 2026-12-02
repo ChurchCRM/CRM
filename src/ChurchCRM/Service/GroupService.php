@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -11,7 +12,6 @@ use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\AuthService;
-use ChurchCRM\Utils\FunctionsUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -26,13 +26,15 @@ class GroupService
      * @param int $personID Person ID to add to group properties
      * @return void
      */
-    private function addPersonToGroupProperties(int $groupID, int $personID): void
+    private function addPersonToGroupProperties(int $groupID, int $personID, $connection = null): void
     {
-        $connection = Propel::getConnection();
+        $connection ??= Propel::getConnection();
         $sql = 'INSERT IGNORE INTO groupprop_' . (int)$groupID . ' (per_ID) VALUES (:personId)';
         $stmt = $connection->prepare($sql);
         $stmt->bindValue(':personId', $personID, \PDO::PARAM_INT);
-        $stmt->execute();
+        if (!$stmt->execute()) {
+            throw new \RuntimeException('Failed to add person to group properties');
+        }
     }
 
     /**
@@ -44,55 +46,71 @@ class GroupService
     public function removeUserFromGroup(int $groupID, int $personID): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        $sSQL = 'DELETE FROM person2group2role_p2g2r WHERE p2g2r_per_ID = ' . $personID . ' AND p2g2r_grp_ID = ' . $groupID;
-        FunctionsUtils::runQuery($sSQL);
+        Person2group2roleP2g2rQuery::create()
+            ->filterByPersonId($personID)
+            ->filterByGroupId($groupID)
+            ->delete();
 
-        // Check if this group has special properties
-        $sSQL = 'SELECT grp_hasSpecialProps FROM group_grp WHERE grp_ID = ' . $groupID;
-        $rsTemp = FunctionsUtils::runQuery($sSQL);
-        $rowTemp = mysqli_fetch_row($rsTemp);
-        $bHasProp = $rowTemp[0];
-
-        if ($bHasProp === '1') {
-            $sSQL = 'DELETE FROM groupprop_' . $groupID . " WHERE per_ID = '" . $personID . "'";
-            FunctionsUtils::runQuery($sSQL);
+        $group = GroupQuery::create()->findPk($groupID);
+        if ($group !== null && $group->getHasSpecialProps()) {
+            $statement = Propel::getConnection()->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
+            $statement->bindValue(1, $personID, \PDO::PARAM_INT);
+            $statement->execute();
         }
 
         (new CustomFieldService())->clearGroupMemberReferences((int) $groupID, (int) $personID);
     }
 
     /**
-     *  addUserToGroup.
+     * addUserToGroup.
      *
-     * @param int $groupID  Group ID from which  to remove the user
-     * @param int $personID UserID to remove from the group
-     * @param int $roleID   Role ID to set to the person
+     * @param int $iGroupID Group ID to add the user to
+     * @param int $iPersonID User ID to add to the group
+     * @param int $iRoleID Role ID to set for the person
+     * @return array|false
      */
-    public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array
+    public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array|false
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        //
-        // Adds a person to a group with specified role.
-        // Returns false if the operation fails. (such as person already in group)
-        //
+
+        $group = GroupQuery::create()->findOneById($iGroupID);
+        if ($group === null) {
+            return false;
+        }
 
         // Was a RoleID passed in?
         if ($iRoleID === 0) {
-            // No, get the Default Role for this Group
-            $group = GroupQuery::create()->findOneById($iGroupID);
             $iRoleID = $group->getDefaultRole();
         }
 
-        $result = false;
+        $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+
         try {
-            $person2group2role = new Person2group2roleP2g2r();
-            $person2group2role
-                ->setPersonId($iPersonID)
-                ->setGroupId($iGroupID)
-                ->setRoleId($iRoleID);
-            $person2group2role->save();
-            $result = true;
+            // Check whether the person is already a member of this group.
+            $membership = Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId($iGroupID)
+                ->filterByPersonId($iPersonID)
+                ->findOne($connection);
+
+            if ($membership === null) {
+                $person2group2role = new Person2group2roleP2g2r();
+                $person2group2role
+                    ->setPersonId($iPersonID)
+                    ->setGroupId($iGroupID)
+                    ->setRoleId($iRoleID);
+                $person2group2role->save($connection);
+            }
+
+            // Check if this group has special properties.
+            if ($group->getHasSpecialProps()) {
+                $this->addPersonToGroupProperties($iGroupID, $iPersonID, $connection);
+            }
+
+            $connection->commit();
         } catch (\Throwable $t) {
+            $connection->rollBack();
+
             $logger = LoggerUtils::getAppLogger();
             $logger->warning('Failed to add person to group', [
                 'groupId' => $iGroupID,
@@ -100,19 +118,12 @@ class GroupService
                 'roleId' => $iRoleID,
                 'error' => $t->getMessage(),
             ]);
-        }
 
-        if ($result) {
-            // Check if this group has special properties
-            $group = GroupQuery::create()->findOneById($iGroupID);
-            if ($group->getHasSpecialProps()) {
-                $this->addPersonToGroupProperties($iGroupID, $iPersonID);
-            }
+            return false;
         }
 
         return $this->getGroupMembers($iGroupID, $iPersonID);
     }
-
 
     /**
      * Add a user to a group without performing Auth checks. Intended for trusted imports.
@@ -164,21 +175,23 @@ class GroupService
      */
     public function getGroupRoles(int $groupID): array
     {
-        $groupRoles = [];
-        $sSQL = 'SELECT grp_ID, lst_OptionName, lst_OptionID, lst_OptionSequence
-              FROM group_grp
-              LEFT JOIN list_lst ON
-              list_lst.lst_ID = group_grp.grp_RoleListID
-              WHERE group_grp.grp_ID = ' . $groupID;
-        $rsList = FunctionsUtils::runQuery($sSQL);
-
-        // Validate that this list ID is really for a group roles list. (for security)
-        if (mysqli_num_rows($rsList) === 0) {
+        $group = GroupQuery::create()->findPk($groupID);
+        if ($group === null) {
             throw new \Exception('invalid request');
         }
 
-        while ($row = mysqli_fetch_assoc($rsList)) {
-            $groupRoles[] = $row;
+        $groupRoles = [];
+        $options = ListOptionQuery::create()
+            ->filterById($group->getRoleListId())
+            ->orderByOptionSequence()
+            ->find();
+        foreach ($options as $option) {
+            $groupRoles[] = [
+                'grp_ID' => $group->getId(),
+                'lst_OptionName' => $option->getOptionName(),
+                'lst_OptionID' => $option->getOptionId(),
+                'lst_OptionSequence' => $option->getOptionSequence(),
+            ];
         }
 
         return $groupRoles;
@@ -187,13 +200,19 @@ class GroupService
     public function setGroupRoleOrder(string $groupID, string $groupRoleID, string $groupRoleOrder): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        $sSQL = 'UPDATE list_lst
-                 INNER JOIN group_grp
-                    ON group_grp.grp_RoleListID = list_lst.lst_ID
-                 SET list_lst.lst_OptionSequence = "' . $groupRoleOrder . '"
-                 WHERE group_grp.grp_ID = "' . $groupID . '"
-                    AND list_lst.lst_OptionID = ' . $groupRoleID;
-        FunctionsUtils::runQuery($sSQL);
+        $group = GroupQuery::create()->findPk((int) $groupID);
+        if ($group === null) {
+            return;
+        }
+        $role = ListOptionQuery::create()
+            ->filterById($group->getRoleListId())
+            ->filterByOptionId((int) $groupRoleID)
+            ->findOne();
+        if ($role === null) {
+            return;
+        }
+        $role->setOptionSequence((int) $groupRoleOrder);
+        $role->save();
     }
 
     /**
@@ -322,38 +341,33 @@ class GroupService
     public function enableGroupSpecificProperties(string $groupID): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        $sSQL = 'UPDATE group_grp SET grp_hasSpecialProps = true
-            WHERE grp_ID = ' . $groupID;
-        FunctionsUtils::runQuery($sSQL);
-        $sSQLp = 'CREATE TABLE IF NOT EXISTS groupprop_' . $groupID . " (
-                        per_ID mediumint(8) unsigned NOT NULL default '0',
-                        PRIMARY KEY  (per_ID),
-                          UNIQUE KEY per_ID (per_ID)
-                        ) ENGINE=InnoDB;";
-        FunctionsUtils::runQuery($sSQLp);
+        $groupId = (int) $groupID;
+        (new CustomFieldService())->createGroupPropertyTable($groupId);
 
-        $groupMembers = $this->getGroupMembers($groupID);
+        $group = GroupQuery::create()->findPk($groupId);
+        if ($group !== null) {
+            $group->setHasSpecialProps(true);
+            $group->save();
+        }
 
-        foreach ($groupMembers as $member) {
-            $sSQLr = 'INSERT IGNORE INTO groupprop_' . $groupID . " ( per_ID ) VALUES ( '" . $member['per_ID'] . "' );";
-            FunctionsUtils::runQuery($sSQLr);
+        foreach ($this->getGroupMembers((string) $groupId) as $member) {
+            $this->addPersonToGroupProperties($groupId, (int) $member['per_ID']);
         }
     }
 
     public function disableGroupSpecificProperties(string $groupID): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        $sSQLp = 'DROP TABLE groupprop_' . $groupID;
-        FunctionsUtils::runQuery($sSQLp);
+        $groupId = (int) $groupID;
+        (new CustomFieldService())->dropGroupPropertyTable($groupId);
 
-        // need to delete the master index stuff
-        $sSQLp = 'DELETE FROM groupprop_master WHERE grp_ID = ' . $groupID;
-        FunctionsUtils::runQuery($sSQLp);
+        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete();
 
-        $sSQL = 'UPDATE group_grp SET grp_hasSpecialProps = false
-            WHERE grp_ID = ' . $groupID;
-
-        FunctionsUtils::runQuery($sSQL);
+        $group = GroupQuery::create()->findPk($groupId);
+        if ($group !== null) {
+            $group->setHasSpecialProps(false);
+            $group->save();
+        }
     }
 
     public function getGroupMemberDetails(int $groupId): array

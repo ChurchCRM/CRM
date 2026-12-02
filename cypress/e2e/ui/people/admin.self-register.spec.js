@@ -98,8 +98,11 @@ describe("Self Registrations review page", () => {
             registerPerson().then(({ lastName }) => {
                 cy.visit("people/self-register");
                 row(lastName);
-                const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
-                cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                cy.getSystemConfig("sTimeZone").then((value) => {
+                    const timeZone = value || "America/Detroit";
+                    const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone });
+                    cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                });
                 row(lastName).find("td").eq(4).invoke("text").should("match", /\d{4}/);
             });
         });
@@ -230,13 +233,13 @@ describe("Self Registrations review page", () => {
                 cy.get("#families tbody", { timeout: 15000 }).should("contain", name).and("contain", "Pending review");
 
                 cy.visit(`people/family/${id}`);
-                cy.contains(".alert", "pending review");
+                cy.get("#family-profile-header").contains(".badge", "Pending review");
             });
         });
 
         it("does not mark staff-created people as pending", () => {
             cy.visit("people/family/1");
-            cy.contains(".alert", "pending review").should("not.exist");
+            cy.get("#family-profile-header").contains(".badge", "Pending review").should("not.exist");
         });
     });
 });

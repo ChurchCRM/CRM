@@ -26,22 +26,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
-<div class="card mb-3">
-    <div class="card-header">
-        <h3 class="card-title"><i class="fa-solid fa-envelope me-2"></i><?= gettext('Email Tools') ?></h3>
-    </div>
-    <div class="card-body">
-        <div class="d-flex flex-wrap gap-2">
-            <a href="<?= SystemURLs::getRootPath() ?>/people/email/duplicate" class="btn btn-outline-warning">
-                <i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Duplicates') ?>
-            </a>
-            <a href="<?= SystemURLs::getRootPath() ?>/people/email/missing" class="btn btn-outline-danger">
-                <i class="fa-solid fa-bell-slash me-1"></i><?= gettext('People Without Emails') ?>
-            </a>
-        </div>
-    </div>
-</div>
-
 <?php include SystemURLs::getDocumentRoot() . '/people/views/partials/email-log-table.php'; ?>
 
 <?php

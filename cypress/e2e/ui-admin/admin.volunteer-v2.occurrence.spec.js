@@ -57,7 +57,7 @@ function freshAdminLogin() {
     // One retry: in CI a login page occasionally reloads while the name is being
     // typed (the submit then goes out with an empty user and bounces back here).
     cy.url().then((url) => {
-        if (/\/admin\/$/.test(new URL(url).pathname)) {
+        if (/\/admin\/$|\/session\/begin$/.test(new URL(url).pathname)) {
             cy.get("input[name=User]").clear().type(Cypress.testEnv("admin.username"));
             cy.get("input[name=Password]").clear().type(Cypress.testEnv("admin.password") + "{enter}");
         }
@@ -430,6 +430,28 @@ describe("Volunteer v2 — occurrence / staffing view (#9709)", () => {
             cy.get(`.volunteer-requirement[data-position-id="${posExpeditor}"] .requirement-counts`)
                 .should("have.text", "Optional · up to 1 welcome")
                 .and("have.attr", "data-tone", "secondary");
+        });
+
+        it("keeps a position name containing a double quote inside its attribute", () => {
+            const name = `${PREFIX} Greeter "Lead" Backup`;
+            cy.intercept("GET", "**/api/ministries/occurrences/*/staffing", (req) => {
+                req.continue((res) => {
+                    res.body.requirements.find((r) => r.positionId === posEspresso).positionName = name;
+                });
+            });
+
+            cy.visit(occurrenceUrl());
+
+            cy.get(`.volunteer-assign-btn[data-position-id="${posEspresso}"]`)
+                .should("have.attr", "data-position-name", name)
+                .and(($button) => {
+                    expect($button[0].getAttributeNames()).to.have.members([
+                        "type",
+                        "class",
+                        "data-position-id",
+                        "data-position-name",
+                    ]);
+                });
         });
 
         it("renders the localized page strings, never a raw key", () => {

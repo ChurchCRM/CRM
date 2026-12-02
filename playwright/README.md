@@ -31,7 +31,9 @@ npm run docker:ci:new-system:down   # tear down the instance when you're done
    `localhost`; an IP address can't carry them.
 
    Mailpit binds `MAILSERVER_PORT` and `MAILSERVER_GUI_PORT`, 1025 and 8025
-   by default: the dev and test stacks' ports. Start the pipeline on its own
+   by default: the dev and test stacks' ports. Only one ChurchCRM stack runs
+   at a time: stop the main stack first (`docker compose -p docker stop`) and
+   start it again after the teardown. Start the pipeline on its own
    compose project and Mailpit ports, and run the captures with the same
    `MAILSERVER_GUI_PORT` (or `CHURCHCRM_MAILPIT_URL`) so they read that
    Mailpit:
@@ -80,12 +82,14 @@ directories outside the publish path; production captures use real demo UI.
   setup wizard. Same infrastructure the "New System Setup" CI job already
   uses; nothing new was built here.
 - **Seed data**: the existing demo-data importer
-  (`POST /admin/api/demo/load`, driven via the `/admin/get-started` UI —
-  see `ChurchCRM\Service\DemoDataService`), which reads deterministic
+  (`POST /admin/api/demo/load`, driven from the Setup Dashboard
+  (`/admin/setup`) the first admin sign-in opens — see
+  `ChurchCRM\Service\DemoDataService`), which reads deterministic
   fixtures from `src/admin/demo/`. It is not re-seeded per screenshot; it
-  runs once, in the `setup` project, for the whole pipeline.
-- **Workflows**: `playwright/setup/bootstrap.setup.ts` (setup/church-info,
-  demo data import) and `playwright/workflows/*.spec.ts` — Dashboard (hero),
+  runs once, in the `setup` project, for the whole pipeline. The demo-mode
+  banner is hidden in the PNGs (`captureScreen()`) and stays in the videos.
+- **Workflows**: `playwright/setup/bootstrap.setup.ts` (one video from the
+  setup wizard through the demo dashboards) and `playwright/workflows/*.spec.ts` — Dashboard (hero),
   People & Families (incl. the optional person directory list), Groups &
   Ministry, Events & Attendance, Communication, Giving (deposit entry + pledge
   report), and Settings (user permissions, nice-to-have). Each test describes

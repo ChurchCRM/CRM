@@ -122,6 +122,28 @@ describe("Scenario 1 — Family View member table dropdown", () => {
       );
     });
   });
+
+  // At phone width .card-body scrolls sideways, so the menu is position:fixed.
+  // It must stay the width of its items and sit on the button.
+  it("[375px mobile] row menu stays on its button inside the scrolling card", () => {
+    cy.viewport(375, 812);
+    cy.visit("/people/family/1");
+    cy.get(".card-table", { timeout: 10000 }).should("exist");
+
+    cy.get(".card-table [data-bs-toggle='dropdown']")
+      .first()
+      .click({ scrollBehavior: "center" })
+      .should(($button) => {
+        const button = $button[0].getBoundingClientRect();
+        const menu = $button[0].parentElement.querySelector(".dropdown-menu");
+        expect(menu.classList.contains("show"), "menu is open").to.equal(true);
+        const rect = menu.getBoundingClientRect();
+        expect(rect.width, "menu width").to.be.within(80, 320);
+        expect(rect.right, "menu stays with its button").to.be.closeTo(button.right, 16);
+        expect(rect.left, "menu left edge").to.be.at.least(0);
+        expect(rect.right, "menu right edge").to.be.at.most(375);
+      });
+  });
 });
 
 // ── Scenario 2: Family View — Pledges and Payments DataTable row dropdown ─────
@@ -141,8 +163,8 @@ describe("Scenario 2 — Family View pledges DataTable dropdown", () => {
       // initial ?fyid=30 request is still in-flight; DataTables may drop
       // or defer ajax.url().load() calls made during an active request,
       // so the All-Time reload never fires and the row assertion times out.
-      cy.intercept("GET", "**/api/payments/family/1/list*").as("pledgeInit");
-      cy.visit("/people/family/1");
+      cy.intercept("GET", "**/api/payments/family/1/list*fyid=*").as("pledgeInit");
+      cy.visit("/people/family/1#giving-history");
 
       // Wait for the initial DataTable AJAX (fyid=30, returns empty) to
       // complete before clicking the pill. The wrapper also confirms init.
@@ -150,7 +172,7 @@ describe("Scenario 2 — Family View pledges DataTable dropdown", () => {
       cy.get("#pledge-payment-v2-table_wrapper").should("exist");
 
       // Re-arm the intercept for the All-Time reload.
-      cy.intercept("GET", "**/api/payments/family/1/list*").as("pledgeAllTime");
+      cy.intercept("GET", "**/api/payments/family/1/list*fyid=*").as("pledgeAllTime");
 
       // Seed pledges for family 1 are from 2018; the default FY filter hides them.
       // Click "All Time" to remove the filter and reveal all rows.
@@ -212,5 +234,50 @@ describe("Scenario 3 — Person View group assignments dropdown", () => {
         `group assignments @ ${label}`,
       );
     });
+  });
+});
+
+describe("Sidebar submenu keeps its layout when clicked open", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("stays in the page flow at full sidebar width", () => {
+    // Short enough that the sidebar scrolls, which makes it a clipping ancestor.
+    cy.viewport(1440, 600);
+    cy.visit("/groups/sundayschool/dashboard");
+    cy.contains("#sidebar .nav-link.dropdown-toggle", "Groups")
+      .click()
+      .should(($toggle) => {
+        const menu = $toggle[0].nextElementSibling;
+        expect(menu.classList.contains("show"), "menu is open").to.equal(true);
+        expect(menu.classList.contains("dropdown-menu-fixed")).to.equal(false);
+        expect(menu.offsetWidth, "menu width").to.equal($toggle[0].offsetWidth);
+      });
+  });
+});
+
+describe("Round avatars have no fill behind the image", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("keeps the image and its wrapper transparent", () => {
+    cy.visit("/groups/sundayschool/class/1");
+    cy.get(".avatar img.loaded").first().should("have.css", "background-color", "rgba(0, 0, 0, 0)");
+    cy.get(".avatar img.loaded").first().parent().should("have.css", "background-color", "rgba(0, 0, 0, 0)");
+  });
+});
+
+describe("A loading avatar does not paint the person's name", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("hides the alt text until the image arrives", () => {
+    cy.intercept("GET", "**/api/person/*/avatar", (req) => {
+      req.on("response", (res) => res.setDelay(3000));
+    });
+    cy.visit("/groups/sundayschool/class/1");
+    cy.get(".avatar img[data-image-entity-type]")
+      .first()
+      .should("have.attr", "alt")
+      .and("not.be.empty");
+    cy.get(".avatar img[data-image-entity-type]").first().should("have.css", "font-size", "0px");
+    cy.get(".avatar img[data-image-entity-type]").first().should("have.css", "content").and("include", "data:image/gif");
   });
 });

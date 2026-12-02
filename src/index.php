@@ -7,6 +7,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
+use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\PathUtils;
 use ChurchCRM\Utils\RedirectUtils;
@@ -57,16 +58,18 @@ $shortName = str_starts_with($_idx_requestPath, $_idx_rootPrefix)
 $_idx_isWebRoot = $shortName === '' || strtolower($shortName) === 'index.php';
 $_idx_safeShortPath = PathUtils::resolveSafeRequirePath($shortName);
 
-// The web root (member sign-in design §7): a member session goes to the portal.
-// Signed out, it goes to the portal page while member sign-in or self-registration is on,
-// and to the staff sign-in while both member sign-in and self-registration are off.
+// The web root: a member session goes to the portal. Signed out, it goes where
+// sWebRootLanding points while member sign-in is on, and otherwise to the chooser
+// at /session/, which sends a single door straight there.
 if ($_idx_isWebRoot && !AuthenticationManager::validateUserSessionIsActive(false)) {
     if (PortalSessionStore::has()) {
         RedirectUtils::redirect('portal/');
     }
-    $portalEntryEnabled = SystemConfig::getBooleanValue('bMemberSignIn')
-        || SystemConfig::getBooleanValue('bEnableSelfRegistration');
-    RedirectUtils::redirect($portalEntryEnabled ? 'portal/login' : AuthenticationManager::getStaffSignInURL());
+    RedirectUtils::redirect(match (MemberSignInSettingsService::webRootLanding()) {
+        MemberSignInSettingsService::WEB_ROOT_PORTAL => 'portal/login',
+        MemberSignInSettingsService::WEB_ROOT_STAFF => 'session/begin',
+        default => 'session/',
+    });
 }
 
 // Only a real page is remembered for after sign-in.
@@ -86,7 +89,7 @@ if (empty(SystemConfig::getValue('sChurchName'))) {
 }
 
 if ($_idx_isWebRoot) {
-    RedirectUtils::redirect(ltrim(DashboardLandingService::pathFor(AuthenticationManager::getCurrentUser()), '/'));
+    DashboardLandingService::redirect();
 } elseif ($_idx_safeShortPath !== null) {
     require $_idx_safeShortPath;
 } elseif (in_array(strtolower(pathinfo($shortName, PATHINFO_EXTENSION)), ['js', 'css'], true)) {

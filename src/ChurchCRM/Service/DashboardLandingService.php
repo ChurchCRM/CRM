@@ -2,9 +2,11 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Utils\RedirectUtils;
 
 /**
  * Which dashboards a staff user may open, and which one they land on after sign-in.
@@ -15,6 +17,7 @@ class DashboardLandingService
     public const SETTING = 'ui.landing';
     public const DEFAULT_KEY = 'people';
     public const DEFAULT_PATH = '/people/dashboard';
+    public const SETUP_PATH = '/admin/setup';
 
     /**
      * @return array<string, array{0: string, 1: string, 2: string}> key => [path, label, icon]
@@ -32,7 +35,7 @@ class DashboardLandingService
             $tabs['events'] = ['/event/dashboard', gettext('Events'), 'fa-calendar-days'];
         }
         if ($user->isFinanceEnabled()) {
-            $tabs['finance'] = ['/finance', gettext('Finance'), 'fa-circle-dollar-to-slot'];
+            $tabs['finance'] = ['/finance/', gettext('Finance'), 'fa-circle-dollar-to-slot'];
             $tabs['deposits'] = ['/finance/deposit/search', gettext('Deposits'), 'fa-vault'];
         }
 
@@ -52,8 +55,30 @@ class DashboardLandingService
         return self::tabsFor($user)[self::keyFor($user)][0];
     }
 
+    /** Where sign-in lands: the Setup Dashboard for an administrator until the church is set up and while the setup window is open. */
+    public static function signInPathFor(User $user): string
+    {
+        $setup = InstallSetupService::needsChurchSetup() || InstallSetupService::isWindowOpen();
+
+        return $user->isAdmin() && $setup ? self::SETUP_PATH : self::pathFor($user);
+    }
+
     public static function urlFor(User $user): string
     {
         return SystemURLs::getRootPath() . self::pathFor($user);
+    }
+
+    /** The signed-in user's dashboard path, or the default when nobody is signed in. */
+    public static function currentPath(): string
+    {
+        return AuthenticationManager::isUserAuthenticated()
+            ? self::pathFor(AuthenticationManager::getCurrentUser())
+            : self::DEFAULT_PATH;
+    }
+
+    /** Send the signed-in user to the dashboard they chose. */
+    public static function redirect(?User $user = null): never
+    {
+        RedirectUtils::redirect($user ? self::pathFor($user) : self::currentPath());
     }
 }

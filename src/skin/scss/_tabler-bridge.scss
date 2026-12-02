@@ -192,11 +192,15 @@ select {
 }
 
 // Set by dropdown-overflow.ts on an open menu whose toggle sits in an overflow container.
-.dropdown-menu-fixed {
+// The popper attribute selector beats .dropdown-menu-end[data-bs-popper], which
+// would otherwise pin the inline end and stretch the fixed menu across the viewport.
+.dropdown-menu.dropdown-menu-fixed,
+.dropdown-menu.dropdown-menu-fixed[data-bs-popper] {
     position: fixed;
     inset: auto;
     margin: 0;
     transform: none;
+    width: max-content;
     z-index: 1055; // above a Tabler card and sticky headers, below a modal backdrop
 }
 
@@ -220,6 +224,17 @@ select {
 // Menu counters sit at the end of the row, beside the chevron.
 .navbar-vertical .nav-link-title {
   flex: 1;
+}
+
+// Tabler starts a submenu icon under the parent title. Pull the first level
+// in so the icon sits just to the right of the parent icon.
+.navbar-vertical[class*="navbar-expand"] .navbar-collapse .dropdown-menu > .dropdown-item,
+.navbar-vertical[class*="navbar-expand"] .navbar-collapse .dropdown-menu > .dropdown > .dropdown-item {
+  padding-inline-start: 1.75rem;
+}
+
+.navbar-vertical[class*="navbar-expand"] .navbar-collapse .dropdown-menu .dropdown-menu > .dropdown-item {
+  padding-inline-start: 2.75rem;
 }
 
 .navbar-vertical .badge {

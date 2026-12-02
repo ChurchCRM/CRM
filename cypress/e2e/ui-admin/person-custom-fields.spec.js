@@ -235,3 +235,39 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
         });
     });
 });
+
+[
+    { recordType: "person", page: "/PersonCustomFieldsEditor.php" },
+    { recordType: "family", page: "/FamilyCustomFieldsEditor.php" },
+].forEach(({ recordType, page }) => {
+    describe(`${recordType} custom fields — names are stored as typed`, () => {
+        const fieldName = `Cypress ${recordType} Mother's name`;
+        const fieldInput = () => cy.get(`input[value="${fieldName}"]`);
+
+        it("keeps an apostrophe through add, save and the duplicate check", () => {
+            cy.setupAdminSession();
+            cy.visit(page);
+            cy.get("select#newFieldType").select("1");
+            cy.get("input#newFieldName").type(fieldName);
+            cy.get('button[name="AddField"]').click();
+            fieldInput().should("exist");
+
+            cy.get('button[name="SaveChanges"]').click();
+            fieldInput().should("exist");
+
+            cy.get("select#newFieldType").select("1");
+            cy.get("input#newFieldName").clear().type(fieldName);
+            cy.get('button[name="AddField"]').click();
+            fieldInput().should("have.length", 1);
+
+            fieldInput()
+                .closest("tr")
+                .find(".js-delete-field")
+                .should("have.attr", "data-field-name", fieldName)
+                .invoke("attr", "data-field-id")
+                .then((fieldId) => {
+                    cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/${recordType}/${fieldId}`, null, 200);
+                });
+        });
+    });
+});

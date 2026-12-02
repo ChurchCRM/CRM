@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.8.6
+  version: 7.9.0
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -31,49 +31,6 @@ servers:
     url: 'http://localhost/churchcrm'
     description: 'Local development at /churchcrm'
 paths:
-  /api/public/data/countries:
-    get:
-      tags:
-        - Lookups
-      summary: 'List all countries'
-      description: 'Returns the full list of countries used in address fields.'
-      operationId: getCountries
-      responses:
-        '200':
-          description: 'Array of country objects'
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  properties: { code: { type: string, example: US }, name: { type: string, example: 'United States' } }
-                  type: object
-  '/api/public/data/countries/{countryCode}/states':
-    get:
-      tags:
-        - Lookups
-      summary: 'List states/provinces for a country'
-      description: 'Returns all states or provinces for the given ISO country code.'
-      operationId: getStates
-      parameters:
-        -
-          name: countryCode
-          in: path
-          description: 'ISO 3166-1 alpha-2 country code'
-          required: true
-          schema:
-            type: string
-            example: US
-      responses:
-        '200':
-          description: 'Array of state/province objects'
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  properties: { code: { type: string, example: WA }, name: { type: string, example: Washington } }
-                  type: object
   /api/public/user/login:
     post:
       tags:
@@ -151,194 +108,6 @@ paths:
                 type: object
         '400':
           description: 'userName field is required'
-  '/api/public/portal-calendar/{token}/calendar.ics':
-    get:
-      tags:
-        - 'Member Portal'
-      summary: "A member's Member Portal calendar feed (iCalendar)"
-      description: 'Serves the events of the calendars a member subscribed to in the Member Portal, as an RFC 5545 VCALENDAR covering three months back to eighteen months ahead. No session: the token in the path is the credential, and it grants read access to those calendars and to nothing else. The feed is always narrowed to the calendars the administrator currently shares with members, so un-sharing a calendar removes it from every feed immediately. An unknown or retired token is a bare 404, as is the token of a person who may no longer sign in to the Member Portal.'
-      operationId: getPortalCalendarFeed
-      parameters:
-        -
-          name: token
-          in: path
-          description: "The member's feed token, 64 hex characters, from the Subscribe dialog on the portal calendar page"
-          required: true
-          schema:
-            type: string
-            example: 4f3c…
-      responses:
-        '200':
-          description: 'An iCalendar document'
-          content:
-            text/calendar:
-              schema:
-                type: string
-                format: binary
-        '404':
-          description: 'Unknown token, a token that has been reset, or a person who may no longer sign in'
-  /api/public/register/family:
-    post:
-      tags:
-        - Registration
-      summary: 'Register a new family'
-      description: 'Creates a new family and its members via public self-registration. Requires public registration to be enabled in system settings.'
-      operationId: registerFamilyAPI
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              required:
-                - Name
-                - Address1
-                - City
-                - State
-                - Country
-                - Zip
-                - people
-              properties:
-                Name:
-                  type: string
-                  example: Smith
-                Address1:
-                  type: string
-                  example: '123 Main St'
-                Address2:
-                  type: string
-                  example: 'Apt 4B'
-                  nullable: true
-                City:
-                  type: string
-                  example: Seattle
-                State:
-                  type: string
-                  example: WA
-                Country:
-                  type: string
-                  example: US
-                Zip:
-                  type: string
-                  example: '98101'
-                HomePhone:
-                  type: string
-                  example: 206-555-0100
-                  nullable: true
-                Email:
-                  description: "Saved as the first person's email when that person gives none. Families have no email of their own."
-                  type: string
-                  format: email
-                  example: smith@example.com
-                  nullable: true
-                people:
-                  type: array
-                  items: { required: [role, gender, firstName, lastName], properties: { role: { description: 'Family role ID (1=Head of Household). See GET /public/data for lookups.', type: string, example: '1' }, gender: { description: '1=Male, 2=Female', type: string, enum: ['1', '2'] }, firstName: { type: string, example: John }, lastName: { type: string, example: Smith }, email: { type: string, format: email, nullable: true }, birthday: { description: 'Format: MM/DD/YYYY', type: string, example: 10/02/1985, nullable: true }, hideAge: { type: boolean, default: false }, cellPhone: { type: string, nullable: true }, homePhone: { type: string, nullable: true }, workPhone: { type: string, nullable: true } }, type: object }
-                  minItems: 1
-              type: object
-      responses:
-        '200':
-          description: 'Family registered successfully'
-          content:
-            application/json:
-              schema:
-                description: 'The newly created family object'
-                properties:
-                  Id: { type: integer, example: 42 }
-                  Name: { type: string, example: Smith }
-                  Address1: { type: string }
-                  City: { type: string }
-                  State: { type: string }
-                  Zip: { type: string }
-                  Email: { description: "Deprecated in 7.8.3: the head of household's email, else the spouse's. Removed with the family email column.", type: string, readOnly: true, deprecated: true }
-                type: object
-        '400':
-          description: 'Validation error'
-          content:
-            application/json:
-              schema:
-                properties:
-                  error: { type: string, example: 'Validation Error' }
-                  failures: { type: array, items: { type: string } }
-                type: object
-        '401':
-          description: 'Person validation error or registration disabled'
-  /api/public/register/person:
-    post:
-      tags:
-        - Registration
-      summary: 'Register a new individual person'
-      description: 'Creates a standalone person record via public self-registration. Requires public registration to be enabled in system settings.'
-      operationId: registerPersonAPI
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              required:
-                - firstName
-                - lastName
-                - gender
-              properties:
-                firstName:
-                  type: string
-                  example: Jane
-                lastName:
-                  type: string
-                  example: Doe
-                gender:
-                  description: '1=Male, 2=Female'
-                  type: string
-                  enum: ['1', '2']
-                email:
-                  type: string
-                  format: email
-                  nullable: true
-                cellPhone:
-                  type: string
-                  nullable: true
-                homePhone:
-                  type: string
-                  nullable: true
-                workPhone:
-                  type: string
-                  nullable: true
-                address1:
-                  type: string
-                  nullable: true
-                address2:
-                  type: string
-                  nullable: true
-                city:
-                  type: string
-                  nullable: true
-                state:
-                  type: string
-                  nullable: true
-                zip:
-                  type: string
-                  nullable: true
-              type: object
-      responses:
-        '200':
-          description: 'Person registered successfully'
-          content:
-            application/json:
-              schema:
-                description: 'The newly created person object (Propel JSON export)'
-                properties:
-                  Id: { type: integer, example: 99 }
-                  FirstName: { type: string, example: Jane }
-                  LastName: { type: string, example: Doe }
-                type: object
-        '400':
-          description: 'Validation error'
-          content:
-            application/json:
-              schema:
-                properties:
-                  error: { type: string, example: 'Validation Error' }
-                  failures: { type: array, items: { type: string } }
-                type: object
   /api/public/echo:
     get:
       tags:
@@ -458,6 +227,236 @@ paths:
                   type: object
         '404':
           description: 'Invalid or expired access token'
+  /api/public/data/countries:
+    get:
+      tags:
+        - Lookups
+      summary: 'List all countries'
+      description: 'Returns the full list of countries used in address fields.'
+      operationId: getCountries
+      responses:
+        '200':
+          description: 'Array of country objects'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  properties: { code: { type: string, example: US }, name: { type: string, example: 'United States' } }
+                  type: object
+  '/api/public/data/countries/{countryCode}/states':
+    get:
+      tags:
+        - Lookups
+      summary: 'List states/provinces for a country'
+      description: 'Returns all states or provinces for the given ISO country code.'
+      operationId: getStates
+      parameters:
+        -
+          name: countryCode
+          in: path
+          description: 'ISO 3166-1 alpha-2 country code'
+          required: true
+          schema:
+            type: string
+            example: US
+      responses:
+        '200':
+          description: 'Array of state/province objects'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  properties: { code: { type: string, example: WA }, name: { type: string, example: Washington } }
+                  type: object
+  '/api/public/portal-calendar/{token}/calendar.ics':
+    get:
+      tags:
+        - 'Member Portal'
+      summary: "A member's Member Portal calendar feed (iCalendar)"
+      description: 'Serves the events of the calendars a member subscribed to in the Member Portal, as an RFC 5545 VCALENDAR covering three months back to eighteen months ahead. No session: the token in the path is the credential, and it grants read access to those calendars and to nothing else. The feed is always narrowed to the calendars the administrator currently shares with members, so un-sharing a calendar removes it from every feed immediately. An unknown or retired token is a bare 404, as is the token of a person who may no longer sign in to the Member Portal.'
+      operationId: getPortalCalendarFeed
+      parameters:
+        -
+          name: token
+          in: path
+          description: "The member's feed token, 64 hex characters, from the Subscribe dialog on the portal calendar page"
+          required: true
+          schema:
+            type: string
+            example: 4f3c…
+      responses:
+        '200':
+          description: 'An iCalendar document'
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: 'Unknown token, a token that has been reset, or a person who may no longer sign in'
+  /api/public/register/family:
+    post:
+      tags:
+        - Registration
+      summary: 'Register a new family'
+      description: 'Creates a new family and its members via public self-registration. Requires public registration to be enabled in system settings.'
+      operationId: registerFamilyAPI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - Name
+                - Address1
+                - City
+                - State
+                - Country
+                - Zip
+                - people
+              properties:
+                Name:
+                  type: string
+                  example: Smith
+                Address1:
+                  type: string
+                  example: '123 Main St'
+                Address2:
+                  type: string
+                  example: 'Apt 4B'
+                  nullable: true
+                City:
+                  type: string
+                  example: Seattle
+                State:
+                  type: string
+                  example: WA
+                Country:
+                  type: string
+                  example: US
+                Zip:
+                  type: string
+                  example: '98101'
+                HomePhone:
+                  type: string
+                  example: 206-555-0100
+                  nullable: true
+                Email:
+                  description: "Saved as the first person's email when that person gives none. Families have no email of their own."
+                  type: string
+                  format: email
+                  example: smith@example.com
+                  nullable: true
+                people:
+                  type: array
+                  items: { required: [role, gender, firstName, lastName], properties: { role: { description: 'Family role ID (1=Head of Household). See GET /public/data for lookups.', type: string, example: '1' }, gender: { description: '1=Male, 2=Female', type: string, enum: ['1', '2'] }, firstName: { type: string, example: John }, lastName: { type: string, example: Smith }, email: { type: string, format: email, nullable: true }, birthday: { description: 'Format: MM/DD/YYYY', type: string, example: 10/02/1985, nullable: true }, hideAge: { type: boolean, default: false }, cellPhone: { type: string, nullable: true }, homePhone: { type: string, nullable: true }, workPhone: { type: string, nullable: true } }, type: object }
+                  minItems: 1
+              type: object
+      responses:
+        '200':
+          description: 'Family registered successfully'
+          content:
+            application/json:
+              schema:
+                description: 'The newly created family object'
+                properties:
+                  Id: { type: integer, example: 42 }
+                  Name: { type: string, example: Smith }
+                  Address1: { type: string }
+                  City: { type: string }
+                  State: { type: string }
+                  Zip: { type: string }
+                type: object
+        '400':
+          description: 'Validation error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  error: { type: string, example: 'Validation Error' }
+                  failures: { type: array, items: { type: string } }
+                type: object
+        '401':
+          description: 'Person validation error or registration disabled'
+  /api/public/register/person:
+    post:
+      tags:
+        - Registration
+      summary: 'Register a new individual person'
+      description: 'Creates a standalone person record via public self-registration. Requires public registration to be enabled in system settings.'
+      operationId: registerPersonAPI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - firstName
+                - lastName
+                - gender
+              properties:
+                firstName:
+                  type: string
+                  example: Jane
+                lastName:
+                  type: string
+                  example: Doe
+                gender:
+                  description: '1=Male, 2=Female'
+                  type: string
+                  enum: ['1', '2']
+                email:
+                  type: string
+                  format: email
+                  nullable: true
+                cellPhone:
+                  type: string
+                  nullable: true
+                homePhone:
+                  type: string
+                  nullable: true
+                workPhone:
+                  type: string
+                  nullable: true
+                address1:
+                  type: string
+                  nullable: true
+                address2:
+                  type: string
+                  nullable: true
+                city:
+                  type: string
+                  nullable: true
+                state:
+                  type: string
+                  nullable: true
+                zip:
+                  type: string
+                  nullable: true
+              type: object
+      responses:
+        '200':
+          description: 'Person registered successfully'
+          content:
+            application/json:
+              schema:
+                description: 'The newly created person object (Propel JSON export)'
+                properties:
+                  Id: { type: integer, example: 99 }
+                  FirstName: { type: string, example: Jane }
+                  LastName: { type: string, example: Doe }
+                type: object
+        '400':
+          description: 'Validation error'
+          content:
+            application/json:
+              schema:
+                properties:
+                  error: { type: string, example: 'Validation Error' }
+                  failures: { type: array, items: { type: string } }
+                type: object
 tags:
   -
     name: Utility

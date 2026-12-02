@@ -10,6 +10,8 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\PaddleNum;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -104,8 +106,7 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         $iNum   = $thePaddleNum->getPnNum();
         $iPerID = $thePaddleNum->getPnPerId();
     } else {
-        // Adding: set default next paddle number
-        $iNum = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->count() + 1;
+        $iNum = (new FundRaiserService())->getNextPaddleNumber($fundraiserId);
     }
 
     // Get multibuy counts for this person
@@ -148,6 +149,8 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         ];
     }
 
+    $flash = FlashService::take();
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'paddle-num-editor.php', [
@@ -167,6 +170,8 @@ $app->get('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reques
         'multibuyItems'  => $multibuyItems,
         'people'         => $people,
         'canAddRecords'  => AuthenticationManager::getCurrentUser()->isAddRecordsEnabled(),
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -185,8 +190,16 @@ $app->post('/{fundraiserId}/paddle-numbers/editor[/{paddleId}]', function (Reque
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    $iNum   = (int) InputUtils::legacyFilterInput($body['Num'] ?? '0');
-    $iPerID = (int) InputUtils::legacyFilterInput($body['PerID'] ?? '0');
+    $iNum   = (int) InputUtils::sanitizeText($body['Num'] ?? '0');
+    $iPerID = (int) InputUtils::sanitizeText($body['PerID'] ?? '0');
+
+    if ((new FundRaiserService())->isPaddleNumberTaken($fundraiserId, $iNum, $paddleId)) {
+        FlashService::set(sprintf(gettext('Buyer number %d is already taken in this fundraiser.'), $iNum), 'danger');
+
+        return $response
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers/editor' . ($paddleId > 0 ? '/' . $paddleId : ''))
+            ->withStatus(302);
+    }
 
     // On reassignment: delete the old owner's multibuy rows so their statement
     // no longer shows items from a paddle they no longer hold.

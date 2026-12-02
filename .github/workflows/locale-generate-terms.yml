@@ -7,9 +7,11 @@ run-name: >-
 #   2. Wait (default 15 minutes, repo variable LOCALE_TERMS_WAIT_MINUTES). Every newer merge restarts the
 #      wait, so a burst of code merges becomes ONE terms PR. A manual run skips the wait and cancels a
 #      wait that is already running ("run now", e.g. before a release).
+#      A manual run may also set force: the terms PR then opens or updates even when the change check
+#      finds no meaningful changes — for when terms are known to be missing but a run would no-op.
 #   3. Extract the strings (npm run locale:build) into locale/messages.po. The same command then
 #      brings every locale in line with it (locale:apply --prune: translations of removed strings are
-#      dropped, each locale .po/.mo is rebuilt from its JSON) and rewrites locale/terms/missing/<code>/*.json,
+#      dropped from its JSON) and rewrites locale/terms/missing/<code>/*.json,
 #      the checked-in queue of terms still to translate. The tree is ready to commit.
 #   4. Open or update ONE terms PR, "locale: new terms from code (+N / -M) - <date>", on the rolling
 #      branch locale/terms/<version>. Its body lists every new and removed string, where it is in the
@@ -17,8 +19,8 @@ run-name: >-
 #   5. A person reviews and merges it. New strings are then translated in the repo (/locale-translate,
 #      npm run locale:missing + locale:apply) and land as a normal PR. There is no outside sync.
 #
-# Translation PRs and the terms PR only touch src/locale/i18n and src/locale/textdomain, so those paths
-# are excluded: merging them never starts another extraction. The terms PR also carries locale/terms/missing.
+# Translation PRs and the terms PR only touch src/locale/i18n, so that path
+# is excluded: merging them never starts another extraction. The terms PR also carries locale/terms/missing.
 
 on:
   push:
@@ -27,8 +29,12 @@ on:
     paths:
       - 'src/**'
       - '!src/locale/i18n/**'
-      - '!src/locale/textdomain/**'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force the terms PR open/update even when the change check finds no meaningful changes'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -111,7 +117,12 @@ jobs:
 
       - name: Check for meaningful changes
         id: check_changes
-        run: node locale/scripts/lib/locale-po-changes.js
+        run: |
+          node locale/scripts/lib/locale-po-changes.js
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            echo "Forced run: the terms PR will open or update even without meaningful .po changes."
+          fi
 
       - name: List new and removed terms
         id: report
@@ -137,9 +148,31 @@ jobs:
 
       # Rolling branch: while the terms PR is open, each later burst updates the same PR, so it always
       # shows everything master has not merged yet. GITHUB_TOKEN: the PR still needs a person's merge.
-      - name: Open or update the terms PR
+      # A forced run sets has_changes even when the build changed nothing publishable; handing
+      # create-pull-request an empty change set fails the run, so gate it on real file changes in
+      # the paths it would commit: a meaningful messages.po diff (header timestamps do not count)
+      # or any change under the queue, context or catalog paths.
+      - name: Check for publishable changes
+        id: check_publishable
         if: steps.check_changes.outputs.has_changes == 'true'
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
+        run: |
+          po_tmp="$(mktemp)"
+          GITHUB_OUTPUT="$po_tmp" node locale/scripts/lib/locale-po-changes.js
+          publishable=false
+          if grep -q 'has_changes=true' "$po_tmp"; then
+            publishable=true
+          fi
+          if [ -n "$(git status --porcelain -- locale/terms/missing locale/terms/context.json src/locale/i18n)" ]; then
+            publishable=true
+          fi
+          echo "publishable=$publishable" >> "$GITHUB_OUTPUT"
+          if [ "$publishable" = "false" ]; then
+            echo "Nothing publishable in the terms PR paths; the terms PR step is skipped."
+          fi
+
+      - name: Open or update the terms PR
+        if: steps.check_publishable.outputs.publishable == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ github.token }}
           base: master
@@ -150,7 +183,6 @@ jobs:
             locale/terms/missing
             locale/terms/context.json
             src/locale/i18n
-            src/locale/textdomain
           labels: |
             Localization
           title: ${{ steps.report.outputs.title }}

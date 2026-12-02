@@ -44,7 +44,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <label for="GroupID" class="form-label">
                                 <?= gettext('Group') ?> <span class="text-danger">*</span>
                             </label>
-                            <select id="GroupID" name="GroupID" class="form-select" onchange="UpdateRoles();">
+                            <select id="GroupID" name="GroupID" class="form-select">
                                 <option value="0">— <?= gettext('Select a group') ?> —</option>
                                 <?php foreach ($groups as $group): ?>
                                     <option value="<?= (int) $group->getId() ?>">
@@ -182,6 +182,6 @@ document.getElementById('clearAllFields')?.addEventListener('click', function (e
     });
 });
 </script>
-<script src="<?= SystemURLs::getRootPath() ?>/skin/js/GroupRoles.js"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/js/GroupRoles.js') ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

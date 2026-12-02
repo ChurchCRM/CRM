@@ -20,7 +20,13 @@ describe("People Reports for staff users (#10570)", () => {
             cy.visit("/people/reports");
             cy.url().should("include", "/people/reports");
             cy.get("#report-birthdays").should("exist");
+            cy.get('a[href$="/people/reports/status-mismatches"]').should("not.exist");
             cy.get("#report-missing-people").should("exist");
+            cy.get("#peopleReports a.fw-bold").should(($links) => {
+                const titles = [...$links].map((link) => link.textContent.trim());
+                expect(titles).to.deep.equal(titles.toSorted((left, right) => left.localeCompare(right, "en")));
+            });
+            cy.get("#report-attendance").should("exist");
 
             cy.visit("/people/reports/birthdays?month=7");
             cy.get("#reportResults tbody tr[data-person-id]").should("have.length.greaterThan", 0);
@@ -61,16 +67,19 @@ describe("People Reports for staff users (#10570)", () => {
         beforeEach(noPermSession);
 
         // cy.request, not cy.visit: with Events off, every page throws from the Calendar menu's counters.
-        it("hides Missing People, which reads event attendance", () => {
+        it("hides the reports that read event attendance", () => {
             cy.request("/people/reports")
                 .its("body")
                 .should((body) => {
                     expect(body).to.include('id="report-birthdays"');
                     expect(body).not.to.include('id="report-missing-people"');
+                    expect(body).not.to.include('id="report-attendance"');
                 });
-            cy.request({ url: "/people/reports/missing-people?events[]=3", failOnStatusCode: false })
-                .its("status")
-                .should("eq", 404);
+            ["/people/reports/missing-people?events[]=3", "/people/reports/attendance", "/people/reports/attendance/csv"].forEach(
+                (url) => {
+                    cy.request({ url, failOnStatusCode: false }).its("status").should("eq", 404);
+                },
+            );
         });
     });
 
@@ -88,7 +97,7 @@ describe("People Reports for staff users (#10570)", () => {
 
         it("is sent to the staff sign-in", () => {
             cy.visit("/people/reports");
-            cy.location("pathname").should("match", /\/admin\/$/);
+            cy.location("pathname").should("match", /\/session\/begin$/);
             cy.get("#peopleReports").should("not.exist");
             cy.get('a[href$="/people/reports"]').should("not.exist");
         });

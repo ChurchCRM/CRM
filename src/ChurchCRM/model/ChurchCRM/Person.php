@@ -18,6 +18,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\GeoUtils;
@@ -63,6 +64,16 @@ class Person extends BasePerson implements PhotoInterface
      * @var array<string, mixed>|null
      */
     private ?array $hookDataSnapshot = null;
+
+    public function setExternalId($value): self
+    {
+        if ($value === null) {
+            // Perpl compares against the in-memory value, which starts at null for a lazy column.
+            $this->getExternalId();
+        }
+
+        return parent::setExternalId($value);
+    }
 
     public function getFullName(): string
     {
@@ -164,6 +175,19 @@ class Person extends BasePerson implements PhotoInterface
 
         return (int) $this->getBirthMonth() === (int) $today->format('n')
             && (int) $this->getBirthDay() === (int) $today->format('j');
+    }
+
+    /** Days from today to the next birthday, or null when none falls within $within days. */
+    public function daysUntilBirthday(int $within, ?\DateTimeInterface $today = null): ?int
+    {
+        $today = \DateTimeImmutable::createFromInterface($today ?? DateTimeUtils::getToday());
+        for ($days = 0; $days <= $within; $days++) {
+            if ($this->isBirthdayToday($today->modify("+$days days"))) {
+                return $days;
+            }
+        }
+
+        return null;
     }
 
     public function getFormattedBirthDate()
@@ -414,28 +438,10 @@ class Person extends BasePerson implements PhotoInterface
      */
     public function getFamilyPhone(int $type): string
     {
-        switch ($type) {
-            case 0:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getHomePhone();
-                }
-                break;
-            case 1:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getWorkPhone();
-                }
-                break;
-            case 2:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getCellPhone();
-                }
-                break;
-        }
-        //if it reaches here, no phone found. return empty phone
-        return '';
+        return match ($type) {
+            0 => $this->getFamily()?->getHomePhone() ?? '',
+            default => '',
+        };
     }
 
     public function hasOwnAddress(): bool

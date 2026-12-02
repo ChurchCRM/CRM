@@ -27,7 +27,6 @@ function getPeopleEmailDashboard(Request $request, Response $response, array $ar
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
         'sPageTitle'         => gettext('Email'),
-        'sPageSubtitle'      => gettext('Find duplicate addresses and people with no email'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs([
             [gettext('People'), '/people/dashboard'],
             [gettext('Email')],
@@ -57,7 +56,7 @@ function getPeopleDuplicateEmails(Request $request, Response $response, array $a
         'sPageTitle'   => gettext('Duplicate Emails'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('People'), '/people/dashboard'],
-            [gettext('Email'), '/people/email'],
+            [gettext('People Reports'), '/people/reports'],
             [gettext('Duplicate Emails')],
         ]),
     ]);
@@ -73,7 +72,7 @@ function getPeopleWithoutEmails(Request $request, Response $response, array $arg
         'sPageSubtitle' => gettext('People with no personal or work email on record'),
         'aBreadcrumbs'  => PageHeader::breadcrumbs([
             [gettext('People'), '/people/dashboard'],
-            [gettext('Email'), '/people/email'],
+            [gettext('People Reports'), '/people/reports'],
             [gettext('People Without Emails')],
         ]),
     ]);

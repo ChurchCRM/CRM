@@ -5,16 +5,17 @@ namespace ChurchCRM\Slim\Middleware\Request\Auth;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\Auth\PortalMemberUser;
 use ChurchCRM\Slim\Middleware\BrowserRequestTrait;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Laminas\Diactoros\Response;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface as Request;
-use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
-
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Psr\Http\Message\ResponseInterface;
+use Slim\Interfaces\RouteInterface;
+use Slim\Routing\RouteContext;
 
 abstract class BaseAuthRoleMiddleware implements MiddlewareInterface
 {
@@ -47,11 +48,15 @@ abstract class BaseAuthRoleMiddleware implements MiddlewareInterface
 
         if (!$this->hasRole()) {
             $logger = LoggerUtils::getAppLogger();
+            $route = $request->getAttribute(RouteContext::ROUTE);
             $logger->warning('User lacks required role', [
                 'path' => $request->getUri()->getPath(),
                 'method' => $request->getMethod(),
                 'user' => $this->user->getUserName(),
-                'required_role' => $this->noRoleMessage()
+                'required_role' => $this->noRoleMessage(),
+                'route_pattern' => $route instanceof RouteInterface ? $route->getPattern() : null,
+                'role_name' => $this->getRoleName(),
+                'role_flags' => $this->roleFlags(),
             ]);
             
             // Check if this is a browser request (not API)
@@ -66,6 +71,29 @@ abstract class BaseAuthRoleMiddleware implements MiddlewareInterface
         }
 
         return $handler->handle($request);
+    }
+
+    private function roleFlags(): ?array
+    {
+        try {
+            return [
+                'isAdmin' => (bool) $this->user->isAdmin(),
+                'isFinance' => $this->user->isFinanceEnabled(),
+                'isEditRecords' => $this->user->isEditRecordsEnabled(),
+                'isDeleteRecords' => $this->user->isDeleteRecordsEnabled(),
+                'isManageGroups' => $this->user->isManageGroupsEnabled(),
+                'isManageFundraisers' => $this->user->isManageFundraisersEnabled(),
+                'isNotes' => $this->user->isNotesEnabled(),
+                'isEmail' => $this->user->isEmailEnabled(),
+                'canViewEvents' => $this->user->canViewEvents(),
+                'canManageEvents' => $this->user->canManageEvents(),
+                'canWriteEvents' => $this->user->canWriteEvents(),
+                'isStaff' => !($this->user instanceof PortalMemberUser),
+            ];
+        } catch (\Throwable) {
+            // An unavailable permission lookup must leave the denial response intact.
+            return null;
+        }
     }
 
     /**

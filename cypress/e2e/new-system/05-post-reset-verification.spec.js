@@ -46,7 +46,8 @@ describe('05 - Post-Reset Verification', () => {
                 cy.get('#NewPassword1').type('Cypress@01!');
                 cy.get('#NewPassword2').type('Cypress@01!');
                 cy.get('button[type=submit]').click();
-                cy.url({ timeout: 15000 }).should('include', '/admin/system/church-info');
+                cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
+                cy.visit('/admin/system/church-info');
             }
         });
 
@@ -63,7 +64,7 @@ describe('05 - Post-Reset Verification', () => {
                 cy.get('#sChurchState').should('have.value', 'IL');
                 cy.get('#sChurchZip').clear().type('62701');
                 cy.get('#church-info-form').submit();
-                cy.url({ timeout: 10000 }).should('include', 'church-info');
+                cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             }
         });
     };
@@ -78,15 +79,17 @@ describe('05 - Post-Reset Verification', () => {
             // mismatch occurs and the db-upgrade page is never shown.
             cy.visit('/');
 
-            cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/$/);
+            cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
 
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+            cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión en su cuenta');
         });
 
         it('should login with default credentials after reset', () => {
             // manualLogin() uses 'changeme', detects forced /account/password redirect,
             // and completes it — leaving password as 'Cypress@01!' with NeedPasswordChange=false.
             manualLogin();
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
 
             // Change it back to 'changeme' so Steps 10d/10e can login cleanly.
             // NeedPasswordChange=false so this shows the voluntary form (input[type=submit]).
@@ -95,7 +98,7 @@ describe('05 - Post-Reset Verification', () => {
             cy.get('#NewPassword1').type('changeme');
             cy.get('#NewPassword2').type('changeme');
             cy.get('input[type=submit]').click();
-            cy.contains('Password Change Successful', { timeout: 10000 }).should('be.visible');
+            cy.contains('Cambio de contraseña exitoso', { timeout: 10000 }).should('be.visible');
         });
     });
 
@@ -202,7 +205,7 @@ describe('05 - Post-Reset Verification', () => {
             manualLogin();
 
             cy.visit('/admin/');
-            cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
+            cy.contains('Panel de administración', { timeout: 15000 }).should('be.visible');
 
             cy.log('System reset complete - clean installation verified');
         });

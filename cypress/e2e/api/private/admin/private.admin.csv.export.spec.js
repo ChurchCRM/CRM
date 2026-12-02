@@ -56,4 +56,43 @@ describe("API Private Admin — CSV Export", () => {
             expect(response.body).to.not.include("Parse error");
         });
     });
+
+    it("names rollup rows last name first so they sort by surname", () => {
+        cy.request({
+            method: "POST",
+            url: "/admin/export/csv",
+            form: true,
+            body: {
+                output: "csv",
+                Format: "Rollup",
+                Source: "filters",
+            },
+        }).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body).to.include('"Olson, Jon & Sandra"');
+            expect(response.body).to.include('"Smith, Paul"');
+            expect(response.body).to.not.include("Jon & Sandra Olson");
+        });
+    });
+
+    it("combines a longer multi-select filter with a shorter one", () => {
+        cy.request({
+            method: "POST",
+            url: "/admin/export/csv",
+            form: true,
+            body: {
+                Format: "Default",
+                Source: "filters",
+                "Classification[0]": 1,
+                "Classification[1]": 2,
+                "Classification[2]": 3,
+                "FamilyRole[0]": 1,
+                "FamilyRole[1]": 2,
+            },
+        }).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.headers["content-type"]).to.include("text/csv");
+            expect(response.body.trim().split("\n").length).to.be.greaterThan(1);
+        });
+    });
 });

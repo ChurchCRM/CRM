@@ -12,9 +12,9 @@ use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\ClassAttendanceService;
 use ChurchCRM\Service\ClassListService;
-use ChurchCRM\Service\DashboardService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\SundaySchoolService;
@@ -107,21 +107,18 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
     // Sunday School Dashboard
     $group->get('/dashboard', function (Request $request, Response $response) {
-        $dashboardService    = new DashboardService();
         $sundaySchoolService = new SundaySchoolService();
 
         try {
-            $groupStats         = $dashboardService->getGroupStats();
             $kidsWithoutClasses = $sundaySchoolService->getKidsWithoutClasses();
             $classStats         = $sundaySchoolService->getClassStats();
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->error('SundaySchool Dashboard: Error loading data', ['exception' => $e->getMessage()]);
-            $groupStats         = ['sundaySchoolClasses' => 0];
             $kidsWithoutClasses = [];
             $classStats         = [];
         }
 
-        $classes  = $groupStats['sundaySchoolClasses'];
+        $classes  = count($classStats);
         $teachers = 0;
         $kids     = 0;
 
@@ -258,19 +255,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             }
         }
 
-        $birthDayMonthChartArray = [];
-        $rsTeachers              = [];
-        $thisClassChildren       = [];
-
-        try {
-            foreach ($sundaySchoolService->getKidsBirthdayMonth($iGroupId) as $birthDayMonth => $kidsCount) {
-                $birthDayMonthChartArray[] = [gettext($birthDayMonth), $kidsCount];
-            }
-        } catch (Throwable $e) {
-            LoggerUtils::getAppLogger()->error('SundaySchool ClassView: Error getting birthday months', ['exception' => $e->getMessage()]);
-        }
-
-        $birthDayMonthChartJSON = json_encode($birthDayMonthChartArray);
+        $rsTeachers        = [];
+        $thisClassChildren = [];
 
         try {
             $rsTeachers = $sundaySchoolService->getClassByRole($iGroupId, 'Teacher');
@@ -283,6 +269,11 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         } catch (Throwable $e) {
             LoggerUtils::getAppLogger()->error('SundaySchool ClassView: Error getting kids full details', ['exception' => $e->getMessage()]);
         }
+
+        $aHiddenColumns = array_values(array_intersect(
+            UserSetting::SUNDAYSCHOOL_CLASS_COLUMNS,
+            explode(',', (string) $currentUser->getSettingValue(UserSetting::SUNDAYSCHOOL_CLASS_HIDDEN_COLUMNS))
+        ));
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
@@ -312,9 +303,9 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             'todayEvent'             => $todayEvent,
             'todayEventAttendance'   => $todayEventAttendance,
             'kioskEventSet'          => $kioskEventSet,
-            'birthDayMonthChartJSON' => $birthDayMonthChartJSON,
             'rsTeachers'             => $rsTeachers,
             'thisClassChildren'      => $thisClassChildren,
+            'aHiddenColumns'         => $aHiddenColumns,
             'canEmail'               => $currentUser->isEmailEnabled(),
             // Volunteer v2 (D23): null unless a volunteer team writes this class's teachers.
             'aTeacherLink'           => VolunteerClassLinkService::describeLink($iGroupId, $currentUser),

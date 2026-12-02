@@ -14,7 +14,7 @@
  */
 
 import { inOwnCookieJar } from "../../../../support/cookie-jar";
-import { addPasskey, clearAwaitingReview, markAwaitingReview, resetSignIn } from "../../../../support/member-sign-in-fixtures";
+import { addPasskey, clearAwaitingReview, markAwaitingReview, markFamilyInactiveOnly, resetSignIn } from "../../../../support/member-sign-in-fixtures";
 import { auditRowsSince, newestAuditId, signInStatus } from "../../../../support/sign-in-audit";
 
 const staff = { username: "noperm.user", password: "changeme", personId: 901, familyId: 1 };
@@ -55,7 +55,7 @@ const blocks = [
         name: "an inactive family",
         reason: "family_inactive",
         blocksStaff: false,
-        apply: (person) => adminPost(`/api/family/${person.familyId}/activate/false`),
+        apply: (person) => markFamilyInactiveOnly(person.familyId),
     },
     {
         name: "awaiting review",
@@ -155,7 +155,7 @@ describe("Sign-in blocks for everyone", () => {
         cy.request({ method: "POST", url: "/session/two-factor", form: true, body: { TwoFACode: "000000" } }).then(
             (response) => {
                 expect(response.redirects.some((url) => url.includes("/session/two-factor"))).to.eq(false);
-                expect(response.redirects.some((url) => url.endsWith("/admin/"))).to.eq(true);
+                expect(response.redirects.some((url) => url.endsWith("/session/begin"))).to.eq(true);
             },
         );
         cy.request({ url: "/people/dashboard", followRedirect: false }).its("status").should("eq", 302);

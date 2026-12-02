@@ -499,8 +499,8 @@ window.CRM.system = {
     });
   },
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {
-    if (jqXHR.status === 401) {
-      window.location = window.CRM.root + "/admin/";
+    if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
+      window.location = window.CRM.root + "/session/begin";
     }
     if (textStatus === "abort" || suppressErrorDialog) {
       return;

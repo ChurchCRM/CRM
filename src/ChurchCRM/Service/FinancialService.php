@@ -3,7 +3,6 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\MICRUtils;
@@ -11,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -20,7 +20,6 @@ use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\FunctionsUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
@@ -107,42 +106,6 @@ class FinancialService
             'fam_ID'          => $family?->getId(),
             'fam_Name'        => $family?->getName(),
         ];
-    }
-
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
-    {
-        if ($iDepositSlipID) {
-            $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setClosed(intval($depositClosed));
-            $deposit->save();
-            if ($depositClosed) {
-                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
-            }
-            if ($depositClosed && ($depositType === 'CreditCard' || $depositType === 'BankDraft')) {
-                // Delete any failed transactions on this deposit slip now that it is closing
-                PledgeQuery::create()
-                    ->filterByDepId((int) $iDepositSlipID)
-                    ->filterByPledgeOrPayment('Payment')
-                    ->filterByAutCleared(0)
-                    ->delete();
-            }
-        } else {
-            $deposit = new Deposit();
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setType($depositType);
-            $deposit->save();
-            $deposit->reload();
-
-            $iDepositSlipID = $deposit->getId();
-        }
-        $_SESSION['iCurrentDeposit'] = $iDepositSlipID;
     }
 
     public function getDepositTotal($id, $type = null)
@@ -366,24 +329,6 @@ class FinancialService
         }
         if ($method === 'CHECK' && !empty($payment->FamilyID) && $this->locateFamilyCheck($checkNumber, (string) $payment->FamilyID, $excludeGroupKey)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
-        }
-    }
-
-    public function processCurrencyDenominations(object $payment, string $groupKey): void
-    {
-        if (empty($payment->cashDenominations)) {
-            return;
-        }
-        $connection = Bootstrapper::getMysqliConnection();
-        $currencyDenoms = json_decode($payment->cashDenominations, null, 512);
-        foreach ($currencyDenoms as $cdom) {
-            if (empty($payment->DepositID) || empty($cdom->currencyID) || empty($cdom->Count)) {
-                continue;
-            }
-            $escapedGroupKey = mysqli_real_escape_string($connection, $groupKey);
-            $sSQL = "INSERT INTO pledge_denominations_pdem (pdem_plg_GroupKey, plg_depID, pdem_denominationID, pdem_denominationQuantity)
-      VALUES ('" . $escapedGroupKey . "','" . (int) $payment->DepositID . "','" . (int) $cdom->currencyID . "','" . (int) $cdom->Count . "')";
-            FunctionsUtils::runQuery($sSQL);
         }
     }
 
@@ -638,39 +583,6 @@ class FinancialService
     {
     }
 
-    public function getCurrencyTypeOnDeposit(string $currencyID, string $depositID)
-    {
-        // Get the list of Currency denominations
-        $sSQL = 'SELECT SUM(pdem_denominationQuantity) FROM pledge_denominations_pdem
-                 WHERE plg_depID = ' . (int) $depositID . '
-                 AND pdem_denominationID = ' . (int) $currencyID;
-        $rscurrencyDenomination = FunctionsUtils::runQuery($sSQL);
-
-        return mysqli_fetch_array($rscurrencyDenomination)[0];
-    }
-
-    /**
-     * @return \stdClass[]
-     */
-    public function getCurrency(): array
-    {
-        $currencies = [];
-        // Get the list of Currency denominations
-        $sSQL = 'SELECT * FROM currency_denominations_cdem';
-        $rscurrencyDenomination = FunctionsUtils::runQuery($sSQL);
-        mysqli_data_seek($rscurrencyDenomination, 0);
-        while ($row = mysqli_fetch_array($rscurrencyDenomination)) {
-            $currency = new \stdClass();
-            $currency->id = $row['cdem_denominationID'];
-            $currency->Name = $row['cdem_denominationName'];
-            $currency->Value = $row['cdem_denominationValue'];
-            $currency->cClass = $row['cdem_denominationClass'];
-            $currencies[] = $currency;
-        } // end while
-
-        return $currencies;
-    }
-
     /**
      * Format a fiscal year ID into a human-readable string.
      *
@@ -829,6 +741,81 @@ class FinancialService
         }
 
         return $funds;
+    }
+
+    /**
+     * Payment totals per fund per day, for the deposit chart (#11471).
+     *
+     * The day is the DEPOSIT date the payment was banked on, not the payment date:
+     * the chart's day axis is the deposit date, so for each day the per-fund values
+     * sum to the old per-deposit totals. Payments with no deposit have no deposit
+     * date and are left out, as the old chart never showed them either. Funds with
+     * no payments in the window are omitted.
+     *
+     * @return array{dates: list<string>, funds: list<array{fundId: int, name: string, data: list<float>}>}
+     */
+    public function getPaymentsByFundPerDay(?string $fromDate = null, ?string $toDate = null): array
+    {
+        $query = PledgeQuery::create()
+            ->filterByPledgeOrPayment('Payment');
+        // One deposit join, filtered by deposit date — see PledgeQuery::filterByDateRange():
+        // opening a second useDepositQuery() (or an innerJoinWithDeposit() first) leaves
+        // conditions pointing at a stale alias and the query returns no rows.
+        $depositQuery = $query->useDepositQuery(null, Criteria::INNER_JOIN);
+        if ($fromDate !== null) {
+            $depositQuery->filterByDate($fromDate, Criteria::GREATER_EQUAL);
+        }
+        if ($toDate !== null) {
+            $depositQuery->filterByDate($toDate, Criteria::LESS_EQUAL);
+        }
+        $depositQuery->endUse();
+        $rows = $query
+            ->leftJoinDonationFund()
+            ->addAsColumn('FundName', DonationFundTableMap::COL_FUN_NAME)
+            ->addAsColumn('DepositDate', DepositTableMap::COL_DEP_DATE)
+            ->addAsColumn('TotalAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
+            ->groupByFundId()
+            ->groupBy(DonationFundTableMap::COL_FUN_NAME)
+            ->groupBy(DepositTableMap::COL_DEP_DATE)
+            ->select(['FundId', 'FundName', 'DepositDate', 'TotalAmount'])
+            ->find();
+
+        $dates = [];
+        $funds = [];
+        foreach ($rows as $row) {
+            $date = (string) $row['DepositDate'];
+            if (!in_array($date, $dates, true)) {
+                $dates[] = $date;
+            }
+            $fundId = (int) $row['FundId'];
+            if (!isset($funds[$fundId])) {
+                $funds[$fundId] = [
+                    'fundId' => $fundId,
+                    'name'   => $row['FundName'] ?? gettext('Unknown Fund'),
+                    'total'  => 0.0,
+                    'byDate' => [],
+                ];
+            }
+            $amount = (float) $row['TotalAmount'];
+            $funds[$fundId]['byDate'][$date] = $amount;
+            $funds[$fundId]['total'] += $amount;
+        }
+        sort($dates);
+
+        // Most money first, as in getYtdByFund, so the legend order matches the
+        // payments-by-fund table.
+        uasort($funds, static fn (array $a, array $b): int => $b['total'] <=> $a['total'] ?: $a['fundId'] <=> $b['fundId']);
+
+        $series = [];
+        foreach ($funds as $fund) {
+            $series[] = [
+                'fundId' => $fund['fundId'],
+                'name'   => $fund['name'],
+                'data'   => array_map(static fn (string $date): float => $fund['byDate'][$date] ?? 0.0, $dates),
+            ];
+        }
+
+        return ['dates' => $dates, 'funds' => $series];
     }
 
     /**
