@@ -68,7 +68,7 @@ describe("Secretary cleans up active statuses that disagree", () => {
         cy.visit("/people/dashboard");
         cy.get('a[href$="/status-mismatches"]').should("not.exist");
         cy.get('.page-header a[href$="/people/reports"]').click();
-        cy.get("#peopleReports").contains("a", "Status Mismatches").click();
+        cy.get("#peopleCleanup").contains("a", "Status Mismatches").click();
         cy.location("pathname").should("match", /\/people\/reports\/status-mismatches$/);
 
         expectCount("#familyMismatchCount", baseline.families + 1);
