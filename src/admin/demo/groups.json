@@ -7,7 +7,7 @@
       "Teacher": {
         "age": [21, 85],
         "limit": 2,
-        "preferred": ["carol.williams@demo.churchcrm.io", "paul.nelson94@demo.churchcrm.io"]
+        "preferred": ["P-00012", "P-00036"]
       },
       "Student": { "schoolAge": [3, 5] }
     }
@@ -20,7 +20,7 @@
       "Teacher": {
         "age": [21, 85],
         "limit": 2,
-        "preferred": ["jason.johnson85@demo.churchcrm.io", "paul.nelson94@demo.churchcrm.io"]
+        "preferred": ["P-00007", "P-00036"]
       },
       "Student": { "schoolAge": [6, 8] }
     }
@@ -30,7 +30,7 @@
     "description": "Sunday School for grades 4 and 5.",
     "isSundaySchool": true,
     "rosters": {
-      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["rebecca.garcia@demo.churchcrm.io"] },
+      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["P-00001"] },
       "Student": { "schoolAge": [9, 10] }
     }
   },
@@ -39,7 +39,7 @@
     "description": "Middle school Sunday School for grades 6 through 8.",
     "isSundaySchool": true,
     "rosters": {
-      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["steven.thompson11@demo.churchcrm.io"] },
+      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["P-00029"] },
       "Student": { "schoolAge": [11, 13] }
     }
   },
@@ -48,7 +48,7 @@
     "description": "Sunday School for grades 9 through 12, with Bible study and mentoring.",
     "isSundaySchool": true,
     "rosters": {
-      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["andrew.baker@demo.churchcrm.io"] },
+      "Teacher": { "age": [21, 85], "limit": 2, "preferred": ["P-00026"] },
       "Student": { "schoolAge": [14, 17] }
     }
   },
@@ -57,7 +57,7 @@
     "description": "Weekly gathering for ages 12 through 18, with games, worship and service projects.",
     "groupType": 1,
     "rosters": {
-      "Leader": { "age": [21, 85], "limit": 3, "preferred": ["andrew.adams@demo.churchcrm.io"] },
+      "Leader": { "age": [21, 85], "limit": 3, "preferred": ["P-00049"] },
       "Member": { "age": [12, 18] }
     }
   },
@@ -75,7 +75,7 @@
     "description": "Scouting troop for boys, led by adult volunteers.",
     "groupType": 2,
     "rosters": {
-      "Leader": { "age": [21, 70], "limit": 2, "preferred": ["george.clark@demo.churchcrm.io"] },
+      "Leader": { "age": [21, 70], "limit": 2, "preferred": ["P-00056"] },
       "Member": { "age": [11, 17], "gender": 1, "limit": 16 }
     }
   },
@@ -84,7 +84,7 @@
     "description": "Scouting troop for girls, led by adult volunteers.",
     "groupType": 2,
     "rosters": {
-      "Leader": { "age": [21, 70], "limit": 2, "preferred": ["cynthia.thompson@demo.churchcrm.io"] },
+      "Leader": { "age": [21, 70], "limit": 2, "preferred": ["P-00030"] },
       "Member": { "age": [8, 17], "gender": 2, "limit": 16 }
     }
   },
@@ -96,11 +96,7 @@
       "Member": {
         "age": [30, 80],
         "limit": 7,
-        "preferred": [
-          "richard.scott2@demo.churchcrm.io",
-          "stephanie.scott@demo.churchcrm.io",
-          "kenneth.johnson22@demo.churchcrm.io"
-        ]
+        "preferred": ["P-00017", "P-00018", "P-00024"]
       }
     }
   },
@@ -112,12 +108,12 @@
       "Leader": {
         "age": [21, 75],
         "limit": 2,
-        "preferred": ["andrew.baker@demo.churchcrm.io", "george.clark@demo.churchcrm.io"]
+        "preferred": ["P-00026", "P-00056"]
       },
       "Member": {
         "age": [16, 75],
         "limit": 18,
-        "preferred": ["rebecca.garcia@demo.churchcrm.io", "john.garcia@demo.churchcrm.io"]
+        "preferred": ["P-00001", "P-00002"]
       }
     }
   },
@@ -129,7 +125,7 @@
       "Member": {
         "age": [30, 80],
         "limit": 4,
-        "preferred": ["dorothy.johnson@demo.churchcrm.io", "andrew.adams@demo.churchcrm.io"]
+        "preferred": ["P-00023", "P-00049"]
       }
     }
   },
@@ -138,7 +134,7 @@
     "description": "Greeters and ushers who welcome people on Sundays.",
     "groupType": 2,
     "rosters": {
-      "Leader": { "age": [21, 75], "limit": 1 },
+      "Leader": { "age": [21, 75], "limit": 1, "preferred": ["P-00004"] },
       "Member": { "age": [16, 80], "limit": 12 }
     }
   },
@@ -157,8 +153,8 @@
     "groupType": 1,
     "active": false,
     "rosters": {
-      "Coordinator": { "age": [21, 75], "limit": 1, "preferred": ["kenneth.johnson22@demo.churchcrm.io"] },
-      "Volunteer": { "age": [16, 80], "limit": 8, "preferred": ["joshua.rodriguez@demo.churchcrm.io"] }
+      "Coordinator": { "age": [21, 75], "limit": 1, "preferred": ["P-00024"] },
+      "Volunteer": { "age": [16, 80], "limit": 8, "preferred": ["P-00098"] }
     }
   }
 ]
