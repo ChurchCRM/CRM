@@ -14,7 +14,8 @@ Legend: 🤖 automated · 🧑‍💻 agent-assisted · ✋ manual
 6. **After Publish:** let the marketing capture finish, then merge the `Start <next> release` PR (3.3).
 7. **After Publish** (Phase 4): verify `manage-milestones` automatically dates and closes the milestone, then confirm bookkeeping `sync`, `docs-release` and the release nightly are green.
 8. **After Publish:** move every still-open issue or PR on the shipped milestone to the next milestone — the next patch, or where the maintainer directed during the milestone review (2.3) — so the shipped milestone can close. Bookkeeping dates and closes it but never moves items (4.5).
-9. **Marketing** (Phase 6).
+9. **After Publish:** publish every draft advisory whose patched version is this release, in the same session as the reporter notifications: request a CVE first for any advisory that lacks one, and report any that stay unpublished, with the reason (4.8). An advisory never publishes before a release containing its fix exists; it reaches draft when its fix merges, not at release time (see the lifecycle in [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md)).
+10. **Marketing** (Phase 6).
 
 To repair a release stuck on a placeholder `untagged-<hash>` tag: create the real tag on the release commit, move the release with `gh release edit untagged-… --tag <version>`, verify with `gh release view <version> --json tagName,isDraft`, then delete the stray tag. Re-run `release-bookkeeping.yml` with `tag=<version>` afterwards.
 

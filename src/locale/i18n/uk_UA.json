@@ -7208,5 +7208,15 @@
   "What moves to %s": "Що переміщується до %s",
   "Who attended over a date range, with the attendance percentage of each person": "Хто був присутній за діапазон дат, із відсотком відвідуваності кожної людини",
   "With a group chosen, events linked only to other groups are not counted.": "Коли вибрано групу, події, пов'язані лише з іншими групами, не враховуються.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ви увійшли як дублікат запису. Об'єднайте його, увійшовши як інший адміністратор, або натомість збережіть власний запис."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Ви увійшли як дублікат запису. Об'єднайте його, увійшовши як інший адміністратор, або натомість збережіть власний запис.",
+  "Active families with no active people": "Активні сім'ї без активних людей",
+  "Active people in deactivated families": "Активні люди в деактивованих сім'ях",
+  "External Family ID": "Зовнішній ідентифікатор сім'ї",
+  "External Family ID can be at most %d characters. This one has %d.": "Зовнішній ідентифікатор сім'ї не може бути довшим за %d символів. Цей має %d.",
+  "Families and people whose active status disagrees": "Сім'ї та люди, чий статус активності не збігається",
+  "Family is active, but everyone in it is deceased or deactivated": "Сім'я активна, але всі в ній померли або деактивовані",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Нічого не було імпортовано. Виправте ці рядки у файлі та завантажте його знову.",
+  "Person is active, but their family is deactivated": "Особа активна, але її сім'я деактивована",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Рядок %d, стовпець \"%s\" (Зовнішній ідентифікатор сім'ї): %d символів, обмеження — %d.",
+  "Status Mismatches": "Невідповідності статусу"
 }

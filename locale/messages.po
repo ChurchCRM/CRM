@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 04:57+0000\n"
+"POT-Creation-Date: 2026-12-01 15:50+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -997,10 +997,16 @@ msgstr ""
 msgid "Active Users"
 msgstr ""
 
+msgid "Active families with no active people"
+msgstr ""
+
 msgid "Active must be true or false"
 msgstr ""
 
 msgid "Active now"
+msgstr ""
+
+msgid "Active people in deactivated families"
 msgstr ""
 
 msgid "Active, seconds left: {{seconds}}"
@@ -6820,6 +6826,13 @@ msgstr ""
 msgid "External Calendar API Disabled"
 msgstr ""
 
+msgid "External Family ID"
+msgstr ""
+
+#, php-format
+msgid "External Family ID can be at most %d characters. This one has %d."
+msgstr ""
+
 msgid "External Person ID"
 msgstr ""
 
@@ -7271,6 +7284,9 @@ msgstr ""
 msgid "Families a member confirmed in the last 30 days, from the Member Portal or the emailed verification link."
 msgstr ""
 
+msgid "Families and people whose active status disagrees"
+msgstr ""
+
 msgid "Families confirmed, last 30 days"
 msgstr ""
 
@@ -7393,6 +7409,9 @@ msgid "Family emails not moved"
 msgstr ""
 
 msgid "Family has no street address to geocode"
+msgstr ""
+
+msgid "Family is active, but everyone in it is deceased or deactivated"
 msgstr ""
 
 msgid "Family is inactive"
@@ -12414,6 +12433,9 @@ msgstr ""
 msgid "Nothing to qualify yet"
 msgstr ""
 
+msgid "Nothing was imported. Correct these rows in your file and upload it again."
+msgstr ""
+
 msgid "Nothing was saved. Please check the highlighted fields."
 msgstr ""
 
@@ -13440,6 +13462,9 @@ msgid "Person from Group"
 msgstr ""
 
 msgid "Person has no family"
+msgstr ""
+
+msgid "Person is active, but their family is deactivated"
 msgstr ""
 
 msgid "Person is not checked in"
@@ -15040,6 +15065,10 @@ msgid "Romanian - Romania"
 msgstr ""
 
 msgid "Root Path"
+msgstr ""
+
+#, php-format
+msgid "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d."
 msgstr ""
 
 msgid "Rows per page"
@@ -16647,6 +16676,9 @@ msgid "Statistics"
 msgstr ""
 
 msgid "Status"
+msgstr ""
+
+msgid "Status Mismatches"
 msgstr ""
 
 msgid "Step 1 — Upload CSV File"

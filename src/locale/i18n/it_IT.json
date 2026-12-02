@@ -7138,5 +7138,15 @@
   "What moves to %s": "Cosa viene spostato in %s",
   "Who attended over a date range, with the attendance percentage of each person": "Chi ha partecipato in un intervallo di date, con la percentuale di presenza di ciascuna persona",
   "With a group chosen, events linked only to other groups are not counted.": "Con un gruppo scelto, gli eventi collegati solo ad altri gruppi non vengono conteggiati.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Hai effettuato l'accesso come scheda duplicata. Uniscila mentre sei connesso come un altro amministratore, oppure conserva invece la tua scheda."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Hai effettuato l'accesso come scheda duplicata. Uniscila mentre sei connesso come un altro amministratore, oppure conserva invece la tua scheda.",
+  "Active families with no active people": "Famiglie attive senza persone attive",
+  "Active people in deactivated families": "Persone attive in famiglie disattivate",
+  "External Family ID": "ID esterno della famiglia",
+  "External Family ID can be at most %d characters. This one has %d.": "L'ID esterno della famiglia può contenere al massimo %d caratteri. Questo ne contiene %d.",
+  "Families and people whose active status disagrees": "Famiglie e persone il cui stato attivo non coincide",
+  "Family is active, but everyone in it is deceased or deactivated": "La famiglia è attiva, ma tutte le persone che ne fanno parte sono decedute o disattivate",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Non è stato importato nulla. Correggi queste righe nel tuo file e caricalo di nuovo.",
+  "Person is active, but their family is deactivated": "La persona è attiva, ma la sua famiglia è disattivata",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Riga %d, colonna \"%s\" (ID esterno della famiglia): %d caratteri, il limite è %d.",
+  "Status Mismatches": "Discordanze di stato"
 }

@@ -7173,5 +7173,15 @@
   "What moves to %s": "Co przechodzi do %s",
   "Who attended over a date range, with the attendance percentage of each person": "Kto uczestniczył w danym zakresie dat, wraz z procentową frekwencją każdej osoby",
   "With a group chosen, events linked only to other groups are not counted.": "Gdy wybrano grupę, wydarzenia powiązane tylko z innymi grupami nie są liczone.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Jesteś zalogowany jako duplikat wpisu. Scal go, będąc zalogowanym jako inny administrator, lub zamiast tego zachowaj własny wpis."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Jesteś zalogowany jako duplikat wpisu. Scal go, będąc zalogowanym jako inny administrator, lub zamiast tego zachowaj własny wpis.",
+  "Active families with no active people": "Aktywne rodziny bez aktywnych osób",
+  "Active people in deactivated families": "Aktywne osoby w dezaktywowanych rodzinach",
+  "External Family ID": "Zewnętrzny identyfikator rodziny",
+  "External Family ID can be at most %d characters. This one has %d.": "Zewnętrzny identyfikator rodziny nie może być dłuższy niż %d znaków. Ten ma %d.",
+  "Families and people whose active status disagrees": "Rodziny i osoby, których status aktywności jest niezgodny",
+  "Family is active, but everyone in it is deceased or deactivated": "Rodzina jest aktywna, ale wszyscy w niej nie żyją lub są dezaktywowani",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Nic nie zostało zaimportowane. Popraw te wiersze w pliku i prześlij go ponownie.",
+  "Person is active, but their family is deactivated": "Osoba jest aktywna, ale jej rodzina jest dezaktywowana",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Wiersz %d, kolumna \"%s\" (Zewnętrzny identyfikator rodziny): %d znaków, limit wynosi %d.",
+  "Status Mismatches": "Niezgodności statusów"
 }

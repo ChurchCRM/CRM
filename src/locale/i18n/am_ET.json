@@ -7138,5 +7138,15 @@
   "What moves to %s": "ወደ %s የሚዛወረው ምንድን ነው",
   "Who attended over a date range, with the attendance percentage of each person": "በቀን ክልል ውስጥ ማን እንደተገኘ፣ የእያንዳንዱ ሰው የመገኘት መቶኛ ጋር",
   "With a group chosen, events linked only to other groups are not counted.": "ቡድን ሲመረጥ፣ ከሌሎች ቡድኖች ጋር ብቻ የተገናኙ ክስተቶች አይቆጠሩም።",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "እንደ ተባዛው መዝገብ ገብተዋል። እንደ ሌላ አስተዳዳሪ ገብተው ያዋህዱት፣ ወይም በምትኩ የራስዎን መዝገብ አቆዩ።"
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "እንደ ተባዛው መዝገብ ገብተዋል። እንደ ሌላ አስተዳዳሪ ገብተው ያዋህዱት፣ ወይም በምትኩ የራስዎን መዝገብ አቆዩ።",
+  "Active families with no active people": "ንቁ ሰዎች የሌሏቸው ንቁ ቤተሰቦች",
+  "Active people in deactivated families": "በተቋረጡ ቤተሰቦች ውስጥ ያሉ ንቁ ሰዎች",
+  "External Family ID": "የውጫዊ ቤተሰብ መለያ",
+  "External Family ID can be at most %d characters. This one has %d.": "የውጫዊ ቤተሰብ መለያ ቢበዛ %d ቁምፊዎች ሊሆን ይችላል። ይህ %d አለው።",
+  "Families and people whose active status disagrees": "የንቁ ሁኔታቸው የማይስማማ ቤተሰቦች እና ሰዎች",
+  "Family is active, but everyone in it is deceased or deactivated": "ቤተሰቡ ንቁ ነው፣ ነገር ግን በውስጡ ያለ ሁሉም ሰው ሞቷል ወይም ተቋርጧል",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "ምንም ነገር አልገባም። እነዚህን ረድፎች በፋይልዎ ውስጥ ያርሙ እና እንደገና ይላኩት።",
+  "Person is active, but their family is deactivated": "ግለሰቡ ንቁ ነው፣ ነገር ግን ቤተሰቡ ተቋርጧል",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "ረድፍ %d፣ ዓምድ \"%s\" (የውጫዊ ቤተሰብ መለያ): %d ቁምፊዎች፣ ገደቡ %d ነው።",
+  "Status Mismatches": "የሁኔታ አለመስማማቶች"
 }

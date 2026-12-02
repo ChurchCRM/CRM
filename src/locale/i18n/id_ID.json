@@ -7103,5 +7103,15 @@
   "What moves to %s": "Apa yang dipindahkan ke %s",
   "Who attended over a date range, with the attendance percentage of each person": "Siapa yang hadir dalam rentang tanggal, beserta persentase kehadiran setiap orang",
   "With a group chosen, events linked only to other groups are not counted.": "Dengan kelompok yang dipilih, acara yang hanya terkait dengan kelompok lain tidak dihitung.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Anda masuk sebagai catatan duplikat. Gabungkan catatan tersebut saat masuk sebagai administrator lain, atau pertahankan catatan Anda sendiri sebagai gantinya."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Anda masuk sebagai catatan duplikat. Gabungkan catatan tersebut saat masuk sebagai administrator lain, atau pertahankan catatan Anda sendiri sebagai gantinya.",
+  "Active families with no active people": "Keluarga aktif tanpa orang aktif",
+  "Active people in deactivated families": "Orang aktif dalam keluarga yang dinonaktifkan",
+  "External Family ID": "ID Eksternal Keluarga",
+  "External Family ID can be at most %d characters. This one has %d.": "ID Eksternal Keluarga dapat berisi paling banyak %d karakter. Yang ini memiliki %d.",
+  "Families and people whose active status disagrees": "Keluarga dan orang yang status aktifnya tidak sesuai",
+  "Family is active, but everyone in it is deceased or deactivated": "Keluarga aktif, tetapi semua orang di dalamnya telah meninggal dunia atau dinonaktifkan",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Tidak ada yang diimpor. Perbaiki baris-baris ini dalam file Anda dan unggah lagi.",
+  "Person is active, but their family is deactivated": "Orang aktif, tetapi keluarganya dinonaktifkan",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Baris %d, kolom \"%s\" (ID Eksternal Keluarga): %d karakter, batasnya adalah %d.",
+  "Status Mismatches": "Ketidaksesuaian Status"
 }

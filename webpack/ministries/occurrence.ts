@@ -249,7 +249,7 @@ function assignmentRow(assignment: VolunteerAssignment, showAttendance: boolean)
     <div class="volunteer-assignment-row d-flex align-items-center justify-content-between gap-2 py-2 border-bottom"
          data-assignment-id="${assignment.id}"
          data-person-id="${assignment.personId}"
-         data-status="${escapeHtml(assignment.status)}">
+         data-status="${escapeAttribute(assignment.status)}">
       <div class="min-w-0">
         <a href="${root}/people/view/${assignment.personId}" class="text-truncate d-block">${name}</a>
         <div class="small text-body-secondary">
@@ -302,7 +302,7 @@ function requirementCard(requirement: VolunteerStaffedRequirement, showAttendanc
         <div class="card-footer d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-sm btn-primary volunteer-assign-btn"
                   data-position-id="${requirement.positionId}"
-                  data-position-name="${escapeHtml(requirement.positionName ?? "")}"
+                  data-position-name="${escapeAttribute(requirement.positionName ?? "")}"
                   ${canAssign ? "" : "disabled"}>
             <i class="fa-solid fa-user-plus me-1"></i>${escapeHtml(i18next.t("Assign"))}
           </button>
@@ -338,7 +338,7 @@ function renderStaffing(data: VolunteerStaffing): void {
         <tr class="volunteer-assignment-row"
             data-assignment-id="${assignment.id}"
             data-person-id="${assignment.personId}"
-            data-status="${escapeHtml(assignment.status)}">
+            data-status="${escapeAttribute(assignment.status)}">
           <td>${escapeHtml(assignment.positionName ?? "")}</td>
           <td>${escapeHtml(assignment.displayName ?? "")}</td>
           <td class="text-center">${statusBadge(assignment.status)}</td>
@@ -501,10 +501,10 @@ function renderCandidates(select: HTMLSelectElement, people: VolunteerEligiblePe
     `<option value="">${escapeHtml(i18next.t("Choose a volunteer"))}</option>`,
     inPool.length === 0
       ? ""
-      : `<optgroup label="${escapeHtml(i18next.t("In the volunteer pool"))}">${inPool.map(option).join("")}</optgroup>`,
+      : `<optgroup label="${escapeAttribute(i18next.t("In the volunteer pool"))}">${inPool.map(option).join("")}</optgroup>`,
     outside.length === 0
       ? ""
-      : `<optgroup label="${escapeHtml(i18next.t("Not in the pool"))}">${outside.map(option).join("")}</optgroup>`,
+      : `<optgroup label="${escapeAttribute(i18next.t("Not in the pool"))}">${outside.map(option).join("")}</optgroup>`,
   ].join("");
 }
 

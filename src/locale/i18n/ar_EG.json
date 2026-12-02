@@ -7278,5 +7278,15 @@
   "What moves to %s": "ما الذي ينتقل إلى %s",
   "Who attended over a date range, with the attendance percentage of each person": "من حضر خلال نطاق تاريخ، مع نسبة حضور كل شخص",
   "With a group chosen, events linked only to other groups are not counted.": "عند اختيار مجموعة، لا تُحتسب الأحداث المرتبطة بمجموعات أخرى فقط.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "أنت مسجّل الدخول بصفتك السجل المكرر. ادمجه أثناء تسجيل الدخول كمسؤول آخر، أو احتفظ بسجلك بدلًا من ذلك."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "أنت مسجّل الدخول بصفتك السجل المكرر. ادمجه أثناء تسجيل الدخول كمسؤول آخر، أو احتفظ بسجلك بدلًا من ذلك.",
+  "Active families with no active people": "أسر نشطة لا يوجد فيها أشخاص نشطون",
+  "Active people in deactivated families": "أشخاص نشطون في أسر مُعطَّلة",
+  "External Family ID": "معرّف الأسرة الخارجي",
+  "External Family ID can be at most %d characters. This one has %d.": "يمكن أن يبلغ معرّف الأسرة الخارجي %d حرفًا على الأكثر. هذا يبلغ %d.",
+  "Families and people whose active status disagrees": "أسر وأشخاص لا تتفق حالة نشاطهم",
+  "Family is active, but everyone in it is deceased or deactivated": "الأسرة نشطة، لكن كل من فيها متوفى أو مُعطَّل",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "لم يتم استيراد أي شيء. صحّحوا هذه الصفوف في ملفكم وارفعوه مجددًا.",
+  "Person is active, but their family is deactivated": "الشخص نشط، لكن أسرته مُعطَّلة",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "الصف %d، العمود \"%s\" (معرّف الأسرة الخارجي): %d حرفًا، والحد هو %d.",
+  "Status Mismatches": "عدم تطابق الحالات"
 }

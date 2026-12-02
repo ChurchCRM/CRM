@@ -7138,5 +7138,15 @@
   "What moves to %s": "Ce qui est déplacé vers %s",
   "Who attended over a date range, with the attendance percentage of each person": "Qui a été présent sur une période, avec le pourcentage de présence de chaque personne",
   "With a group chosen, events linked only to other groups are not counted.": "Lorsqu'un groupe est choisi, les événements liés uniquement à d'autres groupes ne sont pas comptés.",
-  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Vous êtes connecté en tant qu'enregistrement en doublon. Fusionnez-le en étant connecté en tant qu'autre administrateur, ou conservez plutôt votre propre enregistrement."
+  "You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.": "Vous êtes connecté en tant qu'enregistrement en doublon. Fusionnez-le en étant connecté en tant qu'autre administrateur, ou conservez plutôt votre propre enregistrement.",
+  "Active families with no active people": "Familles actives sans aucune personne active",
+  "Active people in deactivated families": "Personnes actives dans des familles désactivées",
+  "External Family ID": "Identifiant externe de la famille",
+  "External Family ID can be at most %d characters. This one has %d.": "L'identifiant externe de la famille peut comporter au maximum %d caractères. Celui-ci en comporte %d.",
+  "Families and people whose active status disagrees": "Familles et personnes dont le statut actif ne concorde pas",
+  "Family is active, but everyone in it is deceased or deactivated": "La famille est active, mais toutes les personnes qui la composent sont décédées ou désactivées",
+  "Nothing was imported. Correct these rows in your file and upload it again.": "Rien n'a été importé. Corrigez ces lignes dans votre fichier et téléversez-le à nouveau.",
+  "Person is active, but their family is deactivated": "La personne est active, mais sa famille est désactivée",
+  "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Ligne %d, colonne \"%s\" (Identifiant externe de la famille) : %d caractères, la limite est de %d.",
+  "Status Mismatches": "Incohérences de statut"
 }
