@@ -50,6 +50,32 @@ function renderFamilyChange(card, personId) {
   });
 }
 
+function renderPledges(card, personId) {
+  window.CRM.APIRequest({ path: `payments/person/${personId}/pledges` }).then((resp) => {
+    const lines = resp?.pledges ?? [];
+    const list = card.querySelector("#person-pledge-list");
+    list.replaceChildren();
+    for (const line of lines) {
+      const item = document.createElement("li");
+      item.className = "mb-1";
+      item.dataset.cy = "person-pledge";
+      const link = document.createElement("a");
+      link.href = `${window.CRM.root}/finance/pledge/${encodeURIComponent(line.groupKey)}`;
+      link.textContent = line.fund;
+      const progress = document.createElement("span");
+      progress.className = "text-body-secondary";
+      progress.textContent = ` — ${i18next.t("{{given}} of {{pledged}} given", {
+        given: window.CRM.currency.format(line.given),
+        pledged: window.CRM.currency.format(line.pledged),
+        interpolation: { escapeValue: false },
+      })}`;
+      item.append(link, progress);
+      list.append(item);
+    }
+    card.querySelector("#person-pledges").classList.toggle("d-none", lines.length === 0);
+  });
+}
+
 function loadCard(card) {
   const personId = card.dataset.personId;
   const familyId = Number(card.dataset.familyId);
@@ -91,6 +117,7 @@ function loadCard(card) {
     });
 
   renderFamilyChange(card, personId);
+  renderPledges(card, personId);
 }
 
 export function initPersonGivingCard() {
