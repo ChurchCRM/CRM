@@ -632,6 +632,8 @@ paths:
       responses:
         '200':
           description: 'Updated deposit object'
+        '400':
+          description: 'depositDate is not an ISO date (YYYY-MM-DD)'
         '401':
           description: Unauthorized
         '403':
@@ -10726,6 +10728,10 @@ paths:
               properties:
                 bMemberSignIn:
                   type: boolean
+                sWebRootLanding:
+                  description: 'Where the site address sends someone who is signed out, while member sign-in is on'
+                  type: string
+                  enum: [chooser, portal, staff]
                 sMemberSignInFamilyRoles:
                   type: array
                   items: { type: integer }
