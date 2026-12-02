@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Non è stato importato nulla. Correggi queste righe nel tuo file e caricalo di nuovo.",
   "Person is active, but their family is deactivated": "La persona è attiva, ma la sua famiglia è disattivata",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Riga %d, colonna \"%s\" (ID esterno della famiglia): %d caratteri, il limite è %d.",
-  "Status Mismatches": "Discordanze di stato"
+  "Status Mismatches": "Discordanze di stato",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit è %s. Impostala su almeno 256 MB, oppure chiedi al tuo provider di hosting di modificarla.",
+  "People Cleanup": "Pulizia persone"
 }

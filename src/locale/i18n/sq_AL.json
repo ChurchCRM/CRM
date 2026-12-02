@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Asgjë nuk u importua. Korrigjoni këto rreshta në skedarin tuaj dhe ngarkojeni përsëri.",
   "Person is active, but their family is deactivated": "Personi është aktiv, por familja e tij është e çaktivizuar",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rreshti %d, kolona \"%s\" (ID e jashtme e familjes): %d karaktere, kufiri është %d.",
-  "Status Mismatches": "Mospërputhje të statusit"
+  "Status Mismatches": "Mospërputhje të statusit",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit është %s. Vendoseni në të paktën 256 MB, ose kërkojini hostit tuaj të uebit ta ndryshojë.",
+  "People Cleanup": "Pastrimi i personave"
 }

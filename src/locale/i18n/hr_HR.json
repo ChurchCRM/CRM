@@ -7179,5 +7179,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Ništa nije uvezeno. Ispravite ove retke u datoteci i ponovno je učitajte.",
   "Person is active, but their family is deactivated": "Osoba je aktivna, ali njezina obitelj je deaktivirana",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Redak %d, stupac \"%s\" (Vanjski ID obitelji): %d znakova, ograničenje je %d.",
-  "Status Mismatches": "Nepodudaranja statusa"
+  "Status Mismatches": "Nepodudaranja statusa",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit je %s. Postavite ga na najmanje 256 MB ili zamolite svog pružatelja web-hostinga da ga promijeni.",
+  "People Cleanup": "Čišćenje vjernika"
 }

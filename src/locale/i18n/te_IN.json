@@ -7144,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "ఏదీ దిగుమతి చేయబడలేదు. మీ ఫైల్‌లో ఈ వరుసలను సరిచేసి మళ్ళీ అప్‌లోడ్ చేయండి.",
   "Person is active, but their family is deactivated": "వ్యక్తి చురుకుగా ఉన్నారు, కానీ వారి కుటుంబం నిష్క్రియం చేయబడింది",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "వరుస %d, నిలువు వరుస \"%s\" (బాహ్య కుటుంబం ID): %d అక్షరాలు, పరిమితి %d.",
-  "Status Mismatches": "స్థితి అసమతుల్యతలు"
+  "Status Mismatches": "స్థితి అసమతుల్యతలు",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s. దీన్ని కనీసం 256 MBకి సెట్ చేయండి, లేదా మీ వెబ్ హోస్ట్‌ని దీన్ని మార్చమని అడగండి.",
+  "People Cleanup": "వ్యక్తుల శుభ్రపరచడం"
 }
