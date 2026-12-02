@@ -99,7 +99,11 @@ describe('03 - Backup and Restore', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/database/backup',
-                body: { BackupType: 2 },
+                // 0 = gzipped SQL: the expanded demo congregation (#12207) makes the
+                // plain SQL backup ~5.3 MB, over the restore page's 2 MB upload
+                // limit, so the restore is refused before it starts. The .sql.gz
+                // backup compresses well under the limit and restores the same data.
+                body: { BackupType: 0 },
                 timeout: 60000
             }).then((response) => {
                 const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');

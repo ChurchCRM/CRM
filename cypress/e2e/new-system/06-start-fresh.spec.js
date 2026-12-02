@@ -46,7 +46,10 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
 
-        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then(({ body }) => {
+        // 0 = gzipped SQL: the plain SQL backup of the expanded demo data (#12207)
+        // is ~5.3 MB, over the restore page's 2 MB upload limit, so a plain SQL
+        // backup can no longer be restored through the page.
+        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 0 }, timeout: 60000 }).then(({ body }) => {
             const name = body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
             backupFile = `${Cypress.config('downloadsFolder')}/${name}`;
             cy.sessionCsrfToken().then((csrfToken) =>
