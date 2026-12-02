@@ -288,6 +288,15 @@ class FundRaiserService
         return $highest !== null ? (int) $highest->getPnNum() + 1 : 1;
     }
 
+    public function isPaddleNumberTaken(int $fundraiserId, int $number, int $exceptPaddleId = 0): bool
+    {
+        return PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)
+            ->filterByPnNum($number)
+            ->filterByPnId($exceptPaddleId, Criteria::NOT_EQUAL)
+            ->exists();
+    }
+
     /**
      * Returns scalar rows for fundraisers that are not Closed AND not past their end date.
      * Used by both getWidgetStats() and getActiveFundraiserCount() to avoid code duplication.
