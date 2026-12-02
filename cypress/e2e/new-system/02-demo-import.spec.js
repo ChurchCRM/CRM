@@ -48,8 +48,8 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see Quick Start section (demo data moved to /admin/get-started)
-            cy.contains('Quick Start').should('be.visible');
+            // Should see the setup tasks (demo data moved to /admin/get-started)
+            cy.contains('Church setup').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {
@@ -83,15 +83,11 @@ describe('02 - Demo Data Import', () => {
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
             cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
-                expect(response.body.success).to.eq(true);
-                importedPeople = response.body.imported.people;
-            });
-
-            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
                 expect(response.body.imported.families).to.be.at.least(300);
                 expect(response.body.imported.people).to.be.at.least(700);
+                importedPeople = response.body.imported.people;
             });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
             cy.get('#notificationCenterMenu').click();
@@ -212,6 +208,24 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
+        it('assigns the preferred Welcome Team leader by external ID without an email', () => {
+            cy.request('/api/groups/').then(({ body: groups }) => {
+                const welcomeTeam = groups.find((group) => group.Name === 'Welcome Team');
+                expect(welcomeTeam, 'Welcome Team').to.exist;
+                cy.request(`/api/groups/${welcomeTeam.Id}/events`).then(({ body: members }) => {
+                    const leaders = members.filter((member) => welcomeTeam.roles[member.RoleId - 1] === 'Leader');
+                    expect(leaders).to.have.length(1);
+                    const { PersonId, Person } = leaders[0];
+                    expect(Person).to.include({ FirstName: 'Thomas', LastName: 'Hernandez', Email: null });
+
+                    cy.visit(`/people/view/${PersonId}`);
+                    cy.get('#personExternalId').should('contain.text', 'P-00004');
+                    cy.visit(`/people/family/${Person.FamId}`);
+                    cy.get('#familyExternalId').should('contain.text', 'F-00002');
+                });
+            });
+        });
+
         it('gives every imported person a roster and keeps home groups small', () => {
             expect(importedPeople).to.be.greaterThan(0);
             const memberIds = new Set();
@@ -301,7 +315,7 @@ describe('02 - Demo Data Import', () => {
                         cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
                             expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
                             expect(funds.map(({ name }) => name)).to.include.members([
-                                'Pledges', 'Missions & Outreach', 'Building Fund', 'Benevolence',
+                                'General Fund', 'Missions & Outreach', 'Building Fund', 'Benevolence',
                             ]);
 
                             const deposit = yearDeposits[3];
@@ -361,7 +375,7 @@ describe('02 - Demo Data Import', () => {
     });
 
     describe('Verify Volunteer Demo Data', () => {
-        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry"];
+        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry", 'Production'];
 
         const demoStaffing = () => {
             const assignments = [];
@@ -386,18 +400,43 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should create ministries with teams, positions and schedules', () => {
+        it('should give each serving team a qualified roster and staffed shifts', () => {
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const ministries = body.ministries.filter((m) => DEMO_MINISTRIES.includes(m.name));
                 expect(ministries.map((m) => m.name)).to.have.members(DEMO_MINISTRIES);
-                ministries.forEach((ministry) => {
-                    cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
-                        expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(2);
-                        expect(detail.positions, `${ministry.name} positions`).to.have.length.at.least(2);
+                cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                    ministries.forEach((ministry) => {
+                        cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
+                            expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(1);
+                            detail.teams.forEach((team) => {
+                                const shifts = dashboard.upcoming.filter((shift) => shift.teamId === team.id);
+                                expect(shifts, team.name).to.have.length.at.least(3);
+                                expect(shifts.some((shift) => shift.requiredCount > 0 && shift.gapCount === 0), team.name)
+                                    .to.eq(true);
+                                cy.request(`/api/ministries/teams/${team.id}/members`).then(({ body: roster }) => {
+                                    const qualified = roster.members.filter((member) => member.inPool && member.qualifications.length > 0);
+                                    expect(qualified, team.name).to.have.length.at.least(4);
+                                });
+                            });
+                        });
                     });
-                    cy.request(`/api/ministries/ministries/${ministry.id}/schedules`)
-                        .its('body.schedules')
-                        .should('have.length.at.least', 1);
+                });
+            });
+        });
+
+        it('should show completed service on past rosters across all four ministries', () => {
+            cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                cy.request(`/api/ministries/occurrences?from=${isoDay(-30)}&to=${dashboard.from}`).then(({ body }) => {
+                    const past = body.occurrences.filter((shift) => shift.occurrenceDate < dashboard.from);
+                    expect(past, 'historical team shifts').to.have.length(5);
+                    expect(new Set(past.map((shift) => shift.ministryId)).size).to.eq(DEMO_MINISTRIES.length);
+                    past.forEach((shift) => {
+                        cy.request(`/api/ministries/occurrences/${shift.id}/staffing`).then(({ body: roster }) => {
+                            const served = roster.requirements.flatMap((requirement) => requirement.assignments);
+                            expect(served, shift.scheduleName).to.have.length(shift.requiredCount);
+                            served.forEach((assignment) => expect(assignment.status).to.eq('completed'));
+                        });
+                    });
                 });
             });
         });
@@ -498,6 +537,8 @@ describe('02 - Demo Data Import', () => {
                 timeout: 300000,
             }).its('body').should(({ success, imported }) => {
                 expect(success).to.eq(true);
+                expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
+                expect(imported.assignments, 'new volunteer assignments').to.eq(0);
                 expect(imported.families).to.eq(0);
                 expect(imported.people).to.eq(0);
                 expect(imported.pledges).to.eq(0);
