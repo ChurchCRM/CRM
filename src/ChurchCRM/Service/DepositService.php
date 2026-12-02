@@ -16,8 +16,8 @@ use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
-use Propel\Runtime\ActiveQuery\Criteria;
 use ChurchCRM\Emails\notifications\DepositPostedEmail;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 class DepositService {
     /**
@@ -104,14 +104,11 @@ class DepositService {
                     ->delete();
             }
             if (!$wasClosed && $depositClosed && SystemConfig::getBooleanValue('bEnableDepositPostedNotification')) {
-                $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-                if ($deposit !== null) {
-                    $toAddress = SystemConfig::getValue('sToEmailAddress');
-                    if (!empty($toAddress)) {
-                        $toAddresses = [$toAddress];
-                        $email = new DepositPostedEmail($toAddresses, $deposit);
-                        $email->send();
-                    }
+                $toAddress = SystemConfig::getValue('sToEmailAddress');
+                if (!empty($toAddress)) {
+                    $toAddresses = [$toAddress];
+                    $email = new DepositPostedEmail($toAddresses, $deposit);
+                    $email->send();
                 }
             }
         } else {

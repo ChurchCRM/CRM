@@ -202,6 +202,10 @@ describe("API Private Deposit Operations", () => {
     });
 
     describe("Deposit Operations", () => {
+        before(() => {
+            cy.setSystemConfig('bEnableDepositPostedNotification', "false");
+        });
+
         it("Closing a card deposit deletes only uncleared payments", () => {
             const today = new Date().toISOString().split("T")[0];
             const payment = (depositId, type) => ({

@@ -55,6 +55,7 @@ describe("Deposit editor: what a treasurer does", () => {
     });
 
     it("edits the comment, closes the deposit, and can no longer add or delete payments", () => {
+        cy.setSystemConfig('bEnableDepositPostedNotification', "false");
         const comment = `Sunday offering ${Date.now()}`;
         createDeposit("Draft").then((id) => {
             addPayment(id, 1, 100);
