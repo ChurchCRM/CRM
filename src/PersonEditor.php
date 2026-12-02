@@ -886,7 +886,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-6 col-sm-4 col-md-1">
                     <label for="Gender"><?= gettext('Gender') ?>:</label>
                     <select id="Gender" name="Gender" class="form-select">
-                        <option value="0">-</option>
+                        <option value="0"><?= gettext('Select Gender') ?></option>
                         <option value="1" <?= $iGender === 1 ? 'selected' : '' ?>><?= gettext('M') ?></option>
                         <option value="2" <?= $iGender === 2 ? 'selected' : '' ?>><?= gettext('F') ?></option>
                     </select>
@@ -905,7 +905,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-2">
                     <label for="BirthMonth"><?= gettext('Birth Month') ?>:</label>
                     <select id="BirthMonth" name="BirthMonth" class="form-select">
-                        <option value="0" <?= $iBirthMonth === 0 ? 'selected' : '' ?>>-</option>
+                        <option value="0" <?= $iBirthMonth === 0 ? 'selected' : '' ?>><?= gettext('Unknown') ?></option>
                         <option value="01" <?= $iBirthMonth === 1 ? 'selected' : '' ?>><?= gettext('Jan') ?></option>
                         <option value="02" <?= $iBirthMonth === 2 ? 'selected' : '' ?>><?= gettext('Feb') ?></option>
                         <option value="03" <?= $iBirthMonth === 3 ? 'selected' : '' ?>><?= gettext('Mar') ?></option>
@@ -923,7 +923,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-6 col-sm-4 col-md-1">
                     <label for="BirthDay"><?= gettext('Day') ?>:</label>
                     <select id="BirthDay" name="BirthDay" class="form-select">
-                        <option value="0">-</option>
+                        <option value="0"><?= gettext('Unk') ?></option>
                         <?php for ($x = 1; $x < 32; $x++) {
                             $sDay = $x < 10 ? '0' . $x : $x; ?>
                             <option value="<?= $sDay ?>" <?= $iBirthDay === $x ? 'selected' : '' ?>><?= $x ?></option>

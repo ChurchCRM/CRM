@@ -1113,6 +1113,7 @@ require_once __DIR__ . '/Include/Header.php';
         female: <?= InputUtils::jsonEncodeForScript(gettext('Female')) ?>,
         selectRole: <?= InputUtils::jsonEncodeForScript(gettext('Select Role')) ?>,
         unknown: <?= InputUtils::jsonEncodeForScript(gettext('Unknown')) ?>,
+        unknownDay: <?= InputUtils::jsonEncodeForScript(gettext('Unk')) ?>,
         unassigned: <?= InputUtils::jsonEncodeForScript(gettext('Unassigned')) ?>,
         months: [
             <?= InputUtils::jsonEncodeForScript(gettext('January')) ?>,
