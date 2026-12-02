@@ -104,11 +104,14 @@ class DepositService {
                     ->delete();
             }
             if (!$wasClosed && $depositClosed && SystemConfig::getBooleanValue('bEnableDepositPostedNotification')) {
-                $toAddress = SystemConfig::getValue('sToEmailAddress');
-                if (!empty($toAddress)) {
-                    $toAddresses = [$toAddress];
-                    $email = new DepositPostedEmail($toAddresses, $deposit);
-                    $email->send();
+                $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
+                if ($deposit !== null) {
+                    $toAddress = SystemConfig::getValue('sToEmailAddress');
+                    if (!empty($toAddress)) {
+                        $toAddresses = [$toAddress];
+                        $email = new DepositPostedEmail($toAddresses, $deposit);
+                        $email->send();
+                    }
                 }
             }
         } else {
