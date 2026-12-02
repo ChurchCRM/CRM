@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 15:50+0000\n"
+"POT-Creation-Date: 2026-12-02 08:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5628,9 +5628,6 @@ msgstr ""
 msgid "Downloaded"
 msgstr ""
 
-msgid "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later."
-msgstr ""
-
 msgid "Downloading release from GitHub..."
 msgstr ""
 
@@ -5659,9 +5656,6 @@ msgid "Duplicate envelope number"
 msgstr ""
 
 msgid "Duplicate to merge and remove"
-msgstr ""
-
-msgid "Duplicates"
 msgstr ""
 
 msgid "Duration"
@@ -5915,9 +5909,6 @@ msgid "Email Settings"
 msgstr ""
 
 msgid "Email System"
-msgstr ""
-
-msgid "Email Tools"
 msgstr ""
 
 msgid "Email Users When Their Account Is Deleted"
@@ -7673,9 +7664,6 @@ msgid "Find a volunteer"
 msgstr ""
 
 msgid "Find an event"
-msgstr ""
-
-msgid "Find duplicate addresses and people with no email"
 msgstr ""
 
 msgid "Find families that pledged in one fiscal year and not in another."
@@ -13011,6 +12999,10 @@ msgstr ""
 msgid "PHP format for date picker inputs. Default: Y-m-d"
 msgstr ""
 
+#, php-format
+msgid "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it."
+msgstr ""
+
 msgid "PHPMailer SMTP session"
 msgstr ""
 
@@ -13284,6 +13276,9 @@ msgid "People &amp; Families"
 msgstr ""
 
 msgid "People Checked In"
+msgstr ""
+
+msgid "People Cleanup"
 msgstr ""
 
 msgid "People Directory"

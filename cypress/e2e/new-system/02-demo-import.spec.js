@@ -361,7 +361,7 @@ describe('02 - Demo Data Import', () => {
     });
 
     describe('Verify Volunteer Demo Data', () => {
-        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry"];
+        const DEMO_MINISTRIES = ['Worship', 'Hospitality', "Children's Ministry", 'Production'];
 
         const demoStaffing = () => {
             const assignments = [];
@@ -386,18 +386,43 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should create ministries with teams, positions and schedules', () => {
+        it('should give each serving team a qualified roster and staffed shifts', () => {
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const ministries = body.ministries.filter((m) => DEMO_MINISTRIES.includes(m.name));
                 expect(ministries.map((m) => m.name)).to.have.members(DEMO_MINISTRIES);
-                ministries.forEach((ministry) => {
-                    cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
-                        expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(2);
-                        expect(detail.positions, `${ministry.name} positions`).to.have.length.at.least(2);
+                cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                    ministries.forEach((ministry) => {
+                        cy.request(`/api/ministries/ministries/${ministry.id}`).then(({ body: detail }) => {
+                            expect(detail.teams, `${ministry.name} teams`).to.have.length.at.least(1);
+                            detail.teams.forEach((team) => {
+                                const shifts = dashboard.upcoming.filter((shift) => shift.teamId === team.id);
+                                expect(shifts, team.name).to.have.length.at.least(3);
+                                expect(shifts.some((shift) => shift.requiredCount > 0 && shift.gapCount === 0), team.name)
+                                    .to.eq(true);
+                                cy.request(`/api/ministries/teams/${team.id}/members`).then(({ body: roster }) => {
+                                    const qualified = roster.members.filter((member) => member.inPool && member.qualifications.length > 0);
+                                    expect(qualified, team.name).to.have.length.at.least(4);
+                                });
+                            });
+                        });
                     });
-                    cy.request(`/api/ministries/ministries/${ministry.id}/schedules`)
-                        .its('body.schedules')
-                        .should('have.length.at.least', 1);
+                });
+            });
+        });
+
+        it('should show completed service on past rosters across all four ministries', () => {
+            cy.request('/api/ministries/dashboard').then(({ body: dashboard }) => {
+                cy.request(`/api/ministries/occurrences?from=${isoDay(-30)}&to=${dashboard.from}`).then(({ body }) => {
+                    const past = body.occurrences.filter((shift) => shift.occurrenceDate < dashboard.from);
+                    expect(past, 'historical team shifts').to.have.length(5);
+                    expect(new Set(past.map((shift) => shift.ministryId)).size).to.eq(DEMO_MINISTRIES.length);
+                    past.forEach((shift) => {
+                        cy.request(`/api/ministries/occurrences/${shift.id}/staffing`).then(({ body: roster }) => {
+                            const served = roster.requirements.flatMap((requirement) => requirement.assignments);
+                            expect(served, shift.scheduleName).to.have.length(shift.requiredCount);
+                            served.forEach((assignment) => expect(assignment.status).to.eq('completed'));
+                        });
+                    });
                 });
             });
         });
@@ -498,6 +523,8 @@ describe('02 - Demo Data Import', () => {
                 timeout: 300000,
             }).its('body').should(({ success, imported }) => {
                 expect(success).to.eq(true);
+                expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
+                expect(imported.assignments, 'new volunteer assignments').to.eq(0);
                 expect(imported.families).to.eq(0);
                 expect(imported.people).to.eq(0);
                 expect(imported.pledges).to.eq(0);
