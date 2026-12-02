@@ -63,7 +63,7 @@ Done for a release when `npm run locale:missing` reports nothing to translate on
 
 - Start every session on a new `locale/translate/**` branch (`node locale/scripts/locale-branch-manager.js --init`). `--init` runs the run's one preflight (dependencies installed, git identity set) and fails before anything is created when the checkout is not ready; the same preflight runs once at `--commit-and-push`.
 - Run `npm run locale:missing` first. The queue is checked in, so this only refreshes it to match the checkout.
-- Commit the whole run in one pass, the same for 1 term or 1,000: `node locale/scripts/locale-branch-manager.js --commit-and-push --terms <total>` applies every locale's filled batches to the JSON (`locale:apply`) and makes a single commit and push of the JSON, `locale/terms/english-ok.json`, `locale/terms/context.json` and the queue folders (the applied terms leave them). `--locale <code[,code...]> --language "<name>"` scopes the same flow to one locale or family for a deliberately partial run.
+- Commit the whole run in one pass, the same for 1 term or 1,000: `node locale/scripts/locale-branch-manager.js --commit-and-push --terms <total>` applies every locale's filled batches to the JSON (`locale:apply`) and makes a single commit and push of the JSON, `locale/terms/context.json` and the queue folders (the applied terms leave them). `--locale <code[,code...]> --language "<name>"` scopes the same flow to one locale or family for a deliberately partial run.
 - Fill every key a plural entry has; never add, remove or `|`-join forms.
 
 ## Rewording a string

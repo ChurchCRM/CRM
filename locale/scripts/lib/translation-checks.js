@@ -108,15 +108,13 @@ function normalizeKey(key) {
 
 /**
  * Zero-token fills for a locale's empty terms.
- * - a term on the locale's english-ok allowlist is filled with itself
  * - a term that differs only in inner case or trailing punctuation from an already translated term reuses that
  *   translation. A different first-letter case means a different context (fragment vs. label), so it is left to the model.
  *
  * @param {Record<string, unknown>} batch  missing-term batch, empty string = untranslated
  * @param {Record<string, unknown>} translated  the locale's existing translations
- * @param {Set<string>} englishOk  allowlisted terms for the locale
  */
-function prefill(batch, translated, englishOk = new Set()) {
+function prefill(batch, translated) {
     const memory = new Map();
     for (const [key, value] of Object.entries(translated)) {
         if (typeof value !== 'string' || value === '') continue;
@@ -128,14 +126,8 @@ function prefill(batch, translated, englishOk = new Set()) {
 
     const filled = {};
     const fromMemory = [];
-    const fromAllowlist = [];
     for (const [key, value] of Object.entries(batch)) {
         if (value !== '') continue;
-        if (englishOk.has(key)) {
-            filled[key] = key;
-            fromAllowlist.push(key);
-            continue;
-        }
         const candidates = (memory.get(normalizeKey(key)) ?? [])
             .filter(c => c.key !== key
                 && firstLetterCase(c.key) === firstLetterCase(key)
@@ -145,7 +137,7 @@ function prefill(batch, translated, englishOk = new Set()) {
             fromMemory.push(key);
         }
     }
-    return { filled, fromMemory, fromAllowlist };
+    return { filled, fromMemory };
 }
 
 module.exports = { placeholders, validateTranslation, normalizeKey, prefill, scriptTest };

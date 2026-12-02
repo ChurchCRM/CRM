@@ -200,8 +200,8 @@ function initBranch(version) {
  * single commit; a locale list scopes the same flow to one locale or family.
  * The generated .po/.mo are not carried by translate PRs and are never
  * committed: they are compiled from the JSON at build time (npm run locale:compile).
- * Stages explicit paths only: each locale's JSON plus the english-ok allowlist,
- * the term-context file and the locales' queue folders under
+ * Stages explicit paths only: each locale's JSON, the term-context file and
+ * the locales' queue folders under
  * locale/terms/missing (applied terms leave them, so deletions are staged too).
  */
 function commitAndPush(localeCodes, label, termCount) {
@@ -231,7 +231,7 @@ function commitAndPush(localeCodes, label, termCount) {
 
     const targets = repo.selectLocales(allTargets, codes.join(','));
     const allowed = targets.map((t) => path.relative(config.projectRoot, repo.paths(t).json));
-    allowed.push('locale/terms/english-ok.json', 'locale/terms/context.json');
+    allowed.push('locale/terms/context.json');
     const queues = targets.map((t) => path.relative(config.projectRoot, repo.paths(t).batches));
     const staged = run('git', ['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
     if (staged.some((f) => !allowed.includes(f) && !queues.some((q) => f.startsWith(q + '/')))) {
@@ -243,7 +243,7 @@ function commitAndPush(localeCodes, label, termCount) {
 
     const files = targets.map((t) => path.relative(config.projectRoot, repo.paths(t).json));
     console.log(`\n  📝 Committing to ${branch}...`);
-    const extra = ['locale/terms/english-ok.json', 'locale/terms/context.json']
+    const extra = ['locale/terms/context.json']
         .filter((f) => fs.existsSync(path.join(config.projectRoot, f)));
     run('git', ['add', '--', ...files, ...extra], { cwd: config.projectRoot });
     const queueFiles = run('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', ...queues], { cwd: config.projectRoot })
@@ -364,8 +364,8 @@ Usage:
     filled batches to the locale JSON and commits + pushes once. Omit
     --locale/--language to commit every locale in a single commit; a locale
     list scopes the same flow to one locale or a language family.
-    Stages only the locales' JSON, queue folders, locale/terms/english-ok.json
-    and locale/terms/context.json (generated .po/.mo are never committed)
+    Stages only the locales' JSON, queue folders and locale/terms/context.json
+    (generated .po/.mo are never committed)
     Example: --commit-and-push --terms 301
     Example: --commit-and-push --locale fr --language "French - France" --terms 154
 

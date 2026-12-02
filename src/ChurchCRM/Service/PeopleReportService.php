@@ -350,14 +350,15 @@ class PeopleReportService
         $belowThreshold = 0;
         foreach ($total > 0 ? $people : [] as $person) {
             $attended = $summary['attendedByPerson'][(int) $person->getId()] ?? 0;
-            $below = $attended * 100 < $values['threshold'] * $total;
+            $percentage = self::attendancePercentage($attended, $total);
+            $below = $percentage < $values['threshold'];
             $attendances += $attended;
             $attendedOnce += $attended > 0 ? 1 : 0;
             $belowThreshold += $below ? 1 : 0;
             $rows[] = $this->row($person, [
                 'Attended' => $attended,
                 'Total' => $total,
-                'Percentage' => (int) round($attended * 100 / $total) . '%',
+                'Percentage' => $percentage . '%',
                 'BelowThreshold' => $below,
             ]);
         }
@@ -370,6 +371,15 @@ class PeopleReportService
             'belowThreshold' => $belowThreshold,
             'weeks' => $summary['weeks'],
         ];
+    }
+
+    /**
+     * Whole-number attendance percentage, rounded down so the shown percentage
+     * and the below-threshold badge always agree.
+     */
+    public static function attendancePercentage(int $attended, int $total): int
+    {
+        return intdiv($attended * 100, $total);
     }
 
     /**
