@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\PledgeGroupInput;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\MICRUtils;
 use ChurchCRM\model\ChurchCRM\Deposit;
@@ -11,7 +12,6 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
-use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -235,25 +235,7 @@ class FinancialService
     public function deletePledgeGroup(string $groupKey): void
     {
         AuthService::requireUserGroupMembership('bFinance');
-
-        $audit = new FinanceAuditService();
-        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $con->transaction(function () use ($groupKey, $audit, $con): void {
-            $before = $audit->snapshotGroup($groupKey, $con);
-            if ($before === []) {
-                throw new \InvalidArgumentException('Pledge group not found');
-            }
-            PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
-            $audit->record(self::auditAction($before, 'delete'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, null, null, $con);
-        });
-    }
-
-    /**
-     * @param array<int, array<string, mixed>> $rows
-     */
-    private static function auditAction(array $rows, string $verb): string
-    {
-        return strtolower((string) ($rows[0]['type'] ?? 'pledge')) . '.' . $verb;
+        PledgeWriter::forCurrentUser()->delete($groupKey);
     }
 
     public function getViewURI(string $Id): string
@@ -269,13 +251,6 @@ class FinancialService
             if (!checkdate($iMonth, $iDay, $iYear)) {
                 throw new \Exception('Invalid Date');
             }
-        }
-    }
-
-    private function validatePledgeHasNoDeposit(object $payment): void
-    {
-        if (($payment->type ?? null) === Pledge::TYPE_PLEDGE && !empty($payment->DepositID)) {
-            throw new \Exception(gettext('A pledge cannot be added to a deposit.'));
         }
     }
 
@@ -351,119 +326,13 @@ class FinancialService
         }
     }
 
-    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null)
-    {
-        AuthService::requireUserGroupMembership('bFinance');
-        // Only set PledgeOrPayment when the record is first created.
-        // Loop through all funds and create a pledge row for every non-zero amount.
-        //
-        // FundSplit may arrive as a JSON string (legacy callers) or as an already-
-        // decoded array (when called via submitPledgeOrPayment after normalisation).
-        $FundSplit = is_string($payment->FundSplit)
-            ? json_decode($payment->FundSplit, false, 512)
-            : $payment->FundSplit;
-
-        $FundSplit = PledgeCommitmentService::allocations($payment, $FundSplit);
-
-        // $presetGroupKey reuses the caller's GroupKey (updatePledgeOrPayment) instead of
-        // generating a new one — the loop below only auto-generates when this is null.
-        $sGroupKey = $presetGroupKey;
-
-        foreach ($FundSplit as $Fund) {
-            if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
-                if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
-                    $iAutID = $payment->iAutID ?? null;
-                    // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
-                    // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
-                    $famIdStr = (string) ($payment->FamilyID ?? '');
-                    if ($payment->iMethod === 'CHECK') {
-                        $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'BANKDRAFT') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'CREDITCARD') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
-                    } else {
-                        $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
-                    }
-                }
-
-                $pledge = new Pledge();
-                $pledge
-                    ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
-                    ->setFyId($payment->FYID)
-                    ->setDate($payment->Date)
-                    ->setAmount($Fund->Amount)
-                    ->setMethod($payment->iMethod)
-                    ->setComment($Fund->Comment ?? '')
-                    ->setDateLastEdited(date('YmdHis'))
-                    ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
-                    ->setPledgeOrPayment($payment->type)
-                    ->setFundId($Fund->FundID)
-                    ->setDepId($payment->DepositID)
-                    ->setGroupKey($sGroupKey);
-                if (($payment->amountBasis ?? 'total') === 'installment') {
-                    $pledge->setInstallmentAmount($Fund->InstallmentAmount)
-                        ->setFirstInstallment($payment->firstInstallment)
-                        ->setLastInstallment($payment->lastInstallment);
-                }
-                if (!empty($payment->schedule)) {
-                    $pledge->setSchedule($payment->schedule);
-                }
-                if (!empty($payment->iCheckNo)) {
-                    $pledge->setCheckNo($payment->iCheckNo);
-                }
-                if (!empty($payment->tScanString)) {
-                    $pledge->setScanString($payment->tScanString);
-                }
-                if (!empty($payment->iAutID)) {
-                    $pledge->setAutId($payment->iAutID);
-                }
-                // Always set NonDeductible — the column is NOT NULL with no default.
-                // Using empty() here would skip 0, leaving the property null and
-                // causing a MySQL constraint error on INSERT.
-                $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
-                $pledge->save();
-                HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
-                // Do NOT return here — continue to save all fund rows before returning.
-            }
-        }
-
-        if ($presetGroupKey === null && $sGroupKey !== null) {
-            $audit = new FinanceAuditService();
-            $after = $audit->snapshotGroup($sGroupKey);
-            $audit->record(self::auditAction($after, 'create'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $sGroupKey, null, $after);
-        }
-
-        return $sGroupKey;
-    }
-
-    /**
-     * Returns method|n|family|fund|date with the lowest n that no pledge_plg row uses,
-     * pledge or payment: delete and edit act on every row with the key. A key the
-     * finance audit log has seen is never reused, so its history belongs to one group.
-     */
-    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date): string
-    {
-        $uniqueNum = 0;
-        do {
-            $groupKey = implode('|', [$methodSpecificId, $uniqueNum++, $famId, $fundId, $date]);
-        } while (
-            PledgeQuery::create()->filterByGroupKey($groupKey)->exists()
-            || FinanceAuditQuery::create()->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)->filterByEntityId($groupKey)->exists()
-        );
-
-        return $groupKey;
-    }
-
     /**
      * Normalise $payment->FundSplit to an array of stdClass objects.
      *
      * The legacy API and the new MVC editor both send FundSplit as a
-     * JSON-encoded string.  validateFund() needs an array (it calls count()
-     * and arrow-accesses ->FundID / ->Amount), while insertPledgeorPayment()
-     * historically json_decoded the string itself.  Normalising once here
-     * lets both methods share a single, already-decoded representation and
-     * avoids a PHP 8 TypeError from count()-on-string.
+     * JSON-encoded string.  validateFund() and PledgeGroupInput::fromPayload()
+     * need an array; normalising once here avoids a PHP 8 TypeError from
+     * count()-on-string.
      *
      * Accepts: JSON string  →  decoded to array of stdClass
      *          array        →  used as-is (future callers passing native arrays)
@@ -485,97 +354,46 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
-        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment);
         $this->validateDate($payment);
-        $groupKey = $this->insertPledgeorPayment($payment);
+        $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
+        $groupKey = PledgeWriter::forCurrentUser()->create(PledgeGroupInput::fromPayload($payment));
 
         return $this->getPledgeorPayment($groupKey);
     }
 
     /**
-     * Update an existing pledge/payment group in place.
-     *
-     * GroupKey is a plain string column, not the table's primary key (plg_plgID is),
-     * so replaying insertPledgeorPayment() against an existing GroupKey would create
-     * duplicate rows rather than updating them. Instead, replace the group's rows
-     * atomically: delete the existing rows for $groupKey, then re-insert the submitted
-     * fund rows under that same GroupKey.
+     * Update an existing pledge/payment group in place (PledgeWriter::replace()).
      *
      * @throws \InvalidArgumentException when the group key does not exist
+     * @throws \DomainException when the group is on a closed deposit
      */
     public function updatePledgeOrPayment(object $payment, string $groupKey): string
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
-        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $con->beginTransaction();
-        try {
-            // Existence check is inside the transaction so the check, denomination
-            // cleanup, and pledge delete are all atomic — avoids a TOCTOU race.
-            $existingCount = PledgeQuery::create()->filterByGroupKey($groupKey)->count($con);
-            if ($existingCount === 0) {
-                // No explicit rollBack() here — the catch (\Throwable) block below
-                // handles rollback for every exception thrown inside this try{},
-                // including \InvalidArgumentException.  Calling rollBack() here first
-                // and then rethrowing would close the transaction before catch fires,
-                // causing a second rollBack() on an inactive transaction (PDOException).
-                throw new \InvalidArgumentException('Pledge group not found');
-            }
-            if (!isset($payment->amountBasis) && PledgeQuery::create()->filterByGroupKey($groupKey)->filterByInstallmentAmount(null, Criteria::ISNOTNULL)->exists($con)) {
-                throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
-            }
-            PledgeCommitmentService::allocations($payment, $payment->FundSplit);
-            // Guard: refuse edits when any row of the group is in a closed deposit.
-            // This check runs inside the transaction so it is safe against concurrent
-            // deposit-close operations (no TOCTOU gap).
-            $inClosedDeposit = PledgeQuery::create()
-                ->filterByGroupKey($groupKey)
-                ->useDepositQuery()
-                    ->filterByClosed(true)
-                ->endUse()
-                ->exists($con);
-            if ($inClosedDeposit) {
-                throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
-            }
-            // Remove orphaned denomination rows. pledge_denominations_pdem has no FK
-            // constraint and no Propel model, so we use a parameterized statement on
-            // the same connection to keep the deletion within this transaction.
-            // The table is an optional legacy feature and may not exist in all
-            // installations (it is absent from the default Install.sql), so we
-            // swallow any PDOException here rather than aborting the whole update.
+        if (!isset($payment->amountBasis) && PledgeQuery::create()->filterByGroupKey($groupKey)->filterByInstallmentAmount(null, Criteria::ISNOTNULL)->exists($con)) {
+            throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
+        }
+        $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
+        $con->transaction(function () use ($payment, $groupKey, $con): void {
+            PledgeWriter::forCurrentUser()->replace($groupKey, PledgeGroupInput::fromPayload($payment));
+            // pledge_denominations_pdem has no Propel model, and installs without the legacy table skip the cleanup.
             try {
-                $stmt = $con->prepare(
-                    'DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey'
-                );
-                $stmt->execute([':groupKey' => $groupKey]);
+                $con->prepare('DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey')
+                    ->execute([':groupKey' => $groupKey]);
             } catch (\PDOException $e) {
-                // Only suppress SQLSTATE 42S02 / MySQL error 1146 (table does not exist).
-                // All other PDO errors (deadlock, timeout, disk-full, permission denied, …)
-                // must propagate so the outer \Throwable catch can roll back the transaction.
-                $sqlState = $e->getCode();
-                $mysqlCode = $e->errorInfo[1] ?? null;
-                if ($sqlState !== '42S02' || $mysqlCode !== 1146) {
+                if ($e->getCode() !== '42S02') {
                     throw $e;
                 }
             }
-            $audit = new FinanceAuditService();
-            $before = $audit->snapshotGroup($groupKey, $con);
-            PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
-            $this->insertPledgeorPayment($payment, $groupKey);
-            $after = $audit->snapshotGroup($groupKey, $con);
-            $audit->record(self::auditAction($after ?: $before, 'update'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after, null, $con);
-            $con->commit();
-        } catch (\Throwable $e) {
-            $con->rollBack();
-            throw $e;
-        }
+        });
 
         return $this->getPledgeorPayment($groupKey);
     }
