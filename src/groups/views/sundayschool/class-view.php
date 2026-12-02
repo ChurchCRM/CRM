@@ -30,7 +30,7 @@ foreach ($rsTeachers as $teacher) {
     }
 }
 foreach ($thisClassChildren as $child) {
-    if ($child['birthMonth'] && $child['birthDay']) {
+    if (!$child['deceased'] && $child['birthMonth'] && $child['birthDay']) {
         $birthdaysByMonth[(int) $child['birthMonth']][] = ['id' => (int) $child['kidId'], 'day' => (int) $child['birthDay'], 'name' => $child['firstName'] . ' ' . $child['LastName']];
     }
 }
