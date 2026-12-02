@@ -81,6 +81,7 @@ class DemoDataService
     private const GROUP_ROSTER_SEED = 12121;
 
     private const PORTRAIT_REFERENCE_YEAR = 2026;
+    private const OPERATING_FUND_ID = 1;
 
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
@@ -704,15 +705,6 @@ class DemoDataService
 
         $this->importResult['imported']['families']++;
 
-        // Import demo photo for family (if provided)
-        if (!empty($famData['photo'])) {
-            $basename = basename($famData['photo']);
-            $src = self::DATA_PATH . '/images/families/' . $basename;
-
-            if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
-                $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
-            }
-        }
 
         return $family;
     }
@@ -1744,7 +1736,12 @@ class DemoDataService
         try {
             [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
                 // Serialize demo finance imports on the operating fund seeded at installation.
-                DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
+                DonationFundQuery::create()
+                    ->filterByName(DemoGivingService::GENERAL_FUND)
+                    ->_or()
+                    ->filterById(self::OPERATING_FUND_ID)
+                    ->lockForUpdate()
+                    ->find($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
                 $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
@@ -1771,8 +1768,11 @@ class DemoDataService
             if ($name === '') {
                 continue;
             }
-            // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
-            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
+            // Reuse the existing fund with that name. The demo's general fund is the install's
+            // operating fund even when an older install still calls it something else, so a
+            // reload keeps its offerings on the fund earlier demo pledges use.
+            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con)
+                ?? ($name === DemoGivingService::GENERAL_FUND ? DonationFundQuery::create()->findPk(self::OPERATING_FUND_ID, $con) : null);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();
                 continue;
@@ -1935,28 +1935,6 @@ class DemoDataService
         return $id;
     }
 
-    /**
-     * Copy demo photo file to an entity (person|family) Images folder and refresh photo state.
-     * Returns true on success, false otherwise.
-     */
-    private function importDemoPhotoForEntity(string $src, $entity, string $entityType): bool
-    {
-        if (count($members) === 1) {
-            return self::personPortrait($members[0]);
-        }
-
-        $size = min(count($members), 6);
-        $variants = match ($size) {
-            2, 3 => 6,
-            4 => 1,
-            5 => 2,
-            6 => 3,
-        };
-        $identity = implode('|', [$family->getName(), $family->getAddress1(), $family->getZip()]);
-        $variant = self::portraitVariant($identity, $variants);
-
-        return "families/household-{$size}-{$variant}.jpg";
-    }
 
     private static function familyPortrait(Family $family, array $members): string
     {

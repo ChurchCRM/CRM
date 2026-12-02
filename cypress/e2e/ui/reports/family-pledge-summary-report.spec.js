@@ -7,7 +7,7 @@ import { pdfText } from "../../../support/pdf-text";
  * Finance permission like every other report on the Finance reports page.
  * The form is a plain POST, so a user without Finance can send it directly.
  *
- * Seed: family 9 (Diaz) has FY 23 pledges of $11 to Pledges and $333 to New Building Fund.
+ * Seed: family 9 (Diaz) has FY 23 pledges of $11 to General Fund and $333 to New Building Fund.
  */
 const reportRequest = (body = "FYID=23&output=pdf") =>
     cy.request({
@@ -49,7 +49,7 @@ describe("Pledge Family Summary report", () => {
                     const text = lines.join(" ");
                     expect(text).to.include("Pledge Summary By Family");
                     expect(text).to.include("Diaz");
-                    expect(text).to.include("Pledges");
+                    expect(text).to.include("General Fund");
                     expect(text).to.include("New Building Fund");
                     expect(text).to.include("11.00");
                     expect(text).to.include("333.00");
@@ -65,7 +65,7 @@ describe("Pledge Family Summary report", () => {
             pdfLines(response).then((lines) => {
                 const text = lines.join(" ");
                 expect(text).to.include("Diaz");
-                expect(text).to.include("Pledges");
+                expect(text).to.include("General Fund");
                 expect(text).to.include("11.00");
                 expect(text).not.to.include("333.00");
                 expect(text).not.to.include("New Building Fund");
