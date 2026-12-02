@@ -194,8 +194,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $input = $request->getParsedBody();
         $deposit = $request->getAttribute('deposit');
-        // Type is not part of setDeposit(); save it first so closing a card or
-        // draft deposit still runs that method's uncleared-payment cleanup.
+        // setDeposit() sets the type only when it creates a deposit.
         $deposit->setType($input['depositType']);
         $deposit->save();
         $depositService = new DepositService();
