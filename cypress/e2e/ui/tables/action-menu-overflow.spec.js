@@ -236,3 +236,48 @@ describe("Scenario 3 — Person View group assignments dropdown", () => {
     });
   });
 });
+
+describe("Sidebar submenu keeps its layout when clicked open", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("stays in the page flow at full sidebar width", () => {
+    // Short enough that the sidebar scrolls, which makes it a clipping ancestor.
+    cy.viewport(1440, 600);
+    cy.visit("/groups/sundayschool/dashboard");
+    cy.contains("#sidebar .nav-link.dropdown-toggle", "Groups")
+      .click()
+      .should(($toggle) => {
+        const menu = $toggle[0].nextElementSibling;
+        expect(menu.classList.contains("show"), "menu is open").to.equal(true);
+        expect(menu.classList.contains("dropdown-menu-fixed")).to.equal(false);
+        expect(menu.offsetWidth, "menu width").to.equal($toggle[0].offsetWidth);
+      });
+  });
+});
+
+describe("Round avatars have no fill behind the image", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("keeps the image and its wrapper transparent", () => {
+    cy.visit("/groups/sundayschool/class/1");
+    cy.get(".avatar img.loaded").first().should("have.css", "background-color", "rgba(0, 0, 0, 0)");
+    cy.get(".avatar img.loaded").first().parent().should("have.css", "background-color", "rgba(0, 0, 0, 0)");
+  });
+});
+
+describe("A loading avatar does not paint the person's name", () => {
+  beforeEach(() => cy.setupAdminSession());
+
+  it("hides the alt text until the image arrives", () => {
+    cy.intercept("GET", "**/api/person/*/avatar", (req) => {
+      req.on("response", (res) => res.setDelay(3000));
+    });
+    cy.visit("/groups/sundayschool/class/1");
+    cy.get(".avatar img[data-image-entity-type]")
+      .first()
+      .should("have.attr", "alt")
+      .and("not.be.empty");
+    cy.get(".avatar img[data-image-entity-type]").first().should("have.css", "font-size", "0px");
+    cy.get(".avatar img[data-image-entity-type]").first().should("have.css", "content").and("include", "data:image/gif");
+  });
+});
