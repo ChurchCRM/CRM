@@ -1591,7 +1591,6 @@
   "Comparing timezones...": "Đang so sánh múi giờ...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Thư mục đích không tồn tại. Vui lòng xác minh ChurchCRM được cài đặt đúng cách.",
   "Does not match system config": "Không khớp với cấu hình hệ thống",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Tệp phát hành đã tải xuống trống. Điều này có thể do sự cố mạng hoặc giới hạn tốc độ GitHub. Vui lòng thử lại sau.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Đã giải nén xong nhưng không tìm thấy tệp nâng cấp. Tệp lưu trữ nâng cấp có thể bị hỏng.",
   "Failed to apply upgrade. Please check the server logs for details.": "Không thể áp dụng nâng cấp. Vui lòng kiểm tra nhật ký máy chủ để biết chi tiết.",
   "Failed to create Upgrade directory. Please check file permissions.": "Không thể tạo thư mục nâng cấp. Vui lòng kiểm tra quyền tệp.",
@@ -1975,7 +1974,6 @@
   "Download": "Tai xuong",
   "Download CSV Template": "Tai mau CSV",
   "Drag and drop your CSV file here": "Keo va tha tep CSV cua ban vao day",
-  "Duplicates": "Ban sao trung",
   "Each person can have their own email and mobile number.": "Moi nguoi co the co email va so di dong rieng.",
   "Edit Class": "Chinh sua lop hoc",
   "Edit Form": "Chinh sua bieu mau",
@@ -1984,7 +1982,6 @@
   "Edit custom properties for a group member": "Chinh sua thuoc tinh tuy chinh cho thanh vien nhom",
   "Email Families": "Gui email cho gia dinh",
   "Email Settings": "Cai dat email",
-  "Email Tools": "Cong cu email",
   "Empty": "Trong",
   "Enable HTTPS": "Bat HTTPS",
   "Enable Plugins": "Bat plugin",
@@ -5360,7 +5357,6 @@
   "Email settings saved successfully": "Đã lưu cài đặt email",
   "Enable email below, then configure your SMTP server.": "Bật email bên dưới, rồi cấu hình máy chủ SMTP.",
   "Every email ChurchCRM sent, newest first": "Mọi email ChurchCRM đã gửi, mới nhất trước",
-  "Find duplicate addresses and people with no email": "Tìm địa chỉ trùng và người không có email",
   "General": "Chung",
   "SMTP Server": "Máy chủ SMTP",
   "SMTP and delivery settings": "Cài đặt SMTP và gửi thư",
@@ -7113,5 +7109,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Không có gì được nhập. Hãy sửa các hàng này trong tệp của bạn và tải lên lại.",
   "Person is active, but their family is deactivated": "Thành viên đang kích hoạt, nhưng gia đình của họ đã hủy kích hoạt",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Hàng %d, cột \"%s\" (ID Gia đình Bên Ngoài): %d ký tự, giới hạn là %d.",
-  "Status Mismatches": "Trạng thái Không Khớp"
+  "Status Mismatches": "Trạng thái Không Khớp",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit là %s. Hãy đặt nó thành ít nhất 256 MB, hoặc yêu cầu nhà cung cấp dịch vụ lưu trữ web của bạn thay đổi nó.",
+  "People Cleanup": "Dọn dẹp mọi người"
 }

@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "Verrataan aikavyöhykkeitä...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Kohdehakemistoa ei ole olemassa. Varmista, että ChurchCRM on asennettu oikein.",
   "Does not match system config": "Ei vastaa järjestelmäasetuksia",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Ladattu julkaisutiedosto on tyhjä. Tämä saattaa johtua verkko-ongelmista tai GitHubin nopeusrajoituksista. Yritä myöhemmin uudelleen.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Purku valmistui, mutta päivitystiedostoja ei löydy. Päivitysarkisto saattaa olla vioittunut.",
   "Failed to apply upgrade. Please check the server logs for details.": "Päivityksen asentaminen epäonnistui. Tarkista palvelimen lokit lisätietoja varten.",
   "Failed to create Upgrade directory. Please check file permissions.": "Päivityshakemiston luominen epäonnistui. Tarkista tiedostooikeudet.",
@@ -1984,7 +1983,6 @@
   "Download": "Lataa",
   "Download CSV Template": "Lataa CSV-malli",
   "Drag and drop your CSV file here": "Vedä ja pudota CSV-tiedostosi tähän",
-  "Duplicates": "Kaksoiskappaleet",
   "Each person can have their own email and mobile number.": "Jokaisella henkilöllä voi olla oma sähköposti ja matkapuhelinnumero.",
   "Edit Class": "Muokkaa luokkaa",
   "Edit Form": "Muokkaa lomaketta",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "Muokkaa ryhmän jäsenen mukautettuja ominaisuuksia",
   "Email Families": "Lähetä sähköposti perheille",
   "Email Settings": "Sähköpostiasetukset",
-  "Email Tools": "Sähköpostityökalut",
   "Empty": "Tyhjä",
   "Enable HTTPS": "Ota HTTPS käyttöön",
   "Enable Plugins": "Ota lisäosat käyttöön",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "Sähköpostiasetukset tallennettiin",
   "Enable email below, then configure your SMTP server.": "Ota sähköposti käyttöön alla ja määritä sitten SMTP-palvelin.",
   "Every email ChurchCRM sent, newest first": "Jokainen ChurchCRM:n lähettämä sähköposti, uusin ensin",
-  "Find duplicate addresses and people with no email": "Etsi päällekkäiset osoitteet ja henkilöt ilman sähköpostia",
   "General": "Yleiset",
   "SMTP Server": "SMTP-palvelin",
   "SMTP and delivery settings": "SMTP- ja toimitusasetukset",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Mitään ei tuotu. Korjaa nämä rivit tiedostossasi ja lataa se uudelleen.",
   "Person is active, but their family is deactivated": "Henkilö on aktiivinen, mutta hänen perheensä on deaktivoitu",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rivi %d, sarake \"%s\" (Ulkoinen perhetunnus): %d merkkiä, raja on %d.",
-  "Status Mismatches": "Tilaristiriidat"
+  "Status Mismatches": "Tilaristiriidat",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit on %s. Aseta se vähintään 256 MB:iin tai pyydä verkkopalveluntarjoajaasi muuttamaan se.",
+  "People Cleanup": "Henkilöiden siivous"
 }

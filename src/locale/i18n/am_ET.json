@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "የጊዜ ዞኖችን በማነፃፀር...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "የመድረሻ ማውጫ አይገኝም። ChurchCRM በትክክል መጫኑን ያረጋግጡ።",
   "Does not match system config": "ከሥርዓት ውቅር ጋር አይዛመድም",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "የተወረደው መልቀቂያ ፋይል ባዶ ነው። ይህ ምናልባት በኔትወርክ ችግር ወይም የGitHub ፍጥነት ገደብ ሊሆን ይችላል። ቆየት ብለው እንደገና ሞክሩ።",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "ማውጣት ተጠናቀቀ ነገር ግን የማሻሻያ ፋይሎች አልተገኙም። የማሻሻያ ማህደሩ ሊበላሽ ይችላል።",
   "Failed to apply upgrade. Please check the server logs for details.": "ማሻሻያን መተግበር አልተሳካም። ዝርዝሩ ለማወቅ የአገልጋዩ ምዝግብ ማስታወሻ ያረጋግጡ።",
   "Failed to create Upgrade directory. Please check file permissions.": "የማሻሻያ ማውጫ መፍጠር አልተሳካም። የፋይል ፍቃዶቹን ያረጋግጡ።",
@@ -1984,7 +1983,6 @@
   "Download": "ወረደ",
   "Download CSV Template": "CSV ሕጋዊ ዝርዝር",
   "Drag and drop your CSV file here": "CSV ሰነድ ሳቅ ወ ይልክ ዴ",
-  "Duplicates": "ሰናየ",
   "Each person can have their own email and mobile number.": "ሥነ ሰው ራሳቸው ኢሜይል ወ ሞባይል ቁጥር ሊሁ።",
   "Edit Class": "ክፍል ርድ",
   "Edit Form": "ቅጽ ወስ",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "በቡድን አባል ላይ ሙሉ ባህሪያት ወስ",
   "Email Families": "ቤተሰቦች ወደ ኢሜል ላክ",
   "Email Settings": "ኢሜል ቅንብሮች",
-  "Email Tools": "ኢሜል መሳሪያዎች",
   "Empty": "ባዶ",
   "Enable HTTPS": "HTTPS ነቅል",
   "Enable Plugins": "ተራ ስርዓቶች ነቅል",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "የደብዳቤ ቅንብሮች በተሳካ ሁኔታ ተቀምጠዋል",
   "Enable email below, then configure your SMTP server.": "ከታች ደብዳቤን ያንቁ፣ ከዚያ የወጪ ደብዳቤ አገልጋይ ያዋቅሩ።",
   "Every email ChurchCRM sent, newest first": "ChurchCRM የላካቸው ደብዳቤዎች ሁሉ፣ አዲሱ መጀመሪያ",
-  "Find duplicate addresses and people with no email": "የተደጋገሙ አድራሻዎችን እና ደብዳቤ የሌላቸውን ሰዎች ፈልግ",
   "General": "አጠቃላይ",
   "SMTP Server": "የወጪ ደብዳቤ አገልጋይ",
   "SMTP and delivery settings": "የወጪ ደብዳቤ እና የማድረስ ቅንብሮች",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "ምንም ነገር አልገባም። እነዚህን ረድፎች በፋይልዎ ውስጥ ያርሙ እና እንደገና ይላኩት።",
   "Person is active, but their family is deactivated": "ግለሰቡ ንቁ ነው፣ ነገር ግን ቤተሰቡ ተቋርጧል",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "ረድፍ %d፣ ዓምድ \"%s\" (የውጫዊ ቤተሰብ መለያ): %d ቁምፊዎች፣ ገደቡ %d ነው።",
-  "Status Mismatches": "የሁኔታ አለመስማማቶች"
+  "Status Mismatches": "የሁኔታ አለመስማማቶች",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "የPHP memory_limit %s ነው። ቢያንስ ወደ 256 MB ያዘጋጁት፣ ወይም የድረ ገጽ አስተናጋጅዎ እንዲቀይረው ይጠይቁ።",
+  "People Cleanup": "የሰዎች ማጽዳት"
 }

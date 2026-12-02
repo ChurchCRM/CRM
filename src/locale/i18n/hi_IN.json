@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "समय क्षेत्रों की तुलना हो रही है...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "गंतव्य डायरेक्टरी मौजूद नहीं है। कृपया सत्यापित करें कि ChurchCRM सही ढंग से स्थापित है।",
   "Does not match system config": "सिस्टम कॉन्फ़िग से मेल नहीं खाता",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "डाउनलोड की गई रिलीज़ फ़ाइल खाली है। यह नेटवर्क समस्याओं या GitHub दर सीमा के कारण हो सकता है। कृपया बाद में पुनः प्रयास करें।",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "निष्कर्षण पूर्ण हुआ लेकिन अपग्रेड फ़ाइलें नहीं मिलीं। अपग्रेड संग्रह दूषित हो सकता है।",
   "Failed to apply upgrade. Please check the server logs for details.": "अपग्रेड लागू करने में विफल। विवरण के लिए कृपया सर्वर लॉग देखें।",
   "Failed to create Upgrade directory. Please check file permissions.": "अपग्रेड डायरेक्टरी बनाने में विफल। कृपया फ़ाइल अनुमतियां जांचें।",
@@ -1984,7 +1983,6 @@
   "Download": "डाउनलोड",
   "Download CSV Template": "CSV टेम्पलेट डाउनलोड करें",
   "Drag and drop your CSV file here": "अपनी CSV फ़ाइल यहाँ खींचें और छोड़ें",
-  "Duplicates": "डुप्लिकेट",
   "Each person can have their own email and mobile number.": "प्रत्येक व्यक्ति का अपना ईमेल और मोबाइल नंबर हो सकता है।",
   "Edit Class": "कक्षा संपादित करें",
   "Edit Form": "फ़ॉर्म संपादित करें",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "समूह सदस्य की कस्टम विशेषताएँ संपादित करें",
   "Email Families": "परिवारों को ईमेल करें",
   "Email Settings": "ईमेल सेटिंग्स",
-  "Email Tools": "ईमेल उपकरण",
   "Empty": "खाली",
   "Enable HTTPS": "HTTPS सक्षम करें",
   "Enable Plugins": "प्लगइन सक्षम करें",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "ईमेल सेटिंग सफलतापूर्वक सहेजी गई",
   "Enable email below, then configure your SMTP server.": "नीचे ईमेल चालू करें, फिर अपना एसएमटीपी सेवक यंत्र व्यवस्थित करें।",
   "Every email ChurchCRM sent, newest first": "ChurchCRM द्वारा भेजा गया प्रत्येक ईमेल, नया पहले",
-  "Find duplicate addresses and people with no email": "दोहरे पते और बिना ईमेल वाले लोग खोजें",
   "General": "सामान्य",
   "SMTP Server": "एसएमटीपी सेवक यंत्र",
   "SMTP and delivery settings": "एसएमटीपी और वितरण सेटिंग",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "कुछ भी आयात नहीं किया गया। अपनी फ़ाइल में इन पंक्तियों को ठीक करें और उसे पुनः अपलोड करें।",
   "Person is active, but their family is deactivated": "व्यक्ति सक्रिय है, लेकिन उसका परिवार निष्क्रिय किया गया है",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "पंक्ति %d, कॉलम \"%s\" (बाहरी परिवार आईडी): %d अक्षर, सीमा %d है।",
-  "Status Mismatches": "स्थिति बेमेल"
+  "Status Mismatches": "स्थिति बेमेल",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s है। इसे कम से कम 256 MB पर सेट करें, या अपने वेब होस्ट से इसे बदलने के लिए कहें।",
+  "People Cleanup": "लोगों की सफ़ाई"
 }

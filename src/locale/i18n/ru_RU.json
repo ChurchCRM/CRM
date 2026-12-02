@@ -1612,7 +1612,6 @@
   "Comparing timezones...": "Сравнение часовых поясов...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Целевой каталог не существует. Убедитесь, что ChurchCRM установлен правильно.",
   "Does not match system config": "Не соответствует конфигурации системы",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Загруженный файл релиза пуст. Это может быть связано с проблемами сети или ограничением скорости GitHub. Попробуйте позже.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Извлечение завершено, но файлы обновления не найдены. Архив обновления может быть поврежден.",
   "Failed to apply upgrade. Please check the server logs for details.": "Не удалось применить обновление. Проверьте журналы сервера для получения подробностей.",
   "Failed to create Upgrade directory. Please check file permissions.": "Не удалось создать каталог обновления. Проверьте права доступа к файлам.",
@@ -2002,7 +2001,6 @@
   "Download": "Скачать",
   "Download CSV Template": "Скачать шаблон CSV",
   "Drag and drop your CSV file here": "Перетащите файл CSV сюда",
-  "Duplicates": "Дубликаты",
   "Each person can have their own email and mobile number.": "У каждого человека может быть собственный email и номер мобильного.",
   "Edit Class": "Редактировать класс",
   "Edit Form": "Редактировать форму",
@@ -2011,7 +2009,6 @@
   "Edit custom properties for a group member": "Редактировать настраиваемые свойства участника группы",
   "Email Families": "Написать семьям",
   "Email Settings": "Настройки email",
-  "Email Tools": "Инструменты email",
   "Empty": "Пусто",
   "Enable HTTPS": "Включить HTTPS",
   "Enable Plugins": "Включить плагины",
@@ -5444,7 +5441,6 @@
   "Email settings saved successfully": "Настройки почты сохранены",
   "Enable email below, then configure your SMTP server.": "Включите почту ниже, затем настройте сервер исходящей почты.",
   "Every email ChurchCRM sent, newest first": "Все письма, отправленные ChurchCRM, сначала новые",
-  "Find duplicate addresses and people with no email": "Найти повторяющиеся адреса и людей без почты",
   "General": "Общие",
   "SMTP Server": "Сервер исходящей почты",
   "SMTP and delivery settings": "Исходящая почта и настройки доставки",
@@ -7218,5 +7214,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Ничего не было импортировано. Исправьте эти строки в файле и загрузите его снова.",
   "Person is active, but their family is deactivated": "Человек активен, но его семья деактивирована",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Строка %d, столбец \"%s\" (Внешний идентификатор семьи): %d символов, ограничение — %d.",
-  "Status Mismatches": "Несоответствия статуса"
+  "Status Mismatches": "Несоответствия статуса",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit равен %s. Установите его как минимум на 256 MB или попросите вашего веб-хоста изменить его.",
+  "People Cleanup": "Очистка людей"
 }

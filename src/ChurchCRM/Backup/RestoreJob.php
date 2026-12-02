@@ -31,7 +31,7 @@ class RestoreJob extends JobBase
     public function __construct()
     {
         LoggerUtils::getAppLogger()->info('Beginning to process incoming archive for restoration');
-        if ($this->isIncomingFileFailed()) {
+        if ($this->isIncomingFileFailed() || ($_FILES['restoreFile']['error'] ?? null) === UPLOAD_ERR_INI_SIZE) {
             $message = 'The selected file exceeds this servers maximum upload size of: ' . SystemService::getMaxUploadFileSize();
             LoggerUtils::getAppLogger()->error($message);
 
@@ -246,9 +246,14 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->debug('Decompressing gzipped SQL file: ' . $this->RestoreFile);
         $sqlFile = sys_get_temp_dir() . '/churchcrm_restore_sql_' . bin2hex(random_bytes(8)) . '.sql';
-        file_put_contents($sqlFile, gzdecode(file_get_contents($this->RestoreFile)));
-        $this->restoreSQLBackup($sqlFile);
-        unlink($sqlFile);
+        try {
+            GzipFile::decompress($this->RestoreFile->getPathname(), $sqlFile);
+            $this->restoreSQLBackup($sqlFile);
+        } finally {
+            if (file_exists($sqlFile)) {
+                unlink($sqlFile);
+            }
+        }
     }
 
     private function postRestoreCleanup(): void
@@ -285,6 +290,10 @@ class RestoreJob extends JobBase
      */
     private function getUserFacingError(\Throwable $ex): string
     {
+        if ($ex instanceof GzipException) {
+            return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
+        }
+
         $message = $ex->getMessage();
 
         // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.

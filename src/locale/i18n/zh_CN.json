@@ -1591,7 +1591,6 @@
   "Comparing timezones...": "正在比较时区...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "目标目录不存在。请验证ChurchCRM是否正确安装。",
   "Does not match system config": "与系统配置不匹配",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "下载的发布文件为空。这可能是由于网络问题或GitHub速率限制。请稍后重试。",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "提取完成但未找到升级文件。升级存档可能已损坏。",
   "Failed to apply upgrade. Please check the server logs for details.": "应用升级失败。请检查服务器日志获取详情。",
   "Failed to create Upgrade directory. Please check file permissions.": "创建升级目录失败。请检查文件权限。",
@@ -1975,7 +1974,6 @@
   "Download": "下载",
   "Download CSV Template": "下载 CSV 模板",
   "Drag and drop your CSV file here": "在此拖放您的 CSV 文件",
-  "Duplicates": "重复项",
   "Each person can have their own email and mobile number.": "每个人可以拥有自己的电子邮件和手机号码。",
   "Edit Class": "编辑课程",
   "Edit Form": "编辑表单",
@@ -1984,7 +1982,6 @@
   "Edit custom properties for a group member": "编辑小组成员的自定义属性",
   "Email Families": "发送邮件给家庭",
   "Email Settings": "邮件设置",
-  "Email Tools": "邮件工具",
   "Empty": "空",
   "Enable HTTPS": "启用 HTTPS",
   "Enable Plugins": "启用插件",
@@ -5360,7 +5357,6 @@
   "Email settings saved successfully": "电子邮件设置已保存",
   "Enable email below, then configure your SMTP server.": "请先在下方启用电子邮件，然后配置 SMTP 服务器。",
   "Every email ChurchCRM sent, newest first": "ChurchCRM 发送的全部邮件，最新的在前",
-  "Find duplicate addresses and people with no email": "查找重复的地址，以及没有电子邮件的人",
   "General": "常规",
   "SMTP Server": "SMTP 服务器",
   "SMTP and delivery settings": "SMTP 与发送设置",
@@ -7113,5 +7109,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "未导入任何内容。请更正文件中这些行，然后重新上传。",
   "Person is active, but their family is deactivated": "人员处于活跃状态，但其家庭已停用",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "第 %d 行，列 \"%s\"（外部家庭ID）：%d 个字符，上限为 %d 个字符。",
-  "Status Mismatches": "状态不一致"
+  "Status Mismatches": "状态不一致",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit 是 %s。请将其设置为至少 256 MB，或请您的网络主机商更改它。",
+  "People Cleanup": "人员清理"
 }
