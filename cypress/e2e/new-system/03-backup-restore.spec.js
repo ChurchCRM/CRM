@@ -142,9 +142,14 @@ describe('03 - Backup and Restore', () => {
             
             // Click restore button
             cy.get('#submitRestore').click();
-            
-            // Should show progress
-            cy.get('#statusRunning', { timeout: 10000 }).should('be.visible');
+
+            // Note: #statusRunning may flash so fast we can't see it (or
+            // toggle before Cypress polls), so do not assert on it - the
+            // backup test in this file already follows that rule. Asserting
+            // it timed out after 10s on master runs 46839986081 and
+            // 46925251661 even though the restore itself succeeded (Step 8
+            // verified the restored data). Wait for the completion signal
+            // below instead.
             
             // Wait for restore to complete - this redirects to login after success.
             // The success modal appears briefly then the page redirects via a
