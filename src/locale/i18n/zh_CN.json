@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "第 %d 行，列 \"%s\"（外部家庭ID）：%d 个字符，上限为 %d 个字符。",
   "Status Mismatches": "状态不一致",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit 是 %s。请将其设置为至少 256 MB，或请您的网络主机商更改它。",
-  "People Cleanup": "人员清理"
+  "People Cleanup": "人员清理",
+  "It cannot be restored through this server until the limit is raised.": "在提高限制之前，无法通过此服务器还原它。",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "还原失败：压缩的备份文件已损坏或不完整。数据库未被更改。",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "在 php.ini 或您的主机控制面板中，将 %s 和 %s 设置为大于文件大小，然后重启网络服务器。在 Docker 中，将一个 .ini 文件添加到 %s。",
+  "This backup is larger than this server's upload limit of %s": "此备份大于此服务器 %s 的上传限制"
 }

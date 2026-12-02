@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Ry %d, kolom \"%s\" (Eksterne gesin-ID): %d karakters, die limiet is %d.",
   "Status Mismatches": "Statuswanpassings",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit is %s. Stel dit op ten minste 256 MB, of vra jou webgasheer om dit te verander.",
-  "People Cleanup": "Mense-opruiming"
+  "People Cleanup": "Mense-opruiming",
+  "It cannot be restored through this server until the limit is raised.": "Dit kan nie deur hierdie bediener herstel word totdat die limiet verhoog is nie.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Herstel het misluk: die saamgeperste rugsteunlêer is beskadig of onvolledig. Die databasis is nie verander nie.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Stel %s en %s bo die grootte van die lêer in php.ini of jou gasheerbeheerpaneel, en herbegin dan die webbediener. In Docker, voeg 'n .ini-lêer by %s.",
+  "This backup is larger than this server's upload limit of %s": "Hierdie rugsteun is groter as hierdie bediener se oplaaillimiet van %s"
 }

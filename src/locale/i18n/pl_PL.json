@@ -7180,5 +7180,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Wiersz %d, kolumna \"%s\" (Zewnętrzny identyfikator rodziny): %d znaków, limit wynosi %d.",
   "Status Mismatches": "Niezgodności statusów",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit wynosi %s. Ustaw go na co najmniej 256 MB lub poproś swojego dostawcę hostingu o jego zmianę.",
-  "People Cleanup": "Czyszczenie osób"
+  "People Cleanup": "Czyszczenie osób",
+  "It cannot be restored through this server until the limit is raised.": "Nie można jej przywrócić za pośrednictwem tego serwera, dopóki limit nie zostanie podniesiony.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Przywracanie nie powiodło się: skompresowany plik kopii zapasowej jest uszkodzony lub niekompletny. Baza danych nie została zmieniona.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Ustaw %s i %s powyżej rozmiaru pliku w php.ini lub w panelu sterowania hostingu, a następnie zrestartuj serwer WWW. W Docker dodaj plik .ini do %s.",
+  "This backup is larger than this server's upload limit of %s": "Ta kopia zapasowa jest większa niż limit przesyłania tego serwera wynoszący %s"
 }

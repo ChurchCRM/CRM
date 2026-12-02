@@ -7110,5 +7110,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Hàng %d, cột \"%s\" (ID Gia đình Bên Ngoài): %d ký tự, giới hạn là %d.",
   "Status Mismatches": "Trạng thái Không Khớp",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit là %s. Hãy đặt nó thành ít nhất 256 MB, hoặc yêu cầu nhà cung cấp dịch vụ lưu trữ web của bạn thay đổi nó.",
-  "People Cleanup": "Dọn dẹp mọi người"
+  "People Cleanup": "Dọn dẹp mọi người",
+  "It cannot be restored through this server until the limit is raised.": "Không thể khôi phục qua máy chủ này cho đến khi giới hạn được nâng lên.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Khôi phục thất bại: tệp sao lưu đã nén bị hỏng hoặc không đầy đủ. Cơ sở dữ liệu không bị thay đổi.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Đặt %s và %s cao hơn kích thước của tệp trong php.ini hoặc bảng điều khiển lưu trữ của bạn, sau đó khởi động lại máy chủ web. Trong Docker, hãy thêm tệp .ini vào %s.",
+  "This backup is larger than this server's upload limit of %s": "Bản sao lưu này lớn hơn giới hạn tải lên của máy chủ này là %s"
 }

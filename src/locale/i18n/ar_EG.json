@@ -7285,5 +7285,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "الصف %d، العمود \"%s\" (معرّف الأسرة الخارجي): %d حرفًا، والحد هو %d.",
   "Status Mismatches": "عدم تطابق الحالات",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit هو %s. حددوه بـ 256 MB على الأقل، أو اطلبوا من مضيف الويب لديكم تغييره.",
-  "People Cleanup": "تنظيف الأشخاص"
+  "People Cleanup": "تنظيف الأشخاص",
+  "It cannot be restored through this server until the limit is raised.": "لا يمكن استعادته عبر هذا الخادم حتى يتم رفع الحد.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "فشلت الاستعادة: ملف النسخة الاحتياطية المضغوط تالف أو غير مكتمل. لم يتم تغيير قاعدة البيانات.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "عيّن %s و%s أعلى من حجم الملف في php.ini أو في لوحة تحكم الاستضافة الخاصة بك، ثم أعد تشغيل خادم الويب. في Docker، أضف ملف .ini إلى %s.",
+  "This backup is larger than this server's upload limit of %s": "هذه النسخة الاحتياطية أكبر من حد الرفع لهذا الخادم البالغ %s"
 }

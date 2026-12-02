@@ -7180,5 +7180,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rândul %d, coloana \"%s\" (ID extern al familiei): %d caractere, limita este %d.",
   "Status Mismatches": "Neconcordanțe de statut",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit este %s. Setați-o la cel puțin 256 MB sau cereți furnizorului de găzduire să o modifice.",
-  "People Cleanup": "Curățare persoane"
+  "People Cleanup": "Curățare persoane",
+  "It cannot be restored through this server until the limit is raised.": "Nu poate fi restaurat prin acest server până când limita nu este mărită.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Restaurarea a eșuat: fișierul de copie de rezervă comprimat este deteriorat sau incomplet. Baza de date nu a fost modificată.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Setați %s și %s peste dimensiunea fișierului în php.ini sau în panoul de control al găzduirii, apoi reporniți serverul web. În Docker, adăugați un fișier .ini la %s.",
+  "This backup is larger than this server's upload limit of %s": "Această copie de rezervă este mai mare decât limita de încărcare de %s a acestui server"
 }

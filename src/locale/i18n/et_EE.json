@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rida %d, veerg \"%s\" (Välise perekonna ID): %d märki, piirang on %d.",
   "Status Mismatches": "Oleku mittevastavused",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit on %s. Sea selle väärtuseks vähemalt 256 MB või palu veebimajutajal seda muuta.",
-  "People Cleanup": "Inimeste puhastamine"
+  "People Cleanup": "Inimeste puhastamine",
+  "It cannot be restored through this server until the limit is raised.": "Seda ei saa selle serveri kaudu taastada enne, kui piirangut on tõstetud.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Taastamine ebaõnnestus: tihendatud varukoopiafail on kahjustatud või mittetäielik. Andmebaasi ei muudetud.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Seadke %s ja %s php.ini-s või oma hostingu juhtpaneelil faili suurusest suuremaks ning taaskäivitage seejärel veebiserver. Dockeris lisage .ini-fail asukohta %s.",
+  "This backup is larger than this server's upload limit of %s": "See varukoopia on suurem kui selle serveri üleslaadimispiirang %s"
 }

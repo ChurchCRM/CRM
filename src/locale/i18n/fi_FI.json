@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rivi %d, sarake \"%s\" (Ulkoinen perhetunnus): %d merkkiä, raja on %d.",
   "Status Mismatches": "Tilaristiriidat",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit on %s. Aseta se vähintään 256 MB:iin tai pyydä verkkopalveluntarjoajaasi muuttamaan se.",
-  "People Cleanup": "Henkilöiden siivous"
+  "People Cleanup": "Henkilöiden siivous",
+  "It cannot be restored through this server until the limit is raised.": "Sitä ei voi palauttaa tämän palvelimen kautta, ennen kuin rajaa on nostettu.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Palautus epäonnistui: pakattu varmuuskopiotiedosto on vahingoittunut tai epätäydellinen. Tietokantaa ei muutettu.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Aseta %s ja %s php.ini-tiedostossa tai hosting-hallintapaneelissasi tiedoston kokoa suuremmiksi ja käynnistä sitten web-palvelin uudelleen. Dockerissa lisää .ini-tiedosto kohteeseen %s.",
+  "This backup is larger than this server's upload limit of %s": "Tämä varmuuskopio on suurempi kuin tämän palvelimen latausraja %s"
 }

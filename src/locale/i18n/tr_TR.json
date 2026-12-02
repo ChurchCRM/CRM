@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Satır %d, sütun \"%s\" (Harici Aile Kimliği): %d karakter, sınır %d.",
   "Status Mismatches": "Durum Uyuşmazlıkları",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s değerindedir. Bunu en az 256 MB olarak ayarlayın veya web barındırıcınızdan değiştirmesini isteyin.",
-  "People Cleanup": "İnsanlar Temizliği"
+  "People Cleanup": "İnsanlar Temizliği",
+  "It cannot be restored through this server until the limit is raised.": "Sınır yükseltilene kadar bu sunucu üzerinden geri yüklenemez.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Geri yükleme başarısız oldu: sıkıştırılmış yedek dosyası hasarlı veya eksik. Veritabanı değiştirilmedi.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini dosyasında veya barındırma kontrol panelinizde %s ve %s değerlerini dosyanın boyutundan daha büyük olacak şekilde ayarlayın, ardından web sunucusunu yeniden başlatın. Docker'da, %s konumuna bir .ini dosyası ekleyin.",
+  "This backup is larger than this server's upload limit of %s": "Bu yedek, bu sunucunun %s olan yükleme sınırından daha büyük"
 }

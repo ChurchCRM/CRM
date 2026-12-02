@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "שורה %d, עמודה \"%s\" (מזהה משפחה חיצוני): %d תווים, המגבלה היא %d.",
   "Status Mismatches": "אי-התאמות סטטוס",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit הוא %s. הגדירו אותו ל-256 MB לפחות, או בקשו ממארח האינטרנט שלכם לשנות אותו.",
-  "People Cleanup": "ניקוי אנשים"
+  "People Cleanup": "ניקוי אנשים",
+  "It cannot be restored through this server until the limit is raised.": "לא ניתן לשחזר אותו דרך שרת זה עד שהמגבלה תוגדל.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "השחזור נכשל: קובץ הגיבוי הדחוס פגום או חלקי. מסד הנתונים לא שונה.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "הגדירו את %s ואת %s מעל גודל הקובץ ב-php.ini או בלוח הבקרה של האחסון שלכם, ולאחר מכן הפעילו מחדש את שרת האינטרנט. ב-Docker, הוסיפו קובץ .ini אל %s.",
+  "This backup is larger than this server's upload limit of %s": "גיבוי זה גדול ממגבלת ההעלאה של שרת זה, שהיא %s"
 }

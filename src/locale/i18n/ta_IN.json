@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "வரிசை %d, நெடுவரிசை \"%s\" (வெளிப்புற குடும்ப ஐடி): %d எழுத்துகள், வரம்பு %d ஆகும்.",
   "Status Mismatches": "நிலை பொருத்தமின்மைகள்",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s ஆகும். இதைக் குறைந்தது 256 MB ஆக அமைக்கவும், அல்லது உங்கள் வலை ஹோஸ்டிடம் இதை மாற்றுமாறு கேட்கவும்.",
-  "People Cleanup": "மக்கள் சுத்தம் செய்தல்"
+  "People Cleanup": "மக்கள் சுத்தம் செய்தல்",
+  "It cannot be restored through this server until the limit is raised.": "வரம்பு உயர்த்தப்படும் வரை இந்த சேவையகம் வழியாக இதை மீட்டெடுக்க முடியாது.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "மீட்டெடுப்பு தோல்வியடைந்தது: சுருக்கப்பட்ட காப்புப்பிரதி கோப்பு சேதமடைந்துள்ளது அல்லது முழுமையடையவில்லை. தரவுத்தளம் மாற்றப்படவில்லை.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini அல்லது உங்கள் ஹோஸ்டிங் கட்டுப்பாட்டுப் பலகத்தில் %s மற்றும் %s ஆகியவற்றை கோப்பின் அளவை விட அதிகமாக அமைத்து, பின்னர் இணைய சேவையகத்தை மறுதொடக்கம் செய்யவும். Docker இல், ஒரு .ini கோப்பை %s இல் சேர்க்கவும்.",
+  "This backup is larger than this server's upload limit of %s": "இந்த காப்புப்பிரதி இந்த சேவையகத்தின் பதிவேற்ற வரம்பான %s ஐ விட பெரியது"
 }

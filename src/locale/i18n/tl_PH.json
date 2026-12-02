@@ -7145,5 +7145,9 @@
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Row %d, column \"%s\" (External na ID ng Pamilya): %d karakter, ang limitasyon ay %d.",
   "Status Mismatches": "Mga Hindi Pagtutugma ng Katayuan",
   "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "Ang PHP memory_limit ay %s. Itakda ito sa hindi bababa sa 256 MB, o hilingin sa iyong web host na baguhin ito.",
-  "People Cleanup": "Paglilinis ng mga Tao"
+  "People Cleanup": "Paglilinis ng mga Tao",
+  "It cannot be restored through this server until the limit is raised.": "Hindi ito mai-restore sa pamamagitan ng server na ito hangga't hindi itinataas ang limitasyon.",
+  "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Nabigo ang pag-restore: ang naka-compress na backup file ay sira o hindi kumpleto. Hindi nabago ang database.",
+  "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Itakda ang %s at %s nang mas mataas sa sukat ng file sa php.ini o sa iyong hosting control panel, pagkatapos ay i-restart ang web server. Sa Docker, magdagdag ng .ini file sa %s.",
+  "This backup is larger than this server's upload limit of %s": "Mas malaki ang backup na ito kaysa sa limitasyon ng upload ng server na ito na %s"
 }
