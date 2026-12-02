@@ -34,11 +34,9 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->post('/directory', 'postPeopleDirectory');
 })->add(StaffRoleAuthMiddleware::class);
 
-/**
- * @return array<int, array{href: string, title: string, description: string}>
- */
-function peopleReportLinks(): array
+function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
 {
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $links = [
         [
             'href' => '/DirectoryReports.php',
@@ -52,21 +50,26 @@ function peopleReportLinks(): array
         ],
     ];
 
-    if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
-        $links[] = [
+    $user = AuthenticationManager::getCurrentUser();
+    $cleanupLinks = [];
+    if ($user->isEditRecordsEnabled()) {
+        $cleanupLinks[] = [
             'href' => '/people/reports/status-mismatches',
             'title' => gettext('Status Mismatches'),
             'description' => gettext('Families and people whose active status disagrees'),
         ];
     }
-
-    return $links;
-}
-
-function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
-{
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
-    $links = peopleReportLinks();
+    if ($user->isEmailEnabled()) {
+        $cleanupLinks[] = [
+            'href' => '/people/email/duplicate',
+            'title' => gettext('Duplicate Emails'),
+        ];
+        $cleanupLinks[] = [
+            'href' => '/people/email/missing',
+            'title' => gettext('People Without Emails'),
+            'description' => gettext('People with no personal or work email on record'),
+        ];
+    }
 
     foreach ((new PeopleReportService())->getReports() as $slug => $report) {
         $links[] = [
@@ -87,6 +90,7 @@ function getPeopleReportsIndex(Request $request, Response $response, array $args
             [gettext('People Reports')],
         ]),
         'links' => $links,
+        'cleanupLinks' => $cleanupLinks,
     ]);
 }
 
