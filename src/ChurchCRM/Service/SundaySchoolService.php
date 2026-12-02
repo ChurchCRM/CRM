@@ -265,78 +265,6 @@ class SundaySchoolService
         return ['Male' => $boys, 'Female' => $girls, 'Other' => $unknown];
     }
 
-    public function getKidsBirthdayMonth(string $groupId): array
-    {
-        $kids = $this->getClassByRole($groupId, 'Student');
-        $Jan = 0;
-        $Feb = 0;
-        $Mar = 0;
-        $Apr = 0;
-        $May = 0;
-        $June = 0;
-        $July = 0;
-        $Aug = 0;
-        $Sept = 0;
-        $Oct = 0;
-        $Nov = 0;
-        $Dec = 0;
-
-        foreach ($kids as $kid) {
-            switch ($kid->getBirthMonth()) {
-                case 1:
-                    $Jan++;
-                    break;
-                case 2:
-                    $Feb++;
-                    break;
-                case 3:
-                    $Mar++;
-                    break;
-                case 4:
-                    $Apr++;
-                    break;
-                case 5:
-                    $May++;
-                    break;
-                case 6:
-                    $June++;
-                    break;
-                case 7:
-                    $July++;
-                    break;
-                case 8:
-                    $Aug++;
-                    break;
-                case 9:
-                    $Sept++;
-                    break;
-                case 10:
-                    $Oct++;
-                    break;
-                case 11:
-                    $Nov++;
-                    break;
-                case 12:
-                    $Dec++;
-                    break;
-            }
-        }
-
-        return ['Jan'   => $Jan,
-            'Feb'       => $Feb,
-            'Mar'       => $Mar,
-            'Apr'       => $Apr,
-            'May'       => $May,
-            'June'      => $June,
-            'July'      => $July,
-            'Aug'       => $Aug,
-            'Sept'      => $Sept,
-            'Oct'       => $Oct,
-            'Nov'       => $Nov,
-            'Dec'       => $Dec,
-        ];
-    }
-
     /**
      * @return array<int, array<string, mixed>>
      */
@@ -393,6 +321,7 @@ class SundaySchoolService
                 'birthDay'    => $kid->getBirthDay(),
                 'birthMonth'  => $kid->getBirthMonth(),
                 'birthYear'   => $kid->getBirthYear(),
+                'birthdayIn'  => $kid->daysUntilBirthday(7),
                 'mobilePhone' => $kid->getCellPhone(),
                 'hideAge'     => $kid->hideAge(),
                 'homePhone'   => $fam?->getHomePhone(),
