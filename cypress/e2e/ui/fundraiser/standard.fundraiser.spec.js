@@ -135,6 +135,55 @@ describe("Fund Raiser", () => {
     // Paddle numbers
     // -----------------------------------------------------------------------
 
+    it("suggests an unused paddle number and rejects one another buyer holds", () => {
+        cy.request({
+            method: "POST",
+            url: "/api/fundraisers",
+            body: { title: "CY Paddle Numbers" },
+            headers: { "Content-Type": "application/json" },
+        }).then((res) => {
+            const editor = `/fundraiser/${res.body.fundraiser.id}/paddle-numbers/editor`;
+            const savePaddle = (url, num, perId) =>
+                cy.request(url).then((page) =>
+                    cy.request({
+                        method: "POST",
+                        url,
+                        form: true,
+                        followRedirect: false,
+                        body: {
+                            csrf_token: extractCsrf(page.body),
+                            Num: num,
+                            PerID: perId,
+                            PaddleNumSubmit: "Save",
+                        },
+                    }),
+                );
+
+            savePaddle(editor, "2", "2");
+            savePaddle(editor, "3", "4").then((created) => {
+                const paddleId = created.headers.location.match(/\/editor\/(\d+)$/)[1];
+
+                cy.visit(editor);
+                cy.get("#Num").should("have.value", "4");
+
+                savePaddle(editor, "2", "6").then((post) => {
+                    expect(post.status).to.eq(302);
+                    expect(post.headers.location).to.match(/\/paddle-numbers\/editor$/);
+                });
+                cy.request(editor).its("body").should("include", "Buyer number 2 is already taken in this fundraiser.");
+
+                savePaddle(`${editor}/${paddleId}`, "2", "4").then((post) => {
+                    expect(post.status).to.eq(302);
+                    expect(post.headers.location).to.match(new RegExp(`/paddle-numbers/editor/${paddleId}$`));
+                });
+                cy.request(`${editor}/${paddleId}`).then((page) => {
+                    expect(page.body).to.include("Buyer number 2 is already taken in this fundraiser.");
+                    expect(page.body).to.match(/id="Num" value="3"/);
+                });
+            });
+        });
+    });
+
     // -----------------------------------------------------------------------
     // Paddle reassignment (ORM conversion regression — was raw SQL/RunQuery)
     // -----------------------------------------------------------------------
