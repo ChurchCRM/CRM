@@ -2576,7 +2576,6 @@
   "Create today's class event and link it to this class for kiosk check-in": "Loo tänane tunni sündmus ja seo see kioski registreerimiseks selle klassiga",
   "Creating backup...": "Varukoopia loomine...",
   "Database + uploaded photos (larger)": "Andmebaas + üleslaaditud fotod (suurem)",
-  "Database dump only (.sql)": "Ainult andmebaasi dump (.sql)",
   "Destructive Operation": "Hävitav toiming",
   "Edit a category name and click Save, or use the trash icon to remove. New rows are added via the bottom field.": "Muutke kategooria nime ja klõpsake Salvesta, või kasutage eemaldamiseks prügikasti ikooni. Uued read lisatakse alumise välja kaudu.",
   "End Time": "Lõpuaeg",
