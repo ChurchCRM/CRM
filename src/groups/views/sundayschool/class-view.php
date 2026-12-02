@@ -224,27 +224,27 @@ if ($bCanManageGroups) {
                 <h5 class="card-title mb-0"><i class="fa-solid fa-person-chalkboard me-2"></i><?= gettext('Teachers') ?></h5>
                 <span class="badge bg-success-lt text-success ms-2"><?= $teacherCount ?></span>
             </div>
-            <div class="list-group list-group-flush">
+            <div class="card-body py-2">
+                <div class="row g-2">
                 <?php foreach ($rsTeachers as $teacher):
                     $phone = $teacher->getCellPhone() ?: $teacher->getHomePhone();
                 ?>
-                <div class="list-group-item p-3 ss-member" data-person-id="<?= $teacher->getId() ?>" data-role="Teacher">
-                    <div class="row align-items-center">
+                <div class="col-md-6 ss-member" data-person-id="<?= $teacher->getId() ?>" data-role="Teacher">
+                    <div class="row g-2 align-items-center flex-nowrap">
                         <div class="col-auto">
                             <a href="<?= $teacher->getViewURI() ?>">
-                                <span class="avatar avatar-md">
+                                <span class="avatar avatar-sm">
                                     <img data-image-entity-type="person" data-image-entity-id="<?= $teacher->getId() ?>"
                                          alt="<?= InputUtils::escapeAttribute($teacher->getFirstName() . ' ' . $teacher->getLastName()) ?>" />
                                 </span>
                             </a>
                         </div>
-                        <div class="col">
+                        <div class="col text-truncate">
                             <a href="<?= $teacher->getViewURI() ?>">
                                 <strong><?= InputUtils::escapeHTML($teacher->getFirstName() . ' ' . $teacher->getLastName()) ?></strong>
                             </a>
-                            <div class="text-body-secondary small"><?= gettext('Teacher') ?></div>
                         </div>
-                        <div class="col-auto d-flex gap-2">
+                        <div class="col-auto d-flex gap-1">
                             <?php if ($teacher->getEmail() && $canEmail): ?>
                             <button type="button" class="btn btn-sm btn-ghost-primary"
                                     data-email-composer
@@ -269,6 +269,7 @@ if ($bCanManageGroups) {
                     </div>
                 </div>
                 <?php endforeach; ?>
+                </div>
             </div>
         </div>
         <?php endif; ?>
