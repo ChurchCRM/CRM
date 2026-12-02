@@ -1413,6 +1413,19 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
         </div>
     <?php } ?>
+    <!-- External ID -->
+    <div class="card clearfix mt-3" id="external-id-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Form submit buttons -->
     <div class="d-flex gap-2 mt-4">
         <!-- Primary action: Save (green) -->

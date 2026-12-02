@@ -18,6 +18,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\GeoUtils;
@@ -183,6 +184,19 @@ class Person extends BasePerson implements PhotoInterface
 
         return (int) $this->getBirthMonth() === (int) $today->format('n')
             && (int) $this->getBirthDay() === (int) $today->format('j');
+    }
+
+    /** Days from today to the next birthday, or null when none falls within $within days. */
+    public function daysUntilBirthday(int $within, ?\DateTimeInterface $today = null): ?int
+    {
+        $today = \DateTimeImmutable::createFromInterface($today ?? DateTimeUtils::getToday());
+        for ($days = 0; $days <= $within; $days++) {
+            if ($this->isBirthdayToday($today->modify("+$days days"))) {
+                return $days;
+            }
+        }
+
+        return null;
     }
 
     public function getFormattedBirthDate()
