@@ -202,16 +202,19 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('switches the wizard language and keeps the installer’s entries', () => {
+            const typedPassword = 'temporary\\<"&password';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+            cy.intercept('POST', '**/setup/Language').as('setupLanguage');
             cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
             cy.contains('h1', 'Install ChurchCRM').should('be.visible');
-            fillDatabase({ port: '3307' });
+            fillDatabase({ port: '3307', password: typedPassword });
             cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
             cy.get('#URL').clear().type('https://example.org/crm/');
             cy.get('#ROOT_PATH').clear().type('/crm');
 
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
+            cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
             cy.title().should('include', 'Configuração');
             cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
             cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
@@ -220,7 +223,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_SERVER_PORT').should('have.value', '3307');
             cy.get('#DB_NAME').should('have.value', dbConfig.name);
             cy.get('#DB_USER').should('have.value', dbConfig.user);
-            cy.get('#DB_PASSWORD').should('have.value', dbConfig.password);
+            cy.get('#DB_PASSWORD').should('have.value', typedPassword);
             cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
             cy.get('#ROOT_PATH').should('have.value', '/crm');
             cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');

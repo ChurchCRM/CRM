@@ -644,54 +644,12 @@ window.moment = moment;
     const form = document.getElementById("setup-form");
     if (!form) return;
 
-    const localeSelect = document.getElementById("LOCALE");
-    const renderedSelection = localeSelect.value;
-    const storageKey = `churchcrm-setup-locale-switch:${rootPath}`;
-    const url = new URL(window.location.href);
-    const addressDisplay = document.getElementById("setup-url-display");
-    const advancedSettings = document.getElementById("advanced-settings-collapse");
-
-    try {
-      const saved = sessionStorage.getItem(storageKey);
-      sessionStorage.removeItem(storageKey);
-      if (saved && url.searchParams.get("locale") === renderedSelection) {
-        const { locale, values, advancedOpen } = JSON.parse(saved);
-        if (locale === renderedSelection) {
-          for (const id of SETUP_VALUE_FIELDS) {
-            form.elements.namedItem(id).value = values[id];
-          }
-          addressDisplay.textContent = values.URL;
-          if (advancedOpen) {
-            bootstrap.Collapse.getOrCreateInstance(advancedSettings, { toggle: false }).show();
-          }
-        }
-      }
-    } catch {
-      // Setup remains usable when browser storage is unavailable.
-    }
-
-    localeSelect.addEventListener("change", () => {
-      const locale = localeSelect.value;
-      url.searchParams.set("locale", locale);
-      try {
-        // Keep credentials in this tab for the reload. Only the locale goes in the URL.
-        const values = Object.fromEntries(SETUP_VALUE_FIELDS.map((id) => [id, form.elements.namedItem(id).value]));
-        sessionStorage.setItem(
-          storageKey,
-          JSON.stringify({ locale, values, advancedOpen: advancedSettings.classList.contains("show") }),
-        );
-      } catch {
-        localeSelect.value = renderedSelection;
-        return;
-      }
-      window.location.replace(url);
+    document.getElementById("LOCALE").addEventListener("change", () => {
+      form.submit();
     });
 
-    // Prevent form submission (we handle it via AJAX)
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      return false;
-    });
+    // Reserve full-page form submission for the language selector.
+    form.addEventListener("submit", (event) => event.preventDefault());
 
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
@@ -708,7 +666,7 @@ window.moment = moment;
     });
 
     document.getElementById("URL").addEventListener("input", (event) => {
-      addressDisplay.textContent = event.target.value;
+      document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
     document.getElementById("submit-setup").addEventListener("click", (event) => {

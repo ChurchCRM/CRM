@@ -13,7 +13,7 @@ use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 $app->group('/', function (RouteCollectorProxy $group): void {
-    $getHandler = function (Request $request, Response $response, array $args): Response {
+    $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
         
@@ -29,19 +29,27 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
+            $formValues = (array) $request->getParsedBody();
+            $view['formValues'] = $formValues;
             $view['locales'] = LocaleService::getSupportedLocales();
-            $requestedLocale = $request->getQueryParams()['locale'] ?? null;
+            $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = in_array($requestedLocale, array_column($view['locales'], 'locale'), true)
                 ? $requestedLocale
                 : LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
         }
 
-        return $renderer->render($response, $renderPage, $view)->withAddedHeader('Vary', 'Accept-Language');
+        $response = $response->withAddedHeader('Vary', 'Accept-Language');
+        if ($request->getMethod() === 'POST') {
+            $response = $response->withHeader('Cache-Control', 'no-store');
+        }
+
+        return $renderer->render($response, $renderPage, $view);
     };
 
-    $group->get('', $getHandler);
-    $group->get('/', $getHandler);
+    $group->get('', $renderHandler);
+    $group->get('/', $renderHandler);
+    $group->post('Language', $renderHandler);
 
     $group->get('SystemIntegrityCheck', function (Request $request, Response $response, array $args): Response {
         $integrityStatus = AppIntegrityService::verifyApplicationIntegrity();
