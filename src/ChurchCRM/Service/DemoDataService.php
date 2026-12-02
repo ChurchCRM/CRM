@@ -5,7 +5,6 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
-use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
@@ -28,8 +27,6 @@ use ChurchCRM\model\ChurchCRM\PaddleNum;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
-use ChurchCRM\model\ChurchCRM\Pledge;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
@@ -41,11 +38,14 @@ use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPosition;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerRequirementQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerResponse;
 use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScope;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
+use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -64,11 +64,16 @@ use DateTimeImmutable;
 use Exception;
 use JsonException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 class DemoDataService
 {
     private const DATA_PATH = __DIR__ . '/../../admin/demo';
+
+    private const GROUP_ROSTER_SEED = 12121;
 
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
@@ -124,16 +129,19 @@ class DemoDataService
         try {
             $this->logger->info('Demo data import started');
 
+            $reloadingDemo = InstallSetupService::isDemoDataLoaded();
+
             // Load demo system configuration (if present) before importing data
             $this->importSystemConfig();
             SystemConfig::setValue('sInstallDataProfile', 'demo');
 
             VolunteerEventService::addOtherEventType();
 
-            $emailMap = $this->importCongregation();
+            $today = new DateTimeImmutable('today');
+            $emailMap = $this->importCongregation($today, $reloadingDemo);
             $this->personEmailToId = $emailMap;
 
-            $this->importGroups($emailMap);
+            $this->importGroups($emailMap, $today);
             $this->importEvents($this->importCalendars());
             $this->importVolunteers($emailMap);
             $this->importFinancial();
@@ -234,10 +242,10 @@ class DemoDataService
     }
 
     /**
-     * Import congregation data (families, people, notes) from `people.json` created under src/admin/demo
-     * Returns email -> personId map for use in group membership linking
+     * Import the named demo fixtures and generated households.
+     * Return an email-to-ID map for the demo slices that link to specific people.
      */
-    private function importCongregation(): array
+    private function importCongregation(DateTimeImmutable $today, bool $reloadingDemo): array
     {
         $logger = LoggerUtils::getAppLogger();
         $emailMap = [];
@@ -259,7 +267,30 @@ class DemoDataService
             return $emailMap;
         }
 
-        $families = $json['families'] ?? $json['data'] ?? [];
+        $families = array_merge(
+            $json['families'] ?? $json['data'] ?? [],
+            DemoCongregation::families(self::DATA_PATH . '/kansas-city-addresses.csv')
+        );
+        $existingFamilies = [];
+        $existingPeople = [];
+        $existingIndividuals = [];
+        if ($reloadingDemo) {
+            // Reuse matching records so later demo slices keep the original family and person IDs.
+            foreach (FamilyQuery::create()->orderById(Criteria::DESC)->find() as $family) {
+                $existingFamilies[self::congregationKey(
+                    $family->getName(), $family->getAddress1(), $family->getAddress2(), $family->getCity(), $family->getState(), $family->getZip()
+                )] = $family;
+            }
+            foreach (PersonQuery::create()->orderById(Criteria::DESC)->find() as $person) {
+                if ($person->getFamId() > 0) {
+                    $existingPeople[$person->getFamId()][self::congregationKey(
+                        $person->getFirstName(), $person->getLastName(), (string)$person->getFmrId()
+                    )] = $person;
+                } elseif ($person->getEmail()) {
+                    $existingIndividuals[strtolower($person->getEmail())] = $person;
+                }
+            }
+        }
         $logger->info('Starting families import', ['total_families' => count($families)]);
 
         // Build classification name to ID map
@@ -271,119 +302,34 @@ class DemoDataService
 
         $familyIndex = 0;
         $personIndex = 0;
-        $today = new DateTime();
+        $schoolYearStart = $this->demoSchoolYearStart($today);
         
         foreach ($families as $famData) {
             try {
-                $family = new Family();
-                if (!empty($famData['name'])) {
-                    $family->setName($famData['name']);
-                }
                 $addr = $famData['address'] ?? [];
-                $family->setAddress1($addr['line1'] ?? null);
-                $family->setAddress2($addr['line2'] ?? null);
-                $family->setCity($addr['city'] ?? null);
-                $family->setState($addr['state'] ?? null);
-                $family->setZip($addr['zip'] ?? null);
-                $family->setCountry($addr['country'] ?? null);
-
-                $second = $famData['secondAddress'] ?? [];
-                if (!empty($second['line1'])) {
-                    $family->setSecondAddress1($second['line1']);
-                    $family->setSecondAddress2($second['line2'] ?? null);
-                    $family->setSecondCity($second['city'] ?? null);
-                    $family->setSecondState($second['state'] ?? null);
-                    $family->setSecondZip($second['zip'] ?? null);
-                    $family->setSecondCountry($second['country'] ?? null);
-                    $family->setSecondIsMailing(!empty($second['isMailing']));
+                $key = self::congregationKey(
+                    $famData['name'] ?? null, $addr['line1'] ?? null, $addr['line2'] ?? null,
+                    $addr['city'] ?? null, $addr['state'] ?? null, $addr['zip'] ?? null
+                );
+                $family = $existingFamilies[$key] ?? null;
+                $newFamily = $family === null;
+                if ($newFamily) {
+                    $family = $this->importDemoFamily($famData, $today, $familyIndex === 0);
                 }
-
-                // If demo JSON provides lat/lng, use them to set family's location
-                if (isset($addr['latitude']) || isset($addr['lat']) || isset($addr['longitude']) || isset($addr['lng'])) {
-                    $lat = $addr['latitude'] ?? $addr['lat'] ?? null;
-                    $lon = $addr['longitude'] ?? $addr['lng'] ?? null;
-                    if ($lat !== null && $lon !== null) {
-                        // normalize to float when possible
-                        $nLat = is_numeric($lat) ? (float)$lat : null;
-                        $nLon = is_numeric($lon) ? (float)$lon : null;
-                        if ($nLat !== null && $nLon !== null) {
-                            try {
-                                $family->setLatitude($nLat);
-                                $family->setLongitude($nLon);
-                            } catch (Exception $e) {
-                                $this->addWarning("Failed to set lat/lng for family '{$famData['name']}'", ['error' => $e->getMessage(), 'lat' => $lat, 'lon' => $lon]);
-                            }
-                        } else {
-                            $this->addWarning("Invalid lat/lng values for family '{$famData['name']}'", ['lat' => $lat, 'lon' => $lon]);
-                        }
-                    }
-                }
-
-                $contact = $famData['contact'] ?? [];
-                $phone = $contact['phone'] ?? [];
-                $family->setHomePhone($phone['home'] ?? null);
-
-                // Override first family's wedding date to today, otherwise use JSON data
-                if ($familyIndex === 0) {
-                    $family->setWeddingDate($today);
-                } elseif (!empty($famData['weddingDate'])) {
-                    try {
-                        $family->setWeddingDate(new DateTime($famData['weddingDate']));
-                    } catch (Exception $e) {
-                        $familyName = $famData['name'] ?? 'unknown';
-                        $msg = "Invalid wedding date for family '{$familyName}': {$e->getMessage()}";
-                        $this->addWarning($msg);
-                        $logger->warning('Family wedding date parse failed', [
-                            'family_name' => $familyName,
-                            'weddingDate' => $famData['weddingDate'] ?? null,
-                            'error' => $e->getMessage()
-                        ]);
-                    }
-                }
-
-                if (!empty($famData['createdAt'])) {
-                    try {
-                        $family->setDateEntered(new DateTime($famData['createdAt']));
-                    } catch (Exception $e) {
-                        $familyName = $famData['name'] ?? 'unknown';
-                        $msg = "Invalid createdAt for family '{$familyName}': {$e->getMessage()}";
-                        $this->addWarning($msg);
-                        $logger->warning('Family createdAt parse failed', [
-                            'family_name' => $familyName,
-                            'createdAt' => $famData['createdAt'] ?? null,
-                            'error' => $e->getMessage()
-                        ]);
-                    }
-                }
-
-                $family->setSendNewsletter((isset($famData['sendNewsletter']) && $famData['sendNewsletter']) ? 'TRUE' : 'FALSE');
+                $this->familyMap[$family->getId()] = $family;
                 $familySelfRegistered = !empty($famData['selfRegistered']);
                 $familyNeedsReview = $familySelfRegistered && ($famData['needsReview'] ?? true);
-                if ($familySelfRegistered) {
-                    $family->setEnteredBy(Person::SELF_REGISTER);
-                    $family->setNeedsReview($familyNeedsReview);
-                }
-                if (($famData['active'] ?? true) === false) {
-                    $family->setDateDeactivated($today);
-                }
-                $family->save();
-
-                $this->familyMap[$family->getId()] = $family;
-                $this->importResult['imported']['families']++;
-
-                // Import demo photo for family (if provided)
-                if (!empty($famData['photo'])) {
-                    $basename = basename($famData['photo']);
-                    $src = self::DATA_PATH . '/images/families/' . $basename;
-
-                    if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
-                        $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
-                    }
-                }
 
                 // members
                 $members = $famData['members'] ?? [];
                 foreach ($members as $m) {
+                    $firstPerson = $personIndex++ === 0;
+                    $key = self::congregationKey($m['firstName'] ?? null, $m['lastName'] ?? null, (string)($m['familyRole'] ?? 0));
+                    $existingPerson = $existingPeople[$family->getId()][$key] ?? null;
+                    if ($existingPerson !== null) {
+                        $this->personMap[$existingPerson->getId()] = $existingPerson;
+                        continue;
+                    }
                     try {
                         $person = new Person();
                         $person->setFamId($family->getId());
@@ -392,7 +338,7 @@ class DemoDataService
                         $person->setMiddleName($m['middleName'] ?? null);
                         
                         // Override first person's birthday to today, otherwise use JSON data
-                        if ($personIndex === 0) {
+                        if ($firstPerson) {
                             $person->setBirthYear((int)$today->format('Y'));
                             $person->setBirthMonth((int)$today->format('m'));
                             $person->setBirthDay((int)$today->format('d'));
@@ -413,6 +359,9 @@ class DemoDataService
                         }
                         $person->setEmail($m['email'] ?? null);
                         $person->setHomePhone($m['phone'] ?? null);
+                        $person->setCellPhone($m['cellPhone'] ?? null);
+                        $person->setMembershipDate($m['membershipDate'] ?? null);
+                        $person->setEnvelope($m['envelope'] ?? null);
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
@@ -424,7 +373,7 @@ class DemoDataService
                             $person->setNeedsReview($familyNeedsReview);
                         }
                         $this->applyDemoPersonStatus($person, $m, $today);
-                        $this->applyDemoGrade($person, $today);
+                        $this->applyDemoGrade($person, $schoolYearStart);
                         $person->save();
                         $this->personMap[$person->getId()] = $person;
                         $this->importResult['imported']['people']++;
@@ -462,11 +411,10 @@ class DemoDataService
                         $msg = "Member import failed: {$e->getMessage()}";
                         $this->addWarning($msg, ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
                     }
-                    $personIndex++;
                 }
 
                 // family notes
-                $fnotes = $famData['notes'] ?? [];
+                $fnotes = $newFamily ? ($famData['notes'] ?? []) : [];
                 foreach ($fnotes as $fn) {
                     try {
                         $note = new Note();
@@ -512,6 +460,11 @@ class DemoDataService
         $individuals = $json['individuals'] ?? [];
         $logger->info('Starting individuals import', ['total_individuals' => count($individuals)]);
         foreach ($individuals as $m) {
+            $existingPerson = $existingIndividuals[strtolower($m['email'] ?? '')] ?? null;
+            if ($existingPerson !== null) {
+                $this->personMap[$existingPerson->getId()] = $existingPerson;
+                continue;
+            }
             try {
                 $person = new Person();
                 $person->setFirstName($m['firstName'] ?? null);
@@ -544,7 +497,7 @@ class DemoDataService
                     $person->setNeedsReview($m['needsReview'] ?? true);
                 }
                 $this->applyDemoPersonStatus($person, $m, $today);
-                $this->applyDemoGrade($person, $today);
+                $this->applyDemoGrade($person, $schoolYearStart);
                 $person->save();
                 $this->personMap[$person->getId()] = $person;
                 $this->importResult['imported']['people']++;
@@ -595,10 +548,121 @@ class DemoDataService
         return $emailMap;
     }
 
-    /**
-     * A demo child's grade is the level for their age at the start of this school
-     * year (taken as September 1), so the demo stays right as the years pass.
-     */
+    private static function congregationKey(?string ...$parts): string
+    {
+        return implode("\x1f", array_map(static fn (?string $part): string => strtolower(trim($part ?? '')), $parts));
+    }
+
+    private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
+    {
+        $family = new Family();
+        if (!empty($famData['name'])) {
+            $family->setName($famData['name']);
+        }
+        $addr = $famData['address'] ?? [];
+        $family->setAddress1($addr['line1'] ?? null);
+        $family->setAddress2($addr['line2'] ?? null);
+        $family->setCity($addr['city'] ?? null);
+        $family->setState($addr['state'] ?? null);
+        $family->setZip($addr['zip'] ?? null);
+        $family->setCountry($addr['country'] ?? null);
+
+        $second = $famData['secondAddress'] ?? [];
+        if (!empty($second['line1'])) {
+            $family->setSecondAddress1($second['line1']);
+            $family->setSecondAddress2($second['line2'] ?? null);
+            $family->setSecondCity($second['city'] ?? null);
+            $family->setSecondState($second['state'] ?? null);
+            $family->setSecondZip($second['zip'] ?? null);
+            $family->setSecondCountry($second['country'] ?? null);
+            $family->setSecondIsMailing(!empty($second['isMailing']));
+        }
+
+        // If demo JSON provides lat/lng, use them to set family's location
+        if (isset($addr['latitude']) || isset($addr['lat']) || isset($addr['longitude']) || isset($addr['lng'])) {
+            $lat = $addr['latitude'] ?? $addr['lat'] ?? null;
+            $lon = $addr['longitude'] ?? $addr['lng'] ?? null;
+            if ($lat !== null && $lon !== null) {
+                // normalize to float when possible
+                $nLat = is_numeric($lat) ? (float)$lat : null;
+                $nLon = is_numeric($lon) ? (float)$lon : null;
+                if ($nLat !== null && $nLon !== null) {
+                    try {
+                        $family->setLatitude($nLat);
+                        $family->setLongitude($nLon);
+                    } catch (Exception $e) {
+                        $this->addWarning("Failed to set lat/lng for family '{$famData['name']}'", ['error' => $e->getMessage(), 'lat' => $lat, 'lon' => $lon]);
+                    }
+                } else {
+                    $this->addWarning("Invalid lat/lng values for family '{$famData['name']}'", ['lat' => $lat, 'lon' => $lon]);
+                }
+            }
+        }
+
+        $contact = $famData['contact'] ?? [];
+        $phone = $contact['phone'] ?? [];
+        $family->setHomePhone($phone['home'] ?? null);
+        $family->setEnvelope($famData['envelope'] ?? 0);
+
+        // Override first family's wedding date to today, otherwise use JSON data
+        if ($firstFamily) {
+            $family->setWeddingDate($today);
+        } elseif (!empty($famData['weddingDate'])) {
+            try {
+                $family->setWeddingDate(new DateTime($famData['weddingDate']));
+            } catch (Exception $e) {
+                $familyName = $famData['name'] ?? 'unknown';
+                $msg = "Invalid wedding date for family '{$familyName}': {$e->getMessage()}";
+                $this->addWarning($msg);
+                $this->logger->warning('Family wedding date parse failed', [
+                    'family_name' => $familyName,
+                    'weddingDate' => $famData['weddingDate'] ?? null,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        if (!empty($famData['createdAt'])) {
+            try {
+                $family->setDateEntered(new DateTime($famData['createdAt']));
+            } catch (Exception $e) {
+                $familyName = $famData['name'] ?? 'unknown';
+                $msg = "Invalid createdAt for family '{$familyName}': {$e->getMessage()}";
+                $this->addWarning($msg);
+                $this->logger->warning('Family createdAt parse failed', [
+                    'family_name' => $familyName,
+                    'createdAt' => $famData['createdAt'] ?? null,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        $family->setSendNewsletter((isset($famData['sendNewsletter']) && $famData['sendNewsletter']) ? 'TRUE' : 'FALSE');
+        $familySelfRegistered = !empty($famData['selfRegistered']);
+        if ($familySelfRegistered) {
+            $family->setEnteredBy(Person::SELF_REGISTER);
+            $family->setNeedsReview($famData['needsReview'] ?? true);
+        }
+        if (($famData['active'] ?? true) === false) {
+            $family->setDateDeactivated($today);
+        }
+        $family->save();
+
+        $this->importResult['imported']['families']++;
+
+        // Import demo photo for family (if provided)
+        if (!empty($famData['photo'])) {
+            $basename = basename($famData['photo']);
+            $src = self::DATA_PATH . '/images/families/' . $basename;
+
+            if (!$this->importDemoPhotoForEntity($src, $family, 'Family')) {
+                $this->addWarning("Failed to import family photo for family '{$family->getName()}'", ['src' => $src, 'family_id' => $family->getId()]);
+            }
+        }
+
+        return $family;
+    }
+
     /**
      * Spreads dates around today so every People dashboard range (7 days to 6 months) has
      * new and edited records, birthdays, anniversaries, notes and pending self-registrations.
@@ -654,23 +718,32 @@ class DemoDataService
         }
     }
 
-    private function applyDemoGrade(Person $person, DateTime $today): void
+    private function demoSchoolYearStart(DateTimeImmutable $today): DateTimeImmutable
     {
-        if (empty($person->getBirthYear()) || empty($person->getBirthMonth()) || empty($person->getBirthDay())) {
-            return;
+        $year = (int) $today->format('Y');
+        if ((int) $today->format('n') < 9) {
+            $year--;
         }
-        $schoolYearStart = new DateTime(((int) $today->format('n') >= 9 ? $today->format('Y') : (int) $today->format('Y') - 1) . '-09-01');
-        $birthDate = DateTime::createFromFormat('!Y-n-j', $person->getBirthYear() . '-' . $person->getBirthMonth() . '-' . $person->getBirthDay());
-        if ($birthDate === false || $birthDate > $schoolYearStart) {
-            return;
-        }
-        $level = $birthDate->diff($schoolYearStart)->y;
+
+        return $today->setDate($year, 9, 1);
+    }
+
+    private function demoAgeOn(Person $person, DateTimeImmutable $date): ?int
+    {
+        $birthDate = $person->getBirthYear() ? $person->getBirthDate() : null;
+
+        return $birthDate !== null && $birthDate <= $date ? $birthDate->diff($date)->y : null;
+    }
+
+    private function applyDemoGrade(Person $person, DateTimeImmutable $schoolYearStart): void
+    {
+        $level = $this->demoAgeOn($person, $schoolYearStart);
         if (GradeService::isValid($level)) {
             $person->setGradeId($level);
         }
     }
 
-    private function applyDemoPersonStatus(Person $person, array $m, DateTime $today): void
+    private function applyDemoPersonStatus(Person $person, array $m, DateTimeImmutable $today): void
     {
         if (($m['active'] ?? true) === false) {
             $person->setDateDeactivated($today);
@@ -688,179 +761,149 @@ class DemoDataService
         }
     }
 
-    /**
-     * Import groups from `groups.json` placed under admin/demo and create memberships.
-     * Uses Propel ORM only - no external service dependencies.
-     * IMPORTANT: Only creates roles that are explicitly defined in peopleTypes. Does NOT auto-create undefined roles.
-     */
-    private function importGroups(array $emailMap): void
+    private function importGroups(array $emailMap, DateTimeImmutable $today): void
     {
-
-
-        $data = $this->loadJsonFile('groups.json');
-        if (!$data) {
+        $groups = $this->loadJsonFile('groups.json');
+        if (!$groups) {
             $this->logger->warning('Groups import skipped: groups.json missing or invalid', ['file' => 'groups.json']);
             return;
         }
 
-        // First pass: create groups with correct types
-        foreach ($data as $groupData) {
-            try {
-                $isSS = !empty($groupData['isSundaySchool']);
+        foreach ($this->buildDemoGroupRosters($groups, $emailMap, $today) as [$group, $members]) {
+            $this->saveDemoGroup($group, $members);
+        }
+    }
 
-                $group = new Group();
-                // Use Group convenience helpers for Sunday School to set type 4
-                if ($isSS) {
-                    $group->makeSundaySchool();
-                } else {
-                    // Use groupType from JSON if provided, otherwise default to 0 (Unassigned)
-                    $groupType = isset($groupData['groupType']) ? (int)$groupData['groupType'] : 0;
-                    $group->setType($groupType);
-                }
-                $group->setName($groupData['name'] ?? '');
-                $group->setDescription($groupData['description'] ?? '');
-                $group->setHasSpecialProps(false);
-                $groupActive = isset($groupData['active']) ? (bool)$groupData['active'] : true;
-                $group->setActive($groupActive);
-                $group->save();
-
-                $this->groupMap[(int)$group->getId()] = $group;
-                $this->groupNameToId[trim((string)$group->getName())] = (int)$group->getId();
-                $this->importResult['imported']['groups']++;
-                if ($isSS && isset($this->importResult['imported']['sunday_schools'])) {
-                    $this->importResult['imported']['sunday_schools']++;
-                }
-            } catch (Exception $e) {
-                $this->addWarning("Group import failed for '{$groupData['name']}' : {$e->getMessage()}");
+    private function buildDemoGroupRosters(array $groups, array $emailMap, DateTimeImmutable $today): array
+    {
+        $random = new Randomizer(new Mt19937(self::GROUP_ROSTER_SEED));
+        $schoolYearStart = $this->demoSchoolYearStart($today);
+        $people = [];
+        foreach ($random->shuffleArray(array_keys($this->personMap)) as $personId) {
+            $person = $this->personMap[$personId];
+            if ($person->isActive() && !$person->isDeceased()) {
+                $people[$personId] = [
+                    'age' => $this->demoAgeOn($person, $today),
+                    'schoolAge' => $this->demoAgeOn($person, $schoolYearStart),
+                    'gender' => $person->getGender(),
+                ];
             }
         }
 
-        // Second pass: create memberships for groups
-        // IMPORTANT: Only use roles defined in the group's peopleTypes array
-        foreach ($data as $groupData) {
-            try {
-                $groupName = trim((string)($groupData['name'] ?? ''));
-                if ($groupName === '' || !isset($this->groupNameToId[$groupName])) {
-                    $this->addWarning("Group '{$groupName}' not found in created groups, skipping memberships", ['group_name' => $groupName]);
-                    continue;
+        $rosters = [];
+        $assigned = [];
+        foreach ($groups as $groupData) {
+            $members = [];
+            foreach ($groupData['rosters'] as $role => $rule) {
+                $eligible = array_filter(array_diff_key($people, $members), static function (array $person) use ($rule): bool {
+                    $age = isset($rule['schoolAge']) ? $person['schoolAge'] : $person['age'];
+                    [$min, $max] = $rule['schoolAge'] ?? $rule['age'];
+
+                    return $age !== null && $age >= $min && $age <= $max
+                        && (!isset($rule['gender']) || $person['gender'] === $rule['gender']);
+                });
+                $preferredIds = array_intersect_key($emailMap, array_flip($rule['preferred'] ?? []));
+                $preferred = array_intersect_key($eligible, array_flip($preferredIds));
+                $eligibleIds = [...array_keys($preferred), ...$random->shuffleArray(array_keys(array_diff_key($eligible, $preferred)))];
+                foreach (array_slice($eligibleIds, 0, $rule['limit'] ?? null) as $personId) {
+                    $members[$personId] = $role;
                 }
-
-                $groupId = (int)$this->groupNameToId[$groupName];
-                $group = $this->groupMap[$groupId] ?? null;
-                if (!$group) {
-                    $this->addWarning("Group '{$groupName}' (id: {$groupId}) not in map, skipping memberships", ['group_name' => $groupName]);
-                    continue;
-                }
-
-                // Get the list of allowed roles for this group from peopleTypes
-                $allowedRoles = $groupData['peopleTypes'] ?? [];
-                if (empty($allowedRoles)) {
-                    $this->addWarning("Group '{$groupName}' has no peopleTypes defined, skipping memberships", ['group_name' => $groupName]);
-                    continue;
-                }
-
-                // Normalize allowed roles to match comparison (ucfirst lowercase)
-                $normalizedAllowed = [];
-                foreach ($allowedRoles as $role) {
-                    $normalizedAllowed[ucfirst(strtolower(trim($role)))] = true;
-                }
-
-                // Load existing roles for this group using ORM (from ListOption table)
-                $roleList = ListOptionQuery::create()->findById((int)$group->getRoleListId());
-                $roleNameToId = [];
-                if ($roleList) {
-                    foreach ($roleList as $role) {
-                        $roleNameToId[$role->getOptionName()] = (int)$role->getOptionId();
-                    }
-                }
-
-                // Create any missing roles that are in peopleTypes
-                foreach ($normalizedAllowed as $allowedRoleName => $dummy) {
-                    if (!isset($roleNameToId[$allowedRoleName])) {
-                        try {
-                            // Create the role if it doesn't exist
-                            $newRole = new ListOption();
-                            $newRole->setId((int)$group->getRoleListId());
-                            
-                            // Get next available OptionID for this list
-                            $maxRoleId = ListOptionQuery::create()
-                                ->filterById((int)$group->getRoleListId())
-                                ->orderByOptionId('desc')
-                                ->findOne();
-                            $nextRoleId = $maxRoleId ? ((int)$maxRoleId->getOptionId() + 1) : 1;
-                            
-                            $newRole->setOptionId($nextRoleId);
-                            $newRole->setOptionName($allowedRoleName);
-                            $newRole->setOptionSequence($nextRoleId);
-                            $newRole->save();
-                            
-                            $roleNameToId[$allowedRoleName] = $nextRoleId;
-                        } catch (Exception $e) {
-                            $this->addWarning("Failed to create role '{$allowedRoleName}' for group '{$groupName}': {$e->getMessage()}", [
-                                'group_name' => $groupName,
-                                'role_name' => $allowedRoleName,
-                                'error' => $e->getMessage()
-                            ]);
-                        }
-                    }
-                }
-
-                // Now create memberships, but ONLY if the member's role is in peopleTypes
-                $members = $groupData['members'] ?? [];
-                foreach ($members as $m) {
-                    $email = strtolower(trim($m['email'] ?? ''));
-                    if ($email === '') {
-                        continue;
-                    }
-                    if (!isset($emailMap[$email])) {
-                        $this->addWarning("Group '{$groupName}': member with email '{$email}' not found", ['group_name' => $groupName, 'email' => $email]);
-                        continue;
-                    }
-
-                    $personId = (int)$emailMap[$email];
-                    $roleName = $m['role'] ?? '';
-                    
-                    // Normalize the role name
-                    $rn = ucfirst(strtolower(trim($roleName)));
-
-                    // CRITICAL: Only proceed if the role is in the allowed roles for this group
-                    if (!isset($normalizedAllowed[$rn])) {
-                        $this->addWarning("Group '{$groupName}': member {$personId} has role '{$rn}' which is not in peopleTypes, skipping", [
-                            'group_name' => $groupName,
-                            'person_id' => $personId,
-                            'role_name' => $rn
-                        ]);
-                        continue;
-                    }
-
-                    // Get the roleId from our map (should exist after the loop above)
-                    $roleId = $roleNameToId[$rn] ?? 1;
-
-                    // Create membership using ORM
-                    try {
-                        $membership = new Person2group2roleP2g2r();
-                        $membership->setPersonId($personId);
-                        $membership->setGroupId($groupId);
-                        $membership->setRoleId($roleId);
-                        $membership->save();
-                    } catch (Exception $e) {
-                        $this->addWarning("Failed to add person {$personId} to group '{$groupName}': {$e->getMessage()}", [
-                            'person_id' => $personId,
-                            'group_name' => $groupName,
-                            'error' => $e->getMessage()
-                        ]);
-                    }
-                }
-            } catch (Exception $e) {
-                $this->addWarning("Membership import failed for group '{$groupData['name']}' : {$e->getMessage()}", [
-                    'group_name' => $groupData['name'],
-                    'error' => $e->getMessage()
-                ]);
             }
+            $rosters[] = [$groupData, $members];
+            $assigned += $members;
         }
 
-        // Removed session flag for auth bypass (security fix)
-        // If group management permissions are required, ensure import is performed by an authenticated admin.
+        $adults = array_keys(array_filter($people, static fn (array $person): bool => $person['age'] !== null
+            && $person['age'] >= 19 && $person['age'] < 65));
+        $homeGroups = array_fill(0, (int) ceil(count($adults) / 12), []);
+        foreach ($adults as $index => $personId) {
+            $homeGroups[$index % count($homeGroups)][$personId] = 'Member';
+        }
+        foreach ($homeGroups as $index => $members) {
+            $hosts = array_filter($members, fn (int $id): bool => $this->personMap[$id]->getFamId() > 0, ARRAY_FILTER_USE_KEY);
+            $leaderId = array_key_first($hosts ?: $members);
+            $members[$leaderId] = 'Leader';
+            $rosters[] = [[
+                'name' => 'Home Group ' . ($index + 1),
+                'groupType' => 3,
+                'description' => 'A weekly Bible study and fellowship hosted by a church household.',
+            ], $members];
+            $assigned += $members;
+        }
+
+        // Include households with young children and people without a recorded birth date.
+        $fellowship = array_diff_key($this->personMap, $assigned);
+        $familyIds = [];
+        foreach ($fellowship as $person) {
+            if ($person->getFamId() > 0) {
+                $familyIds[$person->getFamId()] = true;
+            }
+        }
+        foreach ($this->personMap as $id => $person) {
+            if (isset($familyIds[$person->getFamId()])) {
+                $fellowship[$id] = $person;
+            }
+        }
+        if ($fellowship !== []) {
+            $rosters[] = [[
+                'name' => 'Family Fellowship',
+                'groupType' => 1,
+                'description' => 'All-ages gatherings for church households.',
+            ], array_fill_keys(array_keys($fellowship), 'Member')];
+        }
+
+        return $rosters;
+    }
+
+    /** @param array<int, string> $members Person ID to role name. */
+    private function saveDemoGroup(array $data, array $members): void
+    {
+        $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $group = new Group();
+            $group->setName($data['name']);
+            $group->setDescription($data['description']);
+            $group->setActive($data['active'] ?? true);
+            if ($data['isSundaySchool'] ?? false) {
+                $group->makeSundaySchool();
+            } else {
+                $group->setType($data['groupType']);
+            }
+            $group->save($connection);
+
+            $roleIds = [];
+            foreach (ListOptionQuery::create()->findById($group->getRoleListId(), $connection) as $role) {
+                $roleIds[$role->getOptionName()] = $role->getOptionId();
+            }
+            foreach (array_unique($members) as $roleName) {
+                if (!isset($roleIds[$roleName])) {
+                    $roleId = max($roleIds) + 1;
+                    $role = new ListOption();
+                    $role->setId($group->getRoleListId());
+                    $role->setOptionId($roleId);
+                    $role->setOptionName($roleName);
+                    $role->setOptionSequence($roleId);
+                    $role->save($connection);
+                    $roleIds[$roleName] = $roleId;
+                }
+            }
+            foreach ($members as $personId => $roleName) {
+                $membership = new Person2group2roleP2g2r();
+                $membership->setPersonId($personId);
+                $membership->setGroupId($group->getId());
+                $membership->setRoleId($roleIds[$roleName]);
+                $membership->save($connection);
+            }
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
+        }
+
+        $this->groupMap[$group->getId()] = $group;
+        $this->groupNameToId[$group->getName()] = $group->getId();
+        $this->importResult['imported']['groups']++;
     }
 
     private function importNotes(): void
@@ -949,8 +992,6 @@ class DemoDataService
         $this->importResult['warnings'][] = $message;
         $this->logger->warning($message, $context);
     }
-
-    // Legacy membership import removed - memberships are created from `groups.json` during import.
 
     /**
      * Import calendars.csv, reusing a church calendar of the same name, and share the rows marked `portal`.
@@ -1390,6 +1431,9 @@ class DemoDataService
         User $actor,
         VolunteerAssignmentService $assignments
     ): array {
+        $today = DateTimeUtils::getStartOfToday();
+        $historyStart = (clone $today)->modify('-28 days');
+        $history = $data['history'] ?? [];
         $needs = [];
         foreach ($data['needs'] as $need) {
             $defaults = array_map(fn (array $default): array => [
@@ -1414,7 +1458,7 @@ class DemoDataService
         $result = $assignments->createScheduleWithOccurrences($ministry, $follows + [
             'name' => $data['name'],
             'teamId' => (int) $team->getId(),
-            'windowStart' => DateTimeUtils::getToday()->format('Y-m-d'),
+            'windowStart' => ($history === [] ? $today : $historyStart)->format('Y-m-d'),
             'startOffsetMinutes' => (int) ($data['startOffsetMinutes'] ?? 0),
             'endOffsetMinutes' => (int) ($data['endOffsetMinutes'] ?? 0),
             'requirements' => $needs,
@@ -1455,7 +1499,67 @@ class DemoDataService
             $this->importResult['imported']['assignments']++;
         }
 
+        if ($history !== []) {
+            $schedule = $result['schedule'];
+            $pastEvents = $assignments->getScheduleService()->findEvents($schedule, $historyStart, $today->modify('-1 day'));
+            $event = end($pastEvents);
+            if ($event !== false) {
+                $this->importVolunteerHistory($schedule, $event, $history, $positions, $emailMap, $actor);
+            }
+        }
+
         return array_map(static fn (VolunteerOccurrence $occurrence): int => (int) $occurrence->getId(), $occurrences);
+    }
+
+    /**
+     * Import completed service directly so past rosters remain read-only in the
+     * assignment service and never enter the notification outbox.
+     *
+     * @param array<string, string[]> $history served volunteers by position name
+     * @param array<string, VolunteerPosition> $positions the team's positions by name
+     */
+    private function importVolunteerHistory(
+        VolunteerSchedule $schedule,
+        Event $event,
+        array $history,
+        array $positions,
+        array $emailMap,
+        User $actor
+    ): void {
+        $scheduledOn = (clone $event->getStart())->modify('-3 days');
+        $occurrence = new VolunteerOccurrence();
+        $occurrence->setScheduleId((int) $schedule->getId());
+        $occurrence->setEventId((int) $event->getId());
+        $occurrence->setOccurrenceDate($event->getStart('Y-m-d'));
+        $occurrence->setStatus(VolunteerOccurrence::STATUS_SCHEDULED);
+        $occurrence->setGeneratedDate($scheduledOn);
+        $occurrence->save();
+        $this->importResult['imported']['occurrences']++;
+
+        $requirements = [];
+        foreach (VolunteerRequirementQuery::create()
+            ->filterByScheduleId((int) $schedule->getId())
+            ->filterByOccurrenceId(null)
+            ->find() as $requirement) {
+            $requirements[(int) $requirement->getPositionId()] = (int) $requirement->getId();
+        }
+
+        foreach ($history as $positionName => $emails) {
+            $positionId = (int) $positions[$positionName]->getId();
+            foreach ($emails as $email) {
+                $assignment = new VolunteerAssignment();
+                $assignment->setOccurrenceId((int) $occurrence->getId());
+                $assignment->setPositionId($positionId);
+                $assignment->setPersonId($this->volunteerPersonId($emailMap, $email));
+                $assignment->setRequirementId($requirements[$positionId]);
+                $assignment->setStatus(VolunteerAssignment::STATUS_COMPLETED);
+                $assignment->setSource(VolunteerAssignment::SOURCE_COORDINATOR);
+                $assignment->setAssignedDate($scheduledOn);
+                $assignment->setAssignedByPersonId((int) $actor->getId());
+                $assignment->save();
+                $this->importResult['imported']['assignments']++;
+            }
+        }
     }
 
     /** A coordinator or team leader is one of the ministry's volunteers, as the scopes API makes them. */
@@ -1560,17 +1664,6 @@ class DemoDataService
         }
     }
 
-    /**
-     * Import financial demo data from finance.json.
-     *
-     * All dates are generated dynamically relative to the current date:
-     *  - Previous year: all 12 months (closed deposits)
-     *  - Current year:  Jan through last month (closed) + current month (OPEN)
-     *
-     * The open deposit contains payments dated on each giving family's
-     * assigned collection Sunday, up to and including those that have
-     * already passed this month (up to 3 weeks back).
-     */
     private function importFinancial(): void
     {
         $data = $this->loadJsonFile('finance.json');
@@ -1579,34 +1672,31 @@ class DemoDataService
             return;
         }
 
-        $prevYear   = (int)date('Y') - 1;
-        $currYear   = (int)date('Y');
-        $currMonth  = (int)date('m');
+        $today = new DateTimeImmutable('today', DateTimeUtils::getConfiguredTimezone());
+        $con = Propel::getWriteConnection(DonationFundTableMap::DATABASE_NAME);
+        try {
+            [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
+                // Serialize demo finance imports on the operating fund seeded at installation.
+                DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
 
-        // 1. Create / reuse donation funds
-        $fundMap = $this->importDonationFunds($data['funds'] ?? []);
+                $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
+                $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
 
-        // 2. Create fundraisers
-        $this->importFundRaisers($data['fundraisers'] ?? [], $fundMap, $prevYear, $currYear);
-
-        // 3. Create pledges for all families
-        $givingFamilies = $data['giving_families'] ?? [];
-        $this->importFinancialPledges($givingFamilies, $fundMap, $prevYear, $currYear);
-
-        // 4. Generate closed deposits for all months of prev year
-        for ($m = 1; $m <= 12; $m++) {
-            $this->createDepositForMonth($givingFamilies, $fundMap, $prevYear, $m, true);
+                return [$fundMap, $counts];
+            });
+        } catch (Exception $e) {
+            $this->importResult['imported']['funds'] = 0;
+            $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
+            return;
         }
-        // 5. Generate closed deposits for completed months of current year
-        for ($m = 1; $m < $currMonth; $m++) {
-            $this->createDepositForMonth($givingFamilies, $fundMap, $currYear, $m, true);
-        }
-        // 6. Generate OPEN deposit for current month (payments from passed Sundays only)
-        $this->createDepositForMonth($givingFamilies, $fundMap, $currYear, $currMonth, false);
+        $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
+
+        $year = (int) $today->format('Y');
+        $this->importFundRaisers($data['fundraisers'] ?? [], $fundMap, $year - 1, $year);
     }
 
     /** @param array<array<string,mixed>> $fundsData */
-    private function importDonationFunds(array $fundsData): array
+    private function importDonationFunds(array $fundsData, ConnectionInterface $con): array
     {
         $fundMap = [];
         foreach ($fundsData as $fd) {
@@ -1615,23 +1705,19 @@ class DemoDataService
                 continue;
             }
             // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
-            $existing = DonationFundQuery::create()->filterByName($name)->findOne();
+            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();
                 continue;
             }
-            try {
-                $fund = new DonationFund();
-                $fund->setName($name);
-                $fund->setDescription($fd['description'] ?? '');
-                $fund->setActive(isset($fd['active']) ? ($fd['active'] ? 'true' : 'false') : 'true');
-                $fund->setOrder((int)($fd['order'] ?? 1));
-                $fund->save();
-                $fundMap[$name] = $fund->getId();
-                $this->importResult['imported']['funds']++;
-            } catch (Exception $e) {
-                $this->addWarning("Fund '{$name}' import failed: {$e->getMessage()}");
-            }
+            $fund = new DonationFund();
+            $fund->setName($name);
+            $fund->setDescription($fd['description'] ?? '');
+            $fund->setActive(isset($fd['active']) ? ($fd['active'] ? 'true' : 'false') : 'true');
+            $fund->setOrder((int)($fd['order'] ?? 1));
+            $fund->save($con);
+            $fundMap[$name] = $fund->getId();
+            $this->importResult['imported']['funds']++;
         }
         return $fundMap;
     }
@@ -1753,14 +1839,6 @@ class DemoDataService
         return sprintf('%04d-%02d-%02d', $year, (int) $fr['end_month'], (int) $fr['end_day']);
     }
 
-    private function demoFamilyId(string $email): ?int
-    {
-        $personId = $this->personEmailToId[strtolower(trim($email))] ?? null;
-        $person = $personId === null ? null : ($this->personMap[$personId] ?? null);
-
-        return $person instanceof Person ? (int) $person->getFamId() : null;
-    }
-
     private function demoPersonId(string $email): ?int
     {
         $email = strtolower(trim($email));
@@ -1773,226 +1851,6 @@ class DemoDataService
         }
 
         return $id;
-    }
-
-    /**
-     * Create one pledge record per family per year per fund.
-     *
-     * @param array<array<string,mixed>> $givingFamilies
-     * @param array<string,int>          $fundMap
-     */
-    private function importFinancialPledges(array $givingFamilies, array $fundMap, int $prevYear, int $currYear): void
-    {
-        $yearMap = ['prev' => $prevYear, 'curr' => $currYear];
-
-        foreach ($givingFamilies as $family) {
-            $email    = strtolower(trim($family['email'] ?? ''));
-            $familyId = $this->demoFamilyId($email);
-            if (!$familyId) {
-                $this->addWarning("Financial pledge skipped: no family for '{$email}'");
-                continue;
-            }
-
-            $pledgeYears = $family['pledge_years'] ?? ['prev', 'curr'];
-            $frequency   = $family['frequency'] ?? 'monthly';
-            // plg_schedule ENUM: 'Weekly','Monthly','Quarterly','Once','Other'
-            $schedule = match ($frequency) {
-                'monthly'   => 'Monthly',
-                'quarterly' => 'Quarterly',
-                default     => 'Once',   // annual and any other
-            };
-
-            foreach ($pledgeYears as $yearKey) {
-                $year = $yearMap[$yearKey] ?? null;
-                if (!$year) {
-                    continue;
-                }
-                // Pledge date is Jan 1; compute FYID respecting the configured fiscal year start month.
-                $fyId = $this->computeFiscalYearId($year, 1);
-
-                foreach ($family['pledges'] ?? [] as $pd) {
-                    $fundName = $pd['fund'] ?? '';
-                    $fundId   = $fundMap[$fundName] ?? null;
-                    if (!$fundId) {
-                        $this->addWarning("Pledge skipped: fund '{$fundName}' not found");
-                        continue;
-                    }
-                    try {
-                        $groupKey = hash('sha256', implode('|', [
-                            $familyId,
-                            $fundId,
-                            $fyId,
-                            $year,
-                            $schedule,
-                            (float)$pd['annual'],
-                        ]));
-                        $pledge = new Pledge();
-                        $pledge->setFamId($familyId);
-                        $pledge->setFundId($fundId);
-                        $pledge->setFyId($fyId);
-                        $pledge->setDate(sprintf('%04d-01-01', $year));
-                        $pledge->setAmount((float)$pd['annual']);
-                        $pledge->setSchedule($schedule);
-                        $pledge->setMethod('CHECK');
-                        $pledge->setNondeductible(0.00);
-                        $pledge->setGroupKey($groupKey);
-                        $pledge->setPledgeOrPayment('Pledge');
-                        $pledge->save();
-                        $this->importResult['imported']['pledges']++;
-                    } catch (Exception $e) {
-                        $this->addWarning("Pledge import failed for '{$email}': {$e->getMessage()}");
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Create one deposit for the given year/month and add payment entries.
-     *
-     * For closed months:  all giving families contribute a single payment
-     *                     dated on the first Sunday of that month.
-     * For the open month: only families whose collection Sunday has already
-     *                     passed contribute; each payment is dated on that
-     *                     family's specific collection Sunday.
-     *
-     * @param array<array<string,mixed>> $givingFamilies
-     * @param array<string,int>          $fundMap
-     */
-    private function createDepositForMonth(array $givingFamilies, array $fundMap, int $year, int $month, bool $closed): void
-    {
-        $fyId      = $this->computeFiscalYearId($year, $month);
-        $monthName = date('F', mktime(0, 0, 0, $month, 1, $year));
-        $firstSunday = $this->firstSundayOfMonth($year, $month);
-        $depositDate = sprintf('%04d-%02d-%02d', $year, $month, $firstSunday);
-
-        // For the open deposit, compute which Sundays have already passed this month
-        $passedSundays = $closed ? [] : $this->passedSundaysInMonth($year, $month);
-
-        try {
-            $deposit = new Deposit();
-            $deposit->setDate($depositDate);
-            $deposit->setComment("{$monthName} {$year} Offering");
-            $deposit->setType('Bank');
-            $deposit->setClosed($closed ? 1 : 0);
-            $deposit->save();
-            $this->importResult['imported']['deposits']++;
-        } catch (Exception $e) {
-            $this->addWarning("Deposit {$year}-{$month} creation failed: {$e->getMessage()}");
-            return;
-        }
-
-        foreach ($givingFamilies as $family) {
-            $email    = strtolower(trim($family['email'] ?? ''));
-            $familyId = $this->demoFamilyId($email);
-            if (!$familyId) {
-                continue;
-            }
-
-            $frequency   = $family['frequency'] ?? 'monthly';
-            $paymentMonth = (int)($family['payment_month'] ?? 12);
-            $skipMonths  = $family['skip_months'] ?? [];
-            $collWeek    = (int)($family['collection_week'] ?? 1);
-
-            // Check whether this family gives during this month at all
-            if (!$this->familyGivesThisMonth($frequency, $month, $paymentMonth)) {
-                continue;
-            }
-            // Partial payers skip certain months
-            if (in_array($month, $skipMonths, true)) {
-                continue;
-            }
-
-            if ($closed) {
-                // Closed deposit: one payment per family on the deposit date
-                $payDate = $depositDate;
-            } else {
-                // Open deposit: payment only if the family's collection Sunday has passed
-                $sundayIndex = $collWeek - 1; // 0-based
-                if (!isset($passedSundays[$sundayIndex])) {
-                    continue; // that Sunday hasn't arrived yet
-                }
-                $payDate = $passedSundays[$sundayIndex];
-            }
-
-            // All fund-split rows for the same family on the same date share one GroupKey.
-            $paymentGroupKey = hash('sha256', implode('|', ['payment', $familyId, $payDate]));
-
-            foreach ($family['payments'] ?? [] as $pd) {
-                $fundName = $pd['fund'] ?? '';
-                $fundId   = $fundMap[$fundName] ?? null;
-                if (!$fundId) {
-                    continue;
-                }
-                try {
-                    $payment = new Pledge();
-                    $payment->setFamId($familyId);
-                    $payment->setFundId($fundId);
-                    $payment->setFyId($fyId);
-                    $payment->setDate($payDate);
-                    $payment->setAmount((float)$pd['amount']);
-                    $payment->setDepId($deposit->getId());
-                    $payment->setMethod('CHECK');
-                    $payment->setNondeductible(0.00);
-                    $payment->setGroupKey($paymentGroupKey);
-                    $payment->setPledgeOrPayment('Payment');
-                    $payment->save();
-                    $this->importResult['imported']['payments']++;
-                } catch (Exception $e) {
-                    $this->addWarning("Payment import failed for '{$email}' in {$year}-{$month}: {$e->getMessage()}");
-                }
-            }
-        }
-    }
-
-    /**
-     * Returns true if the family gives during the given calendar month.
-     */
-    private function familyGivesThisMonth(string $frequency, int $month, int $paymentMonth = 12): bool
-    {
-        return match ($frequency) {
-            'monthly'   => true,
-            'quarterly' => in_array($month, [1, 4, 7, 10], true),
-            'annual'    => $month === $paymentMonth,
-            default     => false,
-        };
-    }
-
-    private function computeFiscalYearId(int $year, int $month): int
-    {
-        return FiscalYearUtils::getFiscalYearIdForDate(sprintf('%04d-%02d-01', $year, $month));
-    }
-
-    /**
-     * Returns the day-of-month of the first Sunday in the given month.
-     */
-    private function firstSundayOfMonth(int $year, int $month): int
-    {
-        $date       = new DateTime(sprintf('%04d-%02d-01', $year, $month));
-        $dayOfWeek  = (int)$date->format('w'); // 0 = Sunday
-        $daysToAdd  = ($dayOfWeek === 0) ? 0 : (7 - $dayOfWeek);
-        return 1 + $daysToAdd;
-    }
-
-    /**
-     * Returns a list of Sunday date strings that have already passed (≤ today)
-     * within the given month, up to a maximum of 3.
-     *
-     * @return string[] e.g. ['2026-02-02', '2026-02-09', '2026-02-16']
-     */
-    private function passedSundaysInMonth(int $year, int $month): array
-    {
-        $today   = new DateTime('today');
-        $firstDay = $this->firstSundayOfMonth($year, $month);
-        $date    = new DateTime(sprintf('%04d-%02d-%02d', $year, $month, $firstDay));
-        $sundays = [];
-
-        while ((int)$date->format('m') === $month && $date <= $today && count($sundays) < 3) {
-            $sundays[] = $date->format('Y-m-d');
-            $date->modify('+1 week');
-        }
-
-        return $sundays;
     }
 
     /**

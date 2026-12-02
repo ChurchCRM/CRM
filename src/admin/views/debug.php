@@ -35,7 +35,7 @@ $appPrereqs = AppIntegrityService::getApplicationPrerequisites();
 $fsPrereqs = AppIntegrityService::getFilesystemPrerequisites();
 $prereqFailingCount = 0;
 foreach (array_merge($appPrereqs, $fsPrereqs) as $p) {
-    if ($p->isBlocking()) {
+    if (!$p->isPrerequisiteMet()) {
         $prereqFailingCount++;
     }
 }
@@ -429,11 +429,19 @@ $fmtBytes = static function ($bytes): string {
                 <table class="table table-sm">
                     <?php foreach ($appPrereqs as $prerequisite) {
                         $status = $prerequisite->getStatusText();
-                        $isOk = $status === gettext('Passed');
+                        $isOk = $prerequisite->isPrerequisiteMet();
                         $iconClass = $isOk ? 'fa-check text-success' : ($prerequisite->isSoft() ? 'fa-triangle-exclamation text-warning' : 'fa-xmark text-danger');
                     ?>
                         <tr>
-                            <td><i class="fa <?= $iconClass ?> me-2"></i><a href='<?= $prerequisite->getWikiLink() ?>' target="_blank" rel="noopener noreferrer"><?= $prerequisite->getName() ?></a><?php if (!$isOk && $prerequisite->isSoft()) { ?><div class="small text-secondary"><?= gettext('Some text will stay in English until the gettext PHP extension is enabled.') ?></div><?php } ?></td>
+                            <td>
+                                <i class="fa <?= $iconClass ?> me-2"></i><a href="<?= InputUtils::escapeAttribute($prerequisite->getWikiLink()) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($prerequisite->getName()) ?></a>
+                                <?php if (!$isOk && $prerequisite->isSoft()): ?>
+                                    <div class="small text-warning"><?= InputUtils::escapeHTML($status) ?></div>
+                                    <?php if ($prerequisite->getWarningMessage() !== null): ?>
+                                        <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php } ?>
                 </table>

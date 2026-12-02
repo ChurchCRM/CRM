@@ -5,6 +5,8 @@ const EVENT_TYPE = 3;
 const CHURCH_SERVICE_TYPE = 1;
 const FROM = "2001-03-01";
 const TO = "2001-03-31";
+const MAY_FROM = "2001-05-01";
+const MAY_TO = "2001-05-31";
 
 const ALWAYS = 2;
 const HALF = 3;
@@ -17,6 +19,12 @@ const SUNDAYS = [
     { date: "2001-03-11", attendees: [ALWAYS, HALF] },
     { date: "2001-03-18", attendees: [ALWAYS] },
     { date: "2001-03-25", attendees: [ALWAYS] },
+];
+
+const MAY_SUNDAYS = [
+    { date: "2001-05-06", attendees: [ALWAYS, HALF, ONCE] },
+    { date: "2001-05-13", attendees: [ALWAYS, HALF] },
+    { date: "2001-05-20", attendees: [ALWAYS] },
 ];
 
 const EXPECTED = {
@@ -54,15 +62,15 @@ function createEvent(date, attendees, { type = EVENT_TYPE, groupId } = {}) {
     });
 }
 
-function runReport({ groupId, eventType = String(EVENT_TYPE), threshold = "50" }) {
+function runReport({ groupId, eventType = String(EVENT_TYPE), threshold = "50", from = FROM, to = TO }) {
     cy.visit("/people/reports/attendance");
     cy.get("#eventType").select(eventType);
-    cy.get("#from").clear().type(FROM);
-    cy.get("#to").clear().type(TO);
+    cy.get("#from").clear().type(from);
+    cy.get("#to").clear().type(to);
     cy.get("#group").select(String(groupId));
     cy.get("#threshold").clear().type(threshold);
     cy.get("#runReport").click();
-    cy.location("search").should("include", `from=${FROM}`);
+    cy.location("search").should("include", `from=${from}`);
 }
 
 const row = (personId) => cy.get(`#reportResults tr[data-person-id="${personId}"]`);
@@ -84,6 +92,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
                 api("POST", `/api/groups/${id}/addperson/${personId}`, {});
             });
             SUNDAYS.forEach(({ date, attendees }) => createEvent(date, attendees));
+            MAY_SUNDAYS.forEach(({ date, attendees }) => createEvent(date, attendees));
             createEvent("2001-03-07", [NEVER], { type: CHURCH_SERVICE_TYPE });
             createEvent("2001-04-01", [NEVER]);
         });
@@ -158,5 +167,20 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         cy.get("#attendanceChart .apexcharts-bar-area").should(($bars) => {
             expect([...$bars].map((bar) => bar.getAttribute("val"))).to.deep.equal(["0", "4", "2", "1", "1"]);
         });
+    });
+
+    it("rounds a percentage down so it agrees with the threshold badge", () => {
+        runReport({ groupId, threshold: "67", from: MAY_FROM, to: MAY_TO });
+
+        row(HALF).should(($row) => {
+            expect(cells($row).slice(1)).to.deep.equal(["2", "3", "66%"]);
+        });
+        belowThreshold().should("deep.equal", [HALF, ONCE, NEVER]);
+        cy.get("#downloadCsv")
+            .invoke("prop", "href")
+            .then((href) => cy.request(href))
+            .its("body")
+            .should("include", "66%")
+            .and("not.include", "67%");
     });
 });

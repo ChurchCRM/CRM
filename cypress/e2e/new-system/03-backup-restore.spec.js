@@ -45,8 +45,8 @@ describe('03 - Backup and Restore', () => {
         it('should create a database backup', () => {
             cy.visit('/admin/system/backup');
             
-            // Select Database Only option (archiveType=2)
-            cy.get('#archiveType2').should('be.checked');
+            // Database Only is compressed by default
+            cy.get('#archiveType0').should('be.checked');
             
             // Click backup button
             cy.get('#doBackup').click();
@@ -56,7 +56,7 @@ describe('03 - Backup and Restore', () => {
             cy.get('#statusComplete', { timeout: 60000 }).should('be.visible');
             
             // Download button should appear
-            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible');
+            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible').and('contain', '.sql.gz');
         });
 
         it('should verify backup file can be downloaded via API', () => {
@@ -99,7 +99,7 @@ describe('03 - Backup and Restore', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/database/backup',
-                body: { BackupType: 2 },
+                body: { BackupType: 0 },
                 timeout: 60000
             }).then((response) => {
                 const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');
