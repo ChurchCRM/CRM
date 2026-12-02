@@ -92,7 +92,7 @@ class DepositService {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
             $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            $closing = $depositClosed && !$deposit->getClosed();
+            $closing = false;
             // Validate the date before deleting anything: setDate() throws on
             // an invalid date, so a rejected date must stop the request before
             // the purge, not after it has already deleted payments.
@@ -115,6 +115,12 @@ class DepositService {
                         ->filterByAutCleared(0)
                         ->delete($connection);
                 }
+                // Only the request whose write moves the stored row from open to closed
+                // announces it, so two saves of the same open deposit fire the hook once.
+                $closing = $depositClosed && DepositQuery::create()
+                    ->filterById($iDepositSlipID)
+                    ->filterByClosed(false)
+                    ->update(['Closed' => true], $connection) === 1;
                 $deposit
                     ->setDate($depositDate)
                     ->setComment($depositComment)
