@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\EmailLogService;
+use ChurchCRM\Service\EmailSignInService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -54,6 +55,10 @@ function getPeopleDuplicateEmails(Request $request, Response $response, array $a
     return $renderer->render($response, 'duplicate.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
         'sPageTitle'   => gettext('Duplicate Emails'),
+        'sPageSubtitle' => gettext('Personal email addresses shared by more than one person'),
+        'canMerge'     => AuthenticationManager::getCurrentUser()->isAdmin(),
+        'canFixSignInEmail' => AuthenticationManager::getCurrentUser()->isEditRecordsEnabled(),
+        'memberSignInOn' => EmailSignInService::isEnabled(),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('People'), '/people/dashboard'],
             [gettext('People Reports'), '/people/reports'],
