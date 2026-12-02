@@ -10,7 +10,7 @@ $scheme = $isHttps ? 'https' : 'http';
 $normalizedRootPath = rtrim($rootPath, '/');
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $URL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
-$sPageTitle = 'ChurchCRM – Setup';
+$sPageTitle = InputUtils::escapeHTML(gettext('Setup'));
 
 // Get version from composer.json
 $composerFile = file_get_contents(__DIR__ . '/../../composer.json');
@@ -168,7 +168,7 @@ require_once __DIR__ . '/header.php';
                     <div class="input-group">
                         <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" value=""
                                class="form-control" maxlength="255" autocomplete="new-password" aria-describedby="DB_PASSWORD_HELP">
-                        <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false"><?= gettext('Show') ?></button>
+                        <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false" data-hide-label="<?= InputUtils::escapeAttribute(gettext('Hide')) ?>"><?= gettext('Show') ?></button>
                     </div>
                     <div class="invalid-feedback"></div>
                     <small id="DB_PASSWORD_HELP" class="form-text"><?= gettext('The password for that database user. ChurchCRM tests the connection before saving anything.') ?></small>
@@ -180,7 +180,7 @@ require_once __DIR__ . '/header.php';
                 </p>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result">
+                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
                     <?= gettext('Install ChurchCRM') ?>
                 </button>
             </div>
