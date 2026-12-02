@@ -86,7 +86,6 @@
   "(No assigned family)": "(世帯未割当)",
   "Deposit Slip Number": "入金伝票番号",
   "Deposit Details": "入金詳細",
-  "Important: Failed transactions will be deleted permanently when the deposit slip is closed.": "重要: 入金伝票が閉じられると、失敗した取引は完全に削除されます。",
   "Add Payment": "支払いを追加",
   "Directory reports": "名簿レポート",
   "Select classifications to include": "含める分類を選択",

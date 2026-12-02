@@ -22,8 +22,14 @@
   "Fix installation and upgrade failures": [
     "src/admin/views/debug.php:548"
   ],
+  "Home page opens": [
+    "src/admin/views/member-portal.php:168"
+  ],
   "Install and upgrade problems: failed checks, missing or changed release files, database errors": [
     "src/admin/views/debug.php:548"
+  ],
+  "Invalid deposit date.": [
+    "src/ChurchCRM/Service/DepositService.php:93"
   ],
   "Latest release: %s": [
     "src/admin/views/dashboard.php:311"
@@ -39,6 +45,9 @@
     "src/ChurchCRM/dto/SystemConfig.php:55",
     "src/FamilyEditor.php:982"
   ],
+  "Sign-in choices": [
+    "src/ChurchCRM/dto/SystemConfig.php:263"
+  ],
   "Time zone and whether installed in a subdirectory": [
     "src/admin/views/debug.php:546"
   ],
@@ -51,5 +60,8 @@
   ],
   "User names or emails": [
     "src/admin/views/debug.php:561"
+  ],
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": [
+    "src/ChurchCRM/dto/SystemConfig.php:263"
   ]
 }

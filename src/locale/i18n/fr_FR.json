@@ -86,7 +86,6 @@
   "(No assigned family)": "(Aucune famille assignée)",
   "Deposit Slip Number": "Numéro de Bordereau d'acompte",
   "Deposit Details": "Détails de l'acompte : ",
-  "Important: Failed transactions will be deleted permanently when the deposit slip is closed.": "Note importante: quand un bordereau d'acompte est fermé, les transactions non réussies sont définitivement supprimées.",
   "Add Payment": "Ajouter un paiement",
   "Directory reports": "Rapports type « répertoire »",
   "Select classifications to include": "Sélectionner les catégories à inclure",

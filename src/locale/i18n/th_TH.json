@@ -86,7 +86,6 @@
   "(No assigned family)": "(ไม่มีครอบครัวที่กำหนด)",
   "Deposit Slip Number": "หมายเลขใบนำฝาก",
   "Deposit Details": "รายละเอียดการฝาก",
-  "Important: Failed transactions will be deleted permanently when the deposit slip is closed.": "สำคัญ: ธุรกรรมที่ล้มเหลวจะถูกลบอย่างถาวรเมื่อปิดใบนำฝาก",
   "Add Payment": "เพิ่มการชำระเงิน",
   "Directory reports": "รายงานไดเรกทอรี",
   "Select classifications to include": "เลือกการจัดประเภทที่จะรวม",

@@ -6,13 +6,17 @@
   "External ID": "",
   "Find permission problems": "",
   "Fix installation and upgrade failures": "",
+  "Home page opens": "",
   "Install and upgrade problems: failed checks, missing or changed release files, database errors": "",
+  "Invalid deposit date.": "",
   "Latest release: %s": "",
   "Manage settings, users and system health": "",
   "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "",
   "Sept": "",
+  "Sign-in choices": "",
   "Time zone and whether installed in a subdirectory": "",
   "Tomorrow": "",
   "Understand plugin usage": "",
-  "User names or emails": ""
+  "User names or emails": "",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": ""
 }
