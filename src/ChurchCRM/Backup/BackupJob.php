@@ -182,8 +182,11 @@ class BackupJob extends JobBase
         $SqlFile = new \SplFileInfo($this->tempDir . '/ChurchCRM-Database.sql');
         $this->captureSQLFile($SqlFile);
         $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.sql.gz');
-        GzipFile::compress($SqlFile->getPathname(), $this->BackupFile->getPathname());
-        unlink($SqlFile->getPathname());
+        try {
+            GzipFile::compress($SqlFile->getPathname(), $this->BackupFile->getPathname());
+        } finally {
+            unlink($SqlFile->getPathname());
+        }
     }
 
     public function execute(): bool

@@ -29,11 +29,19 @@ try {
     Assert::same(hash_file('sha256', "$dir/source.sql"), hash_file('sha256', "$dir/restored.sql"));
     Assert::true(filesize("$dir/source.sql.gz") < filesize("$dir/source.sql"));
 
+    // Concatenated members, with boundaries both inside and across read chunks
+    $parts = ['first', bin2hex(random_bytes(40000)), '', 'last'];
+    file_put_contents("$dir/members.sql.gz", implode('', array_map('gzencode', $parts)));
+    GzipFile::decompress("$dir/members.sql.gz", "$dir/members.sql");
+    Assert::same(implode('', $parts), file_get_contents("$dir/members.sql"));
+
     $compressed = file_get_contents("$dir/source.sql.gz");
     file_put_contents("$dir/truncated.sql.gz", substr($compressed, 0, intdiv(strlen($compressed), 2)));
     file_put_contents("$dir/garbage.sql.gz", 'not a gzip file');
     file_put_contents("$dir/empty.sql.gz", '');
-    foreach (['truncated', 'garbage', 'empty'] as $bad) {
+    file_put_contents("$dir/trailing.sql.gz", gzencode('first') . 'not a member');
+    file_put_contents("$dir/cut-member.sql.gz", gzencode('first') . substr(gzencode('second'), 0, 12));
+    foreach (['truncated', 'garbage', 'empty', 'trailing', 'cut-member'] as $bad) {
         Assert::exception(
             fn () => GzipFile::decompress("$dir/$bad.sql.gz", "$dir/$bad.sql"),
             GzipException::class,
