@@ -47,7 +47,7 @@ class FinancialService
         
         // If a specific deposit ID is provided, filter by that deposit
         if (!empty($depID)) {
-            $query->filterByDepositId($depID);
+            $query->filterByDepositPayments((int) $depID);
         } else {
             // Filter by user permissions (only when getting all payments)
             if (!empty(AuthenticationManager::getCurrentUser()->getShowSince())) {
@@ -272,6 +272,13 @@ class FinancialService
         }
     }
 
+    private function validatePledgeHasNoDeposit(object $payment): void
+    {
+        if (($payment->type ?? null) === Pledge::TYPE_PLEDGE && !empty($payment->DepositID)) {
+            throw new \Exception(gettext('A pledge cannot be added to a deposit.'));
+        }
+    }
+
     private function validateFund(object $payment): void
     {
         //Validate that the fund selection is valid:
@@ -478,6 +485,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment);
         $this->validateDate($payment);
@@ -501,6 +509,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);

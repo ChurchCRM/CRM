@@ -49,6 +49,7 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Created pledge or payment record",
      *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
      *     ),
+     *     @OA\Response(response=400, description="Validation error (fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -56,11 +57,13 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
     $group->post('/', function (Request $request, Response $response, array $args): Response {
         $payment = (object) $request->getParsedBody();
         $financialService = new FinancialService();
+        try {
+            $groupPayment = $financialService->submitPledgeOrPayment($payment);
+        } catch (\Exception $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
+        }
 
-        return SlimUtils::renderJSON(
-            $response,
-            ['payment' => $financialService->submitPledgeOrPayment($payment)]
-        );
+        return SlimUtils::renderJSON($response, ['payment' => $groupPayment]);
     });
 
     /**
