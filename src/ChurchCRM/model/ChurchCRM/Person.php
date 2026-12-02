@@ -438,28 +438,10 @@ class Person extends BasePerson implements PhotoInterface
      */
     public function getFamilyPhone(int $type): string
     {
-        switch ($type) {
-            case 0:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getHomePhone();
-                }
-                break;
-            case 1:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getWorkPhone();
-                }
-                break;
-            case 2:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getCellPhone();
-                }
-                break;
-        }
-        //if it reaches here, no phone found. return empty phone
-        return '';
+        return match ($type) {
+            0 => $this->getFamily()?->getHomePhone() ?? '',
+            default => '',
+        };
     }
 
     public function hasOwnAddress(): bool
