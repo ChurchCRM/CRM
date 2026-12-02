@@ -1,8 +1,8 @@
 {
   "funds": [
     {
-      "name": "Pledges",
-      "description": "Pledge income for the operating budget",
+      "name": "General Fund",
+      "description": "General income for the operating budget",
       "active": true,
       "order": 1
     },

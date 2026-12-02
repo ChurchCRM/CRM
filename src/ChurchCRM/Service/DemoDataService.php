@@ -75,6 +75,9 @@ class DemoDataService
 
     private const GROUP_ROSTER_SEED = 12121;
 
+    /** The operating fund Install.sql seeds; older installs call it "Pledges". */
+    private const OPERATING_FUND_ID = 1;
+
     private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
     private const DEMO_NOTIFICATION_REASON = 'demo data import';
@@ -1718,7 +1721,12 @@ class DemoDataService
         try {
             [$fundMap, $counts] = $con->transaction(function () use ($data, $today, $con): array {
                 // Serialize demo finance imports on the operating fund seeded at installation.
-                DonationFundQuery::create()->filterByName(DemoGivingService::GENERAL_FUND)->lockForUpdate()->findOne($con);
+                DonationFundQuery::create()
+                    ->filterByName(DemoGivingService::GENERAL_FUND)
+                    ->_or()
+                    ->filterById(self::OPERATING_FUND_ID)
+                    ->lockForUpdate()
+                    ->find($con);
 
                 $fundMap = $this->importDonationFunds($data['funds'] ?? [], $con);
                 $counts = (new DemoGivingService())->import($this->familyMap, $fundMap, $today, $con);
@@ -1745,8 +1753,11 @@ class DemoDataService
             if ($name === '') {
                 continue;
             }
-            // Reuse existing fund with the same name (e.g. "Pledges" seeded by Install.sql)
-            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con);
+            // Reuse the existing fund with that name. The demo's general fund is the install's
+            // operating fund even when an older install still calls it something else, so a
+            // reload keeps its offerings on the fund earlier demo pledges use.
+            $existing = DonationFundQuery::create()->filterByName($name)->findOne($con)
+                ?? ($name === DemoGivingService::GENERAL_FUND ? DonationFundQuery::create()->findPk(self::OPERATING_FUND_ID, $con) : null);
             if ($existing) {
                 $fundMap[$name] = $existing->getId();
                 continue;

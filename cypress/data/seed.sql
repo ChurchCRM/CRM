@@ -220,7 +220,7 @@ INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`,
 (21,'2025-12-13','Test Deposit',NULL,0,'Bank');
 
 
-INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','Pledges','Pledge income for the operating budget',1,NULL),
+INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','General Fund','General income for the operating budget',1,NULL),
 (2,'true','New Building Fund','',2,NULL),
 (3,'true','Music Ministry','',3,NULL);
 
