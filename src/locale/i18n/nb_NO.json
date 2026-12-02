@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "Sammenligner tidssoner...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Målkatalogen finnes ikke. Kontroller at ChurchCRM er installert riktig.",
   "Does not match system config": "Samsvarer ikke med systemkonfigurasjonen",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Den nedlastede utgivelsesfilen er tom. Dette kan skyldes nettverksproblemer eller GitHub-hastighetsbegrensning. Prøv igjen senere.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Utpakking fullført, men oppgraderingsfiler ikke funnet. Oppgraderingsarkivet kan være skadet.",
   "Failed to apply upgrade. Please check the server logs for details.": "Kunne ikke bruke oppgraderingen. Se serverloggene for detaljer.",
   "Failed to create Upgrade directory. Please check file permissions.": "Kunne ikke opprette oppgraderingskatalog. Kontroller filtillatelsene.",
@@ -1984,7 +1983,6 @@
   "Download": "Last ned",
   "Download CSV Template": "Last ned CSV-mal",
   "Drag and drop your CSV file here": "Dra og slipp CSV-filen din her",
-  "Duplicates": "Duplikater",
   "Each person can have their own email and mobile number.": "Hver person kan ha sin egen e-post og mobilnummer.",
   "Edit Class": "Rediger klasse",
   "Edit Form": "Rediger skjema",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "Rediger egendefinerte egenskaper for et gruppemedlem",
   "Email Families": "Send e-post til familier",
   "Email Settings": "E-postinnstillinger",
-  "Email Tools": "E-postverktøy",
   "Empty": "Tom",
   "Enable HTTPS": "Aktiver HTTPS",
   "Enable Plugins": "Aktiver tillegg",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "E-postinnstillingene er lagret",
   "Enable email below, then configure your SMTP server.": "Slå på e-post nedenfor, og konfigurer deretter SMTP-serveren.",
   "Every email ChurchCRM sent, newest first": "Hver e-post ChurchCRM har sendt, nyeste først",
-  "Find duplicate addresses and people with no email": "Finn dupliserte adresser og personer uten e-post",
   "General": "Generelt",
   "SMTP Server": "SMTP-server",
   "SMTP and delivery settings": "SMTP- og leveringsinnstillinger",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Ingenting ble importert. Rett disse radene i filen din og last den opp igjen.",
   "Person is active, but their family is deactivated": "Personen er aktiv, men familien deres er deaktivert",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Rad %d, kolonne \"%s\" (Ekstern familie-ID): %d tegn, grensen er %d.",
-  "Status Mismatches": "Statusavvik"
+  "Status Mismatches": "Statusavvik",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit er %s. Sett den til minst 256 MB, eller be webverten din om å endre den.",
+  "People Cleanup": "Opprydding av personer"
 }

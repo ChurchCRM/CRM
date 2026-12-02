@@ -1591,7 +1591,6 @@
   "Comparing timezones...": "กำลังเปรียบเทียบเขตเวลา...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "ไม่มีไดเรกทอรีปลายทาง โปรดตรวจสอบว่า ChurchCRM ติดตั้งถูกต้อง",
   "Does not match system config": "ไม่ตรงกับการตั้งค่าระบบ",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "ไฟล์รีลีสที่ดาวน์โหลดว่างเปล่า อาจเกิดจากปัญหาเครือข่ายหรือการจำกัดอัตราของ GitHub โปรดลองอีกครั้งในภายหลัง",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "การแตกไฟล์เสร็จสมบูรณ์แต่ไม่พบไฟล์อัปเกรด อาจมีการเสียหายในไฟล์อาร์ไคฟ์อัปเกรด",
   "Failed to apply upgrade. Please check the server logs for details.": "การใช้งานอัปเกรดล้มเหลว โปรดตรวจสอบบันทึกเซิร์ฟเวอร์สำหรับรายละเอียด",
   "Failed to create Upgrade directory. Please check file permissions.": "การสร้างไดเรกทอรีอัปเกรดล้มเหลว โปรดตรวจสอบสิทธิ์ไฟล์",
@@ -1975,7 +1974,6 @@
   "Download": "ดาวน์โหลด",
   "Download CSV Template": "ดาวน์โหลดเทมเพลต CSV",
   "Drag and drop your CSV file here": "ลากและวางไฟล์ CSV ของคุณที่นี่",
-  "Duplicates": "รายการซ้ำ",
   "Each person can have their own email and mobile number.": "แต่ละคนสามารถมีอีเมลและหมายเลขมือถือของตัวเอง",
   "Edit Class": "แก้ไขชั้นเรียน",
   "Edit Form": "แก้ไขแบบฟอร์ม",
@@ -1984,7 +1982,6 @@
   "Edit custom properties for a group member": "แก้ไขคุณสมบัติกำหนดเองสำหรับสมาชิกกลุ่ม",
   "Email Families": "ส่งอีเมลถึงครอบครัว",
   "Email Settings": "ตั้งค่าอีเมล",
-  "Email Tools": "เครื่องมืออีเมล",
   "Empty": "ว่าง",
   "Enable HTTPS": "เปิดใช้งาน HTTPS",
   "Enable Plugins": "เปิดใช้งานปลั๊กอิน",
@@ -5360,7 +5357,6 @@
   "Email settings saved successfully": "บันทึกการตั้งค่าอีเมลแล้ว",
   "Enable email below, then configure your SMTP server.": "เปิดอีเมลด้านล่าง แล้วกำหนดค่าเซิร์ฟเวอร์ SMTP",
   "Every email ChurchCRM sent, newest first": "อีเมลทุกฉบับที่ ChurchCRM ส่ง ใหม่สุดก่อน",
-  "Find duplicate addresses and people with no email": "ค้นหาที่อยู่ซ้ำและคนที่ไม่มีอีเมล",
   "General": "ทั่วไป",
   "SMTP Server": "เซิร์ฟเวอร์ SMTP",
   "SMTP and delivery settings": "การตั้งค่า SMTP และการส่ง",
@@ -7113,5 +7109,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "ไม่มีอะไรถูกนำเข้า โปรดแก้ไขแถวเหล่านี้ในไฟล์ของคุณและอัปโหลดอีกครั้ง",
   "Person is active, but their family is deactivated": "บุคคลใช้งานอยู่ แต่ครอบครัวของเขาปิดใช้งานแล้ว",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "แถว %d, คอลัมน์ \"%s\" (ID ครอบครัวภายนอก): %d ตัวอักษร ขีดจำกัดคือ %d",
-  "Status Mismatches": "สถานะไม่ตรงกัน"
+  "Status Mismatches": "สถานะไม่ตรงกัน",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit คือ %s. ตั้งค่าให้เป็นอย่างน้อย 256 MB หรือขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณเปลี่ยนให้",
+  "People Cleanup": "การทำความสะอาดคน"
 }
