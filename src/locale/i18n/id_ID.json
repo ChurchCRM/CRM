@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "Ini tidak dapat dipulihkan melalui server ini sampai batasnya dinaikkan.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Pemulihan gagal: file cadangan terkompresi rusak atau tidak lengkap. Database tidak diubah.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Atur %s dan %s di atas ukuran file dalam php.ini atau panel kontrol hosting Anda, lalu mulai ulang web server. Di Docker, tambahkan file .ini ke %s.",
-  "This backup is larger than this server's upload limit of %s": "Cadangan ini lebih besar dari batas unggahan server ini sebesar %s"
+  "This backup is larger than this server's upload limit of %s": "Cadangan ini lebih besar dari batas unggahan server ini sebesar %s",
+  "%d checks passed": "%d pemeriksaan lolos",
+  "Buyer number %d is already taken in this fundraiser.": "Nomor pembeli %d sudah digunakan dalam penggalangan dana ini.",
+  "Church setup": "Penyiapan Gereja",
+  "Denied access: page pattern, required permission and permission flags": "Akses ditolak: pola halaman, izin yang diperlukan dan tanda izin",
+  "External ID": "ID Eksternal",
+  "Find permission problems": "Temukan masalah izin",
+  "Fix installation and upgrade failures": "Perbaiki kegagalan pemasangan dan peningkatan",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Masalah pemasangan dan peningkatan: pemeriksaan yang gagal, file rilis yang hilang atau berubah, kesalahan basis data",
+  "Latest release: %s": "Rilis terbaru: %s",
+  "Manage settings, users and system health": "Kelola pengaturan, pengguna dan kesehatan sistem",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Dikirim saat pemasangan dan peningkatan: ID plugin yang disetujui, mana yang aktif, dan jumlah plugin lainnya",
+  "Sept": "Sep",
+  "Time zone and whether installed in a subdirectory": "Zona waktu dan apakah terpasang di subdirektori",
+  "Tomorrow": "Besok",
+  "Understand plugin usage": "Pahami penggunaan plugin",
+  "User names or emails": "Nama pengguna atau email"
 }

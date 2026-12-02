@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "ገደቡ እስኪጨምር ድረስ በዚህ አገልጋይ በኩል ሊመለስ አይችልም።",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "መመለስ አልተሳካም፦ የተጨመቀው የመጠባበቂያ ፋይል ተጎድቷል ወይም ያልተሟላ ነው። ዳታቤዙ አልተለወጠም።",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "%s እና %s ከፋይሉ መጠን በላይ በphp.ini ወይም በሆስቲንግ መቆጣጠሪያ ፓነልዎ ውስጥ ያዘጋጁ፣ ከዚያ የድር አገልጋዩን እንደገና ያስጀምሩ። በDocker ውስጥ፣ አንድ .ini ፋይል ወደ %s ይጨምሩ።",
-  "This backup is larger than this server's upload limit of %s": "ይህ መጠባበቂያ ከዚህ አገልጋይ የመጫኛ ገደብ የሆነው %s ይበልጣል"
+  "This backup is larger than this server's upload limit of %s": "ይህ መጠባበቂያ ከዚህ አገልጋይ የመጫኛ ገደብ የሆነው %s ይበልጣል",
+  "%d checks passed": "%d ምርመራዎች አልፈዋል",
+  "Buyer number %d is already taken in this fundraiser.": "የገዢ ቁጥር %d በዚህ የገንዘብ ማሰባሰቢያ ውስጥ ቀድሞ ተይዟል።",
+  "Church setup": "የቤተ ክርስቲያን ማዋቀር",
+  "Denied access: page pattern, required permission and permission flags": "የተከለከለ መዳረሻ፡ የገጽ ንድፍ፣ የሚያስፈልገው ፈቃድ እና የፈቃድ ባንዲራዎች",
+  "External ID": "የውጫዊ መለያ",
+  "Find permission problems": "የፈቃድ ችግሮችን ፈልግ",
+  "Fix installation and upgrade failures": "የመጫኛ እና የማሻሻያ አለመሳካቶችን አስተካክል",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "የመጫኛ እና የማሻሻያ ችግሮች፡ ያልተሳኩ ምርመራዎች፣ የጎደሉ ወይም የተቀየሩ የልቀት ፋይሎች፣ የዳታቤዝ ስህተቶች",
+  "Latest release: %s": "የቅርብ ጊዜ ልቀት፡ %s",
+  "Manage settings, users and system health": "ቅንብሮችን፣ ተጠቃሚዎችን እና የስርዓት ጤናን አስተዳድር",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "በመጫኛ እና በማሻሻያ ላይ ይላካል፡ የጸደቁ የፕለጊን መለያዎች፣ የትኞቹ ንቁ እንደሆኑ፣ እና የሌሎች ፕለጊኖች ብዛት",
+  "Sept": "ሴፕቴምበር",
+  "Time zone and whether installed in a subdirectory": "የጊዜ ዞን እና በንዑስ ማውጫ ውስጥ እንደተጫነ",
+  "Tomorrow": "ነገ",
+  "Understand plugin usage": "የፕለጊን አጠቃቀምን ተረዳ",
+  "User names or emails": "የተጠቃሚ ስሞች ወይም ኢሜይሎች"
 }

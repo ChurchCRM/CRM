@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "പരിധി ഉയർത്തുന്നതുവരെ ഈ സെർവർ വഴി ഇത് പുനഃസ്ഥാപിക്കാൻ കഴിയില്ല.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: കംപ്രസ് ചെയ്ത ബാക്കപ്പ് ഫയൽ കേടായതോ അപൂർണ്ണമോ ആണ്. ഡേറ്റാബേസ് മാറ്റിയിട്ടില്ല.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini-യിലോ നിങ്ങളുടെ ഹോസ്റ്റിംഗ് കൺട്രോൾ പാനലിലോ %s, %s എന്നിവ ഫയലിന്റെ വലുപ്പത്തേക്കാൾ കൂടുതലായി സജ്ജമാക്കുക, തുടർന്ന് വെബ് സർവ്വർ പുനരാരംഭിക്കുക. Docker-ൽ, ഒരു .ini ഫയൽ %s-ലേക്ക് ചേർക്കുക.",
-  "This backup is larger than this server's upload limit of %s": "ഈ ബാക്കപ്പ് ഈ സെർവറിന്റെ അപ്‌ലോഡ് പരിധിയായ %s-നേക്കാൾ വലുതാണ്"
+  "This backup is larger than this server's upload limit of %s": "ഈ ബാക്കപ്പ് ഈ സെർവറിന്റെ അപ്‌ലോഡ് പരിധിയായ %s-നേക്കാൾ വലുതാണ്",
+  "%d checks passed": "%d പരിശോധനകൾ വിജയിച്ചു",
+  "Buyer number %d is already taken in this fundraiser.": "ഈ ഫണ്ട്‌റൈസറിൽ വാങ്ങുന്നയാളുടെ നമ്പർ %d ഇതിനകം എടുത്തിട്ടുണ്ട്.",
+  "Church setup": "പള്ളി സജ്ജീകരണം",
+  "Denied access: page pattern, required permission and permission flags": "പ്രവേശനം നിഷേധിച്ചു: പേജ് പാറ്റേൺ, ആവശ്യമായ അനുമതി, അനുമതി ഫ്ലാഗുകൾ",
+  "External ID": "ബാഹ്യ ID",
+  "Find permission problems": "അനുമതി പ്രശ്നങ്ങൾ കണ്ടെത്തുക",
+  "Fix installation and upgrade failures": "ഇൻസ്റ്റാളേഷൻ, അപ്‌ഗ്രേഡ് പരാജയങ്ങൾ പരിഹരിക്കുക",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "ഇൻസ്റ്റാൾ, അപ്‌ഗ്രേഡ് പ്രശ്നങ്ങൾ: പരാജയപ്പെട്ട പരിശോധനകൾ, കാണാതായതോ മാറിയതോ ആയ റിലീസ് ഫയലുകൾ, ഡാറ്റാബേസ് പിശകുകൾ",
+  "Latest release: %s": "ഏറ്റവും പുതിയ റിലീസ്: %s",
+  "Manage settings, users and system health": "ക്രമീകരണങ്ങൾ, ഉപയോക്താക്കൾ, സിസ്റ്റം ആരോഗ്യം എന്നിവ നിയന്ത്രിക്കുക",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "ഇൻസ്റ്റാൾ ചെയ്യുമ്പോഴും അപ്‌ഗ്രേഡ് ചെയ്യുമ്പോഴും അയയ്ക്കുന്നത്: അംഗീകൃത പ്ലഗ്-ഇൻ ID-കൾ, സജീവമായവ, മറ്റ് പ്ലഗ്-ഇനുകളുടെ എണ്ണം",
+  "Sept": "സെപ്",
+  "Time zone and whether installed in a subdirectory": "സമയ മേഖലയും ഒരു സബ്ഡയറക്ടറിയിൽ ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ടോ എന്നതും",
+  "Tomorrow": "നാളെ",
+  "Understand plugin usage": "പ്ലഗ്-ഇൻ ഉപയോഗം മനസ്സിലാക്കുക",
+  "User names or emails": "ഉപയോക്തൃനാമങ്ങൾ അല്ലെങ്കിൽ ഇമെയിലുകൾ"
 }

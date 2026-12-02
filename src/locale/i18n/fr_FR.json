@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Il ne peut pas être restauré via ce serveur tant que la limite n'est pas augmentée.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Échec de la restauration : le fichier de sauvegarde compressé est endommagé ou incomplet. La base de données n'a pas été modifiée.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Définissez %s et %s au-dessus de la taille du fichier dans php.ini ou dans votre panneau de contrôle d'hébergement, puis redémarrez le serveur web. Dans Docker, ajoutez un fichier .ini à %s.",
-  "This backup is larger than this server's upload limit of %s": "Cette sauvegarde est plus grande que la limite de téléchargement de %s de ce serveur"
+  "This backup is larger than this server's upload limit of %s": "Cette sauvegarde est plus grande que la limite de téléchargement de %s de ce serveur",
+  "%d checks passed": "%d vérifications réussies",
+  "Buyer number %d is already taken in this fundraiser.": "Le numéro d'acheteur %d est déjà pris dans cette collecte de fonds.",
+  "Church setup": "Configuration de l'église",
+  "Denied access: page pattern, required permission and permission flags": "Accès refusé : modèle de page, autorisation requise et indicateurs d'autorisation",
+  "External ID": "Identifiant externe",
+  "Find permission problems": "Trouver les problèmes d'autorisation",
+  "Fix installation and upgrade failures": "Corriger les échecs d'installation et de mise à niveau",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problèmes d'installation et de mise à niveau : vérifications échouées, fichiers de version manquants ou modifiés, erreurs de base de données",
+  "Latest release: %s": "Dernière version : %s",
+  "Manage settings, users and system health": "Gérer les paramètres, les utilisateurs et l'état du système",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Envoyé lors de l'installation et de la mise à niveau : identifiants des plugins approuvés, lesquels sont actifs, et un décompte des autres plugins",
+  "Sept": "Sept",
+  "Time zone and whether installed in a subdirectory": "Fuseau horaire et si l'installation se trouve dans un sous-répertoire",
+  "Tomorrow": "Demain",
+  "Understand plugin usage": "Comprendre l'utilisation des plugins",
+  "User names or emails": "Noms d'utilisateur ou e-mails"
 }

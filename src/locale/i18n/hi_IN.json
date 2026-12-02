@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "जब तक सीमा नहीं बढ़ाई जाती, तब तक इसे इस सर्वर के माध्यम से पुनर्स्थापित नहीं किया जा सकता।",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "पुनर्स्थापना विफल रही: संपीड़ित बैकअप फ़ाइल क्षतिग्रस्त या अधूरी है। डेटाबेस में कोई परिवर्तन नहीं किया गया।",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini या अपने होस्टिंग कंट्रोल पैनल में %s और %s को फ़ाइल के आकार से अधिक पर सेट करें, फिर वेब सर्वर को पुनः आरंभ करें। Docker में, %s में एक .ini फ़ाइल जोड़ें।",
-  "This backup is larger than this server's upload limit of %s": "यह बैकअप इस सर्वर की %s की अपलोड सीमा से बड़ा है"
+  "This backup is larger than this server's upload limit of %s": "यह बैकअप इस सर्वर की %s की अपलोड सीमा से बड़ा है",
+  "%d checks passed": "%d जाँचें सफल रहीं",
+  "Buyer number %d is already taken in this fundraiser.": "खरीदार नंबर %d इस फ़ंडरेज़र में पहले से लिया जा चुका है।",
+  "Church setup": "चर्च सेटअप",
+  "Denied access: page pattern, required permission and permission flags": "पहुँच अस्वीकृत: पेज पैटर्न, आवश्यक अनुमति और अनुमति फ़्लैग",
+  "External ID": "बाहरी आईडी",
+  "Find permission problems": "अनुमति समस्याएँ खोजें",
+  "Fix installation and upgrade failures": "इंस्टॉलेशन और अपग्रेड विफलताएँ ठीक करें",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "इंस्टॉल और अपग्रेड समस्याएँ: विफल जाँचें, गुम या बदली हुई रिलीज़ फ़ाइलें, डेटाबेस त्रुटियाँ",
+  "Latest release: %s": "नवीनतम रिलीज़: %s",
+  "Manage settings, users and system health": "सेटिंग्स, उपयोगकर्ताओं और सिस्टम स्वास्थ्य का प्रबंधन करें",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "इंस्टॉल और अपग्रेड पर भेजा जाता है: स्वीकृत प्लगइन आईडी, कौन से सक्रिय हैं, और अन्य प्लगइन की संख्या",
+  "Sept": "सितंबर",
+  "Time zone and whether installed in a subdirectory": "समय क्षेत्र और क्या सबडायरेक्टरी में इंस्टॉल है",
+  "Tomorrow": "कल",
+  "Understand plugin usage": "प्लगइन उपयोग को समझें",
+  "User names or emails": "उपयोगकर्ता नाम या ईमेल"
 }

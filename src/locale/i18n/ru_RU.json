@@ -7198,5 +7198,21 @@
   "It cannot be restored through this server until the limit is raised.": "Её нельзя восстановить через этот сервер, пока лимит не будет повышен.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Восстановление не удалось: сжатый файл резервной копии повреждён или неполон. База данных не была изменена.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Установите %s и %s выше размера файла в php.ini или в панели управления хостингом, а затем перезапустите веб-сервер. В Docker добавьте файл .ini в %s.",
-  "This backup is larger than this server's upload limit of %s": "Эта резервная копия больше лимита загрузки этого сервера, составляющего %s"
+  "This backup is larger than this server's upload limit of %s": "Эта резервная копия больше лимита загрузки этого сервера, составляющего %s",
+  "%d checks passed": "%d проверок пройдено",
+  "Buyer number %d is already taken in this fundraiser.": "Номер покупателя %d уже занят в этом сборе средств.",
+  "Church setup": "Настройка церкви",
+  "Denied access: page pattern, required permission and permission flags": "Отказано в доступе: шаблон страницы, требуемое разрешение и флаги разрешений",
+  "External ID": "Внешний идентификатор",
+  "Find permission problems": "Найти проблемы с разрешениями",
+  "Fix installation and upgrade failures": "Исправить сбои установки и обновления",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Проблемы установки и обновления: неудавшиеся проверки, отсутствующие или изменённые файлы выпуска, ошибки базы данных",
+  "Latest release: %s": "Последний выпуск: %s",
+  "Manage settings, users and system health": "Управлять настройками, пользователями и состоянием системы",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Отправляется при установке и обновлении: идентификаторы одобренных плагинов, какие из них активны, и количество других плагинов",
+  "Sept": "Сен",
+  "Time zone and whether installed in a subdirectory": "Часовой пояс и то, установлено ли в подкаталоге",
+  "Tomorrow": "Завтра",
+  "Understand plugin usage": "Понять использование плагинов",
+  "User names or emails": "Имена пользователей или адреса электронной почты"
 }

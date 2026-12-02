@@ -7163,5 +7163,21 @@
   "It cannot be restored through this server until the limit is raised.": "Nie można jej przywrócić za pośrednictwem tego serwera, dopóki limit nie zostanie podniesiony.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Przywracanie nie powiodło się: skompresowany plik kopii zapasowej jest uszkodzony lub niekompletny. Baza danych nie została zmieniona.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Ustaw %s i %s powyżej rozmiaru pliku w php.ini lub w panelu sterowania hostingu, a następnie zrestartuj serwer WWW. W Docker dodaj plik .ini do %s.",
-  "This backup is larger than this server's upload limit of %s": "Ta kopia zapasowa jest większa niż limit przesyłania tego serwera wynoszący %s"
+  "This backup is larger than this server's upload limit of %s": "Ta kopia zapasowa jest większa niż limit przesyłania tego serwera wynoszący %s",
+  "%d checks passed": "%d kontroli zakończonych pomyślnie",
+  "Buyer number %d is already taken in this fundraiser.": "Numer kupującego %d jest już zajęty w tej zbiórce funduszy.",
+  "Church setup": "Konfiguracja kościoła",
+  "Denied access: page pattern, required permission and permission flags": "Odmowa dostępu: wzorzec strony, wymagane uprawnienie i flagi uprawnień",
+  "External ID": "Zewnętrzny identyfikator",
+  "Find permission problems": "Znajdź problemy z uprawnieniami",
+  "Fix installation and upgrade failures": "Napraw błędy instalacji i aktualizacji",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problemy z instalacją i aktualizacją: nieudane kontrole, brakujące lub zmienione pliki wydania, błędy bazy danych",
+  "Latest release: %s": "Najnowsze wydanie: %s",
+  "Manage settings, users and system health": "Zarządzaj ustawieniami, użytkownikami i zdrowiem systemu",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Wysyłane przy instalacji i aktualizacji: identyfikatory zatwierdzonych wtyczek, które z nich są aktywne oraz liczba innych wtyczek",
+  "Sept": "Wrz",
+  "Time zone and whether installed in a subdirectory": "Strefa czasowa i informacja, czy zainstalowano w podkatalogu",
+  "Tomorrow": "Jutro",
+  "Understand plugin usage": "Poznaj wykorzystanie wtyczek",
+  "User names or emails": "Nazwy użytkowników lub adresy e-mail"
 }

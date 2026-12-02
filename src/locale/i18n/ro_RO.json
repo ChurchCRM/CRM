@@ -7163,5 +7163,21 @@
   "It cannot be restored through this server until the limit is raised.": "Nu poate fi restaurat prin acest server până când limita nu este mărită.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Restaurarea a eșuat: fișierul de copie de rezervă comprimat este deteriorat sau incomplet. Baza de date nu a fost modificată.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Setați %s și %s peste dimensiunea fișierului în php.ini sau în panoul de control al găzduirii, apoi reporniți serverul web. În Docker, adăugați un fișier .ini la %s.",
-  "This backup is larger than this server's upload limit of %s": "Această copie de rezervă este mai mare decât limita de încărcare de %s a acestui server"
+  "This backup is larger than this server's upload limit of %s": "Această copie de rezervă este mai mare decât limita de încărcare de %s a acestui server",
+  "%d checks passed": "%d verificări trecute",
+  "Buyer number %d is already taken in this fundraiser.": "Numărul de cumpărător %d este deja ocupat la acest eveniment de strângere de fonduri.",
+  "Church setup": "Configurarea bisericii",
+  "Denied access: page pattern, required permission and permission flags": "Acces refuzat: model de pagină, permisiune necesară și indicatori de permisiune",
+  "External ID": "ID extern",
+  "Find permission problems": "Găsiți probleme de permisiune",
+  "Fix installation and upgrade failures": "Remediați eșecurile de instalare și actualizare",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Probleme de instalare și actualizare: verificări eșuate, fișiere de versiune lipsă sau modificate, erori de bază de date",
+  "Latest release: %s": "Ultima versiune: %s",
+  "Manage settings, users and system health": "Gestionați setările, utilizatorii și starea sistemului",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Trimis la instalare și actualizare: ID-urile pluginurilor aprobate, care sunt active și un număr al celorlalte pluginuri",
+  "Sept": "Sept",
+  "Time zone and whether installed in a subdirectory": "Fusul orar și dacă este instalat într-un subdirector",
+  "Tomorrow": "Mâine",
+  "Understand plugin usage": "Înțelegeți utilizarea pluginurilor",
+  "User names or emails": "Nume de utilizator sau e-mailuri"
 }

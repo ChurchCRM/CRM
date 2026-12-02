@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Den kan inte återställas via den här servern förrän gränsen har höjts.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Återställningen misslyckades: den komprimerade säkerhetskopiefilen är skadad eller ofullständig. Databasen ändrades inte.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Ställ in %s och %s över filens storlek i php.ini eller webbhotellets kontrollpanel, och starta sedan om webbservern. I Docker lägger du till en .ini-fil i %s.",
-  "This backup is larger than this server's upload limit of %s": "Den här säkerhetskopian är större än den här serverns uppladdningsgräns på %s"
+  "This backup is larger than this server's upload limit of %s": "Den här säkerhetskopian är större än den här serverns uppladdningsgräns på %s",
+  "%d checks passed": "%d kontroller godkända",
+  "Buyer number %d is already taken in this fundraiser.": "Köparnummer %d är redan taget i denna insamling.",
+  "Church setup": "Församlingsinställningar",
+  "Denied access: page pattern, required permission and permission flags": "Åtkomst nekad: sidmönster, erforderlig behörighet och behörighetsflaggor",
+  "External ID": "Externt ID",
+  "Find permission problems": "Hitta behörighetsproblem",
+  "Fix installation and upgrade failures": "Åtgärda installations- och uppgraderingsfel",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Installations- och uppgraderingsproblem: misslyckade kontroller, saknade eller ändrade utgåvofiler, databasfel",
+  "Latest release: %s": "Senaste utgåvan: %s",
+  "Manage settings, users and system health": "Hantera inställningar, användare och systemhälsa",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Skickas vid installation och uppgradering: godkända plugin-ID:n, vilka som är aktiva och antalet andra plugins",
+  "Sept": "Sept",
+  "Time zone and whether installed in a subdirectory": "Tidszon och om det är installerat i en underkatalog",
+  "Tomorrow": "I morgon",
+  "Understand plugin usage": "Förstå plugin-användning",
+  "User names or emails": "Användarnamn eller e-postadresser"
 }

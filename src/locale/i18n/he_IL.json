@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "לא ניתן לשחזר אותו דרך שרת זה עד שהמגבלה תוגדל.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "השחזור נכשל: קובץ הגיבוי הדחוס פגום או חלקי. מסד הנתונים לא שונה.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "הגדירו את %s ואת %s מעל גודל הקובץ ב-php.ini או בלוח הבקרה של האחסון שלכם, ולאחר מכן הפעילו מחדש את שרת האינטרנט. ב-Docker, הוסיפו קובץ .ini אל %s.",
-  "This backup is larger than this server's upload limit of %s": "גיבוי זה גדול ממגבלת ההעלאה של שרת זה, שהיא %s"
+  "This backup is larger than this server's upload limit of %s": "גיבוי זה גדול ממגבלת ההעלאה של שרת זה, שהיא %s",
+  "%d checks passed": "%d בדיקות עברו",
+  "Buyer number %d is already taken in this fundraiser.": "מספר הקונה %d כבר תפוס באירוע גיוס התרומות הזה.",
+  "Church setup": "הגדרת הכנסייה",
+  "Denied access: page pattern, required permission and permission flags": "הגישה נדחתה: תבנית הדף, ההרשאה הנדרשת ודגלי ההרשאות",
+  "External ID": "מזהה חיצוני",
+  "Find permission problems": "איתור בעיות הרשאות",
+  "Fix installation and upgrade failures": "תיקון כשלי התקנה ושדרוג",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "בעיות התקנה ושדרוג: בדיקות שנכשלו, קבצי גרסה חסרים או ששונו, שגיאות מסד נתונים",
+  "Latest release: %s": "הגרסה האחרונה: %s",
+  "Manage settings, users and system health": "ניהול הגדרות, משתמשים ובריאות המערכת",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "נשלח בהתקנה ובשדרוג: מזהי תוספים מאושרים, אילו מהם פעילים, ומספר התוספים האחרים",
+  "Sept": "ספט'",
+  "Time zone and whether installed in a subdirectory": "אזור זמן והאם מותקן בתת-תיקייה",
+  "Tomorrow": "מחר",
+  "Understand plugin usage": "הבנת השימוש בתוספים",
+  "User names or emails": "שמות משתמשים או כתובות דוא\"ל"
 }

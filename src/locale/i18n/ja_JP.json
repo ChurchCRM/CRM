@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "制限が引き上げられるまで、このサーバーでは復元できません。",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "復元に失敗しました：圧縮されたバックアップファイルが破損しているか不完全です。データベースは変更されていません。",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini またはホスティングコントロールパネルで %s と %s をファイルサイズより大きく設定し、Webサーバを再起動してください。Docker では、.ini ファイルを %s に追加してください。",
-  "This backup is larger than this server's upload limit of %s": "このバックアップは、このサーバーのアップロード制限 %s より大きいです"
+  "This backup is larger than this server's upload limit of %s": "このバックアップは、このサーバーのアップロード制限 %s より大きいです",
+  "%d checks passed": "%d 件のチェックに合格しました",
+  "Buyer number %d is already taken in this fundraiser.": "購入者番号 %d はこの資金調達ですでに使用されています。",
+  "Church setup": "教会のセットアップ",
+  "Denied access: page pattern, required permission and permission flags": "アクセス拒否：ページパターン、必要な権限、権限フラグ",
+  "External ID": "外部ID",
+  "Find permission problems": "権限の問題を見つける",
+  "Fix installation and upgrade failures": "インストールとアップグレードの失敗を修正する",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "インストールとアップグレードの問題：チェックの失敗、リリースファイルの欠落または変更、データベースエラー",
+  "Latest release: %s": "最新リリース：%s",
+  "Manage settings, users and system health": "設定、ユーザー、システムの健全性を管理する",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "インストールとアップグレード時に送信：承認済みプラグインID、有効なプラグイン、その他のプラグインの数",
+  "Sept": "9月",
+  "Time zone and whether installed in a subdirectory": "タイムゾーンとサブディレクトリにインストールされているかどうか",
+  "Tomorrow": "明日",
+  "Understand plugin usage": "プラグインの使用状況を把握する",
+  "User names or emails": "ユーザー名またはメールアドレス"
 }

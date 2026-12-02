@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Den kan ikke gjenopprettes via denne serveren før grensen er hevet.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Gjenoppretting mislyktes: den komprimerte sikkerhetskopifilen er skadet eller ufullstendig. Databasen ble ikke endret.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Sett %s og %s over filstørrelsen i php.ini eller kontrollpanelet hos hostingleverandøren din, og start deretter webserveren på nytt. I Docker legger du til en .ini-fil i %s.",
-  "This backup is larger than this server's upload limit of %s": "Denne sikkerhetskopien er større enn denne serverens opplastingsgrense på %s"
+  "This backup is larger than this server's upload limit of %s": "Denne sikkerhetskopien er større enn denne serverens opplastingsgrense på %s",
+  "%d checks passed": "%d kontroller bestått",
+  "Buyer number %d is already taken in this fundraiser.": "Kjøpernummer %d er allerede tatt i denne innsamlingen.",
+  "Church setup": "Menighetsoppsett",
+  "Denied access: page pattern, required permission and permission flags": "Tilgang avvist: sidemønster, nødvendig tillatelse og tillatelsesflagg",
+  "External ID": "Ekstern ID",
+  "Find permission problems": "Finn tillatelsesproblemer",
+  "Fix installation and upgrade failures": "Løs installasjons- og oppgraderingsfeil",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Installasjons- og oppgraderingsproblemer: mislykkede kontroller, manglende eller endrede utgivelsesfiler, databasefeil",
+  "Latest release: %s": "Nyeste utgivelse: %s",
+  "Manage settings, users and system health": "Administrer innstillinger, brukere og systemhelse",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Sendes ved installasjon og oppgradering: godkjente programtillegg-ID-er, hvilke som er aktive, og et antall andre programtillegg",
+  "Sept": "Sept.",
+  "Time zone and whether installed in a subdirectory": "Tidssone og om det er installert i en undermappe",
+  "Tomorrow": "I morgen",
+  "Understand plugin usage": "Forstå bruk av programtillegg",
+  "User names or emails": "Brukernavn eller e-postadresser"
 }

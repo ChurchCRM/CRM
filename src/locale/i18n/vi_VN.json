@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "Không thể khôi phục qua máy chủ này cho đến khi giới hạn được nâng lên.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Khôi phục thất bại: tệp sao lưu đã nén bị hỏng hoặc không đầy đủ. Cơ sở dữ liệu không bị thay đổi.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Đặt %s và %s cao hơn kích thước của tệp trong php.ini hoặc bảng điều khiển lưu trữ của bạn, sau đó khởi động lại máy chủ web. Trong Docker, hãy thêm tệp .ini vào %s.",
-  "This backup is larger than this server's upload limit of %s": "Bản sao lưu này lớn hơn giới hạn tải lên của máy chủ này là %s"
+  "This backup is larger than this server's upload limit of %s": "Bản sao lưu này lớn hơn giới hạn tải lên của máy chủ này là %s",
+  "%d checks passed": "%d kiểm tra đã đạt",
+  "Buyer number %d is already taken in this fundraiser.": "Số người mua %d đã được sử dụng trong đợt gây quỹ này.",
+  "Church setup": "Thiết lập Hội thánh",
+  "Denied access: page pattern, required permission and permission flags": "Truy cập bị từ chối: mẫu trang, quyền yêu cầu và cờ quyền",
+  "External ID": "ID Bên Ngoài",
+  "Find permission problems": "Tìm sự cố về quyền",
+  "Fix installation and upgrade failures": "Khắc phục lỗi cài đặt và nâng cấp",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Sự cố cài đặt và nâng cấp: kiểm tra không đạt, file bản phát hành bị thiếu hoặc đã thay đổi, lỗi cơ sở dữ liệu",
+  "Latest release: %s": "Bản phát hành mới nhất: %s",
+  "Manage settings, users and system health": "Quản lý cài đặt, người dùng và tình trạng hệ thống",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Được gửi khi cài đặt và nâng cấp: ID plugin đã phê duyệt, plugin nào đang hoạt động, và số lượng plugin khác",
+  "Sept": "Th9",
+  "Time zone and whether installed in a subdirectory": "Múi giờ và có được cài đặt trong thư mục con hay không",
+  "Tomorrow": "Ngày mai",
+  "Understand plugin usage": "Hiểu cách sử dụng plugin",
+  "User names or emails": "Tên người dùng hoặc email"
 }

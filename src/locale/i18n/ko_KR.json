@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "제한이 상향되기 전까지는 이 서버를 통해 복원할 수 없습니다.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "복원 실패: 압축된 백업 파일이 손상되었거나 불완전합니다. 데이터베이스는 변경되지 않았습니다.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini 또는 호스팅 제어판에서 %s와 %s를 파일 크기보다 크게 설정한 다음 웹 서버를 다시 시작하세요. Docker에서는 .ini 파일을 %s에 추가하세요.",
-  "This backup is larger than this server's upload limit of %s": "이 백업은 이 서버의 업로드 제한인 %s보다 큽니다"
+  "This backup is larger than this server's upload limit of %s": "이 백업은 이 서버의 업로드 제한인 %s보다 큽니다",
+  "%d checks passed": "%d개 검사를 통과했습니다",
+  "Buyer number %d is already taken in this fundraiser.": "구매자 번호 %d은(는) 이 모금 행사에서 이미 사용 중입니다.",
+  "Church setup": "교회 설정",
+  "Denied access: page pattern, required permission and permission flags": "접근 거부: 페이지 패턴, 필요한 권한 및 권한 플래그",
+  "External ID": "외부 ID",
+  "Find permission problems": "권한 문제 찾기",
+  "Fix installation and upgrade failures": "설치 및 업그레이드 실패 수정",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "설치 및 업그레이드 문제: 검사 실패, 릴리스 파일 누락 또는 변경, 데이터베이스 오류",
+  "Latest release: %s": "최신 릴리스: %s",
+  "Manage settings, users and system health": "설정, 사용자 및 시스템 상태 관리",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "설치 및 업그레이드 시 전송: 승인된 플러그인 ID, 활성 플러그인, 기타 플러그인 수",
+  "Sept": "9월",
+  "Time zone and whether installed in a subdirectory": "시간대 및 하위 디렉터리에 설치되었는지 여부",
+  "Tomorrow": "내일",
+  "Understand plugin usage": "플러그인 사용 현황 이해",
+  "User names or emails": "사용자 이름 또는 이메일"
 }
