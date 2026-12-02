@@ -272,8 +272,8 @@
               "qualified": [
                 "cynthia.thomas@demo.churchcrm.io",
                 "stephanie.adams@demo.churchcrm.io",
-                "susan.thomas@demo.churchcrm.io"
-              ]
+                "susan.thomas@demo.churchcrm.io",
+                "richard.scott2@demo.churchcrm.io"              ]
             }
           ],
           "schedules": [
@@ -349,7 +349,7 @@
                 {
                   "occurrence": 3,
                   "position": "Welcome Desk",
-                  "email": "susan.thomas@demo.churchcrm.io",
+                  "email": "richard.scott2@demo.churchcrm.io",
                   "status": "accepted"
                 },
                 {
@@ -367,8 +367,7 @@
                 {
                   "occurrence": 4,
                   "position": "Welcome Desk",
-                  "email": "cynthia.thomas@demo.churchcrm.io",
-                  "status": "accepted"
+                  "email": "cynthia.thomas@demo.churchcrm.io",                  "status": "accepted"
                 }
               ]
             }
