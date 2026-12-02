@@ -48,8 +48,8 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see Quick Start section (demo data moved to /admin/get-started)
-            cy.contains('Quick Start').should('be.visible');
+            // Should see the setup tasks (demo data moved to /admin/get-started)
+            cy.contains('Church setup').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {
