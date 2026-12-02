@@ -14,6 +14,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -87,6 +88,10 @@ class DepositService {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
             $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
+            // setDate() would accept "tomorrow" or a locale date and store a different day.
+            if (DateTimeUtils::parseIsoDate($depositDate) === '') {
+                throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
+            }
             $deposit
                 ->setDate($depositDate)
                 ->setComment($depositComment)

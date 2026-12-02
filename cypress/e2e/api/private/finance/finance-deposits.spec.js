@@ -130,6 +130,16 @@ describe("API Private Deposit Operations", () => {
             );
         });
 
+        it("Rejects a deposit date that is not YYYY-MM-DD and keeps the stored date", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Date guard", depositDate: "2025-10-25" }, 200).then(({ body }) => {
+                ["10/25/2025", "tomorrow"].forEach((depositDate) => {
+                    cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}`, { depositType: "Bank", depositComment: "Date guard", depositDate, depositClosed: false }, 400);
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${body.Id}`, null, 200).its("body.Date").should("eq", "2025-10-25");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${body.Id}`, null, 200);
+            });
+        });
+
         it("Delete deposit", () => {
             // Test deleting a deposit
             cy.makePrivateAdminAPICall(
