@@ -2566,7 +2566,6 @@
   "Create today's class event and link it to this class for kiosk check-in": "本日のクラスイベントを作成し、Kioskチェックイン用にこのクラスにリンク",
   "Creating backup...": "バックアップを作成中...",
   "Database + uploaded photos (larger)": "データベース＋アップロード写真（大容量）",
-  "Database dump only (.sql)": "データベースダンプのみ（.sql）",
   "Destructive Operation": "破壊的な操作",
   "Edit a category name and click Save, or use the trash icon to remove. New rows are added via the bottom field.": "カテゴリ名を編集して「保存」をクリックするか、ゴミ箱アイコンを使って削除してください。新しい行は下部のフィールドから追加します。",
   "End Time": "終了時刻",
