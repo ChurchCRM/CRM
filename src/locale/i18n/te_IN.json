@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "టైమ్‌జోన్‌లను పోల్చుతోంది...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "గమ్యస్థాన డైరెక్టరీ లేదు. ChurchCRM సరిగ్గా ఇన్‌స్టాల్ చేయబడిందని దయచేసి ధృవీకరించండి.",
   "Does not match system config": "సిస్టమ్ కాన్ఫిగరేషన్‌కు సరిపోలడం లేదు",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "డౌన్‌లోడ్ చేయబడిన విడుదల ఫైల్ ఖాళీగా ఉంది. నెట్‌వర్క్ సమస్యలు లేదా GitHub రేట్ పరిమితుల కారణంగా ఇది సంభవించవచ్చు. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించండి.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "ఎక్స్‌ట్రాక్షన్ పూర్తయింది కానీ అప్‌గ్రేడ్ ఫైల్‌లు కనుగొనబడలేదు. అప్‌గ్రేడ్ ఆర్కైవ్ పాడైపోయి ఉండవచ్చు.",
   "Failed to apply upgrade. Please check the server logs for details.": "అప్‌గ్రేడ్ వర్తింపజేయడంలో విఫలమైంది. దయచేసి వివరాల కోసం సర్వర్ లాగ్‌లను తనిఖీ చేయండి.",
   "Failed to create Upgrade directory. Please check file permissions.": "అప్‌గ్రేడ్ డైరెక్టరీని సృష్టించడంలో విఫలమైంది. దయచేసి ఫైల్ అనుమతులను తనిఖీ చేయండి.",
@@ -1984,7 +1983,6 @@
   "Download": "డౌన్‌లోడ్ చేయండి",
   "Download CSV Template": "CSV టెంప్లేట్ డౌన్లోడ్ చేయండి",
   "Drag and drop your CSV file here": "మీ CSV ఫైల్‌ను ఇక్కడ లాగి వదలండి",
-  "Duplicates": "నకళ్ళు",
   "Each person can have their own email and mobile number.": "ప్రతి వ్యక్తికి వారి స్వంత ఈమెయిల్ మరియు మొబైల్ నంబర్ ఉంటాయి.",
   "Edit Class": "తరగతిని సవరించండి",
   "Edit Form": "ఫారమ్‌ను సవరించండి",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "గ్రూప్ సభ్యుని కస్టమ్ లక్షణాలను సవరించండి",
   "Email Families": "కుటుంబాలకు ఇమెయిల్ చేయండి",
   "Email Settings": "ఇమెయిల్ సెట్టింగులు",
-  "Email Tools": "ఇమెయిల్ సాధనాలు",
   "Empty": "ఖాళీ",
   "Enable HTTPS": "HTTPS ని ప్రారంభించండి",
   "Enable Plugins": "ప్లగిన్‌లను ప్రారంభించండి",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "ఈమెయిల్ అమరికలు విజయవంతంగా భద్రమయ్యాయి",
   "Enable email below, then configure your SMTP server.": "క్రింద ఈమెయిల్‌ను ప్రారంభించి, ఆపై మీ ఎస్‌ఎంటిపి సేవకయంత్రాన్ని అమర్చండి.",
   "Every email ChurchCRM sent, newest first": "ChurchCRM పంపిన ప్రతి ఈమెయిల్, కొత్తది ముందు",
-  "Find duplicate addresses and people with no email": "నకిలీ చిరునామాలను మరియు ఈమెయిల్ లేని వ్యక్తులను కనుగొనండి",
   "General": "సాధారణం",
   "SMTP Server": "ఎస్‌ఎంటిపి సేవకయంత్రం",
   "SMTP and delivery settings": "ఎస్‌ఎంటిపి మరియు పంపిణీ అమరికలు",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "ఏదీ దిగుమతి చేయబడలేదు. మీ ఫైల్‌లో ఈ వరుసలను సరిచేసి మళ్ళీ అప్‌లోడ్ చేయండి.",
   "Person is active, but their family is deactivated": "వ్యక్తి చురుకుగా ఉన్నారు, కానీ వారి కుటుంబం నిష్క్రియం చేయబడింది",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "వరుస %d, నిలువు వరుస \"%s\" (బాహ్య కుటుంబం ID): %d అక్షరాలు, పరిమితి %d.",
-  "Status Mismatches": "స్థితి అసమతుల్యతలు"
+  "Status Mismatches": "స్థితి అసమతుల్యతలు",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s. దీన్ని కనీసం 256 MBకి సెట్ చేయండి, లేదా మీ వెబ్ హోస్ట్‌ని దీన్ని మార్చమని అడగండి.",
+  "People Cleanup": "వ్యక్తుల శుభ్రపరచడం"
 }

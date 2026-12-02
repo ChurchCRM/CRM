@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { type CaptureOptions, captureScreen, defineCapture } from '../support/capture';
+import { LOCALE, LOCALE_UI_VALUE } from '../support/env';
 import { settle } from '../support/human';
 
 /**
@@ -55,11 +58,18 @@ test.describe('Module Dashboards', () => {
     },
   ];
 
-  for (const { name, title, path, purpose, usedIn, locales } of dashboards) {
+  for (const { name, title, path: dashboardPath, purpose, usedIn, locales } of dashboards) {
     const capture = defineCapture({ name, title, category: 'Dashboards', purpose, usedIn, locales });
     test(name, capture, async ({ page }, testInfo) => {
-      await page.goto(path);
+      await page.goto(dashboardPath);
       await expect(page.locator('h2').first()).toBeVisible({ timeout: 15000 });
+      if (name === 'dashboard-people' && LOCALE !== 'en' && LOCALE_UI_VALUE) {
+        const catalogPath = path.join(__dirname, '../../src/locale/i18n', `${LOCALE_UI_VALUE}.json`);
+        const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
+        await expect(page.locator('#sidebar').getByText(catalog.People, { exact: true })).toBeVisible();
+        await expect(page.locator('h2.page-title')).toContainText(catalog['Welcome to'].trim());
+        await expect(page.locator('a.btn[href$="/people/verify"]')).toHaveText(catalog['Verify People']);
+      }
       if (name === 'dashboard-finance') {
         await expect(page.locator('#payments-by-fund-chart .apexcharts-svg')).toBeVisible();
       }

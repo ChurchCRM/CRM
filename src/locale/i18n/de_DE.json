@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "Zeitzonen werden verglichen...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Zielverzeichnis existiert nicht. Bitte überprüfen Sie, ob ChurchCRM korrekt installiert ist.",
   "Does not match system config": "Stimmt nicht mit der Systemkonfiguration überein",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Die heruntergeladene Release-Datei ist leer. Dies kann an Netzwerkproblemen oder GitHub-Ratenbegrenzung liegen. Bitte versuchen Sie es später erneut.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Extraktion abgeschlossen, aber Upgrade-Dateien nicht gefunden. Das Upgrade-Archiv könnte beschädigt sein.",
   "Failed to apply upgrade. Please check the server logs for details.": "Upgrade konnte nicht angewendet werden. Bitte überprüfen Sie die Server-Logs für Details.",
   "Failed to create Upgrade directory. Please check file permissions.": "Upgrade-Verzeichnis konnte nicht erstellt werden. Bitte überprüfen Sie die Dateiberechtigungen.",
@@ -1984,7 +1983,6 @@
   "Download": "Herunterladen",
   "Download CSV Template": "CSV-Vorlage herunterladen",
   "Drag and drop your CSV file here": "CSV-Datei hier ablegen",
-  "Duplicates": "Duplikate",
   "Each person can have their own email and mobile number.": "Jede Person kann eine eigene E-Mail-Adresse und Mobilnummer haben.",
   "Edit Class": "Klasse bearbeiten",
   "Edit Form": "Formular bearbeiten",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "Benutzerdefinierte Eigenschaften für ein Gruppenmitglied bearbeiten",
   "Email Families": "Familien per E-Mail kontaktieren",
   "Email Settings": "E-Mail-Einstellungen",
-  "Email Tools": "E-Mail-Werkzeuge",
   "Empty": "Leer",
   "Enable HTTPS": "HTTPS aktivieren",
   "Enable Plugins": "Plugins aktivieren",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "E-Mail-Einstellungen erfolgreich gespeichert",
   "Enable email below, then configure your SMTP server.": "Aktivieren Sie unten E-Mail und richten Sie dann Ihren SMTP-Server ein.",
   "Every email ChurchCRM sent, newest first": "Jede von ChurchCRM gesendete E-Mail, neueste zuerst",
-  "Find duplicate addresses and people with no email": "Doppelte Adressen und Personen ohne E-Mail finden",
   "General": "Allgemein",
   "SMTP Server": "SMTP-Server",
   "SMTP and delivery settings": "SMTP- und Zustellungseinstellungen",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Es wurde nichts importiert. Korrigieren Sie diese Zeilen in Ihrer Datei und laden Sie sie erneut hoch.",
   "Person is active, but their family is deactivated": "Die Person ist aktiv, aber ihre Familie ist deaktiviert",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Zeile %d, Spalte \"%s\" (Externe Familien-ID): %d Zeichen, das Limit beträgt %d.",
-  "Status Mismatches": "Statusabweichungen"
+  "Status Mismatches": "Statusabweichungen",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit ist %s. Setzen Sie sie auf mindestens 256 MB, oder bitten Sie Ihren Webhoster, sie zu ändern.",
+  "People Cleanup": "Personen-Bereinigung"
 }

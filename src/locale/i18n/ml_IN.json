@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "ടൈംസോണുകൾ താരതമ്യം ചെയ്യുന്നു...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "ലക്ഷ്യ ഡയറക്ടറി ഇല്ല. ChurchCRM ശരിയായി ഇൻസ്റ്റാൾ ചെയ്തതാണോ എന്ന് ഉറപ്പ് വരുത്തൂ.",
   "Does not match system config": "സിസ്റ്റം കോൺഫിഗറേഷനുമായി ഒത്തുചേരുന്നില്ല",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "ഡൗൺലോഡ് ചെയ്ത റിലീസ് ഫയൽ ശൂന്യമാണ്. ശൃംഖലാ പ്രശ്‌നം അല്ലെങ്കിൽ GitHub rate limiting ആകാം. പിന്നീട് ശ്രമിക്കൂ.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "എക്‌സ്ട്രാക്ഷൻ പൂർത്തിയായി, പക്ഷേ അപ്‌ഗ്രേഡ് ഫയലുകൾ കണ്ടെത്തിയില്ല. ആർക്കൈവ് കേടായിരിക്കാം.",
   "Failed to apply upgrade. Please check the server logs for details.": "അപ്‌ഗ്രേഡ് പ്രയോഗിക്കൽ പരാജയപ്പെട്ടു. വിശദാംശങ്ങൾക്ക് സർവ്വർ ലോഗ് പരിശോധിക്കൂ.",
   "Failed to create Upgrade directory. Please check file permissions.": "അപ്‌ഗ്രേഡ് ഡയറക്ടറി ഉണ്ടാക്കൽ പരാജയപ്പെട്ടു. ഫയൽ അനുമതി പരിശോധിക്കൂ.",
@@ -1984,7 +1983,6 @@
   "Download": "ഡൗൺലോഡ്",
   "Download CSV Template": "CSV ടെംപ്ലേറ്റ് ഡൗൺലോഡ് ചെയ്യുക",
   "Drag and drop your CSV file here": "നിങ്ങളുടെ CSV ഫയൽ ഇവിടെ വലിച്ചിടുക",
-  "Duplicates": "ഡ്യൂപ്ലിക്കേറ്റുകൾ",
   "Each person can have their own email and mobile number.": "ഓരോ വ്യക്തിക്കും അവരുടെ സ്വന്തം ഇമെയിലും മൊബൈൽ നമ്പറും ഉണ്ടാകാം.",
   "Edit Class": "ക്ലാസ് എഡിറ്റ് ചെയ്യുക",
   "Edit Form": "ഫോം എഡിറ്റ് ചെയ്യുക",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "ഗ്രൂപ്പ് അംഗത്തിന്റെ ഇഷ്ടാനുസൃത ഗുണങ്ങൾ എഡിറ്റ് ചെയ്യുക",
   "Email Families": "കുടുംബങ്ങൾക്ക് ഇമെയിൽ ചെയ്യുക",
   "Email Settings": "ഇമെയിൽ ക്രമീകരണം",
-  "Email Tools": "ഇമെയിൽ ഉപകരണങ്ങൾ",
   "Empty": "ശൂന്യം",
   "Enable HTTPS": "HTTPS പ്രവർത്തനക്ഷമമാക്കുക",
   "Enable Plugins": "പ്ലഗിനുകൾ പ്രവർത്തനക്ഷമമാക്കുക",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "ഇമെയിൽ ക്രമീകരണം വിജയകരമായി സംരക്ഷിച്ചു",
   "Enable email below, then configure your SMTP server.": "താഴെ ഇമെയിൽ പ്രവർത്തനക്ഷമമാക്കി, പിന്നെ നിങ്ങളുടെ എസ്എംടിപി സേവകയന്ത്രം ക്രമീകരിക്കുക.",
   "Every email ChurchCRM sent, newest first": "ChurchCRM അയച്ച ഓരോ ഇമെയിലും, പുതിയത് ആദ്യം",
-  "Find duplicate addresses and people with no email": "തനിപ്പകർപ്പ് വിലാസങ്ങളും ഇമെയിൽ ഇല്ലാത്ത ആളുകളും കണ്ടെത്തുക",
   "General": "പൊതു",
   "SMTP Server": "എസ്എംടിപി സേവകയന്ത്രം",
   "SMTP and delivery settings": "എസ്എംടിപി, വിതരണ ക്രമീകരണം",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "ഒന്നും ഇറക്കുമതി ചെയ്തില്ല. നിങ്ങളുടെ ഫയലിൽ ഈ വരികൾ തിരുത്തി വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക.",
   "Person is active, but their family is deactivated": "വ്യക്തി സജീവമാണ്, പക്ഷേ അവരുടെ കുടുംബം നിഷ്ക്രിയമാക്കിയിരിക്കുന്നു",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "വരി %d, നിര \"%s\" (ബാഹ്യ കുടുംബം ID): %d അക്ഷരങ്ങൾ, പരിധി %d ആണ്.",
-  "Status Mismatches": "നില പൊരുത്തക്കേടുകൾ"
+  "Status Mismatches": "നില പൊരുത്തക്കേടുകൾ",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit %s ആണ്. ഇത് കുറഞ്ഞത് 256 MB ആയി സജ്ജമാക്കുക, അല്ലെങ്കിൽ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ഇത് മാറ്റാൻ ആവശ്യപ്പെടുക.",
+  "People Cleanup": "ആളുകൾ ശുചീകരണം"
 }

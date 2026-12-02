@@ -1598,7 +1598,6 @@
   "Comparing timezones...": "Σύγκριση ζωνών ώρας...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Ο κατάλογος προορισμού δεν υπάρχει. Βεβαιωθείτε ότι το ChurchCRM είναι σωστά εγκατεστημένο.",
   "Does not match system config": "Δεν ταιριάζει με τη διαμόρφωση του συστήματος",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Το ληφθέν αρχείο έκδοσης είναι κενό. Αυτό μπορεί να οφείλεται σε προβλήματα δικτύου ή περιορισμό ρυθμού GitHub. Δοκιμάστε ξανά αργότερα.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Η εξαγωγή ολοκληρώθηκε αλλά τα αρχεία αναβάθμισης δεν βρέθηκαν. Το αρχείο αναβάθμισης ενδέχεται να είναι κατεστραμμένο.",
   "Failed to apply upgrade. Please check the server logs for details.": "Αποτυχία εφαρμογής αναβάθμισης. Ελέγξτε τα αρχεία καταγραφής του διακομιστή για λεπτομέρειες.",
   "Failed to create Upgrade directory. Please check file permissions.": "Αποτυχία δημιουργίας καταλόγου αναβάθμισης. Ελέγξτε τα δικαιώματα αρχείων.",
@@ -1984,7 +1983,6 @@
   "Download": "Λήψη",
   "Download CSV Template": "Λήψη προτύπου CSV",
   "Drag and drop your CSV file here": "Σύρετε και αποθέστε το αρχείο CSV εδώ",
-  "Duplicates": "Διπλότυπα",
   "Each person can have their own email and mobile number.": "Κάθε άτομο μπορεί να έχει δικό του email και αριθμό κινητού.",
   "Edit Class": "Επεξεργασία τάξης",
   "Edit Form": "Επεξεργασία φόρμας",
@@ -1993,7 +1991,6 @@
   "Edit custom properties for a group member": "Επεξεργασία προσαρμοσμένων ιδιοτήτων μέλους ομάδας",
   "Email Families": "Αποστολή email σε οικογένειες",
   "Email Settings": "Ρυθμίσεις email",
-  "Email Tools": "Εργαλεία email",
   "Empty": "Κενό",
   "Enable HTTPS": "Ενεργοποίηση HTTPS",
   "Enable Plugins": "Ενεργοποίηση πρόσθετων",
@@ -5388,7 +5385,6 @@
   "Email settings saved successfully": "Οι ρυθμίσεις ηλ. ταχυδρομείου αποθηκεύτηκαν",
   "Enable email below, then configure your SMTP server.": "Ενεργοποιήστε το ηλ. ταχυδρομείο παρακάτω και έπειτα ρυθμίστε τον διακομιστή SMTP.",
   "Every email ChurchCRM sent, newest first": "Κάθε μήνυμα που έστειλε το ChurchCRM, τα νεότερα πρώτα",
-  "Find duplicate addresses and people with no email": "Εύρεση διπλών διευθύνσεων και προσώπων χωρίς ηλ. ταχυδρομείο",
   "General": "Γενικά",
   "SMTP Server": "Διακομιστής SMTP",
   "SMTP and delivery settings": "Ρυθμίσεις SMTP και παράδοσης",
@@ -7148,5 +7144,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Δεν εισήχθη τίποτα. Διορθώστε αυτές τις γραμμές στο αρχείο σας και μεταφορτώστε το ξανά.",
   "Person is active, but their family is deactivated": "Το μέλος είναι ενεργό, αλλά η οικογένειά του είναι απενεργοποιημένη",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Γραμμή %d, στήλη \"%s\" (Εξωτερικό αναγνωριστικό οικογένειας): %d χαρακτήρες, το όριο είναι %d.",
-  "Status Mismatches": "Αναντιστοιχίες κατάστασης"
+  "Status Mismatches": "Αναντιστοιχίες κατάστασης",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "Το PHP memory_limit είναι %s. Ορίστε το σε τουλάχιστον 256 MB ή ζητήστε από τον πάροχο φιλοξενίας σας να το αλλάξει.",
+  "People Cleanup": "Εκκαθάριση ανθρώπων"
 }

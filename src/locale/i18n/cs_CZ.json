@@ -1605,7 +1605,6 @@
   "Comparing timezones...": "Porovnávání časových pásem...",
   "Destination directory does not exist. Please verify ChurchCRM is installed correctly.": "Cílový adresář neexistuje. Ověřte prosím, zda je ChurchCRM správně nainstalován.",
   "Does not match system config": "Neodpovídá konfiguraci systému",
-  "Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.": "Stažený soubor vydání je prázdný. Může to být způsobeno síťovými problémy nebo omezením přístupu GitHub. Zkuste to prosím znovu.",
   "Extraction completed but upgrade files not found. The upgrade archive may be corrupted.": "Extrakce dokončena, ale soubory aktualizace nebyly nalezeny. Archiv aktualizace může být poškozen.",
   "Failed to apply upgrade. Please check the server logs for details.": "Nepodařilo se použít aktualizaci. Podrobnosti naleznete v protokolech serveru.",
   "Failed to create Upgrade directory. Please check file permissions.": "Nepodařilo se vytvořit adresář pro aktualizaci. Zkontrolujte prosím oprávnění k souborům.",
@@ -1993,7 +1992,6 @@
   "Download": "Stáhnout",
   "Download CSV Template": "Stáhnout šablonu CSV",
   "Drag and drop your CSV file here": "Přetáhněte svůj CSV soubor sem",
-  "Duplicates": "Duplikáty",
   "Each person can have their own email and mobile number.": "Každá osoba může mít svůj vlastní e-mail a mobilní číslo.",
   "Edit Class": "Upravit třídu",
   "Edit Form": "Upravit formulář",
@@ -2002,7 +2000,6 @@
   "Edit custom properties for a group member": "Upravit vlastní vlastnosti člena skupiny",
   "Email Families": "Poslat e-mail rodinám",
   "Email Settings": "Nastavení e-mailu",
-  "Email Tools": "Nástroje pro e-mail",
   "Empty": "Prázdné",
   "Enable HTTPS": "Povolit HTTPS",
   "Enable Plugins": "Povolit pluginy",
@@ -5416,7 +5413,6 @@
   "Email settings saved successfully": "Nastavení e-mailu bylo úspěšně uloženo",
   "Enable email below, then configure your SMTP server.": "Níže zapněte e-mail a poté nakonfigurujte server SMTP.",
   "Every email ChurchCRM sent, newest first": "Každý e-mail odeslaný systémem ChurchCRM, nejnovější první",
-  "Find duplicate addresses and people with no email": "Najít duplicitní adresy a osoby bez e-mailu",
   "General": "Obecné",
   "SMTP Server": "Server SMTP",
   "SMTP and delivery settings": "Nastavení SMTP a doručování",
@@ -7183,5 +7179,7 @@
   "Nothing was imported. Correct these rows in your file and upload it again.": "Nic nebylo importováno. Opravte tyto řádky v souboru a nahrajte jej znovu.",
   "Person is active, but their family is deactivated": "Osoba je aktivní, ale její rodina je deaktivovaná",
   "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d.": "Řádek %d, sloupec \"%s\" (Externí ID rodiny): %d znaků, limit je %d.",
-  "Status Mismatches": "Neshody stavu"
+  "Status Mismatches": "Neshody stavu",
+  "PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.": "PHP memory_limit je %s. Nastavte jej na alespoň 256 MB, nebo požádejte svého webhostitele o jeho změnu.",
+  "People Cleanup": "Čištění osob"
 }
