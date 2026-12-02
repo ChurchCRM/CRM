@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { pdfText } from "../../support/pdf-text.js";
+
 /**
  * Demo Data Import Tests (Steps 4-5)
  * 
@@ -9,8 +11,6 @@
  * 
  * Prerequisites: Setup wizard must have completed (01-setup-wizard.spec.js)
  */
-
-import { pdfText } from '../../support/pdf-text';
 
 describe('02 - Demo Data Import', () => {
     const isoDay = (offsetDays) => {
@@ -206,62 +206,71 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should have deposits in the system after demo import', () => {
-            cy.request({
-                method: 'GET',
-                url: '/api/deposits',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                // /api/deposits returns { Deposits: [...] } (Propel collection format)
-                expect(response.body).to.have.property('Deposits');
-                expect(response.body.Deposits).to.be.an('array');
-                expect(response.body.Deposits.length).to.be.greaterThan(0);
-                cy.log(`Found ${response.body.Deposits.length} deposit(s)`);
-            });
-        });
+        const cents = (amount) => Math.round(Number(amount) * 100);
 
-        it('should have at least one open deposit', () => {
-            cy.request({
-                method: 'GET',
-                url: '/api/deposits',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                // /api/deposits returns { Deposits: [...] } (Propel collection format)
-                expect(response.body).to.have.property('Deposits');
-                expect(response.body.Deposits).to.be.an('array');
+        it('reconciles two full years across deposits, the fund report and a giving statement', () => {
+            cy.request('/api/fiscalyear').then(({ body: { fyId } }) => {
+                const years = [fyId + 1996 - 2, fyId + 1996 - 1];
+                cy.request('/api/deposits/dashboard?all=1').then(({ body: deposits }) => {
+                    const latest = deposits.at(-1);
+                    expect(latest.Closed, 'latest offering is open').to.eq(false);
+                    expect(deposits.slice(0, -1).every(({ Closed }) => Closed), 'past offerings are closed').to.eq(true);
 
-                // Closed is stored as bool (false = open, true = closed)
-                const openDeposits = response.body.Deposits.filter(d => !d.Closed);
-                expect(openDeposits.length).to.be.greaterThan(0);
-                cy.log(`Found ${openDeposits.length} open deposit(s) out of ${response.body.Deposits.length} total`);
-            });
-        });
+                    years.forEach((year) => {
+                        const yearDeposits = deposits.filter(({ Date }) => Date.startsWith(String(year)));
+                        expect(yearDeposits, `weekly offerings in ${year}`).to.have.length.within(52, 53);
+                        expect(yearDeposits.every(({ Date: date }) => new Date(date).getUTCDay() === 0)).to.eq(true);
 
-        it('should have payments in the system after demo import', () => {
-            cy.request({
-                method: 'GET',
-                url: '/api/deposits',
-                timeout: 30000
-            }).then((response) => {
-                expect(response.status).to.equal(200);
-                expect(response.body).to.have.property('Deposits');
-                const deposits = response.body.Deposits;
-                expect(deposits.length).to.be.greaterThan(0);
+                        cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
+                            expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
+                            expect(funds.map(({ name }) => name)).to.include.members([
+                                'Pledges', 'Missions & Outreach', 'Building Fund', 'Benevolence',
+                            ]);
 
-                // Use the first deposit (oldest, closed) — it always has payments linked via dep_id
-                const depositId = deposits[0].Id;
-                return cy.request({
-                    method: 'GET',
-                    url: `/api/deposits/${depositId}/payments`,
-                    timeout: 30000
+                            const deposit = yearDeposits[3];
+                            const depositTotal = funds.reduce((sum, { data }) => sum + cents(data[3]), 0);
+                            cy.request(`/api/deposits/${deposit.Id}/payments`).then(({ body: payments }) => {
+                                expect(payments.length).to.be.greaterThan(10);
+                                expect(payments.every(({ Date, DepId }) => Date === deposit.Date && DepId === deposit.Id)).to.eq(true);
+                                expect(payments.reduce((sum, payment) => sum + cents(payment.sumAmount), 0)).to.eq(depositTotal);
+                            });
+
+                            cy.request(`/finance/pledge/dashboard?fyid=${year - 1996}`).then(({ body: html }) => {
+                                const page = Cypress.$(Cypress.$.parseHTML(html));
+                                const fundRows = page.find('#pledgeFundSummary tbody tr').toArray();
+                                funds.forEach(({ fundId, name, data }) => {
+                                    const row = fundRows.find((element) => Cypress.$(element).find(`[data-fund-id="${fundId}"]`).length);
+                                    const columns = Cypress.$(row).find('td');
+                                    const pledged = cents(columns.eq(1).attr('data-order'));
+                                    const paid = cents(columns.eq(2).attr('data-order'));
+                                    expect(pledged, `${name} has pledges in ${year}`).to.be.greaterThan(0);
+                                    expect(paid, `${name} reconciles in ${year}`).to.eq(data.reduce((sum, amount) => sum + cents(amount), 0));
+                                    expect(paid / pledged, `${name} commitment fulfillment`).to.be.within(0.8, 1.2);
+                                });
+
+                                const familyRows = page.find('#familyPledges tbody tr');
+                                const profile = familyRows.first().find('td').first().find('a');
+                                const familyId = profile.attr('href').split('/').at(-1);
+                                const family = familyRows.filter((_, row) => Cypress.$(row).find('td').first().find('a').attr('href') === profile.attr('href'));
+                                const familyTotal = family.toArray().reduce((sum, row) => sum + cents(Cypress.$(row).find('td').eq(4).attr('data-order')), 0);
+                                const envelope = Number(family.first().find('td').eq(1).text().trim());
+                                expect(envelope).to.be.greaterThan(0);
+
+                                cy.request({
+                                    url: `/finance/reports/giving-statements/download?familyId=${familyId}&year=${year}`,
+                                    encoding: 'binary',
+                                }).then(({ body }) => pdfText(body)).then((lines) => {
+                                    const statement = lines.join(' ');
+                                    expect(statement).to.include(profile.text().trim());
+                                    expect(statement).to.match(new RegExp(`Envelope:\\s*${envelope}\\b`));
+                                    const total = statement.match(/Total contributions\s*\$\s*([\d,.]+)/);
+                                    expect(total, 'printed statement total').to.exist;
+                                    expect(cents(total[1].replaceAll(',', ''))).to.eq(familyTotal);
+                                });
+                            });
+                        });
+                    });
                 });
-            }).then((paymentsResponse) => {
-                expect(paymentsResponse.status).to.equal(200);
-                expect(paymentsResponse.body).to.be.an('array');
-                expect(paymentsResponse.body.length).to.be.greaterThan(0);
-                cy.log(`Found ${paymentsResponse.body.length} payment(s) in deposit`);
             });
         });
 
@@ -395,7 +404,16 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('should succeed again without duplicating families, people, ministries or calendars', () => {
+        it('preserves existing families, people, giving, ministries and calendars when reloaded', () => {
+            cy.request('/api/deposits/dashboard?all=1').then(({ body }) => {
+                const deposit = body.at(-1);
+                cy.request('POST', `/api/deposits/${deposit.Id}`, {
+                    depositType: deposit.Type,
+                    depositComment: 'Sunday offering (count verified)',
+                    depositDate: deposit.Date,
+                    depositClosed: deposit.Closed,
+                }).its('body.Comment').should('eq', 'Sunday offering (count verified)');
+            });
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
@@ -405,6 +423,9 @@ describe('02 - Demo Data Import', () => {
                 expect(success).to.eq(true);
                 expect(imported.families).to.eq(0);
                 expect(imported.people).to.eq(0);
+                expect(imported.pledges).to.eq(0);
+                expect(imported.deposits).to.eq(0);
+                expect(imported.payments).to.eq(0);
             });
 
             cy.request('/api/ministries/ministries').then(({ body }) => {
