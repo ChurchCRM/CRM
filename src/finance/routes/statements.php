@@ -13,7 +13,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
 
     $sectionDefinitions = [
         'statementWording' => [gettext('Statement Wording'), 'fa-solid fa-file-lines', [
-            'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
+            'sGivingStatementMode', 'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
         ]],
         'statementTax' => [gettext('Charity on receipts'), 'fa-solid fa-building-columns', [
             'sChurchTaxId', 'sCharityLegalName', 'sCharityRegisteredAddress', 'sCharityRegistrationNumber',
@@ -25,6 +25,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
     ];
 
     $labels = [
+        'sGivingStatementMode' => gettext('Statements go to'),
         'sGivingStatementOpening' => gettext('Opening Line'),
         'sGivingStatementClosing' => gettext('Closing Line'),
         'sGivingStatementQuestions' => gettext('Questions Line'),
@@ -38,6 +39,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'iPDFOutputType' => gettext('PDF Handling'),
     ];
     $help = [
+        'sGivingStatementMode' => gettext('Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own.'),
         'sChurchTaxId' => gettext('Printed on ordinary giving statements, for example the EIN in the United States. The same value is on Church Info.'),
         'sCharityLegalName' => gettext('The name the charity is registered under. It can differ from the church name.'),
         'sCharityRegisteredAddress' => gettext('The charity\'s registered address. Blank uses the address on Church Info.'),
