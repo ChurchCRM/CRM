@@ -4,6 +4,7 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
@@ -19,6 +20,7 @@ class BackupJob extends JobBase
     private string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
+    public bool $ExceedsUploadLimit = false;
 
     private string $tempDir;
 
@@ -180,9 +182,7 @@ class BackupJob extends JobBase
         $SqlFile = new \SplFileInfo($this->tempDir . '/ChurchCRM-Database.sql');
         $this->captureSQLFile($SqlFile);
         $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.sql.gz');
-        $gzf = gzopen($this->BackupFile->getPathname(), 'w6');
-        gzwrite($gzf, file_get_contents($SqlFile->getPathname()));
-        gzclose($gzf);
+        GzipFile::compress($SqlFile->getPathname(), $this->BackupFile->getPathname());
         unlink($SqlFile->getPathname());
     }
 
@@ -206,6 +206,7 @@ class BackupJob extends JobBase
             LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time (' . ini_get('max_execution_time') . ').  Consider increasing this time to avoid a failure');
         }
         $this->BackupDownloadFileName = $this->BackupFile->getFilename();
+        $this->ExceedsUploadLimit = filesize($this->BackupFile->getPathname()) > SystemService::getMaxUploadFileSize(false);
         if (!isset($_SESSION['backup_job_files']) || !is_array($_SESSION['backup_job_files'])) {
             $_SESSION['backup_job_files'] = [];
         }

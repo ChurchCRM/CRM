@@ -15,6 +15,25 @@ describe('Admin Restore Database', () => {
         cy.get('.card').should('exist');
     });
 
+    it('should warn how to raise the limit when the selected file is too large', () => {
+        cy.visit('/admin/system/restore');
+        cy.get('#uploadLimitWarning').should('not.be.visible');
+        cy.window().then((win) => {
+            win.CRM.maxUploadSizeBytes = '10';
+        });
+        cy.get('#restoreFile').selectFile(
+            { contents: Cypress.Buffer.from('-- larger than ten bytes'), fileName: 'big.sql' },
+            { force: true },
+        );
+        cy.get('#uploadLimitWarning').should('be.visible').and('contain', 'upload_max_filesize');
+
+        cy.get('#restoreFile').selectFile(
+            { contents: Cypress.Buffer.from('--'), fileName: 'small.sql' },
+            { force: true },
+        );
+        cy.get('#uploadLimitWarning').should('not.be.visible');
+    });
+
     it('should show the standard warning card on the normal restore page', () => {
         cy.visit('/admin/system/restore');
         cy.contains('Important Warning').should('be.visible');
