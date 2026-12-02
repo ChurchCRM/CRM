@@ -2566,7 +2566,6 @@
   "Create today's class event and link it to this class for kiosk check-in": "创建今日班级活动并关联到此班级以供签到台使用",
   "Creating backup...": "正在创建备份…",
   "Database + uploaded photos (larger)": "数据库 + 已上传照片（体积较大）",
-  "Database dump only (.sql)": "仅数据库转储（.sql）",
   "Destructive Operation": "危险操作",
   "Edit a category name and click Save, or use the trash icon to remove. New rows are added via the bottom field.": "编辑分类名称后点击保存，或使用垃圾桶图标删除。通过底部字段添加新行。",
   "End Time": "结束时间",
