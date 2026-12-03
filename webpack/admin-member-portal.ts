@@ -68,6 +68,7 @@ const SIGN_IN_NUMBERS = [
 ];
 const SIGN_IN_CHECKBOX_LISTS = ["sMemberSignInFamilyRoles", "sMemberSignInClassifications"];
 const SIGN_IN_OFFICE_LIST = "sMemberSignInNotificationRecipientIDs";
+const SIGN_IN_WEB_ROOT = "sWebRootLanding";
 
 interface SignInSaveResponse {
   success?: boolean;
@@ -493,6 +494,15 @@ function signInControls(form: HTMLFormElement): Map<string, SignInControl> {
       },
     });
   }
+  const webRoot = form.querySelector<HTMLSelectElement>(`select[name="${SIGN_IN_WEB_ROOT}"]`);
+  if (webRoot) {
+    controls.set(SIGN_IN_WEB_ROOT, {
+      read: () => webRoot.value,
+      write: (stored) => {
+        webRoot.value = stored;
+      },
+    });
+  }
   const office = form.querySelector<HTMLSelectElement>(`select[name="${SIGN_IN_OFFICE_LIST}"]`);
   if (office) {
     controls.set(SIGN_IN_OFFICE_LIST, {
@@ -667,6 +677,10 @@ function wireSignInTab(): void {
     const memberSignIn = form.querySelector<HTMLInputElement>('input[name="bMemberSignIn"]');
     if (memberSignIn && !memberSignIn.checked && document.getElementById("memberSignInEmailProblem")) {
       memberSignIn.disabled = true;
+    }
+    const webRoot = form.querySelector<HTMLSelectElement>(`select[name="${SIGN_IN_WEB_ROOT}"]`);
+    if (webRoot) {
+      webRoot.disabled = saved.bMemberSignIn !== "1";
     }
     notifySaved();
     refreshAfterSignInSave();

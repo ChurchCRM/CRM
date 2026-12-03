@@ -46,7 +46,7 @@ class FinancialService
         
         // If a specific deposit ID is provided, filter by that deposit
         if (!empty($depID)) {
-            $query->filterByDepositId($depID);
+            $query->filterByDepositPayments((int) $depID);
         } else {
             // Filter by user permissions (only when getting all payments)
             if (!empty(AuthenticationManager::getCurrentUser()->getShowSince())) {
@@ -106,42 +106,6 @@ class FinancialService
             'fam_ID'          => $family?->getId(),
             'fam_Name'        => $family?->getName(),
         ];
-    }
-
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
-    {
-        if ($iDepositSlipID) {
-            $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setClosed(intval($depositClosed));
-            $deposit->save();
-            if ($depositClosed) {
-                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
-            }
-            if ($depositClosed && ($depositType === 'CreditCard' || $depositType === 'BankDraft')) {
-                // Delete any failed transactions on this deposit slip now that it is closing
-                PledgeQuery::create()
-                    ->filterByDepId((int) $iDepositSlipID)
-                    ->filterByPledgeOrPayment('Payment')
-                    ->filterByAutCleared(0)
-                    ->delete();
-            }
-        } else {
-            $deposit = new Deposit();
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setType($depositType);
-            $deposit->save();
-            $deposit->reload();
-
-            $iDepositSlipID = $deposit->getId();
-        }
-        $_SESSION['iCurrentDeposit'] = $iDepositSlipID;
     }
 
     public function getDepositTotal($id, $type = null)
@@ -293,6 +257,13 @@ class FinancialService
             if (!checkdate($iMonth, $iDay, $iYear)) {
                 throw new \Exception('Invalid Date');
             }
+        }
+    }
+
+    private function validatePledgeHasNoDeposit(object $payment): void
+    {
+        if (($payment->type ?? null) === Pledge::TYPE_PLEDGE && !empty($payment->DepositID)) {
+            throw new \Exception(gettext('A pledge cannot be added to a deposit.'));
         }
     }
 
@@ -492,6 +463,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment);
         $this->validateDate($payment);
@@ -515,6 +487,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);

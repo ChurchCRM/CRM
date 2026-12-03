@@ -755,6 +755,13 @@ export function initializeMainDashboard() {
     });
   }
 
+  $("#people-switcher input").on("change", () => {
+    const who = $("input[name='people-who']:checked").val();
+    const what = $("input[name='people-what']:checked").val();
+    $("#people-tabs-content .tab-pane").removeClass("show active");
+    $(`#${what}-${who}-pane`).addClass("show active");
+  });
+
   $("#people-range").on("change", function () {
     saveDashboardSetting("ui.dashboard.people.days", $(this).val()).always(() => window.location.reload());
   });

@@ -256,19 +256,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             }
         }
 
-        $birthDayMonthChartArray = [];
-        $rsTeachers              = [];
-        $thisClassChildren       = [];
-
-        try {
-            foreach ($sundaySchoolService->getKidsBirthdayMonth($iGroupId) as $birthDayMonth => $kidsCount) {
-                $birthDayMonthChartArray[] = [gettext($birthDayMonth), $kidsCount];
-            }
-        } catch (Throwable $e) {
-            LoggerUtils::getAppLogger()->error('SundaySchool ClassView: Error getting birthday months', ['exception' => $e->getMessage()]);
-        }
-
-        $birthDayMonthChartJSON = json_encode($birthDayMonthChartArray);
+        $rsTeachers        = [];
+        $thisClassChildren = [];
 
         try {
             $rsTeachers = $sundaySchoolService->getClassByRole($iGroupId, 'Teacher');
@@ -315,7 +304,6 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             'todayEvent'             => $todayEvent,
             'todayEventAttendance'   => $todayEventAttendance,
             'kioskEventSet'          => $kioskEventSet,
-            'birthDayMonthChartJSON' => $birthDayMonthChartJSON,
             'rsTeachers'             => $rsTeachers,
             'thisClassChildren'      => $thisClassChildren,
             'aHiddenColumns'         => $aHiddenColumns,

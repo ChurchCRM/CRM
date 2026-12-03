@@ -1,10 +1,8 @@
 /**
  * Sunday School Class View — webpack entry
- * Handles DataTable initialization, the roster column picker, ApexCharts birthday chart,
- * and birthday filter.
+ * Handles DataTable initialization, the roster column picker and class actions.
  */
 
-import ApexCharts from "apexcharts";
 import { notifyAPIError } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
 
@@ -46,95 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   });
-
-  // Birthday chart — data stored in data-chart attribute on the div element
-  const chartElement = document.getElementById("bar-chart");
-  if (!chartElement) return;
-
-  const barData = JSON.parse(chartElement.dataset.chart || "[]");
-  const barLabels = barData.map((d) => d[0]);
-  const barValues = barData.map((d) => d[1]);
-  const _maxBarValue = barValues.length > 0 ? Math.max(...barValues) : 0;
-
-  const barChartOptions = {
-    chart: {
-      type: "bar",
-      height: 300,
-      toolbar: {
-        show: false,
-      },
-      events: {
-        click: (_event, _chartContext, opts) => {
-          // -1 means the tap missed every bar. search(undefined) is a getter and returns a string.
-          const index = opts.dataPointIndex;
-          const month = index >= 0 ? barLabels[index] : "";
-          if (month) {
-            applyBirthdayFilter(month);
-          }
-        },
-      },
-    },
-    plotOptions: {
-      bar: {
-        borderRadius: 4,
-        dataLabels: {
-          position: "top",
-        },
-      },
-    },
-    series: [
-      {
-        name: chartElement.dataset.chartLabel || "Birthdays by Month",
-        data: barValues,
-      },
-    ],
-    xaxis: {
-      categories: barLabels,
-    },
-    yaxis: {
-      title: {
-        text: i18next.t("Count"),
-      },
-      forceNiceScale: true,
-    },
-    dataLabels: {
-      enabled: false,
-    },
-    states: {
-      hover: {
-        filter: {
-          type: "darken",
-          value: 0.15,
-        },
-      },
-    },
-  };
-
-  const barChart = new ApexCharts(chartElement, barChartOptions);
-  barChart.render();
-  window.barChart = barChart;
-
-  // Birthday filter — click bar → filter DataTable by that month
-  const birthDayFilter = document.querySelector(".birthday-filter");
-  const monthLabel = birthDayFilter?.querySelector(".month");
-
-  if (!birthDayFilter || !monthLabel) return;
-
-  function applyBirthdayFilter(month) {
-    if (!month) {
-      return;
-    }
-    dataTable.column(0).search(month).draw();
-    birthDayFilter.classList.remove("d-none");
-    monthLabel.textContent = month;
-  }
-
-  function hideBirthdayFilter() {
-    dataTable.column(0).search("").draw();
-    birthDayFilter.classList.add("d-none");
-  }
-
-  birthDayFilter.querySelector("i.fa-xmark")?.addEventListener("click", hideBirthdayFilter);
 
   // Remove student from class
   $(document).on("click", ".remove-from-class", function () {
