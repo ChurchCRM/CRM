@@ -184,6 +184,7 @@ Use the smallest relevant test while developing, then run the broader required c
 | `npm run build:php` | Validate PHP and install Composer dependencies |
 | `npm run build:frontend` | Build JavaScript and CSS assets |
 | `npm run docker:test:start` | Start the local test services |
+| `npm run docker:test:setup` | Start the test services as a new install: empty database, no `Config.php` |
 | `npm run docker:test:logs` | Follow test-service logs |
 | `npm run docker:test:login:web` | Open a shell in the web container |
 | `npm run docker:test:reset:db` | Rebuild the test database: `Install.sql`, then `cypress/data/seed.sql` |

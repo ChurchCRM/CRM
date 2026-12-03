@@ -57,6 +57,7 @@
         "test:new-system": "npx cypress run --config-file cypress/configs/new-system.config.ts",
         "benchmark:upgrade:large": "node tests/php/benchmark/benchmark-large-upgrade.js",
         "docker:test:start": "node scripts/ci/docker-config.js docker/Config.php && docker compose -f docker/docker-compose.yaml --profile test up -d",
+        "docker:test:setup": "node scripts/ci/docker-config.js --remove && docker compose -f docker/docker-compose.yaml --profile test up -d --wait && node scripts/ci/reset-test-db.js --clear",
         "docker:test:stop": "docker compose -f docker/docker-compose.yaml --profile test stop",
         "docker:test:down": "docker compose -f docker/docker-compose.yaml --profile test down -v",
         "docker:test:logs": "docker compose -f docker/docker-compose.yaml --profile test logs -f --tail=10",

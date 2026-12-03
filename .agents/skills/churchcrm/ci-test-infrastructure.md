@@ -48,6 +48,7 @@ GitHub runs `pull_request` workflows for every PR in a [stack](https://docs.gith
 
 ```bash
 npm run docker:test:start       # start test containers
+npm run docker:test:setup       # start as a new install: empty database, no Config.php
 npm run docker:test:stop        # stop, keep volumes
 npm run docker:test:rebuild     # rebuild images
 npm run docker:test:down        # remove containers and volumes
