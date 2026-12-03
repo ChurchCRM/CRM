@@ -132,6 +132,8 @@ paths:
                 properties:
                   payment: { type: object }
                 type: object
+        '400':
+          description: 'Validation error (fund, check number, date, or a deposit on a pledge)'
         '401':
           description: Unauthorized
         '403':
