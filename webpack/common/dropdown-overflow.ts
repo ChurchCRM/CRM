@@ -53,7 +53,8 @@ const release = (): void => {
 document.addEventListener("shown.bs.dropdown", (event) => {
   const toggle = event.target as HTMLElement;
   const menu = toggle.parentElement?.querySelector<HTMLElement>(".dropdown-menu");
-  if (!menu || !hasClippingAncestor(toggle)) {
+  // A static menu (sidebar submenu) flows with its container and cannot be clipped.
+  if (!menu || getComputedStyle(menu).position === "static" || !hasClippingAncestor(toggle)) {
     return;
   }
   release();

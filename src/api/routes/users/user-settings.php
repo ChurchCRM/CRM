@@ -3,6 +3,7 @@
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -64,11 +65,23 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
             'ui.dashboard.finance.range' => '/^(days:(30|90|365)|fy|all)$/',
             UserSetting::SUNDAYSCHOOL_CLASS_HIDDEN_COLUMNS => '/^(' . $classColumn . '(,' . $classColumn . ')*)?$/',
         ];
+        $attendanceDates = [
+            UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY => true,
+            UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY => true,
+        ];
+        for ($i = 1; $i <= 8; $i++) {
+            $attendanceDates[UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i] = true;
+        }
+        // The database treats differently cased setting names as the same key.
+        $isAttendanceDate = isset(array_change_key_case($attendanceDates)[strtolower($settingName)]);
+        $validDate = is_string($value) && ($value === '' || (strlen($value) === 10
+            && DateTimeUtils::parseIsoDate($value, UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR) !== ''));
         if (
             !preg_match('/^[A-Za-z0-9_.-]{1,50}$/', $settingName)
             || !is_scalar($value)
             || strlen((string) $value) > 50
             || (isset($formats[$settingName]) && !preg_match($formats[$settingName], (string) $value))
+            || ($isAttendanceDate && (!isset($attendanceDates[$settingName]) || !$validDate))
         ) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid setting name or value'), [], 400);
         }

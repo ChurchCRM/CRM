@@ -19,6 +19,9 @@ use Propel\Runtime\Map\TableMap;
  */
 class Pledge extends BasePledge
 {
+    public const TYPE_PLEDGE = 'Pledge';
+    public const TYPE_PAYMENT = 'Payment';
+
     public function getFormattedFY(): string
     {
         return FinancialService::formatFiscalYear($this->getFyId());
@@ -32,12 +35,12 @@ class Pledge extends BasePledge
      */
     public function preDelete(?ConnectionInterface $con = null): bool
     {
-        $deposit = DepositQuery::create()->findOneById($this->getDepId());
-        if (!$deposit->getClosed()) {
-            return parent::preDelete($con);
-        } else {
+        $deposit = $this->getDepId() ? DepositQuery::create()->findOneById($this->getDepId(), $con) : null;
+        if ($deposit !== null && $deposit->getClosed()) {
             throw new PropelException('Cannot delete a payment from a closed deposit', 500);
         }
+
+        return parent::preDelete($con);
     }
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array

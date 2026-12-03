@@ -260,6 +260,7 @@ class   SystemConfig
             // Member sign-in (#10463, design §11.1, §13). No category: their home
             // is the Admin → Member Portal → Sign-in tab.
             'bMemberSignIn'                        => new ConfigItem('bMemberSignIn', 'boolean', '0', gettext('Let members sign in to the Member Portal with their own email address. It can only be turned on while email sending works.')),
+            'sWebRootLanding'                      => new ConfigItem('sWebRootLanding', 'choice', 'chooser', gettext('Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.'), '', json_encode(['Choices' => [gettext('Sign-in choices') . ':chooser', gettext('Congregation login') . ':portal', gettext('Staff login') . ':staff']])),
             'sMemberSignInFamilyRoles'             => new ConfigItem('sMemberSignInFamilyRoles', 'text', '1,2', gettext('Family roles whose members may sign in to the Member Portal, as a comma-separated list of role ids.')),
             'sMemberSignInClassifications'         => new ConfigItem('sMemberSignInClassifications', 'text', '', gettext('Classifications whose members may sign in to the Member Portal, as a comma-separated list of classification ids.')),
             'iMemberSignInMinAge'                  => new ConfigItem('iMemberSignInMinAge', 'number', '13', gettext('Youngest age at which a person may sign in to the Member Portal. When the birth date is unknown, only a head of household or spouse qualifies.')),
@@ -347,6 +348,7 @@ class   SystemConfig
 
             'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', 'default', gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.'), '', json_encode(self::getTelemetryLevelChoices())),
             'sInstallDataProfile'                  => new ConfigItem('sInstallDataProfile', 'choice', 'production', '', '', json_encode(['production' => 'production', 'demo' => 'demo', 'test' => 'test'])),
+            'aDemoPortalMembers'                   => new ConfigItem('aDemoPortalMembers', 'json', '{}', ''),
             'sSetupLocale'                         => new ConfigItem('sSetupLocale', 'text', ''),
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
             'sTelemetryAskedVersion'               => new ConfigItem('sTelemetryAskedVersion', 'text', ''),
@@ -557,6 +559,10 @@ class   SystemConfig
 
     public static function setValue(string $name, $value, bool $serverManaged = false): void
     {
+        if ($name === 'aDemoPortalMembers' && !$serverManaged) {
+            throw new \InvalidArgumentException('Demo portal members are set during demo import.');
+        }
+
         if ($name === 'sSetupLocale' && (!$serverManaged || self::getValue($name) !== '')) {
             throw new \InvalidArgumentException('The setup locale is set during installation.');
         }

@@ -79,9 +79,8 @@ describe("Standard Sunday School", () => {
             });
         });
         cy.get("[id^='studentModal-']").first().find(".modal-body").should("contain", "Student Information");
-        // ApexCharts must render into the container, not leave an empty div
-        cy.get("#bar-chart .apexcharts-canvas").should("exist");
-        cy.get("#bar-chart svg.apexcharts-svg").should("exist");
+        cy.get("#ss-birthdays [role='tab']").should("have.length", 12).first().click();
+        cy.get("#ss-birthdays-1").should("be.visible");
         cy.contains("Enrolled").should("exist");
         ["Boys", "Girls"].forEach((label) => {
             cy.get(".text-muted, .text-body-secondary")
