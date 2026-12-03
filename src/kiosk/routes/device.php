@@ -657,7 +657,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             || ($birthDay !== 0 && ($birthDay < 1 || $birthDay > 31))
             || ($birthMonth !== 0 && $birthDay !== 0 && !checkdate($birthMonth, $birthDay, $birthYear ?: 2000));
         if ($invalidBirthDate) {
-            return SlimUtils::renderErrorJSON($response, gettext('Invalid birth date'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid birth date.'), [], 400);
         }
 
         $phone = InputUtils::sanitizeText($input['Phone'] ?? '');
@@ -667,7 +667,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         }
 
         if ($phone === '' && $email === '') {
-            return SlimUtils::renderErrorJSON($response, gettext('A phone number or email address is required'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext('A phone number or email address is required.'), [], 400);
         }
 
         $person = new Person();

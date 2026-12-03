@@ -239,7 +239,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     // External Family ID is stored as text so "007" and "0" are kept as typed.
     if (!Family::externalIdFits($sExternalId)) {
         $sExternalIdError = sprintf(
-            gettext('External Family ID can be at most %d characters. This one has %d.'),
+            gettext('External ID can be at most %d characters. This one has %d.'),
             Family::EXTERNAL_ID_MAX_LENGTH,
             mb_strlen($sExternalId, 'UTF-8')
         );
@@ -692,7 +692,7 @@ require_once __DIR__ . '/Include/Header.php';
                     <input id="StateTextbox" type="text" class="form-control" name="StateTextbox" value="<?= InputUtils::escapeAttribute($sState) ?>" maxlength="30">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-2">
-                    <label for="Zip"><?= gettext('Zip') ?>:</label>
+                    <label for="Zip"><?= gettext('ZIP Code') ?>:</label>
                     <input type="text" id="Zip" name="Zip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>" <?php
                     echo 'value="' . InputUtils::escapeAttribute($sZip) . '" '; ?> maxlength="10">
                 </div>
@@ -782,7 +782,7 @@ require_once __DIR__ . '/Include/Header.php';
                         <input id="SecondStateTextbox" type="text" class="form-control" name="SecondStateTextbox" value="<?= $sSecondStateAttr ?>" maxlength="30">
                     </div>
                     <div class="mb-3 col-12 col-sm-6 col-md-2">
-                        <label for="SecondZip"><?= gettext('Zip') ?>:</label>
+                        <label for="SecondZip"><?= gettext('ZIP Code') ?>:</label>
                         <input type="text" id="SecondZip" name="SecondZip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>" <?php
                         echo 'value="' . $sSecondZipAttr . '" '; ?> maxlength="10">
                     </div>

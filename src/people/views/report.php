@@ -35,7 +35,7 @@ $missingLabels = array_map(static fn (string $key): string => $report['params'][
                     <input type="date" class="form-control" id="<?= $id ?>" name="<?= $id ?>" value="<?= InputUtils::escapeAttribute((string) $value) ?>">
                     <?php elseif ($param['type'] === 'classification' || $param['type'] === 'events') : ?>
                     <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $id ?>[]" multiple
-                            data-placeholder="<?= InputUtils::escapeAttribute($param['type'] === 'classification' ? gettext('All classifications') : gettext('Choose events')) ?>">
+                            data-placeholder="<?= InputUtils::escapeAttribute($param['type'] === 'classification' ? gettext('All Classifications') : gettext('Choose events')) ?>">
                         <?php foreach ($options[$key] as $optionId => $label) : ?>
                         <option value="<?= (int) $optionId ?>"<?= in_array((int) $optionId, (array) $value, true) ? ' selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
                         <?php endforeach; ?>

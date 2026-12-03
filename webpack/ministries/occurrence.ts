@@ -188,7 +188,7 @@ function sourceLabel(source: VolunteerAssignment["source"]): string {
 /** Read-only, and only ever rendered for a linked occurrence (E10). */
 function attendanceLabel(value: VolunteerAssignment["attendance"]): string {
   if (value === "checked_in") {
-    return i18next.t("Checked in");
+    return i18next.t("Checked In");
   }
   if (value === "checked_out") {
     return i18next.t("Checked out");
@@ -214,7 +214,7 @@ function assignmentMenu(assignment: VolunteerAssignment): string {
     live && {
       type: "button",
       icon: "fa-solid fa-check",
-      label: i18next.t("Record: they accepted"),
+      label: i18next.t("Record they accepted"),
       data: { action: "accepted", "assignment-id": assignment.id, "person-name": assignment.displayName ?? "" },
     },
     live && {

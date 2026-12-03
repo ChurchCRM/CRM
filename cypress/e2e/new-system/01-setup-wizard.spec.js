@@ -517,7 +517,7 @@ describe('01 - Setup Wizard', () => {
             loginAsAdmin();
             cy.visit('/admin/system/users');
             cy.contains('Email is disabled').should('be.visible');
-            cy.contains('Set up Email').should('be.visible');
+            cy.contains('Set Up Email').should('be.visible');
         });
 
         it('should hide the "Reset Password via Email" action from user dropdowns', () => {

@@ -66,7 +66,7 @@ function sessionLandingDoors(): array
         $doors[] = [
             'id' => 'sessionDoorRegister',
             'href' => $root . '/portal/register',
-            'label' => gettext('Register your family to our church'),
+            'label' => gettext('Register your family with our church'),
             'primary' => !$member,
             'icon' => 'fa-user-plus',
         ];

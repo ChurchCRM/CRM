@@ -204,7 +204,7 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
     $fundraiser   = null;
     $donatedItems = null;
     $personMap    = [];
-    $sPageTitle   = gettext('Create New Fund Raiser');
+    $sPageTitle   = gettext('Create New Fundraiser');
     $dDate        = date_create('now');
     $sTitle       = '';
     $sDescription = '';
@@ -376,7 +376,7 @@ $app->post('/editor[/{fundraiserId}]', function (Request $request, Response $res
 
         return $renderer->render($response, 'fundraiser-editor.php', [
             'sRootPath'     => SystemURLs::getRootPath(),
-            'sPageTitle'    => $fundraiserId > 0 ? gettext('Edit Fundraiser') : gettext('Create New Fund Raiser'),
+            'sPageTitle'    => $fundraiserId > 0 ? gettext('Edit Fundraiser') : gettext('Create New Fundraiser'),
             'sPageSubtitle' => gettext('Set up a new fundraiser campaign or event'),
             'aBreadcrumbs'  => PageHeader::breadcrumbs([
                 [gettext('Fundraiser'), '/fundraiser/'],

@@ -34,7 +34,7 @@ class PeopleCustomField
             if ($person) {
                 $this->formattedValue = $person->getFullName();
             } else {
-                $this->formattedValue = gettext('Unexpected Person Id') . ' : ' . $this->value;
+                $this->formattedValue = gettext('Unexpected Person ID') . ' : ' . $this->value;
             }
         } elseif ($masterField->getTypeId() == 11) {
             //$custom_Special = $sPhoneCountry;
