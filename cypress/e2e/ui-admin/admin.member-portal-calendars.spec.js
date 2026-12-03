@@ -203,7 +203,7 @@ describe("Admin → Member Portal → Calendars", () => {
 
             calendarRow(GONE_CALENDAR_NAME).find(".portal-calendar-switch").check();
             cy.wait("@saveCalendars").its("response.statusCode").should("eq", 400);
-            cy.contains(`There is no church calendar with id ${body.Id}.`).should("be.visible");
+            cy.contains(`There is no church calendar with ID ${body.Id}.`).should("be.visible");
             calendarRow(GONE_CALENDAR_NAME).find(".portal-calendar-switch").should("not.be.checked");
         });
     });

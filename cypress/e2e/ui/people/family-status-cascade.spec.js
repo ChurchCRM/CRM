@@ -124,14 +124,14 @@ describe("Secretary keeps a family's status in step with its people", () => {
     it("deactivating and reactivating a family does the same to its people", () => {
         createFamily("Cascadefamily").then((family) => {
             toggleOnFamilyPage(family);
-            readAlert("Deactivated with the family");
+            readAlert("Set inactive with the family");
             cy.get("#family-deactivated").should("be.visible");
             familyIsActive(family, false);
             personIsActive(family.ada, false);
             personIsActive(family.bea, false);
 
             toggleOnFamilyPage(family);
-            readAlert("Reactivated with the family");
+            readAlert("Set active with the family");
             familyIsActive(family, true);
             personIsActive(family.ada, true);
             personIsActive(family.bea, true);

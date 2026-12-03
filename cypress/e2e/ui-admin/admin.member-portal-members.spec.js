@@ -165,7 +165,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
             .first()
             .should("contain.text", "Family details confirmed")
             .and("contain.text", "Lena Black")
-            .and("contain.text", "Black · No changes");
+            .and("contain.text", "Black · No Changes");
     });
 
     it("filters the audit by event and person", () => {
