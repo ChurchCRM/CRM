@@ -52,17 +52,11 @@ jobs:
         with:
           # current master, including a dispatch started from another ref
           ref: master
-          # full history: the report greps the source and lists the code merges since the last terms merge
+          # The terms report walks history back to the last commit that changed locale/messages.po.
           fetch-depth: 0
 
-      - name: Setup Node.js (from .nvmrc)
-        uses: ./.github/actions/setup-node
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
 
       - name: Install gettext tools
         run: sudo apt-get update && sudo apt-get install -y gettext

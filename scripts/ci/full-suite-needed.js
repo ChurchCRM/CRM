@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
 /**
- * A scheduled nightly run starts with this check. It runs the suite only when something the suite
- * tests or ships changed since the last successful nightly run on the branch. Otherwise the run
+ * A scheduled full CI run starts with this check. It runs the suite only when something the suite
+ * tests or ships changed since the last successful full CI run on the branch. Otherwise the run
  * ends green without starting the test jobs.
  *
  * "Tested or shipped" is the push `paths:` list of build-test-package.yml, so the two workflows
- * agree. Translations count: the nightly runs the locale sweep.
+ * agree. Translations count: full CI runs the locale sweep.
  *
  * Skipping is safe because the baseline is the last successful run, and a run succeeds without
  * testing only when every file changed since that baseline is ignorable. A failed run is never the
@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const WORKFLOW = 'build-test-nightly.yml';
+const WORKFLOW = 'build-test-full.yml';
 const PACKAGE_WORKFLOW = path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-package.yml');
 // The compare API returns at most 300 files; a bigger change is treated as testable.
 const MAX_COMPARE_FILES = 300;
