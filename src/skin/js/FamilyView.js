@@ -337,8 +337,8 @@ function initializeFamilyView() {
     const popupTitle = window.CRM.currentActive ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const safeFamilyName = window.CRM.escapeHtml(window.CRM.currentFamilyName);
     const popupMessage = window.CRM.currentActive
-      ? `${i18next.t("Please confirm setting this family to inactive")}: ${safeFamilyName}`
-      : `${i18next.t("Please confirm setting this family to active")}: ${safeFamilyName}`;
+      ? `${i18next.t("Please confirm setting this family inactive")}: ${safeFamilyName}`
+      : `${i18next.t("Please confirm setting this family active")}: ${safeFamilyName}`;
 
     window.CRM.confirmAction(popupTitle, `<p class="text-danger">${popupMessage}</p>`, () => {
       window.CRM.APIRequest({

@@ -157,7 +157,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
         cy.freshAdminFormLogin();
         cy.visit("/admin/member-portal#portal-members");
         cy.get("#memberList-families-confirmed").click();
-        cy.get("#memberListTable tbody tr").first().should("contain.text", "Black").and("contain.text", "Lena Black").and("contain.text", "No changes");
+        cy.get("#memberListTable tbody tr").first().should("contain.text", "Black").and("contain.text", "Lena Black").and("contain.text", "No Changes");
 
         cy.visit("/admin/member-portal#portal-audit");
         cy.get("#portalAuditEvent").select("family_confirmed");

@@ -843,7 +843,7 @@ if ($person->isMale()) {
                     </div>
 
                     <div class="modal-body">
-                        <p><?= gettext('You are about to delete the profile photo, this procedure is irreversible.') ?></p>
+                        <p><?= gettext('You are about to delete the profile photo. This cannot be undone.') ?></p>
 
                         <p><?= gettext('Do you want to proceed?') ?></p>
                     </div>

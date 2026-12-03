@@ -351,7 +351,7 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
             cy.visit(ministryUrl());
             openVolunteersTab();
 
-            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Ticks save as you make them.");
+            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Checkmarks save as you make them.");
             cy.get("#volunteers button").each(($button) => {
                 expect($button.text().trim()).to.not.eq("Save");
             });

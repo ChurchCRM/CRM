@@ -188,12 +188,12 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
     <i class="fa-solid fa-info-circle me-2"></i>
     <div>
         <?php if ($personActiveStatus === 'active'): ?>
-            <?= gettext('Showing active persons only.') ?>
+            <?= gettext('Showing active people only.') ?>
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link ms-1"><?= gettext('View all (including inactive)') ?></a>
             &middot;
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=inactive" class="alert-link"><?= gettext('View inactive only') ?></a>
         <?php else: ?>
-            <?= gettext('Showing inactive persons only.') ?>
+            <?= gettext('Showing inactive people only.') ?>
             <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="alert-link ms-1"><?= gettext('View active only') ?></a>
             &middot;
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link"><?= gettext('View all (including inactive)') ?></a>
@@ -919,7 +919,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             var filteredCount = oTable.rows({ search: 'applied' }).count();
             
             if (filteredCount === 0) {
-                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add - filter returned no results'));
+                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add. The filter returned no results.'));
                 return;
             }
             
@@ -934,7 +934,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                     }
                 });
             } else {
-                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add - all are already in cart'));
+                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add. All are already in the cart.'));
             }
         });
 

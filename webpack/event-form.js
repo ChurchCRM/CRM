@@ -324,7 +324,7 @@ function renderAdvancedSection(event, groups) {
           <div class="mb-3">
             <label class="form-label" for="linkedGroupSelect">${t("Linked Group")}</label>
             <select id="linkedGroupSelect" class="form-select">
-              <option value="0">${t("No group")}</option>
+              <option value="0">${t("No Group")}</option>
               ${groupOptions}
             </select>
             <small class="form-text text-secondary">${t("Ties this event to a class or ministry roster — used by the Kiosk check-in flow.")}</small>

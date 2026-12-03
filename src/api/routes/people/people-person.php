@@ -313,7 +313,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         $message = null;
 
         if ($currentStatus && $newStatus === false && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
-            return SlimUtils::renderErrorJSON($response, gettext("Can't set the only administrator who can sign in to inactive"), [], 403);
+            return SlimUtils::renderErrorJSON($response, gettext("Can't set the only administrator who can sign in inactive"), [], 403);
         }
 
         // Update only if the value is different

@@ -30,7 +30,7 @@ $bornToday = static function (?int $year) use ($today): Person {
     return $person;
 };
 
-Assert::contains('Wishing you a wonderful 40 year birthday!', $bodyFor($bornToday((int) $today->format('Y') - 40)), 'the greeting names the new age');
+Assert::contains('Wishing you a wonderful birthday as you turn 40!', $bodyFor($bornToday((int) $today->format('Y') - 40)), 'the greeting names the new age');
 
 $hidden = $bornToday((int) $today->format('Y') - 40);
 $hidden->setFlags(1);

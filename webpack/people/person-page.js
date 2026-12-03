@@ -18,8 +18,8 @@ function initToolbar(page) {
   document.getElementById("activateDeactivatePerson")?.addEventListener("click", () => {
     const title = page.active ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const prompt = page.active
-      ? i18next.t("Please confirm setting this person to inactive")
-      : i18next.t("Please confirm setting this person to active");
+      ? i18next.t("Please confirm setting this person inactive")
+      : i18next.t("Please confirm setting this person active");
     const message = `<p class="text-danger">${prompt}: ${window.CRM.escapeHtml(page.name)}</p>`;
     confirmAction(title, message, () => {
       window.CRM.APIRequest({ method: "POST", path: `person/${page.id}/activate/${!page.active}` }).then((data) => {

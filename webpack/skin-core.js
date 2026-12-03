@@ -68,7 +68,7 @@ import "../src/skin/js/IssueReporter.js";
 const showManualCopy = (text) => {
   alertAction(
     "",
-    `<p>${i18next.t("Press CTRL + C to copy")}</p><textarea class="form-control" rows="2" readonly>${escapeHtml(text)}</textarea>`,
+    `<p>${i18next.t("Press Ctrl+C to copy")}</p><textarea class="form-control" rows="2" readonly>${escapeHtml(text)}</textarea>`,
     {
       onShown: (modal) => {
         const field = modal.querySelector("textarea");

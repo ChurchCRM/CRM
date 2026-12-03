@@ -365,7 +365,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <button type="button" class="btn w-100" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-warning w-100" id="confirmForceReinstall"><?= gettext('Re-install') ?></button>
+                            <button type="button" class="btn btn-warning w-100" id="confirmForceReinstall"><?= gettext('Reinstall') ?></button>
                         </div>
                     </div>
                 </div>

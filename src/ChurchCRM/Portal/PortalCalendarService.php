@@ -186,7 +186,7 @@ class PortalCalendarService
             }
 
             if (!is_numeric($entry['id'])) {
-                throw new \InvalidArgumentException(gettext('A calendar id must be a number.'));
+                throw new \InvalidArgumentException(gettext('A calendar ID must be a number.'));
             }
             $id = (int) $entry['id'];
 
@@ -194,8 +194,8 @@ class PortalCalendarService
             if (!isset($known[$key])) {
                 throw new \InvalidArgumentException(sprintf(
                     $type === self::TYPE_SYSTEM
-                        ? gettext('There is no system calendar with id %d.')
-                        : gettext('There is no church calendar with id %d.'),
+                        ? gettext('There is no system calendar with ID %d.')
+                        : gettext('There is no church calendar with ID %d.'),
                     $id
                 ));
             }

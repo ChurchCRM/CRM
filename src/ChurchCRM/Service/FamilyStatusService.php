@@ -143,10 +143,10 @@ class FamilyStatusService
             $messages[] = sprintf(gettext('Set inactive with the family: %s.'), implode(', ', $deactivated));
         }
         if ($kept !== []) {
-            $messages[] = sprintf(gettext('Still active, because you cannot set yourself or the only administrator who can sign in to inactive: %s.'), implode(', ', $kept));
+            $messages[] = sprintf(gettext('Still active, because you cannot set yourself or the only administrator who can sign in inactive: %s.'), implode(', ', $kept));
         }
         if ($reserved !== []) {
-            $messages[] = sprintf(gettext('Still active, because only an administrator can set people with a staff account or portal permissions to inactive: %s.'), implode(', ', $reserved));
+            $messages[] = sprintf(gettext('Still active, because only an administrator can set people with a staff account or portal permissions inactive: %s.'), implode(', ', $reserved));
         }
 
         return $messages === [] ? null : implode(' ', $messages);
@@ -175,7 +175,7 @@ class FamilyStatusService
             $messages[] = sprintf(gettext('Set active with the family: %s.'), implode(', ', $reactivated));
         }
         if ($reserved !== []) {
-            $messages[] = sprintf(gettext('Still inactive, because only an administrator can set people with a staff account or portal permissions to active: %s.'), implode(', ', $reserved));
+            $messages[] = sprintf(gettext('Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s.'), implode(', ', $reserved));
         }
 
         return $messages === [] ? null : implode(' ', $messages);

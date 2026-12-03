@@ -59,7 +59,7 @@ $statusChips = [
         'target' => '#env-locale',
     ],
     [
-        'label' => gettext('Timezone'),
+        'label' => gettext('Time Zone'),
         'ok' => !$serverConfigMismatch,
         'count' => null,
         'target' => '#debug-timezone',
@@ -580,7 +580,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
             'unknown'        => gettext('Unknown'),
             'mismatch'       => gettext('Mismatch'),
             'issuesDetected' => gettext('Issues detected'),
-            'allMatch'       => gettext('All timezones match'),
+            'allMatch'       => gettext('All time zones match'),
             'mismatchOne'    => gettext('mismatch detected'),
             'mismatchMany'   => gettext('mismatches detected'),
             'browserDiffers' => gettext('Browser differs from system config - dates may display incorrectly for this user.'),

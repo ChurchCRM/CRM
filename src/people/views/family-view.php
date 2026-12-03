@@ -664,7 +664,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
         <?php
         $recordPerson = static function (?int $personId): string {
             if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self Registration'); }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
             $editor = PersonQuery::create()->findPk($personId);
 
             return $editor !== null ? $editor->getFullName() : '';
@@ -994,7 +994,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
 
             <div class="modal-body">
-                <p><?= gettext("You are about to delete the profile photo, this procedure is irreversible.") ?></p>
+                <p><?= gettext("You are about to delete the profile photo. This cannot be undone.") ?></p>
 
                 <p><?= gettext("Do you want to proceed?") ?></p>
             </div>

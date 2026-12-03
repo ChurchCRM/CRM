@@ -45,7 +45,7 @@ $calendarKind = static function (array $portalCalendar): string {
     }
 
     return $portalCalendar['ministryId'] === null
-        ? gettext('Church calendar')
+        ? gettext('Church Calendar')
         : gettext('Ministry calendar');
 };
 
@@ -153,7 +153,7 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
                                 <?php if ($signIn['emailProblem'] !== null): ?>
                                     <div class="alert alert-warning mb-0 mt-2" id="memberSignInEmailProblem">
                                         <i class="fa-solid fa-triangle-exclamation me-2"></i><?= InputUtils::escapeHTML($signIn['emailProblem']) ?>
-                                        <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="ms-1"><?= gettext('Set up email') ?></a>
+                                        <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="ms-1"><?= gettext('Set Up Email') ?></a>
                                     </div>
                                 <?php endif; ?>
                                 <div class="alert alert-warning mb-0 mt-2 d-none" id="memberSignInNobodyWarning" role="alert" data-sign-in-rule-warning>
@@ -406,7 +406,7 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-0">
                 <?php
                 $statCards = [
-                    ['id' => 'activeNow', 'label' => gettext('Active now'), 'hint' => gettext('In the last 15 minutes'), 'icon' => 'fa-circle-dot'],
+                    ['id' => 'activeNow', 'label' => gettext('Active Now'), 'hint' => gettext('In the last 15 minutes'), 'icon' => 'fa-circle-dot'],
                     ['id' => 'signedIn24Hours', 'label' => gettext('Last 24 hours'), 'hint' => gettext('Signed in'), 'icon' => 'fa-clock'],
                     ['id' => 'signedIn7Days', 'label' => gettext('Last 7 days'), 'hint' => gettext('Signed in'), 'icon' => 'fa-calendar-week'],
                     ['id' => 'signedIn30Days', 'label' => gettext('Last 30 days'), 'hint' => gettext('Signed in'), 'icon' => 'fa-calendar-days'],

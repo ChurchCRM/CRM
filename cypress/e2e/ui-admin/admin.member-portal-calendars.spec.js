@@ -129,7 +129,7 @@ describe("Admin → Member Portal → Calendars", () => {
     it("Church, ministry and system calendars are each listed under their own kind", () => {
         openCalendarsTab();
 
-        calendarRow(CHURCH_CALENDAR_NAME).should("contain", "Church calendar");
+        calendarRow(CHURCH_CALENDAR_NAME).should("contain", "Church Calendar");
         calendarRow(MINISTRY_CALENDAR_NAME).should("contain", "Ministry calendar");
         calendarRow("Birthdays").should("contain", "System calendar");
         calendarRow("Anniversaries").should("contain", "System calendar");

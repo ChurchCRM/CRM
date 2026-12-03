@@ -429,7 +429,7 @@ function initDataTable() {
         name: "select",
         title: canSelectMembers()
           ? '<input type="checkbox" class="form-check-input" id="selectAllMembers" aria-label="' +
-            window.CRM.escapeAttribute(i18next.t("Select all")) +
+            window.CRM.escapeAttribute(i18next.t("Select All")) +
             '">'
           : "",
         data: null,

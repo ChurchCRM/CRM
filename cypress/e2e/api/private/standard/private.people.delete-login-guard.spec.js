@@ -139,7 +139,7 @@ describe("API People - deleting a person with a login is guarded", () => {
             `/api/family/${ids.family}?deleteMembers=true`,
             null,
             403,
-        ).its("body.message").should("include", "Set the person to inactive instead");
+        ).its("body.message").should("include", "Set the person inactive instead");
         cy.makePrivateAdminAPICall("GET", `/api/person/${ids.adminMember}`, null, 200);
     });
 
