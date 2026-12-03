@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "நேர மண்டலம் மற்றும் துணை அடைவில் நிறுவப்பட்டுள்ளதா என்பது",
   "Tomorrow": "நாளை",
   "Understand plugin usage": "செருகுநிரல் பயன்பாட்டைப் புரிந்துகொள்ளவும்",
-  "User names or emails": "பயனர் பெயர்கள் அல்லது மின்னஞ்சல்கள்"
+  "User names or emails": "பயனர் பெயர்கள் அல்லது மின்னஞ்சல்கள்",
+  "A shared email address can't be used to sign in to the member portal": "பகிரப்பட்ட மின்னஞ்சல் முகவரியை உறுப்பினர் போர்ட்டலில் உள்நுழையப் பயன்படுத்த முடியாது",
+  "Home page opens": "முகப்புப் பக்கம் திறப்பது",
+  "Invalid deposit date.": "தவறான வைப்புத் தேதி.",
+  "Personal email addresses shared by more than one person": "ஒன்றுக்கு மேற்பட்ட நபர்கள் பகிரும் தனிப்பட்ட மின்னஞ்சல் முகவரிகள்",
+  "Select two people to merge": "இணைக்க இரண்டு நபர்களைத் தேர்ந்தெடுக்கவும்",
+  "Sign-in choices": "உள்நுழைவு தேர்வுகள்",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "உறுப்பினர் உள்நுழைவு இயக்கத்தில் இருக்கும்போது, வெளியேறிய ஒருவரை தள முகவரி அழைத்துச் செல்லும் இடம். உறுப்பினர் உள்நுழைவு முடக்கத்தில் இருக்கும்போது அது உள்நுழைவு தேர்வுகளைக் காட்டுகிறது."
 }

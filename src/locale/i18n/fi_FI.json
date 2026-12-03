@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Aikavyöhyke ja onko asennettu alihakemistoon",
   "Tomorrow": "Huomenna",
   "Understand plugin usage": "Ymmärrä liitännäisten käyttö",
-  "User names or emails": "Käyttäjätunnukset tai sähköpostiosoitteet"
+  "User names or emails": "Käyttäjätunnukset tai sähköpostiosoitteet",
+  "A shared email address can't be used to sign in to the member portal": "Jaettua sähköpostiosoitetta ei voi käyttää jäsenportaaliin kirjautumiseen",
+  "Home page opens": "Kotisivu avautuu",
+  "Invalid deposit date.": "Virheellinen talletuspäivä.",
+  "Personal email addresses shared by more than one person": "Useamman kuin yhden henkilön jakamat henkilökohtaiset sähköpostiosoitteet",
+  "Select two people to merge": "Valitse kaksi henkilöä yhdistettäväksi",
+  "Sign-in choices": "Kirjautumisvalinnat",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Minne sivuston osoite vie uloskirjautuneen henkilön, kun jäsenten kirjautuminen on käytössä. Kun jäsenten kirjautuminen on pois käytöstä, se näyttää kirjautumisvalinnat."
 }

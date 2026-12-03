@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "タイムゾーンとサブディレクトリにインストールされているかどうか",
   "Tomorrow": "明日",
   "Understand plugin usage": "プラグインの使用状況を把握する",
-  "User names or emails": "ユーザー名またはメールアドレス"
+  "User names or emails": "ユーザー名またはメールアドレス",
+  "A shared email address can't be used to sign in to the member portal": "共有メールアドレスはメンバーポータルへのサインインには使えません",
+  "Home page opens": "ホームページで開くページ",
+  "Invalid deposit date.": "無効な入金日です。",
+  "Personal email addresses shared by more than one person": "複数の人が共有している個人のメールアドレス",
+  "Select two people to merge": "統合する2人を選択",
+  "Sign-in choices": "サインインの選択肢",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "メンバーサインインがオンのとき、サイトのアドレスがサインアウトした人を連れて行く場所です。メンバーサインインがオフのときは、サインインの選択肢が表示されます。"
 }

@@ -7177,5 +7177,12 @@
   "Time zone and whether installed in a subdirectory": "Časové pásmo a zda je instalace v podadresáři",
   "Tomorrow": "Zítra",
   "Understand plugin usage": "Porozumět používání pluginů",
-  "User names or emails": "Uživatelská jména nebo e-maily"
+  "User names or emails": "Uživatelská jména nebo e-maily",
+  "A shared email address can't be used to sign in to the member portal": "Sdílenou e-mailovou adresu nelze použít k přihlášení do členského portálu",
+  "Home page opens": "Domovská stránka otevírá",
+  "Invalid deposit date.": "Neplatné datum vkladu.",
+  "Personal email addresses shared by more than one person": "Osobní e-mailové adresy sdílené více než jednou osobou",
+  "Select two people to merge": "Vyberte dvě osoby ke sloučení",
+  "Sign-in choices": "Možnosti přihlášení",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Kam adresa webu zavede někoho, kdo je odhlášený, když je zapnuté přihlašování členů. Když je přihlašování členů vypnuté, zobrazuje možnosti přihlášení."
 }

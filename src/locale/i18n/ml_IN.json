@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "സമയ മേഖലയും ഒരു സബ്ഡയറക്ടറിയിൽ ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ടോ എന്നതും",
   "Tomorrow": "നാളെ",
   "Understand plugin usage": "പ്ലഗ്-ഇൻ ഉപയോഗം മനസ്സിലാക്കുക",
-  "User names or emails": "ഉപയോക്തൃനാമങ്ങൾ അല്ലെങ്കിൽ ഇമെയിലുകൾ"
+  "User names or emails": "ഉപയോക്തൃനാമങ്ങൾ അല്ലെങ്കിൽ ഇമെയിലുകൾ",
+  "A shared email address can't be used to sign in to the member portal": "പങ്കിട്ട ഇമെയിൽ വിലാസം അംഗ പോർട്ടലിൽ സൈൻ ഇൻ ചെയ്യാൻ ഉപയോഗിക്കാനാവില്ല",
+  "Home page opens": "ഹോം പേജ് തുറക്കുന്നത്",
+  "Invalid deposit date.": "അസാധുവായ ഡിപ്പോസിറ്റ് തീയതി.",
+  "Personal email addresses shared by more than one person": "ഒന്നിലധികം ആളുകൾ പങ്കിടുന്ന വ്യക്തിഗത ഇമെയിൽ വിലാസങ്ങൾ",
+  "Select two people to merge": "ലയിപ്പിക്കാൻ രണ്ട് വ്യക്തികളെ തിരഞ്ഞെടുക്കുക",
+  "Sign-in choices": "സൈൻ ഇൻ തിരഞ്ഞെടുപ്പുകൾ",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "അംഗ സൈൻ-ഇൻ ഓണായിരിക്കുമ്പോൾ, സൈൻ ഔട്ട് ചെയ്ത ഒരാളെ സൈറ്റ് വിലാസം കൊണ്ടുപോകുന്ന സ്ഥലം. അംഗ സൈൻ-ഇൻ ഓഫായിരിക്കുമ്പോൾ അത് സൈൻ-ഇൻ തിരഞ്ഞെടുപ്പുകൾ കാണിക്കുന്നു."
 }

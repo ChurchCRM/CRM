@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "समय क्षेत्र और क्या सबडायरेक्टरी में इंस्टॉल है",
   "Tomorrow": "कल",
   "Understand plugin usage": "प्लगइन उपयोग को समझें",
-  "User names or emails": "उपयोगकर्ता नाम या ईमेल"
+  "User names or emails": "उपयोगकर्ता नाम या ईमेल",
+  "A shared email address can't be used to sign in to the member portal": "साझा ईमेल पते का उपयोग सदस्य पोर्टल में साइन इन करने के लिए नहीं किया जा सकता",
+  "Home page opens": "होमपेज खुलता है",
+  "Invalid deposit date.": "अमान्य जमा तिथि।",
+  "Personal email addresses shared by more than one person": "एक से अधिक लोगों द्वारा साझा किए गए व्यक्तिगत ईमेल पते",
+  "Select two people to merge": "मर्ज करने के लिए दो लोगों को चुनें",
+  "Sign-in choices": "साइन-इन विकल्प",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "साइट का पता साइन आउट किए गए व्यक्ति को कहाँ ले जाता है, जबकि सदस्य साइन-इन चालू है। सदस्य साइन-इन बंद होने पर यह साइन-इन विकल्प दिखाता है।"
 }

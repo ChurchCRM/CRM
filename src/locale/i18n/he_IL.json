@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "אזור זמן והאם מותקן בתת-תיקייה",
   "Tomorrow": "מחר",
   "Understand plugin usage": "הבנת השימוש בתוספים",
-  "User names or emails": "שמות משתמשים או כתובות דוא\"ל"
+  "User names or emails": "שמות משתמשים או כתובות דוא\"ל",
+  "A shared email address can't be used to sign in to the member portal": "לא ניתן להשתמש בכתובת דוא״ל משותפת כדי להתחבר לפורטל החברים",
+  "Home page opens": "דף הבית נפתח",
+  "Invalid deposit date.": "תאריך הפקדה לא חוקי.",
+  "Personal email addresses shared by more than one person": "כתובות דוא״ל אישיות המשותפות ליותר מאדם אחד",
+  "Select two people to merge": "בחרו שני אנשים למיזוג",
+  "Sign-in choices": "אפשרויות התחברות",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "לאן כתובת האתר מובילה אדם שמנותק, כאשר התחברות החברים מופעלת. כאשר התחברות החברים כבויה, היא מציגה את אפשרויות ההתחברות."
 }

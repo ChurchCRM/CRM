@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Ζώνη ώρας και εάν είναι εγκατεστημένο σε υποκατάλογο",
   "Tomorrow": "Αύριο",
   "Understand plugin usage": "Κατανόηση χρήσης πρόσθετων",
-  "User names or emails": "Ονόματα χρηστών ή email"
+  "User names or emails": "Ονόματα χρηστών ή email",
+  "A shared email address can't be used to sign in to the member portal": "Μια κοινόχρηστη διεύθυνση ηλεκτρονικού ταχυδρομείου δεν μπορεί να χρησιμοποιηθεί για σύνδεση στην Πύλη μελών",
+  "Home page opens": "Η αρχική σελίδα ανοίγει",
+  "Invalid deposit date.": "Μη έγκυρη ημερομηνία κατάθεσης.",
+  "Personal email addresses shared by more than one person": "Προσωπικές διευθύνσεις ηλεκτρονικού ταχυδρομείου που μοιράζονται περισσότερα από ένα άτομα",
+  "Select two people to merge": "Επιλέξτε δύο άτομα για συγχώνευση",
+  "Sign-in choices": "Επιλογές σύνδεσης",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Πού οδηγεί η διεύθυνση του ιστότοπου κάποιον που έχει αποσυνδεθεί, ενώ η σύνδεση μέλους είναι ενεργή. Με τη σύνδεση μέλους απενεργοποιημένη, εμφανίζει τις επιλογές σύνδεσης."
 }

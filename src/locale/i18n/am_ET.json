@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "የጊዜ ዞን እና በንዑስ ማውጫ ውስጥ እንደተጫነ",
   "Tomorrow": "ነገ",
   "Understand plugin usage": "የፕለጊን አጠቃቀምን ተረዳ",
-  "User names or emails": "የተጠቃሚ ስሞች ወይም ኢሜይሎች"
+  "User names or emails": "የተጠቃሚ ስሞች ወይም ኢሜይሎች",
+  "A shared email address can't be used to sign in to the member portal": "የተጋራ የኢሜይል አድራሻ ወደ የአባላት ፖርታል ለመግባት ሊያገለግል አይችልም",
+  "Home page opens": "የመነሻ ገጽ የሚከፍተው",
+  "Invalid deposit date.": "ልክ ያልሆነ የተቀማጭ ቀን።",
+  "Personal email addresses shared by more than one person": "ከአንድ ሰው በላይ የሚጋሩ የግል የኢሜይል አድራሻዎች",
+  "Select two people to merge": "ለመዋሃድ ሁለት ሰዎችን ይምረጡ",
+  "Sign-in choices": "የመግቢያ ምርጫዎች",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "የአባል መግቢያ በርቶ እያለ የጣቢያው አድራሻ ወጥቶ ያለ ሰው ወደ የት እንደሚወስደው። የአባል መግቢያ ጠፍቶ ሲሆን የመግቢያ ምርጫዎችን ያሳያል።"
 }

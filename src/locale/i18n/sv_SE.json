@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Tidszon och om det är installerat i en underkatalog",
   "Tomorrow": "I morgon",
   "Understand plugin usage": "Förstå plugin-användning",
-  "User names or emails": "Användarnamn eller e-postadresser"
+  "User names or emails": "Användarnamn eller e-postadresser",
+  "A shared email address can't be used to sign in to the member portal": "En delad e-postadress kan inte användas för att logga in på medlemsportalen",
+  "Home page opens": "Hemsidan öppnas",
+  "Invalid deposit date.": "Ogiltigt insättningsdatum.",
+  "Personal email addresses shared by more than one person": "Personliga e-postadresser som delas av mer än en person",
+  "Select two people to merge": "Välj två personer att slå samman",
+  "Sign-in choices": "Inloggningsval",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Dit webbplatsadressen tar någon som är utloggad, medan medlemsinloggning är på. Med medlemsinloggning av visas inloggningsvalen."
 }

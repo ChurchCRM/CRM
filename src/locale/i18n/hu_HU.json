@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Időzóna, és hogy alkönyvtárba van-e telepítve",
   "Tomorrow": "Holnap",
   "Understand plugin usage": "A bővítményhasználat megértése",
-  "User names or emails": "Felhasználónevek vagy e-mail-címek"
+  "User names or emails": "Felhasználónevek vagy e-mail-címek",
+  "A shared email address can't be used to sign in to the member portal": "Megosztott e-mail-címmel nem lehet bejelentkezni a tagi portálra",
+  "Home page opens": "A kezdőlap megnyitásakor",
+  "Invalid deposit date.": "Érvénytelen befizetési dátum.",
+  "Personal email addresses shared by more than one person": "Egynél több személy által megosztott személyes e-mail-címek",
+  "Select two people to merge": "Válasszon ki két egyesítendő személyt",
+  "Sign-in choices": "Bejelentkezési lehetőségek",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Ahová a webhely címe viszi a kijelentkezett személyt, amíg a tagi bejelentkezés be van kapcsolva. Ha a tagi bejelentkezés ki van kapcsolva, a bejelentkezési lehetőségeket mutatja."
 }
