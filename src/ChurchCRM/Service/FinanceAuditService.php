@@ -52,7 +52,7 @@ class FinanceAuditService
      */
     public function snapshotGroup(string $groupKey, ?ConnectionInterface $con = null): array
     {
-        $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find($con);
+        $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
 
         return array_map([self::class, 'snapshotRow'], iterator_to_array($rows));
     }
@@ -72,6 +72,9 @@ class FinanceAuditService
             'amount'        => (float) $row->getAmount(),
             'nonDeductible' => (float) $row->getNondeductible(),
             'schedule'      => $row->getSchedule(),
+            'installmentAmount' => $row->getInstallmentAmount() === null ? null : (float) $row->getInstallmentAmount(),
+            'firstInstallment'  => $row->getFirstInstallment('Y-m-d'),
+            'lastInstallment'   => $row->getLastInstallment('Y-m-d'),
             'method'        => $row->getMethod(),
             'checkNo'       => $row->getCheckNo(),
             'depositId'     => $row->getDepId() ? (int) $row->getDepId() : null,

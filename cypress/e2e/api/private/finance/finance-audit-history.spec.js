@@ -3,6 +3,8 @@
 describe("Finance audit log: who changed a pledge or payment, and from what", () => {
     const date = "2024-07-08";
     let fyId;
+    const groupKeys = [];
+    const depositIds = [];
 
     const body = (type, amount, extra = {}) => ({
         type,
@@ -23,9 +25,15 @@ describe("Finance audit log: who changed a pledge or payment, and from what", ()
         });
     });
 
+    after(() => {
+        groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", writeUrl(key), null, [200, 404]));
+        depositIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]));
+    });
+
     it("keeps a pledge's create, edit and delete, with the amounts before and after, after the pledge is gone", () => {
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body("Pledge", 300), 200).then(({ body: created }) => {
             const key = created.groupKey;
+            groupKeys.push(key);
 
             cy.makePrivateAdminAPICall("PUT", writeUrl(key), body("Pledge", 450), 200);
             cy.makePrivateAdminAPICall("DELETE", writeUrl(key), null, 200);
@@ -37,6 +45,7 @@ describe("Finance audit log: who changed a pledge or payment, and from what", ()
 
                 expect(create.before).to.equal(null);
                 expect(create.after[0]).to.include({ type: "Pledge", familyId: 9, fundId: 2, amount: 300, date });
+                expect(create.after[0]).to.include({ installmentAmount: null, firstInstallment: null, lastInstallment: null });
                 expect(update.before[0].amount).to.equal(300);
                 expect(update.after[0].amount).to.equal(450);
                 expect(remove.before[0].amount).to.equal(450);
@@ -50,18 +59,37 @@ describe("Finance audit log: who changed a pledge or payment, and from what", ()
         });
     });
 
+    it("keeps a recurring pledge's installment terms", () => {
+        const recurring = body("Pledge", 100, {
+            schedule: "Monthly",
+            amountBasis: "installment",
+            firstInstallment: "2024-07-08",
+            lastInstallment: "2024-12-08",
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", recurring, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            cy.makePrivateAdminAPICall("GET", historyUrl(created.groupKey), null, 200).then(({ body: { history } }) => {
+                expect(history[0].after[0]).to.include({
+                    installmentAmount: 100,
+                    firstInstallment: "2024-07-08",
+                    lastInstallment: "2024-12-08",
+                });
+            });
+        });
+    });
+
     it("records a payment under its own type", () => {
         cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Audit", depositDate: date }, 200).then(
             ({ body: deposit }) => {
+                depositIds.push(deposit.Id);
                 cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body("Payment", 25, { DepositID: deposit.Id }), 200).then(
                     ({ body: created }) => {
+                        groupKeys.push(created.groupKey);
                         cy.makePrivateAdminAPICall("GET", historyUrl(created.groupKey), null, 200).then(({ body: { history } }) => {
                             expect(history).to.have.length(1);
                             expect(history[0].action).to.equal("payment.create");
                             expect(history[0].after[0]).to.include({ type: "Payment", depositId: deposit.Id, amount: 25 });
                         });
-                        cy.makePrivateAdminAPICall("DELETE", writeUrl(created.groupKey), null, 200);
-                        cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${deposit.Id}`, null, 200);
                     },
                 );
             },
