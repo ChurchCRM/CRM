@@ -48,7 +48,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="alert alert-danger d-flex align-items-center mb-3" role="alert">
     <i class="fa-solid fa-lock me-2 flex-shrink-0 fs-3"></i>
     <div>
-        <strong><?= gettext('Account locked') ?></strong>
+        <strong><?= gettext('Account Locked') ?></strong>
         <div class="small"><?= gettext('This account is locked because of too many failed login attempts.') ?></div>
         <div class="small" data-cy="lockout-minutes-left"><?= sprintf(gettext('Minutes until it unlocks by itself: %d'), \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)) ?></div>
     </div>
@@ -58,7 +58,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
     <i class="fa-solid fa-key me-2 flex-shrink-0 fs-3"></i>
     <div>
-        <strong><?= gettext('Password change required') ?></strong>
+        <strong><?= gettext('Password Change Required') ?></strong>
         <div class="small"><?= gettext('This user must set a new password the next time they sign in.') ?></div>
     </div>
 </div>

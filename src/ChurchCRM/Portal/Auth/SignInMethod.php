@@ -14,6 +14,7 @@ enum SignInMethod: string
     case EMAIL_CODE = 'email_code';
     case DEVICE = 'device';
     case PASSKEY = 'passkey';
+    case DEMO = 'demo';
     case STAFF = 'staff';
     case ASSISTED = 'assisted';
 
@@ -66,6 +67,7 @@ enum SignInMethod: string
             self::EMAIL_CODE => gettext('Email code'),
             self::DEVICE => gettext('Remembered device'),
             self::PASSKEY => gettext('Passkey'),
+            self::DEMO => gettext('Demo sign-in'),
             self::STAFF => gettext('From a staff sign-in'),
             self::ASSISTED => gettext('Login as Person'),
         };

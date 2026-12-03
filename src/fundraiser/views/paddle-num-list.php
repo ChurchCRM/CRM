@@ -10,7 +10,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="card-body">
   <div class="d-flex flex-wrap gap-2 mb-3">
     <a class="btn btn-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers?selectAll=1">
-      <?= gettext('Select all') ?>
+      <?= gettext('Select All') ?>
     </a>
     <a class="btn btn-secondary" href="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/paddle-numbers">
       <?= gettext('Select none') ?>

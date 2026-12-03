@@ -509,7 +509,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->count($con);
                 if ($financeCount > 0) {
                     throw new PersonDeletionBlockedException(
-                        gettext('Cannot delete a family that has pledges or payments. Deactivate the family instead to preserve financial history. Move the finance records only if appropriate.')
+                        gettext('Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate.')
                     );
                 }
 
@@ -566,8 +566,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             // A family cascade may be blocked by an individual member.
             // Recommend the family-level alternative as well as that member's reason.
             $message = $exception->getMessage();
-            if (!str_contains($message, gettext('Deactivate the family instead'))) {
-                $message .= ' ' . gettext('Deactivate the family instead of deleting it.');
+            if (!str_contains($message, gettext('Set the family inactive instead'))) {
+                $message .= ' ' . gettext('Set the family inactive instead of deleting it.');
             }
             return SlimUtils::renderErrorJSON($response, $message, [], 403, $exception, $request);
         }

@@ -5,7 +5,7 @@ describe('Admin Backup Database', () => {
 
     it('should load the backup page', () => {
         cy.visit('/admin/system/backup');
-        cy.contains('Backup Database').should('be.visible');
+        cy.contains('Back Up Database').should('be.visible');
     });
 
     it('should display backup options', () => {

@@ -871,7 +871,7 @@ function setupForceReinstallButton() {
 
     $("html, body").animate({ scrollTop: $("#upgrade-wizard-card").offset().top - 20 }, 500);
 
-    window.CRM.notify(i18next.t("Force re-install initiated. Please backup your database before applying."), {
+    window.CRM.notify(i18next.t("Reinstall started. Back up your database before applying."), {
       type: "info",
       delay: 5000,
     });

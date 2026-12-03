@@ -16,7 +16,7 @@ describe("API Private - family status cascade by an editor who is not an adminis
     it("leaves a staff account active and says only an administrator can change it", () => {
         cy.makePrivateUserAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200)
             .its("body.message")
-            .should("include", "only an administrator can deactivate");
+            .should("include", "only an administrator can set people");
         deactivatedOn(memberId).should("be.ok");
         deactivatedOn(staffId).should("not.be.ok");
 

@@ -69,6 +69,10 @@
         <column name="per_Longitude" phpName="Longitude" type="DOUBLE" description="Geocoded longitude of the person's own address; NULL when not geocoded"/>
         <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
+        <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <unique name="per_guid_uidx">
+            <unique-column name="per_Guid"/>
+        </unique>
         <index name="per_ID">
             <index-column name="per_ID"/>
         </index>
@@ -194,7 +198,11 @@
         <column name="fam_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="fam_Envelope" phpName="Envelope" type="SMALLINT" size="9" required="true" defaultValue="0"/>
         <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
-        <column name="fam_ExternalID" phpName="ExternalId" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
+        <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
+        <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <unique name="fam_guid_uidx">
+            <unique-column name="fam_Guid"/>
+        </unique>
         <index name="fam_ID">
             <index-column name="fam_ID"/>
         </index>
@@ -745,16 +753,6 @@
         <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
         <column name="usr_TwoFactorAuthGracePeriodStart" phpName="TwoFactorAuthGracePeriodStart" type="TIMESTAMP" />
         <column name="usr_TwoFactorAuthRequired" phpName="TwoFactorAuthRequired" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="An administrator requires this user to use 2FA, even when bRequire2FA is off (#9690)"/>
-        <column name="usr_CalStart" phpName="CalStart" type="DATE"/>
-        <column name="usr_CalEnd" phpName="CalEnd" type="DATE"/>
-        <column name="usr_CalNoSchool1" phpName="CalNoSchool1" type="DATE"/>
-        <column name="usr_CalNoSchool2" phpName="CalNoSchool2" type="DATE"/>
-        <column name="usr_CalNoSchool3" phpName="CalNoSchool3" type="DATE"/>
-        <column name="usr_CalNoSchool4" phpName="CalNoSchool4" type="DATE"/>
-        <column name="usr_CalNoSchool5" phpName="CalNoSchool5" type="DATE"/>
-        <column name="usr_CalNoSchool6" phpName="CalNoSchool6" type="DATE"/>
-        <column name="usr_CalNoSchool7" phpName="CalNoSchool7" type="DATE"/>
-        <column name="usr_CalNoSchool8" phpName="CalNoSchool8" type="DATE"/>
         <column name="usr_SearchFamily" phpName="Searchfamily" type="TINYINT" size="3"/>
         <!-- Member Portal (#9864): when this account last opened a portal page.
              Stamped by PortalAccessMiddleware at most once every five minutes,
@@ -788,6 +786,17 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+    </table>
+
+    <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
+        <column name="fir_id" phpName="Id" type="VARCHAR" size="32" primaryKey="true" required="true"/>
+        <column name="fir_user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="fir_created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="fir_summary" phpName="Summary" type="LONGVARCHAR" required="true"/>
+        <index name="idx_fir_user_created">
+            <index-column name="fir_user_id"/>
+            <index-column name="fir_created_at"/>
+        </index>
     </table>
 
     <table name="userconfig_ucfg" idMethod="native" phpName="UserConfig">
