@@ -41,7 +41,7 @@ describe("Session landing", () => {
         cy.get("#sessionDoorMember").should("have.class", "login-door-primary").and("have.attr", "href").and("include", "/portal/login");
         cy.get("#sessionDoorMember").should("contain", "Congregation login");
         cy.get("#sessionDoorRegister").should("have.class", "login-door").and("not.have.class", "login-door-primary").and("have.attr", "href").and("include", "/portal/register");
-        cy.get("#sessionDoorRegister").should("contain", "Register your family to our church");
+        cy.get("#sessionDoorRegister").should("contain", "Register your family with our church");
         cy.get("#sessionDoorStaff").should("have.class", "login-door").and("not.have.class", "login-door-primary").and("have.attr", "href").and("match", /\/session\/begin$/);
         cy.get("#sessionDoorStaff").should("contain", "Staff login");
         doors().should("have.length", 3);

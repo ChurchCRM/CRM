@@ -45,6 +45,7 @@ archive.pipe(output);
 const ignore = [
   '**/.gitignore',
   '**/.github/**',
+  'locale/textdomain/**/*.po',
   'vendor/**/example/**',
   'vendor/**/tests/**',
   'vendor/**/_test/**',

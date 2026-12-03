@@ -43,7 +43,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
     public function getDescription(): string
     {
-        return gettext('Automatically backup your ChurchCRM database to external cloud storage via WebDAV.');
+        return gettext('Automatically back up your ChurchCRM database to external cloud storage via WebDAV.');
     }
 
     public function boot(): void
@@ -388,7 +388,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         }
 
         if (empty($endpoint)) {
-            return ['success' => false, 'message' => gettext('WebDAV Endpoint URL is required.')];
+            return ['success' => false, 'message' => gettext('WebDAV endpoint URL is required.')];
         }
 
         if (!$this->isValidEndpointUrl($endpoint)) {

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { decide, globToRegExp, isTestable, pushPatterns } = require('../../scripts/ci/nightly-needed');
+const { decide, globToRegExp, isTestable, pushPatterns } = require('../../scripts/ci/full-suite-needed');
 
 const patterns = pushPatterns(fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'build-test-package.yml'), 'utf8'));
 const NEW = 'b'.repeat(40);
@@ -23,7 +23,7 @@ test('the push rules read from build-test-package.yml', () => {
     assert.ok(isTestable('src/FamilyEditor.php', patterns));
     assert.ok(isTestable('cypress/e2e/ui/a.spec.js', patterns));
     assert.ok(isTestable('src/locale/i18n/de_DE.json', patterns), 'a push builds translations');
-    assert.ok(isTestable('.github/workflows/build-test-nightly.yml', patterns), 'a later pattern re-includes the test workflows');
+    assert.ok(isTestable('.github/workflows/build-test-full.yml', patterns), 'a later pattern re-includes the test workflows');
     assert.ok(isTestable('.github/workflows/build-test-package.yml', patterns));
 });
 

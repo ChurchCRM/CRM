@@ -141,7 +141,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         $pageArgs = [
             'sRootPath'          => SystemURLs::getRootPath(),
             'sPageTitle'         => gettext('Sunday School Dashboard'),
-            'sPageSubtitle'      => gettext('Manage Sunday school classes, teachers, and student attendance'),
+            'sPageSubtitle'      => gettext('Manage Sunday School classes, teachers, and student attendance'),
             'aBreadcrumbs'       => PageHeader::breadcrumbs([
                 [gettext('Groups'), '/groups/dashboard'],
                 [gettext('Sunday School')],

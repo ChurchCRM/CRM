@@ -171,7 +171,7 @@ class VonagePlugin extends AbstractPlugin
             return [
                 'success' => false,
                 'message' => sprintf(
-                    gettext('Invalid"From Number":"%s". Include the country code, e.g. +14155551234 (US) or +447911123456 (UK).'),
+                    gettext('Invalid "From Number": "%s". Include the country code, e.g. +14155551234 (US) or +447911123456 (UK).'),
                     $fromNumber
                 ),
             ];

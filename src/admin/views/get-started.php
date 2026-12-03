@@ -64,7 +64,7 @@ $demoLoaded = InstallSetupService::isDemoDataLoaded();
                 <h5><?= gettext('Enter Data Manually') ?></h5>
                 <p><?= gettext('Add families and individuals one by one directly in ChurchCRM. Great for smaller congregations or topping up imported data.') ?></p>
                 <span class="gs-card-cta">
-                    <?= gettext('Add first family') ?>
+                    <?= gettext('Add First Family') ?>
                     <i class="fa-solid fa-arrow-right fa-sm"></i>
                 </span>
             </a>

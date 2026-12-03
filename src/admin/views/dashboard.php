@@ -160,7 +160,7 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
                 <i class="fa-solid fa-right-to-bracket fa-2x"></i>
             </div>
             <div class="flex-grow-1">
-                <h4 class="alert-heading mb-2"><?= gettext('Member sign-in is off') ?></h4>
+                <h4 class="alert-heading mb-2"><?= gettext('Member sign-in is off.') ?></h4>
                 <p class="mb-2">
                     <?= sprintf(gettext('People who used to sign in to the Member Portal: %d'), (int) $formerPortalAccounts) ?>.
                     <?= gettext('Their old logins were removed by the upgrade. Turn on member sign-in so they can sign in with their own email.') ?>
@@ -197,7 +197,7 @@ $taskGroups = [
         [gettext('Plugins'), '/plugins/management', 'fa-plug', gettext('MailChimp, backups, and more')],
     ],
     gettext('Database') => [
-        [gettext('Backup Database'), '/admin/system/backup', 'fa-download', ''],
+        [gettext('Back Up Database'), '/admin/system/backup', 'fa-download', ''],
         [gettext('Restore Database'), '/admin/system/restore', 'fa-upload text-warning', gettext('Restore from a backup file. Erases existing data.')],
         [gettext('Reset Database'), '/admin/system/reset', 'fa-triangle-exclamation text-danger', gettext('Clear all data and start fresh. Cannot be undone.')],
     ],

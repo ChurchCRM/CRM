@@ -43,7 +43,8 @@ jobs:
       - name: Checkout the PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # The three-dot diff needs the PR merge commit and its base parent.
+          fetch-depth: 2
 
       - name: Setup Node.js (from .nvmrc)
         uses: ./.github/actions/setup-node

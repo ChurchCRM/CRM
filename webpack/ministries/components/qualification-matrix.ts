@@ -516,7 +516,7 @@ export function createQualificationMatrix(options: QualificationMatrixOptions): 
               result.added
                 ? qualified
                   ? i18next.t("Added and qualified")
-                  : i18next.t("Added — now tick the positions they can serve")
+                  : i18next.t("Added — now check the positions they can serve")
                 : qualified
                   ? i18next.t("They were already a volunteer here, and are now qualified")
                   : i18next.t("They were already a volunteer here"),

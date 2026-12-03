@@ -23,7 +23,7 @@ $roleDescriptions = [
 
 $roleDescription = isset($roleDescriptions[$missingRole])
     ? $roleDescriptions[$missingRole]
-    : gettext('Required permission');
+    : gettext('Required Permission');
 
 // Prepare variables for shared error partial
 $code = 403;

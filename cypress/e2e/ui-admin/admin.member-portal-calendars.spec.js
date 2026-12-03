@@ -129,7 +129,7 @@ describe("Admin → Member Portal → Calendars", () => {
     it("Church, ministry and system calendars are each listed under their own kind", () => {
         openCalendarsTab();
 
-        calendarRow(CHURCH_CALENDAR_NAME).should("contain", "Church calendar");
+        calendarRow(CHURCH_CALENDAR_NAME).should("contain", "Church Calendar");
         calendarRow(MINISTRY_CALENDAR_NAME).should("contain", "Ministry calendar");
         calendarRow("Birthdays").should("contain", "System calendar");
         calendarRow("Anniversaries").should("contain", "System calendar");
@@ -203,7 +203,7 @@ describe("Admin → Member Portal → Calendars", () => {
 
             calendarRow(GONE_CALENDAR_NAME).find(".portal-calendar-switch").check();
             cy.wait("@saveCalendars").its("response.statusCode").should("eq", 400);
-            cy.contains(`There is no church calendar with id ${body.Id}.`).should("be.visible");
+            cy.contains(`There is no church calendar with ID ${body.Id}.`).should("be.visible");
             calendarRow(GONE_CALENDAR_NAME).find(".portal-calendar-switch").should("not.be.checked");
         });
     });

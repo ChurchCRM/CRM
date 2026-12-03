@@ -278,7 +278,7 @@ class TimelineService
     private function resolveAuthorName(Note $dbNote): string
     {
         if ($dbNote->getDisplayEditedBy() === Person::SELF_REGISTER) {
-            return gettext('Self Registration');
+            return gettext('Self-Registration');
         }
         if ($dbNote->getDisplayEditedBy() === Person::SELF_VERIFY) {
             return gettext('Self Verification');
