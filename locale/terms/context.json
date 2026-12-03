@@ -1,9 +1,19 @@
 {
+  "A shared email address can't be used to sign in to the member portal": [
+    "src/people/routes/reports.php:66",
+    "src/people/views/email/duplicate.php:11"
+  ],
   "Home page opens": [
     "src/admin/views/member-portal.php:168"
   ],
   "Invalid deposit date.": [
     "src/ChurchCRM/Service/DepositService.php:97"
+  ],
+  "Personal email addresses shared by more than one person": [
+    "src/people/routes/email.php:58"
+  ],
+  "Select two people to merge": [
+    "webpack/people/duplicate-emails.ts:38"
   ],
   "Sign-in choices": [
     "src/ChurchCRM/dto/SystemConfig.php:263"
