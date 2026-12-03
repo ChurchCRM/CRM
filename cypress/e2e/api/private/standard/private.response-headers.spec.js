@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { recordGuid } from "../../../../support/photo-guid-fixtures";
+
 describe("API response headers (#10211)", () => {
     // GET /api/person/1/photo and /api/family/42/photo copy the tracked {id} fixtures to
     // GUID names. Put the original bytes back so the working tree keeps 1.jpg and 42.jpg.
@@ -8,11 +10,28 @@ describe("API response headers (#10211)", () => {
     let personPhoto = null;
     let familyPhoto = null;
 
+    // An earlier request in the same run may already have adopted a fixture to its GUID
+    // name, leaving nothing at the legacy path. Snapshot whichever name holds the bytes;
+    // after() still writes them back to the legacy names.
+    const snapshotPhoto = (legacyPhoto, directory, type, id, save) => {
+        cy.readFile(legacyPhoto, null)
+            .should(Cypress._.noop)
+            .then((bytes) => {
+                if (bytes !== null) {
+                    save(bytes);
+                    return;
+                }
+                recordGuid(type, id).then((guid) => {
+                    cy.readFile(`${directory}/${guid}.jpg`, null).then(save);
+                });
+            });
+    };
+
     before(() => {
-        cy.readFile(PERSON_PHOTO, null).then((bytes) => {
+        snapshotPhoto(PERSON_PHOTO, "cypress/data/images/people", "Person", 1, (bytes) => {
             personPhoto = bytes;
         });
-        cy.readFile(FAMILY_PHOTO, null).then((bytes) => {
+        snapshotPhoto(FAMILY_PHOTO, "cypress/data/images/family", "Family", 42, (bytes) => {
             familyPhoto = bytes;
         });
     });
