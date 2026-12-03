@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Nuk mund të rikthehet përmes këtij serveri derisa të rritet kufiri.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Rikthimi dështoi: skedari i ngjeshur i kopjes rezervë është i dëmtuar ose i paplotë. Baza e të dhënave nuk u ndryshua.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Vendosni %s dhe %s mbi madhësinë e skedarit në php.ini ose në panelin e kontrollit të hostimit tuaj, pastaj rinisni serverin ueb. Në Docker, shtoni një skedar .ini te %s.",
-  "This backup is larger than this server's upload limit of %s": "Kjo kopje rezervë është më e madhe se kufiri i ngarkimit të këtij serveri prej %s"
+  "This backup is larger than this server's upload limit of %s": "Kjo kopje rezervë është më e madhe se kufiri i ngarkimit të këtij serveri prej %s",
+  "%d checks passed": "%d kontrolle kaluan",
+  "Buyer number %d is already taken in this fundraiser.": "Numri i blerësit %d është tashmë i zënë në këtë mbledhje fondesh.",
+  "Church setup": "Konfigurimi i kishës",
+  "Denied access: page pattern, required permission and permission flags": "Qasja u mohua: modeli i faqes, leja e kërkuar dhe treguesit e lejes",
+  "External ID": "ID e jashtme",
+  "Find permission problems": "Gjeni problemet me lejet",
+  "Fix installation and upgrade failures": "Rregulloni dështimet e instalimit dhe të përmirësimit",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problemet e instalimit dhe përmirësimit: kontrolle të dështuara, skedarë versioni që mungojnë ose janë ndryshuar, gabime të bazës së të dhënave",
+  "Latest release: %s": "Versioni më i fundit: %s",
+  "Manage settings, users and system health": "Menaxhoni cilësimet, përdoruesit dhe shëndetin e sistemit",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Dërguar gjatë instalimit dhe përmirësimit: ID-të e miratuara të shtojcave, cilat janë aktive dhe numri i shtojcave të tjera",
+  "Sept": "Sht",
+  "Time zone and whether installed in a subdirectory": "Zona kohore dhe nëse është instaluar në një nëndrejtori",
+  "Tomorrow": "Nesër",
+  "Understand plugin usage": "Kuptoni përdorimin e shtojcave",
+  "User names or emails": "Emrat e përdoruesve ose email-et"
 }

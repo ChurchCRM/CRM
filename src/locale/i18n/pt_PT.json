@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Não pode ser restaurado através deste servidor até que o limite seja aumentado.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Falha no restauro: o ficheiro de backup comprimido está danificado ou incompleto. A base de dados não foi alterada.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Defina %s e %s acima do tamanho do ficheiro em php.ini ou no seu painel de controlo de alojamento, e depois reinicie o servidor web. No Docker, adicione um ficheiro .ini a %s.",
-  "This backup is larger than this server's upload limit of %s": "Este backup é maior do que o limite de upload deste servidor de %s"
+  "This backup is larger than this server's upload limit of %s": "Este backup é maior do que o limite de upload deste servidor de %s",
+  "%d checks passed": "%d verificações aprovadas",
+  "Buyer number %d is already taken in this fundraiser.": "O número de comprador %d já está em uso nesta angariação de fundos.",
+  "Church setup": "Configuração da igreja",
+  "Denied access: page pattern, required permission and permission flags": "Acesso negado: padrão de página, permissão necessária e indicadores de permissão",
+  "External ID": "ID externo",
+  "Find permission problems": "Encontrar problemas de permissão",
+  "Fix installation and upgrade failures": "Corrigir falhas de instalação e atualização",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problemas de instalação e atualização: verificações falhadas, ficheiros da versão em falta ou alterados, erros da base de dados",
+  "Latest release: %s": "Versão mais recente: %s",
+  "Manage settings, users and system health": "Gerir definições, utilizadores e saúde do sistema",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Enviado na instalação e atualização: IDs de plugins aprovados, quais estão ativos e uma contagem de outros plugins",
+  "Sept": "Set",
+  "Time zone and whether installed in a subdirectory": "Fuso horário e se está instalado num subdiretório",
+  "Tomorrow": "Amanhã",
+  "Understand plugin usage": "Compreender a utilização de plugins",
+  "User names or emails": "Nomes de utilizador ou e-mails"
 }

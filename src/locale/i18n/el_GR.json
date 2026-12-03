@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Δεν είναι δυνατή η επαναφορά του μέσω αυτού του διακομιστή μέχρι να αυξηθεί το όριο.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Η επαναφορά απέτυχε: το συμπιεσμένο αρχείο αντιγράφου ασφαλείας είναι κατεστραμμένο ή ελλιπές. Η βάση δεδομένων δεν άλλαξε.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Ορίστε τα %s και %s πάνω από το μέγεθος του αρχείου στο php.ini ή στον πίνακα ελέγχου φιλοξενίας σας, και στη συνέχεια επανεκκινήστε τον διακομιστή ιστού. Στο Docker, προσθέστε ένα αρχείο .ini στο %s.",
-  "This backup is larger than this server's upload limit of %s": "Αυτό το αντίγραφο ασφαλείας είναι μεγαλύτερο από το όριο μεταφόρτωσης αυτού του διακομιστή, που είναι %s"
+  "This backup is larger than this server's upload limit of %s": "Αυτό το αντίγραφο ασφαλείας είναι μεγαλύτερο από το όριο μεταφόρτωσης αυτού του διακομιστή, που είναι %s",
+  "%d checks passed": "%d έλεγχοι πέρασαν",
+  "Buyer number %d is already taken in this fundraiser.": "Ο αριθμός αγοραστή %d είναι ήδη κατειλημμένος σε αυτόν τον έρανο.",
+  "Church setup": "Ρύθμιση εκκλησίας",
+  "Denied access: page pattern, required permission and permission flags": "Άρνηση πρόσβασης: μοτίβο σελίδας, απαιτούμενη άδεια και σημαίες αδειών",
+  "External ID": "Εξωτερικό αναγνωριστικό",
+  "Find permission problems": "Εύρεση προβλημάτων αδειών",
+  "Fix installation and upgrade failures": "Επιδιόρθωση αποτυχιών εγκατάστασης και αναβάθμισης",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Προβλήματα εγκατάστασης και αναβάθμισης: αποτυχημένοι έλεγχοι, αρχεία έκδοσης που λείπουν ή έχουν αλλάξει, σφάλματα βάσης δεδομένων",
+  "Latest release: %s": "Τελευταία έκδοση: %s",
+  "Manage settings, users and system health": "Διαχείριση ρυθμίσεων, χρηστών και υγείας συστήματος",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Αποστέλλεται κατά την εγκατάσταση και την αναβάθμιση: αναγνωριστικά εγκεκριμένων πρόσθετων, ποια είναι ενεργά, και πλήθος άλλων πρόσθετων",
+  "Sept": "Σεπ",
+  "Time zone and whether installed in a subdirectory": "Ζώνη ώρας και εάν είναι εγκατεστημένο σε υποκατάλογο",
+  "Tomorrow": "Αύριο",
+  "Understand plugin usage": "Κατανόηση χρήσης πρόσθετων",
+  "User names or emails": "Ονόματα χρηστών ή email"
 }

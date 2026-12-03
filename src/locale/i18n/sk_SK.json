@@ -7198,5 +7198,21 @@
   "It cannot be restored through this server until the limit is raised.": "Nedá sa obnoviť prostredníctvom tohto servera, kým sa limit nezvýši.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Obnovenie zlyhalo: komprimovaný súbor zálohy je poškodený alebo neúplný. Databáza nebola zmenená.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Nastavte %s a %s nad veľkosť súboru v php.ini alebo v ovládacom paneli hostingu a potom reštartujte webový server. V Docker pridajte súbor .ini do %s.",
-  "This backup is larger than this server's upload limit of %s": "Táto záloha je väčšia ako limit nahrávania tohto servera, ktorý je %s"
+  "This backup is larger than this server's upload limit of %s": "Táto záloha je väčšia ako limit nahrávania tohto servera, ktorý je %s",
+  "%d checks passed": "%d kontrol prešlo",
+  "Buyer number %d is already taken in this fundraiser.": "Číslo kupujúceho %d je v tejto zbierke už obsadené.",
+  "Church setup": "Nastavenie cirkvi",
+  "Denied access: page pattern, required permission and permission flags": "Zamietnutý prístup: vzor stránky, požadované oprávnenie a príznaky oprávnení",
+  "External ID": "Externé ID",
+  "Find permission problems": "Nájsť problémy s oprávneniami",
+  "Fix installation and upgrade failures": "Opraviť zlyhania inštalácie a aktualizácie",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problémy s inštaláciou a aktualizáciou: neúspešné kontroly, chýbajúce alebo zmenené súbory vydania, chyby databázy",
+  "Latest release: %s": "Najnovšie vydanie: %s",
+  "Manage settings, users and system health": "Spravovať nastavenia, používateľov a zdravie systému",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Odosielané pri inštalácii a aktualizácii: ID schválených pluginov, ktoré sú aktívne, a počet ostatných pluginov",
+  "Sept": "Sep",
+  "Time zone and whether installed in a subdirectory": "Časové pásmo a či je inštalácia v podadresári",
+  "Tomorrow": "Zajtra",
+  "Understand plugin usage": "Porozumieť používaniu pluginov",
+  "User names or emails": "Používateľské mená alebo e-maily"
 }

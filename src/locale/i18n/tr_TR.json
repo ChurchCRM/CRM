@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Sınır yükseltilene kadar bu sunucu üzerinden geri yüklenemez.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Geri yükleme başarısız oldu: sıkıştırılmış yedek dosyası hasarlı veya eksik. Veritabanı değiştirilmedi.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini dosyasında veya barındırma kontrol panelinizde %s ve %s değerlerini dosyanın boyutundan daha büyük olacak şekilde ayarlayın, ardından web sunucusunu yeniden başlatın. Docker'da, %s konumuna bir .ini dosyası ekleyin.",
-  "This backup is larger than this server's upload limit of %s": "Bu yedek, bu sunucunun %s olan yükleme sınırından daha büyük"
+  "This backup is larger than this server's upload limit of %s": "Bu yedek, bu sunucunun %s olan yükleme sınırından daha büyük",
+  "%d checks passed": "%d kontrol geçti",
+  "Buyer number %d is already taken in this fundraiser.": "Alıcı numarası %d bu bağış kampanyasında zaten kullanılıyor.",
+  "Church setup": "Kilise kurulumu",
+  "Denied access: page pattern, required permission and permission flags": "Erişim reddedildi: sayfa deseni, gerekli izin ve izin bayrakları",
+  "External ID": "Harici Kimlik",
+  "Find permission problems": "İzin sorunlarını bulma",
+  "Fix installation and upgrade failures": "Kurulum ve yükseltme hatalarını düzeltme",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Kurulum ve yükseltme sorunları: başarısız kontroller, eksik veya değiştirilmiş sürüm dosyaları, veritabanı hataları",
+  "Latest release: %s": "En son sürüm: %s",
+  "Manage settings, users and system health": "Ayarları, kullanıcıları ve sistem sağlığını yönetme",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Kurulumda ve yükseltmede gönderilir: onaylı eklenti kimlikleri, hangilerinin etkin olduğu ve diğer eklentilerin sayısı",
+  "Sept": "Eyl",
+  "Time zone and whether installed in a subdirectory": "Saat dilimi ve bir alt dizine kurulup kurulmadığı",
+  "Tomorrow": "Yarın",
+  "Understand plugin usage": "Eklenti kullanımını anlama",
+  "User names or emails": "Kullanıcı adları veya e-postalar"
 }

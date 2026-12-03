@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "在提高限制之前，無法透過此伺服器還原它。",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "還原失敗：壓縮的備份檔案已損壞或不完整。資料庫未被更改。",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "在 php.ini 或您的主機控制面板中，將 %s 和 %s 設定為大於檔案大小，然後重新啟動網頁伺服器。在 Docker 中，將一個 .ini 檔案新增至 %s。",
-  "This backup is larger than this server's upload limit of %s": "此備份大於此伺服器 %s 的上傳限制"
+  "This backup is larger than this server's upload limit of %s": "此備份大於此伺服器 %s 的上傳限制",
+  "%d checks passed": "%d 項檢查已通過",
+  "Buyer number %d is already taken in this fundraiser.": "買家編號 %d 在本次籌款活動中已被使用。",
+  "Church setup": "教會設定",
+  "Denied access: page pattern, required permission and permission flags": "拒絕存取：頁面模式、所需許可權和許可權旗標",
+  "External ID": "外部ID",
+  "Find permission problems": "尋找許可權問題",
+  "Fix installation and upgrade failures": "修復安裝和升級失敗",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "安裝和升級問題：檢查失敗、發布檔案缺失或已變更、資料庫錯誤",
+  "Latest release: %s": "最新版本：%s",
+  "Manage settings, users and system health": "管理設定、使用者和系統健康狀況",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "在安裝和升級時傳送：已核准的外掛程式ID、哪些外掛程式處於啟用狀態，以及其他外掛程式的數量",
+  "Sept": "九月",
+  "Time zone and whether installed in a subdirectory": "時區以及是否安裝在子目錄中",
+  "Tomorrow": "明天",
+  "Understand plugin usage": "了解外掛程式使用情況",
+  "User names or emails": "使用者名稱或電子郵件"
 }

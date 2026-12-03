@@ -7163,5 +7163,21 @@
   "It cannot be restored through this server until the limit is raised.": "Ne može se obnoviti putem ovog poslužitelja dok se ograničenje ne poveća.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Obnavljanje nije uspjelo: komprimirana datoteka sigurnosne kopije oštećena je ili nepotpuna. Baza podataka nije promijenjena.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Postavite %s i %s iznad veličine datoteke u php.ini ili na upravljačkoj ploči hostinga, a zatim ponovno pokrenite web-poslužitelj. U Docker dodajte .ini datoteku u %s.",
-  "This backup is larger than this server's upload limit of %s": "Ova sigurnosna kopija veća je od ograničenja učitavanja ovog poslužitelja koje iznosi %s"
+  "This backup is larger than this server's upload limit of %s": "Ova sigurnosna kopija veća je od ograničenja učitavanja ovog poslužitelja koje iznosi %s",
+  "%d checks passed": "%d provjera je prošlo",
+  "Buyer number %d is already taken in this fundraiser.": "Broj kupca %d već je zauzet u ovom prikupljanju sredstava.",
+  "Church setup": "Postavljanje crkve",
+  "Denied access: page pattern, required permission and permission flags": "Odbijen pristup: uzorak stranice, potrebna dozvola i oznake dozvola",
+  "External ID": "Vanjski ID",
+  "Find permission problems": "Pronađi probleme s dozvolama",
+  "Fix installation and upgrade failures": "Popravi pogreške instalacije i nadogradnje",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Problemi s instalacijom i nadogradnjom: neuspjele provjere, datoteke izdanja koje nedostaju ili su izmijenjene, pogreške baze podataka",
+  "Latest release: %s": "Najnovije izdanje: %s",
+  "Manage settings, users and system health": "Upravljaj postavkama, korisnicima i stanjem sustava",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Šalje se pri instalaciji i nadogradnji: ID-jevi odobrenih dodataka, koji su aktivni i broj ostalih dodataka",
+  "Sept": "Ruj",
+  "Time zone and whether installed in a subdirectory": "Vremenska zona i je li instalirano u poddirektoriju",
+  "Tomorrow": "Sutra",
+  "Understand plugin usage": "Razumjeti korištenje dodataka",
+  "User names or emails": "Korisnička imena ili adrese e-pošte"
 }

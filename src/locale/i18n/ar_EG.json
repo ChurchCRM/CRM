@@ -7268,5 +7268,21 @@
   "It cannot be restored through this server until the limit is raised.": "لا يمكن استعادته عبر هذا الخادم حتى يتم رفع الحد.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "فشلت الاستعادة: ملف النسخة الاحتياطية المضغوط تالف أو غير مكتمل. لم يتم تغيير قاعدة البيانات.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "عيّن %s و%s أعلى من حجم الملف في php.ini أو في لوحة تحكم الاستضافة الخاصة بك، ثم أعد تشغيل خادم الويب. في Docker، أضف ملف .ini إلى %s.",
-  "This backup is larger than this server's upload limit of %s": "هذه النسخة الاحتياطية أكبر من حد الرفع لهذا الخادم البالغ %s"
+  "This backup is larger than this server's upload limit of %s": "هذه النسخة الاحتياطية أكبر من حد الرفع لهذا الخادم البالغ %s",
+  "%d checks passed": "%d فحصًا ناجحًا",
+  "Buyer number %d is already taken in this fundraiser.": "رقم المشتري %d مستخدم بالفعل في حملة جمع التبرعات هذه.",
+  "Church setup": "إعداد الكنيسة",
+  "Denied access: page pattern, required permission and permission flags": "تم رفض الوصول: نمط الصفحة، والإذن المطلوب وعلامات الأذونات",
+  "External ID": "المعرّف الخارجي",
+  "Find permission problems": "البحث عن مشاكل الأذونات",
+  "Fix installation and upgrade failures": "إصلاح أعطال التثبيت والترقية",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "مشاكل التثبيت والترقية: فحوصات فاشلة، ملفات إصدار مفقودة أو معدّلة، أخطاء قاعدة البيانات",
+  "Latest release: %s": "أحدث إصدار: %s",
+  "Manage settings, users and system health": "إدارة الإعدادات والمستخدمين وصحة النظام",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "يُرسل عند التثبيت والترقية: معرّفات الإضافات المعتمدة، وأيها نشط، وعدد الإضافات الأخرى",
+  "Sept": "سبتمبر",
+  "Time zone and whether installed in a subdirectory": "المنطقة الزمنية وما إذا كان مثبتًا في دليل فرعي",
+  "Tomorrow": "غدًا",
+  "Understand plugin usage": "فهم استخدام الإضافات",
+  "User names or emails": "أسماء المستخدمين أو عناوين البريد الإلكتروني"
 }

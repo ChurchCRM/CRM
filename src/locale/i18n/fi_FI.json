@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Sitä ei voi palauttaa tämän palvelimen kautta, ennen kuin rajaa on nostettu.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Palautus epäonnistui: pakattu varmuuskopiotiedosto on vahingoittunut tai epätäydellinen. Tietokantaa ei muutettu.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Aseta %s ja %s php.ini-tiedostossa tai hosting-hallintapaneelissasi tiedoston kokoa suuremmiksi ja käynnistä sitten web-palvelin uudelleen. Dockerissa lisää .ini-tiedosto kohteeseen %s.",
-  "This backup is larger than this server's upload limit of %s": "Tämä varmuuskopio on suurempi kuin tämän palvelimen latausraja %s"
+  "This backup is larger than this server's upload limit of %s": "Tämä varmuuskopio on suurempi kuin tämän palvelimen latausraja %s",
+  "%d checks passed": "%d tarkistusta läpäisty",
+  "Buyer number %d is already taken in this fundraiser.": "Ostajanumero %d on jo varattu tässä varainkeruussa.",
+  "Church setup": "Seurakunnan asetukset",
+  "Denied access: page pattern, required permission and permission flags": "Pääsy evätty: sivumalli, vaadittu käyttöoikeus ja käyttöoikeusliput",
+  "External ID": "Ulkoinen tunnus",
+  "Find permission problems": "Etsi käyttöoikeusongelmia",
+  "Fix installation and upgrade failures": "Korjaa asennus- ja päivitysvirheet",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Asennus- ja päivitysongelmat: epäonnistuneet tarkistukset, puuttuvat tai muuttuneet julkaisutiedostot, tietokantavirheet",
+  "Latest release: %s": "Uusin julkaisu: %s",
+  "Manage settings, users and system health": "Hallitse asetuksia, käyttäjiä ja järjestelmän kuntoa",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Lähetetään asennuksen ja päivityksen yhteydessä: hyväksyttyjen liitännäisten tunnukset, mitkä ovat aktiivisia, ja muiden liitännäisten määrä",
+  "Sept": "Syys",
+  "Time zone and whether installed in a subdirectory": "Aikavyöhyke ja onko asennettu alihakemistoon",
+  "Tomorrow": "Huomenna",
+  "Understand plugin usage": "Ymmärrä liitännäisten käyttö",
+  "User names or emails": "Käyttäjätunnukset tai sähköpostiosoitteet"
 }

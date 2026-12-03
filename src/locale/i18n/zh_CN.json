@@ -7093,5 +7093,21 @@
   "It cannot be restored through this server until the limit is raised.": "在提高限制之前，无法通过此服务器还原它。",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "还原失败：压缩的备份文件已损坏或不完整。数据库未被更改。",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "在 php.ini 或您的主机控制面板中，将 %s 和 %s 设置为大于文件大小，然后重启网络服务器。在 Docker 中，将一个 .ini 文件添加到 %s。",
-  "This backup is larger than this server's upload limit of %s": "此备份大于此服务器 %s 的上传限制"
+  "This backup is larger than this server's upload limit of %s": "此备份大于此服务器 %s 的上传限制",
+  "%d checks passed": "%d 项检查已通过",
+  "Buyer number %d is already taken in this fundraiser.": "买家编号 %d 在本次筹款活动中已被占用。",
+  "Church setup": "教会设置",
+  "Denied access: page pattern, required permission and permission flags": "拒绝访问：页面模式、所需权限和权限标志",
+  "External ID": "外部ID",
+  "Find permission problems": "查找权限问题",
+  "Fix installation and upgrade failures": "修复安装和升级失败",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "安装和升级问题：检查失败、发布文件缺失或已更改、数据库错误",
+  "Latest release: %s": "最新版本：%s",
+  "Manage settings, users and system health": "管理设置、用户和系统健康状况",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "在安装和升级时发送：已批准的插件ID、哪些插件处于活动状态，以及其他插件的数量",
+  "Sept": "九月",
+  "Time zone and whether installed in a subdirectory": "时区以及是否安装在子目录中",
+  "Tomorrow": "明天",
+  "Understand plugin usage": "了解插件使用情况",
+  "User names or emails": "用户名或电子邮件"
 }

@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "வரம்பு உயர்த்தப்படும் வரை இந்த சேவையகம் வழியாக இதை மீட்டெடுக்க முடியாது.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "மீட்டெடுப்பு தோல்வியடைந்தது: சுருக்கப்பட்ட காப்புப்பிரதி கோப்பு சேதமடைந்துள்ளது அல்லது முழுமையடையவில்லை. தரவுத்தளம் மாற்றப்படவில்லை.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "php.ini அல்லது உங்கள் ஹோஸ்டிங் கட்டுப்பாட்டுப் பலகத்தில் %s மற்றும் %s ஆகியவற்றை கோப்பின் அளவை விட அதிகமாக அமைத்து, பின்னர் இணைய சேவையகத்தை மறுதொடக்கம் செய்யவும். Docker இல், ஒரு .ini கோப்பை %s இல் சேர்க்கவும்.",
-  "This backup is larger than this server's upload limit of %s": "இந்த காப்புப்பிரதி இந்த சேவையகத்தின் பதிவேற்ற வரம்பான %s ஐ விட பெரியது"
+  "This backup is larger than this server's upload limit of %s": "இந்த காப்புப்பிரதி இந்த சேவையகத்தின் பதிவேற்ற வரம்பான %s ஐ விட பெரியது",
+  "%d checks passed": "%d சோதனைகள் தேர்ச்சி பெற்றன",
+  "Buyer number %d is already taken in this fundraiser.": "இந்த நிதி திரட்டலில் வாங்குபவர் எண் %d ஏற்கனவே எடுக்கப்பட்டுள்ளது.",
+  "Church setup": "தேவாலய அமைப்பு",
+  "Denied access: page pattern, required permission and permission flags": "அணுகல் மறுக்கப்பட்டது: பக்க வடிவம், தேவையான அனுமதி மற்றும் அனுமதிக் கொடிகள்",
+  "External ID": "வெளிப்புற ஐடி",
+  "Find permission problems": "அனுமதிச் சிக்கல்களைக் கண்டறியவும்",
+  "Fix installation and upgrade failures": "நிறுவல் மற்றும் மேம்படுத்தல் தோல்விகளைச் சரிசெய்யவும்",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "நிறுவல் மற்றும் மேம்படுத்தல் சிக்கல்கள்: தோல்வியடைந்த சோதனைகள், விடுபட்ட அல்லது மாற்றப்பட்ட வெளியீட்டுக் கோப்புகள், தரவுத்தளப் பிழைகள்",
+  "Latest release: %s": "சமீபத்திய வெளியீடு: %s",
+  "Manage settings, users and system health": "அமைப்புகள், பயனர்கள் மற்றும் கணினி நலனை நிர்வகிக்கவும்",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "நிறுவல் மற்றும் மேம்படுத்தலின்போது அனுப்பப்படுவது: அங்கீகரிக்கப்பட்ட செருகுநிரல் ஐடிகள், செயலில் உள்ளவை, மற்றும் பிற செருகுநிரல்களின் எண்ணிக்கை",
+  "Sept": "செப்டம்பர்",
+  "Time zone and whether installed in a subdirectory": "நேர மண்டலம் மற்றும் துணை அடைவில் நிறுவப்பட்டுள்ளதா என்பது",
+  "Tomorrow": "நாளை",
+  "Understand plugin usage": "செருகுநிரல் பயன்பாட்டைப் புரிந்துகொள்ளவும்",
+  "User names or emails": "பயனர் பெயர்கள் அல்லது மின்னஞ்சல்கள்"
 }

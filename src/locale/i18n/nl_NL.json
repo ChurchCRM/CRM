@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Het kan niet via deze server worden hersteld totdat de limiet is verhoogd.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Herstel mislukt: het gecomprimeerde back-upbestand is beschadigd of onvolledig. De database is niet gewijzigd.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Stel %s en %s in boven de bestandsgrootte in php.ini of in het controlepaneel van uw hosting en herstart vervolgens de webserver. Voeg in Docker een .ini-bestand toe aan %s.",
-  "This backup is larger than this server's upload limit of %s": "Deze back-up is groter dan de uploadlimiet van %s van deze server"
+  "This backup is larger than this server's upload limit of %s": "Deze back-up is groter dan de uploadlimiet van %s van deze server",
+  "%d checks passed": "%d controles geslaagd",
+  "Buyer number %d is already taken in this fundraiser.": "Kopersnummer %d is al in gebruik bij deze fundraiser.",
+  "Church setup": "Kerk instellen",
+  "Denied access: page pattern, required permission and permission flags": "Toegang geweigerd: paginapatroon, vereiste toestemming en toestemmingsvlaggen",
+  "External ID": "Externe ID",
+  "Find permission problems": "Problemen met toestemmingen vinden",
+  "Fix installation and upgrade failures": "Installatie- en upgradefouten oplossen",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Installatie- en upgradeproblemen: mislukte controles, ontbrekende of gewijzigde releasebestanden, databasefouten",
+  "Latest release: %s": "Nieuwste release: %s",
+  "Manage settings, users and system health": "Instellingen, gebruikers en systeemstatus beheren",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Verzonden bij installatie en upgrade: goedgekeurde plugin-ID's, welke actief zijn, en een aantal andere plugins",
+  "Sept": "Sept",
+  "Time zone and whether installed in a subdirectory": "Tijdzone en of het in een subdirectory is geïnstalleerd",
+  "Tomorrow": "Morgen",
+  "Understand plugin usage": "Plugingebruik begrijpen",
+  "User names or emails": "Gebruikersnamen of e-mailadressen"
 }

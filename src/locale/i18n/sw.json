@@ -7128,5 +7128,21 @@
   "It cannot be restored through this server until the limit is raised.": "Haiwezi kurejeshwa kupitia seva hii hadi kikomo kiongezwe.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Kurejesha kumeshindikana: faili la nakala lililobanwa limeharibika au halikukamilika. Hifadhidata haikubadilishwa.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Weka %s na %s juu ya ukubwa wa faili katika php.ini au paneli yako ya udhibiti ya upangishaji, kisha uanzishe upya seva ya wavuti. Katika Docker, ongeza faili ya .ini kwenye %s.",
-  "This backup is larger than this server's upload limit of %s": "Nakala hii ni kubwa kuliko kikomo cha upakiaji cha seva hii cha %s"
+  "This backup is larger than this server's upload limit of %s": "Nakala hii ni kubwa kuliko kikomo cha upakiaji cha seva hii cha %s",
+  "%d checks passed": "%d ukaguzi umefaulu",
+  "Buyer number %d is already taken in this fundraiser.": "Nambari ya mnunuzi %d tayari imetumika katika harambee hii.",
+  "Church setup": "Usanidi wa kanisa",
+  "Denied access: page pattern, required permission and permission flags": "Ufikiaji uliokataliwa: muundo wa ukurasa, ruhusa inayohitajika na alama za ruhusa",
+  "External ID": "Kitambulisho cha Nje",
+  "Find permission problems": "Tafuta matatizo ya ruhusa",
+  "Fix installation and upgrade failures": "Rekebisha hitilafu za usakinishaji na uboreshaji",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Matatizo ya usakinishaji na uboreshaji: ukaguzi ulioshindwa, faili za toleo zinazokosekana au zilizobadilishwa, hitilafu za hifadhidata",
+  "Latest release: %s": "Toleo la hivi karibuni: %s",
+  "Manage settings, users and system health": "Dhibiti mipangilio, watumiaji na afya ya mfumo",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Hutumwa wakati wa usakinishaji na uboreshaji: vitambulisho vya programu-jalizi vilivyoidhinishwa, ni zipi zinazotumika, na idadi ya programu-jalizi nyingine",
+  "Sept": "Sep",
+  "Time zone and whether installed in a subdirectory": "Ukanda wa saa na ikiwa imesakinishwa katika saraka ndogo",
+  "Tomorrow": "Kesho",
+  "Understand plugin usage": "Elewa matumizi ya programu-jalizi",
+  "User names or emails": "Majina ya watumiaji au barua pepe"
 }

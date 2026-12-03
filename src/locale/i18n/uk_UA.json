@@ -7198,5 +7198,21 @@
   "It cannot be restored through this server until the limit is raised.": "Її не можна відновити через цей сервер, доки ліміт не буде підвищено.",
   "Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.": "Відновлення не вдалося: стиснутий файл резервної копії пошкоджено або він неповний. Базу даних не було змінено.",
   "Set %s and %s above the size of the file in php.ini or your hosting control panel, then restart the web server. In Docker, add an .ini file to %s.": "Встановіть %s і %s вище розміру файлу в php.ini або в панелі керування хостингом, а потім перезапустіть вебсервер. У Docker додайте файл .ini до %s.",
-  "This backup is larger than this server's upload limit of %s": "Ця резервна копія більша за ліміт завантаження цього сервера, який становить %s"
+  "This backup is larger than this server's upload limit of %s": "Ця резервна копія більша за ліміт завантаження цього сервера, який становить %s",
+  "%d checks passed": "%d перевірок пройдено",
+  "Buyer number %d is already taken in this fundraiser.": "Номер покупця %d уже зайнятий у цьому зборі коштів.",
+  "Church setup": "Налаштування церкви",
+  "Denied access: page pattern, required permission and permission flags": "Заборонено доступ: шаблон сторінки, потрібний дозвіл і прапорці дозволів",
+  "External ID": "Зовнішній ідентифікатор",
+  "Find permission problems": "Знайти проблеми з дозволами",
+  "Fix installation and upgrade failures": "Виправити помилки встановлення та оновлення",
+  "Install and upgrade problems: failed checks, missing or changed release files, database errors": "Проблеми зі встановленням і оновленням: невдалі перевірки, відсутні або змінені файли випуску, помилки бази даних",
+  "Latest release: %s": "Останній випуск: %s",
+  "Manage settings, users and system health": "Керувати налаштуваннями, користувачами та станом системи",
+  "Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins": "Надсилається під час встановлення й оновлення: ідентифікатори схвалених плагінів, які з них активні, та кількість інших плагінів",
+  "Sept": "Вер",
+  "Time zone and whether installed in a subdirectory": "Часовий пояс і чи встановлено в підкаталозі",
+  "Tomorrow": "Завтра",
+  "Understand plugin usage": "Зрозуміти використання плагінів",
+  "User names or emails": "Імена користувачів або адреси електронної пошти"
 }
