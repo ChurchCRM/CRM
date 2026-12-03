@@ -218,7 +218,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <button class="btn btn-primary" id="execute-import">
             <i class="fa-solid fa-file-import me-2"></i><?= gettext('Import Data') ?>
         </button>
-        <button class="btn btn-primary d-none" id="preview-import"><?= $rosterImport ? gettext('Match People') : gettext('Preview Import') ?></button>
+        <button class="btn btn-primary d-none" id="preview-import"><?= $rosterImport ? gettext('Match People') : gettext('Preview import') ?></button>
         <button class="btn btn-outline-secondary ms-2" id="restart-import">
             <i class="fa-solid fa-rotate-left me-2"></i><?= gettext('Start Over') ?>
         </button>
@@ -247,7 +247,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
-        <button class="btn btn-primary" id="preview-resolved-roster"><?= gettext('Preview Import') ?></button>
+        <button class="btn btn-primary" id="preview-resolved-roster"><?= gettext('Preview import') ?></button>
         <button class="btn btn-outline-secondary edit-import-mapping"><?= gettext('Back to Mapping') ?></button>
     </div>
 </div>
@@ -255,7 +255,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <div class="card d-none" id="group-preview-card">
     <div class="card-header">
-        <h3 class="card-title"><?= gettext('Preview Import') ?></h3>
+        <h3 class="card-title"><?= gettext('Preview import') ?></h3>
     </div>
     <div class="card-body">
         <?php if ($rosterImport): ?>
