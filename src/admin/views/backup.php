@@ -62,14 +62,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <label class="form-label"><?= gettext('Backup Type') ?></label>
                 <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-md-row gap-3">
                     <label class="form-selectgroup-item flex-fill">
-                        <input type="radio" id="archiveType2" name="archiveType" value="2" class="form-selectgroup-input" checked>
+                        <input type="radio" id="archiveType0" name="archiveType" value="0" class="form-selectgroup-input" checked>
                         <div class="form-selectgroup-label d-flex align-items-center p-3">
                             <div class="me-3">
                                 <i class="fa-solid fa-file-code admin-icon-sm"></i>
                             </div>
                             <div>
                                 <strong><?= gettext('Database Only') ?></strong>
-                                <span class="badge bg-light text-dark ms-1">.sql</span>
+                                <span class="badge bg-light text-dark ms-1">.sql.gz</span>
                                 <div class="text-secondary small"><?= gettext('Exports database structure and data. Smaller file size.') ?></div>
                             </div>
                         </div>
@@ -159,6 +159,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
                 <p class="empty-title text-success" id="statusCompleteMessage"><?= gettext('Backup completed successfully!') ?></p>
                 <div id="resultFiles" class="mt-3"></div>
+                <?php require __DIR__ . '/partials/upload-limit-warning.php'; ?>
             </div>
         </div>
         <div id="statusError" class="d-none">

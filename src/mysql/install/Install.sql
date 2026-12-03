@@ -65,7 +65,7 @@ CREATE TABLE `donationfund_fun` (
 --
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`) VALUES
-  (1, 'true', 'Pledges', 'Pledge income for the operating budget', 1);
+  (1, 'true', 'General Fund', 'General income for the operating budget', 1);
 
 -- --------------------------------------------------------
 

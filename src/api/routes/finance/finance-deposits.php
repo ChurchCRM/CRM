@@ -187,6 +187,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *         )
      *     ),
      *     @OA\Response(response=200, description="Updated deposit object"),
+     *     @OA\Response(response=400, description="depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -194,18 +195,21 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $input = $request->getParsedBody();
         $deposit = $request->getAttribute('deposit');
-        // Type is not part of setDeposit(); save it first so closing a card or
-        // draft deposit still runs that method's uncleared-payment cleanup.
+        // setDeposit() sets the type only when it creates a deposit.
         $deposit->setType($input['depositType']);
         $deposit->save();
         $depositService = new DepositService();
-        $depositService->setDeposit(
-            (string) $input['depositType'],
-            (string) ($input['depositComment'] ?? ''),
-            (string) $input['depositDate'],
-            (int) $deposit->getId(),
-            filter_var($input['depositClosed'] ?? false, FILTER_VALIDATE_BOOLEAN)
-        );
+        try {
+            $depositService->setDeposit(
+                (string) $input['depositType'],
+                (string) ($input['depositComment'] ?? ''),
+                (string) ($input['depositDate'] ?? ''),
+                (int) $deposit->getId(),
+                filter_var($input['depositClosed'] ?? false, FILTER_VALIDATE_BOOLEAN)
+            );
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
         $deposit->reload();
         return SlimUtils::renderJSON($response, $deposit->toArray());
     })->add(new InputSanitizationMiddleware(['depositComment' => 'text']))

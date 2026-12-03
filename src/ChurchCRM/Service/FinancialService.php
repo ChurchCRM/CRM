@@ -108,42 +108,6 @@ class FinancialService
         ];
     }
 
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
-    {
-        if ($iDepositSlipID) {
-            $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setClosed(intval($depositClosed));
-            $deposit->save();
-            if ($depositClosed) {
-                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
-            }
-            if ($depositClosed && ($depositType === 'CreditCard' || $depositType === 'BankDraft')) {
-                // Delete any failed transactions on this deposit slip now that it is closing
-                PledgeQuery::create()
-                    ->filterByDepId((int) $iDepositSlipID)
-                    ->filterByPledgeOrPayment('Payment')
-                    ->filterByAutCleared(0)
-                    ->delete();
-            }
-        } else {
-            $deposit = new Deposit();
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setType($depositType);
-            $deposit->save();
-            $deposit->reload();
-
-            $iDepositSlipID = $deposit->getId();
-        }
-        $_SESSION['iCurrentDeposit'] = $iDepositSlipID;
-    }
-
     public function getDepositTotal($id, $type = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
