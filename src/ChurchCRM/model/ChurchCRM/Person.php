@@ -42,6 +42,7 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
 class Person extends BasePerson implements PhotoInterface
 {
     use GeocodedAddress;
+    use HasRecordGuid;
 
     public const SELF_REGISTER = -1;
 
@@ -1104,7 +1105,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
         $array['Address'] = $this->getAddress();
         $array['FullName'] = $this->getFullName();
         $array['HasPhoto'] = $this->getPhoto()->hasUploadedPhoto();

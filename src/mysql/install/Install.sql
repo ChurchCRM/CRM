@@ -309,7 +309,13 @@ CREATE TABLE `family_fam` (
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
   `fam_ExternalID` varchar(50) default NULL,
+  `fam_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
+    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
   PRIMARY KEY  (`fam_ID`),
+  UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
   INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
@@ -588,7 +594,13 @@ CREATE TABLE `person_per` (
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
+  `per_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
+    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
   PRIMARY KEY  (`per_ID`),
+  UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
