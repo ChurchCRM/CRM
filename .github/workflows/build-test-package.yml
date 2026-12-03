@@ -122,6 +122,19 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
+    services:
+      database:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: php-test-password
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,11 +149,20 @@ jobs:
     - name: Lint and fast regression tests
       run: npm run lint
 
+    # Needs a database, so it is not part of `npm run lint`. Nightly adds PHP 8.5 and MariaDB.
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
     - name: Upload PHP test results
       if: always()
       uses: ./.github/actions/upload-artifact
       with:
-        name: php-unit-${{ github.run_id }}
+        name: php-tests-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 

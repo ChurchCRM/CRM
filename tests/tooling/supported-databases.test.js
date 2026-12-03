@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const FILES = {
+    '.github/workflows/build-test-package.yml': '        image: mysql:1.0\n',
     '.github/workflows/build-test-nightly.yml': '# MySQL 1.0 LTS a\n# MariaDB 2.0 LTS b\n  db_image: ["mysql:1.0"]\n',
     'docker/README.md': '| `mariadb:2.0` |\n',
     'docker/docker-compose.yaml': '    image: mariadb:2.0\n',

@@ -24,6 +24,7 @@ for (const [name, version] of Object.entries(versions)) {
 
 // Each pattern captures (prefix)(version)(suffix); only the version is replaced.
 const targets = {
+    '.github/workflows/build-test-package.yml': [[/(image: mysql:)([\d.]+)()/g, 'mysql']],
     '.github/workflows/build-test-nightly.yml': [
         [/(MySQL )([\d.]+)( LTS)/g, 'mysql'],
         [/(MariaDB )([\d.]+)( LTS)/g, 'mariadb'],

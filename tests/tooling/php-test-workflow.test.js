@@ -46,3 +46,8 @@ test('an unchanged nightly run can skip the PHP suite', (t) => {
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.report, /NOTHING TO TEST/);
 });
+
+test('pull request CI runs the database regressions', () => {
+    const quick = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    assert.match(quick.split('\n  lint:')[1].split('\n  build:')[0], /npm run test:php:integration/);
+});
