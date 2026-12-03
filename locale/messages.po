@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:08+0000\n"
+"POT-Creation-Date: 2026-12-03 19:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8966,6 +8966,9 @@ msgid "How to install server locales"
 msgstr ""
 
 msgid "How to respond"
+msgstr ""
+
+msgid "How to restore a larger backup"
 msgstr ""
 
 #. Context: locales

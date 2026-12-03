@@ -161,6 +161,9 @@
   "Help on types": [
     "src/groups/views/group-properties-form.php:30"
   ],
+  "How to restore a larger backup": [
+    "src/admin/views/partials/upload-limit-warning.php:13"
+  ],
   "If a deposit is selected, the date criteria are ignored.": [
     "src/finance/views/reports/giving-statements.php:194"
   ],
