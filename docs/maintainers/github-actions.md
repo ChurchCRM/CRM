@@ -2,6 +2,8 @@
 
 What each workflow in `.github/workflows/` does, what starts it, and what it starts next. The locale loop is explained in [locale-pipeline.md](locale-pipeline.md) and the release in [release-process.md](release-process.md); this page is the map that ties them together.
 
+See the [December 2 Actions audit](github-actions-audit-2026-12-02.md) for run counts, job timing and the ranked reduction plan.
+
 ## Rules every workflow follows
 
 - **Deterministic work only.** Actions logs on a public repo are world-readable, and a model API key handed to a job is reachable from its steps, forked-PR runs and leaked logs. AI agents (translation, reviews, release notes) run outside Actions with their own credentials.
