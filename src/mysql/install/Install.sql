@@ -65,7 +65,7 @@ CREATE TABLE `donationfund_fun` (
 --
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`) VALUES
-  (1, 'true', 'Pledges', 'Pledge income for the operating budget', 1);
+  (1, 'true', 'General Fund', 'General income for the operating budget', 1);
 
 -- --------------------------------------------------------
 
@@ -308,7 +308,9 @@ CREATE TABLE `family_fam` (
   `fam_GeocodeTriedAt` timestamp NULL default NULL,
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
-  PRIMARY KEY  (`fam_ID`)
+  `fam_ExternalID` varchar(50) default NULL,
+  PRIMARY KEY  (`fam_ID`),
+  INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -585,11 +587,13 @@ CREATE TABLE `person_per` (
   `per_Latitude` double default NULL,
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
+  `per_ExternalID` varchar(50) default NULL,
   PRIMARY KEY  (`per_ID`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
-  INDEX `idx_per_grd_ID` (`per_grd_ID`)
+  INDEX `idx_per_grd_ID` (`per_grd_ID`),
+  INDEX `idx_per_ExternalID` (`per_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --
@@ -797,16 +801,6 @@ CREATE TABLE `user_usr` (
   `usr_currentDeposit` mediumint(9) NOT NULL default '0',
   `usr_UserName` varchar(50) default NULL,
   `usr_apiKey` VARCHAR(255) default NULL,
-  `usr_CalStart` date default NULL,
-  `usr_CalEnd` date default NULL,
-  `usr_CalNoSchool1` date default NULL,
-  `usr_CalNoSchool2` date default NULL,
-  `usr_CalNoSchool3` date default NULL,
-  `usr_CalNoSchool4` date default NULL,
-  `usr_CalNoSchool5` date default NULL,
-  `usr_CalNoSchool6` date default NULL,
-  `usr_CalNoSchool7` date default NULL,
-  `usr_CalNoSchool8` date default NULL,
   `usr_SearchFamily` tinyint(3) default NULL,
   `usr_TwoFactorAuthSecret` VARCHAR(255) NULL,
   `usr_TwoFactorAuthLastKeyTimestamp` INT NULL,
@@ -831,10 +825,9 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
                         `usr_ManageGroups`, `usr_Finance`, `usr_Notes`, `usr_Admin`, `usr_IsOwner`,
                         `usr_SearchLimit`, `usr_Style`, `usr_showPledges`,
                         `usr_showPayments`, `usr_showSince`, `usr_defaultFY`, `usr_currentDeposit`, `usr_UserName`,
-                        `usr_CalStart`, `usr_CalEnd`, `usr_CalNoSchool1`, `usr_CalNoSchool2`, `usr_CalNoSchool3`, `usr_CalNoSchool4`,
-                        `usr_CalNoSchool5`, `usr_CalNoSchool6`, `usr_CalNoSchool7`, `usr_CalNoSchool8`, `usr_SearchFamily`)
+                        `usr_SearchFamily`)
 VALUES
-  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0);
+  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', 0);
 
 --
 -- Table structure for table `user_settings`

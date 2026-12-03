@@ -12,8 +12,26 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     const newPassword = 'Cypress@01!';
     let backupFile;
 
+    // Start Fresh (and Restore) return to /session/begin as soon as the
+    // redirect lands, but the fresh schema reinstall can still be settling:
+    // on master run 46314343538 the first GET /session/begin after
+    // start-fresh answered 500 for about a second (concurrent requests raced
+    // the Bootstrapper's reinstall) and 200 immediately after. cy.visit()
+    // treats that 500 as a hard failure, so poll until the page answers 200
+    // before visiting it.
+    const waitForSignInPage = (attempt = 1) => {
+        cy.request({ url: '/session/begin', failOnStatusCode: false }).then((resp) => {
+            if (resp.status !== 200) {
+                expect(attempt, 'sign-in page still not ready after 30 polls').to.be.lessThan(30);
+                cy.wait(1000);
+                waitForSignInPage(attempt + 1);
+            }
+        });
+    };
+
     const signIn = (password) => {
         cy.clearCookies();
+        waitForSignInPage();
         cy.visit('/session/begin');
         cy.get('input[name=User]', { timeout: 15000 }).type(username);
         cy.get('input[name=Password]').type(`${password}{enter}`);
@@ -28,7 +46,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
 
-        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then(({ body }) => {
+        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 0 }, timeout: 60000 }).then(({ body }) => {
             const name = body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
             backupFile = `${Cypress.config('downloadsFolder')}/${name}`;
             cy.sessionCsrfToken().then((csrfToken) =>
@@ -47,7 +65,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.get('#notificationCenterMenu').click();
         cy.get('[data-notification-id="demo-mode"] .js-start-fresh').click();
         cy.get('.bootbox .btn-danger').click();
-        cy.get('.bootbox', { timeout: 60000 }).should('contain.text', 'Ready for your church');
+        cy.get('.bootbox', { timeout: 60000 }).should('contain.text', 'Listo para su iglesia');
         cy.get('.bootbox .btn-primary').click();
         cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
     });

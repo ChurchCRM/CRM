@@ -16,8 +16,6 @@ file_put_contents($sqlFile, 'SELECT missing_column;');
 
 try {
     $connection = new class {
-        public string $error = '';
-
         public function query(string $sql): never
         {
             throw new PDOException("Unknown column 'missing_column'");
@@ -31,6 +29,25 @@ try {
     );
     Assert::same("Unknown column 'missing_column'", $exception->getDatabaseError());
     Assert::type(PDOException::class, $exception->getPrevious());
+
+    $silentConnection = new class extends PDO {
+        public function __construct()
+        {
+        }
+
+        public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): false
+        {
+            return false;
+        }
+
+        public function errorInfo(): array
+        {
+            return ['42S22', 1054, "Unknown column 'missing_column'"];
+        }
+    };
+
+    $exception = Assert::exception(static fn () => SQLUtils::sqlImport($sqlFile, $silentConnection), SQLImportException::class);
+    Assert::same("Unknown column 'missing_column'", $exception->getDatabaseError());
 } finally {
     unlink($sqlFile);
 }
@@ -45,7 +62,6 @@ try {
     $recorder = new class {
         /** @var list<string> */
         public array $queries = [];
-        public string $error = '';
 
         public function query(string $sql): bool
         {

@@ -16,6 +16,12 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 class LocaleService
 {
+    public const DEFAULT_LOCALE = 'en_US';
+
+    private const LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
+
+    private const TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
+
     /**
      * Resolve the document root even when SystemURLs has not been
      * initialised yet (setup wizard path).
@@ -100,6 +106,58 @@ class LocaleService
         }
 
         return json_decode($localesContent, true, 512) ?? [];
+    }
+
+    /** @param array<string, array<string, mixed>> $locales Supported locale metadata */
+    public static function preferredLocale(string $acceptLanguage, array $locales): string
+    {
+        $preferences = [];
+        foreach (explode(',', strtolower($acceptLanguage)) as $range) {
+            if (!preg_match('/^([a-z]{1,8}(?:-[a-z0-9]{1,8})*)(?:\s*;\s*q=(0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?))?$/D', trim($range), $match)) {
+                continue;
+            }
+            $quality = (float) ($match[2] ?? 1);
+            if ($quality > 0) {
+                $preferences[$match[1]] = max($quality, $preferences[$match[1]] ?? 0);
+            }
+        }
+        arsort($preferences, SORT_NUMERIC);
+
+        $exact = [];
+        $byLanguage = ['en' => self::DEFAULT_LOCALE];
+        foreach ($locales as $locale) {
+            $exact[strtolower(str_replace('_', '-', $locale['locale']))] = $locale['locale'];
+            $language = $locale['languageCode'];
+            if ($language !== 'en' && $locale['localeCode'] === $language) {
+                $byLanguage[$language] = $locale['locale'];
+            }
+            $byLanguage[$language] ??= $locale['locale'];
+        }
+
+        foreach (array_keys($preferences) as $tag) {
+            $tag = self::canonicalTag($tag);
+            $language = explode('-', $tag, 2)[0];
+            $locale = $exact[$tag] ?? $byLanguage[$language] ?? null;
+            if ($locale !== null) {
+                return $locale;
+            }
+        }
+
+        return self::DEFAULT_LOCALE;
+    }
+
+    private static function canonicalTag(string $tag): string
+    {
+        $subtags = explode('-', $tag);
+        $subtags[0] = self::LANGUAGE_ALIASES[$subtags[0]] ?? $subtags[0];
+        if ($subtags[0] === 'zh') {
+            $traditional = in_array('hant', $subtags, true)
+                || (!in_array('hans', $subtags, true) && array_intersect($subtags, self::TRADITIONAL_CHINESE_REGIONS) !== []);
+
+            return $traditional ? 'zh-tw' : 'zh-cn';
+        }
+
+        return implode('-', $subtags);
     }
 
     /**

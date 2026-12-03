@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Logging\PostHogLogHandler;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -27,6 +29,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+$_SESSION['RemotePluginRegistry'] = [];
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
 Assert::same('default', TelemetryService::getLevel());
@@ -88,7 +91,10 @@ foreach (['production', 'demo', 'test'] as $profile) {
         foreach ($GLOBALS['lifecyclePayloads'] as $payload) {
             Assert::same('church-guid', $payload['distinct_id']);
             $properties = $payload['properties'];
-            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
+            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
+            if ($payload['event'] !== 'upgrade_failed') {
+                array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
+            }
             if ($payload['event'] !== 'install_observed') {
                 $keys[] = 'from_version';
                 Assert::same('7.8.2', $properties['from_version']);
@@ -239,3 +245,79 @@ SystemConfig::setValue('sInstallDataProfile', 'demo');
 Assert::same('test', TelemetryService::installProfile());
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 Assert::same('demo', TelemetryService::installProfile());
+
+$fixtureRoot = sys_get_temp_dir() . '/crm-telemetry-plugins-' . bin2hex(random_bytes(6));
+$pluginDirs = [];
+register_shutdown_function(static function () use ($fixtureRoot, &$pluginDirs): void {
+    foreach ($pluginDirs as $dir) {
+        unlink($dir . '/plugin.json');
+        rmdir($dir);
+    }
+    rmdir($fixtureRoot . '/plugins/community');
+    rmdir($fixtureRoot . '/plugins');
+    rmdir($fixtureRoot);
+});
+
+SystemURLs::init('', [], $fixtureRoot);
+$registry = [];
+$pluginConfigs = [
+    'sTelemetryLevel' => $value('full'),
+    'sLanguage' => $value('en_US'),
+    'sSystemID' => $value('church-guid'),
+];
+$writePlugin = static function (string $id) use ($fixtureRoot, &$pluginDirs): void {
+    $dir = $fixtureRoot . '/plugins/community/' . $id;
+    mkdir($dir, 0700, true);
+    file_put_contents($dir . '/plugin.json', json_encode([
+        'id' => $id,
+        'name' => 'private-plugin-display-name',
+        'mainClass' => 'ExamplePlugin',
+        'settings' => ['private-setting-key' => ['type' => 'password']],
+    ], JSON_THROW_ON_ERROR));
+    $pluginDirs[] = $dir;
+};
+foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) {
+    $writePlugin($id);
+    if ($id !== 'custom-private-id') {
+        $registry[$id] = ['id' => $id];
+    }
+    $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', $id === 'approved-disabled' ? '0' : '1');
+}
+$pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
+$configs->setValue(null, $pluginConfigs);
+$_SESSION['RemotePluginRegistry'] = $registry;
+ApprovedPluginRegistry::reset();
+
+$GLOBALS['lifecyclePayloads'] = [];
+$event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
+$capture->invoke(null, $event['event'], $event['properties']);
+TelemetryService::capturePageView('/people/person');
+[$lifecyclePayload, $pageViewPayload] = $GLOBALS['lifecyclePayloads'];
+Assert::same('install_observed', $lifecyclePayload['event']);
+$installed = $lifecyclePayload['properties']['plugins_installed'];
+sort($installed);
+Assert::same(['approved-disabled', 'approved-enabled'], $installed);
+Assert::same(['approved-enabled'], $lifecyclePayload['properties']['plugins_active']);
+Assert::same(1, $lifecyclePayload['properties']['plugins_custom_count']);
+$serialized = json_encode($lifecyclePayload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+foreach (['custom-private-id', 'private-plugin-display-name', 'private-setting-key', 'private-setting-value', $fixtureRoot] as $privateValue) {
+    Assert::notContains($privateValue, $serialized);
+}
+Assert::same('page_view', $pageViewPayload['event']);
+foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key) {
+    Assert::false(array_key_exists($key, $pageViewPayload['properties']));
+}
+
+for ($index = 0; $index < 101; $index++) {
+    $id = "approved-extra-$index";
+    $writePlugin($id);
+    $registry[$id] = ['id' => $id];
+    $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
+}
+$configs->setValue(null, $pluginConfigs);
+$_SESSION['RemotePluginRegistry'] = $registry;
+ApprovedPluginRegistry::reset();
+$properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::count(100, $properties['plugins_installed']);
+Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));
+Assert::same(1, $properties['plugins_custom_count']);

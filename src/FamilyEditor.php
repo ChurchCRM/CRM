@@ -14,6 +14,8 @@ use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\GradeService;
@@ -65,8 +67,10 @@ $bErrorFlag = false;
 $sNameError = '';
 $sWeddingDateError = '';
 $sSecondAddressError = '';
+$sExternalIdError = '';
 
 $sName = '';
+$sExternalId = '';
 
 $UpdateBirthYear = 0;
 
@@ -82,6 +86,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     }
     //Assign everything locally
     $sName = InputUtils::sanitizeText($_POST['Name']);
+    $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     // Strip commas out of address fields because they are problematic when
     // exporting addresses to CSV file
     $sAddress1 = str_replace(',', '', InputUtils::sanitizeText($_POST['Address1']));
@@ -231,6 +236,16 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $bErrorFlag = true;
     }
 
+    // External Family ID is stored as text so "007" and "0" are kept as typed.
+    if (!Family::externalIdFits($sExternalId)) {
+        $sExternalIdError = sprintf(
+            gettext('External Family ID can be at most %d characters. This one has %d.'),
+            Family::EXTERNAL_ID_MAX_LENGTH,
+            mb_strlen($sExternalId, 'UTF-8')
+        );
+        $bErrorFlag = true;
+    }
+
     // The "this is the mailing address" flag needs an address to send mail to (#9743).
     if ($bSecondIsMailing && strlen(trim($sSecondAddress1)) < 1 && strlen(trim($sSecondCity)) < 1) {
         $sSecondAddressError = '<span class="text-danger">'
@@ -297,7 +312,8 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             ->setEnvelope(AuthenticationManager::getCurrentUser()->isFinanceEnabled() ? $nEnvelope : ($family->getEnvelope() ?? 0))
             ->setWeddingdate($dWeddingDate)
             ->setLatitude($nLatitude)
-            ->setLongitude($nLongitude);
+            ->setLongitude($nLongitude)
+            ->setExternalId($sExternalId !== '' ? $sExternalId : null);
 
         // Capture address-changed flag BEFORE save() clears isColumnModified() flags
         $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
@@ -368,6 +384,8 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             $family = FamilyQuery::create()->findPk($iFamilyID);
             $family->updateLanLng();
         } else {
+            $familyStatus = new FamilyStatusService();
+            $changedMembers = [];
             for ($iCount = 1; $iCount <= $iFamilyMemberRows; $iCount++) {
                 if (strlen($aFirstNames[$iCount]) > 0) {
                     if (strlen($aBirthYears[$iCount]) < 4) {
@@ -379,6 +397,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
                         ? $aLastNames[$iCount]
                         : $sName;
                     $person = $members[(int) $aPersonIDs[$iCount]];
+                    $wasActiveMember = $familyStatus->isActiveMember($person);
                     $person
                         ->setFirstName($aFirstNames[$iCount])
                         ->setMiddleName($aMiddleNames[$iCount])
@@ -396,8 +415,21 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
                         $person->setBirthYear($aBirthYears[$iCount]);
                     }
                     $person->save();
+                    $changedMembers[] = [$person, $wasActiveMember];
                 }
             }
+
+            // Reactivations first, so a swap of who is active leaves the family active.
+            usort($changedMembers, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
+            $familyMessages = [];
+            foreach ($changedMembers as [$member, $wasActiveMember]) {
+                $familyMessages[] = $familyStatus->followMember($member, $wasActiveMember, AuthenticationManager::getCurrentUser()->getId());
+            }
+            $familyMessages = array_unique(array_filter($familyMessages));
+            if ($familyMessages !== []) {
+                FlashService::set(InputUtils::escapeHTML(implode(' ', $familyMessages)), 'warning');
+            }
+
             $family = FamilyQuery::create()->findPk($iFamilyID);
             $family->updateLanLng();
         }
@@ -425,6 +457,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $iFamilyID = $family->getId();
         $fam_Envelope = $family->getEnvelope() ?? '';
         $sName = $family->getName();
+        $sExternalId = $family->getExternalId() ?? '';
         $sAddress1 = $family->getAddress1();
         $sAddress2 = $family->getAddress2();
         $sCity = $family->getCity();
@@ -1009,6 +1042,22 @@ require_once __DIR__ . '/Include/Header.php';
                                 </div>
                                 <?php } ?>
                             <?php } ?>
+                        </div>
+                    </div>
+
+                    <!-- External ID -->
+                    <div class="card clearfix mt-3" id="external-id-card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-4">
+                                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
+                                    <?php if ($sExternalIdError) { ?>
+                                        <span class="text-danger small" id="ExternalIDError"><?= $sExternalIdError ?></span>
+                                    <?php } ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

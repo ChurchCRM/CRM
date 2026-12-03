@@ -22,6 +22,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\GroupService;
@@ -122,6 +124,7 @@ $sBirthYearError = '';
 $sFriendDateError = '';
 $sMembershipDateError = '';
 $sDateDeceasedError = '';
+$sExternalIdError = '';
 $aCustomErrors = [];
 
 $fam_Country = '';
@@ -167,6 +170,7 @@ $iGrade = null;
 $iViewAgeFlag = 0;
 $sPhoneCountry = '';
 
+$sExternalId = '';
 $sFacebook = '';
 $sTwitter = '';
 $sLinkedIn = '';
@@ -337,6 +341,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iupdateBirthYear = InputUtils::legacyFilterInput($_POST['updateBirthYear'], 'int');
     }
 
+    $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     $sFacebook = InputUtils::sanitizeText($_POST['Facebook']);
     $sTwitter = InputUtils::sanitizeText($_POST['Twitter']);
     $sLinkedIn = InputUtils::sanitizeText($_POST['LinkedIn']);
@@ -348,6 +353,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     //Adjust variables as needed
     if ($iFamily === 0) {
         $iFamilyRole = 0;
+    }
+
+    // External Person ID is stored as text so "007" and "0" are kept as typed.
+    if (!Person::externalIdFits($sExternalId)) {
+        $sExternalIdError = sprintf(
+            gettext('External Person ID can be at most %d characters. This one has %d.'),
+            Person::EXTERNAL_ID_MAX_LENGTH,
+            mb_strlen($sExternalId, 'UTF-8')
+        );
+        $bErrorFlag = true;
     }
 
     //Validate the Last Name. Last name is always required.
@@ -498,8 +513,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
 
         // If a person already exists, update the preexisting record.
         $personAlreadyExist = $iPersonID > 0;
+        $familyStatus = new FamilyStatusService();
+        $wasActiveMember = null;
         if ($personAlreadyExist) {
             $person = PersonQuery::create()->findOneById($iPersonID);
+            $wasActiveMember = $familyStatus->isActiveMember($person);
             $person
                 ->setDateLastEdited(date('YmdHis'))
                 ->setEditedBy(AuthenticationManager::getCurrentUser()->getId());
@@ -537,7 +555,8 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setFlags($per_Flags)
             ->setFacebook($sFacebook)
             ->setTwitter($sTwitter)
-            ->setLinkedIn($sLinkedIn);
+            ->setLinkedIn($sLinkedIn)
+            ->setExternalId($sExternalId !== '' ? $sExternalId : null);
 
         if (strlen($dMembershipDate) > 0) {
             $person->setMembershipDate($dMembershipDate);
@@ -577,6 +596,13 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             $connection->rollBack();
 
             throw $e;
+        }
+
+        if ($wasActiveMember !== null) {
+            $familyMessage = $familyStatus->followMember($person, $wasActiveMember, AuthenticationManager::getCurrentUser()->getId());
+            if ($familyMessage !== null) {
+                FlashService::set(InputUtils::escapeHTML($familyMessage), 'warning');
+            }
         }
 
         if ($person->hasOwnAddress() && $person->getGeocodeStatus() === Person::GEOCODE_UNTRIED) {
@@ -677,6 +703,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iClassification = (int) $person->getClsId();
         $iGrade = GradeService::resolve($person->getGradeId());
 
+        $sExternalId = $person->getExternalId() ?? '';
         $sFacebook = $person->getFacebook() ?? '';
         $sTwitter = $person->getTwitter() ?? '';
         $sLinkedIn = $person->getLinkedIn() ?? '';
@@ -1378,6 +1405,22 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
         </div>
     <?php } ?>
+    <!-- External ID -->
+    <div class="card clearfix mt-3" id="external-id-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
+                    <?php if ($sExternalIdError !== '') { ?>
+                        <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($sExternalIdError) ?></span>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Form submit buttons -->
     <div class="d-flex gap-2 mt-4">
         <!-- Primary action: Save (green) -->

@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
@@ -53,7 +54,6 @@ class Bootstrapper
     private static ?array $allowableURLs = null;
 
     private static ?Logger $bootStrapLogger = null;
-    private static ?\mysqli $mysqli = null;
     private static ?ServiceContainerInterface $serviceContainer = null;
     private static bool $initialized = false;
 
@@ -69,10 +69,11 @@ class Bootstrapper
      * @param bool $bLockURL Whether to enforce URL restrictions
      * @param array $URL Array of allowed URLs
      * @param bool $installedByWizard Whether the setup wizard created Config.php
+     * @param ?string $setupLocale Locale chosen in the setup wizard
      * 
      * @throws \InvalidArgumentException If required parameters are empty
      */
-    public static function init(string $sSERVERNAME, $dbPort, string $sUSER, string $sPASSWORD, string $sDATABASE, string $sRootPath, bool $bLockURL, array $URL, bool $installedByWizard = false): void
+    public static function init(string $sSERVERNAME, $dbPort, string $sUSER, string $sPASSWORD, string $sDATABASE, string $sRootPath, bool $bLockURL, array $URL, bool $installedByWizard = false, ?string $setupLocale = null): void
     {
         // Prevent double initialization
         if (self::$initialized) {
@@ -122,7 +123,7 @@ class Bootstrapper
 
         if (self::isDatabaseEmpty()) {
             try {
-                self::installChurchCRMSchema();
+                self::installChurchCRMSchema($installedByWizard ? $setupLocale : null);
             } catch (\Throwable $e) {
                 TelemetryService::captureInstallFailure($e instanceof SQLImportException ? 'schema_import_failed' : 'other');
                 throw $e;
@@ -413,42 +414,6 @@ class Bootstrapper
     }
 
     /**
-     * The mysqli connection behind `RunQuery()` and the legacy pages. It opens the first
-     * time one of them asks, so a request the ORM serves alone holds one connection.
-     */
-    public static function getMysqliConnection(): \mysqli
-    {
-        if (self::$mysqli instanceof \mysqli) {
-            return self::$mysqli;
-        }
-
-        self::$bootStrapLogger->debug("Initializing MySQLi to " . self::$databaseServerName . " as " . self::$databaseUser);
-        $connection = false;
-        try {
-            // mysqli reaches 'localhost' only through the socket, so the port applies to other hosts.
-            $connection = self::$databaseServerName === self::LOCALHOST_IDENTIFIER
-                ? mysqli_connect(self::$databaseServerName, self::$databaseUser, self::$databasePassword)
-                : mysqli_connect(self::$databaseServerName, self::$databaseUser, self::$databasePassword, null, self::$databasePort);
-        } catch (\mysqli_sql_exception $e) {
-            self::connectionFailure($e->getMessage(), $e->getCode());
-        }
-        if (!$connection instanceof \mysqli) {
-            self::connectionFailure((string) mysqli_connect_error(), mysqli_connect_errno());
-        }
-        mysqli_set_charset($connection, self::DEFAULT_CHARSET);
-
-        try {
-            if (!mysqli_select_db($connection, self::$databaseName)) {
-                self::systemFailure('Could not select the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>MySQL Error: ' . InputUtils::escapeHTML(mysqli_error($connection)), 'Database Access Failed', 'database_access_failed');
-            }
-        } catch (\mysqli_sql_exception $e) {
-            self::systemFailure('Could not access the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please verify the database name in <strong>Include/Config.php</strong>.<br/>Error: ' . InputUtils::escapeHTML($e->getMessage()), 'Database Access Failed', 'database_access_failed');
-        }
-
-        return self::$mysqli = $connection;
-    }
-
-    /**
      * Logs a failed database connection and shows the error page.
      */
     private static function connectionFailure(string $error, int $errorCode): never
@@ -505,7 +470,7 @@ class Bootstrapper
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
-    private static function installChurchCRMSchema(): void
+    private static function installChurchCRMSchema(?string $setupLocale): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
         $connection = Propel::getConnection();
@@ -513,8 +478,16 @@ class Bootstrapper
         $version->setVersion(VersionUtils::getInstalledVersion());
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
-        $version->setUpdateEnd(new \DateTime());
-        $version->save();
+        $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+            if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
+                SystemConfig::init(ConfigQuery::create()->find($connection), true);
+                SystemConfig::setValue('sLanguage', $setupLocale);
+                SystemConfig::setValue('sSetupLocale', $setupLocale, true);
+            }
+
+            $version->setUpdateEnd(new \DateTime());
+            $version->save($connection);
+        });
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**

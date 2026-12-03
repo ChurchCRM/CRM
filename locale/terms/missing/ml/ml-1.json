@@ -1,3 +1,4 @@
 {
-  "Columns": ""
+  "External Person ID can be at most %d characters. This one has %d.": "",
+  "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d.": ""
 }

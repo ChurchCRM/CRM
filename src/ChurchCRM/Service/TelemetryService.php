@@ -6,6 +6,8 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
@@ -32,6 +34,7 @@ class TelemetryService
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
     private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const PLUGIN_ID_LIMIT = 100;
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
@@ -239,13 +242,14 @@ class TelemetryService
             return null;
         }
 
+        $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
-            return ['event' => 'install_observed', 'properties' => self::lifecycleProperties($currentVersion)];
+            return ['event' => 'install_observed', 'properties' => $properties];
         }
 
         return [
             'event' => 'upgrade_completed',
-            'properties' => array_merge(self::lifecycleProperties($currentVersion), [
+            'properties' => array_merge($properties, [
                 'from_version' => $coveredVersion,
             ]),
         ];
@@ -587,6 +591,12 @@ class TelemetryService
             // Raw request paths and remote_ip can identify church records or users.
         ]);
 
+        if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
+            $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
+            $properties['required_role'] = $record->context['role_name'];
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+        }
+
         self::capture('log_error', $properties);
     }
 
@@ -642,7 +652,53 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        return array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $properties = array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $setupLocale = SystemConfig::isInitialized() ? SystemConfig::getConfigItem('sSetupLocale')?->getValue() : null;
+        if (is_string($setupLocale) && $setupLocale !== '') {
+            $properties['setup_locale'] = $setupLocale;
+        }
+
+        return $properties;
+    }
+
+    private static function pluginProperties(): array
+    {
+        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+            return [];
+        }
+
+        $installed = [];
+        $active = [];
+        $customCount = 0;
+
+        try {
+            $plugins = PluginManager::getDiscoveredPluginMetadata(SystemURLs::getDocumentRoot() . '/plugins');
+            $approved = $plugins === [] ? [] : ApprovedPluginRegistry::all();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        foreach ($plugins as $id => $_metadata) {
+            if (!isset($approved[$id])) {
+                $customCount++;
+                continue;
+            }
+            if (count($installed) === self::PLUGIN_ID_LIMIT) {
+                continue;
+            }
+
+            $registryId = $approved[$id]['id'];
+            $installed[] = $registryId;
+            if (PluginManager::isPluginActive($registryId)) {
+                $active[] = $registryId;
+            }
+        }
+
+        return [
+            'plugins_installed' => $installed,
+            'plugins_active' => $active,
+            'plugins_custom_count' => $customCount,
+        ];
     }
 
     public static function databaseProperties(string $serverVersion): array
@@ -668,6 +724,7 @@ class TelemetryService
             'locale'      => SystemConfig::isInitialized() ? (SystemConfig::getValue('sLanguage') ?: 'en_US') : 'en_US',
             'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+            'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
         ];

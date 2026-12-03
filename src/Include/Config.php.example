@@ -46,6 +46,7 @@ $URL[0] = '||URL||';
 error_reporting(E_ERROR);
 
 // ||WIZARD_INSTALL||
+// ||SETUP_LOCALE||
 
 // Do not change below this line.
 require_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . 'LoadConfigs.php');

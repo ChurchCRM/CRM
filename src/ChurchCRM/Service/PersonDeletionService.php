@@ -27,20 +27,23 @@ final class PersonDeletionService
         }
 
         $personId = (int) $person->getId();
+        $familyId = (int) $person->getFamId();
         $categories = [];
 
-        // Note writes lock the same person row (Note::preSave), so a note
-        // saved while this deletion runs waits for it instead of being read
-        // as absent here and then deleted with the person.
+        // Note writes lock the same family and person rows, in this order
+        // (Note::preSave), so a note saved while this deletion runs waits for
+        // it instead of being read as absent here and then deleted with the
+        // person. The family lock also makes two removals from one family see
+        // each other before the last-member giving check below.
+        self::lockFamily($familyId, $connection);
         self::lockPeople([$personId], $connection);
 
         if (EventAttendQuery::create()->filterByPersonId($personId)->exists($connection)) {
             $categories[] = gettext('attendance');
         }
 
-        $familyId = (int) $person->getFamId();
         $hasFamilyGiving = $familyId > 0
-            && PersonQuery::create()->filterByFamId($familyId)->count($connection) === 1
+            && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
@@ -139,6 +142,15 @@ final class PersonDeletionService
             ->lockForUpdate()
             ->select(['Id'])
             ->find($connection);
+    }
+
+    /**
+     * Members of a family, counted with a locking read so the count sees a member removed by
+     * another transaction that has committed, whatever this transaction read before.
+     */
+    public static function countFamilyMembers(int $familyId, ?ConnectionInterface $connection = null): int
+    {
+        return count(PersonQuery::create()->filterByFamId($familyId)->lockForUpdate()->select(['Id'])->find($connection));
     }
 
     private static function hasSubstantiveNotes(NoteQuery $query, ?ConnectionInterface $connection): bool

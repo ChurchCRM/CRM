@@ -10,12 +10,11 @@ describe("Communication Menu and Dashboards", () => {
         cy.get("#sidebar-menu").contains("Text").should("be.visible");
     });
 
-    it("Email page shows the email tools and links an administrator to Email Settings", () => {
-        cy.visit("people/email");
+    it("Email page shows history and links an administrator to Email Settings", () => {
+        cy.visit("/people/email");
         cy.contains("h2", "Email");
-        cy.contains("Email Tools");
-        cy.contains("Duplicates");
-        cy.contains("People Without Emails");
+        cy.get("#email-log-card").should("be.visible");
+        cy.get('a[href$="/people/email/duplicate"], a[href$="/people/email/missing"]').should("not.exist");
         cy.contains("a", "Email Settings").should("have.attr", "href").and("include", "/admin/email");
     });
 

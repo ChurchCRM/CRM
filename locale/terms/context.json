@@ -1,7 +1,9 @@
 {
-  "Columns": [
-    "src/ChurchCRM/Service/ClassListService.php:100",
-    "src/ChurchCRM/Service/ConfirmReportService.php:386",
-    "src/ChurchCRM/Service/ConfirmReportService.php:391"
+  "External Person ID can be at most %d characters. This one has %d.": [
+    "src/PersonEditor.php:361"
+  ],
+  "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d.": [
+    "src/admin/routes/api/import.php:473",
+    "src/admin/routes/api/import.php:543"
   ]
 }

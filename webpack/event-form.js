@@ -17,7 +17,7 @@
 
 import DOMPurify from "dompurify";
 import { initializeQuillEditor } from "./quill-editor.js";
-import { escapeHtml } from "./utils/escape-html";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 const t = (key) => (window.i18next ? window.i18next.t(key) : key);
 
@@ -183,7 +183,7 @@ function renderTitleFieldInline(event) {
   return `
     <div class="mb-3">
       <label class="form-label" for="event-title-input">${t("Event Title")}<span class="text-danger ms-1">*</span></label>
-      <input id="event-title-input" name="Title" value="${escapeHtml(event.Title || "")}"
+      <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}" class="form-control" required>
       <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
     </div>`;
@@ -193,7 +193,7 @@ function renderTitleFieldInHeader(event) {
   return `
     <div class="w-100 me-3 pt-1">
       <label class="form-label text-muted small mb-1" for="event-title-input">${t("Event Title")}</label>
-      <input id="event-title-input" name="Title" value="${escapeHtml(event.Title || "")}"
+      <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}"
         class="form-control form-control-lg fw-bold border-0 border-bottom rounded-0 px-0 shadow-none">
       <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
@@ -277,7 +277,7 @@ function renderAdvancedSection(event, groups) {
       <div class="col-sm-6 col-md-4 mb-2">
         <label class="form-label" for="attCount_${idx}">${escapeHtml(c.name)}</label>
         <input type="number" id="attCount_${idx}" class="form-control attendance-count"
-               data-count-id="${c.id}" data-count-name="${escapeHtml(c.name)}"
+               data-count-id="${c.id}" data-count-name="${escapeAttribute(c.name)}"
                min="0" value="${Number(c.count) || 0}">
       </div>`,
     ).join("");
