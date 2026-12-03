@@ -51,7 +51,7 @@ class DepositService {
             ->joinWithDonationFund()    // DonationFund is always required — INNER JOIN preserves data-integrity guard
             ->leftJoinWithFamily();      // Family is optional (anonymous donors have no Family row)
         if ($depID) {
-            $query->filterByDepId($depID);
+            $query->filterByDepositPayments((int) $depID);
         }
         $pledges = $query->find();
         $payments = [];

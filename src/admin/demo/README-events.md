@@ -1,91 +1,36 @@
-Demo event import files
+# Demo events and attendance
 
-Files:
+The demo import adds 12 weeks of history and 12 upcoming weeks to the Church Events, Sunday School, and Youth Ministry calendars. The weekly fixtures cover worship, all five Sunday School classes, youth group, Scout troop meetings, and adult Bible study. The calendar also includes one-off events such as a food drive and a community supper.
 
-- `events.csv` — event rows. Columns: `id`, `category`, `title`, `description`, `event_text`,
-  `start_offset_days`, `start_time`, `duration_minutes`, `link_groups`, `attended_fraction`,
-  `inactive`, `external_url`, `calendars`, `weekday`
-- `calendars.csv` — church calendars the events are pinned to. See "Calendars" below.
-- `volunteers.json` — Volunteer v2 ministries and schedules that staff the events. See
-  "Volunteer v2 data" below.
-- `locations.csv` — optional location records (currently not imported)
-- `attendees.csv` — **no longer imported**; attendance is now seeded from real group memberships
-  using `attended_fraction`. See notes below.
+## Events
 
-All three are imported with the _Include events and calendars_ option.
+Each row in `events.csv` defines one event or a weekly series.
 
-## Column reference (`events.csv`)
+| Column                               | Meaning                                                                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                 | Stable fixture key used to seed check-ins.                                                                                                      |
+| `category`                           | Event type name. The import reuses or creates the type.                                                                                         |
+| `title`, `description`, `event_text` | Event name, short summary, and HTML details.                                                                                                    |
+| `start_offset_days`                  | Day offset from the import date for a one-off event. Absolute `start` and `end` columns are a fallback.                                         |
+| `start_time`, `duration_minutes`     | Local start time and duration of a relative event.                                                                                              |
+| `weekday`                            | Day name such as `Sunday`. Relative dates move forward to the first matching day.                                                               |
+| `weekly`                             | `true` expands the fixture into the 12 previous and 12 upcoming occurrences of its weekday. The import date stays available for one-off events. |
+| `link_groups`                        | Semicolon-separated names from `groups.json` that form the event's audience.                                                                    |
+| `attended_fraction`                  | Target fraction of the roster to check in for events that have ended. A weekly series varies this target by up to 12 percentage points.         |
+| `attendance_scope`                   | `congregation` samples from all active, living people imported with the demo. An empty value samples from the event's linked groups.            |
+| `inactive`, `external_url`           | Optional inactive flag and event URL.                                                                                                           |
+| `calendars`                          | Semicolon-separated fixture IDs from `calendars.csv`.                                                                                           |
 
-| Column              | Description                                                                                                                                                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | Stable row identifier (not imported into DB)                                                                                                                                                                               |
-| `category`          | Maps to `event_types.type_name`; type is created if it doesn't exist                                                                                                                                                       |
-| `title`             | Event title                                                                                                                                                                                                                |
-| `description`       | Short description (varchar 255)                                                                                                                                                                                            |
-| `event_text`        | Rich HTML body                                                                                                                                                                                                             |
-| `start_offset_days` | Days from today (negative = past, 0 = today, positive = future). When present and numeric, overrides `start`/`end`.                                                                                                        |
-| `start_time`        | `HH:MM:SS` local start time (falls back to `09:00:00`)                                                                                                                                                                     |
-| `duration_minutes`  | Event length in minutes; `event_end = start + duration`                                                                                                                                                                    |
-| `link_groups`       | `;`-separated demo group names to link via `event_audience`                                                                                                                                                                |
-| `attended_fraction` | 0.0–1.0; fraction of each linked group's members to check in. Only applied to past events (`event_end < now`).                                                                                                             |
-| `inactive`          | `true` / `false`                                                                                                                                                                                                           |
-| `external_url`      | Optional external URL                                                                                                                                                                                                      |
-| `calendars`         | `;`-separated `calendars.csv` ids the event is pinned to; empty = on no calendar (shown under "Unpinned events")                                                                                                           |
-| `weekday`           | Optional day name (`Sunday` … `Saturday`). Moves the event to the first such day on or after `start_offset_days`, so a Sunday service lands on a Sunday whatever day the import runs. Rows 7 days apart stay a week apart. |
+Each weekly series uses fixed seeds to keep a core of regulars and rotate other attendees. The importer saves a person-level check-in for each attendee. Upcoming events start with empty attendance.
+
+To explore the seeded history, open **People Reports → Attendance**, choose a date range covering the past 12 weeks, and select **Church Service**. To see one class, select **Sunday School** and the class's group. The report shows weekly headcounts and individual percentages for the chosen scope.
 
 ## Calendars
 
-`calendars.csv` columns: `id`, `name`, `slug`, `description`, `timezone`, `background_color`,
-`foreground_color`, `portal`. A church calendar with the same name is reused, so a repeated import
-adds none. The rows with `portal` = `true` become the calendars the Member Portal shows
-(Admin → Member Portal → Calendars), replacing whatever it showed before. `slug`, `description` and
-`timezone` are not stored.
+The importer reuses church calendars with matching names. Rows in `calendars.csv` with `portal` set to `true` become the calendars shown in the Member Portal. The `id` joins the fixture rows. The database stores the calendar name and colors.
 
-## Volunteer v2 data
+## Volunteer schedules
 
-`volunteers.json` turns into ministries, teams, positions, qualified volunteers, coordinators and
-team leaders, schedules and assignments, built through the volunteer services as the administrator
-running the import.
+`volunteers.json` assigns teams and positions to the demo events. A schedule matches the event type and title, or the linked Sunday School class, within the scheduling horizon. The assignment fixtures reference their schedule's upcoming occurrences by number, starting at 1. The import records assignment and reminder notifications as skipped.
 
-- People are named by their `people.json` email.
-- The first team of a ministry renames the team the ministry is created with.
-- A team with a `class` is linked to that Sunday School class; its teachers are qualified for
-  `teacherPosition`. A ministry with `sundaySchool` is imported only with the _Include Sunday School_
-  option.
-- A schedule follows the events of `eventType` titled `title`, or the events linked to `class`.
-  Its occurrences are generated up to the scheduling horizon, so the events it follows must be
-  within it. `defaults` are the volunteers it assigns to every occurrence.
-- `assignments` name the schedule's occurrence by number, counting from 1, and a `status` of
-  `accepted`, `pending` or `declined` (recorded by the coordinator).
-- A ministry that already exists is skipped, so a repeated import adds no volunteer data.
-- No email is sent for any of it: everything the import queues, and the reminders and
-  unfilled-position alerts the background jobs would queue for it, is recorded as skipped.
-
-## Attendance seeding
-
-`attended_fraction` is used by `DemoDataService::seedEventAttendance()` to create realistic
-mixed attendance for already-ended events:
-
-- Members of the linked groups (via `person2group2role_p2g2r`) are loaded, ordered by person ID.
-- The first `ceil(fraction × memberCount)` distinct persons receive an `event_attend` row with
-  `checkin_date` set (= event end time).
-- **The remaining members receive NO `event_attend` row** — they surface as "Did Not Attend"
-  in PR #8994's card query (`event_attend.event_id IS NULL`).
-- `attended_fraction = 0` or future events: no attendance rows are created.
-
-`attendees.csv` is kept for reference only. Its fictional names/emails do not match `people.json`
-and cannot be linked to real person records; it is not read by the importer.
-
-## Group links
-
-List linked group names from `groups.json` in `link_groups`. The importer creates
-Sunday School classes such as `Angels class` and ministry groups such as `Youth Meeting`
-before it loads events. It logs a warning and skips any link it cannot resolve.
-
-## Notes
-
-- `start`/`end` absolute columns are supported as a fallback when `start_offset_days` is absent
-  or non-numeric (backwards compatibility for custom CSV files).
-- Use `id` or an `external_id` field in your importer to avoid duplicates on repeated imports.
-- The demo has 25 events: 4 past (group-linked, with attendance), 2 today, and 19 future,
-  including four weekly Sunday services and Sunday School classes for the volunteer schedules.
+`attendees.csv` and `locations.csv` are reference fixtures.
