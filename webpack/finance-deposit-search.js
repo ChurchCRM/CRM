@@ -219,24 +219,11 @@ import { confirmAction } from "./common/confirm-action";
     }
 
     $("#addNewDeposit").on("click", () => {
-      var newDeposit = {
+      createDepositRequest({
         depositType: $("#depositType").val(),
         depositComment: $("#depositComment").val(),
         depositDate: $("#depositDate").val(),
-      };
-
-      if (!newDeposit.depositComment.trim()) {
-        confirmAction(
-          i18next.t("Add New Deposit"),
-          i18next.t("You are about to add a new deposit without a comment"),
-          () => {
-            createDepositRequest(newDeposit);
-          },
-          { confirmLabel: i18next.t("Confirm"), cancelLabel: i18next.t("Cancel") },
-        );
-      } else {
-        createDepositRequest(newDeposit);
-      }
+      });
     });
 
     function createDepositRequest(newDeposit) {
