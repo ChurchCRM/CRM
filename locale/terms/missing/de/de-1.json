@@ -1,6 +1,4 @@
 {
-  "Home page opens": "",
-  "Invalid deposit date.": "",
-  "Sign-in choices": "",
-  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": ""
+  "External Person ID can be at most %d characters. This one has %d.": "",
+  "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d.": ""
 }

@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Tydsone en of dit in 'n subgids geïnstalleer is",
   "Tomorrow": "Môre",
   "Understand plugin usage": "Verstaan inpropgebruik",
-  "User names or emails": "Gebruikersname of e-posadresse"
+  "User names or emails": "Gebruikersname of e-posadresse",
+  "A shared email address can't be used to sign in to the member portal": "'n Gedeelde e-posadres kan nie gebruik word om by die lidmaatportaal aan te meld nie",
+  "Home page opens": "Tuisblad open",
+  "Invalid deposit date.": "Ongeldige depositodatum.",
+  "Personal email addresses shared by more than one person": "Persoonlike e-posadresse wat deur meer as een persoon gedeel word",
+  "Select two people to merge": "Kies twee mense om saam te voeg",
+  "Sign-in choices": "Aanmeldkeuses",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Waarheen die webwerfadres iemand neem wat afgemeld is, terwyl lidmaataanmelding aan is. Met lidmaataanmelding af wys dit die aanmeldkeuses."
 }

@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Tijdzone en of het in een subdirectory is geïnstalleerd",
   "Tomorrow": "Morgen",
   "Understand plugin usage": "Plugingebruik begrijpen",
-  "User names or emails": "Gebruikersnamen of e-mailadressen"
+  "User names or emails": "Gebruikersnamen of e-mailadressen",
+  "A shared email address can't be used to sign in to the member portal": "Een gedeeld e-mailadres kan niet worden gebruikt om aan te melden bij het Ledenportaal",
+  "Home page opens": "Startpagina opent",
+  "Invalid deposit date.": "Ongeldige stortingsdatum.",
+  "Personal email addresses shared by more than one person": "Persoonlijke e-mailadressen die door meer dan één persoon worden gedeeld",
+  "Select two people to merge": "Selecteer twee personen om samen te voegen",
+  "Sign-in choices": "Aanmeldkeuzes",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Waar het siteadres iemand naartoe brengt die is afgemeld, terwijl ledenaanmelding aan staat. Met ledenaanmelding uit toont het de aanmeldkeuzes."
 }

@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Fuso horário e se está instalado num subdiretório",
   "Tomorrow": "Amanhã",
   "Understand plugin usage": "Compreender a utilização de plugins",
-  "User names or emails": "Nomes de utilizador ou e-mails"
+  "User names or emails": "Nomes de utilizador ou e-mails",
+  "A shared email address can't be used to sign in to the member portal": "Um endereço de e-mail partilhado não pode ser usado para iniciar sessão no Portal do Membro",
+  "Home page opens": "A página inicial abre",
+  "Invalid deposit date.": "Data do depósito inválida.",
+  "Personal email addresses shared by more than one person": "Endereços de e-mail pessoais partilhados por mais de uma pessoa",
+  "Select two people to merge": "Selecionar duas pessoas para fundir",
+  "Sign-in choices": "Opções de início de sessão",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Para onde o endereço do site leva alguém que terminou a sessão, enquanto o início de sessão de membros está ativado. Com o início de sessão de membros desativado, mostra as opções de início de sessão."
 }

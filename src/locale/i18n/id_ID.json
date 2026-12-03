@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "Zona waktu dan apakah terpasang di subdirektori",
   "Tomorrow": "Besok",
   "Understand plugin usage": "Pahami penggunaan plugin",
-  "User names or emails": "Nama pengguna atau email"
+  "User names or emails": "Nama pengguna atau email",
+  "A shared email address can't be used to sign in to the member portal": "Alamat email yang dipakai bersama tidak dapat digunakan untuk masuk ke Portal Jemaat",
+  "Home page opens": "Halaman beranda terbuka",
+  "Invalid deposit date.": "Tanggal penyetoran tidak valid.",
+  "Personal email addresses shared by more than one person": "Alamat email pribadi yang dipakai bersama oleh lebih dari satu orang",
+  "Select two people to merge": "Pilih dua orang untuk digabungkan",
+  "Sign-in choices": "Pilihan masuk",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Ke mana alamat situs membawa seseorang yang telah keluar, saat masuk anggota aktif. Saat masuk anggota nonaktif, alamat itu menampilkan pilihan masuk."
 }

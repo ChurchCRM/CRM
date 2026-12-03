@@ -7177,5 +7177,12 @@
   "Time zone and whether installed in a subdirectory": "Vremenska zona i je li instalirano u poddirektoriju",
   "Tomorrow": "Sutra",
   "Understand plugin usage": "Razumjeti korištenje dodataka",
-  "User names or emails": "Korisnička imena ili adrese e-pošte"
+  "User names or emails": "Korisnička imena ili adrese e-pošte",
+  "A shared email address can't be used to sign in to the member portal": "Zajednička adresa e-pošte ne može se koristiti za prijavu u Članski portal",
+  "Home page opens": "Početna stranica otvara",
+  "Invalid deposit date.": "Nevažeći datum uplate.",
+  "Personal email addresses shared by more than one person": "Osobne adrese e-pošte koje dijeli više od jedne osobe",
+  "Select two people to merge": "Odaberite dvije osobe za spajanje",
+  "Sign-in choices": "Mogućnosti prijave",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Kamo adresa stranice vodi nekoga tko je odjavljen, dok je prijava članova uključena. Kad je prijava članova isključena, prikazuje mogućnosti prijave."
 }

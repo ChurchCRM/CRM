@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Zeitzone und ob in einem Unterverzeichnis installiert",
   "Tomorrow": "Morgen",
   "Understand plugin usage": "Plugin-Nutzung verstehen",
-  "User names or emails": "Benutzernamen oder E-Mail-Adressen"
+  "User names or emails": "Benutzernamen oder E-Mail-Adressen",
+  "A shared email address can't be used to sign in to the member portal": "Eine geteilte E-Mail-Adresse kann nicht für die Anmeldung im Mitgliederportal verwendet werden",
+  "Home page opens": "Startseite öffnet",
+  "Invalid deposit date.": "Ungültiges Einzahlungsdatum.",
+  "Personal email addresses shared by more than one person": "Persönliche E-Mail-Adressen, die von mehr als einer Person geteilt werden",
+  "Select two people to merge": "Wählen Sie zwei Personen zum Zusammenführen aus",
+  "Sign-in choices": "Anmeldeoptionen",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Wohin die Adresse der Website jemanden führt, der abgemeldet ist, während die Mitgliederanmeldung eingeschaltet ist. Bei ausgeschalteter Mitgliederanmeldung zeigt sie die Anmeldeoptionen an."
 }

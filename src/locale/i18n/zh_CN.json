@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "时区以及是否安装在子目录中",
   "Tomorrow": "明天",
   "Understand plugin usage": "了解插件使用情况",
-  "User names or emails": "用户名或电子邮件"
+  "User names or emails": "用户名或电子邮件",
+  "A shared email address can't be used to sign in to the member portal": "共用的电子邮箱地址不能用于登录会友门户",
+  "Home page opens": "主页打开的页面",
+  "Invalid deposit date.": "无效的存款日期。",
+  "Personal email addresses shared by more than one person": "多人共用的个人电子邮箱地址",
+  "Select two people to merge": "选择两个人进行合并",
+  "Sign-in choices": "登录选项",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "在会友登录开启时，网站地址会将已退出登录的人带到的页面。会友登录关闭时，它会显示登录选项。"
 }

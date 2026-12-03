@@ -51,7 +51,7 @@ class DepositService {
             ->joinWithDonationFund()    // DonationFund is always required — INNER JOIN preserves data-integrity guard
             ->leftJoinWithFamily();      // Family is optional (anonymous donors have no Family row)
         if ($depID) {
-            $query->filterByDepId($depID);
+            $query->filterByDepositPayments((int) $depID);
         }
         $pledges = $query->find();
         $payments = [];
@@ -97,7 +97,7 @@ class DepositService {
                 throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
             }
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
-            $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositDate, $depositComment, $depositClosed, $connection): bool {
+            $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
                 // Only the request whose write moves the stored row from open to closed
                 // announces it, so two saves of the same open deposit fire the hook once.
                 $closing = $depositClosed && DepositQuery::create()
@@ -105,6 +105,7 @@ class DepositService {
                     ->filterByClosed(false)
                     ->update(['Closed' => true], $connection) === 1;
                 $deposit
+                    ->setType($depositType)
                     ->setDate($depositDate)
                     ->setComment($depositComment)
                     ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
@@ -193,6 +194,9 @@ class DepositService {
 
     public function createDeposit(string $depositType, string $depositComment, string $depositDate): Deposit
     {
+        if (DateTimeUtils::parseIsoDate($depositDate) === '') {
+            throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
+        }
         $deposit = new Deposit();
         $deposit->setType($depositType);
         $deposit->setComment(InputUtils::sanitizeAndEscapeText($depositComment));

@@ -1,116 +1,242 @@
 {
   "consolidated-pre-6.0.0": {
-    "versions": ["1.2.14", "1.3.0", "1.3.1", "1.3.2"],
-    "scripts": ["/mysql/upgrade/pre-6.0.0-consolidated.sql", "/mysql/upgrade/2.9.0-InnoDB.php"],
+    "versions": [
+      "1.2.14",
+      "1.3.0",
+      "1.3.1",
+      "1.3.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/pre-6.0.0-consolidated.sql",
+      "/mysql/upgrade/2.9.0-InnoDB.php"
+    ],
     "dbVersion": "6.0.0"
   },
   "pre-6.2.0": {
-    "versions": ["6.0.0", "6.0.1", "6.0.2", "6.1.0"],
-    "scripts": ["/mysql/upgrade/6.2.0.sql"],
+    "versions": [
+      "6.0.0",
+      "6.0.1",
+      "6.0.2",
+      "6.1.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.2.0.sql"
+    ],
     "dbVersion": "6.2.0"
   },
   "pre-6.3.0": {
-    "versions": ["6.2.0"],
-    "scripts": ["/mysql/upgrade/6.3.0.sql"],
+    "versions": [
+      "6.2.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.3.0.sql"
+    ],
     "dbVersion": "6.3.0"
   },
   "pre-6.5.0": {
-    "versions": ["6.3.0", "6.4.0"],
-    "scripts": ["/mysql/upgrade/6.5.0.sql"],
+    "versions": [
+      "6.3.0",
+      "6.4.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.5.0.sql"
+    ],
     "dbVersion": "6.5.0"
   },
   "pre-6.6.0": {
-    "versions": ["6.5.0", "6.5.1", "6.5.2", "6.5.3", "6.5.4"],
-    "scripts": ["/mysql/upgrade/6.6.0.php", "/mysql/upgrade/6.6.0.sql"],
+    "versions": [
+      "6.5.0",
+      "6.5.1",
+      "6.5.2",
+      "6.5.3",
+      "6.5.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.6.0.php",
+      "/mysql/upgrade/6.6.0.sql"
+    ],
     "dbVersion": "6.6.0"
   },
   "pre-6.7.0": {
-    "versions": ["6.6.0", "6.6.1"],
-    "scripts": ["/mysql/upgrade/6.7.0.sql"],
+    "versions": [
+      "6.6.0",
+      "6.6.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/6.7.0.sql"
+    ],
     "dbVersion": "6.7.0"
   },
   "pre-7.0.0": {
-    "versions": ["6.7.0", "6.7.1", "6.7.2", "6.7.3", "6.8.0", "6.8.1"],
-    "scripts": ["/mysql/upgrade/7.0.0.sql"],
+    "versions": [
+      "6.7.0",
+      "6.7.1",
+      "6.7.2",
+      "6.7.3",
+      "6.8.0",
+      "6.8.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.0.0.sql"
+    ],
     "dbVersion": "7.0.0"
   },
   "pre-7.0.2": {
-    "versions": ["7.0.0", "7.0.1"],
-    "scripts": ["/mysql/upgrade/7.0.2-2fa.sql"],
+    "versions": [
+      "7.0.0",
+      "7.0.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.0.2-2fa.sql"
+    ],
     "dbVersion": "7.0.2"
   },
   "pre-7.1.0": {
-    "versions": ["7.0.2", "7.0.3", "7.0.4", "7.0.5"],
-    "scripts": ["/mysql/upgrade/7.1.0-config.sql"],
+    "versions": [
+      "7.0.2",
+      "7.0.3",
+      "7.0.4",
+      "7.0.5"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.1.0-config.sql"
+    ],
     "dbVersion": "7.1.0"
   },
   "pre-7.2.0": {
-    "versions": ["7.1.0", "7.1.1", "7.1.2"],
-    "scripts": ["/mysql/upgrade/7.2.0.sql"],
+    "versions": [
+      "7.1.0",
+      "7.1.1",
+      "7.1.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.2.0.sql"
+    ],
     "dbVersion": "7.2.0"
   },
   "pre-7.3.1": {
-    "versions": ["7.2.0", "7.2.1", "7.2.2", "7.2.3", "7.3.0"],
-    "scripts": ["/mysql/upgrade/7.3.1-cleanup.sql"],
+    "versions": [
+      "7.2.0",
+      "7.2.1",
+      "7.2.2",
+      "7.2.3",
+      "7.3.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.3.1-cleanup.sql"
+    ],
     "dbVersion": "7.3.1"
   },
   "pre-7.4.1": {
-    "versions": ["7.3.1", "7.3.2", "7.3.3", "7.4.0"],
-    "scripts": ["/mysql/upgrade/7.4.2-editself-exclusive.sql"],
+    "versions": [
+      "7.3.1",
+      "7.3.2",
+      "7.3.3",
+      "7.4.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.4.2-editself-exclusive.sql"
+    ],
     "dbVersion": "7.4.1"
   },
   "pre-7.4.3": {
-    "versions": ["7.4.1", "7.4.2"],
-    "scripts": ["/mysql/upgrade/7.4.3.sql"],
+    "versions": [
+      "7.4.1",
+      "7.4.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.4.3.sql"
+    ],
     "dbVersion": "7.4.3"
   },
   "pre-7.5.0": {
-    "versions": ["7.4.3"],
-    "scripts": ["/mysql/upgrade/7.5.0-fundraiser-fields.sql"],
+    "versions": [
+      "7.4.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.5.0-fundraiser-fields.sql"
+    ],
     "dbVersion": "7.5.0"
   },
   "pre-7.5.1": {
-    "versions": ["7.5.0"],
-    "scripts": ["/mysql/upgrade/7.5.1-remove-sMailtoDelimiter.sql"],
+    "versions": [
+      "7.5.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.5.1-remove-sMailtoDelimiter.sql"
+    ],
     "dbVersion": "7.5.1"
   },
   "pre-7.6.0": {
-    "versions": ["7.5.1"],
-    "scripts": ["/mysql/upgrade/7.6.0.sql"],
+    "versions": [
+      "7.5.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.0.sql"
+    ],
     "dbVersion": "7.6.0"
   },
   "pre-7.6.1": {
-    "versions": ["7.6.0"],
-    "scripts": ["/mysql/upgrade/7.6.1-add-anniversary-queries.sql"],
+    "versions": [
+      "7.6.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.1-add-anniversary-queries.sql"
+    ],
     "dbVersion": "7.6.1"
   },
   "pre-7.6.2": {
-    "versions": ["7.6.1"],
-    "scripts": ["/mysql/upgrade/7.6.2-add-missing-fk-indexes.sql"],
+    "versions": [
+      "7.6.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.2-add-missing-fk-indexes.sql"
+    ],
     "dbVersion": "7.6.2"
   },
   "pre-7.6.4": {
-    "versions": ["7.6.2", "7.6.3"],
-    "scripts": ["/mysql/upgrade/7.6.4-pledge-denominations.sql"],
+    "versions": [
+      "7.6.2",
+      "7.6.3"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.6.4-pledge-denominations.sql"
+    ],
     "dbVersion": "7.6.4"
   },
   "pre-7.7.0": {
-    "versions": ["7.6.4"],
-    "scripts": ["/mysql/upgrade/7.7.0.sql"],
+    "versions": [
+      "7.6.4"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.7.0.sql"
+    ],
     "dbVersion": "7.7.0"
   },
   "pre-7.8.0": {
-    "versions": ["7.7.0", "7.7.1"],
-    "scripts": ["/mysql/upgrade/7.8.0.sql"],
+    "versions": [
+      "7.7.0",
+      "7.7.1"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.0.sql"
+    ],
     "dbVersion": "7.8.0"
   },
   "pre-7.8.1": {
-    "versions": ["7.8.0"],
-    "scripts": ["/mysql/upgrade/7.8.1.sql", "/mysql/upgrade/7.8.1.php"],
+    "versions": [
+      "7.8.0"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.1.sql",
+      "/mysql/upgrade/7.8.1.php"
+    ],
     "dbVersion": "7.8.1"
   },
   "pre-7.8.2": {
-    "versions": ["7.8.1"],
+    "versions": [
+      "7.8.1"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.2.sql",
       "/mysql/upgrade/7.8.2-pledge-groupkey-index.sql",
@@ -119,12 +245,19 @@
     "dbVersion": "7.8.2"
   },
   "pre-7.8.3": {
-    "versions": ["7.8.2"],
-    "scripts": ["/mysql/upgrade/7.8.3.sql", "/mysql/upgrade/7.8.3-member-sign-in.sql"],
+    "versions": [
+      "7.8.2"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.3.sql",
+      "/mysql/upgrade/7.8.3-member-sign-in.sql"
+    ],
     "dbVersion": "7.8.3"
   },
   "pre-7.8.4": {
-    "versions": ["7.8.3"],
+    "versions": [
+      "7.8.3"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.4-person-coordinates.sql",
       "/mysql/upgrade/7.8.4-verify-tokens.sql",
@@ -133,7 +266,9 @@
     "dbVersion": "7.8.4"
   },
   "pre-7.8.5": {
-    "versions": ["7.8.4"],
+    "versions": [
+      "7.8.4"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.5-user-settings-cascade.sql",
       "/mysql/upgrade/7.8.5-giving-statement-wording.sql",
@@ -143,7 +278,9 @@
     "dbVersion": "7.8.5"
   },
   "pre-7.8.6": {
-    "versions": ["7.8.5"],
+    "versions": [
+      "7.8.5"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.6-remove-event-notes.sql",
       "/mysql/upgrade/7.8.6-per-user-2fa.sql",
@@ -153,7 +290,9 @@
     "dbVersion": "7.8.6"
   },
   "pre-7.8.7": {
-    "versions": ["7.8.6"],
+    "versions": [
+      "7.8.6"
+    ],
     "scripts": [
       "/mysql/upgrade/7.8.7-recurring-pledges.sql",
       "/mysql/upgrade/7.8.7-remaining-utf8mb4.sql",
@@ -162,16 +301,25 @@
     "dbVersion": "7.8.7"
   },
   "pre-7.8.8": {
-    "versions": ["7.8.7"],
-    "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql"],
+    "versions": [
+      "7.8.7"
+    ],
+    "scripts": [
+      "/mysql/upgrade/7.8.8-role-tables.sql",
+      "/mysql/upgrade/7.8.8-telemetry-tiers.sql"
+    ],
     "dbVersion": "7.8.8"
   },
   "current": {
-    "versions": ["7.8.8"],
+    "versions": [
+      "7.8.8"
+    ],
     "scripts": [
       "/mysql/upgrade/7.9.0-drop-fam-email.sql",
       "/mysql/upgrade/7.9.0-person-external-id.sql",
-      "/mysql/upgrade/7.9.0-family-external-id.sql"
+      "/mysql/upgrade/7.9.0-family-external-id.sql",
+      "/mysql/upgrade/7.9.0-user-sundayschool-dates.sql",
+      "/mysql/upgrade/7.9.0-finance-import-receipts.sql"
     ],
     "dbVersion": "7.9.0"
   }

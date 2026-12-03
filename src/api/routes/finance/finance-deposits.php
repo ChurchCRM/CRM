@@ -35,7 +35,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *         )
      *     ),
      *     @OA\Response(response=200, description="Newly created deposit object"),
-     *     @OA\Response(response=400, description="Invalid or missing deposit type"),
+     *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -47,7 +47,11 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $depositComment = $input['depositComment'] ?? '';
         $depositDate = $input['depositDate'] ?? DateTimeUtils::getTodayDate();
 
-        $deposit = $depositService->createDeposit($depositType, $depositComment, $depositDate);
+        try {
+            $deposit = $depositService->createDeposit($depositType, $depositComment, (string) $depositDate);
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
         return SlimUtils::renderJSON($response, $deposit->toArray());
     })->add(new InputSanitizationMiddleware(['depositComment' => 'text']))
       ->add(new RequestParameterValidationMiddleware(enums: ['depositType' => ['Bank', 'CreditCard', 'BankDraft']]));
@@ -187,7 +191,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *         )
      *     ),
      *     @OA\Response(response=200, description="Updated deposit object"),
-     *     @OA\Response(response=400, description="depositDate is not an ISO date (YYYY-MM-DD)"),
+     *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -195,9 +199,6 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
     $group->post('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $input = $request->getParsedBody();
         $deposit = $request->getAttribute('deposit');
-        // setDeposit() sets the type only when it creates a deposit.
-        $deposit->setType($input['depositType']);
-        $deposit->save();
         $depositService = new DepositService();
         try {
             $depositService->setDeposit(
@@ -213,6 +214,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $deposit->reload();
         return SlimUtils::renderJSON($response, $deposit->toArray());
     })->add(new InputSanitizationMiddleware(['depositComment' => 'text']))
+      ->add(new RequestParameterValidationMiddleware(enums: ['depositType' => ['Bank', 'CreditCard', 'BankDraft']]))
       ->add(DepositMiddleware::class);
 
     /**
@@ -229,7 +231,11 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/{id:[0-9]+}/ofx', function (Request $request, Response $response, array $args): Response {
-        $OFX = $request->getAttribute('deposit')->getOFX();
+        $deposit = $request->getAttribute('deposit');
+        if ($deposit->getPayments()->count() === 0) {
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
+        }
+        $OFX = $deposit->getOFX();
         header($OFX->header);
         return SlimUtils::renderJSON($response, ['content' => $OFX->content]);
     })->add(DepositMiddleware::class);
@@ -258,7 +264,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
                 return $response->withStatus(404);
             }
 
-            return SlimUtils::renderJSON($response->withStatus(404), ['message' => 'No Payments on this Deposit']);
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
 
         $pdf = $request->getMethod() === 'HEAD' ? '' : (new MpdfRenderer())->renderToString('deposit', $report);
@@ -337,10 +343,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $rows = $depositService->getDepositsForExport([$id]);
 
         if (empty($rows)) {
-            return SlimUtils::renderJSON(
-                $response->withStatus(404),
-                ['message' => gettext('No Payments on this Deposit')]
-            );
+            return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
 
         $filename = 'ChurchCRM-Deposit-' . $id . '-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';

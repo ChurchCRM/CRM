@@ -7177,5 +7177,12 @@
   "Time zone and whether installed in a subdirectory": "Fusul orar și dacă este instalat într-un subdirector",
   "Tomorrow": "Mâine",
   "Understand plugin usage": "Înțelegeți utilizarea pluginurilor",
-  "User names or emails": "Nume de utilizator sau e-mailuri"
+  "User names or emails": "Nume de utilizator sau e-mailuri",
+  "A shared email address can't be used to sign in to the member portal": "O adresă de e-mail partajată nu poate fi folosită pentru autentificarea în Portalul membrilor",
+  "Home page opens": "Deschiderea paginii de start",
+  "Invalid deposit date.": "Dată de depozit invalidă.",
+  "Personal email addresses shared by more than one person": "Adrese de e-mail personale partajate de mai mult de o persoană",
+  "Select two people to merge": "Selectați două persoane de fuzionat",
+  "Sign-in choices": "Opțiuni de autentificare",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Unde duce adresa site-ului o persoană deconectată, în timp ce autentificarea membrilor este pornită. Cu autentificarea membrilor oprită, afișează opțiunile de autentificare."
 }

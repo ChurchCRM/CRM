@@ -428,10 +428,65 @@ function formatCustomFieldValue(int $typeId, string $raw)
 }
 
 /**
+ * Find rows whose mapped values cannot be stored, before anything is written.
+ *
+ * Mirrors the import loop: a core field takes the sanitized value of the last
+ * present column mapped to it, and rows without a first and last name are skipped.
+ * Each entry names the spreadsheet row (the header is row 1) and the
+ * column so the administrator can correct the file and import it again.
+ *
+ * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
+ * @param array<string, string> $mapping CSV header => CRM field key
+ * @return list<array{row: int, column: string, field: string, message: string}>
+ */
+function findUnstorableCsvRows(iterable $records, array $mapping): array
+{
+    $relevantMapping = array_filter(
+        $mapping,
+        static fn ($field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID'], true)
+    );
+    if (!in_array('ExternalPersonID', $relevantMapping, true)) {
+        return [];
+    }
+
+    $errors = [];
+    foreach ($records as $offset => $row) {
+        $columnFor = [];
+        foreach ($relevantMapping as $csvHeader => $crmField) {
+            if (isset($row[$csvHeader])) {
+                $columnFor[$crmField] = (string) $csvHeader;
+            }
+        }
+        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
+            continue;
+        }
+        $externalId = csvCoreValue($row, $columnFor, 'ExternalPersonID');
+        if (Person::externalIdFits($externalId)) {
+            continue;
+        }
+        $sourceRow = $offset + 1;
+        $errors[] = [
+            'row'     => $sourceRow,
+            'column'  => $columnFor['ExternalPersonID'],
+            'field'   => 'ExternalPersonID',
+            'message' => sprintf(
+                gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
+                $sourceRow,
+                $columnFor['ExternalPersonID'],
+                mb_strlen($externalId, 'UTF-8'),
+                Person::EXTERNAL_ID_MAX_LENGTH
+            ),
+        ];
+    }
+
+    return $errors;
+}
+
+/**
  * Read the mapped, sanitized core value of a CSV row. As in the import loop,
  * the last column mapped to a field wins.
  *
- * @param array<string, string> $row
+ * @param array<string, string|null> $row
  * @param array<string, string> $columnFor CRM field key => CSV header
  */
 function csvCoreValue(array $row, array $columnFor, string $field): string
@@ -719,14 +774,15 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // Reject the whole file before writing anything, so a bad row never
         // leaves a partial import behind.
         $scan = scanCsvExternalFamilyIds($csv->getRecords(), $mapping);
-        if ($scan['rowErrors'] !== []) {
+        $rowErrors = array_merge(findUnstorableCsvRows($csv->getRecords(), $mapping), $scan['rowErrors']);
+        if ($rowErrors !== []) {
             @unlink($tmpPath);
 
             return SlimUtils::renderErrorJSON(
                 $response,
                 gettext('Nothing was imported. Correct these rows in your file and upload it again.')
-                    . ' ' . implode(' ', array_column($scan['rowErrors'], 'message')),
-                ['rowErrors' => $scan['rowErrors']],
+                    . ' ' . implode(' ', array_column($rowErrors, 'message')),
+                ['rowErrors' => $rowErrors],
                 400,
                 null,
                 $request,

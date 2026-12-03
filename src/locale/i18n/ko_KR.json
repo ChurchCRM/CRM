@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "시간대 및 하위 디렉터리에 설치되었는지 여부",
   "Tomorrow": "내일",
   "Understand plugin usage": "플러그인 사용 현황 이해",
-  "User names or emails": "사용자 이름 또는 이메일"
+  "User names or emails": "사용자 이름 또는 이메일",
+  "A shared email address can't be used to sign in to the member portal": "공유 이메일 주소는 교인 포털 로그인에 사용할 수 없습니다",
+  "Home page opens": "홈페이지가 열리는 페이지",
+  "Invalid deposit date.": "잘못된 입금 날짜입니다.",
+  "Personal email addresses shared by more than one person": "한 사람 이상이 공유하는 개인 이메일 주소",
+  "Select two people to merge": "병합할 두 사람을 선택하세요",
+  "Sign-in choices": "로그인 선택 항목",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "교인 로그인이 켜져 있을 때 사이트 주소가 로그아웃한 사람을 데려가는 곳입니다. 교인 로그인이 꺼져 있으면 로그인 선택 항목이 표시됩니다."
 }
