@@ -745,16 +745,6 @@
         <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
         <column name="usr_TwoFactorAuthGracePeriodStart" phpName="TwoFactorAuthGracePeriodStart" type="TIMESTAMP" />
         <column name="usr_TwoFactorAuthRequired" phpName="TwoFactorAuthRequired" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="An administrator requires this user to use 2FA, even when bRequire2FA is off (#9690)"/>
-        <column name="usr_CalStart" phpName="CalStart" type="DATE"/>
-        <column name="usr_CalEnd" phpName="CalEnd" type="DATE"/>
-        <column name="usr_CalNoSchool1" phpName="CalNoSchool1" type="DATE"/>
-        <column name="usr_CalNoSchool2" phpName="CalNoSchool2" type="DATE"/>
-        <column name="usr_CalNoSchool3" phpName="CalNoSchool3" type="DATE"/>
-        <column name="usr_CalNoSchool4" phpName="CalNoSchool4" type="DATE"/>
-        <column name="usr_CalNoSchool5" phpName="CalNoSchool5" type="DATE"/>
-        <column name="usr_CalNoSchool6" phpName="CalNoSchool6" type="DATE"/>
-        <column name="usr_CalNoSchool7" phpName="CalNoSchool7" type="DATE"/>
-        <column name="usr_CalNoSchool8" phpName="CalNoSchool8" type="DATE"/>
         <column name="usr_SearchFamily" phpName="Searchfamily" type="TINYINT" size="3"/>
         <!-- Member Portal (#9864): when this account last opened a portal page.
              Stamped by PortalAccessMiddleware at most once every five minutes,
