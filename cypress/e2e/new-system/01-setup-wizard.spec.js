@@ -270,6 +270,26 @@ describe('01 - Setup Wizard', () => {
             cy.get('#LOCALE').should('have.value', 'zh_TW');
         });
 
+        it('lays out the wizard right to left for a right-to-left language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'ar-EG,ar;q=0.9,en;q=0.8' } });
+            cy.get('#LOCALE').should('have.value', 'ar_EG');
+            cy.get('html').should('have.attr', 'dir', 'rtl');
+            cy.get('html').should('have.attr', 'lang', 'ar-EG');
+            cy.get('link[href*="/skin/v2/setup-rtl.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'RTL stylesheet loaded').to.not.equal(null);
+            });
+            cy.get('#setup-url-display').should('have.attr', 'dir', 'ltr');
+        });
+
+        it('keeps the wizard left to right for a left-to-right language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'en_US');
+            cy.get('html').should('not.have.attr', 'dir');
+            cy.get('link[href*="/skin/v2/setup.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'LTR stylesheet loaded').to.not.equal(null);
+            });
+        });
+
         it('installs with the browser locale and opens the localized first login', () => {
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
