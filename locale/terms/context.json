@@ -16,15 +16,6 @@
   "Bring in pledges or giving history after your families are in ChurchCRM.": [
     "src/admin/views/get-started.php:96"
   ],
-  "Cannot execute query.": [
-    "src/ChurchCRM/Utils/FunctionsUtils.php:28",
-    "src/ChurchCRM/Utils/FunctionsUtils.php:30",
-    "src/ChurchCRM/Utils/FunctionsUtils.php:78"
-  ],
-  "Cannot prepare query.": [
-    "src/ChurchCRM/Utils/FunctionsUtils.php:60",
-    "src/ChurchCRM/Utils/FunctionsUtils.php:62"
-  ],
   "Choose a column": [
     "src/admin/views/finance-import.php:118"
   ],
