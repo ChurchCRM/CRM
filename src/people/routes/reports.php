@@ -63,6 +63,7 @@ function getPeopleReportsIndex(Request $request, Response $response, array $args
         $cleanupLinks[] = [
             'href' => '/people/email/duplicate',
             'title' => gettext('Duplicate Emails'),
+            'description' => gettext("A shared email address can't be used to sign in to the member portal"),
         ];
         $cleanupLinks[] = [
             'href' => '/people/email/missing',
