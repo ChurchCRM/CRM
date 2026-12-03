@@ -45,4 +45,45 @@ describe("Community Feedback", () => {
         cy.get("#communityFeedbackList .card").should("have.length", 1);
         cy.get(".col-lg-4").contains("How to respond");
     });
+
+    it("shows selected-for-build topics in their own section, without a vote link", () => {
+        cy.intercept("GET", "**/api/community-feedback", {
+            statusCode: 200,
+            body: {
+                count: 2,
+                items: [
+                    {
+                        id: "voting-sample",
+                        title: "Voting topic",
+                        summary: "Still open for votes",
+                        category: "Feature Proposal",
+                        discussionUrl: "https://github.com/ChurchCRM/CRM/discussions/1",
+                        expiresAt: null,
+                    },
+                    {
+                        id: "selected-sample",
+                        title: "Selected topic",
+                        summary: "This one is locked and being built",
+                        stage: "selected",
+                        trackingUrl: "https://github.com/ChurchCRM/CRM/issues/12367",
+                        statusNote: "Being built now",
+                        expiresAt: null,
+                    },
+                ],
+            },
+        }).as("feedback");
+        cy.visit("/v2/community-feedback");
+        cy.wait("@feedback");
+        cy.contains("Help us choose what's next");
+        cy.contains("Selected for build");
+        cy.get("#communityFeedbackList .card").should("have.length", 2);
+        cy.contains(".card", "Selected topic").within(() => {
+            cy.contains("Being built now");
+            cy.get('a[href="https://github.com/ChurchCRM/CRM/issues/12367"]').should("contain", "See the work");
+            cy.contains("Review and vote").should("not.exist");
+        });
+        cy.contains(".card", "Voting topic").within(() => {
+            cy.get('a[href="https://github.com/ChurchCRM/CRM/discussions/1"]').should("contain", "Review and vote");
+        });
+    });
 });
