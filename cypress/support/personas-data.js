@@ -43,6 +43,11 @@ export const PERSONAS = {
         login: { usernameKey: "nofinance.username", passwordKey: "nofinance.password" },
         flags: "Add Records, Edit Records, Manage My Ministries",
     },
+    "email-only-staff": {
+        principal: "staff",
+        login: { username: "email.cleanup@example.com", password: SEED_PASSWORD },
+        flags: "Email",
+    },
     "finance-only": {
         principal: "staff",
         apiKey: "finance.only.api.key",

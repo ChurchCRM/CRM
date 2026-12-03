@@ -76,6 +76,7 @@ $memberPortalHandler = function (Request $request, Response $response): Response
         // The Sign-in tab (member sign-in design §11.1).
         'signIn' => [
             'values' => $signInSettings->values(),
+            'webRootChoices' => SystemConfig::getChoices('sWebRootLanding'),
             'tooltips' => $signInTooltips,
             'emailProblem' => $signInSettings->emailProblem(),
             'passkeyProblem' => $signInSettings->passkeyProblem(),
