@@ -9,6 +9,8 @@ use ChurchCRM\Service\ChurchLogoService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Twig\GettextExtension;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 use RuntimeException;
 use Twig\Environment;
@@ -16,6 +18,9 @@ use Twig\Loader\FilesystemLoader;
 
 class MpdfRenderer
 {
+    // mPDF caches glyph data by family name. Advance this when the bundled fonts change.
+    private const FONT_CACHE_VERSION = '1';
+
     private Environment $twig;
 
     public function __construct(?Environment $twig = null)
@@ -135,7 +140,21 @@ class MpdfRenderer
 
     public static function createDocument(array $options): Mpdf
     {
-        return new Mpdf(['tempDir' => self::temporaryDirectory((string) SystemConfig::getValue('sPDFTempDir'))] + $options);
+        $fontData = (new FontVariables())->getDefaults()['fontdata'];
+        $fontDir = (new ConfigVariables())->getDefaults()['fontDir'];
+
+        // mPDF's language mapper uses these family names for Korean and Egyptian.
+        $fontData['unbatang']['R'] = 'ChurchCRMHangul-Regular.ttf';
+        $fontData['unbatang']['useOTL'] = 0xFF;
+        // The Egyptian face's Latin layout uses lookup flags that mPDF cannot parse.
+        $fontData['aegyptus'] = ['R' => 'NotoSansEgyptianHieroglyphs-Regular.ttf'];
+
+        return new Mpdf([
+            'tempDir' => self::temporaryDirectory((string) SystemConfig::getValue('sPDFTempDir')),
+        ] + $options + [
+            'fontDir' => [...$fontDir, __DIR__ . '/../../fonts/reports'],
+            'fontdata' => $fontData,
+        ]);
     }
 
     public static function temporaryDirectory(string $configured): string
@@ -152,7 +171,8 @@ class MpdfRenderer
         }
 
         $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
-        $directory = $temporaryRoot . '/churchcrm-mpdf-' . substr(hash('sha256', $documentRoot . "\0" . $account), 0, 24);
+        $cacheKey = implode("\0", [$documentRoot, $account, self::FONT_CACHE_VERSION]);
+        $directory = $temporaryRoot . '/churchcrm-mpdf-' . substr(hash('sha256', $cacheKey), 0, 24);
         if (is_link($directory)
             || (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory))) {
             throw new RuntimeException(gettext('Cannot create private PDF temporary storage in the selected directory.'));

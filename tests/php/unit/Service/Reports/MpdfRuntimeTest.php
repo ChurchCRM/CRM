@@ -29,6 +29,22 @@ Assert::same(215.9, round($portrait->w, 1));
 Assert::same(279.4, round($landscape->w, 1));
 Assert::false(class_exists('FPDF'));
 
+foreach ([
+    ['en', 'Élodie O’Connor', ['DejaVuSerifCondensed']],
+    ['en', '张伟 陳淑華 髙橋さくら 𠮷', ['Sun-ExtA', 'Sun-ExtB']],
+    ['ko', '김하늘 金 ퟋ', ['ChurchCRMHangul-Regular', 'Sun-ExtA']],
+    ['en', '𓁹𓂀', ['NotoSansEgyptianHieroglyphs-Regular']],
+    ['ar', 'مريم الخوري', ['XBRiyaz']],
+    ['hi', 'अंजली शर्मा', ['FreeSerif']],
+] as [$locale, $name, $fonts]) {
+    $document = $make->invoke(new MpdfRenderer());
+    $document->WriteHTML('<html lang="' . $locale . '"><p>' . $name . '</p></html>');
+    $bytes = $document->Output('', 'S');
+    foreach ($fonts as $font) {
+        Assert::match('~/BaseFont /\w+\+' . preg_quote($font, '~') . '\s~', $bytes);
+    }
+}
+
 foreach (['Letter-L' => [139.7, 215.9], 'A4-L' => [148.5, 210.0]] as $format => [$width, $height]) {
     $input = MpdfRenderer::createDocument(['mode' => 'utf-8', 'format' => [$width, $height]]);
     for ($page = 1; $page <= 5; $page++) {

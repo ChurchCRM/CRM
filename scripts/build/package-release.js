@@ -62,6 +62,8 @@ const ignore = [
   'Include/SystemID.php',
   'Include/cache/**',
   'vendor/mpdf/mpdf/tmp/**',
+  'vendor/mpdf/mpdf/ttfonts/Aegyptus.otf',
+  'vendor/mpdf/mpdf/ttfonts/UnBatang_0613.ttf',
   'integrityCheck.json',
   'logs/*.log',
   'vendor/endroid/qr-code/assets/fonts/noto_sans.otf',
