@@ -2948,9 +2948,9 @@ Only three globs are wired into a Cypress config (F32):
 
 | Directory | Config | CI leg |
 |---|---|---|
-| `cypress/e2e/api/**/*.spec.js` | `docker.config.ts` | `test-root` / `test-subdir`, `test-type.name == api` |
+| `cypress/e2e/api/**/*.spec.js` | `docker.config.ts` | `test-api-root` (quick); `test-suite`, `api-shard-*` (full) |
 | `cypress/e2e/ui/**/*.spec.js` | `docker.config.ts` locally, `docker-ui.config.ts` in CI | `ui-shard-{0,1,2}`, PHP 8.4 |
-| `cypress/e2e/ui-admin/**/*.spec.js` | `docker-admin.config.ts` | `test-type.name == admin-ui` |
+| `cypress/e2e/ui-admin/**/*.spec.js` | `docker-admin.config.ts` | `test-admin-ui-root` (quick); `test-suite`, `admin-ui-shard-*` (full) |
 
 > V2 specs live under `cypress/e2e/api/private/...`, `cypress/e2e/ui/` or `cypress/e2e/ui-admin/`:
 > a directory no `specPattern` matches never runs, and `npm run lint` fails on one.
@@ -3045,7 +3045,7 @@ an emailed code (`cypress/support/member-session.js`); there are no self-service
 - `cy.request()` rotates the PHP session cookie and silently invalidates a cached `cy.session()`.
   The order is **API setup → `freshAdminLogin()` → UI assertions → teardown API calls**. API-only
   specs need no login at all.
-- `cy.intercept()` patterns must start `**/` — `test-subdir` runs the whole suite at `/churchcrm/`.
+- `cy.intercept()` patterns must start `**/` — the `test-suite` subdir cells run the whole suite at `/churchcrm/`.
 - `x-api-key` authenticates Slim MVC pages (`/event`, `/ministries`, `/v2`), so a pure `cy.request()`
   can assert their status codes — but **not** `/people/*` or any root `.php` page: those
   require `Include/PageInit.php`, whose `ensureAuthentication()` runs at file-load time before any
