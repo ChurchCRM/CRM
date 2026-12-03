@@ -33,7 +33,12 @@ $group->get('/giving', function (Request $request, Response $response) use ($por
     $givingYears = [];
     if ($family && $isHousehold) {
         foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
+            $giftYear = FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'));
+            $givingYears[$giftYear] = true;
+            // A gift can be dated before the family record was created.
+            if ($giftYear < $firstYear) {
+                $firstYear = $giftYear;
+            }
         }
     }
     $years = [];

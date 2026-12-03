@@ -55,11 +55,13 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
     $group->post('/', function (Request $request, Response $response, array $args): Response {
         $payment = (object) $request->getParsedBody();
         $financialService = new FinancialService();
+        try {
+            $created = $financialService->submitPledgeOrPayment($payment);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        }
 
-        return SlimUtils::renderJSON(
-            $response,
-            ['payment' => $financialService->submitPledgeOrPayment($payment)]
-        );
+        return SlimUtils::renderJSON($response, ['payment' => $created]);
     });
 
     /**

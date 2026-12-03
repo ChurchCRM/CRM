@@ -6,6 +6,7 @@ use ChurchCRM\Authorization\Decision;
 use ChurchCRM\Authorization\Scope;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PortalGrant;
@@ -25,6 +26,7 @@ use DateTimeImmutable;
 use DomainException;
 use InvalidArgumentException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 
 /**
  * Portal permissions an administrator gives one person (member sign-in design
@@ -103,7 +105,10 @@ final class PortalGrantService
             ->setGrantedByUserId((int) $actor->getId())
             ->setGrantedAt($now);
         SignInAudit::withChange(
-            static fn () => $grant->save(),
+            function () use ($grant, $scope): void {
+                $this->lockFamilyScope((string) $scope->type, (int) $scope->id, true);
+                $grant->save();
+            },
             static fn (): ?int => SignInAudit::record(
                 SignInAuditEvent::GRANT_ADDED,
                 $personId,
@@ -128,11 +133,32 @@ final class PortalGrantService
         }
 
         $detail = self::auditDetail($grant);
+        $scopeType = (string) $grant->getScopeType();
+        $scopeId = (int) $grant->getScopeId();
         SignInAudit::withChange(
-            static fn () => $grant->delete(),
+            function () use ($grant, $scopeType, $scopeId): void {
+                $this->lockFamilyScope($scopeType, $scopeId, false);
+                $grant->delete();
+            },
             static fn (): ?int => SignInAudit::record(SignInAuditEvent::GRANT_REMOVED, $personId, actorUserId: (int) $actor->getId(), detail: $detail),
         );
         PortalAuthorizationService::forget($personId);
+    }
+
+    /**
+     * A family merge holds the family row until it finishes. A family-scoped permission waits
+     * on that row, so it cannot be given to a family the merge has removed.
+     */
+    private function lockFamilyScope(string $scopeType, int $scopeId, bool $requireFamily): void
+    {
+        if ($scopeType !== Scope::FAMILY || $scopeId <= 0) {
+            return;
+        }
+        $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+        PersonDeletionService::lockFamily($scopeId, $connection);
+        if ($requireFamily && !FamilyQuery::create()->filterById($scopeId)->exists($connection)) {
+            throw new InvalidArgumentException(gettext('That family no longer exists.'));
+        }
     }
 
     /**

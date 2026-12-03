@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authorization\Scope;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\FamilyMergeBlockedException;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
@@ -15,6 +16,9 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\PortalGrant;
+use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
+use ChurchCRM\Portal\Permissions\PortalCapabilityRegistry;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -88,7 +92,7 @@ final class FamilyMergeService
         }
 
         $customFields = new CustomFieldService();
-        $custom = $customFields->compareFamilyValues($winnerId, $duplicateId);
+        $custom = $customFields->compareFamilyValues($winnerId, $duplicateId, $con);
         foreach ($custom['conflicts'] as $field) {
             $conflicts[] = ['key' => 'custom:' . $field['id'], 'label' => $field['name'], 'winner' => $field['winner'], 'duplicate' => $field['duplicate']];
         }
@@ -99,9 +103,24 @@ final class FamilyMergeService
         foreach ($this->propertyConflicts($winnerId, $duplicateId, $con) as $propertyId => [$name, $winnerValue, $duplicateValue]) {
             $conflicts[] = ['key' => 'property:' . $propertyId, 'label' => sprintf(gettext('Property: %s'), $name), 'winner' => $winnerValue, 'duplicate' => $duplicateValue];
         }
+        $photo = $this->photoConflict($winner, $duplicate);
+        if ($photo !== null) {
+            $conflicts[] = $photo;
+        }
+        $portalGrants = $this->portalGrantConflicts($duplicateId, $con);
+        foreach ($portalGrants as $grant) {
+            $conflicts[] = $grant;
+        }
 
         $winnerMembers = $this->members($winnerId, $con);
         $duplicateMembers = $this->members($duplicateId, $con);
+        $warnings = $this->warnings($winner, $duplicate, $winnerMembers, $duplicateMembers);
+        if ($photo !== null) {
+            $warnings[] = gettext('Both families have a photo. The photo you do not keep is removed.');
+        }
+        if ($portalGrants !== []) {
+            $warnings[] = gettext('A portal permission that names the duplicate family stops working unless you move it. Moving it covers the kept family, including people and records that were only in the kept family.');
+        }
 
         $plan = [
             'winner' => $this->summary($winner, count($winnerMembers)),
@@ -117,10 +136,14 @@ final class FamilyMergeService
             ], $duplicateMembers),
             'samePeople' => $this->samePeople($winnerMembers, $duplicateMembers),
             'moves' => $this->moveCounts($winner, $duplicate, $duplicateMembers, $con),
-            'warnings' => $this->warnings($winner, $duplicate, $winnerMembers, $duplicateMembers),
+            'warnings' => $warnings,
         ];
         $plan['planHash'] = self::hashPlan($plan, [
-            'custom' => [$customFields->getFamilyValues($winnerId), $customFields->getFamilyValues($duplicateId)],
+            'custom' => [$customFields->getFamilyValues($winnerId, $con), $customFields->getFamilyValues($duplicateId, $con)],
+            'paymentIds' => [
+                [trim((string) $winner->getScanCheck()), trim((string) $winner->getScanCredit())],
+                [trim((string) $duplicate->getScanCheck()), trim((string) $duplicate->getScanCredit())],
+            ],
         ]);
 
         return $plan;
@@ -128,8 +151,8 @@ final class FamilyMergeService
 
     /**
      * Fingerprint of everything the confirmation shows about the outcome: values, fills, the
-     * member list, counts and warnings, plus the stored custom field values behind them. A
-     * merge runs only against the same plan.
+     * member list, counts and warnings, the stored custom field values, and the raw scanned
+     * check and card values behind the masked preview. A merge runs only against the same plan.
      *
      * @param array<string, mixed> $plan
      * @param array<string, mixed> $stored
@@ -167,6 +190,10 @@ final class FamilyMergeService
         $changed = gettext('The two families changed since the confirmation was shown. Review the merge again.');
         $pooling = Propel::isInstancePoolingEnabled();
         Propel::disableInstancePooling();
+        $photoStaged = false;
+        $duplicatePhoto = null;
+        $duplicateHasPhoto = false;
+        $moves = [];
         $con->beginTransaction();
         try {
             // Family rows first, then their members: the order note writers and deletion use.
@@ -179,6 +206,10 @@ final class FamilyMergeService
                 array_map('intval', PersonQuery::create()->filterByFamId($familyIds, Criteria::IN)->select(['Id'])->find($con)->toArray()),
                 $con,
             );
+            $customFields = new CustomFieldService();
+            foreach ($familyIds as $familyId) {
+                $customFields->lockFamilyValues($familyId, $con);
+            }
 
             $winner = FamilyQuery::create()->findPk($winnerId, $con);
             $duplicate = FamilyQuery::create()->findPk($duplicateId, $con);
@@ -204,12 +235,15 @@ final class FamilyMergeService
                 }
                 $taken[] = (string) $key;
             }
-            $photo = $duplicate->getPhoto();
+            $duplicatePhoto = $duplicate->getPhoto();
+            $winnerHasPhoto = $winner->getPhoto()?->hasUploadedPhoto() === true;
+            $duplicateHasPhoto = $duplicatePhoto?->hasUploadedPhoto() === true;
 
             $this->mergeProfile($winner, $duplicate, $taken, $actorId, $con);
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
             $this->moveMembers($winnerId, $duplicateId, $actorId, $con);
             $this->moveHistory($winnerId, $duplicateId, $actorId, $con);
+            $this->applyPortalGrants($winnerId, $duplicateId, $plan, $taken, $con);
 
             $this->writeAuditNote($winner, $duplicate, $plan, $taken, $actorId, $con);
 
@@ -219,8 +253,21 @@ final class FamilyMergeService
             // FAMILY_DELETED fires from Family::postDelete(), as for any other family removal.
             $duplicate->delete($con);
 
+            // Copy before commit. A failed copy rolls the merge back and leaves both photos in place.
+            $takePhoto = in_array('family:Photo', $taken, true);
+            if ($duplicatePhoto !== null && $duplicateHasPhoto && (!$winnerHasPhoto || $takePhoto)) {
+                if (!$duplicatePhoto->stageCopyOnto($winnerId)) {
+                    throw new FamilyMergeBlockedException(gettext('The family photo could not be copied. Nothing was changed.'));
+                }
+                $photoStaged = true;
+            }
+
+            $moves = $plan['moves'];
             $con->commit();
         } catch (\Throwable $e) {
+            if ($photoStaged && $duplicatePhoto !== null) {
+                $duplicatePhoto->restoreStagedCopy();
+            }
             $con->rollBack();
             throw $e;
         } finally {
@@ -229,14 +276,19 @@ final class FamilyMergeService
             }
         }
 
-        // Files cannot roll back, so the photo moves only after the merge has committed. The
-        // winner's own photo is kept; then the duplicate's is removed.
-        if ($photo !== null && !$photo->moveTo($winnerId)) {
-            LoggerUtils::getAppLogger()->error('Merged family photo could not be moved; it stays under the removed id', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId]);
+        if ($duplicateHasPhoto && $duplicatePhoto !== null) {
+            $source = $duplicatePhoto->getPhotoURI();
+            $duplicatePhoto->delete();
+            if ($source !== null && is_file($source)) {
+                LoggerUtils::getAppLogger()->error('Merged family photo could not be removed; the file remains', ['path' => $source, 'winnerId' => $winnerId, 'duplicateId' => $duplicateId]);
+            }
+        }
+        if ($photoStaged && $duplicatePhoto !== null) {
+            $duplicatePhoto->discardStagedBackup();
         }
         LoggerUtils::getAppLogger()->info('Family records merged', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId, 'actorId' => $actorId]);
 
-        return $plan['moves'];
+        return $moves;
     }
 
     /**
@@ -259,6 +311,7 @@ final class FamilyMergeService
             'SendNewsletter' => [gettext('Send Newsletter'), ['SendNewsletter']],
             'ScanCheck' => [gettext('Scanned check'), ['ScanCheck']],
             'ScanCredit' => [gettext('Scanned card'), ['ScanCredit']],
+            'ExternalId' => [gettext('External Family ID'), ['ExternalId']],
         ];
     }
 
@@ -279,8 +332,12 @@ final class FamilyMergeService
                 $value = $value ? '1' : '';
             }
             $value = trim((string) $value);
-            // 0 is a blank envelope; FALSE is the newsletter default.
-            $parts[] = $value === '0' || $value === 'FALSE' ? '' : $value;
+            if ($column === 'SendNewsletter') {
+                $parts[] = strtoupper($value) === 'TRUE' ? 'TRUE' : 'FALSE';
+                continue;
+            }
+            // 0 is a blank envelope. Newsletter FALSE is a stored choice, handled above.
+            $parts[] = $value === '0' ? '' : $value;
         }
 
         return implode('', $parts) === '' ? '' : implode("\x1F", $parts);
@@ -500,7 +557,7 @@ final class FamilyMergeService
                 $customTaken[] = substr($key, 7);
             }
         }
-        (new CustomFieldService())->mergeFamilyValues((int) $winner->getId(), (int) $duplicate->getId(), $customTaken);
+        (new CustomFieldService())->mergeFamilyValues((int) $winner->getId(), (int) $duplicate->getId(), $customTaken, $con);
     }
 
     /**
@@ -580,8 +637,132 @@ final class FamilyMergeService
             || FamilyEmailMoveQuery::create()->filterByFamilyId($duplicateId)->exists($con)) {
             $left[] = gettext('Email History');
         }
+        if (PortalGrantQuery::create()->filterByScopeType(Scope::FAMILY)->filterByScopeId($duplicateId)->exists($con)) {
+            $left[] = gettext('Portal permissions');
+        }
         if ($left !== []) {
             throw new FamilyMergeBlockedException(sprintf(gettext('The merge stopped because records still point at the duplicate family: %s. Nothing was changed.'), implode(', ', $left)));
+        }
+    }
+
+    /**
+     * @return array{key: string, label: string, winner: string, duplicate: string}|null
+     */
+    private function photoConflict(Family $winner, Family $duplicate): ?array
+    {
+        $winnerPhoto = $winner->getPhoto();
+        $duplicatePhoto = $duplicate->getPhoto();
+        if ($winnerPhoto === null || $duplicatePhoto === null || !$winnerPhoto->hasUploadedPhoto() || !$duplicatePhoto->hasUploadedPhoto()) {
+            return null;
+        }
+
+        return [
+            'key' => 'family:Photo',
+            'label' => gettext('Photo'),
+            'winner' => gettext('Keep this photo'),
+            'duplicate' => gettext("Use the duplicate family's photo"),
+        ];
+    }
+
+    /**
+     * Active portal permissions that name the duplicate family. The kept value drops the
+     * permission. Choosing the duplicate moves it onto the kept family, which then covers
+     * that family's other members and records.
+     *
+     * @return list<array{key: string, label: string, winner: string, duplicate: string}>
+     */
+    private function portalGrantConflicts(int $duplicateId, ?ConnectionInterface $con): array
+    {
+        $conflicts = [];
+        foreach ($this->portalGrants($duplicateId, $con) as $grant) {
+            if (!$this->grantIsActive($grant)) {
+                continue;
+            }
+            $capability = PortalCapabilityRegistry::get((string) $grant->getCapability());
+            $person = $con === null ? $grant->getPerson() : $grant->getPerson($con);
+            $conflicts[] = [
+                'key' => 'portal:' . (int) $grant->getId(),
+                'label' => sprintf(gettext('Portal permission for %s'), $person?->getFullName() ?? ('#' . (int) $grant->getPersonId())),
+                'winner' => gettext('Stops working'),
+                'duplicate' => $capability?->label ?? (string) $grant->getCapability(),
+            ];
+        }
+
+        return $conflicts;
+    }
+
+    /**
+     * @return list<PortalGrant>
+     */
+    private function portalGrants(int $familyId, ?ConnectionInterface $con): array
+    {
+        $grants = [];
+        $query = PortalGrantQuery::create()->filterByScopeType(Scope::FAMILY)->filterByScopeId($familyId)->orderById();
+        if ($con !== null && $con->inTransaction()) {
+            $query->lockForUpdate();
+        }
+        foreach ($query->find($con) as $grant) {
+            $grants[] = $grant;
+        }
+
+        return $grants;
+    }
+
+    private function grantIsActive(PortalGrant $grant): bool
+    {
+        $endsAt = $grant->getEndsAt('Y-m-d H:i:s');
+        if ($endsAt === null || $endsAt === '') {
+            return true;
+        }
+        // Same comparison the portal uses: the stored clock, not an absolute instant.
+        $now = (new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone()))->format('Y-m-d H:i:s');
+
+        return $endsAt > $now;
+    }
+
+    /**
+     * @param array<string, mixed> $plan
+     * @param list<string> $taken
+     */
+    private function applyPortalGrants(int $winnerId, int $duplicateId, array $plan, array $taken, ConnectionInterface $con): void
+    {
+        $planned = [];
+        foreach ($plan['conflicts'] as $conflict) {
+            if (str_starts_with($conflict['key'], 'portal:')) {
+                $planned[] = (int) substr($conflict['key'], 7);
+            }
+        }
+        sort($planned);
+
+        $grants = $this->portalGrants($duplicateId, $con);
+        $active = [];
+        foreach ($grants as $grant) {
+            if ($this->grantIsActive($grant)) {
+                $active[] = (int) $grant->getId();
+            }
+        }
+        sort($active);
+        if ($planned !== $active) {
+            throw new FamilyMergeBlockedException(gettext('The two families changed since the confirmation was shown. Review the merge again.'));
+        }
+
+        foreach ($grants as $grant) {
+            $move = $this->grantIsActive($grant) && in_array('portal:' . (int) $grant->getId(), $taken, true);
+            if (!$move) {
+                $grant->delete($con);
+                continue;
+            }
+            $already = PortalGrantQuery::create()
+                ->filterByPersonId($grant->getPersonId())
+                ->filterByCapability($grant->getCapability())
+                ->filterByScopeType(Scope::FAMILY)
+                ->filterByScopeId($winnerId)
+                ->exists($con);
+            if ($already) {
+                $grant->delete($con);
+                continue;
+            }
+            $grant->setScopeId($winnerId)->save($con);
         }
     }
 
@@ -592,21 +773,31 @@ final class FamilyMergeService
     private function writeAuditNote(Family $winner, Family $duplicate, array $plan, array $taken, int $actorId, ConnectionInterface $con): void
     {
         $actor = PersonQuery::create()->findPk($actorId, $con);
-        $lines = [sprintf(
+        $intro = sprintf(
             gettext('%1$s merged the duplicate family %2$s (#%3$d) into this family.'),
             $actor?->getFullName() ?? (string) $actorId,
             (string) $duplicate->getName(),
             (int) $duplicate->getId()
-        )];
+        );
+        $public = [$intro];
         if ($plan['members'] !== []) {
-            $lines[] = sprintf(gettext('Members moved: %s'), implode(', ', array_column($plan['members'], 'name')));
+            $public[] = sprintf(gettext('Members moved: %s'), implode(', ', array_column($plan['members'], 'name')));
         }
-        if ($plan['moves'] === []) {
-            $lines[] = gettext('Nothing else moved.');
-        }
+        $private = [];
+        $publicMoves = 0;
         foreach ($plan['moves'] as $move) {
-            $lines[] = sprintf('%s: %d', $move['label'], $move['count']);
+            $line = sprintf('%s: %d', $move['label'], $move['count']);
+            if ($this->moveIsRestricted($move['label'])) {
+                $private[] = $line;
+            } else {
+                $public[] = $line;
+                $publicMoves++;
+            }
         }
+        if ($publicMoves === 0 && $private === [] && $plan['members'] === []) {
+            $public[] = gettext('Nothing else moved.');
+        }
+
         $takenLabels = [];
         foreach ($plan['conflicts'] as $conflict) {
             if (in_array($conflict['key'], $taken, true)) {
@@ -615,13 +806,36 @@ final class FamilyMergeService
         }
         $takenLabels = [...$takenLabels, ...array_column($plan['fills'], 'label')];
         if ($takenLabels !== []) {
-            $lines[] = sprintf(gettext('Values taken from the duplicate family: %s'), implode(', ', $takenLabels));
+            $private[] = sprintf(gettext('Values taken from the duplicate family: %s'), implode(', ', $takenLabels));
         }
 
+        $this->saveMergeNote((int) $winner->getId(), $public, false, $actorId, $con);
+        if ($private !== []) {
+            $this->saveMergeNote((int) $winner->getId(), [$intro, ...$private], true, $actorId, $con);
+        }
+    }
+
+    /**
+     * Giving, notes and email history are not visible to every staff member who can open the family.
+     */
+    private function moveIsRestricted(string $label): bool
+    {
+        return in_array($label, [
+            gettext('Pledges and payments'),
+            gettext('Notes'),
+            gettext('Email History'),
+        ], true);
+    }
+
+    /**
+     * @param list<string> $lines
+     */
+    private function saveMergeNote(int $familyId, array $lines, bool $private, int $actorId, ConnectionInterface $con): void
+    {
         $note = new Note();
-        $note->setFamId((int) $winner->getId());
+        $note->setFamId($familyId);
         $note->setType(self::NOTE_TYPE);
-        $note->setPrivate(0);
+        $note->setPrivate($private ? 1 : 0);
         $note->setText(implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)));
         $note->setEntered($actorId);
         $note->save($con);

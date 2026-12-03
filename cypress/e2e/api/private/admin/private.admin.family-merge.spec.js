@@ -2,6 +2,7 @@
 
 import { saveFamilyEditor } from "../../../../support/family-editor";
 import { createPersonInEditor } from "../../../../support/person-editor";
+import { buildBlankPng } from "../../../../support/synthetic-png";
 
 const LAST_NAME = "Famergeapi";
 // Seed property 2 is the family property "Single Parent".
@@ -61,12 +62,31 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             });
 
         cy.then(() => saveFamilyEditor(families.winner, { Envelope: envelopes.winner, c5: `Kept audit ${suffix}` }));
-        cy.then(() => saveFamilyEditor(families.duplicate, { Envelope: envelopes.duplicate, c5: `Duplicate audit ${suffix}`, c8: "2004" }));
+        cy.then(() => saveFamilyEditor(families.duplicate, {
+            Envelope: envelopes.duplicate,
+            c5: `Duplicate audit ${suffix}`,
+            c8: "2004",
+            SendNewsLetter: "1",
+            ExternalID: `EXT${suffix}`,
+        }));
         cy.then(() => {
             cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/note`, { text: `kept family note ${suffix}` }, 201);
             cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/note`, { text: `duplicate family note ${suffix}` }, 201);
             cy.makePrivateAdminAPICall("POST", `/api/people/properties/family/${families.duplicate}/${FAMILY_PROPERTY_ID}`, {}, 200);
             createPaymentForFamily(families.duplicate, groupKeys);
+            cy.wrap(buildBlankPng(16, 16)).then((imgBase64) => {
+                cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/photo`, { imgBase64 }, 200);
+            });
+            cy.wrap(buildBlankPng(32, 48)).then((imgBase64) => {
+                cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/photo`, { imgBase64 }, 200);
+            });
+            // A child does not already hold Change family details from the adult rule.
+            cy.makePrivateAdminAPICall("POST", `/admin/api/person/${people.samDuplicate}/sign-in/grants`, {
+                capability: "portal.family.edit",
+                scopeId: families.duplicate,
+                endsOn: "2099-01-01",
+                reason: `family merge ${suffix}`,
+            }, 201);
         });
     });
 
@@ -101,6 +121,16 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             expect(audit.winner).to.equal(`Kept audit ${suffix}`);
             expect(audit.duplicate).to.equal(`Duplicate audit ${suffix}`);
             expect(plan.fills).to.deep.include({ label: "Family Since Year", value: "2004" });
+            expect(plan.fills).to.deep.include({ label: "External Family ID", value: `EXT${suffix}` });
+
+            const newsletter = plan.conflicts.find((row) => row.key === "family:SendNewsletter");
+            expect(newsletter.winner, "a recorded No stays a choice").to.equal("No");
+            expect(newsletter.duplicate).to.equal("Yes");
+            expect(plan.conflicts.some((row) => row.key === "family:Photo"), "both photos are a choice").to.equal(true);
+            const grant = plan.conflicts.find((row) => row.key.startsWith("portal:"));
+            expect(grant.winner).to.equal("Stops working");
+            expect(grant.duplicate).to.equal("Change family details");
+            expect(plan.warnings.join(" ")).to.contain("portal permission");
 
             expect(plan.members.map((member) => member.id).sort()).to.deep.equal([people.alex, people.samDuplicate].sort());
             expect(plan.samePeople.map((pair) => [pair.winner.id, pair.duplicate.id]), "Sam is in both families").to.deep.equal([[people.samKept, people.samDuplicate]]);
@@ -115,6 +145,15 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
     });
 
     it("moves the members and history into the kept family, takes the picked values, removes the duplicate family and records the merge", () => {
+        cy.readEnv("admin.api.key").then((key) => cy.request({
+            url: `/api/family/${families.winner}/photo`,
+            headers: { "x-api-key": key },
+            encoding: "binary",
+        }).then((response) => {
+            expect(response.status).to.eq(200);
+            cy.wrap(response.body).as("winnerPhoto");
+        }));
+
         previewMerge(families.winner, families.duplicate).then((plan) =>
             cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
                 winnerId: families.winner,
@@ -132,7 +171,11 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
         cy.makePrivateAdminAPICall("GET", `/api/family/${families.duplicate}`, null, 404);
 
         // Per-field pick: the duplicate's envelope number.
-        readFamily(families.winner).its("Envelope").then((envelope) => expect(Number(envelope), "picked envelope").to.equal(envelopes.duplicate));
+        readFamily(families.winner).then((family) => {
+            expect(Number(family.Envelope), "picked envelope").to.equal(envelopes.duplicate);
+            expect(family.SendNewsletter, "newsletter No was kept").to.equal("FALSE");
+            expect(family.ExternalId).to.equal(`EXT${suffix}`);
+        });
 
         // Every person of both families has one membership, in the kept family. Both
         // records of Sam remain: a family merge never merges people.
@@ -167,12 +210,31 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
 
         cy.makePrivateAdminAPICall("GET", `/api/timeline/family/${families.winner}`, null, 200).then(({ body }) => {
             const merges = Object.values(body.timeline).filter((item) => item.type === "merge");
-            expect(merges).to.have.length(1);
-            expect(merges[0].text).to.contain("merged the duplicate family");
-            expect(merges[0].text).to.contain(`#${families.duplicate}`);
-            expect(merges[0].text).to.contain(`Alex${suffix}`);
-            expect(merges[0].text).to.contain("Pledges and payments: 1");
-            expect(merges[0].text).to.contain("Envelope");
+            const publicNote = merges.find((item) => !item.isPrivate);
+            const detail = merges.find((item) => item.isPrivate);
+            expect(publicNote.text).to.contain("merged the duplicate family");
+            expect(publicNote.text).to.contain(`#${families.duplicate}`);
+            expect(publicNote.text).to.contain(`Alex${suffix}`);
+            expect(publicNote.text).to.not.contain("Pledges and payments");
+            expect(detail.text).to.contain("Pledges and payments: 1");
+            expect(detail.text).to.contain("Envelope");
+            expect(detail.text).to.contain("External Family ID");
         });
+
+        cy.readEnv("admin.api.key").then((key) => cy.get("@winnerPhoto").then((winnerPhoto) => cy.request({
+            url: `/api/family/${families.winner}/photo`,
+            headers: { "x-api-key": key },
+            encoding: "binary",
+        }).then((response) => {
+            expect(response.status).to.eq(200);
+            expect(response.body).to.eq(winnerPhoto);
+        })));
+
+        cy.makePrivateAdminAPICall("POST", `/admin/api/person/${people.samDuplicate}/sign-in/grants`, {
+            capability: "portal.family.edit",
+            scopeId: families.winner,
+            endsOn: "2099-01-01",
+            reason: `family merge again ${suffix}`,
+        }, 201);
     });
 });

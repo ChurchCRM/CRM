@@ -33,6 +33,11 @@ class Photo
     private ?string $photoContentType = null;
     private bool $hasUploadedPhoto = false;
 
+    /** @var list<array{0: string, 1: string}>|null backup path, original path */
+    private ?array $stagedBackups = null;
+
+    private ?string $stagedDest = null;
+
     public function __construct(string $photoType, int $id)
     {
         $this->photoType = $photoType;
@@ -246,6 +251,80 @@ class Photo
         }
 
         return $this->delete();
+    }
+
+    /**
+     * Copies this photo onto another record, setting aside a photo that record already has.
+     * The source file stays. restoreStagedCopy() undoes the copy; discardStagedBackup()
+     * drops the photo that was set aside once the copy should be kept.
+     */
+    public function stageCopyOnto(int $id): bool
+    {
+        if ($this->photoURI === null || !is_file($this->photoURI)) {
+            return false;
+        }
+
+        $this->ensurePhotoDirsExist();
+        $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
+        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        $dest = $directory . $id . '.' . $extension;
+        $backups = [];
+        foreach (self::getValidExtensions() as $ext) {
+            $existing = $directory . $id . '.' . $ext;
+            if (!is_file($existing)) {
+                continue;
+            }
+            $backup = $existing . '.merge-bak';
+            if (!@rename($existing, $backup)) {
+                $this->restoreBackupList($backups);
+
+                return false;
+            }
+            $backups[] = [$backup, $existing];
+        }
+        if (!@copy($this->photoURI, $dest)) {
+            $this->restoreBackupList($backups);
+
+            return false;
+        }
+
+        $this->stagedBackups = $backups;
+        $this->stagedDest = $dest;
+
+        return true;
+    }
+
+    public function restoreStagedCopy(): void
+    {
+        if ($this->stagedDest !== null && is_file($this->stagedDest)) {
+            @unlink($this->stagedDest);
+        }
+        $this->restoreBackupList($this->stagedBackups ?? []);
+        $this->stagedBackups = null;
+        $this->stagedDest = null;
+    }
+
+    public function discardStagedBackup(): void
+    {
+        foreach ($this->stagedBackups ?? [] as [$backup]) {
+            if (is_file($backup)) {
+                @unlink($backup);
+            }
+        }
+        $this->stagedBackups = null;
+        $this->stagedDest = null;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string}> $backups
+     */
+    private function restoreBackupList(array $backups): void
+    {
+        foreach ($backups as [$backup, $original]) {
+            if (is_file($backup)) {
+                @rename($backup, $original);
+            }
+        }
     }
 
     /**
