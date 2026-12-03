@@ -40,7 +40,7 @@ describe("Fund Raiser", () => {
 
     it("Create new FundRaiser", () => {
         cy.visit("/fundraiser/editor");
-        cy.contains("Create New Fund Raiser");
+        cy.contains("Create New Fundraiser");
 
         cy.get('#Title').type('Summer Car Wash');
         cy.get('#Description').type('This is the youth carwash');
@@ -134,6 +134,76 @@ describe("Fund Raiser", () => {
     // -----------------------------------------------------------------------
     // Paddle numbers
     // -----------------------------------------------------------------------
+
+    it("suggests an unused paddle number and rejects one another buyer holds", () => {
+        cy.request({
+            method: "POST",
+            url: "/api/fundraisers",
+            body: { title: "CY Paddle Numbers" },
+            headers: { "Content-Type": "application/json" },
+        }).then((res) => {
+            const fundraiserId = res.body.fundraiser.id;
+            const editor = `/fundraiser/${fundraiserId}/paddle-numbers/editor`;
+            const paddleIds = [];
+            const savePaddle = (url, num, perId) =>
+                cy.request(url).then((page) =>
+                    cy.request({
+                        method: "POST",
+                        url,
+                        form: true,
+                        followRedirect: false,
+                        body: {
+                            csrf_token: extractCsrf(page.body),
+                            Num: num,
+                            PerID: perId,
+                            PaddleNumSubmit: "Save",
+                        },
+                    }),
+                );
+            const createPaddle = (num, perId) =>
+                savePaddle(editor, num, perId).then((post) => {
+                    paddleIds.push(post.headers.location.match(/\/editor\/(\d+)$/)[1]);
+                });
+
+            createPaddle("2", "2");
+            createPaddle("3", "4");
+
+            cy.visit(editor);
+            cy.get("#Num").should("have.value", "4");
+
+            savePaddle(editor, "2", "6").then((post) => {
+                expect(post.status).to.eq(302);
+                expect(post.headers.location).to.match(/\/paddle-numbers\/editor$/);
+            });
+            cy.request(editor).its("body").should("include", "Buyer number 2 is already taken in this fundraiser.");
+
+            cy.then(() => {
+                const paddleId = paddleIds[1];
+                savePaddle(`${editor}/${paddleId}`, "2", "4").then((post) => {
+                    expect(post.status).to.eq(302);
+                    expect(post.headers.location).to.match(new RegExp(`/paddle-numbers/editor/${paddleId}$`));
+                });
+                cy.request(`${editor}/${paddleId}`).then((page) => {
+                    expect(page.body).to.include("Buyer number 2 is already taken in this fundraiser.");
+                    expect(page.body).to.match(/id="Num" value="3"/);
+                });
+            });
+
+            cy.request(editor).then((page) => {
+                const token = extractCsrf(page.body);
+                paddleIds.forEach((paddleId) => {
+                    cy.request({
+                        method: "POST",
+                        url: `/fundraiser/${fundraiserId}/paddle-numbers/${paddleId}/delete`,
+                        form: true,
+                        followRedirect: false,
+                        body: { csrf_token: token },
+                    });
+                });
+            });
+            cy.request({ method: "DELETE", url: `/api/fundraisers/${fundraiserId}` });
+        });
+    });
 
     // -----------------------------------------------------------------------
     // Paddle reassignment (ORM conversion regression — was raw SQL/RunQuery)

@@ -345,7 +345,7 @@ class PortalSelfService
             throw new PortalSelfServiceException($message, ['language: ' . $message]);
         }
 
-        return $language === (MemberLanguage::storedFor((int) $actor->getId()) ?? '') ? null : $language;
+        return $language === MemberLanguage::storedFor((int) $actor->getId()) ? null : $language;
     }
 
     /**
@@ -611,7 +611,7 @@ class PortalSelfService
             'address2' => gettext('Address Line 2'),
             'city' => gettext('City'),
             'state' => gettext('State'),
-            'zip' => gettext('Zip'),
+            'zip' => gettext('ZIP Code'),
             'country' => gettext('Country'),
             'homePhone' => gettext('Home Phone'),
             'weddingDate' => gettext('Wedding Date'),

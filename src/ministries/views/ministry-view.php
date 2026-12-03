@@ -379,7 +379,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="empty-icon"><i class="fa-solid fa-user-check fa-2x text-muted"></i></div>
         <p class="empty-title"><?= gettext('Nothing to qualify yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
-          <?= gettext('Create at least one position for this team, then tick who can serve where.') ?>
+          <?= gettext('Create at least one position for this team, then check who can serve where.') ?>
         </p>
       </div>
       <!--
@@ -393,7 +393,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         Nothing in a cell moves now — the cell is the checkbox and nothing else.
       -->
       <p class="text-body-secondary small mb-2 d-none" id="volunteers-save-hint">
-        <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Ticks save as you make them.') ?>
+        <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Checkmarks save as you make them.') ?>
       </p>
       <div class="volunteer-scroll-x d-none" id="volunteers-table-wrapper">
         <table class="table table-hover table-vcenter" id="volunteerQualificationsTable">
@@ -586,7 +586,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <thead>
             <tr>
               <th class="w-1 no-export">
-                <input type="checkbox" class="form-check-input" id="occurrences-select-all" aria-label="<?= InputUtils::escapeAttribute(gettext('Select all')) ?>" disabled>
+                <input type="checkbox" class="form-check-input" id="occurrences-select-all" aria-label="<?= InputUtils::escapeAttribute(gettext('Select All')) ?>" disabled>
               </th>
               <th><?= gettext('When') ?></th>
               <th><?= gettext('Team') ?></th>
@@ -650,7 +650,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <thead>
             <tr>
               <th class="w-1 no-export">
-                <input type="checkbox" class="form-check-input" id="ministry-events-select-all" aria-label="<?= InputUtils::escapeAttribute(gettext('Select all')) ?>" disabled>
+                <input type="checkbox" class="form-check-input" id="ministry-events-select-all" aria-label="<?= InputUtils::escapeAttribute(gettext('Select All')) ?>" disabled>
               </th>
               <th><?= gettext('Date and time') ?></th>
               <th><?= gettext('Event') ?></th>
@@ -987,7 +987,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="d-none" id="add-volunteer-positions-row">
           <div class="form-label"><?= gettext('Qualify them for') ?></div>
           <div id="add-volunteer-positions"></div>
-          <div class="form-text"><?= gettext('Optional. You can tick positions on the grid later too.') ?></div>
+          <div class="form-text"><?= gettext('Optional. You can check positions on the grid later, too.') ?></div>
         </div>
 <?php endif; ?>
         <div class="alert alert-danger d-none mt-3" role="alert" id="add-volunteer-form-error">
@@ -1020,7 +1020,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </div>
       <div class="modal-body">
         <p class="text-body-secondary mb-0">
-          <?= gettext('Everyone in the cart joins this ministry\'s volunteers. Tick their positions afterwards.') ?>
+          <?= gettext('Everyone in the cart joins this ministry\'s volunteers. Check their positions afterward.') ?>
         </p>
         <div class="alert alert-danger d-none mt-3" role="alert" id="add-from-cart-form-error">
           <i class="fa-solid fa-circle-exclamation me-1"></i><span class="volunteer-error-text"></span>
@@ -1052,7 +1052,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <div class="col-12 col-md-8 mb-3">
             <label class="form-label" for="staff-event-form-search"><?= gettext('Find an event') ?></label>
             <input type="search" class="form-control" id="staff-event-form-search" maxlength="100"
-                   placeholder="<?= InputUtils::escapeAttribute(gettext('Event title')) ?>">
+                   placeholder="<?= InputUtils::escapeAttribute(gettext('Event Title')) ?>">
           </div>
           <div class="col-12 col-md-4 mb-3">
             <label class="form-label" for="staff-event-form-date"><?= gettext('Date') ?></label>
@@ -1174,7 +1174,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <div class="form-text"><?= gettext('The date and time of every occurrence come from its calendar event, so moving the event moves the schedule.') ?></div>
         </div>
         <div class="mb-3 d-none" id="schedule-form-event-type-row">
-          <label class="form-label" for="schedule-form-event-type"><?= gettext('Event type') ?></label>
+          <label class="form-label" for="schedule-form-event-type"><?= gettext('Event Type') ?></label>
           <select class="form-select" id="schedule-form-event-type"></select>
         </div>
         <div class="mb-3 d-none" id="schedule-form-group-row">
@@ -1259,7 +1259,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <input type="text" class="form-control" id="ministry-event-form-title" maxlength="255">
           </div>
           <div class="col-12 col-md-5 mb-3">
-            <label class="form-label" for="ministry-event-form-type"><?= gettext('Event type') ?></label>
+            <label class="form-label" for="ministry-event-form-type"><?= gettext('Event Type') ?></label>
             <select class="form-select" id="ministry-event-form-type"></select>
           </div>
         </div>
@@ -1345,8 +1345,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <div class="form-label"><?= gettext('Calendars') ?></div>
           <div id="ministry-event-form-calendars"></div>
           <div class="form-text" id="ministry-event-form-calendars-hint"><?= $bCanPinAnyCalendar
-              ? gettext('You may add events to every calendar, so all of them are listed. This ministry\'s own calendar is ticked to start with.')
-              : gettext('Only the calendars this ministry may add events to are listed. Its own calendar is ticked to start with.') ?></div>
+              ? gettext('You may add events to every calendar, so all of them are listed. This ministry\'s own calendar is checked to start with.')
+              : gettext('Only the calendars this ministry may add events to are listed. Its own calendar is checked to start with.') ?></div>
         </div>
         <div class="alert alert-danger d-none mt-3" role="alert" id="ministry-event-form-error">
           <i class="fa-solid fa-circle-exclamation me-1"></i><span class="volunteer-error-text"></span>

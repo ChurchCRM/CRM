@@ -51,7 +51,7 @@ describe("CSV Export Page", () => {
             cy.contains(".form-selectgroup-label", "Address 1").should("be.visible");
             cy.contains(".form-selectgroup-label", "City").should("be.visible");
             cy.contains(".form-selectgroup-label", "State").should("be.visible");
-            cy.contains(".form-selectgroup-label", "Zip").should("be.visible");
+            cy.contains(".form-selectgroup-label", "ZIP Code").should("be.visible");
             cy.contains(".form-selectgroup-label", "Country").should("be.visible");
             cy.contains(".form-selectgroup-label", "Home Phone").should("be.visible");
             cy.contains(".form-selectgroup-label", "Email").should("be.visible");

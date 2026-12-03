@@ -1,12 +1,13 @@
     <?php
     // Standalone header for setup - no Config.php dependencies
     use ChurchCRM\dto\SystemURLs;
+    use ChurchCRM\Utils\InputUtils;
 
     $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
     $nonce = base64_encode(random_bytes(16));
     ?>
     <!DOCTYPE html>
-    <html>
+    <html lang="<?= InputUtils::escapeAttribute(str_replace('_', '-', $renderedLocale ?? 'en_US')) ?>">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">

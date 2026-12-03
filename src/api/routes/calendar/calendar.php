@@ -468,12 +468,12 @@ function putCalendarMinistryGrants(Request $request, Response $response, array $
 
     $ministryIds = $body['ministryIds'] ?? null;
     if (!is_array($ministryIds)) {
-        return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry ids'), [], 400, null, $request);
+        return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry IDs'), [], 400, null, $request);
     }
     foreach ($ministryIds as $ministryId) {
         $isId = (is_int($ministryId) || (is_string($ministryId) && ctype_digit($ministryId))) && (int) $ministryId > 0;
         if (!$isId) {
-            return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry ids'), [], 400, null, $request);
+            return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry IDs'), [], 400, null, $request);
         }
     }
 

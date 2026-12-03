@@ -53,7 +53,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </label>
             <label class="form-selectgroup-item">
               <input type="checkbox" class="form-selectgroup-input" name="Zip" value="1" checked>
-              <span class="form-selectgroup-label"><?= gettext('Zip') ?></span>
+              <span class="form-selectgroup-label"><?= gettext('ZIP Code') ?></span>
             </label>
             <label class="form-selectgroup-item">
               <input type="checkbox" class="form-selectgroup-input" name="Envelope" value="1">
@@ -85,7 +85,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </label>
             <label class="form-selectgroup-item">
               <input type="checkbox" class="form-selectgroup-input" name="WorkEmail" value="1">
-              <span class="form-selectgroup-label"><?= gettext('Work/Other Email') ?></span>
+              <span class="form-selectgroup-label"><?= gettext('Work / Other Email') ?></span>
             </label>
             <label class="form-selectgroup-item">
               <input type="checkbox" class="form-selectgroup-input" name="MembershipDate" value="1">
@@ -117,7 +117,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </label>
           </div>
           <div class="mt-2">
-            <span class="text-secondary small">* <?= gettext('Depends whether using person or family output method') ?></span>
+            <span class="text-secondary small">* <?= gettext('Depends on whether the output method is person or family') ?></span>
           </div>
 
         </div>
@@ -172,7 +172,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="col-lg-4">
               <label class="form-label"><?= gettext('Records to export') ?></label>
               <select name="Source" class="form-select">
-                <option value="filters"><?= gettext('Based on filters below..') ?></option>
+                <option value="filters"><?= gettext('Based on filters below') ?></option>
                 <option value="cart" <?= $source === 'cart' ? 'selected' : '' ?>><?= gettext('People in Cart (filters ignored)') ?></option>
               </select>
             </div>
@@ -184,7 +184,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <option value="<?= (int) $id ?>"><?= InputUtils::escapeHTML($name) ?></option>
                 <?php } ?>
               </select>
-              <small class="form-text"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+              <small class="form-text"><?= gettext('Use the Ctrl key to select more than one') ?></small>
             </div>
 
             <div class="col-lg-4">
@@ -194,7 +194,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <option value="<?= (int) $id ?>"><?= InputUtils::escapeHTML($name) ?></option>
                 <?php } ?>
               </select>
-              <small class="form-text"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+              <small class="form-text"><?= gettext('Use the Ctrl key to select more than one') ?></small>
             </div>
 
             <div class="col-lg-4">
@@ -213,7 +213,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <option value="<?= (int) $id ?>"><?= InputUtils::escapeHTML($name) ?></option>
                 <?php } ?>
               </select>
-              <small class="form-text"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+              <small class="form-text"><?= gettext('Use the Ctrl key to select more than one') ?></small>
             </div>
 
             <div class="col-lg-4">

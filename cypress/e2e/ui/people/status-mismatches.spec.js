@@ -68,7 +68,7 @@ describe("Secretary cleans up active statuses that disagree", () => {
         cy.visit("/people/dashboard");
         cy.get('a[href$="/status-mismatches"]').should("not.exist");
         cy.get('.page-header a[href$="/people/reports"]').click();
-        cy.get("#peopleReports").contains("a", "Status Mismatches").click();
+        cy.get("#peopleCleanup").contains("a", "Status Mismatches").click();
         cy.location("pathname").should("match", /\/people\/reports\/status-mismatches$/);
 
         expectCount("#familyMismatchCount", baseline.families + 1);
@@ -77,7 +77,7 @@ describe("Secretary cleans up active statuses that disagree", () => {
         search("familyMismatches", emptiedName);
         cy.get("#familyMismatches tbody tr")
             .should("have.length", 1)
-            .and("contain", "everyone in it is deceased or deactivated")
+            .and("contain", "everyone in it is deceased or inactive")
             .contains("a", emptiedName)
             .click();
         cy.location("pathname").should("include", `/people/family/${emptiedId}`);
@@ -92,7 +92,7 @@ describe("Secretary cleans up active statuses that disagree", () => {
         search("personMismatches", closedName);
         cy.get("#personMismatches tbody tr")
             .should("have.length", 1)
-            .and("contain", "their family is deactivated")
+            .and("contain", "their family is inactive")
             .contains("a", `Bea ${closedName}`)
             .click();
         cy.location("pathname").should("include", `/people/view/${personIds[closedName]}`);

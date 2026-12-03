@@ -192,7 +192,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
                     <?php if ((string) $family->getExternalId() !== '') { ?>
-                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External Family ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
                     <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
@@ -669,7 +669,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
         <?php
         $recordPerson = static function (?int $personId): string {
             if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self Registration'); }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
             $editor = PersonQuery::create()->findPk($personId);
 
             return $editor !== null ? $editor->getFullName() : '';
@@ -793,7 +793,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                 <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
                 <?php } ?>
                 <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Deactivated') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
                 <?php } ?>
             </div>
         </div>
@@ -999,7 +999,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             </div>
 
             <div class="modal-body">
-                <p><?= gettext("You are about to delete the profile photo, this procedure is irreversible.") ?></p>
+                <p><?= gettext("You are about to delete the profile photo. This cannot be undone.") ?></p>
 
                 <p><?= gettext("Do you want to proceed?") ?></p>
             </div>

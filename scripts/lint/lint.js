@@ -41,6 +41,7 @@ const checks = {
     'native dialogs': script('lint/validate-native-dialogs.js'),
     'ui conventions': script('lint/validate-ui-conventions.js'),
     'pinned actions': script('lint/validate-actions-pinned.js'),
+    'agent config secrets': npx('gglint', 'secrets'),
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),

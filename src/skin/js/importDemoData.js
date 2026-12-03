@@ -14,7 +14,7 @@
     var included = [
       i18next.t("Families, people and groups"),
       i18next.t("Events and calendars, including the Member Portal calendars"),
-      i18next.t("Sunday School classes"),
+      i18next.t("Sunday School Classes"),
       i18next.t("Volunteer ministries, teams, schedules and assignments"),
       i18next.t("Donation funds, pledges and giving records"),
     ]
@@ -246,7 +246,7 @@
         if (xhr && xhr.responseJSON && xhr.responseJSON.message) {
           errorMessage = xhr.responseJSON.message;
         } else if (xhr && xhr.status) {
-          errorMessage = i18next.t("Server error") + " (" + xhr.status + ")";
+          errorMessage = i18next.t("Server Error") + " (" + xhr.status + ")";
         }
         failImport(errorMessage);
       });

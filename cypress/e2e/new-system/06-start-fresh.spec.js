@@ -8,6 +8,12 @@
  */
 
 describe('06 - Explore demo data, start fresh, restore a backup', () => {
+    beforeEach(() => {
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = '*';
+        });
+    });
+
     const username = 'admin';
     const newPassword = 'Cypress@01!';
     let backupFile;
@@ -46,7 +52,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
 
-        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 2 }, timeout: 60000 }).then(({ body }) => {
+        cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 0 }, timeout: 60000 }).then(({ body }) => {
             const name = body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
             backupFile = `${Cypress.config('downloadsFolder')}/${name}`;
             cy.sessionCsrfToken().then((csrfToken) =>
