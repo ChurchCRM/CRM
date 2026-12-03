@@ -124,6 +124,7 @@ $sBirthYearError = '';
 $sFriendDateError = '';
 $sMembershipDateError = '';
 $sDateDeceasedError = '';
+$sExternalIdError = '';
 $aCustomErrors = [];
 
 $fam_Country = '';
@@ -352,6 +353,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     //Adjust variables as needed
     if ($iFamily === 0) {
         $iFamilyRole = 0;
+    }
+
+    // External Person ID is stored as text so "007" and "0" are kept as typed.
+    if (!Person::externalIdFits($sExternalId)) {
+        $sExternalIdError = sprintf(
+            gettext('External Person ID can be at most %d characters. This one has %d.'),
+            Person::EXTERNAL_ID_MAX_LENGTH,
+            mb_strlen($sExternalId, 'UTF-8')
+        );
+        $bErrorFlag = true;
     }
 
     //Validate the Last Name. Last name is always required.
@@ -1311,11 +1322,6 @@ require_once __DIR__ . '/Include/Header.php';
                     </select>
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
-                    <label for="ExternalID"><?= gettext('External Person ID') ?>:</label>
-                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
-                </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="MembershipDate"><?= gettext('Membership Date') ?>:</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fa-solid fa-calendar"></i></span>
@@ -1399,6 +1405,22 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
         </div>
     <?php } ?>
+    <!-- External ID -->
+    <div class="card clearfix mt-3" id="external-id-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
+                    <?php if ($sExternalIdError !== '') { ?>
+                        <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($sExternalIdError) ?></span>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Form submit buttons -->
     <div class="d-flex gap-2 mt-4">
         <!-- Primary action: Save (green) -->

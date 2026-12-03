@@ -591,6 +591,12 @@ class TelemetryService
             // Raw request paths and remote_ip can identify church records or users.
         ]);
 
+        if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
+            $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
+            $properties['required_role'] = $record->context['role_name'];
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+        }
+
         self::capture('log_error', $properties);
     }
 
@@ -718,6 +724,7 @@ class TelemetryService
             'locale'      => SystemConfig::isInitialized() ? (SystemConfig::getValue('sLanguage') ?: 'en_US') : 'en_US',
             'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+            'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
         ];

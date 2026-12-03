@@ -8,17 +8,16 @@
  * costs no tokens.
  *
  *   --list                                  locales that still have untranslated terms
- *   --prefill [--locale a,b] [--dry-run]    fill terms from the english-ok allowlist and from
- *                                           existing translations that differ only in case or
- *                                           trailing punctuation
+ *   --prefill [--locale a,b] [--dry-run]    fill terms from existing translations that differ
+ *                                           only in case or trailing punctuation
  *   --export [--locale a,b]                 one deduplicated payload of what is still missing
  *   --read-file --file <batch>              untranslated entries of one batch file
  *   --apply --file <batch> --translations '<json>'
  *   --apply-bulk --translations-file <path> {"fr": {"term": "..."}, "de": {...}}
  *
  * Apply validates every entry (placeholders, script, plural shape, known key), writes the
- * valid ones, lists the rejected ones with the reason, and records identical-to-English
- * values in locale/terms/english-ok.json. An empty value leaves the term untranslated.
+ * valid ones and lists the rejected ones with the reason. An empty value leaves the term
+ * untranslated.
  *
  * Batch files come from the repo (npm run locale:missing); after translating, npm run locale:apply
  * writes them into the locale files.
@@ -149,26 +148,6 @@ function cmdReadFile(filePath) {
     console.log(JSON.stringify(untranslated, null, 2));
 }
 
-function englishOkFor(code) {
-    const ok = loadJSON(config.terms.englishOk) || {};
-    const terms = new Set();
-    for (const [locale, list] of Object.entries(ok)) {
-        if (locale.toLowerCase() === code.toLowerCase() && Array.isArray(list)) list.forEach(t => terms.add(t));
-    }
-    return terms;
-}
-
-function recordEnglishOk(code, terms) {
-    if (terms.length === 0) return;
-    const ok = loadJSON(config.terms.englishOk) || {};
-    const existing = Object.keys(ok).find(k => k.toLowerCase() === code.toLowerCase()) ?? code.toLowerCase();
-    const list = ok[existing] ?? [];
-    const added = terms.filter(t => !list.includes(t));
-    if (added.length === 0) return;
-    ok[existing] = [...list, ...added];
-    fs.writeFileSync(config.terms.englishOk, `${JSON.stringify(ok, null, 2)}\n`, 'utf8');
-}
-
 function pluralShapeProblems(existing, value) {
     if (existing && typeof existing === 'object') {
         if (!value || typeof value !== 'object') return ['this term has plural forms; send an object with every form'];
@@ -205,14 +184,13 @@ function applyToBatch(code, absPath, incoming, { write = true } = {}) {
     }
     if (write && result.applied.length > 0) {
         saveJSON(absPath, batch);
-        recordEnglishOk(code, result.identical);
     }
     return result;
 }
 
 function report(label, result) {
     const tail = [];
-    if (result.identical.length) tail.push(`${result.identical.length} identical to English, allowlisted`);
+    if (result.identical.length) tail.push(`${result.identical.length} identical to English`);
     if (result.blank.length) tail.push(`${result.blank.length} left blank`);
     console.log(`✅ Applied ${result.applied.length} translations to ${label}${tail.length ? ` (${tail.join(', ')})` : ''}`);
     for (const { key, problems } of result.rejected) {
@@ -307,9 +285,8 @@ function cmdPrefill(localeMap, localeArg, dryRun) {
     let total = 0;
     for (const code of selectedCodes(localeMap, localeArg)) {
         const translated = loadExistingTranslations(localeMap, code);
-        const okSet = englishOkFor(code);
         for (const file of getBatchFiles(code)) {
-            const { filled, fromMemory, fromAllowlist } = prefill(loadJSON(file) || {}, translated, okSet);
+            const { filled, fromMemory } = prefill(loadJSON(file) || {}, translated);
             const result = applyToBatch(code, file, filled, { write: !dryRun });
             total += result.applied.length;
             for (const { key, problems } of result.rejected) {
@@ -319,7 +296,7 @@ function cmdPrefill(localeMap, localeArg, dryRun) {
             if (result.applied.length === 0) continue;
             const applied = new Set(result.applied);
             const memoryFilled = fromMemory.filter(key => applied.has(key));
-            console.log(`${dryRun ? '🔍' : '✅'} ${code}: ${fromAllowlist.filter(key => applied.has(key)).length} from english-ok, ${memoryFilled.length} from existing translations`);
+            console.log(`${dryRun ? '🔍' : '✅'} ${code}: ${memoryFilled.length} from existing translations`);
             for (const key of memoryFilled) console.log(`     ${key.slice(0, 60)} → ${String(filled[key]).slice(0, 60)}`);
         }
     }

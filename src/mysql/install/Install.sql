@@ -65,7 +65,7 @@ CREATE TABLE `donationfund_fun` (
 --
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`) VALUES
-  (1, 'true', 'Pledges', 'Pledge income for the operating budget', 1);
+  (1, 'true', 'General Fund', 'General income for the operating budget', 1);
 
 -- --------------------------------------------------------
 
@@ -308,7 +308,9 @@ CREATE TABLE `family_fam` (
   `fam_GeocodeTriedAt` timestamp NULL default NULL,
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
-  PRIMARY KEY  (`fam_ID`)
+  `fam_ExternalID` varchar(50) default NULL,
+  PRIMARY KEY  (`fam_ID`),
+  INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --

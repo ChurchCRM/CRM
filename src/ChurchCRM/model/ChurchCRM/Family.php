@@ -36,6 +36,15 @@ class Family extends BaseFamily implements PhotoInterface
 {
     use GeocodedAddress;
 
+    /** Characters (not bytes) family_fam.fam_ExternalID holds. */
+    public const EXTERNAL_ID_MAX_LENGTH = 50;
+
+    /** Whether an External Family ID fits the column, counting characters so multibyte IDs are not cut short. */
+    public static function externalIdFits(string $externalId): bool
+    {
+        return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
+
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
 

@@ -11,6 +11,8 @@ use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
@@ -90,38 +92,30 @@ class DepositService {
         AuthService::requireUserGroupMembership('bFinance');
         if ($iDepositSlipID) {
             $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            // Validate the date before deleting anything: setDate() throws on
-            // an invalid date, so a rejected date must stop the request before
-            // the purge, not after it has already deleted payments.
+            // setDate() would accept "tomorrow" or a locale date and store a different day.
             if (DateTimeUtils::parseIsoDate($depositDate) === '') {
-                throw new \InvalidArgumentException('Invalid deposit date.');
+                throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
             }
-            // Purge and close in one transaction: a failed save rolls the purge
-            // back instead of leaving the payments deleted on an open deposit.
             $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
-            $connection->beginTransaction();
-            try {
-                if ($depositClosed && ($depositType === 'CreditCard' || $depositType === 'BankDraft')) {
-                    // Delete any failed transactions on this deposit slip before it
-                    // is saved as closed, so the deposit only reads as closed once
-                    // the purge has finished; if the delete fails, the deposit
-                    // stays open and the close can be retried.
-                    PledgeQuery::create()
-                        ->filterByDepId($iDepositSlipID)
-                        ->filterByPledgeOrPayment('Payment')
-                        ->filterByAutCleared(0)
-                        ->delete($connection);
-                }
+            $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
+                // Only the request whose write moves the stored row from open to closed
+                // announces it, so two saves of the same open deposit fire the hook once.
+                $closing = $depositClosed && DepositQuery::create()
+                    ->filterById($iDepositSlipID)
+                    ->filterByClosed(false)
+                    ->update(['Closed' => true], $connection) === 1;
                 $deposit
+                    ->setType($depositType)
                     ->setDate($depositDate)
                     ->setComment($depositComment)
                     ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
                     ->setClosed(intval($depositClosed));
                 $deposit->save($connection);
-                $connection->commit();
-            } catch (\Throwable $e) {
-                $connection->rollBack();
-                throw $e;
+
+                return $closing;
+            });
+            if ($closing) {
+                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
             }
         } else {
             $deposit = new Deposit();
@@ -200,6 +194,9 @@ class DepositService {
 
     public function createDeposit(string $depositType, string $depositComment, string $depositDate): Deposit
     {
+        if (DateTimeUtils::parseIsoDate($depositDate) === '') {
+            throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
+        }
         $deposit = new Deposit();
         $deposit->setType($depositType);
         $deposit->setComment(InputUtils::sanitizeAndEscapeText($depositComment));

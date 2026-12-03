@@ -1,12 +1,15 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
+use ChurchCRM\Service\FamilyStatusReportService;
 use ChurchCRM\Service\PeopleReportService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
@@ -25,17 +28,16 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
     $group->get('/letters-and-labels', 'getLettersAndLabels');
+    $group->get('/status-mismatches', 'getStatusMismatches')->add(EditRecordsRoleAuthMiddleware::class);
     $group->get('/{slug:[a-z-]+}', 'getPeopleReport');
     $group->get('/{slug:[a-z-]+}/csv', 'getPeopleReportCsv');
     $group->post('/directory', 'postPeopleDirectory');
 })->add(StaffRoleAuthMiddleware::class);
 
-/**
- * @return array<int, array{href: string, title: string, description: string}>
- */
-function peopleReportLinks(): array
+function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
 {
-    return [
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $links = [
         [
             'href' => '/DirectoryReports.php',
             'title' => gettext('People Directory'),
@@ -47,11 +49,39 @@ function peopleReportLinks(): array
             'description' => gettext('Generate letters and mailing labels'),
         ],
     ];
-}
 
-function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
-{
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $user = AuthenticationManager::getCurrentUser();
+    $cleanupLinks = [];
+    if ($user->isEditRecordsEnabled()) {
+        $cleanupLinks[] = [
+            'href' => '/people/reports/status-mismatches',
+            'title' => gettext('Status Mismatches'),
+            'description' => gettext('Families and people whose active status disagrees'),
+        ];
+    }
+    if ($user->isEmailEnabled()) {
+        $cleanupLinks[] = [
+            'href' => '/people/email/duplicate',
+            'title' => gettext('Duplicate Emails'),
+            'description' => gettext("A shared email address can't be used to sign in to the member portal"),
+        ];
+        $cleanupLinks[] = [
+            'href' => '/people/email/missing',
+            'title' => gettext('People Without Emails'),
+            'description' => gettext('People with no personal or work email on record'),
+        ];
+    }
+
+    foreach ((new PeopleReportService())->getReports() as $slug => $report) {
+        $links[] = [
+            'id' => 'report-' . $slug,
+            'href' => '/people/reports/' . $slug,
+            'title' => $report['name'],
+            'description' => $report['description'],
+        ];
+    }
+    $collator = new Collator((string) Bootstrapper::getCurrentLocale()->getLocale());
+    usort($links, static fn (array $left, array $right): int => $collator->compare($left['title'], $right['title']));
 
     return $renderer->render($response, 'reports-index.php', [
         'sRootPath' => SystemURLs::getRootPath(),
@@ -60,8 +90,26 @@ function getPeopleReportsIndex(Request $request, Response $response, array $args
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('People Reports')],
         ]),
-        'reports' => (new PeopleReportService())->getReports(),
-        'links' => peopleReportLinks(),
+        'links' => $links,
+        'cleanupLinks' => $cleanupLinks,
+    ]);
+}
+
+function getStatusMismatches(Request $request, Response $response): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $report = new FamilyStatusReportService();
+
+    return $renderer->render($response, 'status-mismatches.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Status Mismatches'),
+        'sPageSubtitle' => gettext('Families and people whose active status disagrees'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People Reports'), '/people/reports'],
+            [gettext('Status Mismatches')],
+        ]),
+        'families' => $report->getActiveFamiliesWithoutActivePeople(),
+        'people' => $report->getActivePeopleInInactiveFamilies(),
     ]);
 }
 

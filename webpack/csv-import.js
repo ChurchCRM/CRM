@@ -7,6 +7,7 @@ import XHRUpload from "@uppy/xhr-upload";
 import { buildAdminAPIUrl } from "./api-utils";
 import { notifyError } from "./common/notify";
 import { initPersonSelect } from "./common/person-select";
+import { escapeHtml } from "./utils/escape-html";
 
 $(document).ready(() => {
   const $dropzone = $("#dropzone");
@@ -268,7 +269,17 @@ $(document).ready(() => {
         $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
         $("#summary-card").removeClass("d-none");
       })
-      .fail(showImportError)
+      .fail((xhr) => {
+        if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
+          // The file has to be corrected and uploaded again, so keep the row list
+          // on screen until it is dismissed and return to the upload step.
+          const msg = xhr.responseJSON?.message || i18next.t("Import failed. Please try again.");
+          window.CRM.notify(escapeHtml(msg), { type: "error", delay: 0 });
+          resetImport();
+          return;
+        }
+        showImportError(xhr);
+      })
       .always(() => $button.prop("disabled", false));
   });
 
