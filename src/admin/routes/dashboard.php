@@ -10,6 +10,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\SystemService;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -102,7 +103,7 @@ $app->get('/', function (Request $request, Response $response) {
     $pageArgs = [
         'sRootPath'        => SystemURLs::getRootPath(),
         'sPageTitle'       => gettext('Admin Dashboard'),
-        'sPageSubtitle'    => gettext("Let's get your system set up and ready to use"),
+        'sPageSubtitle'    => $completedSteps === $totalSteps ? gettext('Manage settings, users and system health') : gettext("Let's get your system set up and ready to use"),
         'aBreadcrumbs'     => PageHeader::breadcrumbs([
             [gettext('Admin')],
         ]),
@@ -110,6 +111,7 @@ $app->get('/', function (Request $request, Response $response) {
             ...(InstallSetupService::isWindowOpen() ? [['label' => gettext('Setup Dashboard'), 'url' => '/admin/setup', 'icon' => 'fa-list-check']] : []),
             ['label' => gettext('Settings'), 'url' => '/admin/settings', 'icon' => 'fa-sliders'],
             ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-user-shield'],
+            ['label' => gettext('Debug'), 'url' => '/admin/system/debug', 'icon' => 'fa-bug'],
         ]),
         'setupChecklist'   => $setupChecklist,
         'completedSteps'   => $completedSteps,
@@ -121,6 +123,7 @@ $app->get('/', function (Request $request, Response $response) {
         'timerJobsCronCommand' => '/usr/bin/php ' . SystemURLs::getDocumentRoot() . '/cli/timerjobs.php',
         'formerPortalAccounts' => (new MemberSignInSettingsService())->formerAccountsToNotify(),
         'hasEmail'             => $hasEmail,
+        'latestRelease'        => ChurchCRMReleaseManager::checkSystemUpdateAvailable()['latestVersion']?->__toString(),
         'csrfToken'            => CSRFUtils::generateToken(),
     ];
 

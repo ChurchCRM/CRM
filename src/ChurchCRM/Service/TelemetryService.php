@@ -6,6 +6,8 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\LogRecord;
@@ -24,6 +26,16 @@ class TelemetryService
     public const LEVEL_DEFAULT = 'default';
     public const LEVEL_FULL = 'full';
 
+    // The shared development system ID, planted into Include/SystemID.php by
+    // scripts/ci/docker-config.js and seeded by cypress/data/seed.sql: an install
+    // carrying it is a dev/CI system, never a church, whatever its stored profile says.
+    private const DEV_SYSTEM_ID = 'dev-churchcrm-testing';
+
+    // Environment variable a channel that cannot write config itself (Docker, a
+    // hosting panel) uses to name the install source at install time.
+    private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const PLUGIN_ID_LIMIT = 100;
+
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
 
@@ -35,9 +47,10 @@ class TelemetryService
         return $host === 'softaculous.com' || str_ends_with($host, '.softaculous.com');
     }
 
-    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false): string
+    public static function resolveInstallProfile(string $storedProfile, bool $testOverride, bool $demoHost = false, bool $devSystemId = false): string
     {
-        if ($testOverride) {
+        // CI sets CI or CONTINUOUS_INTEGRATION. A church server does not, so that process is a test install.
+        if ($testOverride || $devSystemId || self::isContinuousIntegration()) {
             return 'test';
         }
         if ($demoHost && $storedProfile !== 'test') {
@@ -59,8 +72,79 @@ class TelemetryService
 
         // Config can initialize during setup or change during a demo import in this request.
         $demoHost = self::isKnownDemoHost((string) ($_SERVER['HTTP_HOST'] ?? ''));
-        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '');
-        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost);
+        $devSystemId = SystemIdentity::read() === self::DEV_SYSTEM_ID;
+        $continuousIntegration = self::isContinuousIntegration();
+        $key = ($testOverride ? 'test:' : 'stored:') . $storedProfile . ($demoHost ? ':host' : '') . ($devSystemId ? ':devid' : '') . ($continuousIntegration ? ':ci' : '');
+        return self::$installProfileCache[$key] ??= self::resolveInstallProfile($storedProfile, $testOverride, $demoHost, $devSystemId);
+    }
+
+    /** True when this process is a CI runner. Empty, 0, and false are not. */
+    private static function isContinuousIntegration(): bool
+    {
+        foreach (['CI', 'CONTINUOUS_INTEGRATION'] as $name) {
+            $value = self::environmentValue($name);
+            if ($value !== null && !in_array(strtolower($value), ['', '0', 'false'], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function environmentValue(string $name): ?string
+    {
+        $value = getenv($name);
+        if (!is_string($value)) {
+            foreach ([$_ENV, $_SERVER] as $source) {
+                if (isset($source[$name]) && is_string($source[$name])) {
+                    $value = $source[$name];
+                    break;
+                }
+            }
+        }
+
+        return is_string($value) ? trim($value) : null;
+    }
+
+    /**
+     * Stamp the install source from the CHURCHCRM_INSTALL_SOURCE environment variable.
+     *
+     * Called from Bootstrapper until a marker exists: on the first bootstrap of a new
+     * install, before the first lifecycle event, or on the first request after an
+     * existing install gains the variable (such as a Docker image upgrade). A
+     * marker an installer wrote itself (Softaculous writes sInstallSource directly)
+     * always wins and is never overwritten: this is one-time install provenance, not
+     * runtime configuration, and nothing reads the variable after the stamp.
+     */
+    public static function stampInstallSourceFromEnvironment(): void
+    {
+        try {
+            if (!SystemConfig::isInitialized()) {
+                return;
+            }
+            $stored = SystemConfig::getValue('sInstallSource');
+            if (is_string($stored) && trim($stored) !== '') {
+                return;
+            }
+            $source = self::environmentValue(self::INSTALL_SOURCE_ENV_VAR);
+            if ($source === null || $source === '') {
+                return;
+            }
+            SystemConfig::setValue('sInstallSource', $source);
+        } catch (\Throwable) {
+            // Provenance must never break bootstrap.
+        }
+    }
+
+    public static function stampWizardInstallSource(): void
+    {
+        try {
+            if (SystemConfig::isInitialized() && trim((string) SystemConfig::getValue('sInstallSource')) === '') {
+                SystemConfig::setValue('sInstallSource', 'wizard');
+            }
+        } catch (\Throwable) {
+            // Lifecycle provenance is best-effort during bootstrap.
+        }
     }
 
     public static function getLevel(): string
@@ -158,13 +242,14 @@ class TelemetryService
             return null;
         }
 
+        $properties = self::lifecycleProperties($currentVersion) + self::pluginProperties();
         if ($coveredVersion === '') {
-            return ['event' => 'install_observed', 'properties' => self::lifecycleProperties($currentVersion)];
+            return ['event' => 'install_observed', 'properties' => $properties];
         }
 
         return [
             'event' => 'upgrade_completed',
-            'properties' => array_merge(self::lifecycleProperties($currentVersion), [
+            'properties' => array_merge($properties, [
                 'from_version' => $coveredVersion,
             ]),
         ];
@@ -235,11 +320,34 @@ class TelemetryService
         'config_invalid',
     ];
 
+    /** The MySQL error number behind a failed connection, or 0 when none is given. */
+    public static function databaseErrorCode(\Throwable $e): int
+    {
+        if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
+            return (int) $e->errorInfo[1];
+        }
+
+        return preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1 ? (int) $matches[1] : 0;
+    }
+
+    /** Maps a MySQL client or server error number to a fixed failure reason. */
+    public static function databaseFailureReason(int $errorCode): string
+    {
+        return match (true) {
+            $errorCode === 1045 => 'database_login_rejected',
+            // 1044 is access denied to that database after the password was accepted. A user granted
+            // only their own database gets 1044, not 1049, when the name is wrong.
+            in_array($errorCode, [1044, 1049], true) => 'database_not_found',
+            in_array($errorCode, [2001, 2002, 2003, 2005, 2006, 2013], true) => 'database_host_unreachable',
+            default => 'database_unreachable',
+        };
+    }
+
     /**
      * A failed first install has no configuration yet, but it has the system ID file, so its attempts and the
      * install that finally succeeds share one ID. Sent at every level.
      */
-    public static function captureInstallFailure(string $reason, ?string $serverVersion = null): void
+    public static function captureInstallFailure(string $reason, ?string $serverVersion = null, ?int $databaseErrorCode = null): void
     {
         $installId = self::installId();
         if ($installId === null) {
@@ -248,6 +356,9 @@ class TelemetryService
         $properties = array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
             'failure_reason' => in_array($reason, self::INSTALL_FAILURE_REASONS, true) ? $reason : 'other',
         ]);
+        if ($databaseErrorCode !== null) {
+            $properties['database_error_code'] = $databaseErrorCode;
+        }
         if ($serverVersion !== null && $serverVersion !== '') {
             // The caller may know the attempted server version even when no
             // connection is available here (e.g. the setup wizard's own probe
@@ -278,8 +389,7 @@ class TelemetryService
 
     /**
      * What an install is missing: release files that were not uploaded, files that do not match the
-     * release, and named checks (PHP extensions, writable folders, locale). Sent at every level, once
-     * per distinct list per UTC day. Paths stay repo-relative. No hashes and no install path.
+     * release, and named checks. Sent at every level, once per installation per UTC day.
      *
      * @param string[] $missingFiles
      * @param string[] $changedFiles
@@ -289,36 +399,21 @@ class TelemetryService
     {
         $missingFiles = self::relativeReportPaths($missingFiles);
         $changedFiles = self::relativeReportPaths($changedFiles);
-        $unmetChecks = array_values(array_unique(array_filter(array_map(
-            static fn ($name): string => is_string($name) ? mb_substr(trim($name), 0, 80) : '',
-            $unmetChecks
-        ))));
         sort($missingFiles);
         sort($changedFiles);
         sort($unmetChecks);
         if ($missingFiles === [] && $changedFiles === [] && $unmetChecks === []) {
             return;
         }
-        $installId = '';
-        try {
-            if (SystemConfig::isInitialized()) {
-                $installId = (string) SystemConfig::getValue('sSystemID');
-            }
-        } catch (\Throwable) {
-            $installId = '';
-        }
-        if ($installId === '') {
-            $installId = self::unconfiguredInstallId() ?? '';
-        }
-        $key = 'install_gaps|' . implode('|', $missingFiles) . '|' . implode('|', $changedFiles) . '|' . implode('|', $unmetChecks);
-        if ($installId === '' || !self::firstLogToday($key)) {
+        $installId = self::installId();
+        if ($installId === null || !self::firstLogToday('install_gaps', $installId)) {
             return;
         }
-        self::capture('install_gaps', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+        self::capture('install_gaps', [
             'missing_files' => $missingFiles,
             'changed_files' => $changedFiles,
             'unmet_checks' => $unmetChecks,
-        ]), $installId);
+        ], $installId);
     }
 
     /** @param string[] $paths
@@ -331,11 +426,11 @@ class TelemetryService
             if (!is_string($path)) {
                 continue;
             }
-            $path = str_replace('\\', '/', trim($path));
-            if ($path === '' || str_contains($path, '..') || str_starts_with($path, '/') || strlen($path) > 180) {
+            if (preg_match('~\A[\w.() -]+(?:/[\w.() -]+)*\z~u', $path) !== 1
+                || preg_match('~(?:^|/)\.\.?(?:/|$)~', $path) === 1) {
                 continue;
             }
-            $safe[] = $path;
+            $safe[] = 'src/' . $path;
         }
 
         return array_values(array_unique($safe));
@@ -496,23 +591,29 @@ class TelemetryService
             // Raw request paths and remote_ip can identify church records or users.
         ]);
 
+        if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
+            $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
+            $properties['required_role'] = $record->context['role_name'];
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+        }
+
         self::capture('log_error', $properties);
     }
 
     /**
-     * A misconfigured server can log the same warning on every request; send each message once per UTC day.
-     * ponytail: one marker file per message per day in the temp directory; the OS temp cleaner removes old ones.
+     * Claim a daily event marker atomically across requests.
      */
-    private static function firstLogToday(string $key): bool
+    private static function firstLogToday(string $key, ?string $installId = null): bool
     {
         $directory = self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry';
         if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
-            return true;
+            return $installId === null;
         }
-        $marker = $directory . '/' . sha1(gmdate('Y-m-d') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '') . '|' . $key);
+        $scope = $installId ?? (self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : ''));
+        $marker = $directory . '/' . sha1(gmdate('Y-m-d') . '|' . $scope . '|' . $key);
         $handle = @fopen($marker, 'x');
         if ($handle === false) {
-            return !file_exists($marker);
+            return $installId === null && !file_exists($marker);
         }
         fclose($handle);
 
@@ -551,7 +652,53 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        return array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $properties = array_replace(self::baseProperties(), ['crm_version' => $version]);
+        $setupLocale = SystemConfig::isInitialized() ? SystemConfig::getConfigItem('sSetupLocale')?->getValue() : null;
+        if (is_string($setupLocale) && $setupLocale !== '') {
+            $properties['setup_locale'] = $setupLocale;
+        }
+
+        return $properties;
+    }
+
+    private static function pluginProperties(): array
+    {
+        if (!isset($_SESSION) || !SystemURLs::getDocumentRoot()) {
+            return [];
+        }
+
+        $installed = [];
+        $active = [];
+        $customCount = 0;
+
+        try {
+            $plugins = PluginManager::getDiscoveredPluginMetadata(SystemURLs::getDocumentRoot() . '/plugins');
+            $approved = $plugins === [] ? [] : ApprovedPluginRegistry::all();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        foreach ($plugins as $id => $_metadata) {
+            if (!isset($approved[$id])) {
+                $customCount++;
+                continue;
+            }
+            if (count($installed) === self::PLUGIN_ID_LIMIT) {
+                continue;
+            }
+
+            $registryId = $approved[$id]['id'];
+            $installed[] = $registryId;
+            if (PluginManager::isPluginActive($registryId)) {
+                $active[] = $registryId;
+            }
+        }
+
+        return [
+            'plugins_installed' => $installed,
+            'plugins_active' => $active,
+            'plugins_custom_count' => $customCount,
+        ];
     }
 
     public static function databaseProperties(string $serverVersion): array
@@ -575,7 +722,9 @@ class TelemetryService
             'crm_version' => VersionUtils::getInstalledVersion(),
             'install_profile' => self::installProfile(),
             'locale'      => SystemConfig::isInitialized() ? (SystemConfig::getValue('sLanguage') ?: 'en_US') : 'en_US',
+            'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+            'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
         ];
@@ -583,6 +732,16 @@ class TelemetryService
         $churchCountry = self::churchCountry();
         if ($churchCountry !== null) {
             $properties['church_country'] = $churchCountry;
+        }
+
+        $installSource = self::installSource();
+        if ($installSource !== null) {
+            $properties['install_source'] = $installSource;
+        }
+
+        $container = self::container();
+        if ($container !== null) {
+            $properties['container'] = $container;
         }
 
         try {
@@ -594,6 +753,47 @@ class TelemetryService
         }
 
         return $properties;
+    }
+
+    private static function installTimezone(): string
+    {
+        try {
+            $timezone = SystemConfig::isInitialized() ? SystemConfig::getValue('sTimeZone') : null;
+        } catch (\Exception) {
+            $timezone = null;
+        }
+
+        return in_array($timezone, timezone_identifiers_list(\DateTimeZone::ALL_WITH_BC), true)
+            ? $timezone
+            : date_default_timezone_get();
+    }
+
+    /**
+     * The install channel recorded by the installer (the sInstallSource config value), or null
+     * when no installer set one. The value is reported as stored, so any installer or hosting
+     * provider that records its own value is attributed the same way.
+     */
+    public static function installSource(): ?string
+    {
+        try {
+            $source = SystemConfig::isInitialized() ? SystemConfig::getValue('sInstallSource') : null;
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $source = is_string($source) ? trim($source) : '';
+
+        return $source !== '' ? $source : null;
+    }
+
+    /** The container engine running this process, or null outside a container. */
+    private static function container(): ?string
+    {
+        return match (true) {
+            is_file('/.dockerenv') => 'docker',
+            is_file('/run/.containerenv') => 'podman',
+            default => null,
+        };
     }
 
     /** The church's self-declared country (sChurchCountry only), or null when empty or not a known ISO code. */

@@ -91,12 +91,13 @@ export const askForEmail = (email) =>
     );
 
 /** Posts a code from whatever page the current cookie jar can open; `fields` adds e.g. `{ rememberDevice: "1" }`. */
-export const postCode = (code, fields = {}) =>
+export const postCode = (code, fields = {}, headers = {}) =>
     cy.request("/portal/login").then(({ body }) =>
         cy.request({
             method: "POST",
             url: "/portal/login/code",
             form: true,
+            headers,
             body: { csrf_token: csrfToken(body), code, ...fields },
         }),
     );

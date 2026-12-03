@@ -40,6 +40,7 @@ class ChurchCRMReleaseManager
     }
 
     private const RELEASE_CACHE_TTL = 3600;
+    private const RELEASE_RETRY_DELAY = 900;
 
     private static function gitHubClient(): Client
     {
@@ -52,125 +53,109 @@ class ChurchCRMReleaseManager
     }
 
     /**
-     * Every staff login checks for updates, so the release list is shared by
-     * all sessions for an hour instead of costing each login a GitHub request.
-     *
      * @return ChurchCRMRelease[]
      */
-    private static function populateReleases(): array
+    private static function populateReleases(bool $forceRefresh = false, ?Client $client = null): array
     {
-        $file = self::releaseCacheFile(SystemConfig::getBooleanValue('bAllowPrereleaseUpgrade'));
-        if (is_file($file) && time() - (int) filemtime($file) < self::RELEASE_CACHE_TTL) {
-            $cached = @unserialize((string) file_get_contents($file), ['allowed_classes' => [ChurchCRMRelease::class]]);
-            if (is_array($cached) && $cached !== []) {
-                return $cached;
-            }
+        $allowPrerelease = SystemConfig::getBooleanValue('bAllowPrereleaseUpgrade');
+        $file = self::releaseCacheFile($allowPrerelease);
+        if (!is_dir(dirname($file))) {
+            @mkdir(dirname($file), 0o775, true);
         }
 
-        return self::fetchReleases();
+        // The retry file also serializes refreshes across staff sessions.
+        $retry = @fopen($file . '.retry', 'c+');
+        if ($retry !== false && !flock($retry, LOCK_EX)) {
+            fclose($retry);
+            $retry = false;
+        }
+
+        try {
+            clearstatcache(true, $file);
+            $contents = is_file($file) ? @file_get_contents($file) : false;
+            $cached = $contents === false ? [] : @unserialize($contents, ['allowed_classes' => [ChurchCRMRelease::class]]);
+            if (!is_array($cached) || !array_is_list($cached) || !array_all($cached, fn ($release): bool => $release instanceof ChurchCRMRelease)) {
+                $cached = [];
+            }
+
+            if (!$forceRefresh && $cached !== [] && time() - (int) filemtime($file) < self::RELEASE_CACHE_TTL) {
+                return $cached;
+            }
+
+            if ($retry !== false && (int) stream_get_contents($retry) > time()) {
+                return $cached;
+            }
+
+            $releases = self::fetchReleases($client ?? self::gitHubClient(), $allowPrerelease);
+            if ($releases !== null) {
+                if ($releases !== []) {
+                    @file_put_contents($file, serialize($releases), LOCK_EX);
+                }
+                return $releases;
+            }
+
+            if ($retry !== false) {
+                rewind($retry);
+                @ftruncate($retry, 0);
+                @fwrite($retry, (string) (time() + self::RELEASE_RETRY_DELAY));
+            }
+
+            return $cached;
+        } finally {
+            if ($retry !== false) {
+                fclose($retry);
+            }
+        }
     }
 
     /**
-     * @return ChurchCRMRelease[]
+     * @return ChurchCRMRelease[]|null null on fetch failure
      */
-    private static function fetchReleases(): array
+    private static function fetchReleases(Client $client, bool $allowPrerelease): ?array
     {
-        $client = self::gitHubClient();
-        $eligibleReleases = [];
-        $allowPrerelease = SystemConfig::getBooleanValue('bAllowPrereleaseUpgrade');
+        $api = $client->repo()->releases();
+        $warning = $allowPrerelease ? 'Failed to fetch all releases from GitHub API' : 'Failed to fetch latest release from GitHub API';
 
         try {
-            if ($allowPrerelease) {
-                // Use the GitHub API client with proper method chaining
-                // knplabs/github-api v3 uses repos()->releases()
-                try {
-                    $gitHubReleases = $client->repo()
-                        ->releases()
-                        ->all(
-                            ChurchCRMReleaseManager::GITHUB_USER_NAME,
-                            ChurchCRMReleaseManager::GITHUB_REPOSITORY_NAME
-                        );
-                } catch (\Exception $e) {
-                    LoggerUtils::getAppLogger()->warning('Failed to fetch all releases from GitHub API', ['error' => $e->getMessage()]);
-                    $gitHubReleases = [];
+            if (!$allowPrerelease) {
+                $latestRelease = $api->latest(self::GITHUB_USER_NAME, self::GITHUB_REPOSITORY_NAME);
+                if (!is_array($latestRelease) || $latestRelease === []) {
+                    return [];
                 }
 
-                foreach ($gitHubReleases as $r) {
-                    $release = new ChurchCRMRelease($r);
-                    if (!$release->hasVersion()) {
-                        continue;
-                    }
-                    if ($release->isPreRelease()) {
-                        if ($allowPrerelease) {
-                            $eligibleReleases[] = $release;
-                        }
-                    } else {
-                        $eligibleReleases[] = $release;
-                    }
-                }
-            } else {
-                try {
-                    $latestRelease = $client->repo()
-                        ->releases()
-                        ->latest(
-                            ChurchCRMReleaseManager::GITHUB_USER_NAME,
-                            ChurchCRMReleaseManager::GITHUB_REPOSITORY_NAME
-                        );
-                } catch (\Exception $e) {
-                    LoggerUtils::getAppLogger()->warning('Failed to fetch latest release from GitHub API', ['error' => $e->getMessage()]);
-                    $latestRelease = null;
+                $release = new ChurchCRMRelease($latestRelease);
+                if ($release->hasVersion()) {
+                    return $release->isPreRelease() ? [] : [$release];
                 }
 
-                if (is_array($latestRelease) && !empty($latestRelease)) {
-                    $release = new ChurchCRMRelease($latestRelease);
-                    // Only cache stable releases; skip if latest is a prerelease
-                    if ($release->hasVersion() && !$release->isPreRelease()) {
-                        $eligibleReleases[] = $release;
-                    } elseif (!$release->hasVersion()) {
-                        try {
-                            $earlier = $client->repo()->releases()->all(
-                                ChurchCRMReleaseManager::GITHUB_USER_NAME,
-                                ChurchCRMReleaseManager::GITHUB_REPOSITORY_NAME
-                            );
-                        } catch (\Exception $e) {
-                            LoggerUtils::getAppLogger()->warning('Failed to fetch earlier releases from GitHub API', ['error' => $e->getMessage()]);
-                            $earlier = [];
-                        }
-                        foreach ($earlier as $r) {
-                            $candidate = new ChurchCRMRelease($r);
-                            if ($candidate->hasVersion() && !$candidate->isPreRelease()) {
-                                $eligibleReleases[] = $candidate;
-                                break;
-                            }
-                        }
-                    }
-                }
+                $warning = 'Failed to fetch earlier releases from GitHub API';
             }
 
-            // Sort releases if multiple were fetched (prerelease mode)
-            if ($allowPrerelease && count($eligibleReleases) > 1) {
-                usort($eligibleReleases, fn (ChurchCRMRelease $a, ChurchCRMRelease $b): int => version_compare($b->__toString(), $a->__toString()));
+            $eligibleReleases = [];
+            foreach ($api->all(self::GITHUB_USER_NAME, self::GITHUB_REPOSITORY_NAME) as $data) {
+                $release = new ChurchCRMRelease($data);
+                if (!$release->hasVersion() || (!$allowPrerelease && $release->isPreRelease())) {
+                    continue;
+                }
+                if (!$allowPrerelease) {
+                    return [$release];
+                }
+                $eligibleReleases[] = $release;
             }
-        } catch (\Exception $ex) {
-            $errorMessage = $ex->getMessage();
-            LoggerUtils::getAppLogger()->error('Error updating release metadata: ' . $errorMessage, ['exception' => $ex]);
+
+            usort($eligibleReleases, fn (ChurchCRMRelease $a, ChurchCRMRelease $b): int => version_compare($b->__toString(), $a->__toString()));
+            return $eligibleReleases;
+        } catch (\Exception $e) {
+            LoggerUtils::getAppLogger()->warning($warning, ['error' => $e->getMessage()]);
+            return null;
         }
-
-        if ($eligibleReleases !== []) {
-            $file = self::releaseCacheFile($allowPrerelease);
-            if (is_dir(dirname($file)) || @mkdir(dirname($file), 0o775, true)) {
-                @file_put_contents($file, serialize($eligibleReleases), LOCK_EX);
-            }
-        }
-
-        return $eligibleReleases;
     }
 
     public static function checkForUpdates(): void
     {
         $logger = LoggerUtils::getAppLogger();
         $logger->debug('checkForUpdates() called');
-        $_SESSION['ChurchCRMReleases'] = self::fetchReleases();
+        $_SESSION['ChurchCRMReleases'] = self::populateReleases(forceRefresh: true);
         unset($_SESSION['ChurchCRMAllStableReleases']);
         $logger->debug('checkForUpdates() complete - ' . count($_SESSION['ChurchCRMReleases']) . ' releases cached');
     }
@@ -295,85 +280,64 @@ class ChurchCRMReleaseManager
     {
         LoggerUtils::getAppLogger()->info('Downloading release: ' . $release);
         $logger = LoggerUtils::getAppLogger();
-        $UpgradeDir = sys_get_temp_dir();
         $url = $release->getDownloadURL();
-        $logger->debug('Using temp directory: ' . $UpgradeDir);
-        $logger->info('Downloading release from: ' . $url . ' to: ' . $UpgradeDir . '/' . basename($url));
+        $tempDir = realpath(sys_get_temp_dir());
+        $destPath = $tempDir === false ? false : @tempnam($tempDir, 'churchcrm-release-');
+        $saveError = gettext('Failed to save the downloaded release file. Please check disk space and permissions.');
+        if ($destPath === false) {
+            throw new \RuntimeException($saveError);
+        }
+
+        $logger->info('Downloading release', ['url' => $url, 'destPath' => $destPath]);
         $executionTime = new ExecutionTime();
-
-        // Download the file with retry logic (3 attempts total)
         $maxAttempts = 3;
-        $downloadContent = false;
-        $lastErrorMsg = 'Unknown error';
+        $sha1 = false;
 
-        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
-            $logger->info('Download attempt ' . $attempt . ' of ' . $maxAttempts);
-
-            if (function_exists('curl_init')) {
-                // Use cURL for download (works even when allow_url_fopen is disabled)
-                $ch = curl_init($url);
-                if ($ch === false) {
-                    $lastErrorMsg = 'curl_init() failed to initialize (possibly malformed URL)';
-                } else {
-                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-                    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-                    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
-                    curl_setopt($ch, CURLOPT_USERAGENT, 'ChurchCRM/' . VersionUtils::getInstalledVersion());
-                    curl_setopt($ch, CURLOPT_TIMEOUT, 300);
-                    $result = curl_exec($ch);
-                    $curlErrno = curl_errno($ch);
-                    $curlError = curl_error($ch);
-                    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-                    if ($result !== false && $httpCode >= 200 && $httpCode < 300 && strlen($result) > 0) {
-                        $downloadContent = $result;
-                        $logger->info('Download succeeded on attempt ' . $attempt . ' via cURL (HTTP ' . $httpCode . ')');
-                        break;
+        try {
+            for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+                $logger->info('Download attempt ' . $attempt . ' of ' . $maxAttempts);
+                if (function_exists('curl_init')) {
+                    $file = @fopen($destPath, 'wb');
+                    if ($file === false) {
+                        throw new \RuntimeException($saveError);
                     }
-
-                    $lastErrorMsg = !empty($curlError) ? 'cURL error (' . $curlErrno . '): ' . $curlError : 'HTTP ' . $httpCode;
+                    try {
+                        $error = self::streamReleaseWithCurl($url, $file);
+                        if (!@fflush($file)) {
+                            throw new \RuntimeException($saveError);
+                        }
+                    } finally {
+                        fclose($file);
+                    }
+                } else {
+                    // PHP's stream wrappers support downloads when cURL is unavailable.
+                    error_clear_last();
+                    $error = @copy($url, $destPath) ? null : (error_get_last()['message'] ?? 'Could not copy the release file');
                 }
-            } else {
-                // Fallback: file_get_contents (requires allow_url_fopen = On)
-                @error_clear_last();
-                $result = @file_get_contents($url);
-                if ($result !== false && strlen($result) > 0) {
-                    $downloadContent = $result;
-                    $logger->info('Download succeeded on attempt ' . $attempt . ' via file_get_contents');
+
+                clearstatcache(true, $destPath);
+                $downloadSize = @filesize($destPath);
+                if ($error === null && $downloadSize > 0) {
                     break;
                 }
-                $phpError = error_get_last();
-                $lastErrorMsg = $phpError['message'] ?? 'Unknown error or empty response';
-            }
 
-            if ($attempt < $maxAttempts) {
-                $logger->warning('Download attempt ' . $attempt . ' failed, retrying...', [
-                    'url' => $url,
-                    'error' => $lastErrorMsg,
-                ]);
-                // Wait before retry (1 second, then 2 seconds)
+                $error ??= 'Empty response';
+                if ($attempt === $maxAttempts) {
+                    $logger->error('Failed to download release file', ['url' => $url, 'error' => $error]);
+                    throw new \RuntimeException(gettext('Failed to download the release file from GitHub after multiple attempts. Please check your server\'s internet connection and try again.') . ' Error: ' . $error);
+                }
+                $logger->warning('Download attempt ' . $attempt . ' failed, retrying...', ['url' => $url, 'error' => $error]);
                 sleep($attempt);
             }
-        }
 
-        // Check if all attempts failed
-        if ($downloadContent === false) {
-            $logger->error('Failed to download release file after ' . $maxAttempts . ' attempts', [
-                'url' => $url,
-                'error' => $lastErrorMsg,
-            ]);
-            throw new \Exception(gettext('Failed to download the release file from GitHub after multiple attempts. Please check your server\'s internet connection and try again.') . ' Error: ' . $lastErrorMsg);
-        }
-
-        // Check if downloaded content is empty
-        $downloadSize = strlen($downloadContent);
-        if ($downloadSize === 0) {
-            $logger->error('Downloaded release file is empty after ' . $maxAttempts . ' attempts', [
-                'url' => $url,
-                'size' => 0,
-            ]);
-            throw new \Exception(gettext('Downloaded release file is empty. This may be due to network issues or GitHub rate limiting. Please try again later.'));
+            $sha1 = @sha1_file($destPath);
+            if ($sha1 === false) {
+                throw new \RuntimeException($saveError);
+            }
+        } finally {
+            if ($sha1 === false) {
+                @unlink($destPath);
+            }
         }
 
         // Minimum expected size for a ChurchCRM release ZIP (at least 1MB)
@@ -386,17 +350,6 @@ class ChurchCRMReleaseManager
             ]);
         }
 
-        $destPath = $UpgradeDir . '/' . basename($url);
-        $writeResult = file_put_contents($destPath, $downloadContent);
-
-        if ($writeResult === false) {
-            $logger->error('Failed to write downloaded file to disk', [
-                'destPath' => $destPath,
-                'downloadSize' => $downloadSize,
-            ]);
-            throw new \Exception(gettext('Failed to save the downloaded release file. Please check disk space and permissions.'));
-        }
-
         $logger->info('Finished downloading file.  Execution time: ' . $executionTime->getMilliseconds() . ' ms');
         $logger->info('Downloaded file size: ' . $downloadSize . ' bytes');
 
@@ -404,7 +357,7 @@ class ChurchCRMReleaseManager
         $returnFile['fileName'] = basename($url);
         $returnFile['releaseNotes'] = $release->getReleaseNotes();
         $returnFile['fullPath'] = $destPath;
-        $returnFile['sha1'] = sha1_file($destPath);
+        $returnFile['sha1'] = $sha1;
         // Record server-side expected hash for later verification (do not trust client-supplied value alone)
         if (!isset($_SESSION['upgrade_expected_sha1']) || !is_array($_SESSION['upgrade_expected_sha1'])) {
             $_SESSION['upgrade_expected_sha1'] = [];
@@ -414,6 +367,30 @@ class ChurchCRMReleaseManager
         $logger->info('Release notes: ' . $returnFile['releaseNotes']);
 
         return $returnFile;
+    }
+
+    /** @param resource $file */
+    private static function streamReleaseWithCurl(string $url, $file): ?string
+    {
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return 'curl_init() failed to initialize (possibly malformed URL)';
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_FILE => $file,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_USERAGENT => 'ChurchCRM/' . VersionUtils::getInstalledVersion(),
+            CURLOPT_TIMEOUT => 300,
+        ]);
+        if (!@curl_exec($ch)) {
+            return 'cURL error (' . curl_errno($ch) . '): ' . curl_error($ch);
+        }
+
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        return $httpCode >= 200 && $httpCode < 300 ? null : 'HTTP ' . $httpCode;
     }
 
     public static function preShutdown(): void
@@ -911,7 +888,7 @@ class ChurchCRMReleaseManager
             }
             
             if ($latestRelease === null) {
-                $logger->warning('No releases available from GitHub cache');
+                $logger->debug('No releases available from GitHub cache');
             }
             
             $logger->debug('Update check: installed=' . $installedVersion->__toString() 

@@ -76,6 +76,7 @@ $isOnboarding = $isOnboarding ?? false;
                         <span class="text-secondary ms-2">(<span id="fileSize"></span>)</span>
                     </div>
                 </div>
+                <?php require __DIR__ . '/partials/upload-limit-warning.php'; ?>
                 <small class="form-text text-secondary">
                     <?= gettext('Maximum upload size') ?>: <strong><?= $maxUploadSize ?></strong>
                 </small>

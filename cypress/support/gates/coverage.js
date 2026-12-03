@@ -18,6 +18,7 @@ export const COVERAGE = {
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
     "src/finance/routes/api/statement-config-api.php": { rows: ["finance-statement-settings"] },
@@ -62,7 +63,10 @@ export const COVERAGE = {
     "src/people/routes/email.php": { rows: ["people-email-page"] },
     "src/people/routes/text.php": { rows: ["people-text-page"] },
     "src/people/routes/sign-in-email.php": { rows: ["sign-in-email-page"] },
-    "src/people/routes/reports.php": { spec: "cypress/e2e/ui/reports/people-reports.staff-access.spec.js" },
+    "src/people/routes/reports.php": {
+        rows: ["status-mismatches-page"],
+        spec: "cypress/e2e/ui/reports/people-reports.staff-access.spec.js",
+    },
     "src/people/routes/labels.php": { spec: "cypress/e2e/ui/people/labels.spec.js" },
 
     "src/event/index.php": { rows: ["event-app"] },

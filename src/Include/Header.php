@@ -291,7 +291,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         ?>
         <?php if ($setupMode): ?>
         <div class="nav-item ms-1">
-          <select class="form-select form-select-sm" id="setupLanguage" aria-label="<?= gettext('Language') ?>">
+          <select class="form-select form-select-sm" id="setupLanguage"<?= SystemConfig::getValue('sSetupLocale') !== '' ? ' data-language-selected' : '' ?> aria-label="<?= gettext('Language') ?>">
             <?php foreach (LocaleService::getSupportedLocales() as $_localeName => $_locale): ?>
               <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === SystemConfig::getValue('sLanguage') ? ' selected' : '' ?>>
                 <?= InputUtils::escapeHTML($_locale['nativeName'] ?: $_localeName) ?>
@@ -462,7 +462,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                     <a href="<?= SystemURLs::getRootPath() ?>/admin/system/debug#telemetry" class="small"><?= gettext("See what's shared") ?></a>
                   </div>
                 </div>
-                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No thanks') ?>" title="<?= gettext('No thanks') ?>"></button>
+                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No, thanks') ?>" title="<?= gettext('No, thanks') ?>"></button>
               </div>
             </div>
             <script src="<?= SystemURLs::assetVersioned('/skin/v2/telemetry-consent.min.js') ?>"></script>
@@ -643,10 +643,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     <div class="page-body" id="main-content" tabindex="-1">
       <div class="container-xl">
 <?php
-// Server-side page view telemetry for legacy (non-API) pages.
-// Strip query string so no record IDs reach PostHog.
-$_telemetryRoute = explode('?', $_SERVER['PHP_SELF'] ?? 'unknown', 2)[0];
-TelemetryService::capturePageView($_telemetryRoute);
+require __DIR__ . '/PageTelemetry.php';
 
 if (TelemetryService::isEnabled()):
 ?>

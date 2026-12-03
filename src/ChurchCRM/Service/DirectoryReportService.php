@@ -270,7 +270,7 @@ class DirectoryReportService
             ['personalWork', gettext('Work'), $person->getWorkPhone()],
             ['personalCell', gettext('Cell'), $person->getCellPhone()],
             ['personalEmail', gettext('Email'), $person->getEmail()],
-            ['personalWorkEmail', gettext('Work/Other Email'), $person->getWorkEmail()],
+            ['personalWorkEmail', gettext('Work / Other Email'), $person->getWorkEmail()],
         ] as [$option, $label, $value]) {
             if ($this->on($option) && (string) $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];
@@ -335,7 +335,7 @@ class DirectoryReportService
             [$this->on('familyWork') || $this->on('personalWork'), gettext('Work'), (string) $person->getWorkPhone()],
             [$this->on('familyCell') || $this->on('personalCell'), gettext('Cell'), (string) $person->getCellPhone()],
             [$this->on('personalEmail'), gettext('Email'), (string) $person->getEmail()],
-            [$this->on('personalWorkEmail'), gettext('Work/Other Email'), (string) $person->getWorkEmail()],
+            [$this->on('personalWorkEmail'), gettext('Work / Other Email'), (string) $person->getWorkEmail()],
         ] as [$enabled, $label, $value]) {
             if ($enabled && $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];

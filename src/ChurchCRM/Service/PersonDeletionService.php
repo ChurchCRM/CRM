@@ -23,24 +23,27 @@ final class PersonDeletionService
     {
         $blockedReason = $person->getLoginDeletionBlockedReason();
         if ($blockedReason !== null) {
-            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Deactivate the person instead of deleting them.'));
+            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
         }
 
         $personId = (int) $person->getId();
+        $familyId = (int) $person->getFamId();
         $categories = [];
 
-        // Note writes lock the same person row (Note::preSave), so a note
-        // saved while this deletion runs waits for it instead of being read
-        // as absent here and then deleted with the person.
+        // Note writes lock the same family and person rows, in this order
+        // (Note::preSave), so a note saved while this deletion runs waits for
+        // it instead of being read as absent here and then deleted with the
+        // person. The family lock also makes two removals from one family see
+        // each other before the last-member giving check below.
+        self::lockFamily($familyId, $connection);
         self::lockPeople([$personId], $connection);
 
         if (EventAttendQuery::create()->filterByPersonId($personId)->exists($connection)) {
             $categories[] = gettext('attendance');
         }
 
-        $familyId = (int) $person->getFamId();
         $hasFamilyGiving = $familyId > 0
-            && PersonQuery::create()->filterByFamId($familyId)->count($connection) === 1
+            && self::countFamilyMembers($familyId, $connection) === 1
             && PledgeQuery::create()->filterByFamId($familyId)->exists($connection);
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection);
         if ($hasFamilyGiving || $editedFinancialRecords) {
@@ -91,7 +94,7 @@ final class PersonDeletionService
         }
 
         if ($categories !== []) {
-            $message = gettext("This person can't be deleted because they have recorded activities. Deactivate the person instead to preserve their history.");
+            $message = gettext("This person can't be deleted because they have recorded activities. Set the person inactive instead to preserve their history.");
             $message .= ' ' . sprintf(gettext('Recorded history: %s.'), implode(', ', array_unique($categories)));
             throw new PersonDeletionBlockedException($message);
         }
@@ -104,7 +107,7 @@ final class PersonDeletionService
     public static function assertFamilyNotesCanBeDeleted(int $familyId, ?ConnectionInterface $connection = null): void
     {
         if (self::hasSubstantiveNotes(NoteQuery::create()->filterByFamId($familyId), $connection)) {
-            throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Deactivate the family instead to preserve their history."));
+            throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Set the family inactive instead to preserve its history."));
         }
     }
 
@@ -139,6 +142,15 @@ final class PersonDeletionService
             ->lockForUpdate()
             ->select(['Id'])
             ->find($connection);
+    }
+
+    /**
+     * Members of a family, counted with a locking read so the count sees a member removed by
+     * another transaction that has committed, whatever this transaction read before.
+     */
+    public static function countFamilyMembers(int $familyId, ?ConnectionInterface $connection = null): int
+    {
+        return count(PersonQuery::create()->filterByFamId($familyId)->lockForUpdate()->select(['Id'])->find($connection));
     }
 
     private static function hasSubstantiveNotes(NoteQuery $query, ?ConnectionInterface $connection): bool

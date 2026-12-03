@@ -334,20 +334,25 @@ function initializeFamilyView() {
   // globally in avatar-loader.ts
 
   $("#activateDeactivate").on("click", () => {
-    const popupTitle = window.CRM.currentActive ? i18next.t("Confirm Deactivation") : i18next.t("Confirm Activation");
+    const popupTitle = window.CRM.currentActive ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const safeFamilyName = window.CRM.escapeHtml(window.CRM.currentFamilyName);
     const popupMessage = window.CRM.currentActive
-      ? `${i18next.t("Please confirm deactivation of family")}: ${safeFamilyName}`
-      : `${i18next.t("Please confirm activation of family")}: ${safeFamilyName}`;
+      ? `${i18next.t("Please confirm setting this family inactive")}: ${safeFamilyName}`
+      : `${i18next.t("Please confirm setting this family active")}: ${safeFamilyName}`;
 
     window.CRM.confirmAction(popupTitle, `<p class="text-danger">${popupMessage}</p>`, () => {
       window.CRM.APIRequest({
         method: "POST",
         path: `family/${window.CRM.currentFamily}/activate/${!window.CRM.currentActive}`,
       }).then((data) => {
-        if (data.success) {
+        if (!data.success) return;
+        const showFamily = () => {
           window.location.href = `${window.CRM.root}/people/family/${window.CRM.currentFamily}`;
-        }
+        };
+        if (!data.message) return showFamily();
+        window.CRM.alertAction(i18next.t("Family members updated"), window.CRM.escapeHtml(data.message), {
+          onClose: showFamily,
+        });
       });
     });
   });

@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\LoggerUtils;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
 use Propel\Runtime\Exception\PropelException;
 use Slim\Exception\HttpNotFoundException;
+use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 use Tester\Assert;
@@ -108,22 +112,47 @@ Assert::same('Real message', $spoofed['message']);
 Assert::same('Real message', $spoofed['error']);
 Assert::same(500, $spoofed['code']);
 
-// Telemetry logs its unavailable database settings during this unit test.
-$loggerNoise = tempnam(sys_get_temp_dir(), 'crm-redaction-');
-$previousErrorLog = ini_set('error_log', $loggerNoise);
+$logger = LoggerUtils::getAppLogger();
+$logged = new TestHandler(bubble: false);
+$logger->pushHandler($logged);
 try {
     $rendered = SlimUtils::renderErrorJSON(new Response(), '{"api_key":"short-secret"}', [], 500);
     $body = json_decode((string) $rendered->getBody(), true);
     Assert::same(500, $rendered->getStatusCode());
     Assert::same(['success' => false, 'message' => GENERIC_ERROR, 'error' => GENERIC_ERROR, 'code' => 500], $body);
     Assert::notContains('short-secret', (string) $rendered->getBody());
+    Assert::true($logged->hasError(GENERIC_ERROR));
+    Assert::count(1, $logged->getRecords());
+    $logged->clear();
 
     $rendered = SlimUtils::renderErrorJSON(new Response(), 'User not found', [], 404);
     $body = json_decode((string) $rendered->getBody(), true);
     Assert::same(404, $rendered->getStatusCode());
     Assert::same('User not found', $body['message']);
     Assert::same(404, $body['code']);
+    Assert::true($logged->hasInfo('User not found'));
+    Assert::count(1, $logged->getRecords());
+    $logged->clear();
+
+    $errorMiddleware = AppFactory::create()->addErrorMiddleware(false, true, true);
+    SlimUtils::registerDefaultJsonErrorHandler($errorMiddleware);
+    $handleError = $errorMiddleware->getDefaultErrorHandler();
+    $cases = [
+        404 => [new HttpNotFoundException($request, 'User not found'), Level::Info],
+        500 => [new RuntimeException('User not found'), Level::Error],
+    ];
+
+    foreach ($cases as $status => [$exception, $level]) {
+        $rendered = $handleError($request, $exception, false, true, true);
+        $body = json_decode((string) $rendered->getBody(), true);
+        Assert::same($status, $rendered->getStatusCode());
+        Assert::same('User not found', $body['message']);
+        Assert::same($status, $body['code']);
+        Assert::count(1, $logged->getRecords());
+        Assert::same($level, $logged->getRecords()[0]->level);
+        Assert::same('Uncaught exception: User not found', $logged->getRecords()[0]->message);
+        $logged->clear();
+    }
 } finally {
-    ini_set('error_log', $previousErrorLog === false ? '' : $previousErrorLog);
-    unlink($loggerNoise);
+    $logger->popHandler();
 }

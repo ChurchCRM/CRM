@@ -59,6 +59,7 @@ function doBackup(isRemote) {
 
   setStatus("running");
   $("#resultFiles").empty();
+  $("#uploadLimitWarning").addClass("d-none");
 
   window.CRM.AdminAPIRequest({
     method: "POST",
@@ -67,6 +68,8 @@ function doBackup(isRemote) {
   })
     .done((data) => {
       setStatus("complete");
+      const exceedsUploadLimit = isRemote ? data.copyStatus?.exceedsUploadLimit : data.ExceedsUploadLimit;
+      $("#uploadLimitWarning").toggleClass("d-none", !exceedsUploadLimit);
       if (isRemote) {
         $("#statusCompleteMessage").text(i18next.t("Backup generated and copied to remote server"));
       } else {

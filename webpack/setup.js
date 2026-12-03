@@ -14,9 +14,9 @@ function getModal(id) {
 
 const i18next = require("i18next");
 window.i18next = i18next;
-// Setup has no locale files yet; with no resources each key renders as its English text.
+const renderedLanguage = document.documentElement.lang;
 i18next.init({
-  lng: "en",
+  lng: renderedLanguage,
   resources: {},
   nsSeparator: false,
   keySeparator: false,
@@ -50,7 +50,6 @@ window.moment = moment;
   // Setup state
   const state = {
     prerequisites: {},
-    prerequisitesStatus: false,
     checksComplete: false, // Track if all checks are done
     validatedNavigation: null, // Track validated navigation to prevent loops
   };
@@ -107,28 +106,19 @@ window.moment = moment;
   }
 
   function updatePrerequisitesUI() {
-    // Recalculate prerequisites status based on actual checks
-    if (state.checksComplete) {
-      let allPassed = true;
-      for (const key in state.prerequisites) {
-        if (Object.hasOwn(state.prerequisites, key)) {
-          if (state.prerequisites[key] !== true) {
-            allPassed = false;
-            break;
-          }
-        }
-      }
-      state.prerequisitesStatus = allPassed;
-    }
-
     if (!state.checksComplete) {
       return;
     }
-    const blocking = Object.entries(state.prerequisites).some(
-      ([key, passed]) => passed !== true && (key.startsWith("php-") || key.startsWith("filesystem-")),
-    );
-    if (state.prerequisitesStatus) {
-      updateStatusBanner("success", i18next.t("Ready"), "");
+    const checks = Object.entries(state.prerequisites);
+    const failed = checks.filter(([, status]) => status !== true && status !== "warning");
+    const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
+    if (failed.length === 0) {
+      const hasWarnings = checks.some(([, status]) => status === "warning");
+      updateStatusBanner(
+        hasWarnings ? "warning" : "success",
+        i18next.t("Ready"),
+        hasWarnings ? i18next.t("Warnings") : "",
+      );
     } else if (blocking) {
       updateStatusBanner(
         "error",
@@ -158,6 +148,7 @@ window.moment = moment;
         html: '<i class="fa-solid fa-spinner fa-spin"></i>',
       },
       false: { class: "text-danger", html: "&#x2717;" },
+      soft: { class: "text-warning", html: "&#9888;" },
     };
 
     let normalizedStatus = "pending";
@@ -170,8 +161,13 @@ window.moment = moment;
       storedValue = false;
     }
 
-    const td =
-      normalizedStatus === true
+    const isSoftMiss = normalizedStatus === false && prerequisite.Soft === true;
+    if (isSoftMiss) {
+      storedValue = "warning";
+    }
+    const td = isSoftMiss
+      ? statusConfig.soft
+      : normalizedStatus === true
         ? statusConfig.true
         : normalizedStatus === false
           ? statusConfig.false
@@ -184,7 +180,11 @@ window.moment = moment;
 
     const $prerequisiteRow = $("<tr>", { id: rowId })
       .append($("<td>", { text: prerequisite.Name }))
-      .append($("<td>", td));
+      .append(
+        isSoftMiss
+          ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
+          : $("<td>", td),
+      );
 
     const $existing = $(`#${rowId}`);
     if ($existing.length) {
@@ -325,11 +325,14 @@ window.moment = moment;
 
     let allPassed = true;
     let anyPending = false;
+    let anyWarning = false;
 
     $rows.each(function () {
       const statusCell = $(this).find("td:last");
       if (statusCell.hasClass("text-danger")) {
         allPassed = false;
+      } else if (statusCell.hasClass("text-warning") && statusCell.find(".fa-spinner").length === 0) {
+        anyWarning = true;
       } else if (statusCell.find(".fa-spinner").length > 0) {
         anyPending = true;
       }
@@ -337,6 +340,9 @@ window.moment = moment;
 
     if (anyPending) {
       $status.html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
+      toggleCollapse(group, "show");
+    } else if (allPassed && anyWarning) {
+      $status.html('<i class="fa-solid fa-exclamation-triangle text-warning"></i>');
       toggleCollapse(group, "show");
     } else if (allPassed) {
       $status.html('<i class="fa-solid fa-check-circle text-success"></i>');
@@ -433,7 +439,6 @@ window.moment = moment;
 
   function checkPrerequisites() {
     state.prerequisites = {};
-    state.prerequisitesStatus = false;
     state.checksComplete = false;
 
     Object.keys(GROUP_CONFIG).forEach((key) => {
@@ -497,29 +502,46 @@ window.moment = moment;
     }).always(checkIntegrity);
   }
 
-  const DB_CONNECTION_FIELDS = ["DB_SERVER_NAME", "DB_SERVER_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"];
-  const INSTALL_LABEL = () => i18next.t("Install ChurchCRM");
+  const SETUP_VALUE_FIELDS = [
+    "DB_SERVER_NAME",
+    "DB_SERVER_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "URL",
+    "ROOT_PATH",
+  ];
+  const installButton = document.getElementById("submit-setup");
+  const installLabel = installButton?.textContent.trim();
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
 
   function setInstalling(installing) {
     installInFlight = installing;
-    const button = document.getElementById("submit-setup");
-    button.disabled = installing;
-    button.textContent = installing ? i18next.t("Connecting to your database…") : INSTALL_LABEL();
+    installButton.disabled = installing;
+    document.getElementById("LOCALE").disabled = installing;
+    installButton.textContent = installing ? installButton.dataset.connectingLabel : installLabel;
   }
+
+  const FIELDS_FOR_FAILURE = {
+    database_host_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT"],
+    database_login_rejected: ["DB_USER", "DB_PASSWORD"],
+    database_not_found: ["DB_NAME"],
+  };
 
   function showSetupProblem(message) {
     const box = document.getElementById("db-connection-result");
     box.textContent = message;
     box.classList.remove("d-none");
+    document.getElementById("db-connection-help").classList.remove("d-none");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
     document.getElementById("db-connection-result").classList.add("d-none");
+    document.getElementById("db-connection-help").classList.add("d-none");
     document.getElementById("submit-setup").disabled = installInFlight;
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
       field.classList.remove("is-invalid");
@@ -565,8 +587,14 @@ window.moment = moment;
         setInstalling(false);
         if (response?.correct === false) {
           showSetupProblem(
-            response.message || i18next.t("ChurchCRM could not connect to the database with these settings."),
+            response.message ||
+              i18next.t(
+                "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.",
+              ),
           );
+          for (const id of FIELDS_FOR_FAILURE[response.reason] ?? []) {
+            document.getElementById(id)?.classList.add("is-invalid");
+          }
           return;
         }
         if (response?.errors) {
@@ -603,23 +631,27 @@ window.moment = moment;
 
   document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("setup-form");
+    if (!form) return;
 
-    // Prevent form submission (we handle it via AJAX)
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      return false;
+    document.getElementById("LOCALE").addEventListener("change", () => {
+      form.submit();
     });
 
-    for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH"]) {
+    // Reserve full-page form submission for the language selector.
+    form.addEventListener("submit", (event) => event.preventDefault());
+
+    for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
 
-    document.getElementById("toggle-db-password").addEventListener("click", (event) => {
+    const passwordToggle = document.getElementById("toggle-db-password");
+    const showPasswordLabel = passwordToggle.textContent;
+    passwordToggle.addEventListener("click", () => {
       const field = document.getElementById("DB_PASSWORD");
       const showing = field.type === "text";
       field.type = showing ? "password" : "text";
-      event.currentTarget.textContent = showing ? i18next.t("Show") : i18next.t("Hide");
-      event.currentTarget.setAttribute("aria-pressed", String(!showing));
+      passwordToggle.textContent = showing ? showPasswordLabel : passwordToggle.dataset.hideLabel;
+      passwordToggle.setAttribute("aria-pressed", String(!showing));
     });
 
     document.getElementById("URL").addEventListener("input", (event) => {
@@ -633,7 +665,13 @@ window.moment = moment;
       }
     });
 
-    // Initialize prerequisite checks - integrity check will run after prerequisites load
-    checkPrerequisites();
+    const renderedLocale = renderedLanguage.replaceAll("-", "_");
+    if (renderedLocale === "en_US") {
+      checkPrerequisites();
+    } else {
+      $.getJSON(`${rootPath}/locale/i18n/${renderedLocale}.json`)
+        .done((translations) => i18next.addResourceBundle(renderedLanguage, "translation", translations))
+        .always(checkPrerequisites);
+    }
   });
 })();

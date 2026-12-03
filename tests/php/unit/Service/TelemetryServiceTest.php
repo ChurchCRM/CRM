@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
@@ -11,6 +12,8 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
+Assert::same('test', TelemetryService::installProfile());
+putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 Assert::same('https://us.i.posthog.com/i/v0/e/', TelemetryService::POSTHOG_CAPTURE_ENDPOINT);
 $acknowledgement = new ReflectionMethod(TelemetryService::class, 'receivedCaptureAcknowledgement');
 Assert::true($acknowledgement->invoke(null, 'Ok', 200));
@@ -32,7 +35,15 @@ $configs->setValue(null, [
 $firstSync = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
 Assert::same('install_observed', $firstSync['event']);
 Assert::same('production', $firstSync['properties']['install_profile']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'php_version', 'os_family', 'install_path_type'], array_keys($firstSync['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type'], array_keys($firstSync['properties']));
+$configs->setValue(null, array_merge($configs->getValue(), [
+    'sSetupLocale' => new ConfigItem('sSetupLocale', 'text', 'es_MX'),
+]));
+$localizedInstall = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, 'install-id', '', '7.8.3');
+Assert::same('install_observed', $localizedInstall['event']);
+Assert::same('es_MX', $localizedInstall['properties']['setup_locale']);
+Assert::same('en_US', $localizedInstall['properties']['locale']);
+Assert::same(date_default_timezone_get(), $firstSync['properties']['timezone']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $firstSync['properties']['php_version']);
 $normalizeRoute = new ReflectionMethod(TelemetryService::class, 'normalizePageRoute');
 Assert::same('/people/person', $normalizeRoute->invoke(null, '/churchcrm/people/person?personId=42#tab', '/churchcrm'));
@@ -59,7 +70,7 @@ $upgrade = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT
 Assert::same('upgrade_completed', $upgrade['event']);
 Assert::same('7.8.2', $upgrade['properties']['from_version']);
 Assert::same('7.8.3', $upgrade['properties']['crm_version']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'php_version', 'os_family', 'install_path_type', 'from_version'], array_keys($upgrade['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'setup_locale', 'from_version'], array_keys($upgrade['properties']));
 
 $configValue = static fn (string $value) => new class($value) {
     public function __construct(private string $value) {}
@@ -116,3 +127,7 @@ TelemetryService::syncLifecycle($beatSender);
 TelemetryService::syncLifecycle($beatSender);
 Assert::same(['heartbeat'], $beats);
 Assert::same(gmdate('Y-m-d'), SystemConfig::getValue('sTelemetryHeartbeatDate'));
+
+foreach ([1045 => 'database_login_rejected', 1044 => 'database_not_found', 1049 => 'database_not_found', 2002 => 'database_host_unreachable', 1130 => 'database_unreachable', 0 => 'database_unreachable'] as $code => $reason) {
+    Assert::same($reason, TelemetryService::databaseFailureReason($code));
+}

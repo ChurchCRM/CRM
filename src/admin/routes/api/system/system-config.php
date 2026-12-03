@@ -79,6 +79,10 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
         return SlimUtils::renderErrorJSON($response, gettext('Configuration item not found'), [], 404, null, $request);
     }
 
+    if ($configName === 'sSetupLocale') {
+        return SlimUtils::renderErrorJSON($response, gettext('The setup locale is set during installation.'), [], 400, null, $request);
+    }
+
     if ($configName === 'sTaxSignatureAsset') {
         return SlimUtils::renderErrorJSON($response, gettext('Use signature upload or removal to change this setting.'), [], 400, null, $request);
     }

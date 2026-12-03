@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\LoggerUtils;
@@ -43,6 +44,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
 
         try {
             $Payments = PledgeQuery::create()
+            ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
             ->addAsColumn('GroupAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->addAsColumn('displayName', 'CONCAT("#",' . PledgeTableMap::COL_PLG_PLGID . ')')
             ->addAsColumn('uri', 'CONCAT("' . SystemURLs::getRootPath() . '/finance/deposit/",' . PledgeTableMap::COL_PLG_DEPID . ')')
@@ -77,6 +79,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
 
         try {
             $Payments = PledgeQuery::create()
+            ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
             ->filterByCheckNo("$SearchQuery", Criteria::EQUAL)
             ->addAsColumn('displayName', 'CONCAT("#",' . PledgeTableMap::COL_PLG_PLGID . ')')
             ->addAsColumn('uri', 'CONCAT("' . SystemURLs::getRootPath() . '/finance/deposit/",' . PledgeTableMap::COL_PLG_DEPID . ')')

@@ -16,7 +16,7 @@ runs:
       uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:
         php-version: '8.4'
-        extensions: pdo_mysql, mysqli, gd, zip, gettext, iconv, mbstring, xml, curl, fileinfo, bcmath
+        extensions: pdo_mysql, gd, zip, gettext, iconv, mbstring, xml, curl, fileinfo, bcmath
         coverage: none
 
     - name: Get Composer cache directory

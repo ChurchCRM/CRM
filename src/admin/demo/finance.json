@@ -1,8 +1,8 @@
 {
   "funds": [
     {
-      "name": "Pledges",
-      "description": "Pledge income for the operating budget",
+      "name": "General Fund",
+      "description": "General income for the operating budget",
       "active": true,
       "order": 1
     },
@@ -23,6 +23,12 @@
       "description": "Programs, summer camps, and discipleship resources for children and teens",
       "active": true,
       "order": 4
+    },
+    {
+      "name": "Benevolence",
+      "description": "Emergency assistance for local households",
+      "active": true,
+      "order": 5
     }
   ],
   "fundraisers": [
@@ -127,17 +133,29 @@
     },
     {
       "title": "Christmas Bazaar",
-      "description": "Crafts, a bake table, and a small raffle during the first weekend of Advent.",
+      "description": "The bazaar supports the building fund with a silent auction, crafts, and a bake table. Early lots have closed and the remaining auction lots are still open.",
       "type": "Mixed",
       "status": "Active",
       "goal": "4000.00",
       "fund": "Building Fund",
-      "date_offset_days": 60,
-      "end_offset_days": 61,
+      "date_offset_days": 0,
+      "end_offset_days": 2,
       "entered_offset_days": -10,
       "paddles": [
         { "number": 7, "email": "nancy.hernandez@demo.churchcrm.io" },
-        { "number": 8, "email": "carol.williams@demo.churchcrm.io" }
+        { "number": 8, "email": "carol.williams@demo.churchcrm.io" },
+        { "number": 9, "email": "jason.johnson85@demo.churchcrm.io" },
+        { "number": 10, "email": "richard.scott2@demo.churchcrm.io" },
+        { "number": 11, "email": "andrew.baker@demo.churchcrm.io" },
+        { "number": 12, "email": "elizabeth.nelson@demo.churchcrm.io" },
+        { "number": 13, "email": "melissa.lewis@demo.churchcrm.io" },
+        { "number": 14, "email": "stephanie.adams@demo.churchcrm.io" },
+        { "number": 15, "email": "kevin.thomas@demo.churchcrm.io" },
+        { "number": 16, "email": "george.clark@demo.churchcrm.io" },
+        { "number": 17, "email": "laura.lee@demo.churchcrm.io" },
+        { "number": 18, "email": "margaret.rodriguez@demo.churchcrm.io" },
+        { "number": 19, "email": "nancy.robinson@demo.churchcrm.io" },
+        { "number": 20, "email": "george.carter@demo.churchcrm.io" }
       ],
       "items": [
         {
@@ -150,7 +168,11 @@
           "minimum": "5.00",
           "sell": "8.00",
           "material": "3.00",
-          "purchases": [{ "email": "nancy.hernandez@demo.churchcrm.io", "count": 4 }]
+          "purchases": [
+            { "email": "nancy.hernandez@demo.churchcrm.io", "count": 4 },
+            { "email": "stephanie.adams@demo.churchcrm.io", "count": 2 },
+            { "email": "george.clark@demo.churchcrm.io", "count": 3 }
+          ]
         },
         {
           "code": "C2",
@@ -162,287 +184,107 @@
           "minimum": "8.00",
           "sell": "12.00",
           "material": "4.00"
+        },
+        {
+          "code": "C3",
+          "title": "Holiday cookie boxes",
+          "description": "A dozen assorted cookies from the bake table.",
+          "donor": "elizabeth.nelson@demo.churchcrm.io",
+          "multibuy": true,
+          "estimate": "18.00",
+          "minimum": "12.00",
+          "sell": "15.00",
+          "material": "6.00",
+          "purchases": [
+            { "email": "melissa.lewis@demo.churchcrm.io", "count": 2 },
+            { "email": "kevin.thomas@demo.churchcrm.io", "count": 3 },
+            { "email": "margaret.rodriguez@demo.churchcrm.io", "count": 1 }
+          ]
+        },
+        {
+          "code": "C4",
+          "title": "Winter porch planter",
+          "description": "A cedar planter filled with evergreen branches and winter berries.",
+          "donor": "margaret.rodriguez@demo.churchcrm.io",
+          "buyer": "laura.lee@demo.churchcrm.io",
+          "estimate": "65.00",
+          "minimum": "25.00",
+          "sell": "70.00",
+          "material": "24.00"
+        },
+        {
+          "code": "C5",
+          "title": "Kansas City supper basket",
+          "description": "Local barbecue sauces, rubs, and a gift card for dinner.",
+          "donor": "george.carter@demo.churchcrm.io",
+          "buyer": "andrew.baker@demo.churchcrm.io",
+          "estimate": "100.00",
+          "minimum": "40.00",
+          "sell": "115.00"
+        },
+        {
+          "code": "C6",
+          "title": "Pottery lesson for two",
+          "description": "An afternoon at the wheel with clay and firing included.",
+          "donor": "stephanie.adams@demo.churchcrm.io",
+          "buyer": "melissa.lewis@demo.churchcrm.io",
+          "estimate": "140.00",
+          "minimum": "60.00",
+          "sell": "155.00"
+        },
+        {
+          "code": "C7",
+          "title": "Handcrafted entryway bench",
+          "description": "A solid oak bench built and finished by a congregation member.",
+          "donor": "richard.scott2@demo.churchcrm.io",
+          "buyer": "jason.johnson85@demo.churchcrm.io",
+          "estimate": "450.00",
+          "minimum": "175.00",
+          "sell": "510.00",
+          "material": "140.00"
+        },
+        {
+          "code": "C8",
+          "title": "Hearthside reading basket",
+          "description": "Three paperbacks, tea, and a hand-knit lap blanket.",
+          "donor": "nancy.robinson@demo.churchcrm.io",
+          "estimate": "55.00",
+          "minimum": "20.00",
+          "material": "18.00"
+        },
+        {
+          "code": "C9",
+          "title": "Family portrait session",
+          "description": "An outdoor portrait session in Loose Park and ten edited photos.",
+          "donor": "laura.lee@demo.churchcrm.io",
+          "estimate": "240.00",
+          "minimum": "95.00"
+        },
+        {
+          "code": "C10",
+          "title": "Holiday brass concert tickets",
+          "description": "Four seats for an evening of holiday music in Kansas City.",
+          "donor": "kevin.thomas@demo.churchcrm.io",
+          "estimate": "160.00",
+          "minimum": "65.00"
+        },
+        {
+          "code": "C11",
+          "title": "Garden cleanup crew",
+          "description": "Four volunteers for a morning of pruning, raking, and hauling garden debris.",
+          "donor": "andrew.baker@demo.churchcrm.io",
+          "estimate": "180.00",
+          "minimum": "75.00"
+        },
+        {
+          "code": "C12",
+          "title": "Lake cabin weekend",
+          "description": "Two nights at a family cabin for up to six guests.",
+          "donor": "george.clark@demo.churchcrm.io",
+          "estimate": "650.00",
+          "minimum": "250.00"
         }
       ]
-    }
-  ],
-  "giving_families": [
-    {
-      "email": "family.hernandez2@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "2400.00" }, { "fund": "Building Fund", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "200.00" }, { "fund": "Building Fund", "amount": "100.00" }]
-    },
-    {
-      "email": "family.jackson15@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "2400.00" }, { "fund": "Building Fund", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "200.00" }, { "fund": "Building Fund", "amount": "100.00" }]
-    },
-    {
-      "email": "family.anderson59@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1500.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "125.00" }]
-    },
-    {
-      "email": "family.johnson3@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1800.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "150.00" }]
-    },
-    {
-      "email": "family.king42@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1800.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "150.00" }]
-    },
-    {
-      "email": "family.campbell36@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1800.00" }, { "fund": "Building Fund", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "150.00" }, { "fund": "Building Fund", "amount": "50.00" }]
-    },
-    {
-      "email": "family.lewis10@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1800.00" }, { "fund": "Building Fund", "annual": "900.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "150.00" }, { "fund": "Building Fund", "amount": "75.00" }]
-    },
-    {
-      "email": "family.carter24@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1800.00" }, { "fund": "Missions & Outreach", "annual": "900.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "150.00" }, { "fund": "Missions & Outreach", "amount": "75.00" }]
-    },
-    {
-      "email": "family.brown25@demo.churchcrm.io",
-      "frequency": "monthly",
-      "skip_months": [5, 9, 11],
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }]
-    },
-    {
-      "email": "family.williams20@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1500.00" }, { "fund": "Building Fund", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "125.00" }, { "fund": "Building Fund", "amount": "50.00" }]
-    },
-    {
-      "email": "family.jones43@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1500.00" }, { "fund": "Building Fund", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "125.00" }, { "fund": "Building Fund", "amount": "50.00" }]
-    },
-    {
-      "email": "family.thompson8@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1500.00" }, { "fund": "Youth Ministry", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "125.00" }, { "fund": "Youth Ministry", "amount": "50.00" }]
-    },
-    {
-      "email": "family.evans40@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1500.00" }, { "fund": "Missions & Outreach", "annual": "900.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "125.00" }, { "fund": "Missions & Outreach", "amount": "75.00" }]
-    },
-    {
-      "email": "family.baker7@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "100.00" }]
-    },
-    {
-      "email": "family.harris31@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }, { "fund": "Youth Ministry", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "100.00" }, { "fund": "Youth Ministry", "amount": "50.00" }]
-    },
-    {
-      "email": "family.johnson18@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }, { "fund": "Youth Ministry", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "100.00" }, { "fund": "Youth Ministry", "amount": "50.00" }]
-    },
-    {
-      "email": "family.nguyen28@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }, { "fund": "Building Fund", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "100.00" }, { "fund": "Building Fund", "amount": "50.00" }]
-    },
-    {
-      "email": "family.robinson23@demo.churchcrm.io",
-      "frequency": "monthly",
-      "skip_months": [3, 8],
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "100.00" }]
-    },
-    {
-      "email": "family.scott5@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "900.00" }, { "fund": "Building Fund", "annual": "2100.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "75.00" }, { "fund": "Building Fund", "amount": "175.00" }]
-    },
-    {
-      "email": "family.rodriguez17@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "900.00" }, { "fund": "Missions & Outreach", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "75.00" }, { "fund": "Missions & Outreach", "amount": "50.00" }]
-    },
-    {
-      "email": "family.williams4@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }, { "fund": "Missions & Outreach", "annual": "1500.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }, { "fund": "Missions & Outreach", "amount": "125.00" }]
-    },
-    {
-      "email": "family.young53@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }, { "fund": "Missions & Outreach", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }, { "fund": "Missions & Outreach", "amount": "100.00" }]
-    },
-    {
-      "email": "family.green52@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }]
-    },
-    {
-      "email": "family.brown49@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }]
-    },
-    {
-      "email": "family.hernandez60@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }]
-    },
-    {
-      "email": "family.thompson48@demo.churchcrm.io",
-      "frequency": "monthly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }, { "fund": "Youth Ministry", "annual": "360.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "50.00" }, { "fund": "Youth Ministry", "amount": "30.00" }]
-    },
-    {
-      "email": "family.clark14@demo.churchcrm.io",
-      "frequency": "quarterly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "300.00" }]
-    },
-    {
-      "email": "family.lee16@demo.churchcrm.io",
-      "frequency": "quarterly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "300.00" }]
-    },
-    {
-      "email": "family.lopez22@demo.churchcrm.io",
-      "frequency": "quarterly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "300.00" }]
-    },
-    {
-      "email": "family.parker21@demo.churchcrm.io",
-      "frequency": "quarterly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "800.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "200.00" }]
-    },
-    {
-      "email": "family.robinson19@demo.churchcrm.io",
-      "frequency": "quarterly",
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Pledges", "annual": "1200.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "300.00" }]
-    },
-    {
-      "email": "family.adams12@demo.churchcrm.io",
-      "frequency": "annual",
-      "payment_month": 12,
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 1,
-      "pledges": [{ "fund": "Pledges", "annual": "500.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "500.00" }]
-    },
-    {
-      "email": "family.nelson9@demo.churchcrm.io",
-      "frequency": "annual",
-      "payment_month": 12,
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 2,
-      "pledges": [{ "fund": "Pledges", "annual": "600.00" }],
-      "payments": [{ "fund": "Pledges", "amount": "600.00" }]
-    },
-    {
-      "email": "family.thomas13@demo.churchcrm.io",
-      "frequency": "annual",
-      "payment_month": 12,
-      "pledge_years": ["prev", "curr"],
-      "collection_week": 3,
-      "pledges": [{ "fund": "Missions & Outreach", "annual": "500.00" }],
-      "payments": [{ "fund": "Missions & Outreach", "amount": "500.00" }]
     }
   ]
 }

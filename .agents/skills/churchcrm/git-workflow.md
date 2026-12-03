@@ -11,7 +11,7 @@ intent: How agents commit and push on ChurchCRM.
 - Link an open issue when the PR changes user-visible behavior (feature or bug fix). CI, docs, tooling, dependency, and trivial PRs need none; say why in the PR body
 - Imperative subject, under 72 chars, for commits and PR titles. A squash merge makes the PR title the `master` commit subject
 - Branch every PR from `master`, one per independent change. Base a PR on another unmerged PR only when it needs that PR's code; a PR that removes what the others stopped using waits until they merge, then branches from `master`. The last PR of an epic says `Part of #epic`; a maintainer closes the epic
-- Do not set a milestone by hand. On merge, `.github/workflows/pr-milestone-stamp.yml` stamps the PR and every issue it fixes with the `package.json` `version` (7.8.0 → milestone `7.8.0`) and closes those issues if they are still open. When the PR finishes an issue, the body says `Fixes #N` (not `refs`)
+- Do not set a milestone by hand. On merge, `.github/workflows/merge-close-out.yml` stamps the PR and every issue it fixes with the `package.json` `version` (7.8.0 → milestone `7.8.0`) and closes those issues if they are still open. When the PR finishes an issue, the body says `Fixes #N` (not `refs`)
 - A bug uses the GitHub issue type Bug. Do not add a `bug` label. Other issue labels are one of `enhancement`, `question`, `Documentation`, `Epic`, `refactor`, or `cleanup`, plus the area labels that fit (`Feature: ...`, `UI`, `API`, `Security`, `Platform: ...`). `Integration Testing` is Cypress and other automated tests of the app. Playwright work (captures, screenshots, videos, the marketing pipeline) is `Marketing`, never `Integration Testing`. Copy exact names from `gh label list --repo ChurchCRM/CRM`. Never invent a label. Do not use `feature` (use `enhancement`), `volunteer` (use `Feature: Volunteer`), or `translation` (use `Localization`). `Epic` is only for a parent that tracks child issues. Do not add `Stale` by hand. The Monday hygiene workflow asks for a reply after 45 quiet days and closes 14 days later if nobody answers. `Security`, `security-delete-required`, `Epic`, and `good first issue` stay open. `dependencies` is Dependabot only; human dependency work uses `Package Dependencies`
 - `npm run lint` and the matching build before you push, when the session's environment can run them. A check the environment cannot run never blocks a commit (see Sessions without a toolchain)
 - UI change: check the pages in a real browser before you push, in light and dark themes, at desktop, tablet (about 820px), and phone width (browsers stop near 500px), when the session has a browser and the stack. Look for column widths, wrapping, horizontal scroll, and working menus. Fix what is off, then look again
@@ -28,9 +28,14 @@ intent: How agents commit and push on ChurchCRM.
 - Before committing new or edited UI copy, follow `i18n-localization.md`: compare each changed translation key with `locale/messages.po`, resolve accidental case/punctuation/wording variants, and document intentional new keys or rewordings in the PR body.
 - Do not run `locale:build` or commit `messages.po` on a feature branch. Any locale command rewrites the `POT-Creation-Date` line of `locale/messages.po`: when that is the only change, `git checkout -- locale/messages.po` and never commit it
 
-## Docker checkout
+## Local Docker stack
 
-Do not switch the maintainer's checkout to the task branch for Docker work. Agents run Docker from their own worktree on its own Compose project. Switching the maintainer's checkout still needs a yes.
+One ChurchCRM stack runs at a time on a machine. The default is the main stack: Compose project `docker`, run from the main checkout.
+
+- Check `docker compose ls` first and reuse the main stack. Say which branch the main checkout is on; switching it needs a yes.
+- A task that needs a different stack (fresh install, Playwright capture, upgrade benchmark) needs a yes first. Offer the options and recommend the main stack when it can do the job.
+- With a yes: `docker compose -p docker stop`, run the other stack, remove it with its volumes, `docker compose -p docker start`, and confirm `http://localhost/` responds. Clean up when the task fails too.
+- Remove only containers and volumes you created. Report any other leftovers.
 
 ## Task approval covers commit and push
 
@@ -108,7 +113,7 @@ check cannot run meaningfully before push.
 
 ## After push
 
-If the PR work used a `git worktree` and the session has been idle 10 minutes after the push (no review threads or CI you were asked to watch), ask once whether to remove it (`git worktree remove <path>`, then delete the local branch if merged). Never remove it unasked.
+Remove a `git worktree` you created once its work is pushed and `git status` is clean (`git worktree remove <path>`, no `--force`; delete the local branch only if merged), and say so. Keep one with uncommitted or unpushed work and report it. Ask before removing a worktree you did not create.
 
 Do not approve or merge. Do not close an issue by hand unless the maintainer answers yes. A finished issue is closed by `Fixes #N` on the merged PR.
 

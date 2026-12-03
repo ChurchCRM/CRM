@@ -14,6 +14,7 @@ const REPORTS = [
     "membership-anniversaries",
     "recent-friends",
     "missing-people",
+    "attendance",
     "wedding-anniversaries",
     "people-by-grade",
     "birthdays-anniversaries",
@@ -39,7 +40,7 @@ function rows() {
 describe("People Reports (#9914, #9915)", () => {
     beforeEach(() => cy.setupAdminSession());
 
-    it("lists the eight people reports", () => {
+    it("lists the nine people reports", () => {
         cy.visit("/people/reports");
         cy.get("body").should("not.contain", "Fatal error");
         cy.get("#peopleReports a[id^='report-']").should("have.length", REPORTS.length);
@@ -119,7 +120,7 @@ describe("People Reports (#9914, #9915)", () => {
     it("shows the classification placeholder only while no classification is chosen", () => {
         cy.visit("/people/reports/birthdays?month=7");
         cy.get("#classification + .ts-wrapper").should("not.have.class", "input-hidden");
-        cy.get("#classification + .ts-wrapper input").should("have.attr", "placeholder", "All classifications");
+        cy.get("#classification + .ts-wrapper input").should("have.attr", "placeholder", "All Classifications");
 
         cy.visit("/people/reports/birthdays?month=7&classification[]=1");
         cy.get("#classification + .ts-wrapper .item").should("contain", "Member");

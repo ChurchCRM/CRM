@@ -102,6 +102,7 @@ module.exports = {
     backup: './webpack/backup',
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
+    'finance-import': './webpack/finance-import',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
@@ -109,6 +110,7 @@ module.exports = {
     'telemetry-consent': './webpack/telemetry-consent',
     // Admin → Member Portal (#9864): theme picker, portal settings, statistics.
     'admin-member-portal': './webpack/admin-member-portal.ts',
+    'admin-person-merge': './webpack/admin-person-merge.ts',
     // Admin → Convert Volunteer Opportunities (#10606).
     // Shared note / Why Came modal on the person and family views.
     'note-why-came-modal': './webpack/note-why-came-modal.ts',
@@ -129,9 +131,12 @@ module.exports = {
     'people-person-view': './webpack/people/person-view',
     'people-map-view': './webpack/people/map-view',
     'people-map-neighbors': './webpack/people/map-neighbors',
+    'people-duplicate-emails': './webpack/people/duplicate-emails.ts',
     'people-self-register': './webpack/people/self-register',
     'people-labels-modal': './webpack/people/labels-modal',
+    'people-attendance-report': './webpack/people/attendance-report.js',
     'people-sign-in-email': './webpack/people/sign-in-email.ts',
+    'people-status-mismatches': './webpack/people/status-mismatches.ts',
     'people-custom-fields-editor': './webpack/people/custom-fields-editor',
     'email-history-modal': './webpack/people/email-history-modal',
     'email-delete-queue': './webpack/people/email-delete-queue',
@@ -148,6 +153,7 @@ module.exports = {
     'event-checkin': './webpack/event-checkin',
     'event-calendars': './webpack/event-calendars',
     'external-calendar': './webpack/external-calendar',
+    'calendar-print': './webpack/calendar-print',
     'event-types': './webpack/event-types',
     'event-editor': './webpack/event-editor',
     'event-types-list': './webpack/event-types-list',

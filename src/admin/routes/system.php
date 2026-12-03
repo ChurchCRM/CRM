@@ -46,11 +46,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
-            'sPageTitle' => gettext('Backup Database'),
+            'sPageTitle' => gettext('Back Up Database'),
             'sPageSubtitle' => gettext('Create a backup of your church database'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
-                [gettext('Backup Database')],
+                [gettext('Back Up Database')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Restore Database'), 'url' => '/admin/system/restore', 'icon' => 'fa-upload'],
@@ -91,7 +91,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
         $queryParams = $request->getQueryParams();
         // Mode is a simple string — use sanitizeText (no SQL context needed).
-        // legacyFilterInput would open the legacy mysqli connection for nothing.
         $mode = InputUtils::sanitizeText((string) ($queryParams['mode'] ?? ''));
 
         $customListId = (int) ($queryParams['ListID'] ?? 0);
@@ -234,7 +233,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $pageArgs = [
             'sRootPath'  => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Logs'),
-            'sPageSubtitle' => gettext('View and manage system log files for debugging'),
+            'sPageSubtitle' => gettext('View and manage system log files for debugging.'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Logs')],
@@ -298,7 +297,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $integrityCheckFailed = AppIntegrityService::getIntegrityCheckStatus() === gettext("Failed");
         $orphanedFiles = AppIntegrityService::getOrphanedFiles();
         $hasOrphanedFiles = count($orphanedFiles) > 0;
-        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles;
+        $prerequisiteWarnings = array_filter(
+            AppIntegrityService::getPhpPrerequisites(),
+            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+        );
+        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
         // Get integrity check data if failed or orphaned files exist
         $integrityCheckData = [];
@@ -345,6 +348,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Upgrade')],
             ]),
+            'prerequisiteWarnings'  => $prerequisiteWarnings,
             'hasWarnings'           => $hasWarnings,
             'integrityCheckFailed'  => $integrityCheckFailed,
             'integrityCheckData'    => $integrityCheckData,

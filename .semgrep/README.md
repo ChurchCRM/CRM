@@ -41,3 +41,17 @@ Twig templates here use: `url()` in an `href`, the server-built `loginUrl`
 and `member.adminConsoleUrl`, the email classes' `fullURL` and `churchCRMURL`, the
 http(s)-checked report letterhead addresses, and `|json_encode(json_flags)|raw` in a
 `<script>`. Do not add `nosemgrep` comments to a template for these cases.
+
+## Dockerfile last-user-is-root exclusion
+
+The registry rule `dockerfile.security.last-user-is-root.last-user-is-root`
+is excluded by exact rule ID in `security-analysis.yml`. The production
+Apache image ends with `USER www-data`, but the Render PaaS adapter
+(`docker/paas/render/Dockerfile`) must start as root: Render attaches the
+persistent disk root-owned with no platform hook to initialize it, so the
+entrypoint starts as root, chowns the disk to www-data, and Apache then
+serves as UID 33 (verified in `docker/paas/VERIFICATION.md`). A `nosemgrep`
+comment on the adapter did not suppress the finding, so the exclusion
+lives here like the other exact-ID exclusions. Any future Dockerfile that
+ends as root for a different reason needs its own review before this
+exclusion is relied on for it.

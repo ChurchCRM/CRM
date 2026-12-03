@@ -284,7 +284,7 @@ abstract class BaseEmail
             'churchPhone'          => ChurchMetaData::getChurchPhone(),
             'churchEmail'          => ChurchMetaData::getChurchEmail(),
             'churchCRMURL'         => SystemURLs::getURL(),
-            'churchLogo'           => ChurchMetaData::getChurchLogoURL(),
+            'churchLogo'           => ChurchMetaData::getChurchLogoURL(forEmail: true),
             // Footer: the same lines as the Display Preview on Admin -> Church Information.
             'churchStreet'         => ChurchMetaData::getChurchAddress(),
             'churchCityLine'       => self::getChurchCityLine(),

@@ -21,6 +21,7 @@ class ChurchMetaData
         ['id' => 'instagram', 'label' => 'Instagram', 'config' => 'sChurchInstagram', 'icon' => 'fa-brands fa-instagram'],
     ];
 
+    private const EMAIL_LOGO = '/Images/churchcrm-logo-ink-blue-180x60.png';
     private const BUNDLED_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
 
     private static function readString(string $key): string
@@ -150,10 +151,10 @@ class ChurchMetaData
     }
 
     /**
-     * Absolute URL of the church logo for email templates: the uploaded logo,
+     * Absolute URL of the church logo: the uploaded logo,
      * else a valid `sChurchLogoURL`, else the bundled ChurchCRM logo.
      */
-    public static function getChurchLogoURL(): string
+    public static function getChurchLogoURL(bool $forEmail = false): string
     {
         $uploaded = ChurchLogoService::getUrlPath();
         if ($uploaded === null) {
@@ -163,7 +164,7 @@ class ChurchMetaData
             }
         }
 
-        return SystemURLs::getURL() . ($uploaded ?? self::BUNDLED_LOGO);
+        return SystemURLs::getURL() . ($uploaded ?? ($forEmail ? self::EMAIL_LOGO : self::BUNDLED_LOGO));
     }
 
     /**

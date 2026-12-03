@@ -28,6 +28,7 @@ scriptTests.push('tests/docker/test-release-context.test.js');
 
 const checks = {
     'composer lock': script('lint/validate-composer-lock.js'),
+    'admin api prefix': script('lint/validate-admin-api-prefix.js'),
     'PHP regression tests': [node, [path.join(root, 'tests', 'php', 'run.js'), 'unit', '--junit']],
     'biome lint': npx('biome', 'check', 'webpack/'),
     'biome format': npx('biome', 'format', '.'),
@@ -40,6 +41,7 @@ const checks = {
     'native dialogs': script('lint/validate-native-dialogs.js'),
     'ui conventions': script('lint/validate-ui-conventions.js'),
     'pinned actions': script('lint/validate-actions-pinned.js'),
+    'agent config secrets': npx('gglint', 'secrets'),
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),
@@ -58,7 +60,7 @@ const checks = {
     'upgrade locale list': script('lint/validate-upgrade-locales.js'),
     'supported databases': script('ci/sync-supported-databases.js', '--check'),
     'locale script tests': [node, ['--test', ...localeTests]],
-    'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-apply.js'), '--check']],
+    'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-compile.js')]],
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
 

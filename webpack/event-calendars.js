@@ -9,6 +9,7 @@ import "fullcalendar/themes/forma/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
+import { strictMonthOptions, strictWhilePrinting } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
 window.moveEventModal = {
@@ -652,6 +653,7 @@ function initializeCalendar() {
 
   window.CRM.fullcalendar = new Calendar(document.getElementById("calendar"), {
     plugins: [formaTheme],
+    ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,
@@ -786,7 +788,7 @@ function getCalendarFilterElement(calendar, type) {
 
   const publicBadge = calendar.AccessToken
     ? '<span class="badge bg-azure-lt ms-1" title="' +
-      i18next.t("Public calendar") +
+      i18next.t("Public Calendar") +
       '"><i class="fa-solid fa-globe fa-xs"></i></span>'
     : "";
 
@@ -1114,6 +1116,28 @@ function initializeNewCalendarButton() {
   }
 }
 
+/** The print view opens on the month and the calendars the user is looking at. */
+function initializePrintLink() {
+  const link = document.getElementById("calendarPrintLink");
+  if (!link) return;
+  link.addEventListener("click", () => {
+    const calendar = window.CRM.fullcalendar;
+    const { view } = calendar;
+    const shown = view.type === "dayGridMonth" || view.type === "listMonth" ? view.currentStart : calendar.getDate();
+    const url = new URL(link.href);
+    url.searchParams.set("month", calendar.formatIso(shown, true).slice(0, 7));
+    const boxes = Array.from(document.querySelectorAll(".calendarSelectionBox"));
+    if (boxes.length > 0) {
+      const selected = boxes.filter((box) => box.checked);
+      url.searchParams.set(
+        "calendars",
+        selected.map((box) => GetCalendarSourceId(box.dataset.calendartype, box.dataset.calendarid)).join(","),
+      );
+    }
+    link.href = url.toString();
+  });
+}
+
 function displayAccessTokenAPITest() {
   if (
     window.CRM.calendarJSArgs.countCalendarAccessTokens > 0 &&
@@ -1130,6 +1154,8 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeNewCalendarButton();
     registerCalendarSelectionEvents();
     displayAccessTokenAPITest();
+    initializePrintLink();
+    strictWhilePrinting(() => window.CRM.fullcalendar, window.CRM.calendarJSArgs);
 
     await applyFcLocale(window.CRM.fullcalendar);
     window.CRM.fullcalendar.render();

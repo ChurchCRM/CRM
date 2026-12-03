@@ -278,7 +278,7 @@ class TimelineService
     private function resolveAuthorName(Note $dbNote): string
     {
         if ($dbNote->getDisplayEditedBy() === Person::SELF_REGISTER) {
-            return gettext('Self Registration');
+            return gettext('Self-Registration');
         }
         if ($dbNote->getDisplayEditedBy() === Person::SELF_VERIFY) {
             return gettext('Self Verification');
@@ -317,6 +317,7 @@ class TimelineService
         'login'       => 'account',
         'delete-note' => 'system',
         'grade'       => 'system',
+        'merge'       => 'system',
         'email'       => 'email',
     ];
 
@@ -381,6 +382,10 @@ class TimelineService
             case 'delete-note':
                 $item['style'] = 'fa-trash';
                 $item['color'] = 'danger';
+                break;
+            case 'merge':
+                $item['style'] = 'fa-code-merge';
+                $item['color'] = 'warning';
                 break;
             default:
                 $item['slim'] = false;

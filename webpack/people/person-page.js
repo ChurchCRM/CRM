@@ -3,7 +3,7 @@
  * giving summary, Mailchimp tab, photo upload and the Apple Maps directions option.
  * PHP hands over window.CRM.personView = { id, name, active, famId, canEdit, photoWidth, photoHeight }.
  */
-import { confirmAction, promptAction } from "../common/confirm-action";
+import { alertAction, confirmAction, promptAction } from "../common/confirm-action";
 import { initPropertyPopup } from "./property-popup";
 
 const reload = () => window.location.reload();
@@ -16,14 +16,16 @@ function initToolbar(page) {
   }
 
   document.getElementById("activateDeactivatePerson")?.addEventListener("click", () => {
-    const title = page.active ? i18next.t("Confirm Deactivation") : i18next.t("Confirm Activation");
+    const title = page.active ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const prompt = page.active
-      ? i18next.t("Please confirm deactivation of person")
-      : i18next.t("Please confirm activation of person");
+      ? i18next.t("Please confirm setting this person inactive")
+      : i18next.t("Please confirm setting this person active");
     const message = `<p class="text-danger">${prompt}: ${window.CRM.escapeHtml(page.name)}</p>`;
     confirmAction(title, message, () => {
       window.CRM.APIRequest({ method: "POST", path: `person/${page.id}/activate/${!page.active}` }).then((data) => {
-        if (data.success) reload();
+        if (!data.success) return;
+        if (!data.message) return reload();
+        alertAction(i18next.t("Family status changed"), window.CRM.escapeHtml(data.message), { onClose: reload });
       });
     });
   });

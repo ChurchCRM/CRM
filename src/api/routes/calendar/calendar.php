@@ -15,8 +15,10 @@ use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\CalendarWriteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -239,13 +241,16 @@ function getUserCalendars(Request $request, Response $response, array $args): Re
 function getUserCalendarFullCalendarEvents(Request $request, Response $response, array $args): Response
 {
     $calendar = $request->getAttribute('calendar');
-    $start = $request->getQueryParams()['start'];
-    $end = $request->getQueryParams()['end'];
-    $Events = EventQuery::create()
-        ->filterByStart(['min' => $start])
-        ->filterByEnd(['max' => $end])
-        ->filterByCalendar($calendar)
-        ->find();
+    $start = $request->getQueryParams()['start'] ?? '';
+    $end = $request->getQueryParams()['end'] ?? '';
+    $query = EventQuery::create()->filterByCalendar($calendar);
+    if ($start !== '') {
+        $query->filterByEnd(['min' => $start]);
+    }
+    if ($end !== '') {
+        $query->filterByStart($end, Criteria::LESS_THAN);
+    }
+    $Events = $query->find();
     if (!$Events) {
         throw new HttpNotFoundException($request, 'Events not found!');
     }
@@ -261,9 +266,10 @@ function getUserCalendarFullCalendarEvents(Request $request, Response $response,
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
- *     @OA\Parameter(name="start", in="query", required=false, @OA\Schema(type="string", format="date")),
- *     @OA\Parameter(name="end", in="query", required=false, @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="start", in="query", required=false, description="Return events ending on or after the start of this date", @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="end", in="query", required=false, description="Return events starting before this date (exclusive)", @OA\Schema(type="string", format="date")),
  *     @OA\Response(response=200, description="Array of event objects"),
+ *     @OA\Response(response=400, description="Invalid start or end date"),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar not found")
  * )
@@ -271,12 +277,24 @@ function getUserCalendarFullCalendarEvents(Request $request, Response $response,
 function getUserCalendarEvents(Request $request, Response $response, array $args): Response
 {
     $calendar = $request->getAttribute('calendar');
-    $start = $request->getQueryParams()['start'] ?? '';
-    $end = $request->getQueryParams()['end'] ?? '';
+    $params = $request->getQueryParams();
+    $start = $params['start'] ?? '';
+    $end = $params['end'] ?? '';
+    if (($start !== '' && DateTimeUtils::parseIsoDate($start, 1) === '')
+        || ($end !== '' && DateTimeUtils::parseIsoDate($end, 1) === '')
+    ) {
+        return SlimUtils::renderErrorJSON($response, gettext('Dates must be written as YYYY-MM-DD.'), [], 400);
+    }
 
-    $events = $calendar->getEvents($start, $end);
+    $query = EventQuery::create()->filterByCalendar($calendar);
+    if ($start !== '') {
+        $query->filterByEnd(['min' => $start]);
+    }
+    if ($end !== '') {
+        $query->filterByStart($end, Criteria::LESS_THAN);
+    }
 
-    return SlimUtils::renderJSON($response, $events);
+    return SlimUtils::renderJSON($response, $query->find()->toArray());
 }
 
 function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar $calendar): array
@@ -450,12 +468,12 @@ function putCalendarMinistryGrants(Request $request, Response $response, array $
 
     $ministryIds = $body['ministryIds'] ?? null;
     if (!is_array($ministryIds)) {
-        return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry ids'), [], 400, null, $request);
+        return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry IDs'), [], 400, null, $request);
     }
     foreach ($ministryIds as $ministryId) {
         $isId = (is_int($ministryId) || (is_string($ministryId) && ctype_digit($ministryId))) && (int) $ministryId > 0;
         if (!$isId) {
-            return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry ids'), [], 400, null, $request);
+            return SlimUtils::renderErrorJSON($response, gettext('ministryIds must be a list of ministry IDs'), [], 400, null, $request);
         }
     }
 

@@ -391,3 +391,63 @@ describe("Group manager saves Unicode member properties", () => {
         });
     });
 });
+
+describe("Group property definitions keep their own column", () => {
+    let groupId;
+
+    const addField = (name) => {
+        cy.get("#newFieldType").select("3");
+        cy.get("#newFieldName").type(name);
+        cy.get('button[name="AddField"]').click();
+        cy.get(`.js-delete-field[data-field-name="${name}"]`).should("exist");
+    };
+    const deleteButton = (name) => cy.get(`.js-delete-field[data-field-name="${name}"]`);
+
+    beforeEach(() => {
+        cy.setupAdminSession();
+        cy.request("POST", "/api/groups/", { groupName: `Property columns ${Date.now()}` }).then(({ body }) => {
+            groupId = body.Id;
+            cy.request("POST", `/api/groups/${groupId}/setGroupSpecificPropertyStatus`, { GroupSpecificPropertyStatus: true });
+        });
+    });
+
+    afterEach(() => {
+        cy.setupAdminSession();
+        cy.request("POST", `/api/groups/${groupId}/setGroupSpecificPropertyStatus`, { GroupSpecificPropertyStatus: false });
+        cy.request("DELETE", `/api/groups/${groupId}`);
+    });
+
+    it("numbers a new field past the last column after a middle one is deleted", () => {
+        cy.visit(`/groups/${groupId}/properties/form`);
+        addField("First");
+        addField("Second");
+        addField("Third");
+
+        cy.request("DELETE", `/api/groups/${groupId}/formprops/2`, { field: "c2" });
+        cy.visit(`/groups/${groupId}/properties/form`);
+        addField("Member's note");
+
+        deleteButton("Third").should("have.attr", "data-field-id", "c3");
+        deleteButton("Member's note").should("have.attr", "data-field-id", "c4");
+        cy.get(`input[value="Member's note"]`).should("exist");
+    });
+
+    it("refuses to delete a column that belongs to another property", () => {
+        cy.visit(`/groups/${groupId}/properties/form`);
+        addField("First");
+        addField("Second");
+
+        cy.request({
+            method: "DELETE",
+            url: `/api/groups/${groupId}/formprops/2`,
+            body: { field: "c1" },
+            failOnStatusCode: false,
+        })
+            .its("status")
+            .should("eq", 404);
+
+        cy.visit(`/groups/${groupId}/properties/form`);
+        deleteButton("First").should("exist");
+        deleteButton("Second").should("exist");
+    });
+});

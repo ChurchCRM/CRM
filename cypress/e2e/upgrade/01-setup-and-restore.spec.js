@@ -95,9 +95,10 @@ describe('Upgrade via Restore', () => {
     });
 
     describe('Step 1: Fresh Install via Setup Wizard', () => {
-        it('should complete setup wizard', () => {
-            cy.visit('/');
-            cy.url().should('include', '/setup');
+        it('installs with the default US English locale', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'en_US');
 
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
             cy.get('#DB_SERVER_NAME').clear().type(dbConfig.host);
@@ -107,6 +108,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
 
             cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('response.body.correct').should('eq', true);
 
             // Wait for setup to complete
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
@@ -118,6 +120,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#continue-to-login').should('be.visible').click();
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
+            cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
         });
 
         it('should complete forced password change', () => {
@@ -132,6 +135,7 @@ describe('Upgrade via Restore', () => {
             cy.get('button[type=submit]').click();
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'en_US');
         });
 
         it('should fill church info to complete first-run setup', () => {
