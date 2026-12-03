@@ -7212,5 +7212,12 @@
   "Time zone and whether installed in a subdirectory": "Часовой пояс и то, установлено ли в подкаталоге",
   "Tomorrow": "Завтра",
   "Understand plugin usage": "Понять использование плагинов",
-  "User names or emails": "Имена пользователей или адреса электронной почты"
+  "User names or emails": "Имена пользователей или адреса электронной почты",
+  "A shared email address can't be used to sign in to the member portal": "Общий адрес электронной почты нельзя использовать для входа в Портал общины",
+  "Home page opens": "Домашняя страница открывает",
+  "Invalid deposit date.": "Недопустимая дата депозита.",
+  "Personal email addresses shared by more than one person": "Личные адреса электронной почты, которыми пользуется более одного человека",
+  "Select two people to merge": "Выберите двух людей для объединения",
+  "Sign-in choices": "Варианты входа",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Куда адрес сайта ведёт кого-то, кто вышел из системы, пока вход для участников включён. Когда вход для участников выключен, он показывает варианты входа."
 }

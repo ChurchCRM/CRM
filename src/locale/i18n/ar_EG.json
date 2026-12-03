@@ -7282,5 +7282,12 @@
   "Time zone and whether installed in a subdirectory": "المنطقة الزمنية وما إذا كان مثبتًا في دليل فرعي",
   "Tomorrow": "غدًا",
   "Understand plugin usage": "فهم استخدام الإضافات",
-  "User names or emails": "أسماء المستخدمين أو عناوين البريد الإلكتروني"
+  "User names or emails": "أسماء المستخدمين أو عناوين البريد الإلكتروني",
+  "A shared email address can't be used to sign in to the member portal": "لا يمكن استخدام عنوان بريد إلكتروني مشترك لتسجيل الدخول إلى بوابة الأعضاء",
+  "Home page opens": "تفتح الصفحة الرئيسية",
+  "Invalid deposit date.": "تاريخ الإيداع غير صالح.",
+  "Personal email addresses shared by more than one person": "عناوين البريد الإلكتروني الشخصية التي يتشاركها أكثر من شخص واحد",
+  "Select two people to merge": "اختر شخصين لدمجهما",
+  "Sign-in choices": "خيارات تسجيل الدخول",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "إلى أين يأخذ عنوان الموقع شخصًا تم تسجيل خروجه، بينما تسجيل دخول الأعضاء مفعّل. وعند إيقاف تسجيل دخول الأعضاء يعرض خيارات تسجيل الدخول."
 }

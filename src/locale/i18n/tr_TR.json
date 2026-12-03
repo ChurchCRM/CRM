@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Saat dilimi ve bir alt dizine kurulup kurulmadığı",
   "Tomorrow": "Yarın",
   "Understand plugin usage": "Eklenti kullanımını anlama",
-  "User names or emails": "Kullanıcı adları veya e-postalar"
+  "User names or emails": "Kullanıcı adları veya e-postalar",
+  "A shared email address can't be used to sign in to the member portal": "Paylaşılan bir e-posta adresi üye portalında oturum açmak için kullanılamaz",
+  "Home page opens": "Ana sayfa açılır",
+  "Invalid deposit date.": "Geçersiz depozito tarihi.",
+  "Personal email addresses shared by more than one person": "Birden fazla kişi tarafından paylaşılan kişisel e-posta adresleri",
+  "Select two people to merge": "Birleştirmek için iki kişi seçin",
+  "Sign-in choices": "Oturum açma seçenekleri",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Üye oturumu açıkken site adresinin oturumu kapatılmış birini nereye götürdüğü. Üye oturumu kapalıyken oturum açma seçeneklerini gösterir."
 }

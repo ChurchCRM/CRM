@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Ukanda wa saa na ikiwa imesakinishwa katika saraka ndogo",
   "Tomorrow": "Kesho",
   "Understand plugin usage": "Elewa matumizi ya programu-jalizi",
-  "User names or emails": "Majina ya watumiaji au barua pepe"
+  "User names or emails": "Majina ya watumiaji au barua pepe",
+  "A shared email address can't be used to sign in to the member portal": "Anwani ya barua pepe inayoshirikiwa haiwezi kutumika kuingia kwenye Tovuti ya Washirika",
+  "Home page opens": "Ukurasa wa nyumbani unafunguka",
+  "Invalid deposit date.": "Tarehe ya amana si sahihi.",
+  "Personal email addresses shared by more than one person": "Anwani za barua pepe binafsi zinazoshirikiwa na zaidi ya mtu mmoja",
+  "Select two people to merge": "Chagua watu wawili wa kuunganisha",
+  "Sign-in choices": "Chaguo za kuingia",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Mahali anwani ya tovuti humpeleka mtu aliyetoka, wakati kuingia kwa wanachama kimewashwa. Kuingia kwa wanachama kikiwa kimezimwa huonyesha chaguo za kuingia."
 }

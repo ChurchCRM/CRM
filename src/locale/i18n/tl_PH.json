@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Time Zone at kung naka-install sa isang subdirectory",
   "Tomorrow": "Bukas",
   "Understand plugin usage": "Unawain ang paggamit ng plugin",
-  "User names or emails": "Mga pangalan ng user o mga email"
+  "User names or emails": "Mga pangalan ng user o mga email",
+  "A shared email address can't be used to sign in to the member portal": "Hindi maaaring gamitin ang pinaghahatiang email address para mag-sign in sa Portal ng Miyembro",
+  "Home page opens": "Nagbubukas ang home page",
+  "Invalid deposit date.": "Hindi wastong petsa ng deposito.",
+  "Personal email addresses shared by more than one person": "Mga personal na email address na pinaghahatian ng higit sa isang tao",
+  "Select two people to merge": "Pumili ng dalawang tao na pagsasamahin",
+  "Sign-in choices": "Mga pagpipilian sa pag-sign in",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Kung saan dinadala ng address ng site ang isang taong naka-sign out, habang naka-on ang pag-sign in ng miyembro. Kapag naka-off ang pag-sign in ng miyembro, ipinapakita nito ang mga pagpipilian sa pag-sign in."
 }

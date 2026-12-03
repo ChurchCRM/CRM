@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "Múi giờ và có được cài đặt trong thư mục con hay không",
   "Tomorrow": "Ngày mai",
   "Understand plugin usage": "Hiểu cách sử dụng plugin",
-  "User names or emails": "Tên người dùng hoặc email"
+  "User names or emails": "Tên người dùng hoặc email",
+  "A shared email address can't be used to sign in to the member portal": "Địa chỉ email dùng chung không thể dùng để đăng nhập vào Cổng hội viên",
+  "Home page opens": "Trang chủ mở ra",
+  "Invalid deposit date.": "Ngày ký thác không hợp lệ.",
+  "Personal email addresses shared by more than one person": "Các địa chỉ email cá nhân được dùng chung bởi hơn một người",
+  "Select two people to merge": "Chọn hai người để hợp nhất",
+  "Sign-in choices": "Các lựa chọn đăng nhập",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Nơi địa chỉ trang web đưa một người đã đăng xuất đến, khi đăng nhập hội viên đang bật. Khi đăng nhập hội viên tắt, nó hiển thị các lựa chọn đăng nhập."
 }

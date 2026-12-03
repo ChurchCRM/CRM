@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Zona kohore dhe nëse është instaluar në një nëndrejtori",
   "Tomorrow": "Nesër",
   "Understand plugin usage": "Kuptoni përdorimin e shtojcave",
-  "User names or emails": "Emrat e përdoruesve ose email-et"
+  "User names or emails": "Emrat e përdoruesve ose email-et",
+  "A shared email address can't be used to sign in to the member portal": "Një adresë emaili e përbashkët nuk mund të përdoret për të hyrë në portalin e anëtarëve",
+  "Home page opens": "Hapja e faqes kryesore",
+  "Invalid deposit date.": "Data e depozitës është e pavlefshme.",
+  "Personal email addresses shared by more than one person": "Adresa personale emaili të ndara nga më shumë se një person",
+  "Select two people to merge": "Zgjidhni dy persona për t'i bashkuar",
+  "Sign-in choices": "Zgjedhjet e hyrjes",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Ku e çon adresa e faqes dikë që ka dalë, ndërsa identifikimi i anëtarëve është i aktivizuar. Me identifikimin e anëtarëve të çaktivizuar, ajo tregon zgjedhjet e hyrjes."
 }
