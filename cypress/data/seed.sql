@@ -220,7 +220,7 @@ INSERT INTO `deposit_dep` (`dep_ID`, `dep_Date`, `dep_Comment`, `dep_EnteredBy`,
 (21,'2025-12-13','Test Deposit',NULL,0,'Bank');
 
 
-INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','Pledges','Pledge income for the operating budget',1,NULL),
+INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`, `fun_Category`) VALUES (1,'true','General Fund','General income for the operating budget',1,NULL),
 (2,'true','New Building Fund','',2,NULL),
 (3,'true','Music Ministry','',3,NULL);
 
@@ -1701,7 +1701,8 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 (911,'Mr','Inactive','','Signin','','','','','','','USA','','','','inactive.user@example.com',NULL,1,1,1980,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,'2024-03-01',0,NULL),
 (912,'Mr','Deactivate','','Target','','','','','','','USA','','','','deactivate.target@example.com',NULL,1,1,1980,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (913,'Ms','Ada','','Adminnofinance','','','','','','','USA','','','','ada.admin.nofinance@example.com',NULL,1,1,1985,NULL,NULL,2,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
-(914,'Mr','Owen','','Allbutfinance','','','','','','','USA','','','','owen.allbutfinance@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL);
+(914,'Mr','Owen','','Allbutfinance','','','','','','','USA','','','','owen.allbutfinance@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
+(915,'Mr','Evan','','Cleanup','','','','','','','USA','','','','email.cleanup@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL);
 
 
 INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_depID`, `plg_CheckNo`, `plg_Problem`, `plg_scanString`, `plg_aut_ID`, `plg_aut_Cleared`, `plg_aut_ResultID`, `plg_NonDeductible`, `plg_GroupKey`) VALUES (1,13,22,'2018-03-04',30.00,'Once','CASH','','2018-03-04',1,'Payment',1,1,NULL,NULL,'',0,0,0,0.00,'cash|0|13|1|2018-03-04'),
@@ -1858,7 +1859,8 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
 (911,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'inactive.user','inactiveUserApiKeyForTesting1234567890123',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (912,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'deactivate.target',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (913,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,1,10,'skin-blue',0,0,'2016-01-01',26,0,'ada.admin.nofinance@example.com','adminNoFinanceApiKeyForTesting12345678901',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
-(914,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,1,1,1,1,0,0,1,1,1,0,10,'skin-blue',0,0,'2016-01-01',26,0,'owen.allbutfinance@example.com','allButFinanceApiKeyForTesting123456789012',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(914,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,1,1,1,1,0,0,1,1,1,0,10,'skin-blue',0,0,'2016-01-01',26,0,'owen.allbutfinance@example.com','allButFinanceApiKeyForTesting123456789012',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+(915,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'email.cleanup@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 
 INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES (0,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
 (0,10,'bAddEvent','0','boolean','Allow user to add new event','FALSE','SECURITY'),
@@ -1870,7 +1872,8 @@ INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_valu
 (76,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
 (76,10,'bAddEvent','','boolean','Allow user to add new event','FALSE','SECURITY'),
 (95,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
-(95,10,'bAddEvent','','boolean','Allow user to add new event','FALSE','SECURITY');
+(95,10,'bAddEvent','','boolean','Allow user to add new event','FALSE','SECURITY'),
+(915,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE','');
 
 INSERT INTO `version_ver` (`ver_ID`, `ver_version`, `ver_update_start`, `ver_update_end`) VALUES (1,'3.5.0','2019-02-10 20:14:23',NULL),
 (2,'3.5.2','2019-09-10 22:54:56','2019-09-10 22:54:56'),

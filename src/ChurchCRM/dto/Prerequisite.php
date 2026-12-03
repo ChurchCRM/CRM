@@ -10,8 +10,13 @@ class Prerequisite implements \JsonSerializable
     private $testFunction;
     private ?bool $savedTestResult = null;
 
-    public function __construct(string $name, callable $testFunction, private readonly bool $soft = false)
-    {
+    public function __construct(
+        string $name,
+        callable $testFunction,
+        private readonly bool $soft = false,
+        private readonly ?string $warningMessage = null,
+        private readonly ?string $docsAnchor = null,
+    ) {
         $this->name = $name;
         $this->testFunction = $testFunction;
     }
@@ -44,7 +49,9 @@ class Prerequisite implements \JsonSerializable
 
     public function getWikiLink(): string
     {
-        return SystemURLs::attributed('https://docs.churchcrm.io/installation/system-requirements#' . MiscUtils::getGitHubWikiAnchorLink($this->name), 'prerequisite');
+        $anchor = $this->docsAnchor ?? MiscUtils::getGitHubWikiAnchorLink($this->name);
+
+        return SystemURLs::attributed('https://docs.churchcrm.io/installation/system-requirements#' . $anchor, 'prerequisite');
     }
 
     public function getStatusText(): string
@@ -56,6 +63,11 @@ class Prerequisite implements \JsonSerializable
         return $this->soft ? gettext('Warning') : gettext('Failed');
     }
 
+    public function getWarningMessage(): ?string
+    {
+        return $this->warningMessage;
+    }
+
     public function jsonSerialize(): array
     {
         return [
@@ -63,6 +75,7 @@ class Prerequisite implements \JsonSerializable
             'WikiLink'  => $this->getWikiLink(),
             'Satisfied' => $this->isPrerequisiteMet(),
             'Soft'      => $this->soft,
+            'WarningMessage' => $this->getWarningMessage(),
         ];
     }
 }

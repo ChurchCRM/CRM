@@ -25,9 +25,13 @@ describe("Finance Deposits", () => {
     it("Create a new Deposit without comment", () => {
         cy.visit("/finance/deposit/search");
         cy.get("[data-bs-target='#newDepositModal']").click();
-        cy.get("#depositComment").clear();
+        cy.get("#newDepositModal").should("be.visible");
+        cy.get("#newDepositModal .modal-body > div").last().find("textarea#depositComment").should("have.attr", "placeholder");
+        cy.get("#depositComment").invoke("val", "");
         cy.get("#addNewDeposit").click();
-        cy.contains("You are about to add a new deposit without a comment");
+
+        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        cy.get("#Comment").should("have.value", "");
     });
 
     it("Create a new Deposit", () => {

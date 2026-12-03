@@ -166,6 +166,14 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 </div>
                             <?php endif; ?>
 
+                            <?php foreach ($prerequisiteWarnings as $check): ?>
+                                <div class="alert alert-warning mb-3">
+                                    <i class="fa fa-triangle-exclamation me-1"></i>
+                                    <strong><?= InputUtils::escapeHTML($check->getName()) ?></strong>
+                                    — <?= InputUtils::escapeHTML($check->getWarningMessage() ?? $check->getStatusText()) ?>
+                                </div>
+                            <?php endforeach; ?>
+
                             <?php if (!$hasWarnings): ?>
                                 <div class="alert alert-success mb-3">
                                     <div class="d-flex align-items-center">

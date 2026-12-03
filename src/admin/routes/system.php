@@ -297,7 +297,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $integrityCheckFailed = AppIntegrityService::getIntegrityCheckStatus() === gettext("Failed");
         $orphanedFiles = AppIntegrityService::getOrphanedFiles();
         $hasOrphanedFiles = count($orphanedFiles) > 0;
-        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles;
+        $prerequisiteWarnings = array_filter(
+            AppIntegrityService::getPhpPrerequisites(),
+            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+        );
+        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
         // Get integrity check data if failed or orphaned files exist
         $integrityCheckData = [];
@@ -344,6 +348,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Upgrade')],
             ]),
+            'prerequisiteWarnings'  => $prerequisiteWarnings,
             'hasWarnings'           => $hasWarnings,
             'integrityCheckFailed'  => $integrityCheckFailed,
             'integrityCheckData'    => $integrityCheckData,
