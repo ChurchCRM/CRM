@@ -46,6 +46,16 @@ class Family extends BaseFamily implements PhotoInterface
         return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
     }
 
+    public function setExternalId($value): self
+    {
+        if ($value === null) {
+            // Perpl compares against the in-memory value, which starts at null for a lazy column.
+            $this->getExternalId();
+        }
+
+        return parent::setExternalId($value);
+    }
+
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
 
