@@ -550,6 +550,7 @@ function autoMapRosterHeader(string $header): ?string
         return 'Person';
     }
     return $name === 'role' || in_array($name, CSV_FIELD_ALIASES['GroupRole'], true) ? 'GroupRole' : null;
+}
 
 /**
  * Find rows whose mapped values cannot be stored, before anything is written.
