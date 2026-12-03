@@ -45,9 +45,9 @@ function captureSetupLayout(page, selector) {
 
 describe('01 - Setup Wizard', () => {
     beforeEach(() => {
-        // Exercise the installation's language through the first-run flow.
+        // A browser in another language keeps the one chosen in the wizard.
         cy.intercept('POST', '**/session/begin', (request) => {
-            request.headers['accept-language'] = '*';
+            request.headers['accept-language'] = 'en-US,en;q=0.9';
         });
     });
 

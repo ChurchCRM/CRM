@@ -14,6 +14,7 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
 use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
@@ -485,6 +486,8 @@ class Bootstrapper
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
                 SystemConfig::setValue('sSetupLocale', $setupLocale, true);
+                // The first sign-in otherwise takes the browser's language over the one just chosen.
+                UserService::saveLocale(1, $setupLocale);
             }
 
             $version->setUpdateEnd(new \DateTime());
