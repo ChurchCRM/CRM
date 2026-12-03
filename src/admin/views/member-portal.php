@@ -164,6 +164,15 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
                                     <strong data-shared-address-count><?= (int) $signIn['sharedAddresses'] ?></strong>
                                     <a href="#portal-members" class="ms-1" data-open-shared-email-fix><?= gettext('Fix shared emails') ?></a>
                                 </div>
+                                <div class="mt-3">
+                                    <label class="form-label" for="sWebRootLanding"><?= gettext('Home page opens') ?></label>
+                                    <select class="form-select w-auto" id="sWebRootLanding" name="sWebRootLanding"<?= $memberSignInOn ? '' : ' disabled' ?>>
+                                        <?php foreach ($signIn['webRootChoices'] as $choice): ?>
+                                            <option value="<?= InputUtils::escapeAttribute($choice['value']) ?>"<?= $choice['value'] === $signInValues['sWebRootLanding'] ? ' selected' : '' ?>><?= InputUtils::escapeHTML($choice['label']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <div class="form-text"><?= InputUtils::escapeHTML($signIn['tooltips']['sWebRootLanding']) ?></div>
+                                </div>
                             </div>
                         </div>
                     </div>

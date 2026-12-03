@@ -29,6 +29,10 @@
             "kind": "schema",
             "reason": "Member sign-in schema spec (#10463): the person-keyed tables, their foreign keys, ON DELETE rules and unique token hashes, and how the application reads a stored grant it would never write, have no HTTP surface."
         },
+        "cypress/e2e/api/private/finance/finance-pledge-deposit-guard.spec.js": {
+            "kind": "fixture",
+            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+        },
         "cypress/e2e/api/private/standard/private.volunteer.setup.spec.js": {
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
@@ -51,7 +55,7 @@
         },
         "cypress/support/member-sign-in-fixtures.js": {
             "kind": "fixture",
-            "reason": "Member sign-in (#10463, #10377): named fixtures for states no HTTP route writes (a passkey, which only a WebAuthn ceremony registers; a remembered device with a chosen label; the 7.8.3 family email move rows; a person awaiting review; an inactive family whose people are still active; a stored grant the give API refuses; a language the profile page no longer offers) and for time passing (a grant's last day, an expired link or sign-in request, old audit rows, past sign-ins and confirmations), with the resets that remove them."
+            "reason": "Sign-in fixtures for states no HTTP route writes (Member sign-in, #10463 and #10377): a passkey, which only a WebAuthn ceremony registers; a remembered device with a chosen label; the 7.8.3 family email move rows; legacy migration data; a person awaiting review; an inactive family whose people are still active; a stored grant the give API refuses; a language the profile page no longer offers and staff with no saved language; plus time-based states (a grant's last day, an expired link or sign-in request, old audit rows, past sign-ins and confirmations) and the resets that remove them."
         },
         "cypress/support/member-session.js": {
             "kind": "fixture",

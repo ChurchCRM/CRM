@@ -24,7 +24,7 @@ trait HasRecordGuid
     }
 
     /**
-     * The GUID for photo file names (#10195), or null when it cannot be read, for example on a
+     * The GUID for photo file names, or null when it cannot be read, for example on a
      * schema from before the GUID columns while an upgrade runs.
      */
     protected function getGuidForPhoto(): ?string

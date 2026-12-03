@@ -262,6 +262,7 @@ function getMemberSignInSettingsAPI(Request $request, Response $response): Respo
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(
  *         @OA\Property(property="bMemberSignIn", type="boolean"),
+ *         @OA\Property(property="sWebRootLanding", type="string", enum={"chooser", "portal", "staff"}, description="Where the site address sends someone who is signed out, while member sign-in is on"),
  *         @OA\Property(property="sMemberSignInFamilyRoles", type="array", @OA\Items(type="integer"), example={1, 2}),
  *         @OA\Property(property="sMemberSignInClassifications", type="array", @OA\Items(type="integer"), example={1, 2}),
  *         @OA\Property(property="iMemberSignInMinAge", type="integer", minimum=0, maximum=120, example=13),

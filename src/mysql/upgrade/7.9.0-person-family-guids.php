@@ -59,7 +59,28 @@ foreach (['person_per' => 'per', 'family_fam' => 'fam'] as $table => $prefix) {
         $changes[] = "ADD UNIQUE KEY `$index` (`$column`)";
     }
     $guidIndex->closeCursor();
-    if ($changes !== []) {
-        $connection->exec("ALTER TABLE `$table` " . implode(', ', $changes));
+
+    // Rows inserted while the snapshot backfill ran can still have a NULL GUID.
+    // Fill any that remain, in the same transaction as the NOT NULL alter.
+    $connection->beginTransaction();
+    try {
+        $missing = $connection->query("SELECT `$idColumn` FROM `$table` WHERE `$column` IS NULL OR `$column` = ''")
+            ->fetchAll(PDO::FETCH_COLUMN);
+        foreach (array_chunk($missing, 1000) as $ids) {
+            foreach ($ids as $id) {
+                $fill->execute([Uuid::uuid4()->toString(), $id]);
+            }
+        }
+        if ($changes !== []) {
+            $connection->exec("ALTER TABLE `$table` " . implode(', ', $changes));
+            // ALTER TABLE implicit-commits on MySQL/MariaDB.
+        } elseif ($connection->inTransaction()) {
+            $connection->commit();
+        }
+    } catch (\Throwable $e) {
+        if ($connection->inTransaction()) {
+            $connection->rollBack();
+        }
+        throw $e;
     }
 }

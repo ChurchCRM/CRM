@@ -19,6 +19,11 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class PledgeQuery extends BasePledgeQuery
 {
+    public function filterByDepositPayments(int $depositId): self
+    {
+        return $this->filterByDepId($depositId)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);
+    }
+
     /**
      * Filter for Tax Report (Giving Report)
      * Payments with optional date range, funds, families, and classifications

@@ -47,23 +47,7 @@
 .debug-locale-name { font-weight: 500; font-size: 0.95em; }
 .debug-locale-code { font-size: 0.85em; }
 
-.debug-env {
-  margin-bottom: 1rem;
-}
-
-.debug-env .card-header h4[data-bs-toggle="collapse"],
-.debug-grid .card-header h4[data-bs-toggle="collapse"] {
-  display: flex;
-  align-items: center;
-  margin-bottom: 0;
-
-  .fa-chevron-down,
-  .fa-chevron-up {
-    margin-left: auto;
-  }
-}
-
-.debug-env .nav-tabs { flex-wrap: wrap; }
+#debug-environment .nav-tabs { flex-wrap: wrap; }
 
 .debug-kv > tbody > tr > td {
   vertical-align: middle;

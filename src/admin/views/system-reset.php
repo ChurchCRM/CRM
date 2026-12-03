@@ -46,14 +46,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <label class="form-label"><?= gettext('Backup Type') ?></label>
                     <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2">
                         <label class="form-selectgroup-item flex-fill">
-                            <input type="radio" name="archiveType" value="2" class="form-selectgroup-input" checked>
+                            <input type="radio" name="archiveType" value="0" class="form-selectgroup-input" checked>
                             <div class="form-selectgroup-label d-flex align-items-center p-3">
                                 <div class="me-3">
                                     <span class="form-selectgroup-check"></span>
                                 </div>
                                 <div>
                                     <strong><?= gettext('SQL Only') ?></strong>
-                                    <div class="text-secondary"><?= gettext('Database dump only (.sql)') ?></div>
+                                    <div class="text-secondary"><?= gettext('Database Only') ?> (.sql.gz)</div>
                                 </div>
                             </div>
                         </label>

@@ -623,6 +623,35 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
         });
     });
 
+    describe("POST /kiosk/device/checkin, /checkout and /triggerNotification roster enforcement", () => {
+        ["checkin", "checkout", "triggerNotification"].forEach((action) => {
+            it(`${action} denies a person who is not on the active roster`, () => {
+                asKiosk();
+                cy.request({
+                    method: "POST",
+                    url: `/kiosk/device/${action}`,
+                    body: { PersonId: NON_ROSTER_CHILD_ID },
+                    failOnStatusCode: false,
+                }).then((response) => {
+                    expect(response.status).to.equal(403);
+                    expect(response.body.message).to.equal("Person not in active class roster");
+                });
+            });
+        });
+
+        it("triggerNotification gives an unknown person id the same answer as a non-roster one", () => {
+            asKiosk();
+            cy.request({
+                method: "POST",
+                url: "/kiosk/device/triggerNotification",
+                body: { PersonId: 999999 },
+                failOnStatusCode: false,
+            })
+                .its("status")
+                .should("equal", 403);
+        });
+    });
+
     describe("GET /kiosk/device/activeClassMember/{PersonId}/family/{MemberId}/photo", () => {
         it("serves the photo of an adult family member of a roster child", () => {
             asKiosk();
@@ -732,7 +761,7 @@ describe("Kiosk Device - Guardian Photo and checkedInBy", () => {
 
 describe("Kiosk Device Registration - cookie handling and pending cap", () => {
     const MAX_PENDING = 20;
-    let existingKioskIds = [];
+    let existingKioskIds = null;
     let originalVisibility;
 
     const admin = (method, url, body) => cy.makePrivateAdminAPICall(method, url, body, 200);
@@ -753,10 +782,14 @@ describe("Kiosk Device Registration - cookie handling and pending cap", () => {
     });
 
     after(() => {
-        kioskDevices().then((devices) => {
-            devices.filter((k) => !existingKioskIds.includes(k.Id)).forEach((k) => admin("DELETE", `/kiosk/api/devices/${k.Id}`));
-        });
-        cy.then(() => cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility));
+        cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility);
+        if (existingKioskIds !== null) {
+            kioskDevices().then((devices) => {
+                devices
+                    .filter((k) => !existingKioskIds.includes(k.Id))
+                    .forEach((k) => admin("DELETE", `/kiosk/api/devices/${k.Id}`));
+            });
+        }
     });
 
     it("answers a non-string kiosk cookie with the registration page instead of a 500", () => {

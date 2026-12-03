@@ -12,6 +12,9 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Endroid\QrCode\QrCode;
@@ -123,6 +126,13 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');
+
+        if ($this->currentUser->getSetting(UserSetting::UI_LOCALE) === null) {
+            $locale = LocaleService::preferredLocale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+            if ($locale !== null) {
+                UserService::saveLocale($this->currentUser->getId(), $locale, onlyIfUnset: true);
+            }
+        }
 
         // Create the Cart
         $_SESSION['aPeopleCart'] = [];

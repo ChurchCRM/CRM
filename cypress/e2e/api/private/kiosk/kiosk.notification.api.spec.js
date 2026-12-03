@@ -80,7 +80,7 @@ describe("Kiosk pickup notifications", () => {
         });
 
         useKiosk(kiosks[0]);
-        notify(unknownPersonId).its("status").should("equal", 404);
+        notify(unknownPersonId).its("status").should("equal", 403);
         Cypress._.times(10, () => notify(childId).its("status").should("equal", 200));
         notify(childId).then(({ status, headers }) => {
             expect(status).to.equal(429);
