@@ -194,6 +194,7 @@ import { confirmAction } from "./common/confirm-action";
               $.each(validDeposits, (_j, depId) => {
                 window.CRM.VerifyThenLoadAPIContent(
                   `${window.CRM.root}/finance/reports/print-deposit/download?deposit=${depId}`,
+                  { preview: true },
                 );
               });
             }

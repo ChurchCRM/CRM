@@ -49,6 +49,7 @@ import "../src/skin/js/form-utils.js";
 import { notifyAPIError } from "./api-utils";
 import { alertAction, confirmAction, promptAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
+import { buildActionMenu } from "./common/crm-helpers";
 import { showNoInvitationNotice } from "./common/no-invitation-notice";
 // Shared AJAX person-search TomSelect (#9819)
 import { initAllPersonSelects, initPersonSelect } from "./common/person-select";
@@ -109,6 +110,7 @@ if (typeof window !== "undefined") {
   window.CRM.confirmAction = confirmAction;
   window.CRM.alertAction = alertAction;
   window.CRM.promptAction = promptAction;
+  window.CRM.buildActionMenu = buildActionMenu;
   window.CRM.showNoInvitationNotice = showNoInvitationNotice;
   window.CRM.notifyAPIError = notifyAPIError;
   window.CRM.showPhotoLightbox = showPhotoLightbox;

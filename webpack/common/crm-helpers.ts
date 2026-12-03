@@ -1,28 +1,4 @@
 /**
- * The three `window.CRM` helpers the shared volunteer components need, for pages
- * that do not load the admin shell (#9868).
- *
- * `src/skin/js/CRMJSOM.js` defines `escapeHtml`, `escapeAttribute` and
- * `buildActionMenu`, and `Include/Header.php` loads it — but only on admin-shell
- * pages. The Member Portal deliberately loads no part of the admin shell (Member
- * Portal design P10), so a portal page that reuses a component written for the
- * admin side finds all three missing: escaping degrades to the raw string, and
- * `buildActionMenu` returning nothing means a table row with no actions at all.
- *
- * So the portal bundle installs them, from here, **only when they are absent**.
- *
- * Why a copy rather than a refactor of `CRMJSOM.js`: that file is loaded as a
- * plain `<script src>`, not through webpack, so it cannot import this module —
- * making it the single source would mean rewriting how the admin shell loads its
- * core script, on a branch whose whole guarantee is that the admin pages behave
- * exactly as they did. The implementations below are byte-for-byte equivalent to
- * that file's, and the security notes that go with them are reproduced so a
- * reader here is not one indirection away from knowing why the quote handling
- * matters. If one is ever changed, change both — they answer the same question
- * and are asserted by the same specs.
- */
-
-/**
  * Escape text for safe insertion as a TEXT NODE.
  *
  * GHSA-8r36-fvxj-26qv: used to sanitize values before rendering. Encodes `&`,
@@ -67,7 +43,7 @@ function escapeAttribute(text: string): string {
  * strings and must not pre-escape. Falsy items are skipped, so a caller can write
  * `condition && item` inline.
  */
-function buildActionMenu(
+export function buildActionMenu(
   items: Array<CRMActionMenuItem | null | false | undefined>,
   opts?: CRMActionMenuOptions,
 ): string {
@@ -88,6 +64,9 @@ function buildActionMenu(
     return `class="dropdown-item${extra ? ` ${escapeAttribute(extra)}` : ""}"`;
   };
 
+  const disabledAttributes = (item: CRMActionMenuItem): string =>
+    item.disabledReason ? ` aria-disabled="true" title="${escapeAttribute(item.disabledReason)}"` : "";
+
   const itemBody = (item: CRMActionMenuItem): string => {
     const icon = item.icon ? `<i class="${escapeAttribute(item.icon)} me-2"></i>` : "";
     const label = escapeHtml(item.label || "");
@@ -103,14 +82,14 @@ function buildActionMenu(
       return '<div class="dropdown-divider"></div>';
     }
     if (item.type === "link") {
-      return `<a ${classAttribute(item)} href="${escapeAttribute(item.href || "")}"${dataAttributes(item.data)}>${itemBody(item)}</a>`;
+      return `<a ${classAttribute(item)} href="${escapeAttribute(item.href || "")}"${dataAttributes(item.data)}${disabledAttributes(item)}>${itemBody(item)}</a>`;
     }
     // classBeforeType keeps the cart button's historical attribute order.
     const leading = item.classBeforeType
       ? `${classAttribute(item)} type="button"`
       : `type="button" ${classAttribute(item)}`;
 
-    return `<button ${leading}${dataAttributes(item.data)}>${itemBody(item)}</button>`;
+    return `<button ${leading}${dataAttributes(item.data)}${disabledAttributes(item)}>${itemBody(item)}</button>`;
   };
 
   return (
@@ -124,12 +103,7 @@ function buildActionMenu(
   );
 }
 
-/**
- * Install any of the three that this page does not already have.
- *
- * Idempotent, and never overwrites: on a page that DOES load `CRMJSOM.js` every
- * call here is a no-op, which is what keeps the admin shell byte-identical.
- */
+/** Install missing helpers for shared components on portal pages. */
 export function ensureCrmHelpers(): void {
   window.CRM = window.CRM || {};
   const crm = window.CRM;
