@@ -64,6 +64,7 @@
         "docker:test:login:db": "docker compose -f docker/docker-compose.yaml --profile test exec database bash",
         "docker:test:rebuild": "docker compose -f docker/docker-compose.yaml --profile test build --no-cache webserver && docker compose -f docker/docker-compose.yaml --profile test up -d webserver",
         "docker:test:reset:db": "node scripts/ci/reset-test-db.js",
+        "docker:test:reset:clear": "node scripts/ci/docker-config.js --remove && node scripts/ci/reset-test-db.js --clear",
         "docker:dev:start": "node scripts/ci/docker-config.js docker/Config.php && docker compose -f docker/docker-compose.dev.yaml up -d",
         "docker:dev:stop": "docker compose -f docker/docker-compose.dev.yaml stop",
         "docker:dev:down": "docker compose -f docker/docker-compose.dev.yaml down -v",

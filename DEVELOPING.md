@@ -187,6 +187,7 @@ Use the smallest relevant test while developing, then run the broader required c
 | `npm run docker:test:logs` | Follow test-service logs |
 | `npm run docker:test:login:web` | Open a shell in the web container |
 | `npm run docker:test:reset:db` | Rebuild the test database: `Install.sql`, then `cypress/data/seed.sql` |
+| `npm run docker:test:reset:clear` | Empty the test database and remove `Config.php`, so `http://localhost` opens the setup wizard (database host `crm-database`, name and login from `docker/.env`). `docker:test:start`, then `docker:test:reset:db`, restores the seeded site |
 | `npm run docker:dev:start` | Start the development stack (PHP/Composer/Node all available in-container) |
 | `npm run docker:dev:build` | Run `composer install` + the full `npm run build` inside the development container |
 | `npm run docker:dev:watch` | Run `webpack --watch` inside the development container |
