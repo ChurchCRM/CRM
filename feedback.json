@@ -26,14 +26,6 @@
       "expiresAt": null
     },
     {
-      "id": "portal-pledges-rfc-0004",
-      "title": "Make and track your pledge in the Member Portal",
-      "summary": "Today a member's pledge starts on a paper card that office staff type into ChurchCRM by hand, and after that the member can't see how their giving is tracking. Portal pledges would let a member record, change, and follow their own pledge in the Member Portal, beside their giving history. Vote if this should be built next, and comment with how pledge season works at your church.",
-      "category": "Feature Proposal",
-      "discussionUrl": "https://github.com/ChurchCRM/CRM/discussions/11650",
-      "expiresAt": null
-    },
-    {
       "id": "event-locations-rfc-0007",
       "title": "Pick a place for your event from a shared list",
       "summary": "Today an event's location is free text typed by hand, so the same room gets spelled three ways and two groups can book it at once without anyone noticing. Event places would let whoever creates an event pick from one shared list of your church's rooms and places. Vote if this should be built next, and comment with how you track rooms today.",
@@ -119,7 +111,7 @@
       "summary": "Members will be able to see their pledges, follow their giving, and download their own statements in the member portal, instead of asking the church office. This feature has been selected and is being built now, so it no longer needs votes.",
       "category": "Selected for build",
       "stage": "selected",
-      "statusNote": "Selected for build \u2014 being built now",
+      "statusNote": "Selected for build — being built now",
       "trackingUrl": "https://github.com/ChurchCRM/CRM/issues/12367",
       "expiresAt": null
     }
