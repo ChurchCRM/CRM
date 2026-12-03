@@ -330,6 +330,11 @@ describe('01 - Setup Wizard', () => {
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#setupLanguage').should('have.value', 'es_MX');
+            cy.window().should((win) => {
+                expect(win.CRM.localesLoaded).to.eq(true);
+                const { t } = win.i18next;
+                expect(t('Finish setup')).to.eq('Finalizar configuración');
+            });
             captureSetupLayout('setup-dashboard', '#setupLanguage');
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
 
