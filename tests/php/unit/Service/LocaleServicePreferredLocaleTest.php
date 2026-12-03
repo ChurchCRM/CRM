@@ -31,7 +31,8 @@ $cases = [
     'es'                => 'es_ES',
     'pt'                => 'pt_PT',
     'en'                => 'en_US',
-    'xx'                => 'en_US',
+    'xx'                => null,
+    ''                  => null,
 ];
 
 foreach ($cases as $acceptLanguage => $expected) {
