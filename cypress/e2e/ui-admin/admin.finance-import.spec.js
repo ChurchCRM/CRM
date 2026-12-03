@@ -4,9 +4,9 @@ describe("Admin finance CSV import", () => {
     const newFund = "Migration Mission Gifts";
     const payments = [
         headers,
-        "200,Hart,Demo,03/15/2022,Pledges,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
+        "200,Hart,Demo,03/15/2022,General Fund,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
         `201,Lewis,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Lewis`,
-        "202,Unknown,Demo,2023-01-06,Pledges,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
+        "202,Unknown,Demo,2023-01-06,General Fund,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
     ].join("\n");
 
     function submit(action = "next") {
@@ -82,7 +82,7 @@ describe("Admin finance CSV import", () => {
         cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart");
         cy.get("#finance-matched tbody tr").eq(1).should("contain.text", "Lewis");
         submit("skip-unmatched");
-        cy.get("#finance-fund-0").select("create");
+        cy.get("#finance-fund-1").select("create");
         submit();
 
         count("matched", 2);
@@ -98,7 +98,7 @@ describe("Admin finance CSV import", () => {
 
         readRecords(2, "Envelope import").then((records) => {
             expect(records).to.have.length(1);
-            expect(records[0]).to.include({ Fund: "Pledges", Method: "CHECK", Date: "2022-03-15" });
+            expect(records[0]).to.include({ Fund: "General Fund", Method: "CHECK", Date: "2022-03-15" });
             cy.request("/api/payments/pledges/" + encodeURIComponent(records[0].GroupKey)).its("body").should("include", { depositId: null });
         });
         readRecords(3, "Name import").then((records) => {
