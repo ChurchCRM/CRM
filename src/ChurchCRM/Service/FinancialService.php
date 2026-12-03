@@ -25,6 +25,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
@@ -342,86 +343,124 @@ class FinancialService
     public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null, bool $historical = false, ?array $pledgePeriod = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
-        // Only set PledgeOrPayment when the record is first created.
-        // Loop through all funds and create a pledge row for every non-zero amount.
-        //
-        // FundSplit may arrive as a JSON string (legacy callers) or as an already-
-        // decoded array (when called via submitPledgeOrPayment after normalisation).
-        $FundSplit = is_string($payment->FundSplit)
-            ? json_decode($payment->FundSplit, false, 512)
-            : $payment->FundSplit;
+        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $opened = !$con->inTransaction();
+        if ($opened) {
+            $con->beginTransaction();
+        }
+        $saved = [];
+        try {
+            $this->requireLiveFamily($payment, $con);
+            // Only set PledgeOrPayment when the record is first created.
+            // Loop through all funds and create a pledge row for every non-zero amount.
+            //
+            // FundSplit may arrive as a JSON string (legacy callers) or as an already-
+            // decoded array (when called via submitPledgeOrPayment after normalisation).
+            $FundSplit = is_string($payment->FundSplit)
+                ? json_decode($payment->FundSplit, false, 512)
+                : $payment->FundSplit;
 
-        $FundSplit = PledgeCommitmentService::allocations($payment, $FundSplit);
+            $FundSplit = PledgeCommitmentService::allocations($payment, $FundSplit);
 
-        // $presetGroupKey reuses the caller's GroupKey (updatePledgeOrPayment) instead of
-        // generating a new one — the loop below only auto-generates when this is null.
-        $sGroupKey = $presetGroupKey;
+            // $presetGroupKey reuses the caller's GroupKey (updatePledgeOrPayment) instead of
+            // generating a new one — the loop below only auto-generates when this is null.
+            $sGroupKey = $presetGroupKey;
 
-        foreach ($FundSplit as $Fund) {
-            if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
-                if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
-                    $iAutID = $payment->iAutID ?? null;
-                    // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
-                    // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
-                    $famIdStr = (string) ($payment->FamilyID ?? '');
-                    if ($payment->iMethod === 'CHECK') {
-                        $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'BANKDRAFT') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'CREDITCARD') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
-                    } else {
-                        $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
+            foreach ($FundSplit as $Fund) {
+                if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
+                    if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
+                        $iAutID = $payment->iAutID ?? null;
+                        // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
+                        // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
+                        $famIdStr = (string) ($payment->FamilyID ?? '');
+                        if ($payment->iMethod === 'CHECK') {
+                            $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
+                        } elseif ($payment->iMethod === 'BANKDRAFT') {
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
+                        } elseif ($payment->iMethod === 'CREDITCARD') {
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
+                        } else {
+                            $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
+                        }
                     }
-                }
 
-                $pledge = new Pledge();
-                $pledge
-                    ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
-                    ->setFyId($payment->FYID)
-                    ->setDate($payment->Date)
-                    ->setAmount($Fund->Amount)
-                    ->setMethod($payment->iMethod)
-                    ->setComment($Fund->Comment ?? '')
-                    ->setDateLastEdited(date('YmdHis'))
-                    ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
-                    ->setPledgeOrPayment($payment->type)
-                    ->setFundId($Fund->FundID)
-                    ->setDepId($payment->DepositID)
-                    ->setGroupKey($sGroupKey);
-                if (($payment->amountBasis ?? 'total') === 'installment') {
-                    $pledge->setInstallmentAmount($Fund->InstallmentAmount)
-                        ->setFirstInstallment($payment->firstInstallment)
-                        ->setLastInstallment($payment->lastInstallment);
-                } elseif ($pledgePeriod !== null) {
-                    $pledge->setFirstInstallment($pledgePeriod[0])
-                        ->setLastInstallment($pledgePeriod[1]);
+                    $pledge = new Pledge();
+                    $pledge
+                        ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
+                        ->setFyId($payment->FYID)
+                        ->setDate($payment->Date)
+                        ->setAmount($Fund->Amount)
+                        ->setMethod($payment->iMethod)
+                        ->setComment($Fund->Comment ?? '')
+                        ->setDateLastEdited(date('YmdHis'))
+                        ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
+                        ->setPledgeOrPayment($payment->type)
+                        ->setFundId($Fund->FundID)
+                        ->setDepId($payment->DepositID)
+                        ->setGroupKey($sGroupKey);
+                    if (($payment->amountBasis ?? 'total') === 'installment') {
+                        $pledge->setInstallmentAmount($Fund->InstallmentAmount)
+                            ->setFirstInstallment($payment->firstInstallment)
+                            ->setLastInstallment($payment->lastInstallment);
+                    } elseif ($pledgePeriod !== null) {
+                        $pledge->setFirstInstallment($pledgePeriod[0])
+                            ->setLastInstallment($pledgePeriod[1]);
+                    }
+                    if (!empty($payment->schedule)) {
+                        $pledge->setSchedule($payment->schedule);
+                    }
+                    if (!empty($payment->iCheckNo)) {
+                        $pledge->setCheckNo($payment->iCheckNo);
+                    }
+                    if (!empty($payment->tScanString)) {
+                        $pledge->setScanString($payment->tScanString);
+                    }
+                    if (!empty($payment->iAutID)) {
+                        $pledge->setAutId($payment->iAutID);
+                    }
+                    // Always set NonDeductible — the column is NOT NULL with no default.
+                    // Using empty() here would skip 0, leaving the property null and
+                    // causing a MySQL constraint error on INSERT.
+                    $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
+                    $pledge->save($con);
+                    if (!$historical) {
+                        $saved[] = $pledge;
+                    }
+                    // Do NOT return here — continue to save all fund rows before returning.
                 }
-                if (!empty($payment->schedule)) {
-                    $pledge->setSchedule($payment->schedule);
-                }
-                if (!empty($payment->iCheckNo)) {
-                    $pledge->setCheckNo($payment->iCheckNo);
-                }
-                if (!empty($payment->tScanString)) {
-                    $pledge->setScanString($payment->tScanString);
-                }
-                if (!empty($payment->iAutID)) {
-                    $pledge->setAutId($payment->iAutID);
-                }
-                // Always set NonDeductible — the column is NOT NULL with no default.
-                // Using empty() here would skip 0, leaving the property null and
-                // causing a MySQL constraint error on INSERT.
-                $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
-                $pledge->save();
-                if (!$historical) {
-                    HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
-                }
-                // Do NOT return here — continue to save all fund rows before returning.
             }
+            if ($opened) {
+                $con->commit();
+            }
+        } catch (\Throwable $e) {
+            if ($opened && $con->inTransaction()) {
+                $con->rollBack();
+            }
+            throw $e;
+        }
+        foreach ($saved as $pledge) {
+            HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
         }
 
         return $sGroupKey;
+    }
+
+    /**
+     * The family row is locked before any pledge row that names it, the same order a family merge uses.
+     * A family removed by that merge cannot receive a new gift.
+     */
+    private function requireLiveFamily(object $payment, ConnectionInterface $con): void
+    {
+        $familyId = (int) ($payment->FamilyID ?? 0);
+        if ($familyId <= 0) {
+            return;
+        }
+        PersonDeletionService::lockFamily($familyId, $con);
+        if (!FamilyQuery::create()->filterById($familyId)->exists($con)) {
+            // DomainException, not InvalidArgumentException: the payment update route
+            // reports every InvalidArgumentException as a missing pledge group.
+            throw new \DomainException(gettext('That family no longer exists. Choose a family and try again.'));
+        }
     }
 
     /**
@@ -508,6 +547,7 @@ class FinancialService
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
         $con->beginTransaction();
         try {
+            $this->requireLiveFamily($payment, $con);
             // Existence check is inside the transaction so the check, denomination
             // cleanup, and pledge delete are all atomic — avoids a TOCTOU race.
             $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->findOne($con);
