@@ -288,10 +288,9 @@ describe('01 - Setup Wizard', () => {
             // Wait for setup to complete successfully
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
-            // Should show installation complete message and admin credentials
-            cy.contains('¡Instalación completada!').should('be.visible');
-            cy.contains('admin').should('be.visible');
-            cy.contains('changeme').should('be.visible');
+            cy.contains('#setup-success h3', '¡Instalación completada!').should('be.visible');
+            cy.contains('#setup-success code', 'admin').should('be.visible');
+            cy.contains('#setup-success code', 'changeme').should('be.visible');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
