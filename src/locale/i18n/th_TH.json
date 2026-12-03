@@ -7107,5 +7107,12 @@
   "Time zone and whether installed in a subdirectory": "เขตเวลา และติดตั้งในไดเรกทอรีย่อยหรือไม่",
   "Tomorrow": "พรุ่งนี้",
   "Understand plugin usage": "ทำความเข้าใจการใช้งานปลั๊กอิน",
-  "User names or emails": "ชื่อผู้ใช้หรืออีเมล"
+  "User names or emails": "ชื่อผู้ใช้หรืออีเมล",
+  "A shared email address can't be used to sign in to the member portal": "ที่อยู่อีเมลที่ใช้ร่วมกันไม่สามารถใช้ลงชื่อเข้าใช้พอร์ทัลสมาชิกได้",
+  "Home page opens": "หน้าแรกเปิด",
+  "Invalid deposit date.": "วันที่ฝากไม่ถูกต้อง",
+  "Personal email addresses shared by more than one person": "ที่อยู่อีเมลส่วนตัวที่ใช้ร่วมกันโดยมากกว่าหนึ่งคน",
+  "Select two people to merge": "เลือกบุคคลสองคนเพื่อรวม",
+  "Sign-in choices": "ตัวเลือกการลงชื่อเข้าใช้",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "ที่อยู่ที่เว็บไซต์จะพาคนที่ออกจากระบบแล้วไป เมื่อเปิดการลงชื่อเข้าใช้ของสมาชิกไว้ เมื่อปิดการลงชื่อเข้าใช้ของสมาชิก จะแสดงตัวเลือกการลงชื่อเข้าใช้"
 }

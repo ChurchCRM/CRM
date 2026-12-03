@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "సమయ మండలం మరియు ఉపడైరెక్టరీలో ఇన్‌స్టాల్ చేయబడిందా లేదా",
   "Tomorrow": "రేపు",
   "Understand plugin usage": "ప్లగిన్ వినియోగాన్ని అర్థం చేసుకోండి",
-  "User names or emails": "వినియోగదారు పేర్లు లేదా ఇమెయిల్‌లు"
+  "User names or emails": "వినియోగదారు పేర్లు లేదా ఇమెయిల్‌లు",
+  "A shared email address can't be used to sign in to the member portal": "భాగస్వామ్య ఇమెయిల్ చిరునామాను సభ్య పోర్టల్‌లో సైన్ ఇన్ చేయడానికి ఉపయోగించడం సాధ్యం కాదు",
+  "Home page opens": "హోమ్ పేజీ తెరుచుకునేది",
+  "Invalid deposit date.": "చెల్లని డిపాజిట్ తేదీ.",
+  "Personal email addresses shared by more than one person": "ఒకరికంటే ఎక్కువ మంది పంచుకునే వ్యక్తిగత ఇమెయిల్ చిరునామాలు",
+  "Select two people to merge": "విలీనం చేయడానికి ఇద్దరు వ్యక్తులను ఎంచుకోండి",
+  "Sign-in choices": "సైన్-ఇన్ ఎంపికలు",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "సభ్యుల సైన్-ఇన్ ఆన్‌లో ఉన్నప్పుడు, సైన్ ఔట్ అయిన వ్యక్తిని సైట్ చిరునామా తీసుకెళ్లే చోటు. సభ్యుల సైన్-ఇన్ ఆఫ్‌లో ఉన్నప్పుడు అది సైన్-ఇన్ ఎంపికలను చూపిస్తుంది."
 }

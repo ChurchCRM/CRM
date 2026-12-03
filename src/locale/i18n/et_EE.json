@@ -7142,5 +7142,12 @@
   "Time zone and whether installed in a subdirectory": "Ajavöönd ja kas see on paigaldatud alamkataloogi",
   "Tomorrow": "Homme",
   "Understand plugin usage": "Mõistke pistikprogrammide kasutust",
-  "User names or emails": "Kasutajanimed või e-posti aadressid"
+  "User names or emails": "Kasutajanimed või e-posti aadressid",
+  "A shared email address can't be used to sign in to the member portal": "Jagatud e-posti aadressi ei saa kasutada liikmeportaali sisselogimiseks",
+  "Home page opens": "Koduleht avaneb",
+  "Invalid deposit date.": "Kehtetu sissemakse kuupäev.",
+  "Personal email addresses shared by more than one person": "Rohkem kui ühe inimese jagatud isiklikud e-posti aadressid",
+  "Select two people to merge": "Vali ühendamiseks kaks inimest",
+  "Sign-in choices": "Sisselogimisvalikud",
+  "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices.": "Kuhu saidi aadress viib välja logitud inimese, kui liikmete sisselogimine on sees. Kui liikmete sisselogimine on väljas, näitab see sisselogimisvalikuid."
 }
