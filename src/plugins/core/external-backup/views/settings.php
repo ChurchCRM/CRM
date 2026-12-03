@@ -88,7 +88,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="callout callout-info">
             <h5><i class="fa-solid fa-circle-info me-1"></i><?= gettext('About WebDAV Backups') ?></h5>
             <p class="mb-0">
-                <?= gettext('Configure this plugin to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services like Nextcloud, ownCloud, or any WebDAV server. Backups are encrypted during transfer using HTTPS.') ?>
+                <?= gettext('Configure this plugin to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services like Nextcloud, ownCloud, or any WebDAV server.') ?> <?= gettext('Backups are encrypted during transfer using HTTPS.') ?>
             </p>
         </div>
 

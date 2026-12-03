@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -84,6 +85,11 @@ try {
     Propel::disableInstancePooling();
     Assert::same($person->getGuid(), PersonQuery::create()->findPk($person->getId())->getGuid());
     Assert::same($family->getGuid(), FamilyQuery::create()->findPk($family->getId())->getGuid());
+
+    // The demo loader saves groups, which only a signed-in administrator may do.
+    $provider = new LocalAuthentication();
+    (new ReflectionProperty($provider, 'currentUserId'))->setValue($provider, 1);
+    $_SESSION['AuthenticationProvider'] = $provider;
 
     // The demo loader also reads legacy calendar CSVs that emit PHP 8.4 deprecations.
     $reporting = error_reporting();

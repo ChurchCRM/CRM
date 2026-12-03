@@ -190,9 +190,6 @@
     "src/admin/views/finance-import.php:279",
     "src/admin/views/finance-import.php:305"
   ],
-  "Log in to your account": [
-    "src/session/templates/begin-session.php:42"
-  ],
   "Mailchimp Dashboard": [
     "src/plugins/core/mailchimp/help.json:14",
     "src/plugins/core/mailchimp/plugin.json:33",
