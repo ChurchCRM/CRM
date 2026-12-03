@@ -103,16 +103,11 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Concurrency budget: one run holds at most 7 of the organization's 20 job slots
+  # (6 Cypress shards and the setup wizard), so two runs fit beside the small automations.
   # PHP 8.4 only. PHP 8.5 runs in build-test-nightly.yml.
-  configure:
-    runs-on: ubuntu-24.04
-    outputs:
-      php-versions: ${{ steps.set-matrix.outputs.php-versions }}
-    steps:
-    - id: set-matrix
-      run: echo 'php-versions=["8.4"]' >> "$GITHUB_OUTPUT"
-
-  # Runs beside `build`, which takes longer, so it adds no wall-clock time. A red lint
+  #
+  # `lint` runs beside `build`, which takes longer, so it adds no wall-clock time. A red lint
   # stops the Cypress jobs before they start instead of after 160 runner-minutes.
   lint:
     if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
@@ -145,11 +140,9 @@ jobs:
         if-no-files-found: ignore
 
   build:
-    # Locale PRs only touch translations. Skip here, not in `configure`: a skipped
-    # `configure` leaves the test jobs' fromJSON(php-versions) matrix empty, which fails the run.
+    # Locale PRs only touch translations.
     # Draft PRs skip too: no suite until the PR is marked ready (ready_for_review re-triggers).
     if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    needs: configure
     timeout-minutes: 40
     permissions:
       contents: read
@@ -186,25 +179,18 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    - name: Build Docker images
+    - name: Build Docker image
+      # Quick CI stays on PHP 8.4 though the Dockerfile default is 8.5: digest-pinned, no drift.
+      env:
+        PHP_IMAGE: php:8.4.27-apache-trixie@sha256:a0b75cee7023ba2c127138dcad2ecc6ec7e09435534645e70450f29f24ea2a5a
       run: |
-        PHP_VERSIONS='${{ needs.configure.outputs.php-versions }}'
-        for version in $(echo "$PHP_VERSIONS" | jq -r '.[]'); do
-          echo "Building Docker image for PHP $version..."
-          # Quick CI stays on PHP 8.4 even though the Dockerfile default is now 8.5:
-          # pin the 8.4 matrix row to the last 8.4 base image (digest-pinned, no drift).
-          case "$version" in
-            8.4) PHP_IMAGE='php:8.4.27-apache-trixie@sha256:a0b75cee7023ba2c127138dcad2ecc6ec7e09435534645e70450f29f24ea2a5a' ;;
-            *) PHP_IMAGE="php:${version}-apache-trixie" ;;
-          esac
-          docker build --target test \
-            --build-arg PHP_VERSION=$version \
-            --build-arg PHP_IMAGE="$PHP_IMAGE" \
-            -t churchcrm/crm:php${version}-test \
-            -f docker/Dockerfile.churchcrm-apache-php8 docker/
-          docker save churchcrm/crm:php${version}-test | gzip > temp/docker-image-${version}.tar.gz
-          echo "Saved: $(du -h temp/docker-image-${version}.tar.gz | cut -f1)"
-        done
+        docker build --target test \
+          --build-arg PHP_VERSION=8.4 \
+          --build-arg PHP_IMAGE="$PHP_IMAGE" \
+          -t churchcrm/crm:php8.4-test \
+          -f docker/Dockerfile.churchcrm-apache-php8 docker/
+        docker save churchcrm/crm:php8.4-test | gzip > temp/docker-image-8.4.tar.gz
+        echo "Saved: $(du -h temp/docker-image-8.4.tar.gz | cut -f1)"
 
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
@@ -245,57 +231,57 @@ jobs:
 
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [configure, build, lint]
+    needs: [build, lint]
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
-        shard: ['0', '1']
+        php-version: ['8.4']
+        shard: ['0']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: api-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-api.config.ts
       spec: cypress/e2e/api/**/*.spec.js
-      shard-total: 2
+      shard-total: 1
       shard-index: ${{ matrix.shard }}
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [configure, build, lint]
+    needs: [build, lint]
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
-        shard: ['0', '1', '2']
+        php-version: ['8.4']
+        shard: ['0', '1']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: admin-ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-admin.config.ts
       spec: cypress/e2e/ui-admin/**/*.spec.js
-      shard-total: 3
+      shard-total: 2
       shard-index: ${{ matrix.shard }}
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [configure, build, lint]
+    needs: [build, lint]
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
-        shard: ['0', '1', '2', '3']
+        php-version: ['8.4']
+        shard: ['0', '1', '2']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
       spec: cypress/e2e/ui/**/*.spec.js
-      shard-total: 4
+      shard-total: 3
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
-    needs: [configure, build, lint]
+    needs: [build, lint]
     timeout-minutes: 40
     permissions:
       contents: read
@@ -304,7 +290,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ${{ fromJSON(needs.configure.outputs.php-versions) }}
+        php-version: ['8.4']
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -356,8 +342,9 @@ jobs:
       run: npm run docker:ci:new-system:down
 
   test-summary:
-    needs: [configure, lint, build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
-    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: [lint, build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    # Not always(): a superseded run ends without taking another slot.
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout

@@ -42,12 +42,12 @@ function render(jobs, artifacts, runUrl) {
     return `${lines.join('\n')}\n`;
 }
 
-const required = ['configure', 'lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
 function check(needs, localePR) {
     const bad = required.filter(name => needs[name]?.result !== 'success');
     if (!bad.length) return { ok: true, summary: '**Overall: ✅ PASSED**\n' };
-    if (localePR && needs.configure?.result === 'success' && required.slice(1).every(name => needs[name]?.result === 'skipped')) {
+    if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };

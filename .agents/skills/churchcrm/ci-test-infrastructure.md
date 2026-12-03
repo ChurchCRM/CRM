@@ -26,6 +26,24 @@ Only files the suite runs or ships start the pipeline: `paths:` in `build-test-p
 
 Pull requests run the suite at the site root. The nightly workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, three times a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-nightly.yml`; read them there.
 
+## Concurrency budget
+
+The organization runs 20 Actions jobs at once. Under that cap, total job-minutes set the queue.
+
+| Workflow | Peak jobs | Superseded runs |
+|---|---|---|
+| Quick (`build-test-package.yml`) | 7 | A newer push to a PR cancels the older run. Every branch push runs to the end |
+| Full (`build-test-nightly.yml`) | 8 | A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
+
+- A shard runs about 25 minutes of specs on about 2 minutes of setup. Add a shard when the slowest one nears 35 minutes; its timeout is 45.
+- A new full-suite job joins one of the three lanes: the `test-suite` matrix, the setup and locale chain, or the upgrade chain.
+
+## Stacked pull requests
+
+GitHub runs `pull_request` workflows for every PR in a [stack](https://docs.github.com/en/pull-requests/how-tos/stacked-pull-requests) as if it targets the stack's base, so each slice gets the full quick gate. Push a stack once per finished slice, since a push to a lower layer rebuilds the layers rebased onto it.
+
+`github.event.pull_request.stack` is set only on stacked PRs: `number`, `size`, `position` (1 is the bottom), `base.ref`, `base.sha`. [GitHub's CI guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests) limits expensive jobs to the lowest unmerged PR (`stack.base.ref == pull_request.base.ref`) or the top (`stack.position == stack.size`). Applying that to Cypress changes what gates a slice, so it needs a maintainer decision.
+
 ## Test stack
 
 ```bash
