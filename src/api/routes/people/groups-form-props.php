@@ -52,7 +52,7 @@ function reorderGroupFormProp(Request $request, Response $response, array $args)
     $body = $request->getParsedBody();
     $direction = $body['direction'] ?? '';
     if ($direction !== 'up' && $direction !== 'down') {
-        throw new HttpBadRequestException($request, gettext('Direction must be "up" or "down"'));
+        throw new HttpBadRequestException($request, gettext('Direction must be \'up\' or \'down\'.'));
     }
 
     // Find the current property via ORM

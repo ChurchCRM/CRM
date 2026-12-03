@@ -80,8 +80,17 @@ function initializeFileInput() {
     $fileName.text(file.name);
     $fileSize.text(formatFileSize(file.size));
     $fileInfo.removeClass("d-none");
+    $("#uploadLimitWarning").toggleClass("d-none", !exceedsUploadLimit(file));
     $dropzone.addClass("has-file");
   }
+}
+
+/**
+ * @param {File} file - The selected file
+ * @returns {boolean} Whether this server would refuse the upload
+ */
+function exceedsUploadLimit(file) {
+  return file.size > Number(window.CRM.maxUploadSizeBytes);
 }
 
 /**
@@ -114,10 +123,9 @@ function handleRestoreSubmit($form) {
     return;
   }
 
-  // Validate file size if browser supports FileReader
-  if (window.FileReader && file.size > window.CRM.maxUploadSizeBytes) {
+  if (exceedsUploadLimit(file)) {
     window.CRM.notify(
-      `${i18next.t("The selected file exceeds this servers maximum upload size of")}: ${window.CRM.maxUploadSize}`,
+      `${i18next.t("The selected file exceeds this server's maximum upload size of")}: ${window.CRM.maxUploadSize}`,
       { type: "danger", delay: 6000 },
     );
     return;

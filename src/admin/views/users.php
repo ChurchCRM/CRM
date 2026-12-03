@@ -32,7 +32,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
             <div class="text-secondary"><?= gettext('Password reset emails and new-account welcome emails will not be sent until email is configured. Users will not receive credentials automatically.') ?></div>
         </div>
         <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
-            <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set up Email') ?>
+            <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>
         </a>
     </div>
     <?php } ?>

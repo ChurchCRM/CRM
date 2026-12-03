@@ -120,7 +120,7 @@ describe("People Reports (#9914, #9915)", () => {
     it("shows the classification placeholder only while no classification is chosen", () => {
         cy.visit("/people/reports/birthdays?month=7");
         cy.get("#classification + .ts-wrapper").should("not.have.class", "input-hidden");
-        cy.get("#classification + .ts-wrapper input").should("have.attr", "placeholder", "All classifications");
+        cy.get("#classification + .ts-wrapper input").should("have.attr", "placeholder", "All Classifications");
 
         cy.visit("/people/reports/birthdays?month=7&classification[]=1");
         cy.get("#classification + .ts-wrapper .item").should("contain", "Member");

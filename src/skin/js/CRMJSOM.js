@@ -467,7 +467,7 @@ window.CRM.groups = {
     }),
   addGroup: (callbackM) => {
     window.CRM.promptAction(
-      i18next.t("Add A Group Name"),
+      i18next.t("Add a Group Name"),
       (result) => {
         if (!result) {
           return;

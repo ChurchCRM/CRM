@@ -102,10 +102,6 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
         </div>
         <div class="modal-body">
           <div class="mb-3">
-            <label for="depositComment" class="form-label"><?= gettext('Deposit Comment') ?></label>
-            <input type="text" class="form-control" id="depositComment" name="depositComment">
-          </div>
-          <div class="mb-3">
             <label for="depositType" class="form-label"><?= gettext('Deposit Type') ?></label>
             <select class="form-select" id="depositType" name="depositType">
               <option value="Bank" selected><?= gettext('Bank') ?></option>
@@ -116,6 +112,10 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
           <div class="mb-3">
             <label for="depositDate" class="form-label"><?= gettext('Deposit Date') ?></label>
             <input type="date" class="form-control" id="depositDate" name="depositDate">
+          </div>
+          <div>
+            <label for="depositComment" class="form-label"><?= gettext('Deposit Comment') ?></label>
+            <textarea class="form-control" id="depositComment" name="depositComment" rows="3" placeholder="<?= InputUtils::escapeAttribute(gettext('Add any additional notes about this deposit')) ?>"></textarea>
           </div>
         </div>
         <div class="modal-footer">

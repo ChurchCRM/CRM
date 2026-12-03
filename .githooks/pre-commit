@@ -51,5 +51,7 @@ run_check "changed PHP files" "PHP validation failed in a changed file." \
     npm run --silent build:php:validate
 run_check "staged upgrade scripts" "an upgrade script is named for the wrong version or registered in a shipped upgrade.json step." \
     node scripts/lint/validate-upgrade-script-version.js --staged
+run_check "staged agent config files" "gglint found a secret, or a file meant for one person's machine, in a staged agent config file." \
+    npx --no -- gglint secrets --staged
 
 exit 0

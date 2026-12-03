@@ -83,6 +83,7 @@ describe("API Private Person", () => {
                 const shared = response.body.emails.find((entry) => entry.email === "tony.wade@example.com");
                 expect(shared.people.map((p) => p.id).sort((a, b) => a - b)).to.deep.equal([3, 35]);
                 expect(shared.families).to.deep.equal([]);
+                expect(shared.people[0]).to.include({ familyId: null, familyName: null });
                 expect(response.body.emails.find((entry) => entry.email === "boby@example.com").people.length).to.be.at.least(2);
             });
         });

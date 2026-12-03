@@ -84,9 +84,9 @@ class FamilyStatusService
         }
 
         if ($isActive) {
-            $this->saveFamilyStatus($family, true, gettext('Family reactivated automatically with a member'), $editorId);
+            $this->saveFamilyStatus($family, true, gettext('Family set active automatically with a member'), $editorId);
 
-            return sprintf(gettext('The %s family was inactive and has been reactivated.'), $family->getName());
+            return sprintf(gettext('The %s family was inactive and has been set active.'), $family->getName());
         }
 
         if ($this->hasActiveMember($family)) {
@@ -140,13 +140,13 @@ class FamilyStatusService
 
         $messages = [];
         if ($deactivated !== []) {
-            $messages[] = sprintf(gettext('Deactivated with the family: %s.'), implode(', ', $deactivated));
+            $messages[] = sprintf(gettext('Set inactive with the family: %s.'), implode(', ', $deactivated));
         }
         if ($kept !== []) {
-            $messages[] = sprintf(gettext('Still active, because you cannot deactivate yourself or the only administrator who can sign in: %s.'), implode(', ', $kept));
+            $messages[] = sprintf(gettext('Still active, because you cannot set yourself or the only administrator who can sign in inactive: %s.'), implode(', ', $kept));
         }
         if ($reserved !== []) {
-            $messages[] = sprintf(gettext('Still active, because only an administrator can deactivate people with a staff account or portal permissions: %s.'), implode(', ', $reserved));
+            $messages[] = sprintf(gettext('Still active, because only an administrator can set people with a staff account or portal permissions inactive: %s.'), implode(', ', $reserved));
         }
 
         return $messages === [] ? null : implode(' ', $messages);
@@ -172,10 +172,10 @@ class FamilyStatusService
 
         $messages = [];
         if ($reactivated !== []) {
-            $messages[] = sprintf(gettext('Reactivated with the family: %s.'), implode(', ', $reactivated));
+            $messages[] = sprintf(gettext('Set active with the family: %s.'), implode(', ', $reactivated));
         }
         if ($reserved !== []) {
-            $messages[] = sprintf(gettext('Still inactive, because only an administrator can reactivate people with a staff account or portal permissions: %s.'), implode(', ', $reserved));
+            $messages[] = sprintf(gettext('Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s.'), implode(', ', $reserved));
         }
 
         return $messages === [] ? null : implode(' ', $messages);

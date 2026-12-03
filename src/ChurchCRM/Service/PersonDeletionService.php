@@ -23,7 +23,7 @@ final class PersonDeletionService
     {
         $blockedReason = $person->getLoginDeletionBlockedReason();
         if ($blockedReason !== null) {
-            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Deactivate the person instead of deleting them.'));
+            throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
         }
 
         $personId = (int) $person->getId();
@@ -94,7 +94,7 @@ final class PersonDeletionService
         }
 
         if ($categories !== []) {
-            $message = gettext("This person can't be deleted because they have recorded activities. Deactivate the person instead to preserve their history.");
+            $message = gettext("This person can't be deleted because they have recorded activities. Set the person inactive instead to preserve their history.");
             $message .= ' ' . sprintf(gettext('Recorded history: %s.'), implode(', ', array_unique($categories)));
             throw new PersonDeletionBlockedException($message);
         }
@@ -107,7 +107,7 @@ final class PersonDeletionService
     public static function assertFamilyNotesCanBeDeleted(int $familyId, ?ConnectionInterface $connection = null): void
     {
         if (self::hasSubstantiveNotes(NoteQuery::create()->filterByFamId($familyId), $connection)) {
-            throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Deactivate the family instead to preserve their history."));
+            throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Set the family inactive instead to preserve its history."));
         }
     }
 

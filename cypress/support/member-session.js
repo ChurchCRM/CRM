@@ -56,7 +56,7 @@ const emailOf = (who) =>
  * `rememberDevice` ticks Stay signed in on this device. The welcome tour of a
  * first sign-in is skipped unless `tour` is true.
  */
-Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, tour = false } = {}) => {
+Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, tour = false, acceptLanguage } = {}) => {
     openMemberRule();
     BUCKETS.forEach((bucket) => cy.expireSignInThrottle(bucket));
     cy.clearCookies();
@@ -78,7 +78,8 @@ Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, tour = fa
         .then(({ body }) => {
             const code = codeInEmail(`${body.HTML || ""}`);
             expect(code, "code in the sign-in email").to.not.eq(null);
-            return postCode(code[1], rememberDevice ? { rememberDevice: "1" } : {});
+            const headers = acceptLanguage === undefined ? {} : { "Accept-Language": acceptLanguage };
+            return postCode(code[1], rememberDevice ? { rememberDevice: "1" } : {}, headers);
         })
         .then((response) => {
             expect(response.status, "code accepted").to.eq(200);
