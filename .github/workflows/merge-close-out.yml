@@ -1,12 +1,15 @@
-name: "Issues: stamp milestone on merge"
+name: "Issues: merge close-out"
 
-# When a PR is merged, put it and every issue it fixes on one milestone, then
-# close those issues if they are still open. A mention is not a fix.
+# When a PR is merged, put it and every issue it fixes on one milestone,
+# close those issues if they are still open, and strip the AI-factory
+# workflow labels (agent:codex, agent:claude, agent:running, agent:blocked,
+# agent:review) from the PR and those issues, plus the review verdict
+# labels (safe-to-merge, not-safe) from the PR. A mention is not a fix.
 # Milestone: the PR's milestone, or package.json version when the PR has none.
 # Deterministic only — no model call.
 
 concurrency:
-  group: pr-milestone-${{ github.event.pull_request.number || inputs.pr_number }}
+  group: merge-close-out-${{ github.event.pull_request.number || inputs.pr_number }}
   cancel-in-progress: false
 
 on:
@@ -26,7 +29,7 @@ permissions:
 
 jobs:
   stamp:
-    name: Stamp package.json milestone
+    name: Merge close-out
     if: |
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.merged == true
@@ -114,6 +117,39 @@ jobs:
             }
             console.log(`Using milestone #${milestone.number} (${milestone.title})`);
 
+            // AI-factory workflow labels come off at merge close-out: the PR
+            // and every issue it closes. The review verdict labels
+            // (safe-to-merge, not-safe) live on PRs, so they come off the
+            // merged PR only. Best effort only — a failed removal logs a
+            // warning and never fails the stamp; the Hazel-side
+            // factory-label-sweep hook is the backstop for the factory labels.
+            const FACTORY_LABELS = ['agent:codex', 'agent:claude', 'agent:running', 'agent:blocked', 'agent:review'];
+            const VERDICT_LABELS = ['safe-to-merge', 'not-safe'];
+            async function stripFactoryLabels(issueNumber, kind, { extraLabels = [] } = {}) {
+              let current;
+              try {
+                current = (await github.rest.issues.listLabelsOnIssue({
+                  owner, repo, issue_number: issueNumber,
+                })).data.map((l) => l.name);
+              } catch (e) {
+                core.warning(`labels on ${kind} #${issueNumber}: could not list labels: ${e.message}`);
+                return;
+              }
+              for (const label of [...FACTORY_LABELS, ...extraLabels]) {
+                if (!current.includes(label)) {
+                  continue;
+                }
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner, repo, issue_number: issueNumber, name: label,
+                  });
+                  console.log(`Removed label ${label} from ${kind} #${issueNumber}`);
+                } catch (e) {
+                  core.warning(`label ${label} on ${kind} #${issueNumber}: ${e.message}`);
+                }
+              }
+            }
+
             // Stamp the PR itself FIRST, before any linked-issue work, so
             // nothing in discovery or issue processing can prevent it. This
             // is also the only stamp whose failure fails the run.
@@ -133,6 +169,8 @@ jobs:
                 return;
               }
             }
+
+            await stripFactoryLabels(prNumber, 'PR', { extraLabels: VERDICT_LABELS });
 
             // Issues this PR finishes. Mentions and "refs" do not qualify.
             const linked = new Set();
@@ -219,6 +257,7 @@ jobs:
                   core.warning(`close issue #${issueNumber}: ${e.message}`);
                 }
               }
+              await stripFactoryLabels(issueNumber, kind);
             }
 
             for (const n of linked) {

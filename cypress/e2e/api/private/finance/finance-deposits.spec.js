@@ -130,6 +130,39 @@ describe("API Private Deposit Operations", () => {
             );
         });
 
+        it("Rejects a deposit date that is not YYYY-MM-DD and keeps the stored date", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Date guard", depositDate: "2025-10-25" }, 200).then(({ body }) => {
+                ["10/25/2025", "tomorrow"].forEach((depositDate) => {
+                    cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}`, { depositType: "Bank", depositComment: "Date guard", depositDate, depositClosed: false }, 400);
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${body.Id}`, null, 200).its("body.Date").should("eq", "2025-10-25");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${body.Id}`, null, 200);
+            });
+        });
+
+        it("Rejects a new deposit whose date is not YYYY-MM-DD and creates nothing", () => {
+            ["10/25/2025", "tomorrow"].forEach((depositDate) => {
+                cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Create date guard", depositDate }, 400);
+            });
+            cy.makePrivateAdminAPICall("GET", "/api/deposits", null, 200)
+                .its("body.Deposits")
+                .then((deposits) => {
+                    expect(deposits.filter((deposit) => deposit.Comment === "Create date guard")).to.have.length(0);
+                });
+        });
+
+        it("Rejects an update with an unknown type or a bad date and keeps the stored type", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Type guard", depositDate: "2025-10-25" }, 200).then(({ body }) => {
+                cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}`, { depositType: "Cash", depositComment: "Type guard", depositDate: "2025-10-25", depositClosed: false }, 400);
+                cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}`, { depositType: "CreditCard", depositComment: "Type guard", depositDate: "tomorrow", depositClosed: false }, 400);
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${body.Id}`, null, 200).its("body.Type").should("eq", "Bank");
+                cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}`, { depositType: "CreditCard", depositComment: "Type guard", depositDate: "2025-10-25", depositClosed: false }, 200)
+                    .its("body.Type")
+                    .should("eq", "CreditCard");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${body.Id}`, null, 200);
+            });
+        });
+
         it("Delete deposit", () => {
             // Test deleting a deposit
             cy.makePrivateAdminAPICall(
@@ -202,45 +235,58 @@ describe("API Private Deposit Operations", () => {
     });
 
     describe("Deposit Operations", () => {
-        it("Closing a card deposit deletes only uncleared payments", () => {
-            const today = new Date().toISOString().split("T")[0];
-            const payment = (depositId, type) => ({
-                type,
-                iMethod: "CASH",
-                Date: today,
-                FamilyID: "1",
-                FYID: 29,
-                DepositID: depositId,
-                tScanString: "",
-                FundSplit: JSON.stringify([
-                    { FundID: "1", Amount: 15, NonDeductible: 0, Comment: "" },
-                ]),
-            });
-
-            cy.makePrivateAdminAPICall("POST", "/api/deposits", {
-                depositType: "CreditCard",
-                depositComment: "Close cleanup",
-                depositDate: today,
-            }, 200).then((created) => {
-                const id = created.body.Id;
-                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(id, "Payment"), 200);
-                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(id, "Pledge"), 200);
-                cy.makePrivateAdminAPICall("POST", `/api/deposits/${id}`, {
-                    depositType: "CreditCard",
-                    depositComment: "Closed",
-                    depositDate: today,
-                    depositClosed: true,
-                }, 200);
-                cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/payments`, null, 200).then((payments) => {
-                    expect(payments.body).to.have.length(0);
+        [
+            { depositType: "CreditCard", method: "CREDITCARD" },
+            { depositType: "BankDraft", method: "BANKDRAFT" },
+        ].forEach(({ depositType, method }) => {
+            it(`Closing a ${depositType} deposit keeps its payments and pledges`, () => {
+                const date = "2025-10-25";
+                const item = (depositId, type) => ({
+                    type,
+                    iMethod: method,
+                    Date: date,
+                    FamilyID: "1",
+                    FYID: 29,
+                    DepositID: depositId,
+                    tScanString: "",
+                    FundSplit: JSON.stringify([
+                        { FundID: "1", Amount: 15, NonDeductible: 0, Comment: "" },
+                    ]),
                 });
-                cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/pledges`, null, 200).then((pledges) => {
-                    expect(pledges.body.length).to.be.greaterThan(0);
+                const update = (id, depositClosed) =>
+                    cy.makePrivateAdminAPICall("POST", `/api/deposits/${id}`, {
+                        depositType,
+                        depositComment: "Close keeps payments",
+                        depositDate: date,
+                        depositClosed,
+                    }, 200);
+
+                cy.makePrivateAdminAPICall("POST", "/api/deposits", {
+                    depositType,
+                    depositComment: "Close keeps payments",
+                    depositDate: date,
+                }, 200).then((created) => {
+                    const id = created.body.Id;
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", item(id, "Payment"), 200);
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", item(id, "Pledge"), 200);
+                    update(id, true).then((closed) => {
+                        expect(closed.body.Closed).to.be.oneOf([true, 1, "1"]);
+                    });
+                    cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/payments`, null, 200).then((payments) => {
+                        expect(payments.body).to.have.length(1);
+                        expect(Number(payments.body[0].sumAmount)).to.equal(15);
+                    });
+                    cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/pledges`, null, 200).then((pledges) => {
+                        expect(pledges.body).to.have.length(1);
+                    });
+
+                    update(id, false);
+                    cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, 200);
                 });
             });
         });
 
-        it("Closing a bank deposit keeps uncleared payments", () => {
+        it("Closing a Bank deposit keeps its payments", () => {
             const today = new Date().toISOString().split("T")[0];
             cy.makePrivateAdminAPICall("POST", "/api/deposits", {
                 depositType: "Bank",

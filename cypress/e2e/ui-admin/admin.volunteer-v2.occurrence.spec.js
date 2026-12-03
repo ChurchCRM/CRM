@@ -432,6 +432,28 @@ describe("Volunteer v2 — occurrence / staffing view (#9709)", () => {
                 .and("have.attr", "data-tone", "secondary");
         });
 
+        it("keeps a position name containing a double quote inside its attribute", () => {
+            const name = `${PREFIX} Greeter "Lead" Backup`;
+            cy.intercept("GET", "**/api/ministries/occurrences/*/staffing", (req) => {
+                req.continue((res) => {
+                    res.body.requirements.find((r) => r.positionId === posEspresso).positionName = name;
+                });
+            });
+
+            cy.visit(occurrenceUrl());
+
+            cy.get(`.volunteer-assign-btn[data-position-id="${posEspresso}"]`)
+                .should("have.attr", "data-position-name", name)
+                .and(($button) => {
+                    expect($button[0].getAttributeNames()).to.have.members([
+                        "type",
+                        "class",
+                        "data-position-id",
+                        "data-position-name",
+                    ]);
+                });
+        });
+
         it("renders the localized page strings, never a raw key", () => {
             cy.visit(occurrenceUrl());
 
