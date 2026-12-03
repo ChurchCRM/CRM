@@ -7,12 +7,12 @@ Legend: 🤖 automated · 🧑‍💻 agent-assisted · ✋ manual
 ## Checklist
 
 1. **Locales clean:** `npm run locale:release` on `master` exits 0: nothing untranslated in the repo and no terms PR open (Phase 1). New strings follow the count-neutral rule in `i18n-localization.md`. The post-translation rebuild is landed too: no `locale: rebuild generated .po/.mo files` PR open, and the `locale files in sync` check passes on the release head (1.5). The release's docs are trued up on `release-docs/<version>` against the final merged behavior (1.6).
-2. **Built and tested:** Build/Test/Package and the nightly are green on the same `master` HEAD, and the milestone for the `package.json` version is reviewed (Phase 2), with the pre-notes milestone audit done (2.5).
-3. **Release & Start Next** with `next_version`, the only input (3.1). It requires green Build/Test/Package and Nightly on the branch tip, and refuses to replace an existing release. It starts the marketing capture, the notes context, the docs staging and the `Start <next> release` PR as separate jobs that never block the draft.
+2. **Built and tested:** Build/Test/Package and full CI are green on the same `master` HEAD, and the milestone for the `package.json` version is reviewed (Phase 2), with the pre-notes milestone audit done (2.5).
+3. **Release & Start Next** with `next_version`, the only input (3.1). It requires green Build/Test/Package and full CI on the branch tip, and refuses to replace an existing release. It starts the marketing capture, the notes context, the docs staging and the `Start <next> release` PR as separate jobs that never block the draft.
 4. **Notes:** ask an agent to "write the `<version>` release notes". It reads the `release-notes-context-<version>` artifact and applies the approved text with `gh release edit <version> --tag <version> --notes-file …` (3.2).
 5. **Check the tag, then Publish** (3.4): `gh release view <version> -R ChurchCRM/CRM --json tagName,isDraft` shows `"tagName":"<version>"`. Publish does not wait for the marketing capture or the `Start <next> release` PR.
 6. **After Publish:** let the marketing capture finish, then merge the `Start <next> release` PR (3.3).
-7. **After Publish** (Phase 4): verify `manage-milestones` automatically dates and closes the milestone, then confirm bookkeeping `sync`, `docs-release` and the release nightly are green.
+7. **After Publish** (Phase 4): verify `manage-milestones` automatically dates and closes the milestone, then confirm bookkeeping `sync`, `docs-release` and the release full CI run are green.
 8. **After Publish:** move every still-open issue or PR on the shipped milestone to the next milestone — the next patch, or where the maintainer directed during the milestone review (2.3) — so the shipped milestone can close. Bookkeeping dates and closes it but never moves items (4.5).
 9. **After Publish:** publish every draft advisory whose patched version is this release, in the same session as the reporter notifications: request a CVE first for any advisory that lacks one, and report any that stay unpublished, with the reason (4.8). An advisory never publishes before a release containing its fix exists; it reaches draft when its fix merges, not at release time (see the lifecycle in [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md)).
 10. **Marketing** (Phase 6).
@@ -28,7 +28,7 @@ A **hard gate** stops the release until it is met or the maintainer overrides it
 | Step | Kind | Why |
 |---|---|---|
 | Build/Test/Package green on the tip, ZIP present (2.2) | Hard gate, enforced by `release-publish.yml` | The ZIP is the released file |
-| Nightly green on the same tip (2.1) | Hard gate, enforced by `release-publish.yml` | Full suite and upgrade matrix on the exact commit |
+| Full CI green on the same tip (2.1) | Hard gate, enforced by `release-publish.yml` | Full suite and upgrade matrix on the exact commit |
 | Version and tag sanity: `package.json` is `X.Y.Z`, `next_version` differs, no existing release or tag (3.1) | Hard gate, enforced by `release-publish.yml` | A wrong tag cannot be undone cleanly |
 | Unfixed High-severity advisory (2.4) | Hard gate, maintainer override by GHSA ID | Do not ship a known High unannounced |
 | Milestone review (2.3) | Maintainer judgment | Moves items that will not ship; not a workflow check |
@@ -38,13 +38,13 @@ A **hard gate** stops the release until it is met or the maintainer overrides it
 | Marketing capture | Automation, starts with the release | Visuals are not part of the shipped ZIP |
 | Notes context, docs staging, `Start <next> release` PR creation (3.1) | Automation, separate jobs | The draft exists before they run; a failure is re-run |
 | Changelog sync, milestones, docs release (4.4 to 4.6) | Automation after Publish, re-runnable | `release-bookkeeping.yml` with `tag=<version>` |
-| Post-release nightly, advisory publish, Docker image check, docs PR review, marketing push (4.7 to 4.10, Phase 6) | After release | Verification and follow-up |
+| Post-release full CI, advisory publish, Docker image check, docs PR review, marketing push (4.7 to 4.10, Phase 6) | After release | Verification and follow-up |
 
 ## Phase 1: Localization
 
 Goal: every feature added this cycle is localized before release. Translations live in the repo, so the loop is **extract terms → merge the terms PR → translate what is missing → merge the translate PR**. The operator doc is [locale-pipeline.md](locale-pipeline.md); the design and what changed for releases: [locale-design.md](locale-design.md).
 
-Done when `npm run locale:release` on an up-to-date `master` exits 0: nothing untranslated, no terms PR (`locale: new terms from code …`) open, no extraction running. A locale PR that opens after the maintainer closes this phase waits for the next release. Finish this phase before any build or nightly check: each locale merge moves `master` and voids earlier results. Write and approve the release notes (`changelog/<version>.md`) right after it, and merge any PR that carries them before Phase 2 for the same reason.
+Done when `npm run locale:release` on an up-to-date `master` exits 0: nothing untranslated, no terms PR (`locale: new terms from code …`) open, no extraction running. A locale PR that opens after the maintainer closes this phase waits for the next release. Finish this phase before any build or full CI check: each locale merge moves `master` and voids earlier results. Write and approve the release notes (`changelog/<version>.md`) right after it, and merge any PR that carries them before Phase 2 for the same reason.
 
 | # | Step | How | Status |
 |---|------|-----|--------|
@@ -67,7 +67,7 @@ Goal: the exact commit being released is built, fully tested, and its scope is c
 
 **Exit checkpoint:**
 - [ ] Phase 1 done, so HEAD does not move for locale PRs
-- [ ] Latest green nightly SHA = `master` HEAD (2.1)
+- [ ] Latest green full CI SHA = `master` HEAD (2.1)
 - [ ] Build/Test/Package green on `master` HEAD, ZIP artifact present (2.2)
 - [ ] Milestone `<version>` has no open issue or PR that should ship (2.3)
 - [ ] Milestone audit done: no merged PR in the release is missing its milestone (2.5)
@@ -75,7 +75,7 @@ Goal: the exact commit being released is built, fully tested, and its scope is c
 
 | # | Step | How | Status |
 |---|------|-----|--------|
-| 2.1 | Compare the latest successful nightly run's SHA with `master` HEAD. If they differ, run the nightly manually and wait for green | [`build-test-nightly.yml`](../../.github/workflows/build-test-nightly.yml): build, root and subdir suites, setup wizard, locale smoke, upgrade matrix. A manual run takes about 30 to 48 min | ✋ check and trigger / 🤖 run |
+| 2.1 | Compare the latest successful full CI run's SHA with `master` HEAD. If they differ, run full CI manually and wait for green | [`build-test-full.yml`](../../.github/workflows/build-test-full.yml): build, root and subdir suites, setup wizard, locale smoke, upgrade matrix. A manual run takes about 30 to 48 min | ✋ check and trigger / 🤖 run |
 | 2.2 | Confirm `CI: build, test and package` on `master` HEAD is completed and green; its `ChurchCRM-<version>.zip` artifact is the released file | [`build-test-package.yml`](../../.github/workflows/build-test-package.yml) runs on every push to `master`, about 25 min; its `build` job uploads the ZIP | 🤖 run / ✋ check |
 | 2.3 | Review the GitHub milestone matching the `package.json` version on `master`; remove any open issue or PR that will not ship | Milestones → `<version>`. [`merge-close-out.yml`](../../.github/workflows/merge-close-out.yml) stamps merged PRs and `release-bookkeeping.yml` stamps new merges, and a milestone with open items stays open after release, so the review looks for blockers. Go through the open items one at a time and ask the maintainer for the target of each. The next releases are the next patch and the next minor (for example 7.8.3 and 7.9.0). A docs tracking issue stays in the release milestone that matches its feature's commit: check `ChurchCRM/docs.churchcrm.io` for an open or merged PR for it. A merged docs PR means the issue is finished, so ask to close it. An open docs PR keeps the issue where it is, because it can still finish before the `Start <next> release` PR merges. The same holds for any item whose remaining half is a PR in another repo (`ChurchCRM/visuals`, the website): it stays while that PR is open and can finish before then. Marketing capture issues (label `Marketing`) and their epics never gate a release and stay too; bookkeeping rolls them to the next milestone at Publish (4.5), so nothing is moved by hand. An item with no PR that is not docs or marketing, including a design decision that needs an audit, goes to the next patch milestone unless the maintainer names the next minor. The first question of every release is "What is the next version?", which is also the target milestone. Check that it exists (`gh api repos/ChurchCRM/CRM/milestones`). If it does not, ask the maintainer to create it, and apply the moves once it exists | ✋ |
 | 2.4 | List draft advisories (`gh api 'repos/ChurchCRM/CRM/security-advisories?state=draft'`). For each High, read the description and check the code on the release commit and on `master` for a fix that was merged without updating the advisory: a High that is still exploitable blocks. Medium and Low never block. Fix it, defer the release, or have the maintainer override it by GHSA ID. Set `patched_versions` only on a fixed advisory and clear it on any other | [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md) | ✋ |
@@ -83,18 +83,18 @@ Goal: the exact commit being released is built, fully tested, and its scope is c
 
 Notes:
 
-- Run 2.1 after Phase 1, because every locale PR merge moves HEAD and invalidates the nightly SHA.
-- The nightly cron is `17 3,11,19 * * *`; GitHub can start a scheduled run hours late, so check the run's start time, not the slot. A slot with no testable change since the last green run ends green without testing, so a commit that only changed ignored files still has a green nightly. A manual or release-published run always tests.
-- A red nightly blocks the release until its cause is fixed.
+- Run 2.1 after Phase 1, because every locale PR merge moves HEAD and invalidates the full CI SHA.
+- The full CI cron is `17 3,14 * * *` in `America/Los_Angeles`; GitHub can start a scheduled run hours late, so check the run's start time, not the slot. A slot with no testable change since the last green run ends green without testing, so a commit that only changed ignored files still has a green full CI run. A manual or release-published run always tests.
+- A red full CI run blocks the release until its cause is fixed.
 - One red cell is triaged before it blocks: download the `cypress-junit-<cell>-<run id>` artifact and read the failure message. A harness error (for example `Cannot read properties of undefined (reading 'KeyboardEvent')`) that passes in the sibling cell is a flake: `gh run rerun <run id> --failed` re-runs only the failed jobs on the same SHA. A failure that repeats is real.
-- `release-publish.yml` takes the newest successful `master` push build whose `package.json` version matches and uploads that build's ZIP. The agent gate in `release-management.md` checks HEAD = build SHA = nightly SHA.
+- `release-publish.yml` takes the newest successful `master` push build whose `package.json` version matches and uploads that build's ZIP. The agent gate in `release-management.md` checks HEAD = build SHA = full CI SHA.
 - Master pushes use per-commit concurrency, so several builds run in parallel after a burst of merges; wait for the HEAD build. Pushes touching only ignored paths (`locale/terms/**`, `locale/messages.po`, docs, `.agents/**`, `playwright/**`, other workflow files) do not build, so the latest build can lag HEAD and its ZIP is still correct. A push that changes translations (`src/locale/**`) always builds, so the ZIP carries the newest ones.
 
 ## Phase 3: Cut the release
 
 | # | Step | How | Status |
 |---|------|-----|--------|
-| 3.1 | Run **Release & Start Next** with `next_version`. It creates the draft from the tested build's ZIP, uploads the `release-notes-context-<version>` artifact, bumps `master` to `next_version` and opens the `Start <next> release` PR. It requires green build and nightly on the branch tip and refuses to replace an existing release. The marketing capture starts as its own job and does not gate the draft | [`release-publish.yml`](../../.github/workflows/release-publish.yml) → [`release-prepare.yml`](../../.github/workflows/release-prepare.yml), about 2 to 3 min | ✋ trigger / 🤖 run |
+| 3.1 | Run **Release & Start Next** with `next_version`. It creates the draft from the tested build's ZIP, uploads the `release-notes-context-<version>` artifact, bumps `master` to `next_version` and opens the `Start <next> release` PR. It requires green build and full CI on the branch tip and refuses to replace an existing release. The marketing capture starts as its own job and does not gate the draft | [`release-publish.yml`](../../.github/workflows/release-publish.yml) → [`release-prepare.yml`](../../.github/workflows/release-prepare.yml), about 2 to 3 min | ✋ trigger / 🤖 run |
 | 3.2 | Release notes: an agent reads the context artifact, writes user-facing notes following [`release-notes.md`](../../.agents/skills/churchcrm/release-notes.md) (grouped by user impact, verified language count), and after approval applies them with `gh release edit <tag> --tag <tag> --notes-file …` | Agent and skill | 🧑‍💻 |
 | 3.3 | After Publish, wait for the release's marketing capture run (`Marketing: capture screenshots & videos`, started in 3.1) to finish, then merge the `Start <next> release` PR. Neither blocks Publish, and bookkeeping needs no re-run (`scripts/release/next-version.js` falls back to the PR's `build/<next>` branch). `merge-close-out.yml` stamps new merges into the next milestone once it is merged, and strips the AI-factory workflow labels (`agent:codex`, `agent:claude`, `agent:running`, `agent:blocked`, `agent:review`) from the merged PR and the issues it closes, plus the review verdict labels (`safe-to-merge`, `not-safe`) from the merged PR | PR from `build/<next>` | ✋ |
 | 3.4 | Check the tag, then Publish: `gh release view <tag> --json tagName,isDraft` shows the version | GitHub release page | ✋ (approval) |
@@ -107,7 +107,7 @@ Notes:
 
 - The workflow prints suggested patch, minor and major versions in its summary.
 - Label PRs on merge so `.github/release.yml` sorts them (user-facing versus `development`/`build`/`ignore-for-release`); unlabelled PRs land under "Other Changes".
-- The review and the Publish click are the release approval. Publishing starts `release-bookkeeping.yml` and the release nightly.
+- The review and the Publish click are the release approval. Publishing starts `release-bookkeeping.yml` and the release full CI run.
 
 ## Phase 4: Release goes out (automatic on Publish)
 
@@ -119,7 +119,7 @@ Notes:
 | 4.4 | Changelog: writes `changelog/<version>.md` from the release body and adds a row to `CHANGELOG.md`, committed to `master` as `chore(changelog): sync <version> release notes` | [`release-bookkeeping.yml`](../../.github/workflows/release-bookkeeping.yml) job `sync` → `scripts/release/release-changelog.js` | 🤖 |
 | 4.5 | On stable Publish, `manage-milestones` runs automatically. It creates the next milestone if missing, sets `<version>`'s due date to the release's publish date, and closes it only when it has 0 open items. A milestone with open items keeps its date and stays open. It never moves items. Manually dispatch `release-bookkeeping.yml` with `tag=<version>` only to retry or backfill | job `manage-milestones`, `release: published` or `workflow_dispatch` | 🤖 (manual retry/backfill) |
 | 4.6 | Docs release: sends `crm-released` to `ChurchCRM/docs.churchcrm.io`, whose workflow merges the release docs and moves the released version's open docs items to `Current` and keeps a milestone per upcoming version. Creating `release-docs/<next>` is manual (step 6.2) | job `docs-release`; needs the `DOCS_RELEASE_TOKEN` secret to send the dispatch | 🤖 |
-| 4.7 | Post-release nightly: the full suite, including the upgrade matrix, runs against the published release | `build-test-nightly.yml` on `release: published` | 🤖 |
+| 4.7 | Post-release full CI: the full suite, including the upgrade matrix, runs against the published release | `build-test-full.yml` on `release: published` | 🤖 |
 | 4.8 | Advisories: list every draft or triage advisory whose `patched_versions` is the released version or older, and every published advisory with no CVE. For each, request a CVE if it has none (`POST /repos/ChurchCRM/CRM/security-advisories/{ghsa}/cve`), then publish the draft. Report any that stay unpublished, with the reason | https://github.com/ChurchCRM/CRM/security/advisories; [Security Advisory Review](../../.agents/skills/churchcrm/security-advisory-review.md) | ✋ (same day) |
 | 4.9 | Docker images: `Build & Push Docker Images` (on `release: published`) is green, and on Docker Hub the `latest`, `latest-php8-apache` and `latest-php8-fpm` tags carry the same digests as `<version>-php8-apache` and `<version>-php8-fpm`. Check: `curl -s https://hub.docker.com/v2/repositories/churchcrm/crm/tags/<tag>` and compare `digest` and `last_updated`. Only the release marked latest on GitHub moves the `latest*` tags. `docker/production/compose.yaml` tracks `latest-php8-apache`, so it needs no version bump (#10892) | job `Build & Push Docker Images` | ✋ check |
 | 4.10 | Review the open PRs on the docs site: `gh pr list -R ChurchCRM/docs.churchcrm.io --state open`. The `docs: ChurchCRM <version>` PR and any held docs PR for this release (for example a docs tracking issue's PR) may still need a manual merge after the 4.6 dispatch. Merge the ones that are approved, and leave a reason on the rest. The tracking issue of each merged docs PR closes then | `docs.churchcrm.io` PR list | ✋ |
@@ -160,7 +160,7 @@ The release is done when every box is true. The agent reports them one by one.
 
 - [ ] Published, and `gh release view <version> --json tagName,isDraft` shows `"tagName":"<version>"`.
 - [ ] `changelog/<version>.md` and the `CHANGELOG.md` row are on `master` (4.4).
-- [ ] The post-release nightly is green (4.7).
+- [ ] The post-release full CI run is green (4.7).
 - [ ] Docker `latest*` digests match the version's tags (4.9).
 - [ ] Advisories fixed in this version or older are handled (4.8).
 - [ ] The docs PR is merged and `release-docs/<next>` exists (4.10, 6.2).
@@ -177,7 +177,7 @@ These are what to do when a step above does not run as written. Each one was nee
 
 ### The release workflow stops before it creates the draft
 
-`release-publish.yml` stops when Build/Test/Package or the Nightly has no green run on the branch tip. A failed marketing capture does not stop it. Fix the cause, or do the two steps by hand without touching `master`:
+`release-publish.yml` stops when Build/Test/Package or full CI has no green run on the branch tip. A failed marketing capture does not stop it. Fix the cause, or do the two steps by hand without touching `master`:
 
 1. Draft: download the ZIP from the green Build/Test/Package run on the release commit (`gh run download <run id> --pattern 'ChurchCRM-*'`), then `gh release create <version> ChurchCRM-<version>.zip --target <commit sha> --generate-notes --notes-start-tag <previous version> --draft`. A draft shows `untagged-<hash>` in its URL; `gh release view <version> --json tagName` still shows the version, and the git tag appears at Publish.
 2. Next-version PR: `gh workflow run release-prepare.yml --ref master -f version=<next version>`.

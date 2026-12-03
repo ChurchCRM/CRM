@@ -24,7 +24,7 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
 
-Pull requests run the suite at the site root. The nightly workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, three times a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-nightly.yml`; read them there.
+Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, twice a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
 
 ## Test stack
 
@@ -43,7 +43,7 @@ Dev stack: `npm run docker:dev:start`, `docker:dev:stop`, `docker:dev:logs`. Com
 
 Artifacts: `cypress-artifacts-{run_id}` (logs, screenshots, videos) and `cypress-reports-{branch}`, under Actions, workflow run, Artifacts. `cypress-terminal-report` writes browser console output to `cypress/logs/`.
 
-A check that runs locally belongs in the commit and pre-push checkpoint first (`git-workflow.md`). Exhaustive suites too expensive for every push, such as the full locale matrix, run in `build-test-nightly.yml`.
+A check that runs locally belongs in the commit and pre-push checkpoint first (`git-workflow.md`). Exhaustive suites too expensive for every push, such as the full locale matrix, run in `build-test-full.yml`.
 
 ## Shards
 
@@ -58,9 +58,9 @@ A check that runs locally belongs in the commit and pre-push checkpoint first (`
 
 A site can live under `/churchcrm`. `npm run lint` (`subdir-safe urls`) fails on a root-relative or `./` literal handed to `fetch`, `$.ajax`, `url:`, `location`, `href`, `src`, `action` or `header('Location')` in `src/` and `webpack/`. It also scans `cypress/`, but only for constructions that bypass Cypress and discard the install path: a literal root-relative first argument to `new URL()`, a zero-arg `url()` call passed to `new URL()`, a raw `fetch('/…')`, or a `location.href` assignment. Cypress resolves root-relative paths in `cy.request` / `cy.visit` / `cy.intercept` against `baseUrl`, so those stay allowed. A line that is deliberately root-relative ends with `// subdir-ok: <reason>`. Build production URLs from `SystemURLs::getRootPath()` or `window.CRM.root`. Build test URLs that leave Cypress with `absoluteUrl()` from `cypress/support/urls.js`.
 
-`cypress/e2e/ui/navigation/install-path-requests.spec.js` loads every page and fails on a same-origin request outside the install path. Bugs in server-built URLs, `.htaccess` or cookie paths show up in the nightly subdirectory run.
+`cypress/e2e/ui/navigation/install-path-requests.spec.js` loads every page and fails on a same-origin request outside the install path. Bugs in server-built URLs, `.htaccess` or cookie paths show up in the full CI subdirectory run.
 
-A form `action` that already includes `SystemURLs::getRootPath()` and is then passed to `cy.request` doubles the install path on subdirectory runs (see `cypress-testing.md` → Install path). The lint does not catch that dynamic construction; the nightly subdirectory suite does.
+A form `action` that already includes `SystemURLs::getRootPath()` and is then passed to `cy.request` doubles the install path on subdirectory runs (see `cypress-testing.md` → Install path). The lint does not catch that dynamic construction; the full CI subdirectory suite does.
 
 ## Test database
 

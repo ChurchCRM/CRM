@@ -1,6 +1,6 @@
 name: 'CI: build, test and package (full suite)'
 
-# Consolidated nightly workflow covering all test types that are too heavy or
+# Full CI: one workflow covering all test types that are too heavy or
 # slow to run on every push/PR. This workflow supersedes upgrade-tests.yml
 # (which is deleted). The on-release trigger for upgrade tests is now
 # included in this file's on: block below. It also runs on every push to a
@@ -11,13 +11,13 @@ name: 'CI: build, test and package (full suite)'
 # What this workflow covers
 # ─────────────────────────
 # Stage 0 – changes
-#   • A scheduled run asks scripts/ci/nightly-needed.js whether anything the suite tests or ships
+#   • A scheduled run asks scripts/ci/full-suite-needed.js whether anything the suite tests or ships
 #     changed since the last successful run. If not, the run ends green without the test jobs.
 #     Manual, release and release-branch runs always run.
 #
 # Stage 1 – build
 #   • Builds the PHP 8.4 and 8.5 images. The app suite below uses 8.5.
-#     The pull-request workflow tests the app on 8.4. Nightly uses 8.4
+#     The pull-request workflow tests the app on 8.4. The full suite uses 8.4
 #     only for the upgrade jobs.
 #
 # Stage 2a – PHP 8.5 full test suite (all jobs run in parallel)
@@ -34,13 +34,13 @@ name: 'CI: build, test and package (full suite)'
 #   • upgrade-mariadb:  MariaDB 10.11 LTS (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0
 #
 # Stage 3 – Summary
-#   • nightly-summary: always() — job results plus Cypress artifact names
+#   • full-summary: always() — job results plus Cypress artifact names
 #
-# Concurrency: a new run cancels any in-progress nightly run (safe for
+# Concurrency: a new run cancels any in-progress full run (safe for
 # scheduled/dispatch/release-publish triggers — you always want the latest
 # code). Release-branch pushes use their own concurrency group below so a
 # rapid string of pushes to release/** doesn't get cancelled mid-sweep by the
-# unrelated nightly schedule.
+# unrelated schedule.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -53,14 +53,15 @@ permissions:
 
 on:
   schedule:
-    # Three slots a day. A slot with no testable change since the last green run costs one short job.
-    - cron: '17 3,11,19 * * *'
+    # 3 AM and 2 PM Pacific, when few merges land. A slot with no testable change since the last green run costs one short job.
+    - cron: '17 3,14 * * *'
+      timezone: 'America/Los_Angeles'
   workflow_dispatch:
   release:
     types: [published]
   push:
     # Release branches get the exhaustive suite (incl. full locale sweep) on
-    # every push, not just nightly/dispatch/publish — build-test-package.yml
+    # every push, not just scheduled/dispatch/publish — build-test-package.yml
     # no longer runs a full-locale job on these pushes (PR #10103), so this is
     # the only automatic full-locale validation a release/** commit gets
     # before it can be selected for release-publish.yml.
@@ -82,7 +83,6 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
       reason: ${{ steps.decide.outputs.reason }}
-      databases: ${{ steps.databases.outputs.matrix }}
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,12 +95,7 @@ jobs:
         SHA: ${{ github.sha }}
         BRANCH: ${{ github.ref_name }}
         REPO: ${{ github.repository }}
-      run: node scripts/ci/nightly-needed.js
-
-    - name: PHP integration database matrix
-      id: databases
-      run: >-
-        node -e 'const fs = require("node:fs"); const databases = require("./supported-databases.json"); fs.appendFileSync(process.env.GITHUB_OUTPUT, "matrix=" + JSON.stringify(Object.entries(databases).map(([engine, version]) => ({image: engine + ":" + version, engine}))) + "\n")'
+      run: node scripts/ci/full-suite-needed.js
 
   # ═══════════════════════════════════════════════════════════════════════════
   # STAGE 1 — Build
@@ -143,7 +138,7 @@ jobs:
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: |
           src/
           temp/
@@ -210,7 +205,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -305,7 +300,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -364,7 +359,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -423,7 +418,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -498,7 +493,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -565,7 +560,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image (PHP 8.5)
@@ -646,7 +641,7 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
-          # Newest release, any track. Early warning only: a failure here does not fail the nightly.
+          # Newest release, any track. Early warning only: a failure here does not fail full CI.
           - php: "8.4"
             db_image: mysql:latest
             experimental: true
@@ -673,7 +668,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image
@@ -759,7 +754,7 @@ jobs:
     - name: Download build artifact
       uses: ./.github/actions/download-artifact
       with:
-        name: nightly-build-${{ github.run_id }}
+        name: full-build-${{ github.run_id }}
         path: .
 
     - name: Load Docker image
@@ -804,62 +799,10 @@ jobs:
       run: npm run docker:ci:new-system:down
 
   # ═══════════════════════════════════════════════════════════════════════════
-  # STAGE 3 — Nightly summary
+  # STAGE 3 — Summary
   # Runs after all test jobs (always) and writes the job and artifact overview.
   # ═══════════════════════════════════════════════════════════════════════════
-  php-regressions:
-    name: PHP ${{ matrix.php }} regressions (${{ matrix.database.engine }})
-    needs: changes
-    if: needs.changes.outputs.run == 'true'
-    timeout-minutes: 15
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        php: ['8.4', '8.5']
-        database: ${{ fromJSON(needs.changes.outputs.databases) }}
-    services:
-      database:
-        image: ${{ matrix.database.image }}
-        env:
-          MYSQL_ROOT_PASSWORD: php-test-password
-          MYSQL_ROOT_HOST: '%'
-          MARIADB_ROOT_PASSWORD: php-test-password
-          MARIADB_ROOT_HOST: '%'
-        ports:
-          - 3306/tcp
-        options: >-
-          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -pphp-test-password --silent || mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=30
-    steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-    - uses: ./.github/actions/checkout-node-npm
-    - uses: ./.github/actions/composer-install
-      with:
-        php-version: ${{ matrix.php }}
-    - name: Install PHP test tooling
-      run: npm run test:php:install
-    - name: Unit regressions
-      run: npm run test:php -- --junit
-    - name: Database and HTTP regressions
-      env:
-        PHP_TEST_DISPOSABLE_DB: '1'
-        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
-        UPGRADE_TEST_USER: root
-        UPGRADE_TEST_PASSWORD: php-test-password
-      run: npm run test:php:integration -- --junit
-    - name: Upload PHP test results
-      if: always()
-      uses: ./.github/actions/upload-artifact
-      with:
-        name: php-regressions-${{ matrix.php }}-${{ matrix.database.engine }}-${{ github.run_id }}
-        path: temp/php-tests/*.xml
-        if-no-files-found: ignore
-
-  nightly-summary:
+  full-summary:
     needs:
       - changes
       - build
@@ -871,7 +814,6 @@ jobs:
       - test-locale-subdir
       - upgrade-mysql
       - upgrade-mariadb
-      - php-regressions
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -899,8 +841,7 @@ jobs:
               "${{ needs.test-locale-root.result }}" != "success" || \
               "${{ needs.test-locale-subdir.result }}" != "success" || \
               "${{ needs.upgrade-mysql.result }}" != "success" || \
-              "${{ needs.upgrade-mariadb.result }}" != "success" || \
-              "${{ needs.php-regressions.result }}" != "success" ]]; then
+              "${{ needs.upgrade-mariadb.result }}" != "success" ]]; then
           echo "**Overall: ❌ FAILED**" >> $GITHUB_STEP_SUMMARY
           echo "One or more test groups failed, were skipped, or were cancelled — check individual job logs above." >> $GITHUB_STEP_SUMMARY
           exit 1

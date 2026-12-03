@@ -3328,7 +3328,7 @@ Follow this for every V2 migration PR (#9705, #9706's permission column, #9713's
    `VolunteerXQuery.php`, each extending its generated Base class. Put lifecycle enum constants and
    `isVisibleTo(User)` here. **No `pre*` authorization hooks** (A12).
 8. **Run the build**: `npm run build:php` (or `npm run build`), then `npm run lint`.
-9. **Verify the upgrade path**, not just the install path: the nightly workflow restores
+9. **Verify the upgrade path**, not just the install path: the full CI workflow restores
    `cypress/fixtures/upgrade/churchcrm-6.0.0.sql` and migrates forward. A V2 migration that only
    works on a fresh install will fail there.
 10. **Docs issue** — any user-visible field, route, setting or terminology change needs a sibling

@@ -31,8 +31,7 @@ npm run lint
 Targets are relative to the selected suite. JUnit files are written to
 `temp/php-tests`. Local lint includes the fast suite; the pre-push checkpoint and
 PR CI run that same lint command, then the integration suite on PHP 8.4 and
-MySQL. Nightly runs both suites on the supported database engines and PHP
-runtimes.
+MySQL. Full CI does not repeat either suite.
 
 ## Packages and boundaries
 

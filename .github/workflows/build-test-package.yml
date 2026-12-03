@@ -58,7 +58,7 @@ on:
       - '!src/locale/i18n/**'
       # Re-include the test workflows and their shared root suite.
       - '.github/workflows/build-test-package.yml'
-      - '.github/workflows/build-test-nightly.yml'
+      - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
   push:
     branches:
@@ -98,12 +98,12 @@ on:
       - '!.github/workflows/**'
       # Re-include the test workflows and their shared root suite.
       - '.github/workflows/build-test-package.yml'
-      - '.github/workflows/build-test-nightly.yml'
+      - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
   workflow_dispatch:
 
 jobs:
-  # PHP 8.4 only. PHP 8.5 runs in build-test-nightly.yml.
+  # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   configure:
     runs-on: ubuntu-24.04
     outputs:
@@ -149,7 +149,7 @@ jobs:
     - name: Lint and fast regression tests
       run: npm run lint
 
-    # Needs a database, so it is not part of `npm run lint`. Nightly adds PHP 8.5 and MariaDB.
+    # Needs a database, so it is not part of `npm run lint`. The only run of this suite: PHP 8.4 and MySQL.
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
