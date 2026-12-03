@@ -1,9 +1,380 @@
 {
+  "%1$d matched, %2$d to review": [
+    "src/ChurchCRM/Emails/verify/FamilyVerificationEmail.php:28",
+    "src/ChurchCRM/Portal/PortalSelfService.php:461",
+    "src/ChurchCRM/Service/GivingStatementService.php:403"
+  ],
+  "A matched family was removed. Match the families again before importing.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:165"
+  ],
+  "A pledge cannot be added to a deposit.": [
+    "src/ChurchCRM/Service/FinancialService.php:266"
+  ],
+  "A selected fund was removed. Map the funds again before importing.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:177"
+  ],
+  "Bring in pledges or giving history after your families are in ChurchCRM.": [
+    "src/admin/views/get-started.php:96"
+  ],
+  "Choose a column": [
+    "src/admin/views/finance-import.php:118"
+  ],
+  "Choose a file to replace the current upload or continue with it.": [
+    "src/admin/views/finance-import.php:83"
+  ],
+  "Choose a source column for %s.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:117"
+  ],
+  "Choose an existing ChurchCRM fund for each source value, or choose Create Fund and enter a name. New funds are created when you commit the import.": [
+    "src/admin/views/finance-import.php:177"
+  ],
+  "Choose an existing family or skip CSV record %d.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:61"
+  ],
+  "Choose an existing fund or create one for each source value.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:97"
+  ],
+  "Choose the date order used in your export.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:108"
+  ],
+  "Choose the existing fund named %s.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:90"
+  ],
+  "Choose the source column for each ChurchCRM field. You can leave optional fields unmapped.": [
+    "src/admin/views/finance-import.php:87"
+  ],
+  "Choose what to import.": [
+    "src/admin/routes/finance-import.php:60"
+  ],
+  "Choose which records to import": [
+    "src/admin/views/finance-import.php:58"
+  ],
+  "ChurchCRM looks for a unique envelope number first, then an exact family name. For each unresolved record, choose an existing family or skip it.": [
+    "src/admin/views/finance-import.php:130"
+  ],
+  "Close Summary": [
+    "src/admin/views/finance-import.php:340"
+  ],
+  "Commit Import": [
+    "src/admin/views/finance-import.php:336"
+  ],
+  "Create Fund": [
+    "src/admin/views/finance-import.php:177",
+    "src/admin/views/finance-import.php:214",
+    "src/fundraiser/views/fundraiser-list.php:276"
+  ],
+  "CSV File": [
+    "src/admin/views/csv-import.php:62",
+    "src/admin/views/finance-import.php:79"
+  ],
+  "CSV Record": [
+    "src/admin/views/finance-import.php:141",
+    "src/admin/views/finance-import.php:164",
+    "src/admin/views/finance-import.php:283"
+  ],
+  "CSV record %1$d: %2$s": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:223",
+    "src/ChurchCRM/Service/FinanceImportService.php:61",
+    "src/ChurchCRM/Service/FinanceImportService.php:208"
+  ],
+  "CSV record %d could not be saved. Check its fund and payment details.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:211"
+  ],
+  "Day, month, year (DD/MM/YYYY)": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:101"
+  ],
+  "Demo sign-in": [
+    "src/ChurchCRM/Portal/Auth/SignInMethod.php:70",
+    "src/Include/themes/default/templates/login/request.html.twig:70"
+  ],
+  "Destination Fund": [
+    "src/admin/views/finance-import.php:208"
+  ],
+  "Each row must say Payment or Pledge. Use a single CSV with a header row.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:29"
+  ],
+  "Enter a name of 1 to 30 characters for each new fund.": [
+    "src/ChurchCRM/Service/FinanceImportService.php:87"
+  ],
+  "Enter a valid check number.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:140"
+  ],
+  "Enter an amount from 0.01 to 999999.99 with up to two decimal places.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:190"
+  ],
+  "Existing Family": [
+    "src/admin/views/finance-import.php:141"
+  ],
   "External Person ID can be at most %d characters. This one has %d.": [
     "src/PersonEditor.php:361"
+  ],
+  "Family match value": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:26",
+    "src/admin/views/finance-import.php:141",
+    "src/admin/views/finance-import.php:164"
+  ],
+  "Family matches changed while you were reviewing them. Review the updated matches before continuing.": [
+    "src/admin/routes/finance-import.php:95"
+  ],
+  "For SimpleChurchCRM Giving Detail, Date and Amount describe the gift. Category or Campaign can identify the fund. Add a column with ChurchCRM envelope numbers or family names if needed.": [
+    "src/admin/views/finance-import.php:71"
+  ],
+  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": [
+    "src/admin/views/finance-import.php:74"
+  ],
+  "Frequency": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:42",
+    "src/admin/demo/import-pack/pledges.csv:1",
+    "src/admin/views/finance-import.php:74"
+  ],
+  "Funds Created": [
+    "src/admin/views/finance-import.php:241"
+  ],
+  "Funds on skipped records only": [
+    "src/admin/views/finance-import.php:184"
+  ],
+  "Giving history and pledges": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:19"
+  ],
+  "If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.": [
+    "src/admin/views/finance-import.php:77"
+  ],
+  "Import Finance Records": [
+    "src/admin/routes/finance-import.php:173",
+    "src/admin/routes/finance-import.php:177",
+    "src/admin/views/get-started.php:95"
+  ],
+  "Import people and families first so their gifts can be matched to existing records.": [
+    "src/admin/views/finance-import.php:59"
+  ],
+  "Import summary": [
+    "src/admin/views/finance-import.php:25"
+  ],
+  "Imported payments will appear on their families as undeposited giving.": [
+    "src/admin/views/finance-import.php:314"
+  ],
+  "Imported Records": [
+    "src/admin/views/finance-import.php:239"
+  ],
+  "Include CSV record %d": [
+    "src/admin/views/finance-import.php:291"
+  ],
+  "Likely duplicate": [
+    "src/admin/views/finance-import.php:305"
+  ],
+  "Likely Duplicates": [
+    "src/admin/views/finance-import.php:279"
+  ],
+  "Map columns": [
+    "src/admin/views/finance-import.php:21"
+  ],
+  "Map funds": [
+    "src/admin/views/finance-import.php:23"
+  ],
+  "Match families": [
+    "src/admin/views/finance-import.php:22"
+  ],
+  "Matched Family": [
+    "src/admin/views/finance-import.php:164"
+  ],
+  "Matched Records": [
+    "src/admin/views/finance-import.php:237"
+  ],
+  "Month, day, year (MM/DD/YYYY)": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:100"
+  ],
+  "New Fund Name": [
+    "src/admin/views/finance-import.php:218"
+  ],
+  "No family selected": [
+    "src/admin/views/finance-import.php:307"
+  ],
+  "No records or funds were imported.": [
+    "src/admin/views/finance-import.php:43",
+    "src/admin/views/finance-import.php:231"
+  ],
+  "No records to total.": [
+    "src/admin/views/finance-import.php:256"
+  ],
+  "Payment Amount": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:33"
+  ],
+  "Pledge End": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:40",
+    "src/admin/demo/import-pack/pledges.csv:1",
+    "src/admin/views/finance-import.php:74"
+  ],
+  "Pledge Start": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:39",
+    "src/admin/demo/import-pack/pledges.csv:1",
+    "src/admin/views/finance-import.php:74"
+  ],
+  "Preview import": [
+    "src/admin/views/finance-import.php:24"
+  ],
+  "Recent Import Summaries": [
+    "src/admin/views/finance-import.php:346"
+  ],
+  "Record type": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:29",
+    "src/api/routes/finance/finance-payments.php:252",
+    "src/api/routes/finance/finance-payments.php:331"
+  ],
+  "Records to Import": [
+    "src/admin/views/finance-import.php:239"
+  ],
+  "Records with no source fund": [
+    "src/admin/views/finance-import.php:187",
+    "src/admin/views/finance-import.php:205"
+  ],
+  "Review automatic matches": [
+    "src/admin/views/finance-import.php:161"
   ],
   "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d.": [
     "src/admin/routes/api/import.php:473",
     "src/admin/routes/api/import.php:543"
+  ],
+  "Save Summary": [
+    "src/admin/views/finance-import.php:336"
+  ],
+  "Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.": [
+    "src/admin/views/finance-import.php:96"
+  ],
+  "Skip unresolved records": [
+    "src/admin/views/finance-import.php:157"
+  ],
+  "Skipped Records": [
+    "src/admin/views/finance-import.php:240",
+    "src/admin/views/finance-import.php:301"
+  ],
+  "Source Date Order": [
+    "src/admin/views/finance-import.php:89"
+  ],
+  "Source pledge frequency: %s": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:154"
+  ],
+  "Step %1$d of %2$d": [
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:278",
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:279",
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:280"
+  ],
+  "Tax Deductible": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:36",
+    "src/admin/demo/import-pack/giving-detail.csv:1"
+  ],
+  "The amount must be greater than zero.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:194"
+  ],
+  "The file contains no records.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:87"
+  ],
+  "The file was refused": [
+    "src/admin/views/finance-import.php:306"
+  ],
+  "The first row must have between 2 and 80 column headings.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:67"
+  ],
+  "The import could not be completed. Try again or contact your ChurchCRM administrator.": [
+    "src/admin/routes/finance-import.php:143"
+  ],
+  "The number of columns differs from the header.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:79"
+  ],
+  "The pledge end date must be on or after its start date.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:135"
+  ],
+  "There are no matched records to assign to a fund.": [
+    "src/admin/views/finance-import.php:179"
+  ],
+  "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.": [
+    "src/admin/views/finance-import.php:280"
+  ],
+  "This import changed in another tab. Review the current step before continuing.": [
+    "src/admin/routes/finance-import.php:39"
+  ],
+  "Too many devices are waiting. Accept or delete some before registering another.": [
+    "src/kiosk/views/manager.php:436"
+  ],
+  "Totals by Calendar Year": [
+    "src/admin/views/finance-import.php:252"
+  ],
+  "Totals by Fund": [
+    "src/admin/views/finance-import.php:252"
+  ],
+  "Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.": [
+    "src/admin/views/finance-import.php:138"
+  ],
+  "Unmatched Records": [
+    "src/admin/views/finance-import.php:238"
+  ],
+  "Update Preview": [
+    "src/admin/views/finance-import.php:297"
+  ],
+  "Upload a UTF-8 CSV file up to 4 MB.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:51",
+    "src/admin/routes/finance-import.php:71"
+  ],
+  "Upload an export with column headings. You will choose which columns to use in the next step.": [
+    "src/admin/views/finance-import.php:69"
+  ],
+  "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:27"
+  ],
+  "Use a CSV with at most 5,000 records per import.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:82"
+  ],
+  "Use a supported payment method or leave that column unmapped.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:208"
+  ],
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": [
+    "src/admin/views/finance-import.php:81"
+  ],
+  "Use a valid date with a four-digit year and the selected date order.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:182"
+  ],
+  "Use cash, check, credit card, or bank draft. Leave the mapping blank if the export only gives a source such as Online.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:34"
+  ],
+  "Use Payment or Pledge as the record type.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:129"
+  ],
+  "Use the check number column if the export has one.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:35"
+  ],
+  "Use the ChurchCRM envelope number or the exact family name. A family ID from another system may refer to a different family.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:26"
+  ],
+  "Use the column with a memo or details to keep with the record.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:44"
+  ],
+  "Use the date the gift was received, including the year.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:32"
+  ],
+  "Use the full date the pledge begins.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:39"
+  ],
+  "Use the full date the pledge ends, when available.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:40"
+  ],
+  "Use the full gift amount, with a decimal point and up to two decimal places.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:33"
+  ],
+  "Use the total commitment for the pledge period.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:41"
+  ],
+  "Use Yes or No for tax deductibility.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:217"
+  ],
+  "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:36"
+  ],
+  "Weekly, monthly, quarterly, and one-time pledges have their own schedules. Other frequencies are recorded in the note.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:42"
+  ],
+  "What are you bringing over?": [
+    "src/admin/views/finance-import.php:19"
+  ],
+  "Year, month, day (YYYY-MM-DD)": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:99"
   ]
 }
