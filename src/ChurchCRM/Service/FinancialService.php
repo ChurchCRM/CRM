@@ -26,6 +26,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
@@ -375,13 +376,13 @@ class FinancialService
                         // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
                         $famIdStr = (string) ($payment->FamilyID ?? '');
                         if ($payment->iMethod === 'CHECK') {
-                            $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
+                            $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date, $con);
                         } elseif ($payment->iMethod === 'BANKDRAFT') {
-                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date, $con);
                         } elseif ($payment->iMethod === 'CREDITCARD') {
-                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date, $con);
                         } else {
-                            $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
+                            $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date, $con);
                         }
                     }
 
@@ -446,14 +447,17 @@ class FinancialService
      * pledge or payment: delete and edit act on every row with the key. A key the
      * finance audit log has seen is never reused, so its history belongs to one group.
      */
-    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date): string
+    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date, ConnectionInterface $con): string
     {
+        // Concurrent creations for one fund queue on its row, and the locking reads
+        // below see what the one before committed, so no two groups share a key.
+        DonationFundQuery::create()->filterById((int) $fundId)->lockForUpdate()->findOne($con);
         $uniqueNum = 0;
         do {
             $groupKey = implode('|', [$methodSpecificId, $uniqueNum++, $famId, $fundId, $date]);
         } while (
-            PledgeQuery::create()->filterByGroupKey($groupKey)->exists()
-            || FinanceAuditQuery::create()->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)->filterByEntityId($groupKey)->exists()
+            PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->exists($con)
+            || FinanceAuditQuery::create()->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)->filterByEntityId($groupKey)->lockForUpdate()->exists($con)
         );
 
         return $groupKey;
