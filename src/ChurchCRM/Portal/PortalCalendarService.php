@@ -174,7 +174,7 @@ class PortalCalendarService
         $accepted = [];
         foreach ($entries as $entry) {
             if (!is_array($entry) || !isset($entry['type'], $entry['id'])) {
-                throw new \InvalidArgumentException(gettext('Each calendar must be given as a type and an id.'));
+                throw new \InvalidArgumentException(gettext('Each calendar must be given as a type and an ID.'));
             }
 
             $type = (string) $entry['type'];
