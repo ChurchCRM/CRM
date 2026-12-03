@@ -24,6 +24,8 @@ name: 'CI: build, test and package (full suite)'
 # quick run (7) leave 5 of the organization's 20 slots free. Three lanes make up the 8:
 # test-suite (max-parallel 6), setup wizard then locale (chained, 1), upgrades (chained, 1).
 #
+# php-integration-mariadb: database and HTTP regressions on PHP 8.4, beside the build
+#
 # Stage 2a – PHP 8.5 full test suite
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
 #   • test-new-system:       setup-wizard (root path)
@@ -102,6 +104,49 @@ jobs:
   # STAGE 1 — Build
   # Build the app and the PHP 8.4 and 8.5 images; upload them as one artifact.
   # ═══════════════════════════════════════════════════════════════════════════
+  # Quick CI runs these on MySQL. Runs beside `build`, before the test lanes start.
+  php-integration-mariadb:
+    name: PHP 8.4 integration (MariaDB)
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    services:
+      database:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: php-test-password
+          MARIADB_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
   build:
     name: PHP 8.4 and 8.5 images
     needs: changes
@@ -678,6 +723,7 @@ jobs:
     needs:
       - changes
       - build
+      - php-integration-mariadb
       - test-suite
       - test-new-system
       - test-new-system-subdir
@@ -705,6 +751,7 @@ jobs:
         fi
         # Non-success includes skipped and cancelled, such as when build fails.
         if [[ "${{ needs.build.result }}" != "success" || \
+              "${{ needs.php-integration-mariadb.result }}" != "success" || \
               "${{ needs.test-suite.result }}" != "success" || \
               "${{ needs.test-new-system.result }}" != "success" || \
               "${{ needs.test-new-system-subdir.result }}" != "success" || \

@@ -7,3 +7,10 @@ test('pull request CI runs the database regressions', () => {
     const quick = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.match(quick.split('\n  lint:')[1].split('\n  build:')[0], /npm run test:php:integration/);
 });
+
+test('full CI runs the database regressions on MariaDB', () => {
+    const full = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
+    const job = full.split('\n  php-integration-mariadb:')[1].split('\n  build:')[0];
+    assert.match(job, /image: mariadb:/);
+    assert.match(job, /npm run test:php:integration/);
+});

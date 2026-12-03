@@ -26,6 +26,7 @@ for (const [name, version] of Object.entries(versions)) {
 const targets = {
     '.github/workflows/build-test-package.yml': [[/(image: mysql:)([\d.]+)()/g, 'mysql']],
     '.github/workflows/build-test-full.yml': [
+        [/(image: mariadb:)([\d.]+)()/g, 'mariadb'],
         [/(MySQL )([\d.]+)( LTS)/g, 'mysql'],
         [/(MariaDB )([\d.]+)( LTS)/g, 'mariadb'],
         [/(db_image: \["mysql:)([\d.]+)(")/g, 'mysql'],
