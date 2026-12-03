@@ -17,37 +17,6 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
-// Get Started — onboarding wizard page
-$app->get('/get-started', function (Request $request, Response $response) {
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
-
-    // Determine whether the database already contains user data. The demo
-    // data import API only runs on a truly fresh install (exactly 1 person,
-    // no families). When data is present we surface a warning in the UI
-    // *before* the user clicks, instead of letting them discover the 403.
-    // Count ALL persons (including deceased) so that a DB containing only
-    // deceased records still triggers the "existing data" warning and prevents
-    // an inadvertent demo-data import over real data.
-    $personCount = PersonQuery::create()->count();
-    $familyCount = FamilyQuery::create()->count();
-    $hasExistingData = $personCount > 1 || $familyCount > 0;
-
-    $pageArgs = [
-        'sRootPath'  => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('Get Your Data Into ChurchCRM'),
-        'sPageSubtitle' => gettext('Choose how you\'d like to populate your database. You can always use a different method later.'),
-        'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Get Started')],
-        ]),
-        'hasExistingData' => $hasExistingData,
-        'personCount'     => $personCount,
-        'familyCount'     => $familyCount,
-    ];
-
-    return $renderer->render($response, 'get-started.php', $pageArgs);
-});
-
 $app->get('/setup', function (Request $request, Response $response) {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $personCount = PersonQuery::create()->count();

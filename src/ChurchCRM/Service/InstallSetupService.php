@@ -85,8 +85,8 @@ class InstallSetupService
             [
                 'done'  => $hasData,
                 'label' => gettext('Add Your Data'),
-                'desc'  => gettext('Import, restore, or manually enter your congregation'),
-                'link'  => $root . '/admin/get-started',
+                'desc'  => gettext('Import data from external sources'),
+                'link'  => $root . '/admin/import',
                 'icon'  => 'fa-users',
             ],
             [

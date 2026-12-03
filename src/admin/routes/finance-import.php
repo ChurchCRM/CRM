@@ -173,7 +173,7 @@ function renderFinanceImport(Response $response, array $args): Response
         'sPageTitle' => gettext('Import Finance Records'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
-            [gettext('Get Started'), '/admin/get-started'],
+            [gettext('Import Data'), '/admin/import'],
             [gettext('Import Finance Records')],
         ]),
         'step' => $step,

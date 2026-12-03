@@ -44,23 +44,36 @@ $steps[] = [
             </div>
         </div>
 
+        <?php if ($demoLoaded || $needsChurchSetup): ?>
         <div class="col-md-4">
             <div class="card h-100" id="setupChoiceChurch">
                 <div class="card-body d-flex flex-column">
                     <h3 class="card-title"><?= gettext('Set Up Your Church') ?></h3>
                     <?php if ($demoLoaded): ?>
                         <p class="text-secondary mb-0"><?= gettext('Start fresh first, then set up ChurchCRM with your own church information.') ?></p>
-                    <?php elseif ($needsChurchSetup): ?>
+                    <?php else: ?>
                         <p class="text-secondary"><?= gettext('Enter your church information, add your people, and invite your team.') ?></p>
                         <div class="mt-auto">
                             <a href="<?= SystemURLs::getRootPath() ?>/admin/system/church-info" class="btn btn-primary" id="startChurchSetup"><?= gettext('Start setup') ?></a>
                         </div>
-                    <?php else: ?>
-                        <p class="text-secondary mb-0"><?= gettext('Your church information is saved. Work through the steps below.') ?></p>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
+
+        <?php else: ?>
+        <div class="col-md-4">
+            <div class="card h-100" id="setupChoiceImport">
+                <div class="card-body d-flex flex-column">
+                    <h3 class="card-title"><?= gettext('Add Your Data') ?></h3>
+                    <p class="text-secondary"><?= gettext('Import data from external sources') ?></p>
+                    <div class="mt-auto">
+                        <a href="<?= SystemURLs::getRootPath() ?>/admin/import" class="btn btn-primary"><?= gettext('Import Data') ?></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <div class="col-md-4">
             <div class="card h-100" id="setupChoiceRestore">

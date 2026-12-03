@@ -192,7 +192,7 @@ $taskGroups = [
         [gettext('Church Information'), '/admin/system/church-info', 'fa-church', gettext('Name, address, contact details')],
         [gettext('Localization & Formats'), '/admin/system/localization', 'fa-globe', gettext('Language, time zone, date & phone formats')],
         [gettext('Configure Email'), '/admin/email', 'fa-envelope', gettext('SMTP server for sending emails')],
-        [gettext('Add Your Data'), '/admin/get-started', 'fa-users', gettext('Import, restore, or enter manually')],
+        [gettext('Add Your Data'), '/admin/import', 'fa-users', gettext('Import data from external sources')],
         [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on', ''],
         [gettext('Plugins'), '/plugins/management', 'fa-plug', gettext('MailChimp, backups, and more')],
     ],
