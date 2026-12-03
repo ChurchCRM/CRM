@@ -977,7 +977,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="FamilyRole"><?= gettext('Family Role') ?>:</label>
                     <select name="FamilyRole" id="FamilyRole" class="form-select">
-                        <option value="0"><?= gettext('Unassigned') ?></option>
+                        <option value="0">-</option>
                         <option value="" disabled>-----------------------</option>
                         <?php foreach ($familyRoles as $role) {
                             echo '<option value="' . $role->getOptionId() . '"';
@@ -991,7 +991,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Grade"><?= gettext('Grade') ?>:</label>
                     <select name="Grade" id="Grade" class="form-select">
-                        <option value=""><?= gettext('Unassigned') ?></option>
+                        <option value="">-</option>
                         <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
                             <option value="<?= (int) $gradeId ?>" <?= $iGrade === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
                         <?php } ?>
@@ -1309,7 +1309,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Classification"><?= gettext('Classification') ?>:</label>
                     <select id="Classification" name="Classification" class="form-select">
-                        <option value="0"><?= gettext('Unassigned') ?></option>
+                        <option value="0">-</option>
                         <option value="" disabled>-----------------------</option>
                         <?php foreach ($classifications as $classification) {
                             echo '<option value="' . $classification->getOptionId() . '"';

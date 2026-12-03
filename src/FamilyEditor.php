@@ -949,14 +949,14 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Gender<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aGenders[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Select Gender') ?></option>
+                                                        <option value="0" <?= $aGenders[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="1" <?= $aGenders[$iCount] === 1 ? 'selected' : '' ?>><?= gettext('Male') ?></option>
                                                         <option value="2" <?= $aGenders[$iCount] === 2 ? 'selected' : '' ?>><?= gettext('Female') ?></option>
                                                     </select>
                                                 </td>
                                                 <td>
                                                     <select name="Role<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aRoles[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Select Role') ?></option>
+                                                        <option value="0" <?= $aRoles[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <?php
                                                         //Build the role select box
                                                         for ($c = 1; $c <= $numFamilyRoles; $c++) {
@@ -970,7 +970,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="BirthMonth<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aBirthMonths[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Unknown') ?></option>
+                                                        <option value="0" <?= $aBirthMonths[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="01" <?= $aBirthMonths[$iCount] === 1 ? 'selected' : '' ?>><?= gettext('January') ?></option>
                                                         <option value="02" <?= $aBirthMonths[$iCount] === 2 ? 'selected' : '' ?>><?= gettext('February') ?></option>
                                                         <option value="03" <?= $aBirthMonths[$iCount] === 3 ? 'selected' : '' ?>><?= gettext('March') ?></option>
@@ -987,7 +987,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="BirthDay<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0"><?= gettext('Unk') ?></option>
+                                                        <option value="0">-</option>
                                                         <?php for ($x = 1; $x < 32; $x++) {
                                                             $sDay = $x < 10 ? "0$x" : $x;
                                                             ?>
@@ -1008,7 +1008,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Classification<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aClassification[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Unassigned') ?></option>
+                                                        <option value="0" <?= $aClassification[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="" disabled>-----------------------</option>
                                                         <?php
                                                         foreach (Classification::getAll() as $classification) {
@@ -1023,7 +1023,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Grade<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value=""><?= gettext('Unassigned') ?></option>
+                                                        <option value="">-</option>
                                                         <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
                                                             <option value="<?= (int) $gradeId ?>"<?= ($aGrades[$iCount] ?? null) === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
                                                         <?php } ?>
@@ -1050,7 +1050,7 @@ require_once __DIR__ . '/Include/Header.php';
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12 col-sm-6 col-md-4">
-                                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                                    <label for="ExternalID"><?= gettext('External Family ID') ?>:</label>
                                     <input type="text" name="ExternalID" id="ExternalID" class="form-control"
                                         value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
                                     <?php if ($sExternalIdError) { ?>
@@ -1116,12 +1116,8 @@ require_once __DIR__ . '/Include/Header.php';
     window.CRM.customPhoneFields = <?= InputUtils::jsonEncodeForScript($customPhoneFields ?? []) ?>;
     window.CRM.initialFamilyMemberCount = <?= $iFamilyMemberRows ?>;
     window.CRM.i18n = {
-        selectGender: <?= InputUtils::jsonEncodeForScript(gettext('Select Gender')) ?>,
         male: <?= InputUtils::jsonEncodeForScript(gettext('Male')) ?>,
         female: <?= InputUtils::jsonEncodeForScript(gettext('Female')) ?>,
-        selectRole: <?= InputUtils::jsonEncodeForScript(gettext('Select Role')) ?>,
-        unknown: <?= InputUtils::jsonEncodeForScript(gettext('Unknown')) ?>,
-        unassigned: <?= InputUtils::jsonEncodeForScript(gettext('Unassigned')) ?>,
         months: [
             <?= InputUtils::jsonEncodeForScript(gettext('January')) ?>,
             <?= InputUtils::jsonEncodeForScript(gettext('February')) ?>,
