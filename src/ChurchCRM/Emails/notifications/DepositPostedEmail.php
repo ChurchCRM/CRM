@@ -10,13 +10,15 @@ use ChurchCRM\Utils\DateTimeUtils;
 class DepositPostedEmail extends NotificationEmail
 {
     private Deposit $deposit;
+    private float $total;
 
     /**
      * @param string[] $toAddresses
      */
-    public function __construct(array $toAddresses, Deposit $deposit)
+    public function __construct(array $toAddresses, Deposit $deposit, float $total)
     {
         $this->deposit = $deposit;
+        $this->total = $total;
         parent::__construct($toAddresses, 'Deposit Posted');
         $this->mail->Subject = $this->getSubSubject();
         $this->mail->isHTML(true);
@@ -31,7 +33,7 @@ class DepositPostedEmail extends NotificationEmail
     public function getTokens(): array
     {
         $date = DateTimeUtils::formatDate($this->deposit->getDate());
-        $total = $this->deposit->getTotalAmount();
+        $total = $this->total;
         $formattedTotal = CurrencyFormatter::format($total);
         $body = gettext('A new deposit has been posted.') . "\n\n" .
             gettext('Date') . ': ' . $date . "\n" .
