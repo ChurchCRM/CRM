@@ -288,10 +288,9 @@ describe('01 - Setup Wizard', () => {
             // Wait for setup to complete successfully
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
-            // Should show installation complete message and admin credentials
-            cy.contains('¡Instalación completada!').should('be.visible');
-            cy.contains('admin').should('be.visible');
-            cy.contains('changeme').should('be.visible');
+            cy.contains('#setup-success h3', '¡Instalación completada!').should('be.visible');
+            cy.contains('#setup-success code', 'admin').should('be.visible');
+            cy.contains('#setup-success code', 'changeme').should('be.visible');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -300,7 +299,7 @@ describe('01 - Setup Wizard', () => {
             // Should redirect to login page
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
-            cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión en su cuenta');
+            cy.contains('.login-form-title', '¡Bienvenido de nuevo!').should('be.visible');
             captureSetupLayout('setup-first-sign-in', '#UserBox');
         });
     });
@@ -331,6 +330,11 @@ describe('01 - Setup Wizard', () => {
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#setupLanguage').should('have.value', 'es_MX');
+            cy.window().should((win) => {
+                expect(win.CRM.localesLoaded).to.eq(true);
+                const { t } = win.i18next;
+                expect(t('Finish setup')).to.eq('Finalizar configuración');
+            });
             captureSetupLayout('setup-dashboard', '#setupLanguage');
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
 

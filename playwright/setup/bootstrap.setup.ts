@@ -19,7 +19,7 @@ const STORAGE_STATE_PATH = path.join(__dirname, '..', '.auth', 'admin.json');
 // initials — upload one directly via the same API the app's own
 // photo-uploader widget calls.
 const ADMIN_PERSON_ID = 1;
-const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'andrew.adams.jpg');
+const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'adult-male-1.jpg');
 
 /**
  * One recorded workflow: install, first sign-in, church info, demo import,

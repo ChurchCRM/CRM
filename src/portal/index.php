@@ -12,8 +12,7 @@ use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\MvcAppFactory;
 use Slim\Routing\RouteCollectorProxy;
 
-// The Member Portal: the member-facing area of this installation (epic #8977,
-// design .agents/skills/churchcrm/member-portal-design.md).
+// The Member Portal: the member-facing area of this installation (epic #8977).
 //
 // There is no module-level role middleware. Every login may open the portal:
 // a self-service account lands here and can reach nothing else, while staff
