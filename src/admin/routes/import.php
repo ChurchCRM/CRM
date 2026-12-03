@@ -24,17 +24,17 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
         ]);
     });
 
-    $group->get('/csv', function (Request $request, Response $response, array $_args): Response {
+    $group->get('/people', function (Request $request, Response $response, array $_args): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
         $pageArgs = [
             'sRootPath'     => SystemURLs::getRootPath(),
-            'sPageTitle'    => gettext('Import from Spreadsheet'),
+            'sPageTitle'    => gettext('Import People'),
             'sPageSubtitle' => gettext('Upload a CSV to create families and people in bulk.'),
             'aBreadcrumbs'  => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('Import Data'), '/admin/import'],
-                [gettext('Import from Spreadsheet')],
+                [gettext('Import People')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Download CSV Template'), 'url' => '/admin/api/import/csv/families', 'icon' => 'fa-download'],

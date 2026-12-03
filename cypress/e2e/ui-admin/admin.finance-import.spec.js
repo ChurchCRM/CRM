@@ -21,7 +21,7 @@ describe("Admin finance CSV import", () => {
             contents: Cypress.Buffer.from(csv),
             fileName: "finance-export.csv",
             mimeType: "text/csv",
-        });
+        }, { force: true });
         submit();
     }
 

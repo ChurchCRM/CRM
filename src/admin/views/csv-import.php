@@ -8,7 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <!-- How It Works -->
 <div class="card mb-3">
     <div class="card-header">
-        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the CSV Import Works') ?></h3>
+        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the People Import Works') ?></h3>
     </div>
     <div class="card-body">
         <div class="row g-3">

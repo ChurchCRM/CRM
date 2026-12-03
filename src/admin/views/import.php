@@ -30,7 +30,7 @@ $root = SystemURLs::getRootPath();
 
     <div class="card mb-3" id="importSpreadsheet">
         <div class="card-header">
-            <h3 class="card-title"><i class="fa-solid fa-file-csv me-2" aria-hidden="true"></i><?= gettext('Import from a Spreadsheet') ?></h3>
+            <h3 class="card-title"><i class="fa-solid fa-file-csv me-2" aria-hidden="true"></i><?= gettext('Import People') ?></h3>
         </div>
         <div class="card-body">
             <p><?= gettext('Upload a CSV from Excel, Google Sheets, or your previous church management system and map columns to ChurchCRM fields.') ?></p>
@@ -39,7 +39,7 @@ $root = SystemURLs::getRootPath();
                 <li><?= gettext('Replace the examples with your own people, then upload the file and check the column mapping.') ?></li>
             </ol>
             <div class="btn-list">
-                <a href="<?= $root ?>/admin/import/csv" class="btn btn-primary"><?= gettext('Import CSV') ?></a>
+                <a href="<?= $root ?>/admin/import/people" class="btn btn-primary"><?= gettext('Import People') ?></a>
                 <a href="<?= $root ?>/admin/api/import/csv/families" class="btn btn-outline-secondary"><?= gettext('Download CSV Template') ?></a>
             </div>
             <div class="text-body-secondary small mt-3">
