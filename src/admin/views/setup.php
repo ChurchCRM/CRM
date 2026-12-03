@@ -5,12 +5,6 @@ use ChurchCRM\Utils\InputUtils;
 
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-array_splice($steps, 1, 0, [[
-    'done'  => false,
-    'label' => gettext('Localization & Formats'),
-    'desc'  => gettext('Language, time zone, date & phone formats'),
-    'link'  => SystemURLs::getRootPath() . '/admin/system/localization',
-]]);
 ?>
 
 <div class="container-fluid">
@@ -87,28 +81,6 @@ array_splice($steps, 1, 0, [[
             </div>
         </div>
     </div>
-
-    <?php if (!$demoLoaded && !$needsChurchSetup): ?>
-    <div class="card mt-3" id="setupSteps">
-        <div class="card-header">
-            <h3 class="card-title"><?= gettext('Next Steps') ?></h3>
-        </div>
-        <div class="list-group list-group-flush">
-            <?php foreach ($steps as $step): ?>
-            <div class="list-group-item d-flex flex-wrap align-items-center gap-2" data-step-done="<?= $step['done'] ? 'true' : 'false' ?>">
-                <i class="<?= $step['done'] ? 'fa-solid fa-circle-check text-success' : 'fa-regular fa-circle text-secondary' ?>"></i>
-                <div class="flex-grow-1">
-                    <div class="fw-semibold"><?= $step['label'] ?></div>
-                    <div class="text-secondary small"><?= $step['desc'] ?></div>
-                </div>
-                <?php if (!$step['done']): ?>
-                    <a href="<?= $step['link'] ?>" <?= str_starts_with($step['link'], 'http') ? 'target="_blank" rel="noopener noreferrer"' : '' ?> class="btn btn-sm btn-outline-primary"><?= gettext('Set up') ?></a>
-                <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>

@@ -402,10 +402,9 @@ describe('01 - Setup Wizard', () => {
             // the other heavy setup steps in this spec use.
             cy.get('#church-info-form button[type=submit]').should('be.visible').click();
 
-            // The first save returns to the Setup Dashboard and its next steps.
+            // The first save returns to the data setup page.
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
-            cy.get('#setupSteps [data-step-done]').first().should('have.attr', 'data-step-done', 'true');
             cy.get('#globalSearch').should('exist');
         });
     });

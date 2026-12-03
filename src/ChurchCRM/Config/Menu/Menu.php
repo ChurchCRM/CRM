@@ -15,7 +15,6 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
-use ChurchCRM\Service\DashboardLandingService;
 
 class Menu
 {
@@ -45,7 +44,7 @@ class Menu
         // the scope query on the User instance so the route gate reuses it.
         $isVolunteerCoordinator = $currentUser->isVolunteerCoordinatorEnabled();
         $menus = [
-            'Dashboard'    => new MenuItem(gettext('Dashboard'), ltrim(DashboardLandingService::pathFor($currentUser), '/'), true, 'fa-gauge'),
+            'Dashboard'    => new MenuItem(gettext('Dashboard'), 'session/dashboard', true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
@@ -539,7 +538,7 @@ class Menu
         $menu->addSubMenu(new MenuItem(gettext('Settings'), 'admin/settings', $isAdmin, 'fa-sliders'));
         $menu->addSubMenu(new MenuItem(gettext('Church Information'), 'admin/system/church-info', $isAdmin, 'fa-church'));
         $menu->addSubMenu(new MenuItem(gettext('Localization & Formats'), 'admin/system/localization', $isAdmin, 'fa-globe'));
-        $menu->addSubMenu(new MenuItem(gettext('Setup Dashboard'), 'admin/setup', $isAdmin, 'fa-rocket'));
+        $menu->addSubMenu(new MenuItem(gettext('Set Up Your Data'), 'admin/setup', $isAdmin, 'fa-rocket'));
         $menu->addSubMenu(new MenuItem(gettext('System Users'), 'admin/system/users', $isAdmin, 'fa-user-gear'));
         $menu->addSubMenu(new MenuItem(gettext('Feature Toggles'), 'admin/system/feature-toggles', $isAdmin, 'fa-toggle-on'));
         $menu->addSubMenu(new MenuItem(gettext('Plugins'), 'plugins/management', $isAdmin, 'fa-plug'));

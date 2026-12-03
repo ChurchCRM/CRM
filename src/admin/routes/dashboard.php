@@ -10,9 +10,11 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\SystemService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
+use ChurchCRM\Utils\RequestUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -28,8 +30,8 @@ $app->get('/setup', function (Request $request, Response $response) {
 
     return $renderer->render($response, 'setup.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
-        'sPageTitle'          => gettext('Setup Dashboard'),
-        'sPageSubtitle'       => gettext('Explore ChurchCRM with demo data, or set it up for your church'),
+        'sPageTitle'          => gettext('Set Up Your Data'),
+        'sPageSubtitle'       => gettext('Add your church data, restore a backup, or explore with demo data'),
         'sPageHeaderButtons'  => $needsChurchSetup ? '' : PageHeader::buttons([
             ['label' => gettext('Admin Dashboard'), 'url' => '/admin/', 'icon' => 'fa-gauge'],
             ...($windowOpen ? [[
@@ -48,7 +50,6 @@ $app->get('/setup', function (Request $request, Response $response) {
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,
         'personCount'         => $personCount,
         'familyCount'         => $familyCount,
-        'steps'               => InstallSetupService::checklist(),
         'windowOpen'          => $windowOpen,
         'dashboardUrl'        => $dashboardUrl,
     ]);
@@ -73,18 +74,15 @@ $app->get('/', function (Request $request, Response $response) {
         'aBreadcrumbs'     => PageHeader::breadcrumbs([
             [gettext('Admin')],
         ]),
-        'sPageHeaderButtons' => PageHeader::buttons([
-            ...(InstallSetupService::isWindowOpen() ? [['label' => gettext('Setup Dashboard'), 'url' => '/admin/setup', 'icon' => 'fa-list-check']] : []),
-            ['label' => gettext('Settings'), 'url' => '/admin/settings', 'icon' => 'fa-sliders'],
-            ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-user-shield'],
-            ['label' => gettext('Debug'), 'url' => '/admin/system/debug', 'icon' => 'fa-bug'],
-        ]),
         'timerJobsStale'       => SystemService::isTimerJobsRunStale(),
         'timerJobsStaleHours'  => SystemService::getTimerJobsStaleHours(),
         'timerJobsLastRun'     => $timerJobsLastRun?->format('Y-m-d H:i:s'),
         'timerJobsCronCommand' => '/usr/bin/php ' . SystemURLs::getDocumentRoot() . '/cli/timerjobs.php',
         'formerPortalAccounts' => (new MemberSignInSettingsService())->formerAccountsToNotify(),
         'hasEmail'             => $hasEmail,
+        'userStats'            => (new UserService())->getUserStats(),
+        'hasHttps'             => RequestUtils::isHttps(),
+        'adminHasEmail'        => !empty(AuthenticationManager::getCurrentUser()->getEmail()),
         'latestRelease'        => ChurchCRMReleaseManager::checkSystemUpdateAvailable()['latestVersion']?->__toString(),
         'csrfToken'            => CSRFUtils::generateToken(),
     ];

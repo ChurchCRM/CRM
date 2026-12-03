@@ -2,7 +2,6 @@
  * Admin Dashboard Page JavaScript
  */
 
-import "./admin-dashboard.css";
 import "./former-portal-accounts-notice";
 
 document.addEventListener("DOMContentLoaded", () => {

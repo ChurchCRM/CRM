@@ -35,12 +35,16 @@ $root = SystemURLs::getRootPath();
         <div class="card-body">
             <p><?= gettext('Upload a CSV from Excel, Google Sheets, or your previous church management system and map columns to ChurchCRM fields.') ?></p>
             <ol>
-                <li><?= gettext('Download the CSV template. It includes example families.') ?></li>
+                <li><?= gettext('Download your CSV template. It has a column for every field on this system, including your custom fields.') ?></li>
                 <li><?= gettext('Replace the examples with your own people, then upload the file and check the column mapping.') ?></li>
             </ol>
             <div class="btn-list">
                 <a href="<?= $root ?>/admin/import/csv" class="btn btn-primary"><?= gettext('Import CSV') ?></a>
                 <a href="<?= $root ?>/admin/api/import/csv/families" class="btn btn-outline-secondary"><?= gettext('Download CSV Template') ?></a>
+            </div>
+            <div class="text-body-secondary small mt-3">
+                <?= gettext('Just trying it out? These practice files hold made-up demo data') ?>:
+                <a href="<?= $root ?>/admin/demo/import-pack/people.csv" download><?= gettext('Sample people file') ?></a>
             </div>
         </div>
     </div>
@@ -51,7 +55,14 @@ $root = SystemURLs::getRootPath();
         </div>
         <div class="card-body">
             <p><?= gettext('Bring in pledges or giving history after your families are in ChurchCRM.') ?></p>
-            <a href="<?= $root ?>/admin/import/finance" class="btn btn-primary"><?= gettext('Import Finance Records') ?></a>
+            <div class="btn-list">
+                <a href="<?= $root ?>/admin/import/finance" class="btn btn-primary"><?= gettext('Import Finance Records') ?></a>
+            </div>
+            <div class="text-body-secondary small mt-3">
+                <?= gettext('Just trying it out? These practice files hold made-up demo data') ?>:
+                <a href="<?= $root ?>/admin/demo/import-pack/giving-detail.csv" download><?= gettext('Sample giving history file') ?></a> ·
+                <a href="<?= $root ?>/admin/demo/import-pack/pledges.csv" download><?= gettext('Sample pledges file') ?></a>
+            </div>
         </div>
     </div>
 </div>

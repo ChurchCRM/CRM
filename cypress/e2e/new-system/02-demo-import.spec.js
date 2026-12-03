@@ -66,8 +66,8 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see the setup tasks (demo data is on the Setup Dashboard)
-            cy.contains('Church setup').should('be.visible');
+            // Should see the maintenance tasks
+            cy.contains('Troubleshooting').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {

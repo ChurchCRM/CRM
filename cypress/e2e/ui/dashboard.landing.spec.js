@@ -9,7 +9,7 @@ describe("Dashboard tabs and main dashboard", () => {
     it("shows an administrator every dashboard", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
-        ["People", "Groups", "Sunday School", "Events", "Finance", "Deposits"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
+        ["People", "Groups", "Sunday School", "Events", "Finance", "Deposits", "Admin"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
         cy.get("#dashboardSwitch .nav-link.active").invoke("text").then((text) => expect(text.trim()).to.eq("People"));
         // The Finance pill must carry the trailing slash: the bare /finance path is a real
         // directory, and Apache's DirectorySlash redirect rewrites it with the server's
@@ -40,7 +40,7 @@ describe("Dashboard tabs and main dashboard", () => {
 
         cy.visit("/");
         cy.location("pathname").should("match", /\/finance\/?$/);
-        cy.contains(".sidebar-menu, #sidebar-menu, .navbar-nav a", "Dashboard").should("have.attr", "href").and("match", /\/finance\/?$/);
+        cy.contains(".sidebar-menu, #sidebar-menu, .navbar-nav a", "Dashboard").should("have.attr", "href").and("match", /\/session\/dashboard$/);
 
         cy.visit("people/dashboard");
         cy.get("#setLandingPage").click();

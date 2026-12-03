@@ -18,7 +18,7 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             'sPageSubtitle' => gettext('Import data from external sources'),
             'aBreadcrumbs'  => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
-                [gettext('Setup Dashboard'), '/admin/setup'],
+                [gettext('Set Up Your Data'), '/admin/setup'],
                 [gettext('Import Data')],
             ]),
         ]);

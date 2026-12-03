@@ -57,7 +57,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#sidebar").should("not.exist");
         cy.get("#globalSearch").should("not.exist");
         cy.get("#finishSetup").should("not.exist");
-        cy.get("#setupSteps").should("not.exist");
 
         cy.visit("/people/dashboard");
         cy.location("pathname").should("match", SETUP);
@@ -78,7 +77,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#church-info-form button[type=submit]").click();
 
         cy.location("pathname").should("match", SETUP);
-        cy.get("#setupSteps [data-step-done]").first().should("have.attr", "data-step-done", "true");
         cy.get("#globalSearch").should("exist");
     });
 
@@ -149,7 +147,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.location("pathname").should("match", SETUP);
         cy.get("#setupChoiceDemo #importDemoDataSetup").should("be.visible");
         cy.get("#setupChoiceRestore a").should("have.attr", "href").and("match", /\/admin\/system\/restore$/);
-        cy.get("#setupSteps [data-step-done]").first().should("contain.text", "Church Information");
 
         cy.get("#finishSetup").click();
         cy.get(".bootbox .btn-primary").click();
@@ -187,7 +184,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
             .find(".js-start-fresh")
             .should("be.visible");
         cy.get("#startChurchSetup").should("not.exist");
-        cy.get("#setupSteps").should("not.exist");
 
         cy.visit("/people/dashboard");
         cy.get("#notificationCenterMenuItem").should("be.visible");
