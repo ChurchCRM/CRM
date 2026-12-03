@@ -93,7 +93,7 @@ GitHub-only service, clean-room environment, or multi-runtime matrix.
 - If **no**, it belongs in CI (examples: clean install, Docker integration,
   multiple PHP/database versions, packaging, artifact/release behavior).
 - Expensive exhaustive/regression sweeps that are not appropriate on every
-  developer push belong in the nightly workflow.
+  developer push belong in the full CI workflow.
 - CI may retain a cheap defense-in-depth copy of a local check when bypassed
   hooks or external contributors make that necessary, but the local checkpoint
   remains the primary/earliest enforcement point.

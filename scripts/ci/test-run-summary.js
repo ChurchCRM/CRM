@@ -15,7 +15,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl) {
-    const visible = jobs.filter(job => !['test-summary', 'nightly-summary'].includes(job.name));
+    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',

@@ -100,7 +100,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
 });
 
 test('the full suite caps its concurrent jobs and keeps every shard', () => {
-    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-nightly.yml'), 'utf8');
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
     const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
     for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 3]]) {
         const shards = [...job('test-suite').matchAll(new RegExp(`name: ${area}-shard-(\\d), .*index: '(\\d)', total: (\\d)`, 'g'))];

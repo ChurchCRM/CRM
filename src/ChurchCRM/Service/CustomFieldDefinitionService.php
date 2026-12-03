@@ -125,7 +125,7 @@ class CustomFieldDefinitionService
         $tableMap = $this->valuesTableMap($definition);
         $connection = Propel::getWriteConnection($tableMap::DATABASE_NAME);
         // `DROP ... IF EXISTS` for a column is MariaDB-only syntax: MySQL rejects it
-        // with a 1064 syntax error (nightly run 44435504066, both MySQL regression
+        // with a 1064 syntax error (full CI run 44435504066, both MySQL regression
         // jobs; the MariaDB jobs passed). Check information_schema first, then issue
         // a plain DROP COLUMN, which both servers accept. The table name is a class
         // constant and $column is validated against /^c\d+$/ above.
