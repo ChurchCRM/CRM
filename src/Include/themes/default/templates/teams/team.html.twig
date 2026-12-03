@@ -164,7 +164,7 @@
                     <div class="empty-icon"><i class="fa-solid fa-user-check fa-2x text-muted" aria-hidden="true"></i></div>
                     <p class="empty-title">{{ gettext('Nothing to qualify yet') }}</p>
                     <p class="empty-subtitle text-body-secondary">
-                        {{ gettext('Add at least one position to this team, then tick who can serve where.') }}
+                        {{ gettext('Add at least one position to this team, then check who can serve where.') }}
                     </p>
                 </div>
                 {#
@@ -173,7 +173,7 @@
                   grid of checkboxes with no Save otherwise reads as unsaved work.
                 #}
                 <p class="text-body-secondary small mb-2 d-none" id="volunteers-save-hint">
-                    <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>{{ gettext('Ticks save as you make them.') }}
+                    <i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>{{ gettext('Checkmarks save as you make them.') }}
                 </p>
                 <div class="volunteer-scroll-x d-none" id="volunteers-table-wrapper">
                     <table class="table table-hover table-vcenter" id="volunteerQualificationsTable">
@@ -280,7 +280,7 @@
                         <thead>
                             <tr>
                                 <th class="w-1 no-export">
-                                    <input type="checkbox" class="form-check-input" id="occurrences-select-all" aria-label="{{ gettext('Select all') }}" disabled>
+                                    <input type="checkbox" class="form-check-input" id="occurrences-select-all" aria-label="{{ gettext('Select All') }}" disabled>
                                 </th>
                                 <th>{{ gettext('When') }}</th>
                                 <th>{{ gettext('Team') }}</th>
@@ -375,7 +375,7 @@
         <div class="d-none" id="add-volunteer-positions-row">
           <div class="form-label">{{ gettext('Qualify them for') }}</div>
           <div id="add-volunteer-positions"></div>
-          <div class="form-text">{{ gettext('Optional. You can tick positions on the grid later too.') }}</div>
+          <div class="form-text">{{ gettext('Optional. You can check positions on the grid later, too.') }}</div>
         </div>
         <div class="alert alert-danger d-none mt-3" role="alert" id="add-volunteer-form-error">
           <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i><span class="volunteer-error-text"></span>
@@ -404,7 +404,7 @@
         <div class="row g-2">
           <div class="col-12 col-md-8 mb-3">
             <label class="form-label" for="staff-event-form-search">{{ gettext('Find an event') }}</label>
-            <input type="search" class="form-control" id="staff-event-form-search" maxlength="100" placeholder="{{ gettext('Event title') }}">
+            <input type="search" class="form-control" id="staff-event-form-search" maxlength="100" placeholder="{{ gettext('Event Title') }}">
           </div>
           <div class="col-12 col-md-4 mb-3">
             <label class="form-label" for="staff-event-form-date">{{ gettext('Date') }}</label>
@@ -519,7 +519,7 @@
                     <div class="form-text">{{ gettext('The date and time of every occurrence come from its calendar event, so moving the event moves the schedule.') }}</div>
                 </div>
                 <div class="mb-3 d-none" id="schedule-form-event-type-row">
-                    <label class="form-label" for="schedule-form-event-type">{{ gettext('Event type') }}</label>
+                    <label class="form-label" for="schedule-form-event-type">{{ gettext('Event Type') }}</label>
                     <select class="form-select" id="schedule-form-event-type"></select>
                 </div>
                 <div class="mb-3 d-none" id="schedule-form-group-row">

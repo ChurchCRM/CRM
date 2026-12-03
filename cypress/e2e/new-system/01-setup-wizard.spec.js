@@ -44,6 +44,13 @@ function captureSetupLayout(page, selector) {
  */
 
 describe('01 - Setup Wizard', () => {
+    beforeEach(() => {
+        // Exercise the installation's language through the first-run flow.
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = '*';
+        });
+    });
+
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -226,14 +233,36 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
-        it('preselects US English for an English browser and allows another choice', () => {
+        it('switches the wizard language and keeps the installer’s entries', () => {
+            const typedPassword = 'temporary\\<"&password';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+            cy.intercept('POST', '**/setup/Language').as('setupLanguage');
             cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.contains('h1', 'Install ChurchCRM').should('be.visible');
+            fillDatabase({ port: '3307', password: typedPassword });
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            cy.get('#URL').clear().type('https://example.org/crm/');
+            cy.get('#ROOT_PATH').clear().type('/crm');
+
             cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
-            fillDatabase();
+            cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
+            cy.title().should('include', 'Configuração');
+            cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
+            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
+            cy.get('#LOCALE').should('have.value', 'pt_BR');
+            cy.get('#DB_SERVER_NAME').should('have.value', dbConfig.host);
+            cy.get('#DB_SERVER_PORT').should('have.value', '3307');
+            cy.get('#DB_NAME').should('have.value', dbConfig.name);
+            cy.get('#DB_USER').should('have.value', dbConfig.user);
+            cy.get('#DB_PASSWORD').should('have.value', typedPassword);
+            cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
+            cy.get('#ROOT_PATH').should('have.value', '/crm');
+            cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');
+
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('request.body.LOCALE').should('eq', 'pt_BR');
+            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('have.text', 'Instalar o ChurchCRM');
         });
 
         it('preselects a shipped language for a browser tag written differently', () => {
@@ -260,7 +289,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
             // Should show installation complete message and admin credentials
-            cy.contains('Installation Complete!').should('be.visible');
+            cy.contains('¡Instalación completada!').should('be.visible');
             cy.contains('admin').should('be.visible');
             cy.contains('changeme').should('be.visible');
             
@@ -488,7 +517,7 @@ describe('01 - Setup Wizard', () => {
             loginAsAdmin();
             cy.visit('/admin/system/users');
             cy.contains('Email is disabled').should('be.visible');
-            cy.contains('Set up Email').should('be.visible');
+            cy.contains('Set Up Email').should('be.visible');
         });
 
         it('should hide the "Reset Password via Email" action from user dropdowns', () => {

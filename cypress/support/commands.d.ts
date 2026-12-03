@@ -322,7 +322,7 @@ declare namespace Cypress {
      * emailed code (cypress/support/member-session.js). The member rule is
      * opened to everyone for the spec.
      */
-    signInAsMember(who: number | string, options?: { rememberDevice?: boolean }): Chainable<any>;
+    signInAsMember(who: number | string, options?: { rememberDevice?: boolean; acceptLanguage?: string }): Chainable<any>;
 
     /** Put the member's session back in the browser, signing in the first time. */
     useMemberSession(who: number | string): Chainable<any>;

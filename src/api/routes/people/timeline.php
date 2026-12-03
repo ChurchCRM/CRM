@@ -41,7 +41,7 @@ $app->group('/timeline', function (RouteCollectorProxy $group): void {
         // but provides the extension point for future per-record holds.
         $currentUser = AuthenticationManager::getCurrentUser();
         if (!$currentUser->canReadPerson($personId)) {
-            return SlimUtils::renderErrorJSON($response, gettext('Access denied'), [], 403);
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
         }
 
         $service = new TimelineService();

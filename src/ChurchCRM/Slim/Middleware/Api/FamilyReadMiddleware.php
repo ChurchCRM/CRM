@@ -35,7 +35,7 @@ class FamilyReadMiddleware extends AbstractEntityMiddleware
     {
         $currentUser = AuthenticationManager::getCurrentUser();
         if (!$currentUser->canReadFamily($entity->getId())) {
-            return SlimUtils::renderErrorJSON(new Response(), gettext('Access denied'), [], 403);
+            return SlimUtils::renderErrorJSON(new Response(), gettext('Access Denied'), [], 403);
         }
         return null;
     }

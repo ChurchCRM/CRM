@@ -17,7 +17,7 @@ describe("PDF Reports - iconv fallback fix", () => {
 
     it("Church Directory report page loads without fatal error", () => {
         cy.visit("DirectoryReports.php");
-        cy.contains("Directory reports");
+        cy.contains("Directory Reports");
         cy.get("body").should("not.contain", "Fatal error");
         cy.get("body").should("not.contain", "Call to undefined function");
     });

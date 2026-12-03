@@ -25,7 +25,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <?php foreach ($families as $family): ?>
                 <tr>
                     <td><a href="<?= InputUtils::escapeAttribute($family->getViewURI()) ?>"><?= InputUtils::escapeHTML($family->getName()) ?></a></td>
-                    <td><?= gettext('Family is active, but everyone in it is deceased or deactivated') ?></td>
+                    <td><?= gettext('Family is active, but everyone in it is deceased or inactive') ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -36,7 +36,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <div class="card mb-3">
     <div class="card-header">
         <h3 class="card-title">
-            <?= gettext('Active people in deactivated families') ?>
+            <?= gettext('Active people in inactive families') ?>
             <span id="personMismatchCount" class="badge bg-primary text-white ms-2"><?= count($people) ?></span>
         </h3>
     </div>
@@ -55,7 +55,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tr>
                     <td><a href="<?= InputUtils::escapeAttribute($person->getViewURI()) ?>"><?= InputUtils::escapeHTML($person->getFullName()) ?></a></td>
                     <td><a href="<?= InputUtils::escapeAttribute($family->getViewURI()) ?>"><?= InputUtils::escapeHTML($family->getName()) ?></a></td>
-                    <td><?= gettext('Person is active, but their family is deactivated') ?></td>
+                    <td><?= gettext('Person is active, but their family is inactive') ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

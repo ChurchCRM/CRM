@@ -204,7 +204,7 @@ foreach ($monthlyData as $monthData):
             <th><?= gettext('Event') ?></th>
             <th><?= gettext('Type') ?></th>
             <th class="text-center"><?= gettext('Attendance') ?></th>
-            <th><?= gettext('Head Count') ?></th>
+            <th><?= gettext('Headcount') ?></th>
             <th><?= gettext('Date') ?></th>
             <th class="text-center"><?= gettext('Status') ?></th>
             <?php if ($canEditEvents): ?>
