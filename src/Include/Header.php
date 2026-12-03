@@ -462,7 +462,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                     <a href="<?= SystemURLs::getRootPath() ?>/admin/system/debug#telemetry" class="small"><?= gettext("See what's shared") ?></a>
                   </div>
                 </div>
-                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No thanks') ?>" title="<?= gettext('No thanks') ?>"></button>
+                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No, thanks') ?>" title="<?= gettext('No, thanks') ?>"></button>
               </div>
             </div>
             <script src="<?= SystemURLs::assetVersioned('/skin/v2/telemetry-consent.min.js') ?>"></script>

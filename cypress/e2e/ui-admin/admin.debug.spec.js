@@ -96,7 +96,7 @@ describe("Admin Debug", () => {
 
     it("Gen DirectoryReports", () => {
         cy.visit("DirectoryReports.php");
-        cy.contains("Directory reports");
+        cy.contains("Directory Reports");
         cy.contains("Select classifications to include");
     });
 });

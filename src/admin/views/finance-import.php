@@ -302,7 +302,7 @@ $revision = $draft['revision'] ?? '';
                                 <ul class="mt-2" id="finance-import-skipped">
                                     <?php foreach ($result['skipped'] as $number => $reason): ?>
                                         <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
-                                            'duplicate' => gettext('Likely duplicate'),
+                                            'duplicate' => gettext('Likely Duplicate'),
                                             'refused' => gettext('The file was refused'),
                                             default => gettext('No family selected'),
                                         }) ?></li>

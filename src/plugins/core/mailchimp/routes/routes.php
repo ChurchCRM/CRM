@@ -37,7 +37,7 @@ $app->get('/mailchimp/dashboard', function (Request $request, Response $response
     
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('MailChimp Dashboard'),
+        'sPageTitle' => gettext('Mailchimp Dashboard'),
         'isMailChimpActive' => $mailchimpPlugin->isActive(),
         'mailChimpLists' => $mailchimpPlugin->getLists(),
         'accountInfo' => $mailchimpPlugin->getAccountInfo(),
@@ -55,7 +55,7 @@ $app->get('/mailchimp/list/{listId}/unsubscribed', function (Request $request, R
     $list = $mailchimpPlugin->getList($args['listId']);
     
     if ($list === null) {
-        throw new HttpNotFoundException($request, gettext('Invalid List id') . ': ' . $args['listId']);
+        throw new HttpNotFoundException($request, gettext('Invalid list ID') . ': ' . $args['listId']);
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -73,7 +73,7 @@ $app->get('/mailchimp/list/{listId}/missing', function (Request $request, Respon
     $list = $mailchimpPlugin->getList($args['listId']);
     
     if ($list === null) {
-        throw new HttpNotFoundException($request, gettext('Invalid List id') . ': ' . $args['listId']);
+        throw new HttpNotFoundException($request, gettext('Invalid list ID') . ': ' . $args['listId']);
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');

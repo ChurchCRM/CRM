@@ -46,11 +46,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
-            'sPageTitle' => gettext('Backup Database'),
+            'sPageTitle' => gettext('Back Up Database'),
             'sPageSubtitle' => gettext('Create a backup of your church database'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
-                [gettext('Backup Database')],
+                [gettext('Back Up Database')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Restore Database'), 'url' => '/admin/system/restore', 'icon' => 'fa-upload'],
@@ -233,7 +233,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $pageArgs = [
             'sRootPath'  => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Logs'),
-            'sPageSubtitle' => gettext('View and manage system log files for debugging'),
+            'sPageSubtitle' => gettext('View and manage system log files for debugging.'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Logs')],

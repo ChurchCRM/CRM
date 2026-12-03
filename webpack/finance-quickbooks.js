@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
       input.classList?.toggle("is-invalid", !input.validity?.valid);
     }
     if (!form.checkValidity()) {
-      window.CRM.notify(t("Every position must be a number from 0 to 1000 millimetres."), { type: "danger" });
+      window.CRM.notify(t("Every position must be a number from 0 to 1000 millimeters."), { type: "danger" });
       return;
     }
     const values = Object.fromEntries(new FormData(form));

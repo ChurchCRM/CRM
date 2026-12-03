@@ -196,7 +196,7 @@ final class SignInAuditService
         $scopeName = $scope === null ? null : ($scopeNames[$scope->key()] ?? null);
 
         if ($event === SignInAuditEvent::FAMILY_CONFIRMED->value) {
-            $result = ($detail['result'] ?? '') === PortalSelfService::CONFIRM_NO_CHANGE ? gettext('No changes') : gettext('Changes needed');
+            $result = ($detail['result'] ?? '') === PortalSelfService::CONFIRM_NO_CHANGE ? gettext('No Changes') : gettext('Changes needed');
 
             return $scopeName === null ? $result : $scopeName . ' · ' . $result;
         }

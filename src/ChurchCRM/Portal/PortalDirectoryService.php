@@ -478,17 +478,17 @@ final class PortalDirectoryService
     private static function validClassificationIds(mixed $value): array
     {
         if (!is_array($value) || !array_is_list($value)) {
-            throw new InvalidArgumentException(gettext('Send the classifications as a list of ids.'));
+            throw new InvalidArgumentException(gettext('Send the classifications as a list of IDs.'));
         }
 
         $known = array_flip(self::classificationIds());
         $ids = [];
         foreach ($value as $id) {
             if (!is_int($id) && !(is_string($id) && ctype_digit($id))) {
-                throw new InvalidArgumentException(gettext('Send the classifications as a list of ids.'));
+                throw new InvalidArgumentException(gettext('Send the classifications as a list of IDs.'));
             }
             if (!isset($known[(int) $id])) {
-                throw new InvalidArgumentException(sprintf(gettext('There is no classification with id %d.'), (int) $id));
+                throw new InvalidArgumentException(sprintf(gettext('There is no classification with ID %d.'), (int) $id));
             }
             $ids[(int) $id] = (int) $id;
         }

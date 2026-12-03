@@ -31,6 +31,11 @@ describe('Admin Restore Database', () => {
             { force: true },
         );
         cy.get('#uploadLimitWarning').should('be.visible').and('contain', 'upload_max_filesize');
+        cy.contains('#uploadLimitWarning a', 'How to restore a larger backup')
+            .should('be.visible')
+            .and('have.attr', 'href')
+            .and('include', 'docs.churchcrm.io/administration/backup-restore')
+            .and('include', 'backup-too-large');
 
         cy.get('#restoreFile').selectFile(
             { contents: Cypress.Buffer.from('--'), fileName: 'small.sql' },

@@ -109,7 +109,7 @@ if ($person->isMale()) {
                     <span><i class="fa-solid fa-handshake me-1"></i><?= gettext('Friend Date') ?>: <?= DateTimeUtils::formatDate($per_FriendDate, false) ?></span>
                     <?php endif; ?>
                     <?php if ((string) $person->getExternalId() !== '') : ?>
-                    <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External Person ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
+                    <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
                     <?php endif; ?>
                     <?php if ($sEnvelope !== gettext('Not assigned')) : ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $sEnvelope ?></span>
@@ -843,7 +843,7 @@ if ($person->isMale()) {
                     </div>
 
                     <div class="modal-body">
-                        <p><?= gettext('You are about to delete the profile photo, this procedure is irreversible.') ?></p>
+                        <p><?= gettext('You are about to delete the profile photo. This cannot be undone.') ?></p>
 
                         <p><?= gettext('Do you want to proceed?') ?></p>
                     </div>

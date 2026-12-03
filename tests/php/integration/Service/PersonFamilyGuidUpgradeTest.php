@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -28,7 +29,9 @@ $container = Propel::getServiceContainer();
 
 try {
     $manager = new ConnectionManagerSingle('default');
-    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema . ';charset=utf8mb4', 'user' => $user, 'password' => $password]);
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema . ';charset=utf8mb4', 'user' => $user, 'password' => $password,
+        // The app drops this mode on every connection; MySQL enables it by default.
+        'settings' => ['queries' => ["SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"]]]);
     $container->setAdapterClass('default', 'mysql');
     $container->setConnectionManager($manager);
     $container->setDefaultDatasource('default');
@@ -84,6 +87,11 @@ try {
     Propel::disableInstancePooling();
     Assert::same($person->getGuid(), PersonQuery::create()->findPk($person->getId())->getGuid());
     Assert::same($family->getGuid(), FamilyQuery::create()->findPk($family->getId())->getGuid());
+
+    // The demo loader saves groups, which only a signed-in administrator may do.
+    $provider = new LocalAuthentication();
+    (new ReflectionProperty($provider, 'currentUserId'))->setValue($provider, 1);
+    $_SESSION['AuthenticationProvider'] = $provider;
 
     // The demo loader also reads legacy calendar CSVs that emit PHP 8.4 deprecations.
     $reporting = error_reporting();

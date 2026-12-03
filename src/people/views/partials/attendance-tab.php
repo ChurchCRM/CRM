@@ -17,7 +17,7 @@ $i18n = [
     'loading'          => gettext('Loading attendance history…'),
     'errorLoading'     => gettext('Failed to load attendance history.'),
     'noRecords'        => gettext('No attendance records found.'),
-    'filterByType'     => gettext('Filter by event type'),
+    'filterByType'     => gettext('Filter by Event Type'),
     'allTypes'         => gettext('All types'),
     'dateFrom'         => gettext('From'),
     'dateTo'           => gettext('To'),
@@ -83,17 +83,17 @@ $i18n = [
         <div class="row g-2 align-items-end">
             <div class="col-sm-4">
                 <label class="form-label form-label-sm mb-1"><?= gettext('Event Type') ?></label>
-                <select class="form-select form-select-sm attendance-filter-type" aria-label="<?= gettext('Filter by event type') ?>">
+                <select class="form-select form-select-sm attendance-filter-type" aria-label="<?= gettext('Filter by Event Type') ?>">
                     <option value=""><?= gettext('All types') ?></option>
                 </select>
             </div>
             <div class="col-sm-3">
                 <label class="form-label form-label-sm mb-1"><?= gettext('From') ?></label>
-                <input type="date" class="form-control form-control-sm attendance-filter-from" aria-label="<?= gettext('From date') ?>">
+                <input type="date" class="form-control form-control-sm attendance-filter-from" aria-label="<?= gettext('From Date') ?>">
             </div>
             <div class="col-sm-3">
                 <label class="form-label form-label-sm mb-1"><?= gettext('To') ?></label>
-                <input type="date" class="form-control form-control-sm attendance-filter-to" aria-label="<?= gettext('To date') ?>">
+                <input type="date" class="form-control form-control-sm attendance-filter-to" aria-label="<?= gettext('To Date') ?>">
             </div>
             <div class="col-sm-2">
                 <button type="button" class="btn btn-sm btn-outline-secondary w-100 attendance-filter-clear">
