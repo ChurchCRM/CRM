@@ -6,10 +6,13 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
@@ -19,6 +22,7 @@ use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Emails\notifications\DepositPostedEmail;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 
 class DepositService {
     /**
@@ -93,18 +97,32 @@ class DepositService {
             if (DateTimeUtils::parseIsoDate($depositDate) === '') {
                 throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
             }
-            $wasClosed = $deposit->getClosed();
-            $deposit
-                ->setDate($depositDate)
-                ->setComment($depositComment)
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setClosed(intval($depositClosed));
-            $deposit->save();
-            if (!$wasClosed && $depositClosed && SystemConfig::getBooleanValue('bEnableDepositPostedNotification')) {
-                $toAddress = SystemConfig::getValue('sToEmailAddress');
-                if (!empty($toAddress)) {
-                    $email = new DepositPostedEmail([$toAddress], $deposit, $this->getDepositTotal($iDepositSlipID));
-                    $email->send();
+            $connection = Propel::getWriteConnection(DepositTableMap::DATABASE_NAME);
+            $closing = $connection->transaction(function () use ($deposit, $iDepositSlipID, $depositType, $depositDate, $depositComment, $depositClosed, $connection): bool {
+                // Only the request whose write moves the stored row from open to closed
+                // announces it, so two saves of the same open deposit fire the hook once.
+                $closing = $depositClosed && DepositQuery::create()
+                    ->filterById($iDepositSlipID)
+                    ->filterByClosed(false)
+                    ->update(['Closed' => true], $connection) === 1;
+                $deposit
+                    ->setType($depositType)
+                    ->setDate($depositDate)
+                    ->setComment($depositComment)
+                    ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
+                    ->setClosed(intval($depositClosed));
+                $deposit->save($connection);
+
+                return $closing;
+            });
+            if ($closing) {
+                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
+                if (SystemConfig::getBooleanValue('bEnableDepositPostedNotification')) {
+                    $toAddress = SystemConfig::getValue('sToEmailAddress');
+                    if (!empty($toAddress)) {
+                        $email = new DepositPostedEmail([$toAddress], $deposit, $this->getDepositTotal($iDepositSlipID));
+                        $email->send();
+                    }
                 }
             }
         } else {
@@ -184,6 +202,9 @@ class DepositService {
 
     public function createDeposit(string $depositType, string $depositComment, string $depositDate): Deposit
     {
+        if (DateTimeUtils::parseIsoDate($depositDate) === '') {
+            throw new \InvalidArgumentException(gettext('Invalid deposit date.'));
+        }
         $deposit = new Deposit();
         $deposit->setType($depositType);
         $deposit->setComment(InputUtils::sanitizeAndEscapeText($depositComment));

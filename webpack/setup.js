@@ -14,9 +14,9 @@ function getModal(id) {
 
 const i18next = require("i18next");
 window.i18next = i18next;
-// Setup has no locale files yet; with no resources each key renders as its English text.
+const renderedLanguage = document.documentElement.lang;
 i18next.init({
-  lng: "en",
+  lng: renderedLanguage,
   resources: {},
   nsSeparator: false,
   keySeparator: false,
@@ -502,17 +502,26 @@ window.moment = moment;
     }).always(checkIntegrity);
   }
 
-  const DB_CONNECTION_FIELDS = ["DB_SERVER_NAME", "DB_SERVER_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"];
-  const INSTALL_LABEL = () => i18next.t("Install ChurchCRM");
+  const SETUP_VALUE_FIELDS = [
+    "DB_SERVER_NAME",
+    "DB_SERVER_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "URL",
+    "ROOT_PATH",
+  ];
+  const installButton = document.getElementById("submit-setup");
+  const installLabel = installButton?.textContent.trim();
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
 
   function setInstalling(installing) {
     installInFlight = installing;
-    const button = document.getElementById("submit-setup");
-    button.disabled = installing;
-    button.textContent = installing ? i18next.t("Connecting to your database…") : INSTALL_LABEL();
+    installButton.disabled = installing;
+    document.getElementById("LOCALE").disabled = installing;
+    installButton.textContent = installing ? installButton.dataset.connectingLabel : installLabel;
   }
 
   const FIELDS_FOR_FAILURE = {
@@ -622,23 +631,27 @@ window.moment = moment;
 
   document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("setup-form");
+    if (!form) return;
 
-    // Prevent form submission (we handle it via AJAX)
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      return false;
+    document.getElementById("LOCALE").addEventListener("change", () => {
+      form.submit();
     });
 
-    for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH", "LOCALE"]) {
+    // Reserve full-page form submission for the language selector.
+    form.addEventListener("submit", (event) => event.preventDefault());
+
+    for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
 
-    document.getElementById("toggle-db-password").addEventListener("click", (event) => {
+    const passwordToggle = document.getElementById("toggle-db-password");
+    const showPasswordLabel = passwordToggle.textContent;
+    passwordToggle.addEventListener("click", () => {
       const field = document.getElementById("DB_PASSWORD");
       const showing = field.type === "text";
       field.type = showing ? "password" : "text";
-      event.currentTarget.textContent = showing ? i18next.t("Show") : i18next.t("Hide");
-      event.currentTarget.setAttribute("aria-pressed", String(!showing));
+      passwordToggle.textContent = showing ? showPasswordLabel : passwordToggle.dataset.hideLabel;
+      passwordToggle.setAttribute("aria-pressed", String(!showing));
     });
 
     document.getElementById("URL").addEventListener("input", (event) => {
@@ -652,7 +665,13 @@ window.moment = moment;
       }
     });
 
-    // Initialize prerequisite checks - integrity check will run after prerequisites load
-    checkPrerequisites();
+    const renderedLocale = renderedLanguage.replaceAll("-", "_");
+    if (renderedLocale === "en_US") {
+      checkPrerequisites();
+    } else {
+      $.getJSON(`${rootPath}/locale/i18n/${renderedLocale}.json`)
+        .done((translations) => i18next.addResourceBundle(renderedLanguage, "translation", translations))
+        .always(checkPrerequisites);
+    }
   });
 })();

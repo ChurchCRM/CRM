@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 21:18+0000\n"
+"POT-Creation-Date: 2026-12-03 02:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -815,6 +815,9 @@ msgid "A schedule that staffs one event cannot follow other events; delete it an
 msgstr ""
 
 msgid "A selected family no longer exists."
+msgstr ""
+
+msgid "A shared email address can't be used to sign in to the member portal"
 msgstr ""
 
 msgid "A signature image is not a secure digital signature."
@@ -8791,6 +8794,9 @@ msgstr ""
 msgid "Home Phone"
 msgstr ""
 
+msgid "Home page opens"
+msgstr ""
+
 msgid "Home/Work Phone Format"
 msgstr ""
 
@@ -9140,9 +9146,6 @@ msgid ""
 "5. Consider encrypting sensitive backups with external tools before uploading"
 msgstr ""
 
-msgid "Important: Failed transactions will be deleted permanently when the deposit slip is closed."
-msgstr ""
-
 msgid "Imported from CSV"
 msgstr ""
 
@@ -9442,6 +9445,9 @@ msgid "Invalid date format for rangeStart or rangeEnd"
 msgstr ""
 
 msgid "Invalid day of the week"
+msgstr ""
+
+msgid "Invalid deposit date."
 msgstr ""
 
 msgid "Invalid endpoint URL. Must be a full URL starting with https://"
@@ -13502,6 +13508,9 @@ msgstr ""
 msgid "Personal Work/Other Email"
 msgstr ""
 
+msgid "Personal email addresses shared by more than one person"
+msgstr ""
+
 #. Context: countries
 msgid "Peru (Perú)"
 msgstr ""
@@ -15693,6 +15702,9 @@ msgstr ""
 msgid "Select the type of record this property applies to"
 msgstr ""
 
+msgid "Select two people to merge"
+msgstr ""
+
 msgid "Select type (optional)"
 msgstr ""
 
@@ -16241,6 +16253,9 @@ msgid "Sign-in and devices"
 msgstr ""
 
 msgid "Sign-in and security"
+msgstr ""
+
+msgid "Sign-in choices"
 msgstr ""
 
 msgid "Sign-in could not be disabled."
@@ -20578,6 +20593,9 @@ msgstr ""
 msgid "Where the dates come from"
 msgstr ""
 
+msgid "Where the site address takes someone who is signed out, while member sign-in is on. With member sign-in off it shows the sign-in choices."
+msgstr ""
+
 msgid "Where we reach you"
 msgstr ""
 
@@ -20767,9 +20785,6 @@ msgid "Yesterday"
 msgstr ""
 
 msgid "You"
-msgstr ""
-
-msgid "You are about to add a new deposit without a comment"
 msgstr ""
 
 msgid "You are about to delete the profile photo, this procedure is irreversible."
