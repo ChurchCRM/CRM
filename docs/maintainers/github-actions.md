@@ -74,6 +74,44 @@ Publishing the draft is a person's click. That `release: published` event then s
 
 Composite actions in `.github/actions/`: `checkout-node-npm` (Node from `.nvmrc`, cached `npm ci`), `composer-install` (PHP 8.4, cached Composer), `wait-for-server` (poll a URL), `run-cypress-tests` (Cypress with JUnit and debug artifacts).
 
+## i7 self-hosted runner pilot
+
+[The pilot](https://github.com/ChurchCRM/CRM/issues/12481) is blocked on runner access policy. GitHub warns that a repository-level runner on a public repository can receive jobs from fork pull requests. A condition in a trusted workflow governs that workflow's jobs. The runner label and the repository's first-time-contributor approval policy cannot enforce a repository-wide ban on PR jobs. Keep the runner unregistered until GitHub enforces access to specific trusted workflow refs and the maintainer approves a registration scope that supports that policy. GitHub documents workflow allowlists for organization and enterprise runner groups. [GitHub runner access policy](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access)
+
+Once runner access can be restricted, apply a positive event allowlist before any local job is assigned. The full suite, now `build-test-full.yml`, covers schedules, release-branch pushes, release publication and manual dispatch. Quick CI covers pushes to `refs/heads/master` and manual dispatch. A dispatch can select a branch or tag, and a release run uses its tag, so local routing also needs to validate the checked-out ref against the trusted refs. Apply the same policy inside `test-root-suite.yml` for the jobs it runs on behalf of quick CI. Select the eventual runner by `self-hosted` and `crm-local` so another approved host can join by adding the custom label.
+
+### Runner portability
+
+| Jobs | Native macOS finding |
+|---|---|
+| Quick `lint` and full `php-integration-mariadb` | GitHub Actions service containers require a Linux runner. A macOS Docker VM does not meet the runner OS check. These jobs stay hosted unless moved to a Linux runner or the database bootstrap is rewritten and verified. [GitHub runner requirements](https://docs.github.com/en/actions/reference/runners/self-hosted-runners#requirements-for-self-hosted-runner-machines) |
+| Both `build` jobs | The image builds and saves need Docker. The pinned PHP setup action lists macOS 14 and newer for self-hosted runners. Native Ventura needs a preinstalled PHP and Composer toolchain, including the extensions in `composer-install`. Install Node from `.nvmrc`. [Pinned PHP setup requirements](https://github.com/shivammathur/setup-php/tree/f3e473d116dcccaddc5834248c87452386958240#self-hosted-runners) |
+| Cypress root, subdirectory, setup wizard, locale and upgrade jobs | Each starts Compose and runs Cypress Electron on the runner. Verify headless Electron under the service account and writable bind mounts for the container user `1001:121`. The `/var/www/html` paths in Compose are inside Linux containers. Keep the web and database ports inside the runner VM to avoid lane port conflicts. |
+| Full `changes` and both summaries | Provision `gh` and Node on the service PATH. Their scripts use the job token for the Actions API. |
+
+The repository's job steps have no native `apt` installs. Package installation inside a Dockerfile still runs in Linux. The shell steps use Bash and basic utilities. The main differences to verify under launchd are the service PATH, PHP and browser dependencies, and Docker bind mounts.
+
+Lima 2.3 was tested on the Intel host with an Ubuntu 24.04 guest configured for two vCPUs, 4 GiB RAM, and no host mounts or automatic port forwarding. The image download was too slow to finish during the test. Lima also warned that Linux 6.12 and newer require macOS 15.5 or newer for VZ on Intel. Test VZ with a supported guest kernel, or test QEMU with hardware acceleration. Boot time, idle cost and workload overhead remain unmeasured. [Lima Intel VZ compatibility](https://github.com/lima-vm/lima/issues/3334)
+
+### Isolation and coexistence
+
+The i7 currently has no dedicated runner account. A macOS administrator must provision a non-admin account and a launchd service under that identity. Verify the account cannot read operator credentials or lane workspaces. Give it an independent Docker daemon with a starting VM budget of two vCPUs and 4 GiB, then measure contention before tuning. For an Ubuntu guest, use a private guest filesystem with host mounts and forwarding disabled.
+
+Configure a host-managed post-job hook using `ACTIONS_RUNNER_HOOK_JOB_COMPLETED` to remove the job workspace and Compose state on the runner's dedicated daemon. Verify cleanup after a failed or cancelled job and check for leftovers on service startup. [GitHub job hooks](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/run-scripts)
+
+An ephemeral runner deregisters after one job. The two workflows need a fresh registration for each job and shard, so a single persistent launchd service alone cannot sustain ephemeral mode. Use ephemeral runners when an external supervisor can register fresh instances without putting the registration credential in the job account. Forward diagnostics before destroying the instance. [GitHub ephemeral runners](https://docs.github.com/en/actions/reference/runners/self-hosted-runners#ephemeral-runners-for-autoscaling)
+
+### Hosted timing baseline
+
+| Metric | Sample | Median | Range |
+|---|---|---|---|
+| Scheduled full-suite elapsed time | Eight successful first attempts, November 27 to December 3, 2026, under the former `build-test-nightly.yml` name | 39m 42s | 31m 38s to 70m 27s |
+| Master quick time in queue for the first job to start | Eight successful first attempts, December 3, 2026 | 3s | 2s to 4s |
+
+Measure elapsed time from `run_started_at` to the last successful job's `completed_at` and exclude scheduled runs that skip the suite. Measure queue time from the first job's `created_at` to its `started_at`. Both samples predate the workflow changes in [#12469](https://github.com/ChurchCRM/CRM/pull/12469). Refresh the hosted baseline before switching. [Newest sampled full run](https://github.com/ChurchCRM/CRM/actions/runs/47116629856), [newest sampled quick run](https://github.com/ChurchCRM/CRM/actions/runs/47187452260)
+
+After seven days on the pilot, report both measures on the issue with the sample size and run links. Record lane contention, runner downtime, skipped or cancelled runs, and outstanding portability work. Measure the guest's idle cost and elapsed time for the same workload and commit before switching to a VM.
+
 ## Chains and why they do not loop
 
 The locale chains and their merge table are in [locale-pipeline.md](locale-pipeline.md#why-it-does-not-loop).
