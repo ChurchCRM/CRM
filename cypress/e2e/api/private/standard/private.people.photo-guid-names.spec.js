@@ -3,8 +3,8 @@
 import { recordGuid } from "../../../../support/photo-guid-fixtures";
 
 /**
- * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png, and a
- * photo still stored under the legacy {id}.ext name keeps showing until #12156 renames it.
+ * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png. A request
+ * for a photo still stored as {id}.ext copies it to the GUID name and removes the old file.
  *
  * The dev and test compose profiles bind-mount cypress/data/images/people and
  * cypress/data/images/family as Images/Person and Images/Family, so this spec reads and
@@ -17,9 +17,6 @@ describe("API Private Photo - GUID file names", () => {
     const UPLOAD_PERSON = 29;
     const LEGACY_PERSON = 31;
     const UPLOAD_FAMILY = 7;
-    // Tracked legacy-named fixtures: person 1 is 1.jpg and family 42 is 42.jpg. Only read here.
-    const TRACKED_LEGACY_PERSON = 1;
-    const TRACKED_LEGACY_FAMILY = 42;
     const PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
     const PNG_DATA_URL = `data:image/png;base64,${PNG_BASE64}`;
 
@@ -62,15 +59,19 @@ describe("API Private Photo - GUID file names", () => {
         expectPhoto("family", UPLOAD_FAMILY);
     });
 
-    it("keeps showing photos stored under the legacy record-id name", () => {
-        expectPhoto("person", TRACKED_LEGACY_PERSON);
-        expectPhoto("family", TRACKED_LEGACY_FAMILY);
-
+    it("renames a legacy photo to the record GUID when the photo is requested", () => {
         writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
-        expectPhoto("person", LEGACY_PERSON);
         cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
             expect(response.body.hasPhoto).to.eq(true);
         });
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("exist");
+
+        expectPhoto("person", LEGACY_PERSON);
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+        });
+        expectPhoto("person", LEGACY_PERSON);
         cy.visit(`/people/view/${LEGACY_PERSON}`);
         cy.get("#view-larger-image-btn").should("exist");
     });

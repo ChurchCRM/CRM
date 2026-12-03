@@ -5,6 +5,7 @@ namespace ChurchCRM\dto;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\ImageSupportUtils;
+use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Photo class handles uploaded photos for Person and Family entities.
@@ -37,8 +38,8 @@ class Photo
     private bool $hasUploadedPhoto = false;
 
     /**
-     * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). Files that still carry
-     * the legacy {id}.ext name are found as a fallback until they are renamed (#12156).
+     * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). A file that still
+     * carries the legacy {id}.ext name is served, and the request copies it to the GUID name.
      *
      * @param string|null $guid the record's GUID when the caller already has it; looked up otherwise
      */
@@ -159,20 +160,96 @@ class Photo
      */
     public function getPhotoBytes(): string
     {
-        if (!$this->hasUploadedPhoto || !$this->photoURI) {
+        $this->adoptLegacyName();
+        if (!$this->hasUploadedPhoto || $this->photoURI === null || !is_file($this->photoURI)) {
+            $this->findUploadedPhoto();
+        }
+        if (!$this->hasUploadedPhoto || $this->photoURI === null || !is_file($this->photoURI)) {
             throw new \Exception('No uploaded photo exists for this entity');
         }
-        
-        if (!file_exists($this->photoURI)) {
-            throw new \Exception("Photo file not found: " . $this->photoURI);
-        }
-        
+
         $content = file_get_contents($this->photoURI);
         if ($content === false) {
             throw new \Exception("Failed to read photo file: " . $this->photoURI);
         }
 
         return $content;
+    }
+
+    /**
+     * A request found {id}.ext. Copy it to {guid}.ext and remove the old file only after the
+     * copy matches, so a failed copy leaves the photo where it was.
+     */
+    private function adoptLegacyName(): void
+    {
+        if ($this->guid === null || $this->photoURI === null || !is_file($this->photoURI)) {
+            return;
+        }
+
+        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        $legacyPrefix = $directory . $this->id . '.';
+        if (!str_starts_with($this->photoURI, $legacyPrefix)) {
+            $this->removeLegacyFiles();
+
+            return;
+        }
+
+        $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
+        if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+            return;
+        }
+
+        $target = $directory . $this->guid . '.' . $extension;
+        $legacy = $this->photoURI;
+        if (!is_file($target) && !$this->copyVerified($legacy, $target)) {
+            return;
+        }
+        if (!is_file($target)) {
+            return;
+        }
+
+        if (is_file($legacy) && !unlink($legacy)) {
+            return;
+        }
+        $this->photoURI = $target;
+        $this->hasUploadedPhoto = true;
+        $this->removeLegacyFiles();
+        LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
+            'type' => $this->photoType,
+            'id' => $this->id,
+        ]);
+    }
+
+    private function copyVerified(string $source, string $target): bool
+    {
+        $temporary = $target . '.' . getmypid() . '.tmp';
+        if (!copy($source, $temporary)) {
+            @unlink($temporary);
+
+            return false;
+        }
+
+        $copied = is_file($temporary)
+            && filesize($temporary) === filesize($source)
+            && hash_file('sha256', $temporary) === hash_file('sha256', $source);
+        if (!$copied || !rename($temporary, $target)) {
+            @unlink($temporary);
+
+            return false;
+        }
+
+        return is_file($target);
+    }
+
+    private function removeLegacyFiles(): void
+    {
+        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $extension) {
+            $legacy = $directory . $this->id . '.' . $extension;
+            if (is_file($legacy)) {
+                unlink($legacy);
+            }
+        }
     }
 
     public function getPhotoContentType(): ?string
