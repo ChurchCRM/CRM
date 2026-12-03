@@ -15,6 +15,9 @@ $discussionsUrl = $sDiscussionsUrl ?? 'https://github.com/ChurchCRM/CRM/discussi
              data-discussions-url="<?= InputUtils::escapeAttribute($discussionsUrl) ?>"
              data-count-label="<?= InputUtils::escapeAttribute(gettext('Ideas waiting for your review')) ?>"
              data-vote-label="<?= InputUtils::escapeAttribute(gettext('Review and vote')) ?>"
+             data-voting-heading="<?= InputUtils::escapeAttribute(gettext("Help us choose what's next")) ?>"
+             data-selected-heading="<?= InputUtils::escapeAttribute(gettext('Selected for build')) ?>"
+             data-see-work="<?= InputUtils::escapeAttribute(gettext('See the work')) ?>"
              data-empty="<?= InputUtils::escapeAttribute(gettext('The list could not be loaded. You can still open the ideas on GitHub.')) ?>"
              data-view-all="<?= InputUtils::escapeAttribute(gettext('View all ideas')) ?>"
              data-still="">
