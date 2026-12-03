@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Portal;
 
-use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
@@ -212,15 +211,29 @@ final class PortalDirectoryService
     private static function entries(): array
     {
         $settings = self::settings();
+        $people = self::listedPeople();
+        if ($settings['fields']['photo']) {
+            Person::loadPhotoGuids($people);
+        }
         $entries = [];
         $byFamily = [];
-        foreach (self::listedPeople() as $person) {
+        foreach ($people as $person) {
             $familyId = (int) $person->getFamId();
             if ($familyId === 0) {
                 $entries[] = self::personEntry($person, $settings);
             } else {
                 $byFamily[$familyId][] = $person;
             }
+        }
+        if ($settings['fields']['photo']) {
+            $families = [];
+            foreach ($byFamily as $members) {
+                $family = $members[0]->getFamily();
+                if ($family !== null) {
+                    $families[] = $family;
+                }
+            }
+            Family::loadPhotoGuids($families);
         }
         foreach ($byFamily as $members) {
             $entries[] = count($members) === 1
@@ -304,7 +317,7 @@ final class PortalDirectoryService
             'id' => (int) $person->getId(),
             'name' => $person->getFullName(),
             'sortName' => trim($person->getLastName() . ', ' . $person->getFirstName(), ', '),
-            'photoUrl' => $fields['photo'] ? self::photoUrl('Person', (int) $person->getId()) : '',
+            'photoUrl' => $fields['photo'] ? self::photoUrl($person) : '',
             'initials' => self::initials($person),
             'address' => $fields['address'] ? self::lines($person->getResolvedAddress("\n")) : [],
             'mailingAddress' => self::mailingAddress($family, $fields),
@@ -338,7 +351,7 @@ final class PortalDirectoryService
                 ? (string) $family->getName()
                 : sprintf('%s, %s', $family->getName(), implode(' ' . gettext('and') . ' ', $partners)),
             'sortName' => (string) $family->getName(),
-            'photoUrl' => $fields['photo'] ? self::photoUrl('Family', (int) $family->getId()) : '',
+            'photoUrl' => $fields['photo'] ? self::photoUrl($family) : '',
             'initials' => mb_strtoupper(mb_substr((string) $family->getName(), 0, 1)),
             'address' => $fields['address'] ? self::lines(Family::formatAddressBlock($family->getPrimaryAddressParts())) : [],
             'mailingAddress' => self::mailingAddress($family, $fields),
@@ -362,7 +375,7 @@ final class PortalDirectoryService
             'id' => (int) $person->getId(),
             'name' => $person->getFullName(),
             'initials' => self::initials($person),
-            'photoUrl' => $fields['photo'] ? self::photoUrl('Person', (int) $person->getId()) : '',
+            'photoUrl' => $fields['photo'] ? self::photoUrl($person) : '',
             'birthday' => self::birthday($person, $settings['birthday']),
             'homePhone' => $personalPhone === $entryHomePhone ? '' : $personalPhone,
             'workPhone' => $fields['workPhone'] ? trim((string) $person->getWorkPhone()) : '',
@@ -452,14 +465,15 @@ final class PortalDirectoryService
         return array_values(array_filter(explode("\n", $block), static fn (string $line): bool => trim($line) !== ''));
     }
 
-    private static function photoUrl(string $type, int $id): string
+    private static function photoUrl(Person|Family $record): string
     {
-        $photo = new Photo($type, $id);
+        $photo = $record->getPhoto();
         if (!$photo->hasUploadedPhoto()) {
             return '';
         }
 
-        $url = SystemURLs::getRootPath() . '/api/portal/directory/' . strtolower($type) . '/' . $id . '/photo';
+        $type = $record instanceof Person ? 'person' : 'family';
+        $url = SystemURLs::getRootPath() . '/api/portal/directory/' . $type . '/' . $record->getId() . '/photo';
         $version = $photo->getPhotoModifiedTime();
 
         return $version ? $url . '?v=' . $version : $url;
