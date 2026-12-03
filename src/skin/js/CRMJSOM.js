@@ -640,14 +640,34 @@ window.CRM.dashboard = {
       return;
     }
 
-    items.forEach((item) => {
+    const voting = items.filter((item) => item.stage !== "selected");
+    const selected = items.filter((item) => item.stage === "selected");
+
+    const appendHeading = (text) => {
+      const col = document.createElement("div");
+      col.className = "col-12";
+      const heading = document.createElement("h2");
+      heading.className = "h3 mb-0 mt-2";
+      heading.textContent = text;
+      col.append(heading);
+      list.append(col);
+    };
+
+    const appendCard = (item, isSelected) => {
       const col = document.createElement("div");
       col.className = "col-12";
       const card = document.createElement("div");
       card.className = "card h-100";
       const body = document.createElement("div");
       body.className = "card-body d-flex flex-column";
-      if (item.category) {
+      if (isSelected) {
+        if (item.statusNote) {
+          const badge = document.createElement("span");
+          badge.className = "badge bg-success align-self-start mb-2";
+          badge.textContent = item.statusNote;
+          body.append(badge);
+        }
+      } else if (item.category) {
         const badge = document.createElement("span");
         badge.className = "badge bg-primary align-self-start mb-2";
         badge.textContent = item.category;
@@ -660,16 +680,31 @@ window.CRM.dashboard = {
       summary.className = "text-body-secondary flex-fill";
       summary.textContent = item.summary || "";
       const link = document.createElement("a");
-      link.className = "btn btn-primary mt-auto";
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.href = item.discussionUrl || "#";
-      link.textContent = list.dataset.voteLabel || "";
+      if (isSelected) {
+        link.className = "btn btn-outline-primary mt-auto";
+        link.href = item.trackingUrl || "#";
+        link.textContent = list.dataset.seeWork || "";
+      } else {
+        link.className = "btn btn-primary mt-auto";
+        link.href = item.discussionUrl || "#";
+        link.textContent = list.dataset.voteLabel || "";
+      }
       body.append(title, summary, link);
       card.append(body);
       col.append(card);
       list.append(col);
-    });
+    };
+
+    if (voting.length > 0) {
+      appendHeading(list.dataset.votingHeading || "");
+      voting.forEach((item) => appendCard(item, false));
+    }
+    if (selected.length > 0) {
+      appendHeading(list.dataset.selectedHeading || "");
+      selected.forEach((item) => appendCard(item, true));
+    }
   },
 
   loadFundraiserCount: () => {
