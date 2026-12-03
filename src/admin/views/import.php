@@ -1,34 +1,57 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$root = SystemURLs::getRootPath();
 ?>
 
-<div class="container-fluid">
-    <div class="card" id="importSources">
-        <div class="list-group list-group-flush">
-            <div class="list-group-item d-flex flex-wrap align-items-center gap-2">
-                <i class="fa-solid fa-file-csv text-secondary" aria-hidden="true"></i>
-                <div class="flex-grow-1">
-                    <div class="fw-semibold"><?= gettext('Import from a Spreadsheet') ?></div>
-                    <div class="text-secondary small"><?= gettext('Upload a CSV from Excel, Google Sheets, or your previous church management system and map columns to ChurchCRM fields.') ?></div>
-                </div>
-                <div class="btn-list">
-                    <a href="<?= SystemURLs::getRootPath() ?>/admin/api/import/csv/families" class="btn btn-sm btn-outline-primary"><?= gettext('Download CSV Template') ?></a>
-                    <a href="<?= SystemURLs::getRootPath() ?>/admin/import/csv" class="btn btn-sm btn-outline-primary"><?= gettext('Import CSV') ?></a>
-                </div>
+<div class="container-fluid" id="importSources">
+    <div class="card mb-3" id="importBackup">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-database me-2" aria-hidden="true"></i><?= gettext('From ChurchInfo or another ChurchCRM server') ?></h3>
+        </div>
+        <div class="card-body">
+            <p><?= gettext('Moving your whole database? Do this first: it replaces everything on this install, including user accounts.') ?></p>
+            <ol>
+                <li><?= gettext('On the old system, create a database backup and download it.') ?></li>
+                <li><?= gettext('Upload the file here. Supported formats') ?>: .sql, .sql.gz, .tar.gz</li>
+                <li><?= gettext('The data is upgraded to this version automatically.') ?></li>
+                <li><?= gettext('Sign in with a user name and password from the old system.') ?></li>
+            </ol>
+            <div class="btn-list">
+                <a href="<?= $root ?>/admin/system/restore" class="btn btn-primary"><?= gettext('Restore a Backup') ?></a>
+                <a href="<?= InputUtils::escapeAttribute(SystemURLs::attributed('https://docs.churchcrm.io/administration/backup-restore', 'import_page')) ?>" class="btn btn-link" target="_blank" rel="noopener noreferrer"><?= gettext('Backup and restore guide') ?></a>
             </div>
-            <div class="list-group-item d-flex flex-wrap align-items-center gap-2">
-                <i class="fa-solid fa-file-invoice-dollar text-secondary" aria-hidden="true"></i>
-                <div class="flex-grow-1">
-                    <div class="fw-semibold"><?= gettext('Import Finance Records') ?></div>
-                    <div class="text-secondary small"><?= gettext('Bring in pledges or giving history after your families are in ChurchCRM.') ?></div>
-                </div>
-                <div class="btn-list">
-                    <a href="<?= SystemURLs::getRootPath() ?>/admin/import/finance" class="btn btn-sm btn-outline-primary"><?= gettext('Import Finance Records') ?></a>
-                </div>
+        </div>
+    </div>
+
+    <div class="card mb-3" id="importSpreadsheet">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-file-csv me-2" aria-hidden="true"></i><?= gettext('Import from a Spreadsheet') ?></h3>
+        </div>
+        <div class="card-body">
+            <p><?= gettext('Upload a CSV from Excel, Google Sheets, or your previous church management system and map columns to ChurchCRM fields.') ?></p>
+            <ol>
+                <li><?= gettext('Download the CSV template. It includes example families.') ?></li>
+                <li><?= gettext('Replace the examples with your own people, then upload the file and check the column mapping.') ?></li>
+            </ol>
+            <div class="btn-list">
+                <a href="<?= $root ?>/admin/import/csv" class="btn btn-primary"><?= gettext('Import CSV') ?></a>
+                <a href="<?= $root ?>/admin/api/import/csv/families" class="btn btn-outline-secondary"><?= gettext('Download CSV Template') ?></a>
             </div>
+        </div>
+    </div>
+
+    <div class="card mb-3" id="importFinance">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2" aria-hidden="true"></i><?= gettext('Import Finance Records') ?></h3>
+        </div>
+        <div class="card-body">
+            <p><?= gettext('Bring in pledges or giving history after your families are in ChurchCRM.') ?></p>
+            <a href="<?= $root ?>/admin/import/finance" class="btn btn-primary"><?= gettext('Import Finance Records') ?></a>
         </div>
     </div>
 </div>

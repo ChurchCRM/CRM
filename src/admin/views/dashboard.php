@@ -189,11 +189,11 @@ $root = SystemURLs::getRootPath();
 // [label, path, icon, description]
 $taskGroups = [
     gettext('Church setup') => [
+        [gettext('Setup Dashboard'), '/admin/setup', 'fa-list-check', gettext('Next steps, demo data, import and restore')],
         [gettext('Church Information'), '/admin/system/church-info', 'fa-church', gettext('Name, address, contact details')],
         [gettext('Localization & Formats'), '/admin/system/localization', 'fa-globe', gettext('Language, time zone, date & phone formats')],
         [gettext('Configure Email'), '/admin/email', 'fa-envelope', gettext('SMTP server for sending emails')],
-        [gettext('Add Your Data'), '/admin/import', 'fa-users', gettext('Import data from external sources')],
-        [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on', ''],
+                [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on', ''],
         [gettext('Plugins'), '/plugins/management', 'fa-plug', gettext('MailChimp, backups, and more')],
     ],
     gettext('Database') => [
@@ -214,56 +214,6 @@ $statusRows = [
 ?>
     <div class="row">
         <div class="col-lg-8">
-            <?php if (!$allDone): ?>
-            <div class="card shadow-sm border-0 mb-4 setup-progress-card">
-                <div class="card-status-top bg-primary"></div>
-                <div class="card-header py-2 d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0">
-                        <i class="fa-solid fa-list-check me-1"></i> <?= gettext('Setup Progress') ?>
-                    </h5>
-                    <small class="text-secondary"><?= $completedSteps ?>/<?= $totalSteps ?> <?= gettext('complete') ?></small>
-                </div>
-                <div class="card-body p-0">
-                    <!-- Progress bar -->
-                    <div class="progress admin-progress-thin">
-                        <div class="progress-bar bg-success" role="progressbar"
-                             style="width: <?= round(($completedSteps / $totalSteps) * 100) ?>%"
-                             aria-valuenow="<?= round(($completedSteps / $totalSteps) * 100) ?>"
-                             aria-valuemin="0"
-                             aria-valuemax="100"></div>
-                    </div>
-                    <ul class="list-group list-group-flush">
-                        <?php foreach ($setupChecklist as $step): ?>
-                        <li class="list-group-item px-3 py-2">
-                            <div class="d-flex align-items-center">
-                                <div class="me-3 admin-step-icon-box">
-                                    <?php if ($step['done']): ?>
-                                        <i class="fa-solid fa-circle-check text-success"></i>
-                                    <?php else: ?>
-                                        <i class="fa-regular fa-circle text-body-secondary"></i>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="flex-grow-1 <?= $step['done'] ? 'text-body-secondary' : '' ?>">
-                                    <span class="fw-semibold <?= $step['done'] ? '' : 'text-body' ?> fs-4">
-                                        <?= $step['label'] ?>
-                                    </span>
-                                    <?php if (!$step['done']): ?>
-                                        <br><small class="text-body-secondary"><?= $step['desc'] ?></small>
-                                    <?php endif; ?>
-                                </div>
-                                <?php if (!$step['done']): ?>
-                                <a href="<?= $step['link'] ?>" <?= strpos($step['link'], 'http') === 0 ? 'target="_blank"' : '' ?> class="btn btn-sm btn-outline-primary ms-3 flex-shrink-0">
-                                    <?= gettext('Set up') ?> <i class="fa-solid fa-arrow-right fa-xs ms-1"></i>
-                                </a>
-                                <?php endif; ?>
-                            </div>
-                        </li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            </div>
-            <?php endif; ?>
-
             <?php $columns = array_chunk($taskGroups, 1, true); ?>
             <div class="row">
                 <?php foreach ([$columns[0], $columns[1] + $columns[2]] as $column): ?>

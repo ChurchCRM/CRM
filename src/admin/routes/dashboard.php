@@ -58,9 +58,6 @@ $app->get('/setup', function (Request $request, Response $response) {
 $app->get('/', function (Request $request, Response $response) {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
-    $setupChecklist = InstallSetupService::checklist();
-    $completedSteps = count(array_filter(array_column($setupChecklist, 'done')));
-    $totalSteps     = count($setupChecklist);
     $hasEmail       = SystemConfig::hasValidMailServerSettings();
 
     // Scheduled-task health (#9724). The timer jobs only run on a page load
@@ -72,7 +69,7 @@ $app->get('/', function (Request $request, Response $response) {
     $pageArgs = [
         'sRootPath'        => SystemURLs::getRootPath(),
         'sPageTitle'       => gettext('Admin Dashboard'),
-        'sPageSubtitle'    => $completedSteps === $totalSteps ? gettext('Manage settings, users and system health') : gettext("Let's get your system set up and ready to use"),
+        'sPageSubtitle'    => gettext('Manage settings, users and system health'),
         'aBreadcrumbs'     => PageHeader::breadcrumbs([
             [gettext('Admin')],
         ]),
@@ -82,10 +79,6 @@ $app->get('/', function (Request $request, Response $response) {
             ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-user-shield'],
             ['label' => gettext('Debug'), 'url' => '/admin/system/debug', 'icon' => 'fa-bug'],
         ]),
-        'setupChecklist'   => $setupChecklist,
-        'completedSteps'   => $completedSteps,
-        'totalSteps'       => $totalSteps,
-        'allDone'          => $completedSteps === $totalSteps,
         'timerJobsStale'       => SystemService::isTimerJobsRunStale(),
         'timerJobsStaleHours'  => SystemService::getTimerJobsStaleHours(),
         'timerJobsLastRun'     => $timerJobsLastRun?->format('Y-m-d H:i:s'),

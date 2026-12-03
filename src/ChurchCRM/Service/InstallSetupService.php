@@ -68,7 +68,7 @@ class InstallSetupService
         $hasChurchInfo = $churchName !== 'Some Church' && $churchName !== ''
             && SystemConfig::getValue('sChurchAddress') !== '' && SystemConfig::getValue('sChurchEmail') !== '';
         $hasData = FamilyQuery::create()->select('Id')->findOne() !== null
-            || PersonQuery::create()->select('Id')->findOne() !== null;
+            || PersonQuery::create()->count() > 1; // the built-in admin is a person
         $hasHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         $adminUser = UserQuery::create()->filterByAdmin(true)->findOne();
         // init() is idempotent; Header.php normally calls it while the view renders.

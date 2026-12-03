@@ -5,12 +5,12 @@ use ChurchCRM\Utils\InputUtils;
 
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-$steps[] = [
+array_splice($steps, 1, 0, [[
     'done'  => false,
     'label' => gettext('Localization & Formats'),
     'desc'  => gettext('Language, time zone, date & phone formats'),
     'link'  => SystemURLs::getRootPath() . '/admin/system/localization',
-];
+]]);
 ?>
 
 <div class="container-fluid">
