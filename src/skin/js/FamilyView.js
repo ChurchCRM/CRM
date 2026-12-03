@@ -334,11 +334,11 @@ function initializeFamilyView() {
   // globally in avatar-loader.ts
 
   $("#activateDeactivate").on("click", () => {
-    const popupTitle = window.CRM.currentActive ? i18next.t("Confirm Deactivation") : i18next.t("Confirm Activation");
+    const popupTitle = window.CRM.currentActive ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const safeFamilyName = window.CRM.escapeHtml(window.CRM.currentFamilyName);
     const popupMessage = window.CRM.currentActive
-      ? `${i18next.t("Please confirm deactivation of family")}: ${safeFamilyName}`
-      : `${i18next.t("Please confirm activation of family")}: ${safeFamilyName}`;
+      ? `${i18next.t("Please confirm setting this family to inactive")}: ${safeFamilyName}`
+      : `${i18next.t("Please confirm setting this family to active")}: ${safeFamilyName}`;
 
     window.CRM.confirmAction(popupTitle, `<p class="text-danger">${popupMessage}</p>`, () => {
       window.CRM.APIRequest({

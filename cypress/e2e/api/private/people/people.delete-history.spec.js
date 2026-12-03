@@ -107,7 +107,7 @@ describe("Person deletion preserves recorded history", () => {
             })
             .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403))
             .then((response) => {
-                expect(response.body.message).to.include("Deactivate the person instead");
+                expect(response.body.message).to.include("Set the person to inactive instead");
                 expect(response.body.message).to.include("attendance");
             })
             .then(() => readDeletionRelationships(personId))
@@ -145,7 +145,7 @@ describe("Person deletion preserves recorded history", () => {
                 expect(response.body.message).to.not.include("25");
             })
             .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/family/${familyId}?deleteMembers=true`, null, 403))
-            .then((response) => expect(response.body.message).to.include("Deactivate the family instead"))
+            .then((response) => expect(response.body.message).to.include("Set the family to inactive instead"))
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200))
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/payments/family/${familyId}/list?fyid=0`, null, 200))
             .then((response) => expect(response.body.data).to.have.length(1));
@@ -187,7 +187,7 @@ describe("Person deletion preserves recorded history", () => {
                 .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403))
                 .then((response) => {
                     expect(response.body.message).to.include("volunteer service history");
-                    expect(response.body.message).to.include("Deactivate the person instead");
+                    expect(response.body.message).to.include("Set the person to inactive instead");
                 });
         });
     });
@@ -254,7 +254,7 @@ describe("Person deletion preserves recorded history", () => {
                 familyNoteIds.push(Number(response.body.note.id));
                 return cy.makePrivateAdminAPICall("DELETE", `/api/family/${familyId}?deleteMembers=true`, null, 403);
             })
-            .then((response) => expect(response.body.message).to.include("Deactivate the family instead"))
+            .then((response) => expect(response.body.message).to.include("Set the family to inactive instead"))
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200))
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200))
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/notes`, null, 200))

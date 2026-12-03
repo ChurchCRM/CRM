@@ -187,7 +187,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
                     <?php if ((string) $family->getExternalId() !== '') { ?>
-                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External Family ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
                     <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
@@ -788,7 +788,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
                 <?php } ?>
                 <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Deactivated') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
                 <?php } ?>
             </div>
         </div>

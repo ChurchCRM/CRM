@@ -113,7 +113,7 @@ describe("Secretary keeps a family's status in step with its people", () => {
                 cy.contains("Family set inactive automatically: no active members remain");
 
                 toggleOnPersonPage(family.bea);
-                readAlert("was inactive and has been reactivated");
+                readAlert("was inactive and has been set active");
                 familyIsActive(family, true);
                 personIsActive(family.ada, false);
                 familyCount().should("eq", count);
@@ -162,7 +162,7 @@ describe("Secretary keeps a family's status in step with its people", () => {
             familyIsActive(family, false);
 
             classify(family.bea, "1");
-            cy.contains("#crm-toasts", "was inactive and has been reactivated");
+            cy.contains("#crm-toasts", "was inactive and has been set active");
             familyIsActive(family, true);
         });
     });

@@ -239,7 +239,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     // External Family ID is stored as text so "007" and "0" are kept as typed.
     if (!Family::externalIdFits($sExternalId)) {
         $sExternalIdError = sprintf(
-            gettext('External Family ID can be at most %d characters. This one has %d.'),
+            gettext('External ID can be at most %d characters. This one has %d.'),
             Family::EXTERNAL_ID_MAX_LENGTH,
             mb_strlen($sExternalId, 'UTF-8')
         );

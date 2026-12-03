@@ -358,7 +358,7 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
     // External Person ID is stored as text so "007" and "0" are kept as typed.
     if (!Person::externalIdFits($sExternalId)) {
         $sExternalIdError = sprintf(
-            gettext('External Person ID can be at most %d characters. This one has %d.'),
+            gettext('External ID can be at most %d characters. This one has %d.'),
             Person::EXTERNAL_ID_MAX_LENGTH,
             mb_strlen($sExternalId, 'UTF-8')
         );
