@@ -327,6 +327,7 @@ class ExternalBackupPlugin extends AbstractPlugin
             return [
                 'success' => $copyStatus,
                 'copyStatus' => $copyStatus,
+                'exceedsUploadLimit' => $backup->ExceedsUploadLimit,
                 'message' => $copyStatus
                     ? gettext('Backup generated and copied to remote server')
                     : gettext('Backup created but failed to copy to remote server'),

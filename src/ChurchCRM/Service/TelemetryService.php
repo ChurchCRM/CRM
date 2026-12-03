@@ -724,6 +724,7 @@ class TelemetryService
             'locale'      => SystemConfig::isInitialized() ? (SystemConfig::getValue('sLanguage') ?: 'en_US') : 'en_US',
             'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+            'memory_limit_mb' => SystemService::getMemoryLimitMb(),
             'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
         ];

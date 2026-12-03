@@ -177,10 +177,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="mb-3">
                 <label><?= gettext('Backup Type') ?></label>
                 <div class="form-check">
-                    <input type="radio" id="backupType2" name="backupType" value="2" class="form-check-input" checked>
-                    <label class="form-check-label" for="backupType2">
+                    <input type="radio" id="backupType0" name="backupType" value="0" class="form-check-input" checked>
+                    <label class="form-check-label" for="backupType0">
                         <i class="fa-solid fa-file-code me-1"></i><?= gettext('Database Only') ?>
-                        <span class="badge bg-light text-dark">.sql</span>
+                        <span class="badge bg-light text-dark">.sql.gz</span>
                     </label>
                 </div>
                 <div class="form-check">
