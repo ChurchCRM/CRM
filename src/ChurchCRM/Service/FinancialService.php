@@ -167,6 +167,7 @@ class FinancialService
             ->filterByGroupKey($groupKey)
             ->leftJoinWithDonationFund()
             ->leftJoinWithFamily()
+            ->leftJoinWithDonor()
             ->find();
 
         if ($pledges->count() === 0) {
@@ -184,6 +185,8 @@ class FinancialService
                     'groupKey'        => $pledge->getGroupKey(),
                     'familyId'        => (int) $pledge->getFamId(),
                     'familyName'      => $family ? $family->getFamilyString() : '',
+                    'personId'        => $pledge->getPerId() === null ? null : (int) $pledge->getPerId(),
+                    'personName'      => $pledge->getDonor()?->getFullName(),
                     'date'            => $pledge->getDate('Y-m-d'),
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
@@ -736,7 +739,8 @@ class FinancialService
     }
 
     /**
-     * Get count of unique donor families for a fiscal year (or all time when dates are null).
+     * Count of donors for a fiscal year (or all time when dates are null): each
+     * family once, plus each person who gave with no family. Anonymous gifts are not counted.
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
@@ -750,7 +754,10 @@ class FinancialService
             $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
         }
         return $query
-            ->addAsColumn('FamilyCount', 'COUNT(DISTINCT ' . PledgeTableMap::COL_PLG_FAMID . ')')
+            ->addAsColumn('FamilyCount', 'COUNT(DISTINCT CASE'
+                . ' WHEN ' . PledgeTableMap::COL_PLG_FAMID . ' IS NOT NULL THEN CONCAT(\'f\', ' . PledgeTableMap::COL_PLG_FAMID . ')'
+                . ' WHEN ' . PledgeTableMap::COL_PLG_PERID . ' IS NOT NULL THEN CONCAT(\'p\', ' . PledgeTableMap::COL_PLG_PERID . ')'
+                . ' END)')
             ->select(['FamilyCount'])
             ->findOne();
     }
