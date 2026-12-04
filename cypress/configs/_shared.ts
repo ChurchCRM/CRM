@@ -107,6 +107,55 @@ function refuseUnlisted({ spec, fixture, sql, upgradeBlock = false }: { spec?: s
   }
 }
 
+// Held between steps of a spec, so it cannot use a per-query connection.
+let rebuildPause: any = null;
+const REBUILD_LOCK = "CONCAT('churchcrm-rebuild-', SHA1(DATABASE()))";
+
+async function openRebuildPause() {
+  await rebuildTasks['rebuild:resume']();
+  rebuildPause = await openDbConnection(false);
+  return rebuildPause;
+}
+
+/** Pauses a database rebuild so a spec can request pages while it is in flight. Changes no data. */
+export const rebuildTasks = {
+  /** The next reset or restore stops when it reaches DROP TABLE config_cfg. */
+  async 'rebuild:stall'() {
+    const connection = await openRebuildPause();
+    await connection.query('START TRANSACTION');
+    await connection.query('SELECT 1 FROM config_cfg LIMIT 1');
+    return null;
+  },
+  async 'rebuild:waitUntilStarted'() {
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const [rows] = await rebuildPause.query(`SELECT IS_USED_LOCK(${REBUILD_LOCK}) AS holder`);
+      if (rows[0].holder !== null) {
+        return null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error('rebuild:waitUntilStarted: no request took the rebuild lock within 30 seconds');
+  },
+  /** Stands in for a rebuild that is running. */
+  async 'rebuild:hold'() {
+    const connection = await openRebuildPause();
+    const [rows] = await connection.query(`SELECT GET_LOCK(${REBUILD_LOCK}, 0) AS taken`);
+    if (Number(rows[0].taken) !== 1) {
+      throw new Error('rebuild:hold: another request holds the rebuild lock');
+    }
+    return null;
+  },
+  /** Closing the connection ends its transaction and frees its lock. */
+  async 'rebuild:resume'() {
+    if (rebuildPause) {
+      const connection = rebuildPause;
+      rebuildPause = null;
+      await closeDbConnection(connection);
+    }
+    return null;
+  }
+};
+
 export const dbTasks = {
   async 'passwordReset:race'({ url, password }: { url: string; password: string }) {
     const sessions = await Promise.all([0, 1].map(async () => {
@@ -525,7 +574,7 @@ export function setupCommonNodeEvents(on: any, config: any) {
 
   // Every task must be registered in a single on('task', ...) call — a second
   // registration replaces the first rather than merging with it.
-  const tasks: Record<string, any> = { ...dbTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks };
+  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks };
 
   // Register download verification tasks if available
   try {
