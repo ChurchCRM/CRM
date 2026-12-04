@@ -5,8 +5,8 @@ describe("An administrator records the church's own member numbers", () => {
     let customFieldId;
     let importFamilyId;
 
-    const peopleByFirstName = () =>
-        cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
+    const peopleByFirstName = (surname = lastName) =>
+        cy.request(`/api/persons/search/${surname}`).then(({ body }) => {
             const people = {};
             body.forEach(({ objid }) => {
                 cy.request(`/api/person/${objid}`).then(({ body: person }) => {
@@ -130,7 +130,7 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("names the row and column of an over-limit External Person ID in a CSV and imports nothing", () => {
-        const multibyteFifty = "名".repeat(50);
+        const multibyteFifty = "番".repeat(50);
         const rows = (thirdRowId) =>
             [
                 "FirstName,LastName,Member Code",
@@ -147,7 +147,7 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get("#personExternalId").should("contain.text", "0042");
 
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
-        uploadCsv("over-limit.csv", `${rows(`${multibyteFifty}名`)}\n`);
+        uploadCsv("over-limit.csv", `${rows(`${multibyteFifty}番`)}\n`);
         cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
         cy.get("#execute-import").click();
 
@@ -188,37 +188,38 @@ describe("An administrator records the church's own member numbers", () => {
 
     it("updates the same people and keeps their household when a CSV is imported again", () => {
         const headers = "FirstName,LastName,ExternalPersonID,FamilyID,Email";
-        const primaryId = `000${lastName}-1`;
-        const secondaryId = `000${lastName}-2`;
+        const householdName = `${lastName}House`;
+        const primaryId = `000${householdName}-1`;
+        const secondaryId = `000${householdName}-2`;
         const originalEmail = "csv-reimport@example.com";
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
 
         uploadCsv("household.csv", [
             headers,
-            `Original,${lastName},${primaryId},household,${originalEmail}`,
-            `Sibling,${lastName},${secondaryId},household,`,
+            `Original,${householdName},${primaryId},household,${originalEmail}`,
+            `Sibling,${householdName},${secondaryId},household,`,
         ].join("\n"));
         cy.get("#execute-import").click();
         cy.wait("@execute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should("have.text", "2");
         cy.get("#summary-families").should("have.text", "1");
 
-        peopleByFirstName().then(({ Original, Sibling }) => {
+        peopleByFirstName(householdName).then(({ Original, Sibling }) => {
             importFamilyId = Original.FamId;
             expect(importFamilyId).to.be.greaterThan(0);
             expect(Sibling.FamId).to.eq(importFamilyId);
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
             uploadCsv("revised-household.csv", [
                 headers,
-                `Renamed,${lastName},${primaryId},household,`,
-                `Sibling,${lastName},${secondaryId},household,`,
+                `Renamed,${householdName},${primaryId},household,`,
+                `Sibling,${householdName},${secondaryId},household,`,
             ].join("\n"));
             cy.get("#execute-import").click();
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-imported").should("have.text", "0");
             cy.get("#summary-updated").should("have.text", "2");
             cy.get("#summary-families").should("have.text", "0");
-            cy.request(`/api/persons/search/${lastName}`).its("body").should((matches) => {
+            cy.request(`/api/persons/search/${householdName}`).its("body").should((matches) => {
                 expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
             });
             cy.request(`/api/person/${Original.Id}`).its("body").should("include", {
