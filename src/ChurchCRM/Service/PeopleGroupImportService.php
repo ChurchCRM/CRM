@@ -49,7 +49,9 @@ final class PeopleGroupImportService
                 continue;
             }
             $name = $first . ' ' . $last;
-            $externalId = InputUtils::sanitizeText(trim((string) ($row[$columns['ExternalPersonID']] ?? '')));
+            $externalId = isset($columns['ExternalPersonID'])
+                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
+                : '';
             if ($externalId === '') {
                 $key = ImportPersonMatcher::nameKey($name);
                 $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
