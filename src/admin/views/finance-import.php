@@ -102,7 +102,7 @@ $revision = $draft['revision'] ?? '';
                     case 2: ?>
                         <p><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
                         <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Giving Detail, Date and Amount describe the gift. Category or Campaign can identify the fund. Add a column with ChurchCRM envelope numbers or family names if needed.') ?></p>
+                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
                         <?php endif; ?>
                         <?php if ($draft['mode'] !== 'Payment'): ?>
                             <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
@@ -165,7 +165,7 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 4: ?>
                         <?php $unmatched = count(array_keys($draft['matches'], null, true)); ?>
-                        <p><?= gettext('ChurchCRM looks for a unique envelope number first, then an exact family name. For each unresolved record, choose an existing family or skip it.') ?></p>
+                        <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
                         <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
                         <?php if ($unmatched > 0): ?>
                             <datalist id="finance-family-options">
