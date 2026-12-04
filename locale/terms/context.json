@@ -1,0 +1,14 @@
+{
+  "Another database rebuild is already running. Try again shortly.": [
+    "src/ChurchCRM/Utils/SchemaRebuildLock.php:41"
+  ],
+  "Another import is running. Please try again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:47"
+  ],
+  "ChurchCRM is getting ready": [
+    "src/errors/template.php:324"
+  ],
+  "This takes a moment. This page will continue on its own.": [
+    "src/errors/template.php:325"
+  ]
+}
