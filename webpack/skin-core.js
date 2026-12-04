@@ -12,8 +12,8 @@
 
 // jQuery, moment, Inputmask, date pickers, DataTables, bootbox, i18next, JustValidate.
 import "./vendor-globals";
-import "../src/skin/js/Footer.js";
 import "./locale-loader";
+import "../src/skin/js/Footer.js";
 
 // Import ApexCharts - Tabler-recommended charting library (replacing Chart.js)
 import ApexCharts from "apexcharts";
