@@ -116,16 +116,24 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <?php if (!$rosterImport): ?>
     <div class="card-body">
-        <div class="row text-center">
-            <div class="col-4">
+        <div class="row row-cols-2 row-cols-md-4 g-2 text-center">
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
-                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('People') ?></h3>
+                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('Added') ?></h3>
                         <div class="h2 m-0 text-success" id="summary-imported">0</div>
                     </div>
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col">
+                <div class="card-sm">
+                    <div class="card-body">
+                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('Updated') ?></h3>
+                        <div class="h2 m-0 text-success" id="summary-updated">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
                         <h3 class="card-title"><i class="fa-solid fa-house-user me-2 text-primary"></i><?= gettext('Families') ?></h3>
@@ -133,7 +141,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
                         <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation me-2 text-warning"></i><?= gettext('Skipped') ?></h3>

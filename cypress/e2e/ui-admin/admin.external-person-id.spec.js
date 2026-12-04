@@ -3,6 +3,7 @@
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
     let customFieldId;
+    let importFamilyId;
 
     const peopleByFirstName = () =>
         cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
@@ -16,7 +17,7 @@ describe("An administrator records the church's own member numbers", () => {
         });
 
     const uploadCsv = (fileName, csv) => {
-        cy.visit("admin/import/people");
+        cy.visit("/admin/import/people");
         // A submit before the page binds its handler posts the form natively.
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -34,6 +35,9 @@ describe("An administrator records the church's own member numbers", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
             cy.cleanupPeople(body.map((hit) => hit.objid));
         });
+        if (importFamilyId) {
+            cy.cleanupFamilies([importFamilyId]);
+        }
         if (customFieldId) {
             cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${customFieldId}`, null, 200);
         }
@@ -180,6 +184,50 @@ describe("An administrator records the church's own member numbers", () => {
     it("auto-maps the template column", () => {
         uploadCsv("external-ids-header.csv", "FirstName,LastName,ExternalPersonID\n");
         cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
+    });
+
+    it("updates the same people and keeps their household when a CSV is imported again", () => {
+        const headers = "FirstName,LastName,ExternalPersonID,FamilyID,Email";
+        const primaryId = `000${lastName}-1`;
+        const secondaryId = `000${lastName}-2`;
+        const originalEmail = "csv-reimport@example.com";
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("household.csv", [
+            headers,
+            `Original,${lastName},${primaryId},household,${originalEmail}`,
+            `Sibling,${lastName},${secondaryId},household,`,
+        ].join("\n"));
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "2");
+        cy.get("#summary-families").should("have.text", "1");
+
+        peopleByFirstName().then(({ Original, Sibling }) => {
+            importFamilyId = Original.FamId;
+            expect(importFamilyId).to.be.greaterThan(0);
+            expect(Sibling.FamId).to.eq(importFamilyId);
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("revised-household.csv", [
+                headers,
+                `Renamed,${lastName},${primaryId},household,`,
+                `Sibling,${lastName},${secondaryId},household,`,
+            ].join("\n"));
+            cy.get("#execute-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "2");
+            cy.get("#summary-families").should("have.text", "0");
+            cy.request(`/api/persons/search/${lastName}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
+            });
+            cy.request(`/api/person/${Original.Id}`).its("body").should("include", {
+                FirstName: "Renamed",
+                FamId: importFamilyId,
+                Email: originalEmail,
+            });
+            cy.request(`/api/person/${Sibling.Id}`).its("body.FamId").should("eq", importFamilyId);
+        });
     });
 
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {

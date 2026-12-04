@@ -259,6 +259,7 @@ $(document).ready(() => {
         $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
+        $("#summary-updated").text(data.updated ?? 0);
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);

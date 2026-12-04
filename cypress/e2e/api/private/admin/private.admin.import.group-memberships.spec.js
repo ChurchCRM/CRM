@@ -76,15 +76,15 @@ describe("Admin API group membership imports", () => {
                 post("csv/execute", csrf, request, 400).its("success").should("eq", false);
                 post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [study], unresolved: [4] });
                 post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 4, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
+                    imported: 4, updated: 1, skipped: 1, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
                 });
             });
 
-            upload("csv", csrf, peopleCsv).then((token) => {
+            upload("csv", csrf, peopleCsv.replace("Taylor,", "TaylorUpdated,")).then((token) => {
                 const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [], unresolved: [4] });
                 post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
+                    imported: 0, updated: 4, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
                 });
             });
 
@@ -131,7 +131,7 @@ describe("Admin API group membership imports", () => {
 
             cy.request("/api/groups/").its("body").then((groups) => {
                 expect(groups.some(({ Name }) => Name === refusedGroup)).to.eq(false);
-                for (const [name, expected] of [[study, [["Casey", 1], ["Jordan", 1]]], [kitchen, [["Robin", 1]]], [sunday, [["Taylor", 2]]]]) {
+                for (const [name, expected] of [[study, [["Casey", 1], ["Jordan", 1]]], [kitchen, [["Robin", 1]]], [sunday, [["TaylorUpdated", 2]]]]) {
                     const { Id } = groups.find(({ Name }) => Name === name);
                     cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
                         expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
