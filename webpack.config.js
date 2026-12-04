@@ -190,6 +190,8 @@ module.exports = {
     'finance-dashboard': './webpack/finance-dashboard',
     'finance-deposit-editor': './webpack/finance-deposit-editor',
     'finance-deposit-search': './webpack/finance-deposit-search',
+    // The feedback page list. The nav badge stays in CRMJSOM.js.
+    'community-feedback': './webpack/community-feedback',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

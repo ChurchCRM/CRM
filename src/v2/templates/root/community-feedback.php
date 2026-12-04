@@ -82,5 +82,7 @@ $discussionsUrl = $sDiscussionsUrl ?? 'https://github.com/ChurchCRM/CRM/discussi
     </div>
 </div>
 
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/community-feedback.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
