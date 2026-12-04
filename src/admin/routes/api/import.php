@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
@@ -967,12 +968,15 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $withGroups = in_array('Group', $mapping, true);
+        $withExternalIds = in_array('ExternalPersonID', $mapping, true);
         $locked = false;
         $transaction = false;
         $groupSummary = [];
         $peopleCreated = [];
+        $writtenPersonIds = [];
 
         $imported = 0;
+        $updated = 0;
         $skipped = 0;
         // Families resolved during this import, keyed by the CSV's Family ID or,
         // for rows without one, its External Family ID.
@@ -1037,8 +1041,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $emailPolicy = new SignInEmailPolicy();
 
         try {
-            if ($withGroups) {
-                $type = csvGroupType($body);
+            $type = $withGroups ? csvGroupType($body) : null;
+            // Serialize person matching and creation across imports with and without groups.
+            if ($withGroups || $withExternalIds) {
                 GroupImportService::lock($con);
                 $locked = true;
             }
@@ -1053,6 +1058,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $groupSummary = GroupImportService::summary($plan['unresolved']);
             }
+            $people = $withExternalIds && empty($plan['personMatches']) ? new ImportPersonMatcher($con) : null;
 
             foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
@@ -1098,19 +1104,35 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
                 $line = $offset + 1;
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
-                $personId = $withGroups ? ($plan['personMatches'][$line] ?? null) : null;
-                if ($personId !== null) {
-                    if ($personId < 0) {
-                        $personId = $peopleCreated[-$personId];
-                    }
+                $externalId = $data['ExternalPersonID'] ?? '';
+                $personId = $plan['personMatches'][$line] ?? ($externalId !== '' ? $people?->byExternalId($externalId) : null);
+                if ($personId === 0) {
+                    $skipped++;
+                    continue;
+                }
+                if ($personId !== null && $personId < 0) {
+                    $personId = $peopleCreated[-$personId];
+                }
+                // A person takes one row per file, so a repeated ID never overwrites the earlier row.
+                if ($personId !== null && ($externalId === '' || isset($writtenPersonIds[$personId]))) {
                     foreach ($placements as $key) {
                         $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
                     }
                     $skipped++;
                     continue;
                 }
+                $person = $personId === null ? new Person() : PersonQuery::create()
+                    ->filterById($personId)
+                    ->lockForUpdate()
+                    ->findOne($con);
+                if ($person === null || $person->isDeceased()) {
+                    $skipped++;
+                    continue;
+                }
+                $isNew = $person->isNew();
+                $oldEmail = $isNew ? null : (string) $person->getEmail();
 
-                if (empty($data['Country']) && $defaultCountry !== '') {
+                if ($isNew && empty($data['Country']) && $defaultCountry !== '') {
                     $data['Country'] = $defaultCountry;
                 }
 
@@ -1128,7 +1150,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $family = null;
 
-                if ($familyKey !== null) {
+                if ($isNew && $familyKey !== null) {
                     if (!isset($familyCache[$familyKey]) && $externalFamilyId !== '') {
                         $match = findFamilyByExternalId($con, $externalFamilyId);
                         // A family takes one Family ID per file, so two households sharing a number never merge.
@@ -1218,8 +1240,6 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
 
-                // Create Person
-                $person = new Person();
                 if (!empty($data['Title']))      $person->setTitle($data['Title']);
                 if (!empty($data['FirstName']))  $person->setFirstName($data['FirstName']);
                 if (!empty($data['MiddleName'])) $person->setMiddleName($data['MiddleName']);
@@ -1236,17 +1256,20 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                if (!empty($data['Envelope']))   $person->setEnvelope((int) $data['Envelope']);
+                if (!empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0))   $person->setEnvelope((int) $data['Envelope']);
                 // A string, so "0" and leading zeros survive.
-                if (($data['ExternalPersonID'] ?? '') !== '') $person->setExternalId($data['ExternalPersonID']);
+                if ($externalId !== '') $person->setExternalId($externalId);
 
                 // Gender: Male=1, Female=2, unknown=0
                 if (!empty($data['Gender'])) {
-                    $person->setGender(match (strtolower($data['Gender'])) {
+                    $gender = match (strtolower($data['Gender'])) {
                         'male', 'm', 'man', 'boy'     => 1,
                         'female', 'f', 'woman', 'girl' => 2,
                         default                        => 0,
-                    });
+                    };
+                    if ($isNew || $gender !== 0) {
+                        $person->setGender($gender);
+                    }
                 }
 
                 // Birth date — see DateTimeUtils::parsePartialDate() for accepted formats.
@@ -1310,34 +1333,58 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 if (!empty($data['Grade'])) {
-                    $person->setGradeId($gradeMap[mb_strtolower(trim($data['Grade']))] ?? null);
+                    $gradeId = $gradeMap[mb_strtolower(trim($data['Grade']))] ?? null;
+                    if ($isNew || $gradeId !== null) {
+                        $person->setGradeId($gradeId);
+                    }
                 }
 
                 if ($family !== null) {
                     $person->setFamId($family->getId());
+                }
 
-                    // Family role is only meaningful when the person belongs to a family
-                    if (!empty($data['FamilyRole'])) {
-                        $roleKey = strtolower($data['FamilyRole']);
-                        if (isset($familyRoleMap[$roleKey])) {
-                            $person->setFmrId($familyRoleMap[$roleKey]);
-                        }
+                if ($person->getFamId() > 0 && !empty($data['FamilyRole'])) {
+                    $roleKey = strtolower($data['FamilyRole']);
+                    if (isset($familyRoleMap[$roleKey])) {
+                        $person->setFmrId($familyRoleMap[$roleKey]);
                     }
                 }
 
-                $person->setDateEntered(date('YmdHis'));
-                $person->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
-                $person->save($con);
-                if ($withGroups) {
+                $actor = AuthenticationManager::getCurrentUser();
+                if ($isNew) {
+                    $person->setDateEntered(date('YmdHis'));
+                    $person->setEnteredBy($actor->getId());
+                    $person->save($con);
+                } elseif ($person->isModified()) {
+                    $person->setDateLastEdited(new DateTime());
+                    $person->setEditedBy($actor->getId());
+                    $person->save($con);
+                }
+                $writtenPersonIds[$person->getId()] = true;
+                if ($isNew && $withGroups) {
                     $peopleCreated[$line] = $person->getId();
-                    foreach ($placements as $key) {
-                        $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
-                    }
                 }
-                $emailPolicy->recordChange($person, null, EmailChangeChannel::IMPORT, AuthenticationManager::getCurrentUser());
+                foreach ($placements as $key) {
+                    $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                }
+                $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
+                if (!$isNew) {
+                    // A blank or unreadable cell keeps the saved value.
+                    $personCustoms = array_filter(
+                        $personCustoms,
+                        static fn (string $raw, string $col): bool => formatCustomFieldValue($personCustomTypes[$col], $raw) !== null,
+                        ARRAY_FILTER_USE_BOTH,
+                    );
+                }
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
                 writeProperties($con, $person->getId(), $personProps, $personPropPrompts);
+                if (!$isNew) {
+                    $updated++;
+                    continue;
+                }
+
+                $people?->remember($person->getId(), $externalId, $person->getFirstName() . ' ' . $person->getLastName());
                 try {
                     markCreateNoteAsImported($con, personId: $person->getId());
                 } catch (\Throwable $e) {
@@ -1371,6 +1418,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         return SlimUtils::renderJSON($response, [
             'imported' => $imported,
+            'updated'  => $updated,
             'skipped'  => $skipped,
             'families' => count($createdFamilyIds),
         ] + $groupSummary);

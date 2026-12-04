@@ -3,9 +3,10 @@
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
     let customFieldId;
+    let importFamilyId;
 
-    const peopleByFirstName = () =>
-        cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
+    const peopleByFirstName = (surname = lastName) =>
+        cy.request(`/api/persons/search/${surname}`).then(({ body }) => {
             const people = {};
             body.forEach(({ objid }) => {
                 cy.request(`/api/person/${objid}`).then(({ body: person }) => {
@@ -34,6 +35,9 @@ describe("An administrator records the church's own member numbers", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
             cy.cleanupPeople(body.map((hit) => hit.objid));
         });
+        if (importFamilyId) {
+            cy.cleanupFamilies([importFamilyId]);
+        }
         if (customFieldId) {
             cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${customFieldId}`, null, 200);
         }
@@ -126,8 +130,8 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("names the effective ID column of a short CSV row and rejects the whole file", () => {
-        const multibyteFifty = "名".repeat(50);
-        const tooLong = `${multibyteFifty}名`;
+        const multibyteFifty = "番".repeat(50);
+        const tooLong = `${multibyteFifty}番`;
         const rows = (thirdRowId) =>
             [
                 "FirstName,LastName,Member Code,Given Name,Replacement Code",
@@ -187,6 +191,51 @@ describe("An administrator records the church's own member numbers", () => {
     it("auto-maps the template column", () => {
         uploadCsv("external-ids-header.csv", "FirstName,LastName,ExternalPersonID\n");
         cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
+    });
+
+    it("updates the same people and keeps their household when a CSV is imported again", () => {
+        const headers = "FirstName,LastName,ExternalPersonID,FamilyID,Email";
+        const householdName = `${lastName}House`;
+        const primaryId = `000${householdName}-1`;
+        const secondaryId = `000${householdName}-2`;
+        const originalEmail = "csv-reimport@example.com";
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("household.csv", [
+            headers,
+            `Original,${householdName},${primaryId},household,${originalEmail}`,
+            `Sibling,${householdName},${secondaryId},household,`,
+        ].join("\n"));
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "2");
+        cy.get("#summary-families").should("have.text", "1");
+
+        peopleByFirstName(householdName).then(({ Original, Sibling }) => {
+            importFamilyId = Original.FamId;
+            expect(importFamilyId).to.be.greaterThan(0);
+            expect(Sibling.FamId).to.eq(importFamilyId);
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("revised-household.csv", [
+                headers,
+                `Renamed,${householdName},${primaryId},household,`,
+                `Sibling,${householdName},${secondaryId},household,`,
+            ].join("\n"));
+            cy.get("#execute-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "2");
+            cy.get("#summary-families").should("have.text", "0");
+            cy.request(`/api/persons/search/${householdName}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
+            });
+            cy.request(`/api/person/${Original.Id}`).its("body").should("include", {
+                FirstName: "Renamed",
+                FamId: importFamilyId,
+                Email: originalEmail,
+            });
+            cy.request(`/api/person/${Sibling.Id}`).its("body.FamId").should("eq", importFamilyId);
+        });
     });
 
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
