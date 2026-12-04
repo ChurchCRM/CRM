@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Χρησιμοποιήστε το Εξωτερικό αναγνωριστικό οικογένειας, τον αριθμό φακέλου ChurchCRM ή το ακριβές επώνυμο οικογένειας.",
   "View Groups": "Προβολή ομάδων",
   "{{name}} (CSV row {{row}})": "{{name}} (σειρά CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (αναγνωριστικό προσώπου {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (αναγνωριστικό προσώπου {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Μια άλλη αναδόμηση βάσης δεδομένων εκτελείται ήδη. Δοκιμάστε ξανά σε λίγο.",
+  "Another import is running. Please try again.": "Μια άλλη εισαγωγή εκτελείται. Παρακαλώ δοκιμάστε ξανά.",
+  "ChurchCRM is getting ready": "Το ChurchCRM ετοιμάζεται",
+  "No history for this pledge or payment": "Δεν υπάρχει ιστορικό για αυτήν την υπόσχεση ή πληρωμή",
+  "This takes a moment. This page will continue on its own.": "Αυτό θα διαρκέσει λίγο. Αυτή η σελίδα θα συνεχιστεί από μόνη της."
 }

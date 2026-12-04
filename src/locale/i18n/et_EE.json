@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Kasutage Välise perekonna ID-d, ChurchCRM ümbriku numbrit või täpset perekonnanime.",
   "View Groups": "Vaata Gruppe",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV rida {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (isiku ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (isiku ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Teine andmebaasi taasehitamine töötab juba. Proovige varsti uuesti.",
+  "Another import is running. Please try again.": "Teine import on käimas. Palun proovige uuesti.",
+  "ChurchCRM is getting ready": "ChurchCRM valmistub",
+  "No history for this pledge or payment": "Selle lubaduse või makse ajalugu puudub",
+  "This takes a moment. This page will continue on its own.": "See võtab hetke. See leht jätkab iseenesest."
 }
