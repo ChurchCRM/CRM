@@ -27,13 +27,47 @@ $headings = [
 $revision = $draft['revision'] ?? '';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-xl-10">
-        <div class="card mb-3">
+<?php if ($step === 1): ?>
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the Finance Import Works') ?></h3>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-primary"><i class="fa-solid fa-upload me-2"></i><?= gettext('1. Upload your export') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-info"><i class="fa-solid fa-table-columns me-2"></i><?= gettext('2. Map and match') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Match each column, family and fund to what you have in ChurchCRM.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-success"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('3. Preview and import') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Check the totals first. Nothing is saved until you commit the import.') ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+        <div class="card mb-3 border-top border-warning border-3">
             <div class="card-header">
                 <div>
                     <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
-                    <h2 class="card-title"><?= $headings[$step] ?></h2>
+                    <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= $headings[$step] ?></h3>
                 </div>
             </div>
             <div class="card-body">
@@ -76,8 +110,12 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($draft['mode'] === 'both'): ?>
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
-                        <label for="finance-import-file" class="form-label"><?= gettext('CSV File') ?></label>
-                        <input type="file" id="finance-import-file" name="csv" class="form-control" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                        <div id="dropzone" class="dropzone-area text-center p-5 rounded position-relative">
+                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                            <i class="fa-solid fa-file-arrow-up fa-4x text-body-secondary mb-3 d-block"></i>
+                            <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
+                            <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
+                        </div>
                         <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.') ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
@@ -354,9 +392,7 @@ $revision = $draft['revision'] ?? '';
                 </div>
             </section>
         <?php endif; ?>
-    </div>
-</div>
-<?php if (in_array($step, [4, 5, 6], true)): ?>
+<?php if (in_array($step, [2, 4, 5, 6], true)): ?>
     <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-import.min.js') ?>"></script>
 <?php endif; ?>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>
