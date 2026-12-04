@@ -5,7 +5,7 @@ describe("Admin finance CSV import", () => {
     const payments = [
         headers,
         "200,Hart,Demo,03/15/2022,General Fund,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
-        `201,Lewis,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Lewis`,
+        `201,Ray,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Ray`,
         "202,Unknown,Demo,2023-01-06,General Fund,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
     ].join("\n");
 
@@ -53,7 +53,7 @@ describe("Admin finance CSV import", () => {
     after(() => {
         cy.setupAdminSession();
         deleteRecords(2, "Envelope import");
-        deleteRecords(3, "Name import");
+        deleteRecords(4, "Name import");
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
         deleteRecords(2, "Rollback Gift");
@@ -66,7 +66,7 @@ describe("Admin finance CSV import", () => {
         cy.setFamilyEnvelope(2, 0);
     });
 
-    it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
+    it("imports a Giving Detail export for active and inactive families and skips duplicates on re-import", () => {
         cy.visit("/admin/import");
         cy.get(`a[href$="${path}"]`).should("be.visible").click();
         upload(payments);
@@ -78,9 +78,10 @@ describe("Admin finance CSV import", () => {
 
         cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
         cy.get("#finance-unmatched").should("contain.text", "Missing Import Family");
+        cy.get('#finance-family-options option[value="4"]').should("have.text", "Ray (Inactive)");
         cy.contains("summary", "Review automatic matches").click();
-        cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart");
-        cy.get("#finance-matched tbody tr").eq(1).should("contain.text", "Lewis");
+        cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart").and("not.contain.text", "Inactive");
+        cy.get("#finance-matched tbody tr").eq(1).find("td").last().should("contain.text", "Ray").and("contain.text", "Inactive");
         submit("skip-unmatched");
         cy.get("#finance-fund-1").select("create");
         submit();
@@ -101,7 +102,7 @@ describe("Admin finance CSV import", () => {
             expect(records[0]).to.include({ Fund: "General Fund", Method: "CHECK", Date: "2022-03-15" });
             cy.request("/api/payments/pledges/" + encodeURIComponent(records[0].GroupKey)).its("body").should("include", { depositId: null });
         });
-        readRecords(3, "Name import").then((records) => {
+        readRecords(4, "Name import").then((records) => {
             expect(records).to.have.length(1);
             expect(records[0].Fund).to.eq(newFund);
             expect(Number(records[0].Nondeductible)).to.eq(50.25);
@@ -134,7 +135,7 @@ describe("Admin finance CSV import", () => {
         count("imported", 0);
         count("skipped", 3);
         readRecords(2, "Envelope import").should("have.length", 1);
-        readRecords(3, "Name import").should("have.length", 1);
+        readRecords(4, "Name import").should("have.length", 1);
     });
 
     it("imports a mixed file and keeps pledges as full commitments with their source dates", () => {

@@ -170,7 +170,7 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($unmatched > 0): ?>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>
-                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?></option>
+                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?><?php if ($family['DateDeactivated'] !== null): ?> (<?= $escape(gettext('Inactive')) ?>)<?php endif; ?></option>
                                 <?php endforeach; ?>
                             </datalist>
                             <p class="text-secondary"><?= gettext('Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.') ?></p>
@@ -203,7 +203,16 @@ $revision = $draft['revision'] ?? '';
                                         <tbody>
                                             <?php foreach ($draft['matches'] as $number => $id): ?>
                                                 <?php if ($id === null) { continue; } ?>
-                                                <tr><th scope="row"><?= $number ?></th><td><?= $escape($draft['records'][$number]['family']) ?></td><td><?= $escape($families[$id]['Name'] ?? '') ?></td></tr>
+                                                <tr>
+                                                    <th scope="row"><?= $number ?></th>
+                                                    <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                    <td>
+                                                        <?= $escape($families[$id]['Name'] ?? '') ?>
+                                                        <?php if (isset($families[$id]['DateDeactivated'])): ?>
+                                                            <span class="badge bg-secondary-lt text-secondary ms-1"><?= $escape(gettext('Inactive')) ?></span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
                                             <?php endforeach; ?>
                                         </tbody>
                                     </table>

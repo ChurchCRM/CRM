@@ -22,7 +22,7 @@ final class FinanceImportService
 {
     public function families(): array
     {
-        return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope'])->find()->getData();
+        return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope', 'DateDeactivated'])->find()->getData();
     }
 
     public function matchFamilies(array $records, array $families): array
