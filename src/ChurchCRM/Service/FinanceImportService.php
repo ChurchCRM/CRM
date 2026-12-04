@@ -22,13 +22,17 @@ final class FinanceImportService
 {
     public function families(): array
     {
-        return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope'])->find()->getData();
+        return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope', 'ExternalId'])->find()->getData();
     }
 
     public function matchFamilies(array $records, array $families): array
     {
-        $byEnvelope = $byName = [];
+        $byExternalId = $byEnvelope = $byName = [];
         foreach ($families as $family) {
+            $externalId = (string) $family['ExternalId'];
+            if ($externalId !== '') {
+                $byExternalId[$externalId][] = $family['Id'];
+            }
             if ($family['Envelope'] > 0) {
                 $byEnvelope[$family['Envelope']][] = $family['Id'];
             }
@@ -41,7 +45,7 @@ final class FinanceImportService
         foreach ($records as $number => $record) {
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
-            $candidates = $byEnvelope[$envelope] ?? $byName[$value] ?? [];
+            $candidates = $byExternalId[$value] ?? $byEnvelope[$envelope] ?? $byName[$value] ?? [];
             $matches[$number] = count($candidates) === 1 ? (int) $candidates[0] : null;
         }
 
