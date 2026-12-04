@@ -59,7 +59,7 @@ Vendor libraries (DataTables, moment, date pickers, bootbox, i18next, JustValida
 
 ## Entry Points
 
-`src/skin/js/CRMJSOM.js` is closed (`code-standards.md`).
+New application JavaScript is a webpack entry. `src/skin/js/` is closed (`code-standards.md`).
 
 ### Plain JavaScript
 
