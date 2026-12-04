@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Seçilen bir kişi uygun değil. Başka bir kişi seçin.",
   "Add people to groups from a CSV with one membership per row.": "Bir CSV'den gruplara, satır başına bir üyelik olacak şekilde kişi ekleyin.",
   "Ambiguous match. Row will be skipped.": "Belirsiz eşleşme. Satır atlanacak.",
-  "Another group import is running. Please try again.": "Başka bir grup içe aktarma işlemi çalışıyor. Lütfen tekrar deneyin.",
   "Back to Mapping": "Eşleştirmeye Geri Dön",
   "Back to People Matching": "Kişi Eşleştirmeye Geri Dön",
   "Bible Study": "İncil Çalışması",

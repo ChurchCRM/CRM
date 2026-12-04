@@ -7123,7 +7123,6 @@
   "A selected person is unavailable. Choose another person.": "บุคคลที่เลือกไม่พร้อมใช้งาน โปรดเลือกบุคคลอื่น",
   "Add people to groups from a CSV with one membership per row.": "เพิ่มผู้คนเข้ากลุ่มจาก CSV โดยหนึ่งการเป็นสมาชิกต่อหนึ่งแถว",
   "Ambiguous match. Row will be skipped.": "การจับคู่ไม่ชัดเจน แถวนี้จะถูกข้าม",
-  "Another group import is running. Please try again.": "การนำเข้ากลุ่มอื่นกำลังทำงานอยู่ โปรดลองอีกครั้ง",
   "Back to Mapping": "กลับไปที่การแมป",
   "Back to People Matching": "กลับไปที่การจับคู่ผู้คน",
   "Bible Study": "การศึกษาพระคัมภีร์",
