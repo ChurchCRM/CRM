@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -40,6 +41,11 @@ class FamilyPledgeReportService
      * @return array{rows: array<int, array<string, string>>, totals: array<string, string>, funds: string[]}
      */
     public static function report(int $fiscalYearId, array $classificationIds = [], array $familyIds = [], array $fundIds = []): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildReport($fiscalYearId, $classificationIds, $familyIds, $fundIds));
+    }
+
+    private static function buildReport(int $fiscalYearId, array $classificationIds, array $familyIds, array $fundIds): array
     {
         $familyQuery = FamilyQuery::create()->orderByName();
         if ($familyIds !== []) {
