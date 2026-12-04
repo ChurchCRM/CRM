@@ -11865,6 +11865,152 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /admin/api/import/roster/upload:
+    post:
+      tags:
+        - Import
+      summary: 'Upload a group roster and suggest column mappings'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              required:
+                - csvFile
+              properties:
+                csvFile:
+                  type: string
+                  format: binary
+              type: object
+      responses:
+        '200':
+          description: 'Upload token, headers, sample, field mappings and group types'
+        '400':
+          description: 'Invalid file'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/csv/preview-groups:
+    post:
+      tags:
+        - Import
+      summary: 'Preview new groups and unresolved rows in a people import'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - token
+                - mapping
+              properties:
+                token:
+                  description: 'Session upload token'
+                  type: string
+                mapping:
+                  type: object
+                  example: { FirstName: FirstName, LastName: LastName, Class: Group }
+                groupType:
+                  description: 'Required when the CSV references new groups'
+                  type: integer
+              type: object
+      responses:
+        '200':
+          description: 'Names of groups to create and unresolved CSV row numbers'
+        '400':
+          description: 'Invalid upload token, mapping or group type'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/roster/preview:
+    post:
+      tags:
+        - Import
+      summary: 'Resolve people and preview additions and duplicate skips per group'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - token
+                - mapping
+              properties:
+                token:
+                  description: 'Session upload token'
+                  type: string
+                mapping:
+                  type: object
+                  example: { 'Small Group': Group, 'Member Number': Person, Position: GroupRole }
+                groupType:
+                  description: 'Required when the CSV references new groups'
+                  type: integer
+                resolutions:
+                  description: 'Person IDs selected for unmatched CSV row numbers'
+                  type: object
+                reviewUnmatched:
+                  description: 'Confirm that remaining unmatched rows can be skipped'
+                  type: boolean
+              type: object
+      responses:
+        '200':
+          description: 'Per-group counts, new groups, unresolved group rows and unmatched people'
+        '400':
+          description: 'Invalid upload token, mapping, group type or selected person'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/roster/execute:
+    post:
+      tags:
+        - Import
+      summary: 'Commit an unchanged, reviewed group roster import'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - token
+                - mapping
+              properties:
+                token:
+                  description: 'Session upload token associated with the reviewed preview'
+                  type: string
+                mapping:
+                  type: object
+                  example: { 'Small Group': Group, 'Member Number': Person }
+                groupType:
+                  description: 'Group type from the reviewed preview'
+                  type: integer
+                resolutions:
+                  description: 'Person IDs selected for unmatched CSV row numbers'
+                  type: object
+              type: object
+      responses:
+        '200':
+          description: 'Group and membership totals and unmatched person row numbers'
+        '400':
+          description: 'Invalid upload, mapping, type or selected person, or the preview is missing or stale'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
   /admin/api/import/csv/execute:
     post:
       tags:
