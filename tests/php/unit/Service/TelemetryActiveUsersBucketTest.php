@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\VersionUtils;
+use Propel\Runtime\Connection\PdoConnection;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
+putenv('PHP_TEST_DISPOSABLE_DB');
+SystemURLs::init('', [], APP_ROOT);
+
+foreach ([
+    -1 => null,
+    0 => null,
+    1 => '1',
+    2 => '2-5',
+    3 => '2-5',
+    5 => '2-5',
+    6 => '6+',
+    7 => '6+',
+    42 => '6+',
+] as $count => $expectedBucket) {
+    Assert::same($expectedBucket, TelemetryService::activeUsersBucketFromCount($count));
+}
+
+$sqlite = new PdoConnection('sqlite::memory:');
+$sqlite->exec(
+    'CREATE TABLE user_usr (
+        usr_per_ID INTEGER PRIMARY KEY,
+        usr_UserName TEXT,
+        usr_LoginCount INTEGER NOT NULL DEFAULT 0,
+        usr_LastLogin TEXT NOT NULL DEFAULT "2000-01-01 00:00:00"
+    )'
+);
+
+$container = Propel::getServiceContainer();
+$container->setDefaultDatasource('telemetry_bucket');
+$container->setAdapterClass('telemetry_bucket', 'sqlite');
+$container->setConnection('telemetry_bucket', $sqlite);
+
+$configItem = static fn (string $value) => new class($value) {
+    public function __construct(private string $value) {}
+    public function getValue(): string { return $this->value; }
+    public function setValue(string $value): void { $this->value = $value; }
+    public function getType(): string { return 'internal'; }
+};
+
+$configs = new \ReflectionProperty(SystemConfig::class, 'configs');
+$currentVersion = VersionUtils::getInstalledVersion();
+$configs->setValue(null, [
+    'sLanguage' => $configItem('en_US'),
+    'sTimeZone' => $configItem('America/Chicago'),
+    'sTelemetryLevel' => $configItem(TelemetryService::LEVEL_DEFAULT),
+    'sInstallDataProfile' => $configItem('production'),
+    'sSystemID' => $configItem('church-guid'),
+    'sTelemetryLifecycleVersion' => $configItem($currentVersion),
+    'sTelemetryHeartbeatDate' => $configItem('2000-01-01'),
+]);
+
+$now = new \DateTimeImmutable('2026-11-30 12:00:00', new \DateTimeZone('America/Chicago'));
+$insertUser = $sqlite->prepare(
+    'INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_LoginCount, usr_LastLogin) VALUES (?, ?, ?, ?)'
+);
+
+// Created but never signed in (usr_LoginCount = 0) and signed in >30 days ago: neither counts.
+$insertUser->execute([101, 'never-signed-in-staff', 0, '2026-11-30 11:00:00']);
+$insertUser->execute([102, 'stale-staff', 8, '2026-10-31 11:59:59']);
+Assert::null(TelemetryService::activeUsersBucket($now));
+Assert::false(array_key_exists('active_users_bucket', TelemetryService::heartbeatProperties($currentVersion)));
+
+// Exact 30-day cutoff in church wall-clock time counts as 1 active user.
+$insertUser->execute([1, 'pastor-alice', 3, '2026-10-31 12:00:00']);
+Assert::same('1', TelemetryService::activeUsersBucket($now));
+
+// 2 through 5 distinct signed-in accounts map to '2-5'.
+$insertUser->execute([2, 'secretary-bob', 1, '2026-11-15 09:30:00']);
+Assert::same('2-5', TelemetryService::activeUsersBucket($now));
+foreach ([3, 4, 5] as $id) {
+    $insertUser->execute([$id, "staff-$id", 2, '2026-11-28 08:00:00']);
+}
+Assert::same('2-5', TelemetryService::activeUsersBucket($now));
+
+// 6 or more distinct signed-in accounts map to '6+'.
+$insertUser->execute([6, 'treasurer-frank', 12, '2026-11-29 18:45:00']);
+Assert::same('6+', TelemetryService::activeUsersBucket($now));
+$insertUser->execute([7, 'youth-grace', 4, '2026-11-30 07:15:00']);
+Assert::same('6+', TelemetryService::activeUsersBucket($now));
+
+// End-to-end syncLifecycle at Default tier: heartbeat carries the bucket and leaks no identities or exact count;
+// lifecycle events (install_observed / upgrade_completed) do not carry active_users_bucket.
+$sqlite->exec('DELETE FROM user_usr');
+$recentLogin = (new \DateTimeImmutable('-5 days', new \DateTimeZone('America/Chicago')))->format('Y-m-d H:i:s');
+foreach ([11 => 'pastor-jane', 12 => 'deacon-mark', 13 => 'clerk-ruth'] as $personId => $username) {
+    $insertUser->execute([$personId, $username, 5, $recentLogin]);
+}
+SystemConfig::setValue('sTelemetryLifecycleVersion', '');
+SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+
+$sent = [];
+TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$sent): bool {
+    $sent[] = ['event' => $event, 'properties' => $properties];
+
+    return true;
+});
+
+Assert::same(['install_observed', 'heartbeat'], array_column($sent, 'event'));
+Assert::false(array_key_exists('active_users_bucket', $sent[0]['properties']));
+Assert::same('2-5', $sent[1]['properties']['active_users_bucket']);
+
+$serializedHeartbeat = json_encode($sent[1], JSON_THROW_ON_ERROR);
+foreach (['pastor-jane', 'deacon-mark', 'clerk-ruth', 'active_users_count'] as $forbidden) {
+    Assert::notContains($forbidden, $serializedHeartbeat);
+}
+
+// Unavailable database omits active_users_bucket without blocking the heartbeat.
+$unavailable = new class extends PdoConnection {
+    public function __construct() {}
+    public function getAttribute(int $attribute): string { return '8.4.5'; }
+    public function prepare(string $statement, array $driverOptions = [])
+    {
+        throw new \RuntimeException('Database unavailable');
+    }
+};
+$container->setConnection('telemetry_bucket', $unavailable);
+Assert::null(TelemetryService::activeUsersBucket($now));
+SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+$fallbackBeats = [];
+TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$fallbackBeats): bool {
+    $fallbackBeats[] = ['event' => $event, 'properties' => $properties];
+
+    return true;
+});
+Assert::count(1, $fallbackBeats);
+Assert::same('heartbeat', $fallbackBeats[0]['event']);
+Assert::false(array_key_exists('active_users_bucket', $fallbackBeats[0]['properties']));

@@ -8,7 +8,7 @@ import { settle } from '../support/human';
 
 /**
  * One shot per module dashboard, all populated by the demo data import —
- * distinct from dashboard-hero (`/people/dashboard`, the main landing page).
+ * distinct from dashboard-hero (the default landing page reached via `/dashboard`).
  * `/people/email` and `/people/text` are deliberately excluded:
  * both only ever show a "disabled" warning banner on this demo instance
  * (no real SMTP/SMS server configured — see communication.spec.ts's

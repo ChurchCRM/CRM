@@ -1,16 +1,17 @@
 /// <reference types="cypress" />
 
 import { resetDeletionFixtureAudit, resetFamilyDeletionFixtureAudit } from "../../../../support/person-deletion-fixtures";
+import { recordGuid } from "../../../../support/photo-guid-fixtures";
 
 /**
  * API regression test for GH #1697 — deleting a family with its members
  * must remove the uploaded image files from disk for BOTH the family
  * and each deleted member.
  *
- * The `GET /api/family/{id}/photo` and `GET /api/person/{id}/photo`
- * endpoints only touch the filesystem (no DB lookup, no middleware that
- * requires the record to still exist), so a 200 response after delete
- * means the image file was leaked.
+ * Photos are stored under the record's GUID (#10195), which the photo
+ * endpoints can no longer look up once the record is gone. So the spec
+ * reads both GUIDs before the delete and checks the bind-mounted image
+ * folders (cypress/data/images/{family,people}) for the files afterwards.
  *
  * Family + member are created through the legacy FamilyEditor.php form
  * because there is no family-create JSON endpoint. The fixture utility models
@@ -93,6 +94,11 @@ describe("API Private - Family delete cleans up image files (#1697)", () => {
             .its("body.hasPhoto")
             .should("eq", true);
 
+        const photoFiles = [];
+        recordGuid("Family", familyId).then((guid) => photoFiles.push(`cypress/data/images/family/${guid}.png`));
+        recordGuid("Person", personId).then((guid) => photoFiles.push(`cypress/data/images/people/${guid}.png`));
+        cy.then(() => photoFiles.forEach((file) => cy.readFile(file, null).should("exist")));
+
         // 2. Sanity-check: both photos are fetchable before delete.
         cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/photo`, null, 200);
         cy.makePrivateAdminAPICall("GET", `/api/person/${personId}/photo`, null, 200);
@@ -120,9 +126,10 @@ describe("API Private - Family delete cleans up image files (#1697)", () => {
             .its("body.success")
             .should("eq", true);
 
-        // 4. Both photo endpoints must now 404 — they only consult the
-        // filesystem, so a 200 here would indicate a leaked image file.
+        // 4. Both photo endpoints must now 404, and neither GUID-named file
+        // may be left on disk.
         cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}/photo`, null, 404);
         cy.makePrivateAdminAPICall("GET", `/api/person/${personId}/photo`, null, 404);
+        cy.then(() => photoFiles.forEach((file) => cy.readFile(file, null).should("not.exist")));
     });
 });

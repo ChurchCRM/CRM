@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { captureInstallStart, restoreInstallStart, setInstallAgeDays } from "../../support/install-age";
+import { absoluteUrl } from "../../support/urls";
 
 const DAYS = "iSetupDashboardDays";
 const FINISHED = "bSetupFinished";
@@ -116,10 +117,8 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.freshAdminFormLogin();
         cy.visit("/admin/import");
         ["people", "giving-detail", "pledges"].forEach((file) => {
-            cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`)
-                .should("be.visible")
-                .invoke("attr", "href")
-                .then((href) => cy.request(href).its("status").should("eq", 200));
+            cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`).should("be.visible");
+            cy.request(absoluteUrl(`/admin/demo/import-pack/${file}.csv`)).its("status").should("eq", 200);
         });
         cy.get('#importSources a[href$="/admin/import/people"]').should("be.visible");
     });

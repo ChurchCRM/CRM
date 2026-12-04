@@ -16,6 +16,7 @@ class DashboardLandingService
 {
     public const SETTING = 'ui.landing';
     public const DEFAULT_KEY = 'people';
+    public const ENTRY_PATH = '/dashboard';
     public const DEFAULT_PATH = '/people/dashboard';
     public const SETUP_PATH = '/admin/setup';
 

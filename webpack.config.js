@@ -97,6 +97,7 @@ module.exports = {
     'photo-uploader': './webpack/photo-uploader-entry',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
+    'setup-rtl': './webpack/setup-rtl',
     'upgrade-wizard': './webpack/upgrade-wizard',
     'locale-loader': './webpack/locale-loader',
     backup: './webpack/backup',

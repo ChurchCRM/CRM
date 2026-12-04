@@ -7,35 +7,6 @@ if (!window.jQuery) {
   console.warn("[CRMJSOM] jQuery not available at script load time");
 }
 
-/**
- * Escape HTML special characters to prevent XSS when inserting user data into DOM
- * GHSA-8r36-fvxj-26qv: Used to sanitize property values before rendering
- * @param {string} text - The text to escape
- * @returns {string} - HTML-escaped text safe for DOM insertion
- */
-window.CRM.escapeHtml = (text) => {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-};
-/**
- * Escape text for safe insertion into HTML attribute values (e.g. title="...", value="...").
- * Extends escapeHtml to also encode double and single quotes so attackers cannot
- * break out of a quoted attribute context.
- * GHSA-369j-c5w2-48m4: attribute-context escaping for dashboard DataTables render callbacks
- * @param {string} text - The text to escape
- * @returns {string} - Text safe for use inside HTML attribute values
- */
-window.CRM.escapeAttribute = (text) => {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  return window.CRM.escapeHtml(text).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-};
-
 window.CRM.APIRequest = (options) => {
   // Guard against jQuery not being available
   if (!window.jQuery || typeof window.jQuery.ajax !== "function") {
@@ -163,17 +134,8 @@ window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
 
 let groupSelectionModalCount = 0;
 
-window.CRM.groups = {
-  get: () =>
-    window.CRM.APIRequest({
-      path: "groups/",
-      method: "GET",
-    }),
-  getRoles: (GroupID) =>
-    window.CRM.APIRequest({
-      path: "groups/" + GroupID + "/roles",
-      method: "GET",
-    }),
+Object.assign(window.CRM.groups, {
+
   selectTypes: {
     Group: 1,
     Role: 2,
@@ -465,53 +427,11 @@ window.CRM.groups = {
 
     bsModal.show();
   },
-  addPerson: (GroupID, PersonID, RoleID) => {
-    const params = {
-      method: "POST",
-      path: "groups/" + GroupID + "/addperson/" + PersonID,
-    };
-    if (RoleID) {
-      params.data = JSON.stringify({
-        RoleID: RoleID,
-      });
-    }
-    return window.CRM.APIRequest(params);
-  },
-  removePerson: (GroupID, PersonID) =>
-    window.CRM.APIRequest({
-      method: "DELETE", // define the type of HTTP verb we want to use (POST for our form)
-      path: "groups/" + GroupID + "/removeperson/" + PersonID,
-    }),
-  addGroup: (callbackM) => {
-    window.CRM.promptAction(
-      i18next.t("Add a Group Name"),
-      (result) => {
-        if (!result) {
-          return;
-        }
-        window.CRM.APIRequest({
-          method: "POST",
-          path: "groups/",
-          data: JSON.stringify({ groupName: result }),
-        }).done((data) => {
-          if (callbackM) {
-            callbackM(data);
-          }
-        });
-      },
-      { value: i18next.t("Default Name Group") },
-    );
-  },
-};
+
+});
+
 
 window.CRM.system = {
-  runTimerJobs: () => {
-    window.CRM.APIRequest({
-      method: "POST",
-      path: "background/timerjobs",
-      suppressErrorDialog: true,
-    });
-  },
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {
     if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
       window.location = window.CRM.root + "/session/begin";
@@ -538,69 +458,8 @@ window.CRM.system = {
 
 window.CRM.dashboard = {
   /**
-   * Load event counters once on page load (birthdays, anniversaries, events today)
-   */
-  loadEventCounters: () => {
-    const birthdays = document.getElementById("BirthdateNumber");
-    const anniversaries = document.getElementById("AnniversaryNumber");
-    const events = document.getElementById("EventsNumber");
-    if (!birthdays && !anniversaries && !events) return;
-    // Pass the browser's local date so the counter matches the calendar's "today" cell.
-    // FullCalendar highlights today using the browser local date, not the server timezone.
-    const today = new Date().toLocaleDateString("en-CA"); // yields YYYY-MM-DD
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "calendar/events-counters?date=" + today,
-      suppressErrorDialog: true,
-    }).done((data) => {
-      if (birthdays) birthdays.innerText = data.Birthdays;
-      if (anniversaries) anniversaries.innerText = data.Anniversaries;
-      if (events) events.innerText = data.Events;
-    });
-  },
 
-  /**
-   * Load open deposit count once on page load
-   * Used by Finance menu badge to show real-time count of open deposits
-   */
-  loadOpenDepositCount: () => {
-    const el = document.getElementById("openDeposits");
-    if (!el) return; // Finance menu not present for this user
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "deposits/open-count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      el.innerText = data.count;
-    });
-  },
 
-  /**
-   * Show the number of self-registrations awaiting review on the People menu badge
-   * and on the home dashboard card.
-   */
-  loadSelfRegisterPendingCount: () => {
-    const badge = document.getElementById("selfRegisterPending");
-    const dashboardCount = document.getElementById("selfRegisterDashboardCount");
-    if (!badge && !dashboardCount) return;
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "persons/self-register/count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      if (badge) {
-        badge.innerText = data.count;
-        badge.classList.toggle("d-none", !data.count);
-      }
-      if (dashboardCount) dashboardCount.innerText = data.count;
-    });
-  },
-
-  /**
-   * Load active fundraiser count once on page load for menu badge.
-   * Replaces session-cached count, ensuring always fresh data.
-   */
-  /**
    * Topic count for the Support menu, and the topic cards on the feedback page.
    * Any signed-in staff user. Hidden when the count is zero.
    */
@@ -684,18 +543,6 @@ window.CRM.dashboard = {
       card.append(body);
       col.append(card);
       list.append(col);
-    });
-  },
-
-  loadFundraiserCount: () => {
-    const el = document.getElementById("activeFundraisers");
-    if (!el) return; // Fundraiser menu badge not present for this user (feature disabled or no permission)
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "fundraisers/active-count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      el.innerText = data.count;
     });
   },
 };

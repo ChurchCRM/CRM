@@ -613,7 +613,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getPhoto(): Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Person', $this->getId());
+            $this->photo = new Photo('Person', $this->getId(), $this->getGuidForPhoto());
         }
 
         return $this->photo;

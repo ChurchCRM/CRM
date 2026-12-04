@@ -1,32 +1,6 @@
-/**
- * Escape text for safe insertion as a TEXT NODE.
- *
- * GHSA-8r36-fvxj-26qv: used to sanitize values before rendering. Encodes `&`,
- * `<` and `>` — NOT the quote characters, so it is unsafe for attribute values.
- */
-function escapeHtml(text: string): string {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  const div = document.createElement("div");
-  div.textContent = String(text);
 
-  return div.innerHTML;
-}
+import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
-/**
- * Escape text for safe insertion into an ATTRIBUTE VALUE.
- *
- * GHSA-369j-c5w2-48m4: extends `escapeHtml` to encode both quote characters, so
- * a value cannot break out of the quoted attribute it is written into.
- */
-function escapeAttribute(text: string): string {
-  if (text === null || text === undefined) {
-    return "";
-  }
-
-  return escapeHtml(text).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
 
 /**
  * Build the canonical Tabler row-action dropdown (U1/#9820).
@@ -103,7 +77,11 @@ export function buildActionMenu(
   );
 }
 
-/** Install missing helpers for shared components on portal pages. */
+
+/**
+ * Fill in missing escaping and action-menu helpers for shared volunteer components (#9868).
+ */
+
 export function ensureCrmHelpers(): void {
   window.CRM = window.CRM || {};
   const crm = window.CRM;

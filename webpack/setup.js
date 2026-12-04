@@ -110,10 +110,10 @@ window.moment = moment;
       return;
     }
     const checks = Object.entries(state.prerequisites);
-    const failed = checks.filter(([, status]) => status !== true && status !== "warning");
+    const failed = checks.filter(([, { status }]) => status !== true && status !== "warning");
     const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
     if (failed.length === 0) {
-      const hasWarnings = checks.some(([, status]) => status === "warning");
+      const hasWarnings = checks.some(([, { status }]) => status === "warning");
       updateStatusBanner(
         hasWarnings ? "warning" : "success",
         i18next.t("Ready"),
@@ -176,7 +176,7 @@ window.moment = moment;
     const sanitizedName = prerequisite.Name ? prerequisite.Name.replace(/[^A-Za-z0-9]/g, "") : "Prerequisite";
     const rowId = `${group}-${sanitizedName}`;
 
-    state.prerequisites[rowId] = storedValue;
+    state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
 
     const $prerequisiteRow = $("<tr>", { id: rowId })
       .append($("<td>", { text: prerequisite.Name }))
@@ -377,7 +377,8 @@ window.moment = moment;
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    state.prerequisites[rowId] = "pending";
+    const check = { name: "Release check", status: "pending" };
+    state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
     $.ajax({
@@ -402,7 +403,7 @@ window.moment = moment;
           .append(buildStatusCell(statusInfo, message));
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = satisfied;
+        check.status = satisfied;
 
         appendIntegrityDetails(config.table, rowId, data);
 
@@ -427,7 +428,7 @@ window.moment = moment;
           );
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = false;
+        check.status = false;
         appendIntegrityDetails(config.table, rowId, null);
 
         // Mark checks as complete even on failure
@@ -574,6 +575,12 @@ window.moment = moment;
     const formData = {};
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
       formData[key] = value || "";
+    }
+    const failedChecks = Object.values(state.prerequisites)
+      .filter(({ status }) => status === false)
+      .map(({ name }) => name);
+    if (failedChecks.length > 0) {
+      formData.FAILED_SYSTEM_CHECKS = failedChecks;
     }
 
     setInstalling(true);
