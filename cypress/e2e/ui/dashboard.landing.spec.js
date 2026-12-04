@@ -6,6 +6,18 @@ describe("Dashboard tabs and main dashboard", () => {
             cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "people" } }),
         );
 
+    it("redirects signed-out dashboard requests to sign-in and keeps the old URL working", () => {
+        cy.clearCookies();
+        cy.request({ url: "/session/dashboard", followRedirect: false }).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers.location).to.eq("/dashboard");
+        });
+        cy.request({ url: "/dashboard", followRedirect: false }).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers.location).to.eq("/session");
+        });
+    });
+
     it("shows an administrator every dashboard", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
@@ -41,7 +53,7 @@ describe("Dashboard tabs and main dashboard", () => {
 
         cy.visit("/");
         cy.location("pathname").should("match", /\/finance\/?$/);
-        cy.contains(".sidebar-menu, #sidebar-menu, .navbar-nav a", "Dashboard").should("have.attr", "href").and("match", /\/session\/dashboard$/);
+        cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", "/dashboard");
 
         cy.visit("people/dashboard");
         cy.get("#setLandingPage").click();

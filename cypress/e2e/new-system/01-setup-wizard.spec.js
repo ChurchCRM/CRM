@@ -128,6 +128,7 @@ describe('01 - Setup Wizard', () => {
         it('explains missing and changed release files and still allows setup', () => {
             const missing = 'Include/Config.php.example';
             const changed = 'index.php';
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
             cy.intercept('GET', '**/setup/SystemIntegrityCheck', {
                 status: 'failure',
                 files: [missing, changed],
@@ -144,7 +145,10 @@ describe('01 - Setup Wizard', () => {
                 cy.contains('These files were not uploaded').next('ul').should('be.visible').and('have.text', missing);
                 cy.contains('These files do not match the release').next('ul').should('be.visible').and('have.text', changed);
             });
-            cy.get('#submit-setup').should('be.visible').and('be.enabled');
+            cy.get('@setupPost.all').should('have.length', 0);
+            fillDatabase();
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['Release check']);
         });
 
         it('should show advanced settings collapsed by default on configure step', () => {
@@ -270,17 +274,50 @@ describe('01 - Setup Wizard', () => {
             cy.get('#LOCALE').should('have.value', 'zh_TW');
         });
 
+        it('lays out the wizard right to left for a right-to-left language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'ar-EG,ar;q=0.9,en;q=0.8' } });
+            cy.get('#LOCALE').should('have.value', 'ar_EG');
+            cy.get('html').should('have.attr', 'dir', 'rtl');
+            cy.get('html').should('have.attr', 'lang', 'ar-EG');
+            cy.get('link[href*="/skin/v2/setup-rtl.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'RTL stylesheet loaded').to.not.equal(null);
+            });
+            cy.get('#setup-url-display').should('have.attr', 'dir', 'ltr');
+        });
+
+        it('keeps the wizard left to right for a left-to-right language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'en_US');
+            cy.get('html').should('not.have.attr', 'dir');
+            cy.get('link[href*="/skin/v2/setup.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'LTR stylesheet loaded').to.not.equal(null);
+            });
+        });
+
         it('installs with the browser locale and opens the localized first login', () => {
+            const failedCheck = 'Images directory is writeable - Family';
+            cy.intercept('GET', '**/setup/SystemFilesystemCheck', (request) => {
+                request.continue((response) => {
+                    const prerequisite = response.body.find((check) => check.Name === failedCheck);
+                    expect(prerequisite).to.include({ Satisfied: true, Soft: false });
+                    prerequisite.Satisfied = false;
+                    response.send({ body: response.body });
+                });
+            });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck', { status: 'success', files: [] });
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
             cy.get('#LOCALE').should('have.value', 'es_MX');
-            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.get('#status-banner', { timeout: 30000 }).should('have.class', 'status-error');
             captureSetupLayout('setup-wizard', '#LOCALE');
 
             fillDatabase();
             cy.get('#submit-setup').click();
             
-            cy.wait('@setupPost').its('response.body.correct').should('eq', true);
+            cy.wait('@setupPost').should(({ request, response }) => {
+                expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal([failedCheck]);
+                expect(response.body.correct).to.eq(true);
+            });
 
             // Wait for setup modal to appear
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');

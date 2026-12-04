@@ -110,7 +110,7 @@ require_once __DIR__ . '/header.php';
                 <div class="setup-row-main">
                     <span class="status-icon text-success"><i class="fa-solid fa-circle-check"></i></span>
                     <span class="setup-row-label"><?= gettext('Web address') ?></span>
-                    <span class="status-text"><strong id="setup-url-display"><?= $escapeValue($URL) ?></strong></span>
+                    <span class="status-text"><strong id="setup-url-display" dir="ltr"><?= $escapeValue($URL) ?></strong></span>
                     <button type="button" class="btn btn-link setup-row-action" data-bs-toggle="collapse" data-bs-target="#advanced-settings-collapse" aria-expanded="<?= $advancedOpen ? 'true' : 'false' ?>" aria-controls="advanced-settings-collapse"><?= gettext('Change') ?></button>
                 </div>
                 <div id="advanced-settings-collapse" class="collapse<?= $advancedOpen ? ' show' : '' ?>">

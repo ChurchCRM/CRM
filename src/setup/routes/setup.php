@@ -186,6 +186,15 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
         }
 
+        $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
+        if (is_array($failedChecks) && $failedChecks !== []) {
+            try {
+                TelemetryService::captureSetupChecksBypassed($failedChecks);
+            } catch (\Throwable) {
+                // Setup can finish even if telemetry is unavailable.
+            }
+        }
+
         return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
     };
 
