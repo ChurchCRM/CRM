@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\data\Countries;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -365,6 +366,24 @@ class TelemetryService
             $properties = array_merge($properties, self::databaseProperties($serverVersion));
         }
         self::capture('install_failed', $properties, $installId);
+    }
+
+    /** Report a completed setup that proceeded past failed system checks. */
+    public static function captureSetupChecksBypassed(array $reportedChecks): void
+    {
+        $checkNames = array_map(
+            static fn (Prerequisite $check): string => $check->getName(),
+            array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites())
+        );
+        $checkNames[] = 'Release check';
+        $failedChecks = array_values(array_filter($checkNames, static fn (string $name): bool => in_array($name, $reportedChecks, true)));
+        if ($failedChecks === [] || ($installId = self::installId()) === null) {
+            return;
+        }
+
+        self::capture('setup_checks_bypassed', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+            'failed_checks' => $failedChecks,
+        ]), $installId);
     }
 
     /**
