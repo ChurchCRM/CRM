@@ -59,6 +59,8 @@ Vendor libraries (DataTables, moment, date pickers, bootbox, i18next, JustValida
 
 ## Entry Points
 
+`src/skin/js/CRMJSOM.js` is closed (`code-standards.md`).
+
 ### Plain JavaScript
 
 ```javascript
