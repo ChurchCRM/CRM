@@ -1,0 +1,117 @@
+import { checkImportLayout } from "../../support/import-layout";
+
+describe("Import people and their groups", () => {
+    const lastName = `RosterPeople${Date.now()}`;
+    const existingGroup = `${lastName} Class`;
+    const newGroup = `${lastName} Study`;
+    let existingGroupId;
+
+    const upload = (csv) => {
+        cy.get("#csvFile").selectFile(
+            { contents: Cypress.Buffer.from(csv), fileName: "people-groups.csv", mimeType: "text/csv" },
+            { force: true },
+        );
+        cy.contains("#csv-import-form button", "Upload CSV").click();
+        cy.wait("@upload");
+        cy.get("#mapping-card").should("be.visible");
+    };
+
+    const preview = () => {
+        cy.get("#import-group-type").select("Bible Study");
+        cy.get("#preview-import").click();
+        cy.wait("@preview").its("response.statusCode").should("eq", 200);
+    };
+
+    const execute = () => {
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-card").should("be.visible");
+    };
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: existingGroup, groupType: 4 }, 200)
+            .its("body.Id").then((id) => {
+                existingGroupId = id;
+            });
+    });
+
+    after(() => {
+        cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
+            body.filter(({ Name }) => [existingGroup, newGroup].includes(Name)).forEach(({ Id }) => {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            cy.cleanupPeople(body.map(({ objid }) => objid));
+        });
+    });
+
+    it("previews new groups, applies roles per group, and skips memberships when re-run", () => {
+        const csv = [
+            "FirstName,LastName,ExternalPersonID,Group,Group Role",
+            `Amelia,${lastName},${lastName}-001,${existingGroup.toLowerCase()}; ${newGroup},teacher`,
+            `Noah,${lastName},,${existingGroup},Unknown role`,
+            `Mia,${lastName},,${"x".repeat(51)},`,
+            `Jordan,${lastName},,${existingGroup},`,
+            `Jordan,${lastName},,${newGroup},`,
+        ].join("\n");
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        cy.visit("/admin/import/people");
+        cy.window().should((win) => {
+            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        });
+        checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");
+        upload(csv);
+        cy.get('.mapping-select[data-header="Group"]').should("have.value", "Group");
+        cy.get('.mapping-select[data-header="Group Role"]').should("have.value", "GroupRole");
+        checkImportLayout("#mapping-card", "#group-mapping", "#preview-import");
+        preview();
+        cy.get("#preview-group-names li").should("have.length", 1).and("have.text", newGroup);
+        cy.get("#preview-unresolved-groups").should("contain.text", "4");
+        cy.get("#preview-people-review-rows tr").should("have.length", 2).each(($row, index) => {
+            cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
+            cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
+        });
+        checkImportLayout("#group-preview-card", "#execute-group-import");
+        cy.request("/api/groups/").its("body").should((groups) => {
+            expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
+        });
+        execute();
+        checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
+        cy.get("#summary-imported").should("have.text", "3");
+        cy.get("#summary-skipped").should("have.text", "2");
+        cy.get("#summary-memberships-added").should("have.text", "3");
+        cy.get("#summary-groups-created").should("have.text", "1");
+        cy.get("#summary-unresolved-groups").should("have.text", "3");
+
+        cy.get("#restart-import-summary").click();
+        upload(csv);
+        preview();
+        cy.get("#preview-existing-groups").should("be.visible");
+        cy.get("#preview-people-review-rows tr").first().find("td").eq(2)
+            .invoke("text").should("match", /^Amelia .* \(person ID \d+\)$/);
+        execute();
+        cy.get("#summary-imported").should("have.text", "0");
+        cy.get("#summary-memberships-added").should("have.text", "0");
+        cy.get("#summary-memberships-skipped").should("have.text", "3");
+        cy.get("#summary-groups-created").should("have.text", "0");
+
+        cy.request(`/api/groups/${existingGroupId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+            expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
+                ["Amelia", 1],
+                ["Noah", 2],
+            ]);
+        });
+        cy.request("/api/groups/").its("body").then((groups) => {
+            const group = groups.find(({ Name }) => Name === newGroup);
+            expect(group.Type).to.eq(3);
+            cy.request(`/api/groups/${group.Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.deep.eq([["Amelia", 1]]);
+            });
+        });
+    });
+});

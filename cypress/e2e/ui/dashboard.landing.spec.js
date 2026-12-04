@@ -6,11 +6,24 @@ describe("Dashboard tabs and main dashboard", () => {
             cy.request({ method: "POST", url: `/api/user/${win.CRM.userId}/setting/ui.landing`, body: { value: "people" } }),
         );
 
+    it("redirects signed-out dashboard requests to sign-in and keeps the old URL working", () => {
+        cy.clearCookies();
+        cy.request({ url: "/session/dashboard", followRedirect: false }).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers.location).to.eq("/dashboard");
+        });
+        cy.request({ url: "/dashboard", followRedirect: false }).then((response) => {
+            expect(response.status).to.eq(302);
+            expect(response.headers.location).to.eq("/session");
+        });
+    });
+
     it("shows an administrator every dashboard", () => {
         cy.setupAdminSession();
         cy.visit("people/dashboard");
-        ["People", "Groups", "Sunday School", "Events", "Finance", "Deposits"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
+        ["People", "Groups", "Sunday School", "Events", "Finance", "Deposits", "Admin"].forEach((tab) => cy.get("#dashboardSwitch").should("contain", tab));
         cy.get("#dashboardSwitch .nav-link.active").invoke("text").then((text) => expect(text.trim()).to.eq("People"));
+        cy.get("#setupDataBanner").should("not.exist");
         // The Finance pill must carry the trailing slash: the bare /finance path is a real
         // directory, and Apache's DirectorySlash redirect rewrites it with the server's
         // internal port on proxied installs (#11928).
@@ -20,7 +33,7 @@ describe("Dashboard tabs and main dashboard", () => {
     it("shows finance-only staff People and Finance, and no group dashboards", () => {
         cy.setupFinanceOnlySession();
         cy.visit("people/dashboard");
-        cy.get("#dashboardSwitch").should("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School");
+        cy.get("#dashboardSwitch").should("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School").and("not.contain", "Admin");
     });
 
     it("opens on the People dashboard when no main dashboard is set", () => {
@@ -40,7 +53,7 @@ describe("Dashboard tabs and main dashboard", () => {
 
         cy.visit("/");
         cy.location("pathname").should("match", /\/finance\/?$/);
-        cy.contains(".sidebar-menu, #sidebar-menu, .navbar-nav a", "Dashboard").should("have.attr", "href").and("match", /\/finance\/?$/);
+        cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", "/dashboard");
 
         cy.visit("people/dashboard");
         cy.get("#setLandingPage").click();

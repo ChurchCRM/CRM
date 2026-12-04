@@ -91,7 +91,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
         foreach ($GLOBALS['lifecyclePayloads'] as $payload) {
             Assert::same('church-guid', $payload['distinct_id']);
             $properties = $payload['properties'];
-            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
+            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
             if ($payload['event'] !== 'upgrade_failed') {
                 array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
             }
@@ -203,6 +203,22 @@ TelemetryService::captureInstallFailure('other', '8.4.5-private-host');
 Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_engine']);
 Assert::same('8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['database_version']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePayloads'][0]['properties']['php_version']);
+
+$configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+Assert::same([], $GLOBALS['lifecyclePayloads']);
+
+$filesystemCheck = 'Images directory is writeable - Family';
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(

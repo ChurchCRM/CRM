@@ -15,7 +15,7 @@ $customSections .= "```\n" . str_replace(["\r", "\n", '`'], [' ', ' ', "'"], $er
 
 $issueBody = buildGitHubIssueBody('Configuration Error', $customSections);
 
-$guideLink = '<a href="https://docs.churchcrm.io/installation/database-setup-troubleshooting?utm_source=churchcrm_app&amp;utm_medium=product&amp;utm_campaign=in_app_links&amp;utm_content=config_error_help#configuration-error">'
+$guideLink = '<a href="https://docs.churchcrm.io/installation/database-setup-troubleshooting?utm_source=churchcrm_app&amp;utm_medium=product&amp;utm_campaign=in_app_links&amp;utm_content=config_error_help#configuration-error" target="_blank" rel="noopener noreferrer">'
     . standaloneEscape(function_exists('gettext') ? gettext('database setup troubleshooting guide') : 'database setup troubleshooting guide')
     . '</a>';
 $guideSentence = sprintf(function_exists('gettext') ? gettext('The %s covers the configuration checks.') : 'The %s covers the configuration checks.', $guideLink);

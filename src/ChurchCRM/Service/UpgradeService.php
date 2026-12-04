@@ -11,6 +11,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Version;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -82,15 +83,12 @@ class UpgradeService
         $oneScriptPerRequest ??= false;
 
         //the database isn't at the current version.  Start the upgrade
-        $lockName = null;
+        $locked = false;
         $failureReason = 'other';
         try {
             $connection = Propel::getConnection();
-            $lockName = 'churchcrm-upgrade-' . sha1((string) $connection->query('SELECT DATABASE()')->fetchColumn());
-            $lock = $connection->prepare('SELECT GET_LOCK(?, 0)');
-            $lock->execute([$lockName]);
-            if ((int) $lock->fetchColumn() !== 1) {
-                $lockName = null;
+            $locked = SchemaRebuildLock::acquire();
+            if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
             // This journal must work before legacy application tables are migrated.
@@ -235,9 +233,8 @@ class UpgradeService
 
             throw $exc; //allow the method requesting the upgrade to handle this failure also.
         } finally {
-            if ($lockName !== null) {
-                $release = $connection->prepare('SELECT RELEASE_LOCK(?)');
-                $release->execute([$lockName]);
+            if ($locked) {
+                SchemaRebuildLock::release();
             }
         }
     }

@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\EventDeleteRefusedException;
 use ChurchCRM\model\ChurchCRM\Base\EventQuery;
@@ -16,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\EventCounts;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
@@ -1391,9 +1391,10 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
     $membersArray = [];
     $checkedInCount = 0;
     $checkedOutCount = 0;
+    Person::loadPhotoGuids($members);
 
     foreach ($members as $person) {
-        $photo = new Photo('Person', $person->getId());
+        $photo = $person->getPhoto();
         $status = $person->getVirtualColumn('AttendStatus');
         if ($status === 'checked_in') {
             $checkedInCount++;

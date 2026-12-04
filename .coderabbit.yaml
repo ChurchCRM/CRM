@@ -88,6 +88,8 @@ reviews:
           Fail if the Propel schema or src/mysql/install SQL changes without a
           matching script in src/mysql/upgrade/ and an upgrade.json entry, or if a
           new column is NOT NULL without a default. Pass if no schema changed.
+          New values in existing Install.sql seed rows (same ids, no DDL) are not
+          a schema change.
       - name: Tests for behavior changes
         mode: error
         instructions: |

@@ -13,7 +13,7 @@ concurrency:
 # End-of-cycle one-click flow. Run it on the branch being released; the only
 # input is the version to start after it.
 #
-#   1. publish    — makes sure Build/Test/Package and the Nightly are green on
+#   1. publish    — makes sure Build/Test/Package and full CI are green on
 #                   the tip of the selected branch (a green run is reused, a
 #                   pending run is waited for, a missing run is started, a
 #                   failed run stops the release), then downloads that
@@ -78,7 +78,7 @@ jobs:
       previous_tag: ${{ steps.previous.outputs.tag }}
       target_commit: ${{ steps.run.outputs.commit }}
     steps:
-      - name: Require green build and nightly on the branch tip
+      - name: Require green build and full CI on the branch tip
         id: run
         env:
           COMMIT: ${{ github.sha }}
@@ -117,9 +117,9 @@ jobs:
           }
 
           run_id=$(resolve build-test-package.yml)
-          nightly=$(resolve build-test-nightly.yml)
+          full_id=$(resolve build-test-full.yml)
 
-          for id in "$run_id" "$nightly"; do
+          for id in "$run_id" "$full_id"; do
             gh run watch "$id" --interval 60 >/dev/null || true
             conclusion=$(gh run view "$id" --json conclusion --jq .conclusion)
             if [ "$conclusion" != "success" ]; then
@@ -128,7 +128,7 @@ jobs:
             fi
           done
 
-          echo "Build run #$run_id and nightly run #$nightly are green on ${COMMIT:0:12}."
+          echo "Build run #$run_id and full CI run #$full_id are green on ${COMMIT:0:12}."
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
           echo "run_url=$(gh run view "$run_id" --json url --jq .url)" >> "$GITHUB_OUTPUT"

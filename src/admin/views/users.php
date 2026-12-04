@@ -18,7 +18,6 @@ $userService = new UserService();
 // Get all users and statistics
 $rsUsers = $userService->getAllUsers();
 $userStats = $userService->getUserStats();
-$userSettingsConfig = $userService->getUserSettingsConfig();
 
 $bEmailEnabled = SystemConfig::isEmailEnabled();
 
@@ -32,7 +31,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
             <div class="text-secondary"><?= gettext('Password reset emails and new-account welcome emails will not be sent until email is configured. Users will not receive credentials automatically.') ?></div>
         </div>
         <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
-            <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set up Email') ?>
+            <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>
         </a>
     </div>
     <?php } ?>
@@ -107,10 +106,6 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
         </div>
     </div>
 </div>
-
-<!-- System Settings Panel Component -->
-<link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.css') ?>">
-<script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <div class="card">
     <div class="card-header d-flex align-items-center">

@@ -12,7 +12,9 @@ const expectPdf = (response) => {
 };
 
 describe("Giving statements download", () => {
+    const groupKeys = [];
     beforeEach(() => cy.setupAdminSession());
+    after(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200)));
 
     it("Statement Settings previews only fictional gifts, ignoring donor filters", () => {
         cy.visit("/finance/statements/settings");
@@ -52,6 +54,22 @@ describe("Giving statements download", () => {
                     expect(occurrences.length).to.be.greaterThan(1,
                         "letterhead church name should appear on more than one family's statement");
                 });
+            });
+        });
+    });
+
+    it("the CSV names a gift with no family Anonymous", () => {
+        const marker = `no-family gift ${Date.now()}`;
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "2025-11-05", FamilyID: null, FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 12, NonDeductible: 0, Comment: marker }]),
+        }, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${download}?DateStart=2025-11-05&DateEnd=2025-11-05&output=csv`).then((response) => {
+                const row = response.body.split(/\r?\n/).find((line) => line.includes(marker));
+                expect(row, "CSV row for the no-family gift").to.be.a("string");
+                expect(row.split(",")[1]).to.eq("Anonymous");
             });
         });
     });
@@ -100,21 +118,27 @@ describe("Canadian reviewed receipts", () => {
         else later(() => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${result.groupKey}`, null, [200, 404]));
         return result.groupKey;
     });
-    const createFamily = (name, address, zip) => {
-        cy.freshAdminFormLogin({ enabled: true });
-        cy.visit("/FamilyEditor.php");
-        cy.get("#FamilyName").type(name);
-        cy.get('[name="Address1"]').type(address);
-        cy.get('[name="City"]').clear().type("Montréal");
-        cy.get('[name="Zip"]').type(zip);
-        cy.get('[name="Country"]').select("Canada", { force: true });
-        cy.get('[name="State"]').select("QC", { force: true });
-        cy.get('[name="FamilySubmit"]').first().click();
-        return cy.location("pathname").then((path) => {
-            const id = Number(path.split("/").pop());
+    // Seed families through the public register API and approve the review
+    // flag registration sets, so the family ends in the same state as a
+    // staff-created one. The legacy FamilyEditor page this used to drive is
+    // a heavy load: on a loaded runner it exceeded the project's 30s
+    // pageLoadTimeout in this hook (master run 46459927860), and the timeout
+    // orphaned the family being created, tripping the row-count guard in
+    // the after hook. No page load belongs in this setup.
+    const createFamily = (name, address, zip, head) => {
+        return cy.request({
+            method: "POST",
+            url: "/api/public/register/family",
+            body: {
+                Name: name, Address1: address, City: "Montréal", State: "QC", Country: "Canada", Zip: zip,
+                people: [{ firstName: head.firstName, lastName: head.lastName, gender: head.gender, role: 1 }],
+            },
+        }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            const id = resp.body.Id;
             expect(id).to.be.greaterThan(0);
             familyIds.push(id);
-            return id;
+            return cy.makePrivateAdminAPICall("POST", `/api/family/${id}/approve-review`, null, 200).then(() => id);
         });
     };
     const body = (overrides = {}) => ({
@@ -150,18 +174,22 @@ describe("Canadian reviewed receipts", () => {
         });
     });
     before(() => {
+        // createFamily seeds through the public register API, which needs
+        // self-registration on; the after() settings restore puts it back.
+        cy.getSystemConfig("bEnableSelfRegistration").then((old) => { saved["bEnableSelfRegistration"] = old; });
+        cy.setSystemConfig("bEnableSelfRegistration", "1");
         Object.entries(settings).forEach(([key, value]) => {
             cy.getSystemConfig(key).then((old) => { saved[key] = old; });
             cy.setSystemConfig(key, value);
         });
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/tax-signature", { imgBase64: `data:image/png;base64,${signature}` }, 200);
-        createFamily("CanadianReceiptFixture", "123 rue Exemple", "H2X 1Y4").then((id) => {
+        createFamily("CanadianReceiptFixture", "123 rue Exemple", "H2X 1Y4", { firstName: "Élodie", lastName: "Tremblay", gender: 2 }).then((id) => {
             familyId = id;
             addPayment({ Date: "2025-01-12" }, [{ FundID: "1", Amount: 100, NonDeductible: 0, Comment: "Private <memo>" }], baseKeys);
             addPayment({ Date: "2025-12-31" }, [{ FundID: "1", Amount: 50, NonDeductible: 0, Comment: "Private <memo>" }], baseKeys);
             setEnvelope(familyId, 459);
         });
-        createFamily("CanadianReceiptSecond", "77 rue Seconde", "H2X 2B2").then((id) => { secondFamilyId = id; });
+        createFamily("CanadianReceiptSecond", "77 rue Seconde", "H2X 2B2", { firstName: "Second", lastName: "Donor", gender: 1 }).then((id) => { secondFamilyId = id; });
     });
     beforeEach(() => {
         undo = [];

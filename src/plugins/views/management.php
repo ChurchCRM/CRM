@@ -427,8 +427,8 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
             <div class="card-body">
                 <p><?= gettext('ChurchCRM supports a plugin architecture for extending functionality.') ?></p>
                 <ul class="ps-3">
-                    <li><strong><?= gettext('Core plugins') ?>:</strong> <?= gettext('Shipped with ChurchCRM.') ?></li>
-                    <li><strong><?= gettext('Community plugins') ?>:</strong> <?= gettext('Third-party extensions.') ?></li>
+                    <li><strong><?= gettext('Core Plugins') ?>:</strong> <?= gettext('Shipped with ChurchCRM.') ?></li>
+                    <li><strong><?= gettext('Community Plugins') ?>:</strong> <?= gettext('Third-party extensions.') ?></li>
                 </ul>
                 <p class="small text-body-secondary">
                     <?= gettext('Each plugin requires a') ?> <code>plugin.json</code> <?= gettext('manifest.') ?>
@@ -512,9 +512,9 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                         <small class="text-body-secondary"><?= gettext('Get this from the plugin author. The installer will refuse the download if it does not match byte-for-byte.') ?></small>
                     </div>
                     <div class="mb-3">
-                        <label for="install-plugin-id-input" class="form-label"><?= gettext('Plugin id') ?></label>
+                        <label for="install-plugin-id-input" class="form-label"><?= gettext('Plugin ID') ?></label>
                         <input type="text" id="install-plugin-id-input" class="form-control" pattern="[a-z0-9][a-z0-9-]*" placeholder="my-plugin" required>
-                        <small class="text-body-secondary"><?= gettext('Kebab-case. Must match the top-level directory name inside the zip and the id in plugin.json.') ?></small>
+                        <small class="text-body-secondary"><?= gettext('Kebab-case. Must match the top-level directory name inside the zip and the ID in plugin.json.') ?></small>
                     </div>
                 </form>
                 <div id="installFromUrlResult"></div>

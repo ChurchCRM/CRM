@@ -16,7 +16,8 @@ test.describe('Dashboard', () => {
   test('dashboard-hero', dashboardHeroCapture, async ({ page }, testInfo) => {
     // The landing view after login — the marketing "hero" shot: nav +
     // summary widgets, populated by the seeded demo data.
-    await page.goto('/people/dashboard');
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/people\/dashboard$/);
     await expect(page.locator('h2').first()).toBeVisible({ timeout: 15000 });
     await settle(page, 800);
 

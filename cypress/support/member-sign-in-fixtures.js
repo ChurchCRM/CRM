@@ -99,6 +99,10 @@ export const storeLanguage = (personId, locale) =>
 export const clearLanguages = (personIds) =>
     db(`UPDATE person_signin_psi SET psi_Language = NULL WHERE psi_per_ID IN (${personIds.map(() => "?").join(",")})`, personIds);
 
+/** Leaves the staff account without a language setting, as on its first sign-in. */
+export const clearStaffLanguage = (userId) =>
+    db("DELETE FROM user_settings WHERE user_id = ? AND setting_name = 'ui.locale'", [userId]);
+
 /** Moves a given permission's last day to yesterday. */
 export const endPortalGrant = (grantId) =>
     db("UPDATE portal_grant_pgr SET pgr_EndsAt = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE pgr_ID = ?", [grantId]);

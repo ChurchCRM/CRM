@@ -17,16 +17,21 @@ describe("Session landing", () => {
         cy.getSystemConfig("bEnableSelfRegistration").then((value) => {
             saved.selfRegistrationEnabled = value;
         });
+        cy.getSystemConfig("sWebRootLanding").then((value) => {
+            saved.webRootLanding = value;
+        });
         useMemberSignIn(saved);
     });
 
     beforeEach(() => {
         cy.clearCookies();
+        setConfig("sWebRootLanding", "chooser");
     });
 
     after(() => {
         restoreSettings(saved);
         cy.restoreSystemConfig("bEnableSelfRegistration", saved.selfRegistrationEnabled);
+        cy.restoreSystemConfig("sWebRootLanding", saved.webRootLanding);
     });
 
     it("shows the member door as primary, plus registration and staff, when both settings are on", () => {
@@ -36,7 +41,7 @@ describe("Session landing", () => {
         cy.get("#sessionDoorMember").should("have.class", "login-door-primary").and("have.attr", "href").and("include", "/portal/login");
         cy.get("#sessionDoorMember").should("contain", "Congregation login");
         cy.get("#sessionDoorRegister").should("have.class", "login-door").and("not.have.class", "login-door-primary").and("have.attr", "href").and("include", "/portal/register");
-        cy.get("#sessionDoorRegister").should("contain", "Register your family to our church");
+        cy.get("#sessionDoorRegister").should("contain", "Register your family with our church");
         cy.get("#sessionDoorStaff").should("have.class", "login-door").and("not.have.class", "login-door-primary").and("have.attr", "href").and("match", /\/session\/begin$/);
         cy.get("#sessionDoorStaff").should("contain", "Staff login");
         doors().should("have.length", 3);
@@ -74,6 +79,36 @@ describe("Session landing", () => {
         cy.visit("/");
         cy.location("pathname").should("match", /\/session\/begin$/);
         cy.get("#UserBox").should("be.visible");
+    });
+
+    it("sends the web root to the Member Portal sign-in when the home page is set to it", () => {
+        setConfig("bMemberSignIn", "1");
+        setConfig("bEnableSelfRegistration", "1");
+        setConfig("sWebRootLanding", "portal");
+        cy.visit("/");
+        cy.location("pathname").should("match", /\/portal\/login$/);
+        cy.get("#sessionChooserLink").should("have.attr", "href").and("match", /\/session\/$/);
+        cy.visit("/session/");
+        doors().should("have.length", 3);
+    });
+
+    it("sends the web root to staff sign-in when the home page is set to it", () => {
+        setConfig("bMemberSignIn", "1");
+        setConfig("bEnableSelfRegistration", "0");
+        setConfig("sWebRootLanding", "staff");
+        cy.visit("/");
+        cy.location("pathname").should("match", /\/session\/begin$/);
+        cy.get("#UserBox").should("be.visible");
+    });
+
+    it("sends the web root to the chooser when member sign-in is off, whatever the home page setting", () => {
+        setConfig("bMemberSignIn", "0");
+        setConfig("bEnableSelfRegistration", "1");
+        setConfig("sWebRootLanding", "portal");
+        cy.visit("/");
+        cy.location("pathname").should("match", /\/session\/$/);
+        cy.get("#sessionDoorRegister").should("exist");
+        cy.get("#sessionDoorStaff").should("exist");
     });
 
     it("sends a signed-out visit to /v2/ and /account/ to staff sign-in", () => {

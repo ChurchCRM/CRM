@@ -82,7 +82,7 @@ directories outside the publish path; production captures use real demo UI.
   setup wizard. Same infrastructure the "New System Setup" CI job already
   uses; nothing new was built here.
 - **Seed data**: the existing demo-data importer
-  (`POST /admin/api/demo/load`, driven from the Setup Dashboard
+  (`POST /admin/api/demo/load`, driven from Set Up Your Data
   (`/admin/setup`) the first admin sign-in opens — see
   `ChurchCRM\Service\DemoDataService`), which reads deterministic
   fixtures from `src/admin/demo/`. It is not re-seeded per screenshot; it
