@@ -70,8 +70,8 @@ describe("Standard Groups - Cart to Group", () => {
         const groupName = `Cart Group ${Date.now()}`;
         cy.request("DELETE", "/api/cart/");
         cy.request("POST", "/api/cart/", { Persons: [1] });
-        cy.intercept("POST", "/api/groups/").as("createGroup");
-        cy.intercept("POST", "/groups/cart/add").as("addCart");
+        cy.intercept("POST", "**/api/groups/").as("createGroup");
+        cy.intercept("POST", "**/groups/cart/add").as("addCart");
         cy.visit("/groups/cart/add");
 
         cy.get("#addToGroup").click();
@@ -81,7 +81,7 @@ describe("Standard Groups - Cart to Group", () => {
             expect(request.body).to.deep.equal({ groupName });
             expect(response.statusCode).to.eq(200);
             cy.wait("@addCart").its("response.statusCode").should("eq", 302);
-            cy.location("pathname").should("eq", `/groups/view/${response.body.Id}`);
+            cy.location("pathname").should("match", new RegExp(`/groups/view/${response.body.Id}$`));
         });
         cy.contains("1 Person successfully added to selected Group.").should("be.visible");
     });
