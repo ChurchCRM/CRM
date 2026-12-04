@@ -95,7 +95,7 @@ try {
 
     $db = $newDatabase();
     $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/0.sql'], 'dbVersion' => '7.8.1']]);
-    $lockName = 'churchcrm-upgrade-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
+    $lockName = 'churchcrm-rebuild-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
     $db->query("SELECT GET_LOCK('$lockName', 0)");
     try {
         Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class, code: 409);

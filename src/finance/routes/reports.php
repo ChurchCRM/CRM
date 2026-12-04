@@ -150,9 +150,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
         $template = $request->getQueryParams()['template'] ?? (GivingStatementService::isCanadianChurch() ? 'canadian' : '');
-        $document = $template === 'canadian' && GivingStatementService::isCanadianChurch()
-            ? GivingStatementService::canadianSampleDocument() : GivingStatementService::sampleDocument();
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => $template === 'canadian' && GivingStatementService::isCanadianChurch()
+            ? GivingStatementService::canadianSampleDocument() : GivingStatementService::sampleDocument());
 
         return PdfResponse::create($response, $pdf, 'GivingStatement-Sample');
     });
@@ -188,8 +187,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
-        $document = GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']);
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
         return PdfResponse::create($response, $pdf, $label);
@@ -223,8 +221,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $families = GivingStatementService::families($groups);
-        $document = GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']);
-        $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
+        $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
         $mail = new GivingStatementEmail($emails, (string) $family->getName(), $year, $pdf, $filename);

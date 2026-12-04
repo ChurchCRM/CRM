@@ -55,6 +55,13 @@ $shortName = str_starts_with($_idx_requestPath, $_idx_rootPrefix)
     ? substr($_idx_requestPath, strlen($_idx_rootPrefix))
     : substr($_idx_requestPath, 1);
 
+if ('/' . $shortName === DashboardLandingService::ENTRY_PATH && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+    if (AuthenticationManager::validateUserSessionIsActive(false)) {
+        DashboardLandingService::redirect(AuthenticationManager::getCurrentUser());
+    }
+    RedirectUtils::redirect('/session');
+}
+
 $_idx_isWebRoot = $shortName === '' || strtolower($shortName) === 'index.php';
 $_idx_safeShortPath = PathUtils::resolveSafeRequirePath($shortName);
 

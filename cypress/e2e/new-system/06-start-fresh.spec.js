@@ -18,30 +18,24 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     const newPassword = 'Cypress@01!';
     let backupFile;
 
-    // Start Fresh (and Restore) return to /session/begin as soon as the
-    // redirect lands, but the fresh schema reinstall can still be settling:
-    // on master run 46314343538 the first GET /session/begin after
-    // start-fresh answered 500 for about a second (concurrent requests raced
-    // the Bootstrapper's reinstall) and 200 immediately after. cy.visit()
-    // treats that 500 as a hard failure, so poll until the page answers 200
-    // before visiting it.
-    const waitForSignInPage = (attempt = 1) => {
-        cy.request({ url: '/session/begin', failOnStatusCode: false }).then((resp) => {
-            if (resp.status !== 200) {
-                expect(attempt, 'sign-in page still not ready after 30 polls').to.be.lessThan(30);
-                cy.wait(1000);
-                waitForSignInPage(attempt + 1);
-            }
+    // The page may be the getting-ready 503, which reloads itself until the rebuild is done.
+    const signIn = (password) => {
+        cy.clearCookies();
+        cy.visit('/session/begin', { failOnStatusCode: false });
+        cy.get('input[name=User]', { timeout: 60000 }).type(username);
+        cy.get('input[name=Password]').type(`${password}{enter}`);
+    };
+
+    const expectGettingReady = () => {
+        cy.request({ url: '/session/begin', failOnStatusCode: false, timeout: 15000 }).then((response) => {
+            expect(response.status).to.eq(503);
+            expect(response.headers).to.have.property('retry-after', '5');
+            expect(response.body).to.contain('ChurchCRM is getting ready');
+            expect(response.body).to.contain('http-equiv="refresh"');
         });
     };
 
-    const signIn = (password) => {
-        cy.clearCookies();
-        waitForSignInPage();
-        cy.visit('/session/begin');
-        cy.get('input[name=User]', { timeout: 15000 }).type(username);
-        cy.get('input[name=Password]').type(`${password}{enter}`);
-    };
+    afterEach(() => cy.task('rebuild:resume'));
 
     it('imports the demo data from the Setup Dashboard, backs it up, and starts fresh from the demo banner', () => {
         signIn('changeme');
@@ -70,10 +64,26 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.visit('/people/dashboard');
         cy.get('#notificationCenterMenu').click();
         cy.get('[data-notification-id="demo-mode"] .js-start-fresh').click();
+        cy.task('rebuild:stall');
         cy.get('.bootbox .btn-danger').click();
+        cy.task('rebuild:waitUntilStarted');
+        expectGettingReady();
+        cy.task('rebuild:resume');
         cy.get('.bootbox', { timeout: 60000 }).should('contain.text', 'Listo para su iglesia');
         cy.get('.bootbox .btn-primary').click();
         cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
+    });
+
+    it('continues to the requested page on its own once the rebuild is done', () => {
+        cy.clearCookies();
+        cy.task('rebuild:hold');
+        cy.visit('/session/begin', { failOnStatusCode: false });
+        cy.contains('#getting-ready h1', 'ChurchCRM is getting ready').should('be.visible');
+        cy.get('input[name=User]').should('not.exist');
+
+        cy.task('rebuild:resume');
+        cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+        cy.location('pathname').should('match', /\/session\/begin$/);
     });
 
     it('leaves a clean production install in setup mode', () => {
@@ -105,7 +115,11 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.location('pathname').should('match', /\/admin\/system\/restore$/);
 
         cy.get('#restoreFile').selectFile(backupFile, { force: true });
+        cy.task('rebuild:stall');
         cy.get('#submitRestore').click();
+        cy.task('rebuild:waitUntilStarted');
+        expectGettingReady();
+        cy.task('rebuild:resume');
         cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
         cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
 

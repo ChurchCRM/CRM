@@ -8,7 +8,6 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
-use ChurchCRM\Utils\DateTimeUtils;
 
 /**
  * Class list: for each class, its teachers and liaisons, then its students with their family contact details.
@@ -58,7 +57,7 @@ class ClassListService
                     $portrait = ReportPhoto::forPerson($person);
                     $class['students'][] = [
                         'name' => $person->getFullName(),
-                        'birthday' => DateTimeUtils::formatForDatePicker($person->getBirthYear() . '-' . $person->getBirthMonth() . '-' . $person->getBirthDay()),
+                        'birthday' => (string) $person->getFormattedBirthDate(),
                         'initials' => $portrait['initials'],
                         'photo' => $portrait['photo'],
                         'properties' => $person->getPropertiesString(),

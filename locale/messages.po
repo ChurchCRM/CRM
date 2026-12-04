@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:19+0000\n"
+"POT-Creation-Date: 2026-12-04 16:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1726,6 +1726,9 @@ msgstr ""
 msgid "Always granted"
 msgstr ""
 
+msgid "Ambiguous match. Row will be skipped."
+msgstr ""
+
 #. Context: countries
 msgid "American Samoa"
 msgstr ""
@@ -2630,6 +2633,10 @@ msgstr ""
 msgid "Bhutan (འབྲུག)"
 msgstr ""
 
+#. Context: list_lst
+msgid "Bible Study"
+msgstr ""
+
 msgid "Bid"
 msgstr ""
 
@@ -3432,6 +3439,10 @@ msgstr ""
 msgid "Checks"
 msgstr ""
 
+#. Context: list_lst
+msgid "Child"
+msgstr ""
+
 msgid "Child Role"
 msgstr ""
 
@@ -3829,9 +3840,6 @@ msgstr ""
 msgid "ChurchCRM files match the release"
 msgstr ""
 
-msgid "ChurchCRM looks for a unique envelope number first, then an exact family name. For each unresolved record, choose an existing family or skip it."
-msgstr ""
-
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
 msgstr ""
 
@@ -3839,6 +3847,9 @@ msgid "ChurchCRM supports a plugin architecture for extending functionality."
 msgstr ""
 
 msgid "ChurchCRM translations are managed in the ChurchCRM GitHub repository. You can help by"
+msgstr ""
+
+msgid "ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name."
 msgstr ""
 
 msgid "ChurchCRM version"
@@ -7831,9 +7842,6 @@ msgstr ""
 msgid "Font Size"
 msgstr ""
 
-msgid "For SimpleChurchCRM Giving Detail, Date and Amount describe the gift. Category or Campaign can identify the fund. Add a column with ChurchCRM envelope numbers or family names if needed."
-msgstr ""
-
 msgid "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file."
 msgstr ""
 
@@ -8619,6 +8627,7 @@ msgstr ""
 msgid "Guernsey"
 msgstr ""
 
+#. Context: list_lst
 msgid "Guest"
 msgstr ""
 
@@ -8663,6 +8672,10 @@ msgid "Have an email"
 msgstr ""
 
 msgid "Have your authenticator app ready (Google Authenticator, Microsoft Authenticator, Authy, etc.)"
+msgstr ""
+
+#. Context: list_lst
+msgid "Head of Household"
 msgstr ""
 
 msgid "Head of Household Role"
@@ -9176,6 +9189,9 @@ msgid "In Admin → Telemetry, turn on Share which pages are used to select Full
 msgstr ""
 
 msgid "In Directory"
+msgstr ""
+
+msgid "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund."
 msgstr ""
 
 msgid "In Use"
@@ -10689,6 +10705,9 @@ msgstr ""
 msgid "Matched Family"
 msgstr ""
 
+msgid "Matched Person"
+msgstr ""
+
 msgid "Matched Records"
 msgstr ""
 
@@ -10795,6 +10814,7 @@ msgstr ""
 msgid "Meetings of {{name}}"
 msgstr ""
 
+#. Context: list_lst
 msgid "Member"
 msgstr ""
 
@@ -11045,6 +11065,7 @@ msgstr ""
 msgid "Ministries that may add events"
 msgstr ""
 
+#. Context: list_lst
 msgid "Ministry"
 msgstr ""
 
@@ -12168,6 +12189,18 @@ msgstr ""
 msgid "Nobody is qualified for {{position}} yet"
 msgstr ""
 
+#. Context: list_lst
+msgid "Non Relative"
+msgstr ""
+
+#. Context: list_lst
+msgid "Non-Attender"
+msgstr ""
+
+#. Context: list_lst
+msgid "Non-Attender (staff)"
+msgstr ""
+
 msgid "Non-Deductible"
 msgstr ""
 
@@ -12989,6 +13022,10 @@ msgid "Other Email"
 msgstr ""
 
 msgid "Other Members"
+msgstr ""
+
+#. Context: list_lst
+msgid "Other Relative"
 msgstr ""
 
 msgid "Other Settings"
@@ -14585,6 +14622,10 @@ msgstr ""
 msgid "Registrations awaiting review from your public registration form. Entries with no email or phone are flagged — verify contact info before following up."
 msgstr ""
 
+#. Context: list_lst
+msgid "Regular Attender"
+msgstr ""
+
 msgid "Regular Backups"
 msgstr ""
 
@@ -14990,6 +15031,9 @@ msgid "Review Family Information"
 msgstr ""
 
 msgid "Review Payments"
+msgstr ""
+
+msgid "Review Person Matches"
 msgstr ""
 
 msgid "Review Selected Families"
@@ -16632,6 +16676,10 @@ msgstr ""
 msgid "Specify the amount basis when editing a recurring pledge."
 msgstr ""
 
+#. Context: list_lst
+msgid "Spouse"
+msgstr ""
+
 msgid "Spouse Role"
 msgstr ""
 
@@ -16828,6 +16876,7 @@ msgstr ""
 msgid "Stuck Events"
 msgstr ""
 
+#. Context: list_lst
 msgid "Student"
 msgstr ""
 
@@ -16931,6 +16980,7 @@ msgstr ""
 msgid "Sunday School Attendance Sheet"
 msgstr ""
 
+#. Context: list_lst
 msgid "Sunday School Class"
 msgstr ""
 
@@ -17128,6 +17178,7 @@ msgstr ""
 msgid "Tax-deductible amount"
 msgstr ""
 
+#. Context: list_lst
 msgid "Teacher"
 msgstr ""
 
@@ -17144,6 +17195,7 @@ msgstr ""
 msgid "Teal"
 msgstr ""
 
+#. Context: list_lst
 msgid "Team"
 msgstr ""
 
@@ -19023,6 +19075,9 @@ msgstr ""
 msgid "To fix"
 msgstr ""
 
+msgid "To import ambiguous rows, add unique External Person IDs to the CSV and upload it again."
+msgstr ""
+
 msgid "To start over with a clean database, use Reset Database from the Admin Dashboard before importing demo data."
 msgstr ""
 
@@ -19785,6 +19840,9 @@ msgstr ""
 msgid "Use Cases"
 msgstr ""
 
+msgid "Use External Person IDs to distinguish people who share a name. The preview shows which people will be reused and which rows will be skipped because the match is ambiguous."
+msgstr ""
+
 msgid "Use Payment or Pledge as the record type."
 msgstr ""
 
@@ -19845,14 +19903,14 @@ msgstr ""
 msgid "Use signature upload or removal to change this setting."
 msgstr ""
 
-msgid "Use the ChurchCRM envelope number or the exact family name. A family ID from another system may refer to a different family."
-msgstr ""
-
 #. plugin:holidays:section:0:content
 msgid "Use the Countries picker to choose one or more countries. Each country you add will appear as a separate calendar entry in the sidebar — enabling you to show holidays for a global congregation."
 msgstr ""
 
 msgid "Use the Ctrl key to select more than one"
+msgstr ""
+
+msgid "Use the External Family ID, ChurchCRM envelope number, or exact family name."
 msgstr ""
 
 msgid "Use the button above to create today's event in one click. It will be auto-linked to this class so a Kiosk can pull the roster."
@@ -20748,9 +20806,6 @@ msgid "When enabled, hides the latitude/longitude fields in the Family Editor. G
 msgstr ""
 
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."
-msgstr ""
-
-msgid "When the file contains groups, the import reuses people by External Person ID, or by exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name."
 msgstr ""
 
 msgid "Where"
@@ -22041,6 +22096,9 @@ msgctxt "other"
 msgid "{{names}} will staff these events. Their occurrences are made as they come within the next {{count}} weeks."
 msgstr ""
 
+msgid "{{name}} (CSV row {{row}})"
+msgstr ""
+
 msgid "{{name}} (no longer qualified)"
 msgstr ""
 
@@ -22048,6 +22106,9 @@ msgid "{{name}} (no upcoming meetings — add its meetings first)"
 msgstr ""
 
 msgid "{{name}} (no upcoming meetings)"
+msgstr ""
+
+msgid "{{name}} (person ID {{id}})"
 msgstr ""
 
 msgctxt "one"

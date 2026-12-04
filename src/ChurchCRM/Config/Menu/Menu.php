@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -44,7 +45,7 @@ class Menu
         // the scope query on the User instance so the route gate reuses it.
         $isVolunteerCoordinator = $currentUser->isVolunteerCoordinatorEnabled();
         $menus = [
-            'Dashboard'    => new MenuItem(gettext('Dashboard'), 'session/dashboard', true, 'fa-gauge'),
+            'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
@@ -115,7 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
-        // Count loads from the API after page load (CRMJSOM.js loadSelfRegisterPendingCount) so the menu adds no query.
+        // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
         $peopleMenu->addSubMenu($selfRegisterItem);
 
@@ -442,8 +443,7 @@ class Menu
         // $isFinanceEnabled already includes admin bypass and checks bEnabledFinance
         $depositsMenu = new MenuItem(gettext('Finance'), '', $isFinanceEnabled, 'fa-cash-register');
 
-        // Open-deposit count badge — initialized to 0, loaded dynamically via JavaScript
-        // on page load (matches Fundraiser badge pattern). See CRMJSOM.js loadOpenDepositCount().
+        // Footer.js loads the open-deposit count after page load.
         $depositsMenu->addCounter(new MenuCounter(
             'openDeposits',
             'bg-blue text-white',
@@ -477,8 +477,7 @@ class Menu
         $fundraiserMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'fundraiser/', true, 'fa-list'));
         $fundraiserMenu->addSubMenu(new MenuItem(gettext('Create New Fundraiser'), 'fundraiser/editor', true, 'fa-circle-plus'));
 
-        // Active-fundraiser count badge — initialized to 0, loaded dynamically via JavaScript
-        // on page load (matches Calendar badge pattern). See CRMJSOM.js loadFundraiserCount().
+        // Footer.js loads the active-fundraiser count after page load.
         $fundraiserMenu->addCounter(new MenuCounter(
             'activeFundraisers',
             'bg-blue text-white',

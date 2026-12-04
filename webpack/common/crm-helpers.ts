@@ -1,56 +1,4 @@
-/**
- * The three `window.CRM` helpers the shared volunteer components need, for pages
- * that do not load the admin shell (#9868).
- *
- * `src/skin/js/CRMJSOM.js` defines `escapeHtml`, `escapeAttribute` and
- * `buildActionMenu`, and `Include/Header.php` loads it — but only on admin-shell
- * pages. The Member Portal deliberately loads no part of the admin shell (Member
- * Portal design P10), so a portal page that reuses a component written for the
- * admin side finds all three missing: escaping degrades to the raw string, and
- * `buildActionMenu` returning nothing means a table row with no actions at all.
- *
- * So the portal bundle installs them, from here, **only when they are absent**.
- *
- * Why a copy rather than a refactor of `CRMJSOM.js`: that file is loaded as a
- * plain `<script src>`, not through webpack, so it cannot import this module —
- * making it the single source would mean rewriting how the admin shell loads its
- * core script, on a branch whose whole guarantee is that the admin pages behave
- * exactly as they did. The implementations below are byte-for-byte equivalent to
- * that file's, and the security notes that go with them are reproduced so a
- * reader here is not one indirection away from knowing why the quote handling
- * matters. If one is ever changed, change both — they answer the same question
- * and are asserted by the same specs.
- */
-
-/**
- * Escape text for safe insertion as a TEXT NODE.
- *
- * GHSA-8r36-fvxj-26qv: used to sanitize values before rendering. Encodes `&`,
- * `<` and `>` — NOT the quote characters, so it is unsafe for attribute values.
- */
-function escapeHtml(text: string): string {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  const div = document.createElement("div");
-  div.textContent = String(text);
-
-  return div.innerHTML;
-}
-
-/**
- * Escape text for safe insertion into an ATTRIBUTE VALUE.
- *
- * GHSA-369j-c5w2-48m4: extends `escapeHtml` to encode both quote characters, so
- * a value cannot break out of the quoted attribute it is written into.
- */
-function escapeAttribute(text: string): string {
-  if (text === null || text === undefined) {
-    return "";
-  }
-
-  return escapeHtml(text).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
+import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
 /**
  * Build the canonical Tabler row-action dropdown (U1/#9820).
@@ -125,10 +73,7 @@ function buildActionMenu(
 }
 
 /**
- * Install any of the three that this page does not already have.
- *
- * Idempotent, and never overwrites: on a page that DOES load `CRMJSOM.js` every
- * call here is a no-op, which is what keeps the admin shell byte-identical.
+ * Fill in missing escaping and action-menu helpers for shared volunteer components (#9868).
  */
 export function ensureCrmHelpers(): void {
   window.CRM = window.CRM || {};
