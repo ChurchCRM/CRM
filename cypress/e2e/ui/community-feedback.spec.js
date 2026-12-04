@@ -6,6 +6,7 @@ describe("Community Feedback", () => {
     it("asks for a vote and links the church registration form", () => {
         cy.visit("/v2/community-feedback");
         cy.contains("Open an idea. Vote with");
+        cy.contains("What we are building comes first.");
         cy.contains("What this page is for").should("not.exist");
         cy.get('a[href="https://forms.gle/F1xgoBaWUD1Fy7Bn9"]').should("be.visible");
     });
@@ -42,15 +43,20 @@ describe("Community Feedback", () => {
         cy.wait("@feedback");
         cy.get("#communityFeedbackCount").should("contain", "1");
         cy.contains("Sample topic");
-        cy.get("#communityFeedbackList .card").should("have.length", 1);
+        cy.get("#communityFeedbackHeader").should("be.visible");
+        cy.get("#communityFeedbackVotingCount").should("have.text", "1");
+        cy.get("#communityFeedbackSelectedStat").should("not.be.visible");
+        cy.get("#communityFeedbackList .community-feedback-section").should("have.length", 1);
+        cy.get("#communityFeedbackList .community-feedback-count").should("have.text", "1");
+        cy.get("#communityFeedbackList").contains("Show all").should("not.exist");
         cy.get(".col-lg-4").contains("How to respond");
     });
 
-    it("shows selected-for-build topics in their own section, without a vote link", () => {
+    it("opens both groups under a header that counts each one", () => {
         cy.intercept("GET", "**/api/community-feedback", {
             statusCode: 200,
             body: {
-                count: 2,
+                count: 4,
                 items: [
                     {
                         id: "voting-sample",
@@ -58,6 +64,14 @@ describe("Community Feedback", () => {
                         summary: "Still open for votes",
                         category: "Feature Proposal",
                         discussionUrl: "https://github.com/ChurchCRM/CRM/discussions/1",
+                        expiresAt: null,
+                    },
+                    {
+                        id: "voting-more",
+                        title: "Another voting topic",
+                        summary: "Also open",
+                        category: "Feature Proposal",
+                        discussionUrl: "https://github.com/ChurchCRM/CRM/discussions/2",
                         expiresAt: null,
                     },
                     {
@@ -69,20 +83,39 @@ describe("Community Feedback", () => {
                         statusNote: "Being built now",
                         expiresAt: null,
                     },
+                    {
+                        id: "selected-more",
+                        title: "Another selected topic",
+                        summary: "Also being built",
+                        stage: "selected",
+                        trackingUrl: "https://github.com/ChurchCRM/CRM/issues/12368",
+                        statusNote: "Being built now",
+                        expiresAt: null,
+                    },
                 ],
             },
         }).as("feedback");
         cy.visit("/v2/community-feedback");
         cy.wait("@feedback");
-        cy.contains("Help us choose what's next");
-        cy.contains("Selected for build");
-        cy.get("#communityFeedbackList .card").should("have.length", 2);
-        cy.contains(".card", "Selected topic").within(() => {
+        cy.get("#communityFeedbackList .community-feedback-section")
+            .should("have.length", 2)
+            .eq(0)
+            .should("have.attr", "data-stage", "selected");
+        cy.get("#communityFeedbackSelectedCount").should("have.text", "2");
+        cy.get("#communityFeedbackVotingCount").should("have.text", "2");
+        cy.get('[data-stage="selected"] .community-feedback-count').should("have.text", "2");
+        cy.get('[data-stage="voting"] .community-feedback-count').should("have.text", "2");
+        cy.contains("Selected topic").should("be.visible");
+        cy.contains("Another selected topic").should("be.visible");
+        cy.contains("Voting topic").should("be.visible");
+        cy.contains("Another voting topic").should("be.visible");
+        cy.get("#communityFeedbackList").contains("Show all").should("not.exist");
+        cy.get('[data-stage="selected"]').within(() => {
             cy.contains("Being built now");
             cy.get('a[href="https://github.com/ChurchCRM/CRM/issues/12367"]').should("contain", "See the work");
             cy.contains("Review and vote").should("not.exist");
         });
-        cy.contains(".card", "Voting topic").within(() => {
+        cy.get('[data-stage="voting"]').within(() => {
             cy.get('a[href="https://github.com/ChurchCRM/CRM/discussions/1"]').should("contain", "Review and vote");
         });
     });
