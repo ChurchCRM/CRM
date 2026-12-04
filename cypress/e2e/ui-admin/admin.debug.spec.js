@@ -36,7 +36,6 @@ describe("Admin Debug", () => {
     it("groups admin tasks and links health rows on the dashboard", () => {
         cy.visit("/admin/");
         const groups = {
-            "Church setup": ["/admin/system/church-info", "/plugins/management"],
             Database: ["/admin/system/backup", "/admin/system/restore", "/admin/system/reset"],
             Troubleshooting: ["/admin/system/logs", "/admin/system/debug"],
         };
@@ -49,11 +48,14 @@ describe("Admin Debug", () => {
         cy.get("#system-status a[href$='/admin/system/orphaned-files']").should("be.visible");
         cy.get("#system-status a[href$='/admin/system/upgrade']").should("be.visible");
         cy.get("#latest-release").should("exist");
+        cy.get("#telemetry-status").should("have.attr", "href").and("match", /\/admin\/system\/debug#telemetry$/);
+        cy.get(".page-header .btn-list").should("not.exist");
+        cy.get("#admin-counts a[href$='/admin/system/users']").should("have.length", 3);
     });
 
-    it("is one click from the admin dashboard header", () => {
+    it("is one click from the admin dashboard", () => {
         cy.visit("/admin/");
-        cy.contains("a.btn", "Debug").click();
+        cy.contains(".admin-task-group a", "Debug").click();
         cy.location("pathname").should("include", "/admin/system/debug");
     });
 

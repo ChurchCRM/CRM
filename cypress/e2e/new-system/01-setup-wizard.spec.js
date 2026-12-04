@@ -45,9 +45,9 @@ function captureSetupLayout(page, selector) {
 
 describe('01 - Setup Wizard', () => {
     beforeEach(() => {
-        // Exercise the installation's language through the first-run flow.
+        // A browser in another language keeps the one chosen in the wizard.
         cy.intercept('POST', '**/session/begin', (request) => {
-            request.headers['accept-language'] = '*';
+            request.headers['accept-language'] = 'en-US,en;q=0.9';
         });
     });
 
@@ -347,6 +347,11 @@ describe('01 - Setup Wizard', () => {
             cy.request('POST', '/admin/api/system/config/sLanguage', { value: 'en_US' })
                 .its('body.value').should('eq', 'en_US');
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
+
+            // The install seeds the admin's own UI locale with es_MX, and that
+            // beats sLanguage. The English specs that follow need it back.
+            cy.request('POST', '/api/user/1/setting/ui.locale', { value: 'en_US' })
+                .its('body.value').should('eq', 'en_US');
         });
     });
 
@@ -402,10 +407,9 @@ describe('01 - Setup Wizard', () => {
             // the other heavy setup steps in this spec use.
             cy.get('#church-info-form button[type=submit]').should('be.visible').click();
 
-            // The first save returns to the Setup Dashboard and its next steps.
+            // The first save returns to the data setup page.
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
-            cy.get('#setupSteps [data-step-done]').first().should('have.attr', 'data-step-done', 'true');
             cy.get('#globalSearch').should('exist');
         });
     });

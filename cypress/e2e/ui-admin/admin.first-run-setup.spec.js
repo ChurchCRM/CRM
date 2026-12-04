@@ -32,7 +32,7 @@ describe("Admin unlocks the dashboard on first run", () => {
 
         cy.visit("/admin/");
         cy.location("pathname").should("match", /\/admin\/setup$/);
-        cy.contains("h2", /^Setup Dashboard$/).should("be.visible");
+        cy.contains("h2", /^Set Up Your Data$/).should("be.visible");
         cy.get("#startChurchSetup").click();
 
         cy.location("pathname").should("match", /\/admin\/system\/church-info$/);
@@ -47,9 +47,10 @@ describe("Admin unlocks the dashboard on first run", () => {
         cy.get("#church-info-form button[type=submit]").click();
 
         cy.location("pathname").should("match", /\/admin\/setup$/);
-        cy.get("#setupSteps").should("be.visible");
+        cy.get("#setupChoiceImport").should("be.visible");
         cy.visit("/admin/");
         cy.location("pathname").should("match", /\/admin\/$/);
         cy.contains("h2", /^Admin Dashboard$/).should("be.visible");
+        cy.contains(".admin-summary", churchInfo.sChurchName).should("be.visible");
     });
 });

@@ -48,10 +48,12 @@ GitHub runs `pull_request` workflows for every PR in a [stack](https://docs.gith
 
 ```bash
 npm run docker:test:start       # start test containers
+npm run docker:test:setup       # start as a new install: empty database, no Config.php
 npm run docker:test:stop        # stop, keep volumes
 npm run docker:test:rebuild     # rebuild images
 npm run docker:test:down        # remove containers and volumes
 npm run docker:test:reset:db    # rebuild the test database: Install.sql, then cypress/data/seed.sql
+npm run docker:test:reset:db:clear # empty database, no Config.php: setup wizard
 npm run test                    # all Cypress specs, headless
 npm run test:open               # interactive
 npm run test:php                # fast PHP regression suite

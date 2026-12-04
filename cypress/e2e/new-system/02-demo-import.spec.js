@@ -66,19 +66,21 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see the setup tasks (demo data moved to /admin/get-started)
-            cy.contains('Church setup').should('be.visible');
+            // Should see the maintenance tasks
+            cy.contains('Troubleshooting').should('be.visible');
+
+            // Only the admin exists yet, so the data setup bar is offered.
+            cy.get('#setupDataBanner a[href$="/admin/setup"]').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {
-            // Demo data import is on the Get Started page
-            cy.visit('/admin/get-started');
+            cy.visit('/admin/setup');
 
             // Wait for page to fully load
-            cy.get('#importDemoDataV2', { timeout: 10000 }).should('be.visible');
+            cy.get('#importDemoDataSetup', { timeout: 10000 }).should('be.visible');
 
-            // Click the Import Demo Data card
-            cy.get('#importDemoDataV2').click();
+            // Click Load demo data
+            cy.get('#importDemoDataSetup').click();
             
             // Should see confirmation overlay
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
