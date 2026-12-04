@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 16:24+0000\n"
+"POT-Creation-Date: 2026-12-04 18:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1871,6 +1871,9 @@ msgid "Anonymous"
 msgstr ""
 
 msgid "Anonymous Telemetry"
+msgstr ""
+
+msgid "Another database rebuild is already running. Try again shortly."
 msgstr ""
 
 msgid "Another group import is running. Please try again."
@@ -3838,6 +3841,9 @@ msgid "ChurchCRM could not save Include/Config.php. Ask your web host to make th
 msgstr ""
 
 msgid "ChurchCRM files match the release"
+msgstr ""
+
+msgid "ChurchCRM is getting ready"
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -18880,6 +18886,9 @@ msgid "This signs you out everywhere, including here, and forgets every device. 
 msgstr ""
 
 msgid "This substitution request has already been decided"
+msgstr ""
+
+msgid "This takes a moment. This page will continue on its own."
 msgstr ""
 
 msgid "This team has no positions yet"
