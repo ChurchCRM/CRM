@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use Psr\Log\LoggerInterface;
@@ -63,8 +64,7 @@ class FundContributorsService
         $pledgesQuery = PledgeQuery::create()
             ->filterByFundId($fundId)
             ->filterByPledgeOrPayment('Pledge')
-            ->filterByAmount(0, Criteria::GREATER_THAN)
-            ->joinWith('Pledge.Family')
+            ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
             ->orderByFamId();
         if ($fyid > 0) {
             $pledgesQuery->filterByFyId($fyid);
@@ -75,8 +75,7 @@ class FundContributorsService
         $paymentsQuery = PledgeQuery::create()
             ->filterByFundId($fundId)
             ->filterByPledgeOrPayment('Payment')
-            ->filterByAmount(0, Criteria::GREATER_THAN)
-            ->joinWith('Pledge.Family')
+            ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
             ->orderByFamId();
         if ($fyid > 0) {
             $paymentsQuery->filterByFyId($fyid);
@@ -101,14 +100,7 @@ class FundContributorsService
             }
 
             if (!isset($paymentFamilyInfo[$famId])) {
-                $payFamily = $payment->getFamily();
-                if ($payFamily !== null) {
-                    $paymentFamilyInfo[$famId] = [
-                        'family_id'   => $famId,
-                        'family_name' => (string) $payFamily->getName(),
-                        'envelope'    => (string) ($payFamily->getEnvelope() ?? ''),
-                    ];
-                }
+                $paymentFamilyInfo[$famId] = $this->familyRow($payment->getFamily());
             }
         }
 
@@ -116,19 +108,11 @@ class FundContributorsService
         $contributors = [];  // famId => row
 
         foreach ($pledges as $pledge) {
-            $family = $pledge->getFamily();
-            if ($family === null) {
-                continue;
-            }
-
-            $famId       = (int) $family->getId();
+            $famId       = (int) $pledge->getFamId();
             $pledgeAmount = (float) $pledge->getAmount();
 
             if (!isset($contributors[$famId])) {
-                $contributors[$famId] = [
-                    'family_id'   => $famId,
-                    'family_name' => (string) $family->getName(),
-                    'envelope'    => (string) ($family->getEnvelope() ?? ''),
+                $contributors[$famId] = $this->familyRow($pledge->getFamily()) + [
                     'pledged'     => 0.0,
                     'paid'        => $paymentsByFamily[$famId] ?? 0.0,
                     // Known limitation: only the first pledge record's group_key is
@@ -148,15 +132,7 @@ class FundContributorsService
                 continue; // already created from pledges above
             }
 
-            if (!isset($paymentFamilyInfo[$famId])) {
-                continue; // no family metadata available, skip
-            }
-
-            $info = $paymentFamilyInfo[$famId];
-            $contributors[$famId] = [
-                'family_id'   => $info['family_id'],
-                'family_name' => $info['family_name'],
-                'envelope'    => $info['envelope'],
+            $contributors[$famId] = $paymentFamilyInfo[$famId] + [
                 'pledged'     => 0.0,
                 'paid'        => $paidAmount,
                 'group_key'   => $paymentGroupKeys[$famId] ?? null,
@@ -246,6 +222,20 @@ class FundContributorsService
     /**
      * @return array<string, float|int>
      */
+    /**
+     * Rows with no family are anonymous gifts; they share one "Anonymous" line.
+     *
+     * @return array{family_id: ?int, family_name: string, envelope: string}
+     */
+    private function familyRow(?Family $family): array
+    {
+        if ($family === null) {
+            return ['family_id' => null, 'family_name' => gettext('Anonymous'), 'envelope' => ''];
+        }
+
+        return ['family_id' => (int) $family->getId(), 'family_name' => (string) $family->getName(), 'envelope' => (string) ($family->getEnvelope() ?? '')];
+    }
+
     private function emptyStats(): array
     {
         return [
