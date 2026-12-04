@@ -1,14 +1,21 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PledgeCommitmentService;
+use ChurchCRM\Service\GiverSearchService;
 use ChurchCRM\Service\GivingAttributionService;
+use ChurchCRM\Service\PledgeProgressService;
+use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
@@ -16,7 +23,54 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
-$app->group('/payments', function (RouteCollectorProxy $group): void {
+/**
+ * The rows the family and person giving lists return, filtered like the family list always was:
+ * fyid > 0 one fiscal year, fyid = 0 every row, no fyid the user's ShowSince date.
+ */
+$listRows = static function (PledgeQuery $query, Request $request): array {
+    $queryParams = $request->getQueryParams();
+    $fyid = isset($queryParams['fyid']) ? (int) $queryParams['fyid'] : null;
+    $user = AuthenticationManager::getCurrentUser();
+
+    if ($fyid !== null && $fyid > 0) {
+        $query->filterByFyId($fyid);
+    } elseif ($fyid === null && !empty($user->getShowSince())) {
+        $query->filterByDate($user->getShowSince(), Criteria::GREATER_EQUAL);
+    }
+    if (!$user->isShowPayments()) {
+        $query->filterByPledgeOrPayment('Payment', Criteria::NOT_EQUAL);
+    }
+    if (!$user->isShowPledges()) {
+        $query->filterByPledgeOrPayment('Pledge', Criteria::NOT_EQUAL);
+    }
+
+    $rows = [];
+    foreach ($query->joinWithDonationFund()->leftJoinWithDonor()->find() as $row) {
+        $rows[] = [
+            'FormattedFY'             => $row->getFormattedFY(),
+            'GroupKey'                => $row->getGroupKey(),
+            'Amount'                  => $row->getAmount(),
+            'Amount_formatted'        => CurrencyFormatter::format($row->getAmount()),
+            'Nondeductible'           => $row->getNondeductible(),
+            'Nondeductible_formatted' => CurrencyFormatter::format($row->getNondeductible()),
+            'Schedule'                => $row->getSchedule(),
+            'Method'                  => $row->getMethod(),
+            'Comment'                 => InputUtils::escapeHTML($row->getComment() ?? ''),
+            'PledgeOrPayment'         => $row->getPledgeOrPayment(),
+            'Date'                    => $row->getDate('Y-m-d'),
+            'DateLastEdited'          => $row->getDateLastEdited('Y-m-d'),
+            'EditedBy'                => $row->getPerson() ? $row->getPerson()->getFullName() : '',
+            'Fund'                    => $row->getDonationFund() ? $row->getDonationFund()->getName() : '',
+            'FamilyId'                => $row->getFamId() === null ? null : (int) $row->getFamId(),
+            'PersonId'                => $row->getPerId() === null ? null : (int) $row->getPerId(),
+            'GivenBy'                 => $row->getDonor() ? $row->getDonor()->getFullName() : '',
+        ];
+    }
+
+    return $rows;
+};
+
+$app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): void {
     /**
      * @OA\Get(
      *     path="/payments/",
@@ -92,65 +146,184 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="Nondeductible_formatted", type="string"),
      *             @OA\Property(property="PledgeOrPayment", type="string"),
      *             @OA\Property(property="Date", type="string", format="date"),
-     *             @OA\Property(property="Fund", type="string")
+     *             @OA\Property(property="Fund", type="string"),
+     *             @OA\Property(property="PersonId", type="integer", nullable=true),
+     *             @OA\Property(property="GivenBy", type="string", description="Name of the person the row is credited to; empty for the family as a whole")
      *         )))
      *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
      */
-    $group->get('/family/{familyId:[0-9]+}/list', function (Request $request, Response $response, array $args): Response {
-        $familyId = SlimUtils::getRouteArgument($request, 'familyId');
-        $queryParams = $request->getQueryParams();
-        $fyid = isset($queryParams['fyid']) ? (int) $queryParams['fyid'] : null;
+    $group->get('/family/{familyId:[0-9]+}/list', function (Request $request, Response $response, array $args) use ($listRows): Response {
+        $query = PledgeQuery::create()->filterByFamId((int) $args['familyId']);
 
-        $query = PledgeQuery::create()->filterByFamId($familyId);
+        return SlimUtils::renderJSON($response, ['data' => $listRows($query, $request)]);
+    });
 
-        // Three distinct states, not two: a specific FY, an explicit "All Time"
-        // (fyid=0 — no date filter of any kind, not even ShowSince), and no
-        // fyid param at all (legacy/default — fall back to ShowSince). Treating
-        // "fyid=0" and "no fyid param" the same would make the All-Time pill a
-        // lie for any user with a ShowSince preference configured.
-        if ($fyid !== null && $fyid > 0) {
-            // Server-side FY filter: exact FYID match
-            $query->filterByFyId($fyid);
-        } elseif ($fyid === null) {
-            // No fyid param at all: fall back to ShowSince user preference
-            if (!empty(AuthenticationManager::getCurrentUser()->getShowSince())) {
-                $query->filterByDate(AuthenticationManager::getCurrentUser()->getShowSince(), Criteria::GREATER_EQUAL);
+    /**
+     * @OA\Get(
+     *     path="/payments/person/{personId}/list",
+     *     summary="Pledges and payments credited to a person (Finance role required)",
+     *     description="Rows credited to the person, in whatever family they were recorded. Same fyid rules and row shape as /payments/family/{familyId}/list.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="fyid", in="query", required=false, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Pledge/payment rows credited to the person"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required")
+     * )
+     */
+    $group->get('/person/{personId:[0-9]+}/list', function (Request $request, Response $response, array $args) use ($listRows): Response {
+        $query = PledgeQuery::create()->filterByPerId((int) $args['personId']);
+
+        return SlimUtils::renderJSON($response, ['data' => $listRows($query, $request)]);
+    });
+
+    /**
+     * @OA\Get(
+     *     path="/payments/person/{personId}/pledges",
+     *     summary="A person's own pledges for a fiscal year, with given and remaining (Finance role required)",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year; default the current one", @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="One line per fund",
+     *         @OA\JsonContent(@OA\Property(property="pledges", type="array", @OA\Items(
+     *             @OA\Property(property="fundId", type="integer"),
+     *             @OA\Property(property="fund", type="string"),
+     *             @OA\Property(property="pledged", type="number"),
+     *             @OA\Property(property="given", type="number"),
+     *             @OA\Property(property="remaining", type="number"),
+     *             @OA\Property(property="groupKey", type="string")
+     *         )))
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required")
+     * )
+     */
+    $group->get('/person/{personId:[0-9]+}/pledges', function (Request $request, Response $response, array $args): Response {
+        $fyId = InputUtils::filterInt($request->getQueryParams()['fyid'] ?? 0) ?: FiscalYearUtils::getCurrentFiscalYearId();
+        $rows = PledgeQuery::create()
+            ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
+            ->filterByPerId((int) $args['personId'])
+            ->filterByFyId($fyId)
+            ->leftJoinWithDonationFund()
+            ->orderByFundId()
+            ->orderById()
+            ->find();
+        $lines = array_map(static fn (array $line): array => [
+            'fundId'    => $line['fundId'],
+            'fund'      => (string) $line['pledges'][0]->getDonationFund()?->getName(),
+            'pledged'   => round($line['pledged'], 2),
+            'given'     => round($line['given'], 2),
+            'remaining' => $line['remaining'],
+            'groupKey'  => (string) $line['pledges'][0]->getGroupKey(),
+        ], array_values((new PledgeProgressService())->progress($rows)));
+
+        return SlimUtils::renderJSON($response, ['pledges' => $lines]);
+    });
+
+    /**
+     * @OA\Get(
+     *     path="/payments/givers/search/{query}",
+     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="query", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(response=200, description="Families first, then people",
+     *         @OA\JsonContent(@OA\Property(property="givers", type="array", @OA\Items(
+     *             @OA\Property(property="type", type="string", enum={"family","person"}),
+     *             @OA\Property(property="familyId", type="integer", nullable=true),
+     *             @OA\Property(property="personId", type="integer", nullable=true),
+     *             @OA\Property(property="text", type="string")
+     *         )))
+     *     )
+     * )
+     */
+    $group->get('/givers/search/{query}', function (Request $request, Response $response, array $args): Response {
+        return SlimUtils::renderJSON($response, ['givers' => (new GiverSearchService())->search((string) $args['query'])]);
+    });
+
+    /**
+     * @OA\Get(
+     *     path="/payments/person/{personId}/family-change",
+     *     summary="This year's gifts credited to a person that are still with a family they left (Finance role required)",
+     *     description="D11: payments this calendar year and the person's own pledges this fiscal year, per old family. Empty when the person has no family now.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Old families with rows that can move",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="currentFamily", type="object", nullable=true),
+     *             @OA\Property(property="oldFamilies", type="array", @OA\Items(
+     *                 @OA\Property(property="familyId", type="integer"),
+     *                 @OA\Property(property="name", type="string"),
+     *                 @OA\Property(property="rows", type="integer")
+     *             ))
+     *         )
+     *     ),
+     *     @OA\Response(response=404, description="Person not found")
+     * )
+     */
+    $group->get('/person/{personId:[0-9]+}/family-change', function (Request $request, Response $response, array $args): Response {
+        $person = PersonQuery::create()->findPk((int) $args['personId']);
+        if ($person === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
+        }
+        $current = PledgeWriter::familyOf($person);
+        $oldFamilies = [];
+        if ($current !== null) {
+            $attribution = GivingAttributionService::forCurrentUser();
+            $oldIds = PledgeQuery::create()
+                ->filterByPerId($person->getId())
+                ->filterByFamId($current, Criteria::NOT_EQUAL)
+                ->filterByFamId(null, Criteria::ISNOTNULL)
+                ->select(['FamId'])
+                ->distinct()
+                ->find()
+                ->getData();
+            foreach (FamilyQuery::create()->filterById($oldIds)->orderByName()->find() as $old) {
+                $rows = count($attribution->currentYearRowsInFamily($person, (int) $old->getId()));
+                if ($rows > 0) {
+                    $oldFamilies[] = ['familyId' => (int) $old->getId(), 'name' => $old->getName(), 'rows' => $rows];
+                }
             }
         }
-        // $fyid === 0 (explicit All Time): no filter of any kind — every record.
 
-        if (!AuthenticationManager::getCurrentUser()->isShowPayments()) {
-            $query->filterByPledgeOrPayment('Payment', Criteria::NOT_EQUAL);
-        }
-        if (!AuthenticationManager::getCurrentUser()->isShowPledges()) {
-            $query->filterByPledgeOrPayment('Pledge', Criteria::NOT_EQUAL);
-        }
-        $query->joinWithDonationFund();
-        $data = $query->find();
+        return SlimUtils::renderJSON($response, [
+            'currentFamily' => $current === null ? null : ['familyId' => $current, 'name' => $person->getFamily()->getName()],
+            'oldFamilies'   => $oldFamilies,
+        ]);
+    });
 
-        $rows = [];
-        foreach ($data as $row) {
-            $newRow['FormattedFY'] = $row->getFormattedFY();
-            $newRow['GroupKey'] = $row->getGroupKey();
-            $newRow['Amount'] = $row->getAmount();
-            $newRow['Amount_formatted'] = CurrencyFormatter::format($row->getAmount());
-            $newRow['Nondeductible'] = $row->getNondeductible();
-            $newRow['Nondeductible_formatted'] = CurrencyFormatter::format($row->getNondeductible());
-            $newRow['Schedule'] = $row->getSchedule();
-            $newRow['Method'] = $row->getMethod();
-            $newRow['Comment'] = InputUtils::escapeHTML($row->getComment() ?? '');
-            $newRow['PledgeOrPayment'] = $row->getPledgeOrPayment();
-            $newRow['Date'] = $row->getDate('Y-m-d');
-            $newRow['DateLastEdited'] = $row->getDateLastEdited('Y-m-d');
-            $newRow['EditedBy'] = $row->getPerson() ? $row->getPerson()->getFullName() : '';
-            $newRow['Fund'] = $row->getDonationFund() ? $row->getDonationFund()->getName() : '';
-            $rows[] = $newRow;
+    /**
+     * @OA\Post(
+     *     path="/payments/person/{personId}/family-change",
+     *     summary="Move this year's gifts credited to a person from a family they left to their current family (Finance role required)",
+     *     description="D11: payments this calendar year and the person's own pledges this fiscal year. Earlier years stay with the old family. Audited.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(required={"fromFamilyId"}, @OA\Property(property="fromFamilyId", type="integer"))),
+     *     @OA\Response(response=200, description="Rows moved", @OA\JsonContent(@OA\Property(property="moved", type="integer"))),
+     *     @OA\Response(response=400, description="The person has no family, or fromFamilyId is their current family"),
+     *     @OA\Response(response=404, description="Person not found")
+     * )
+     */
+    $group->post('/person/{personId:[0-9]+}/family-change', function (Request $request, Response $response, array $args): Response {
+        $person = PersonQuery::create()->findPk((int) $args['personId']);
+        if ($person === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
+        }
+        $fromFamilyId = (int) (((array) $request->getParsedBody())['fromFamilyId'] ?? 0);
+        $current = PledgeWriter::familyOf($person);
+        if ($current === null || $fromFamilyId <= 0 || $fromFamilyId === $current) {
+            return SlimUtils::renderErrorJSON($response, gettext('Choose a family the person has left.'), [], 400);
         }
 
-        return SlimUtils::renderJSON($response, ['data' => $rows]);
+        return SlimUtils::renderJSON($response, ['moved' => GivingAttributionService::forCurrentUser()->moveCurrentYearToNewFamily($person, $fromFamilyId)]);
     });
 
     /**
