@@ -122,17 +122,7 @@ window.CRM.VerifyThenLoadAPIContent = (url) => {
     });
 };
 
-window.CRM.groups = {
-  get: () =>
-    window.CRM.APIRequest({
-      path: "groups/",
-      method: "GET",
-    }),
-  getRoles: (GroupID) =>
-    window.CRM.APIRequest({
-      path: "groups/" + GroupID + "/roles",
-      method: "GET",
-    }),
+Object.assign(window.CRM.groups, {
   selectTypes: {
     Group: 1,
     Role: 2,
@@ -419,47 +409,7 @@ window.CRM.groups = {
 
     bsModal.show();
   },
-  addPerson: (GroupID, PersonID, RoleID) => {
-    const params = {
-      method: "POST",
-      path: "groups/" + GroupID + "/addperson/" + PersonID,
-    };
-    if (RoleID) {
-      params.data = JSON.stringify({
-        RoleID: RoleID,
-      });
-    }
-    return window.CRM.APIRequest(params);
-  },
-  removePerson: (GroupID, PersonID) =>
-    window.CRM.APIRequest({
-      method: "DELETE", // define the type of HTTP verb we want to use (POST for our form)
-      path: "groups/" + GroupID + "/removeperson/" + PersonID,
-    }),
-  addGroup: (callbackM) => {
-    window.CRM.promptAction(
-      i18next.t("Add a Group Name"),
-      (result) => {
-        if (!result) {
-          return;
-        }
-        window.CRM.APIRequest({
-          method: "POST",
-          path: "groups/",
-          data: JSON.stringify({ groupName: result }),
-        }).done((data) => {
-          if (window.CRM.cartManager && typeof window.CRM.cartManager.refreshCartCount === "function") {
-            window.CRM.cartManager.refreshCartCount();
-          }
-          if (callbackM) {
-            callbackM(data);
-          }
-        });
-      },
-      { value: i18next.t("Default Name Group") },
-    );
-  },
-};
+});
 
 window.CRM.system = {
   runTimerJobs: () => {

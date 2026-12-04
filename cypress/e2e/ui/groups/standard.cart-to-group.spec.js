@@ -66,6 +66,26 @@ describe("Standard Groups - Cart to Group", () => {
         });
     });
 
+    it("creates a group from the cart and adds its members", () => {
+        const groupName = `Cart Group ${Date.now()}`;
+        cy.request("DELETE", "/api/cart/");
+        cy.request("POST", "/api/cart/", { Persons: [1] });
+        cy.intercept("POST", "/api/groups/").as("createGroup");
+        cy.intercept("POST", "/groups/cart/add").as("addCart");
+        cy.visit("/groups/cart/add");
+
+        cy.get("#addToGroup").click();
+        cy.get(".bootbox-prompt .bootbox-input").clear().type(groupName);
+        cy.get(".bootbox-prompt .bootbox-accept").click();
+        cy.wait("@createGroup").then(({ request, response }) => {
+            expect(request.body).to.deep.equal({ groupName });
+            expect(response.statusCode).to.eq(200);
+            cy.wait("@addCart").its("response.statusCode").should("eq", 302);
+            cy.location("pathname").should("eq", `/groups/view/${response.body.Id}`);
+        });
+        cy.contains("1 Person successfully added to selected Group.").should("be.visible");
+    });
+
     it("shows empty-cart state when cart has no members", () => {
         // Ensure cart is empty
         cy.request({
