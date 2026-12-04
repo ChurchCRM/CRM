@@ -58,6 +58,22 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 
+    it("keeps both rows when a pledge with two allocations to one fund is saved unchanged", () => {
+        const twoToOneFund = JSON.stringify([
+            { FundID: "1", Amount: 50, NonDeductible: 0, Comment: "Building" },
+            { FundID: "1", Amount: 30, NonDeductible: 0, Comment: "Roof" },
+        ]);
+        record(pledge(twoToOneFund)).then((key) => {
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(twoToOneFund), 200);
+            history(key).then(([create, update]) => {
+                const ids = (rows) => rows.map((row) => row.id);
+                expect(create.after).to.have.length(2);
+                expect(ids(update.after)).to.deep.equal(ids(create.after));
+                expect(update.after.map((row) => row.comment)).to.deep.equal(["Building", "Roof"]);
+            });
+        });
+    });
+
     it("leaves one complete split and a matching audit trail when two edits of a pledge arrive at once", () => {
         record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
             cy.readEnv("admin.api.key").then((apiKey) => {

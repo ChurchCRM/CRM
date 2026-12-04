@@ -128,26 +128,24 @@ final class PledgeWriter
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
             self::requireGiver($input);
+            // Each fund's rows, in id order, are matched one per allocation of that fund.
             $byFund = [];
             foreach ($existing as $row) {
-                if (isset($byFund[(int) $row->getFundId()])) {
-                    $row->delete($con);
-                    continue;
-                }
-                $byFund[(int) $row->getFundId()] = $row;
+                $byFund[(int) $row->getFundId()][] = $row;
             }
 
             foreach ($input->funds as $fund) {
-                $row = $byFund[$fund['fundId']] ?? null;
+                $row = isset($byFund[$fund['fundId']]) ? array_shift($byFund[$fund['fundId']]) : null;
                 if ($row === null) {
                     $added[] = $this->insertRow($input, $fund, $groupKey, $con);
                     continue;
                 }
                 $this->fillRow($row, $input, $fund)->save($con);
-                unset($byFund[$fund['fundId']]);
             }
-            foreach ($byFund as $removed) {
-                $removed->delete($con);
+            foreach ($byFund as $unmatched) {
+                foreach ($unmatched as $removed) {
+                    $removed->delete($con);
+                }
             }
 
             $this->audit->record(
