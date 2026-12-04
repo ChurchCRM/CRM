@@ -1,7 +1,7 @@
 const editors = [
     ["/admin/finance/pledge-reminders", "Pledge Reminders", ["sReminder1", "sReminderSigner", "sReminderNoPledge", "sReminderNoPayments"]],
     ["/admin/finance/zero-givers", "Zero Givers", ["sZeroGivers", "sZeroGivers2", "sZeroGivers3"]],
-    ["/admin/finance/options", "Deposits & Payments", ["iFYMonth", "iMaxTaxYears", "sDepositSlipType", "bDisplayBillCounts", "bUseScannedChecks", "bRequireCheckNumber", "bEnableNonDeductible", "bUseDonationEnvelopes"]],
+    ["/admin/finance/options", "Deposits & Payments", ["iFYMonth", "iMaxTaxYears", "sDepositSlipType", "bDisplayBillCounts", "bUseScannedChecks", "bRequireCheckNumber", "bEnableNonDeductible", "bUseDonationEnvelopes", "bFinanceShowGivenBy"]],
 ];
 
 describe("Finance Settings hub", () => {
