@@ -7244,5 +7244,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Použijte Externí ID rodiny, číslo obálky ChurchCRM nebo přesný název rodiny.",
   "View Groups": "Zobrazit skupiny",
   "{{name}} (CSV row {{row}})": "{{name}} (řádek CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID osoby {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID osoby {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Již probíhá jiná přestavba databáze. Zkuste to prosím za chvíli znovu.",
+  "Another import is running. Please try again.": "Probíhá jiný import. Zkuste to prosím znovu.",
+  "ChurchCRM is getting ready": "ChurchCRM se připravuje",
+  "No history for this pledge or payment": "Žádná historie pro tento příslib nebo platbu",
+  "This takes a moment. This page will continue on its own.": "To chvíli potrvá. Tato stránka bude pokračovat sama."
 }

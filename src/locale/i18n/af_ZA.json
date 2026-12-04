@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Gebruik die Eksterne gesin-ID, ChurchCRM-koevertnommer, of presiese gesinsnaam.",
   "View Groups": "Bekyk Groepe",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV-ry {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (persoon-ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (persoon-ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "'n Ander databasis-herbou loop reeds. Probeer binnekort weer.",
+  "Another import is running. Please try again.": "'n Ander invoer loop reeds. Probeer asseblief weer.",
+  "ChurchCRM is getting ready": "ChurchCRM word gereed",
+  "No history for this pledge or payment": "Geen geskiedenis vir hierdie bydrae of betaling nie",
+  "This takes a moment. This page will continue on its own.": "Dit neem 'n oomblik. Hierdie bladsy sal vanself voortgaan."
 }

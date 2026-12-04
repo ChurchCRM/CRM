@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Bruk Ekstern familie-ID, ChurchCRM-konvoluttnummer eller nøyaktig familienavn.",
   "View Groups": "Vis Grupper",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV-rad {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (person-ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (person-ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "En annen databasegjenoppbygging kjører allerede. Prøv igjen om kort tid.",
+  "Another import is running. Please try again.": "En annen import kjører. Vennligst prøv igjen.",
+  "ChurchCRM is getting ready": "ChurchCRM gjør seg klar",
+  "No history for this pledge or payment": "Ingen historikk for dette løftet eller denne betalingen",
+  "This takes a moment. This page will continue on its own.": "Dette tar et øyeblikk. Denne siden fortsetter av seg selv."
 }

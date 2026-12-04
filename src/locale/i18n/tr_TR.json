@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Harici Aile Kimliği'ni, ChurchCRM zarf numarasını veya tam aile adını kullanın.",
   "View Groups": "Grupları Görüntüle",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV satırı {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (kişi kimliği {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (kişi kimliği {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Başka bir veritabanı yeniden oluşturma işlemi zaten çalışıyor. Kısa süre sonra tekrar deneyin.",
+  "Another import is running. Please try again.": "Başka bir içe aktarma çalışıyor. Lütfen tekrar deneyin.",
+  "ChurchCRM is getting ready": "ChurchCRM hazırlanıyor",
+  "No history for this pledge or payment": "Bu taahhüt veya ödeme için geçmiş yok",
+  "This takes a moment. This page will continue on its own.": "Bu biraz zaman alır. Bu sayfa kendi kendine devam edecek."
 }

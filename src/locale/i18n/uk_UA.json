@@ -7279,5 +7279,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Використовуйте Зовнішній ідентифікатор сім'ї, номер конверта ChurchCRM або точну назву сім'ї.",
   "View Groups": "Переглянути групи",
   "{{name}} (CSV row {{row}})": "{{name}} (рядок CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ідентифікатор особи {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ідентифікатор особи {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Вже триває інша перебудова бази даних. Спробуйте ще раз трохи згодом.",
+  "Another import is running. Please try again.": "Триває інший імпорт. Спробуйте ще раз.",
+  "ChurchCRM is getting ready": "ChurchCRM готується",
+  "No history for this pledge or payment": "Немає історії для цієї обіцянки або платежу",
+  "This takes a moment. This page will continue on its own.": "Це займе трохи часу. Ця сторінка продовжить сама."
 }

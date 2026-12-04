@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Usa l'ID esterno della famiglia, il numero di busta ChurchCRM o il cognome esatto.",
   "View Groups": "Visualizza gruppi",
   "{{name}} (CSV row {{row}})": "{{name}} (riga CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID persona {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID persona {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Un'altra ricostruzione del database è già in corso. Riprova tra poco.",
+  "Another import is running. Please try again.": "Un'altra importazione è in corso. Riprova.",
+  "ChurchCRM is getting ready": "ChurchCRM si sta preparando",
+  "No history for this pledge or payment": "Nessuna cronologia per questo impegno o pagamento",
+  "This takes a moment. This page will continue on its own.": "Ci vorrà un momento. Questa pagina continuerà da sola."
 }

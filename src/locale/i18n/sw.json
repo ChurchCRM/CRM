@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Tumia Kitambulisho cha Nje cha Familia, namba ya bahasha ya ChurchCRM, au jina sahihi la familia.",
   "View Groups": "Tazama Vikundi",
   "{{name}} (CSV row {{row}})": "{{name}} (safu ya CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (Kitambulisho cha mtu {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (Kitambulisho cha mtu {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Ujenzi mwingine wa hifadhidata tayari unaendelea. Jaribu tena baada ya muda mfupi.",
+  "Another import is running. Please try again.": "Uingizaji mwingine unaendelea. Tafadhali jaribu tena.",
+  "ChurchCRM is getting ready": "ChurchCRM inajiandaa",
+  "No history for this pledge or payment": "Hakuna historia ya ahadi hii au malipo haya",
+  "This takes a moment. This page will continue on its own.": "Hii inachukua muda mfupi. Ukurasa huu utaendelea wenyewe."
 }

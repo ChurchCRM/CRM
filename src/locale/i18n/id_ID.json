@@ -7174,5 +7174,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Gunakan ID Eksternal Keluarga, nomor amplop ChurchCRM, atau nama keluarga yang tepat.",
   "View Groups": "Lihat Grup",
   "{{name}} (CSV row {{row}})": "{{name}} (baris CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID orang {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID orang {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Pembangunan ulang database lain sudah berjalan. Coba lagi sebentar lagi.",
+  "Another import is running. Please try again.": "Impor lain sedang berjalan. Silakan coba lagi.",
+  "ChurchCRM is getting ready": "ChurchCRM sedang bersiap",
+  "No history for this pledge or payment": "Tidak ada riwayat untuk janji atau pembayaran ini",
+  "This takes a moment. This page will continue on its own.": "Ini membutuhkan waktu sebentar. Halaman ini akan berlanjut dengan sendirinya."
 }
