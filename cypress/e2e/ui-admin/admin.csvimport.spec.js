@@ -75,7 +75,7 @@ describe(
         });
 
         it("Verify CSV Import", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             // Attach file to the hidden file input (force needed since it's d-none)
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
             // Submit the upload form
@@ -96,7 +96,7 @@ describe(
         });
 
         it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -117,7 +117,7 @@ describe(
         });
 
         it("Verify CSV Import sets BirthDate correctly for mixed date formats", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -183,7 +183,7 @@ describe(
         it("Verify CSV Import sets custom fields and properties", () => {
             // Fixture headers: "Highest Degree Received" (person custom c3, seed.sql),
             // "Disabled" (person property pro_ID 1), "Single Parent" (family property pro_ID 2)
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_extension_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -268,7 +268,7 @@ describe(
             // visible in Excel and collisions across buckets can't happen.
             // The importer must still auto-map the suffixed form back to
             // the same key that the bare-name form resolves to.
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_extension_suffixed_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -292,7 +292,7 @@ describe(
             // Uses a fixture file (not Cypress.Buffer.from inline) because
             // Uppy's allowedFileTypes check rejects in-memory Buffer uploads
             // before they reach the server.
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
 
             cy.get("#csvFile").selectFile("cypress/fixtures/test_duplicate_columns.csv", { force: true });
             cy.get("#csv-import-form").submit();
@@ -309,7 +309,7 @@ describe(
         it("Verify CSV Import bare-year dates do not corrupt to today; year-only BirthDate sets BirthYear alone", () => {
             // Guards against the regression where strtotime("2020") returned
             // today's date because PHP interpreted bare 4-digit years as a time.
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_bareyear.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -374,7 +374,7 @@ describe(
         });
 
         it("Verify CSV Import sets Classification and FamilyRole", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             // Attach the classification fixture (has Classification + FamilyRole columns)
             cy.get("#csvFile").selectFile("cypress/fixtures/test_classification_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
@@ -410,7 +410,7 @@ describe(
         });
 
         it("Verify CSV Import maps a Grade column by grade name (#10189)", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_grade.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -439,7 +439,7 @@ describe(
             //  - FamilyID 300 → both rows have blank Country (Family + both Persons fall back to default)
             //  - FamilyID 301 → first row explicit "Canada" (Family + first Person keep Canada);
             //                   second row blank (Person falls back to default, Family stays Canada)
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_country.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -500,7 +500,7 @@ describe(
         });
 
         it("Verify CSV Import keeps 4-byte characters in family and person fields (#10465)", () => {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_emoji.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");

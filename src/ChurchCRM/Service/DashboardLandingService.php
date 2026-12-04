@@ -39,6 +39,10 @@ class DashboardLandingService
             $tabs['deposits'] = ['/finance/deposit/search', gettext('Deposits'), 'fa-vault'];
         }
 
+        if ($user->isAdmin()) {
+            $tabs['admin'] = ['/admin/', gettext('Admin'), 'fa-screwdriver-wrench'];
+        }
+
         return $tabs;
     }
 
