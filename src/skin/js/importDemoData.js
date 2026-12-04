@@ -1,5 +1,5 @@
 /* Shared Import Demo Data behavior for admin/system-maintenance and v2 dashboard
- * - Attaches to buttons with IDs: #importDemoData, #importDemoDataQuickBtn, #importDemoDataV2 and #importDemoDataSetup
+ * - Attaches to buttons with IDs: #importDemoData, #importDemoDataQuickBtn and #importDemoDataSetup
  * - Opens one Tabler modal that confirms the import, shows progress while it runs, and shows any error
  * - Uses optional status/result elements when present (#demoImportStatus, #demoImportResults, #demoImportResultsList)
  */
@@ -253,7 +253,7 @@
   }
 
   function attachHandlers() {
-    ["#importDemoData", "#importDemoDataQuickBtn", "#importDemoDataV2", "#importDemoDataSetup"].forEach((sel) => {
+    ["#importDemoData", "#importDemoDataQuickBtn", "#importDemoDataSetup"].forEach((sel) => {
       var $btn = $(sel);
       if (!$btn.length) {
         return;
@@ -286,10 +286,7 @@
       .off("click", "#demoImportConfirmBtn")
       .on("click", "#demoImportConfirmBtn", (e) => {
         e.preventDefault();
-        doImport(
-          $("#importDemoData, #importDemoDataQuickBtn, #importDemoDataV2, #importDemoDataSetup").first(),
-          forceImportMode,
-        );
+        doImport($("#importDemoData, #importDemoDataQuickBtn, #importDemoDataSetup").first(), forceImportMode);
       });
   }
 

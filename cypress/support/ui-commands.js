@@ -353,7 +353,7 @@ Cypress.Commands.add('createPeopleViaCSV', (peopleData) => {
     // Write file and import via new Slim 4 CSV import UI
     cy.writeFile('cypress/downloads/test_birthday_people.csv', csvContent);
 
-    cy.visit('/admin/import/csv');
+    cy.visit('/admin/import/people');
     cy.get('#csvFile').selectFile('cypress/downloads/test_birthday_people.csv', { force: true });
     cy.get('#csv-import-form').submit();
 
