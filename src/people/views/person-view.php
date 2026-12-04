@@ -314,7 +314,7 @@ if ($person->isMale()) {
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($familyMember->getFamilyRoleName()) ?></span>
+                                    <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($familyMember->getFamilyRoleName())) ?></span>
                                 </td>
                                 <td class="d-none d-md-table-cell text-nowrap"><?= $familyMember->getFormattedBirthDate(); ?></td>
                                 <td class="d-none d-md-table-cell text-nowrap">

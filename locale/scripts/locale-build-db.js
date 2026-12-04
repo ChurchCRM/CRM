@@ -212,6 +212,10 @@ msgstr ""
         return `
             SELECT DISTINCT ucfg_tooltip AS term, "userconfig_ucfg" AS cntx FROM userconfig_ucfg
             WHERE ucfg_tooltip IS NOT NULL AND ucfg_tooltip != ""
+            UNION
+            -- classifications, family roles, group types and group roles
+            SELECT DISTINCT lst_OptionName AS term, "list_lst" AS cntx FROM list_lst
+            WHERE lst_ID IN (1, 2, 3, 10, 11, 12) AND lst_OptionName != ""
         `;
     }
 }
