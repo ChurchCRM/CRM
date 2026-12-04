@@ -394,8 +394,8 @@ export function initializeMainDashboard() {
   birthdayPersonTable.on("draw", () => {
     syncCartButtons();
     // Refresh image loader for dynamically added photos
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
 
@@ -500,8 +500,8 @@ export function initializeMainDashboard() {
   const anniversaryFamiliesTable = $("#FamiliesWithAnniversariesDashboardItem").DataTable(dataTableConfig);
   anniversaryFamiliesTable.on("draw", () => {
     syncCartButtons();
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
 
@@ -633,8 +633,8 @@ export function initializeMainDashboard() {
   latestPersonTable.on("draw", () => {
     syncCartButtons();
     // Refresh image loader for dynamically added photos
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
   function syncCartButtons() {
