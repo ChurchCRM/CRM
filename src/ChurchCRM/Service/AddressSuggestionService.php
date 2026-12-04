@@ -17,6 +17,7 @@ use ChurchCRM\Service\Geocoding\AddressComparator;
 use ChurchCRM\Service\Geocoding\GeocodeResult;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 /**
@@ -203,7 +204,7 @@ class AddressSuggestionService
         return true;
     }
 
-    private function apply(AddressSuggestion $suggestion, Family|Person $record, int $userId, \Propel\Runtime\Connection\ConnectionInterface $connection): void
+    private function apply(AddressSuggestion $suggestion, Family|Person $record, int $userId, ConnectionInterface $connection): void
     {
         $setters = ['street' => 'setAddress1', 'city' => 'setCity', 'state' => 'setState', 'zip' => 'setZip', 'country' => 'setCountry'];
         foreach ($suggestion->getValues() as $field => $value) {
