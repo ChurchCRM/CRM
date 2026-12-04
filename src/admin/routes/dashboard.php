@@ -10,43 +10,14 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\SystemService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
+use ChurchCRM\Utils\RequestUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
-
-// Get Started — onboarding wizard page
-$app->get('/get-started', function (Request $request, Response $response) {
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
-
-    // Determine whether the database already contains user data. The demo
-    // data import API only runs on a truly fresh install (exactly 1 person,
-    // no families). When data is present we surface a warning in the UI
-    // *before* the user clicks, instead of letting them discover the 403.
-    // Count ALL persons (including deceased) so that a DB containing only
-    // deceased records still triggers the "existing data" warning and prevents
-    // an inadvertent demo-data import over real data.
-    $personCount = PersonQuery::create()->count();
-    $familyCount = FamilyQuery::create()->count();
-    $hasExistingData = $personCount > 1 || $familyCount > 0;
-
-    $pageArgs = [
-        'sRootPath'  => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('Get Your Data Into ChurchCRM'),
-        'sPageSubtitle' => gettext('Choose how you\'d like to populate your database. You can always use a different method later.'),
-        'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Get Started')],
-        ]),
-        'hasExistingData' => $hasExistingData,
-        'personCount'     => $personCount,
-        'familyCount'     => $familyCount,
-    ];
-
-    return $renderer->render($response, 'get-started.php', $pageArgs);
-});
 
 $app->get('/setup', function (Request $request, Response $response) {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -59,8 +30,8 @@ $app->get('/setup', function (Request $request, Response $response) {
 
     return $renderer->render($response, 'setup.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
-        'sPageTitle'          => gettext('Setup Dashboard'),
-        'sPageSubtitle'       => gettext('Explore ChurchCRM with demo data, or set it up for your church'),
+        'sPageTitle'          => gettext('Set Up Your Data'),
+        'sPageSubtitle'       => gettext('Add your church data, restore a backup, or explore with demo data'),
         'sPageHeaderButtons'  => $needsChurchSetup ? '' : PageHeader::buttons([
             ['label' => gettext('Admin Dashboard'), 'url' => '/admin/', 'icon' => 'fa-gauge'],
             ...($windowOpen ? [[
@@ -79,7 +50,6 @@ $app->get('/setup', function (Request $request, Response $response) {
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,
         'personCount'         => $personCount,
         'familyCount'         => $familyCount,
-        'steps'               => InstallSetupService::checklist(),
         'windowOpen'          => $windowOpen,
         'dashboardUrl'        => $dashboardUrl,
     ]);
@@ -89,9 +59,6 @@ $app->get('/setup', function (Request $request, Response $response) {
 $app->get('/', function (Request $request, Response $response) {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
-    $setupChecklist = InstallSetupService::checklist();
-    $completedSteps = count(array_filter(array_column($setupChecklist, 'done')));
-    $totalSteps     = count($setupChecklist);
     $hasEmail       = SystemConfig::hasValidMailServerSettings();
 
     // Scheduled-task health (#9724). The timer jobs only run on a page load
@@ -103,26 +70,19 @@ $app->get('/', function (Request $request, Response $response) {
     $pageArgs = [
         'sRootPath'        => SystemURLs::getRootPath(),
         'sPageTitle'       => gettext('Admin Dashboard'),
-        'sPageSubtitle'    => $completedSteps === $totalSteps ? gettext('Manage settings, users and system health') : gettext("Let's get your system set up and ready to use"),
+        'sPageSubtitle'    => gettext('Manage settings, users and system health'),
         'aBreadcrumbs'     => PageHeader::breadcrumbs([
             [gettext('Admin')],
         ]),
-        'sPageHeaderButtons' => PageHeader::buttons([
-            ...(InstallSetupService::isWindowOpen() ? [['label' => gettext('Setup Dashboard'), 'url' => '/admin/setup', 'icon' => 'fa-list-check']] : []),
-            ['label' => gettext('Settings'), 'url' => '/admin/settings', 'icon' => 'fa-sliders'],
-            ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-user-shield'],
-            ['label' => gettext('Debug'), 'url' => '/admin/system/debug', 'icon' => 'fa-bug'],
-        ]),
-        'setupChecklist'   => $setupChecklist,
-        'completedSteps'   => $completedSteps,
-        'totalSteps'       => $totalSteps,
-        'allDone'          => $completedSteps === $totalSteps,
         'timerJobsStale'       => SystemService::isTimerJobsRunStale(),
         'timerJobsStaleHours'  => SystemService::getTimerJobsStaleHours(),
         'timerJobsLastRun'     => $timerJobsLastRun?->format('Y-m-d H:i:s'),
         'timerJobsCronCommand' => '/usr/bin/php ' . SystemURLs::getDocumentRoot() . '/cli/timerjobs.php',
         'formerPortalAccounts' => (new MemberSignInSettingsService())->formerAccountsToNotify(),
         'hasEmail'             => $hasEmail,
+        'userStats'            => (new UserService())->getUserStats(),
+        'hasHttps'             => RequestUtils::isHttps(),
+        'adminHasEmail'        => !empty(AuthenticationManager::getCurrentUser()->getEmail()),
         'latestRelease'        => ChurchCRMReleaseManager::checkSystemUpdateAvailable()['latestVersion']?->__toString(),
         'csrfToken'            => CSRFUtils::generateToken(),
     ];

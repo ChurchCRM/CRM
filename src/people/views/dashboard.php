@@ -8,6 +8,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $dashboardSwitchActive = 'people';
 include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php';
+include SystemURLs::getDocumentRoot() . '/Include/partials/setup-data-banner.php';
 require __DIR__ . '/_dashboard-overview.php';
 
 ?>

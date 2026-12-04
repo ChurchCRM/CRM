@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\data\Countries;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -26,9 +27,8 @@ class TelemetryService
     public const LEVEL_DEFAULT = 'default';
     public const LEVEL_FULL = 'full';
 
-    // The shared development system ID, planted into Include/SystemID.php by
-    // scripts/ci/docker-config.js and seeded by cypress/data/seed.sql: an install
-    // carrying it is a dev/CI system, never a church, whatever its stored profile says.
+    // The shared development system ID: an install carrying it is a dev system,
+    // never a church, whatever its stored profile says.
     private const DEV_SYSTEM_ID = 'dev-churchcrm-testing';
 
     // Environment variable a channel that cannot write config itself (Docker, a
@@ -220,7 +220,7 @@ class TelemetryService
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryHeartbeatDate');
             if ($lastHeartbeat !== $today
-                && ($send ?? self::capture(...))('heartbeat', self::lifecycleProperties($currentVersion)) !== false) {
+                && ($send ?? self::capture(...))('heartbeat', self::heartbeatProperties($currentVersion)) !== false) {
                 SystemConfig::setValue('sTelemetryHeartbeatDate', $today);
             }
         } finally {
@@ -366,6 +366,24 @@ class TelemetryService
             $properties = array_merge($properties, self::databaseProperties($serverVersion));
         }
         self::capture('install_failed', $properties, $installId);
+    }
+
+    /** Report a completed setup that proceeded past failed system checks. */
+    public static function captureSetupChecksBypassed(array $reportedChecks): void
+    {
+        $checkNames = array_map(
+            static fn (Prerequisite $check): string => $check->getName(),
+            array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites())
+        );
+        $checkNames[] = 'Release check';
+        $failedChecks = array_values(array_filter($checkNames, static fn (string $name): bool => in_array($name, $reportedChecks, true)));
+        if ($failedChecks === [] || ($installId = self::installId()) === null) {
+            return;
+        }
+
+        self::capture('setup_checks_bypassed', array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+            'failed_checks' => $failedChecks,
+        ]), $installId);
     }
 
     /**
@@ -659,6 +677,45 @@ class TelemetryService
         }
 
         return $properties;
+    }
+
+    public static function heartbeatProperties(string $version): array
+    {
+        $properties = self::lifecycleProperties($version);
+        $bucket = self::activeUsersBucket();
+        if ($bucket !== null) {
+            $properties['active_users_bucket'] = $bucket;
+        }
+
+        return $properties;
+    }
+
+    public static function activeUsersBucketFromCount(int $count): ?string
+    {
+        return match (true) {
+            $count >= 6 => '6+',
+            $count >= 2 => '2-5',
+            $count === 1 => '1',
+            default => null,
+        };
+    }
+
+    public static function activeUsersBucket(?\DateTimeImmutable $now = null): ?string
+    {
+        try {
+            $timezone = new \DateTimeZone(self::installTimezone());
+            $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
+            $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
+            // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
+            $statement = Propel::getConnection()->prepare(
+                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
+            );
+            $statement->execute([$cutoff]);
+
+            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private static function pluginProperties(): array

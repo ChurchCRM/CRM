@@ -15,8 +15,6 @@ use ChurchCRM\dto\SystemURLs;
  * `Include/` survives an upgrade and is deny-all at the web-server level, which
  * is why themes live there and why their assets are streamed by the application
  * (see ThemeAssetStreamer) instead of being served directly.
- *
- * See .agents/skills/churchcrm/member-portal-design.md §3 (decisions P3–P8).
  */
 class ThemeManager
 {

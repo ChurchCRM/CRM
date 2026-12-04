@@ -50,21 +50,21 @@ test('the publish workflow pushes both PHP versions and keeps credentials out of
 
 test('CI jobs pull the hashed image and build on a miss', () => {
     const quick = read('.github/workflows/build-test-package.yml');
-    const nightly = read('.github/workflows/build-test-nightly.yml');
+    const full = read('.github/workflows/build-test-full.yml');
     const locale = read('.github/workflows/locale-generate-terms.yml');
     const capture = read('.github/actions/marketing-capture/action.yml');
-    for (const text of [quick, nightly, locale, capture]) {
+    for (const text of [quick, full, locale, capture]) {
         assert.equal(text.includes('ci-test-image:latest'), false, text.slice(0, 40));
         assert.equal(text.includes('${{ github.token }}') && text.includes('docker login'), false);
     }
-    assert.match(quick, /ci-test-image\.sh ensure "\$version"/);
+    assert.match(quick, /ci-test-image\.sh ensure "8\.4"/);
     assert.match(quick, /packages: read/);
-    assert.match(nightly, /ci-test-image\.sh ensure "\$version"/);
-    assert.match(nightly, /for version in 8\.4 8\.5/);
+    assert.match(full, /ci-test-image\.sh ensure "\$version"/);
+    assert.match(full, /for version in 8\.4 8\.5/);
     assert.match(locale, /ci-test-image\.sh pull-compose 8\.5/);
     assert.match(capture, /ci-test-image\.sh pull-compose 8\.5/);
     assert.equal(quick.includes('--build-arg PHP_VERSION'), false);
-    assert.equal(nightly.includes('--build-arg PHP_VERSION'), false);
+    assert.equal(full.includes('--build-arg PHP_VERSION'), false);
 });
 
 test('compose start reuses a local image and the build scripts still rebuild', () => {

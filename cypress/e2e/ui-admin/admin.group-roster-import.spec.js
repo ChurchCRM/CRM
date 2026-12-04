@@ -1,0 +1,143 @@
+import { checkImportLayout } from "../../support/import-layout";
+
+describe("Import a season of group rosters", () => {
+    const suffix = `SeasonRoster${Date.now()}`;
+    const study = `${suffix} Study`;
+    const helpers = `${suffix} Helpers`;
+    const unmatchedGroup = `${suffix} Skipped`;
+    let deceasedId;
+    const upload = (csv, alias) => {
+        cy.window().should((win) => {
+            expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
+        });
+        cy.get("#csvFile").selectFile(
+            { contents: Cypress.Buffer.from(csv), fileName: "roster.csv", mimeType: "text/csv" },
+            { force: true },
+        );
+        cy.get('#csv-import-form button[type="submit"]').click();
+        cy.wait(alias).its("response.statusCode").should("eq", 200);
+        cy.get("#mapping-card").should("be.visible");
+    };
+
+    after(() => {
+        cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
+            body.filter(({ Name }) => [study, helpers, unmatchedGroup].includes(Name)).forEach(({ Id }) => {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${suffix}`, null, 200).then(({ body }) => {
+            const ids = body.map(({ objid }) => objid);
+            if (deceasedId) ids.push(deceasedId);
+            cy.cleanupPeople(ids);
+        });
+    });
+
+    it("matches ID before name, lets staff resolve or skip rows, and skips duplicate memberships", () => {
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("peopleUpload");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("peopleImport");
+        cy.intercept("POST", "**/admin/api/import/roster/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/roster/preview").as("preview");
+        cy.intercept("POST", "**/admin/api/import/roster/execute").as("execute");
+        cy.intercept("POST", "**/PersonEditor.php*").as("markDeceased");
+        cy.intercept("GET", "**/api/persons/search/**").as("personSearch");
+
+        cy.visit("/admin/import/people");
+        upload([
+            "FirstName,LastName,ExternalPersonID",
+            `Jordan,${suffix},000142`,
+            `Taylor,${suffix},Jordan ${suffix}`,
+            `Casey,${suffix},`,
+            `Morgan,${suffix},${suffix}-004`,
+        ].join("\n"), "@peopleUpload");
+        cy.get("#execute-import").click();
+        cy.wait("@peopleImport").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "4");
+
+        cy.request(`/api/persons/search/${suffix}`).its("body").then((people) => {
+            deceasedId = people.find(({ text }) => text.includes("Morgan")).objid;
+            cy.visit(`/PersonEditor.php?PersonID=${deceasedId}`);
+            cy.get("#IsDeceased").check();
+            cy.get("#DateDeceased").clear().type("2020-01-01");
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.wait("@markDeceased");
+            cy.get("#person-profile-header").should("be.visible");
+        });
+
+        cy.visit("/admin/import");
+        const rosterLink = 'a[href$="/admin/import/rosters"]';
+        checkImportLayout(rosterLink);
+        cy.get(rosterLink).click();
+        checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");
+        const csv = [
+            "Small Group,Legacy Match,Position",
+            `${study},Jordan ${suffix},Teacher`,
+            `${study.toLowerCase()},Jordan ${suffix},Student`,
+            `${study},Casey ${suffix},`,
+            `${helpers},Renamed person,Teacher`,
+            `${unmatchedGroup},ID not found,`,
+            `${unmatchedGroup},${suffix}-004,Teacher`,
+        ].join("\n");
+
+        const preview = (checkLayout = false) => {
+            upload(csv, "@upload");
+            cy.get('.mapping-select[data-header="Small Group"]').select("Group");
+            cy.get('.mapping-select[data-header="Legacy Match"]').select("Person");
+            cy.get('.mapping-select[data-header="Position"]').select("GroupRole");
+            cy.get("#import-group-type").select("Sunday School Class");
+            if (checkLayout) checkImportLayout("#mapping-card", "#preview-import");
+            cy.get("#preview-import").click();
+            cy.wait("@preview").its("response.statusCode").should("eq", 200);
+            cy.get("#roster-match-card").should("be.visible");
+            cy.get("#roster-match-rows tr").should("have.length", 3);
+            if (checkLayout) checkImportLayout("#roster-match-card", "#preview-resolved-roster");
+            cy.contains("#roster-match-rows tr", "ID not found").should("contain.text", unmatchedGroup);
+            cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper").find("input").type(suffix);
+            cy.wait("@personSearch");
+            cy.contains(".ts-dropdown .option", `Jordan ${suffix}`).click();
+            cy.get("#preview-resolved-roster").click();
+            cy.wait("@preview").its("response.statusCode").should("eq", 200);
+            cy.get("#preview-unmatched-people").should("contain.text", "6");
+            cy.get("#preview-unmatched-people").should("contain.text", "7");
+            cy.get("#preview-roster-groups tr").should("have.length", 2);
+        };
+
+        const execute = () => {
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-card").should("be.visible");
+            cy.get("#summary-unmatched-people").should("have.text", "2");
+        };
+
+        preview(true);
+        cy.contains("#preview-roster-groups tr", study).find("td").then(($cells) => {
+            expect($cells.toArray().map((cell) => cell.textContent)).to.deep.eq([study, "Create Group", "2", "1"]);
+        });
+        checkImportLayout("#group-preview-card", "#execute-group-import");
+        execute();
+        checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
+        cy.get("#summary-memberships-added").should("have.text", "3");
+        cy.get("#summary-memberships-skipped").should("have.text", "1");
+        cy.get("#summary-groups-created").should("have.text", "2");
+
+        cy.get("#restart-import-summary").click();
+        preview();
+        cy.contains("#preview-roster-groups tr", study).find("td").then(($cells) => {
+            expect($cells.toArray().map((cell) => cell.textContent)).to.deep.eq([study, "Existing Group", "0", "3"]);
+        });
+        execute();
+        cy.get("#summary-memberships-added").should("have.text", "0");
+        cy.get("#summary-memberships-skipped").should("have.text", "4");
+        cy.get("#summary-groups-created").should("have.text", "0");
+
+        cy.request("/api/groups/").its("body").then((groups) => {
+            expect(groups.some(({ Name }) => Name === unmatchedGroup)).to.eq(false);
+            for (const [name, expected] of [[study, [["Taylor", 1], ["Casey", 2]]], [helpers, [["Jordan", 1]]]]) {
+                const { Id } = groups.find(({ Name }) => Name === name);
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
+                });
+            }
+        });
+    });
+});

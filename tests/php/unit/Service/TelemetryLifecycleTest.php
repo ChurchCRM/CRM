@@ -204,6 +204,22 @@ Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_e
 Assert::same('8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['database_version']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePayloads'][0]['properties']['php_version']);
 
+$configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+Assert::same([], $GLOBALS['lifecyclePayloads']);
+
+$filesystemCheck = 'Images directory is writeable - Family';
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(
     'Failed [url] on [host] in [path]/Include/x.php from [ip]',

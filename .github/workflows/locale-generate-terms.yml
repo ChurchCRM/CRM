@@ -1,34 +1,28 @@
 name: "Locale: extract terms"
-run-name: >-
-  ${{ github.event_name == 'workflow_dispatch' && 'Locale terms: extract now (manual, no wait)' || 'Locale terms: wait for more merges, then extract' }}
+run-name: "Locale terms: extract"
 
 # Stage 1 of the terms flow, in plain words:
-#   1. A code PR merges to master (anything under src/ except the translation files).
-#   2. Wait (default 15 minutes, repo variable LOCALE_TERMS_WAIT_MINUTES). Every newer merge restarts the
-#      wait, so a burst of code merges becomes ONE terms PR. A manual run skips the wait and cancels a
-#      wait that is already running ("run now", e.g. before a release).
-#      A manual run may also set force: the terms PR then opens or updates even when the change check
-#      finds no meaningful changes — for when terms are known to be missing but a run would no-op.
-#   3. Extract the strings (npm run locale:build) into locale/messages.po. The same command then
+#   1. A scheduler outside Actions watches master. A commit under src/ except
+#      src/locale/i18n restarts a 15-minute debounce, so a burst of code merges
+#      becomes one dispatch of this workflow. A person can dispatch it now
+#      (before a release). force opens or updates the terms PR even when the
+#      change check finds no meaningful changes.
+#   2. Extract the strings (npm run locale:build) into locale/messages.po. The same command then
 #      brings every locale in line with it (locale:apply --prune: translations of removed strings are
 #      dropped from its JSON) and rewrites locale/terms/missing/<code>/*.json,
 #      the checked-in queue of terms still to translate. The tree is ready to commit.
-#   4. Open or update ONE terms PR, "locale: new terms from code (+N / -M) - <date>", on the rolling
+#   3. Open or update ONE terms PR, "locale: new terms from code (+N / -M) - <date>", on the rolling
 #      branch locale/terms/<version>. Its body lists every new and removed string, where it is in the
 #      code, and a "Needs a look" list of strings that look like bugs or would lose translations.
-#   5. A person reviews and merges it. New strings are then translated in the repo (/locale-translate,
+#   4. A person reviews and merges it. New strings are then translated in the repo (/locale-translate,
 #      npm run locale:missing + locale:apply) and land as a normal PR. There is no outside sync.
 #
-# Translation PRs and the terms PR only touch src/locale/i18n, so that path
-# is excluded: merging them never starts another extraction. The terms PR also carries locale/terms/missing.
+# The scheduler ignores src/locale/i18n, so merging a terms PR or a translate
+# PR never starts another extraction. The terms PR also carries locale/terms/missing.
+#
+# Dispatch only. A push trigger here would extract on every merge to master.
 
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - 'src/**'
-      - '!src/locale/i18n/**'
   workflow_dispatch:
     inputs:
       force:
@@ -39,29 +33,11 @@ on:
 permissions:
   contents: read
 
-# Concurrency is per job: `wait` cancels and restarts on every new run, `extract` queues so two
-# extractions never write the terms branch at once.
+# One extraction at a time. A second dispatch waits; it does not cancel the run
+# that is writing the terms branch.
 
 jobs:
-  wait:
-    concurrency:
-      group: locale-terms-wait
-      cancel-in-progress: true
-    timeout-minutes: 125
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Wait for more code merges (skipped on a manual run)
-        if: github.event_name == 'push'
-        env:
-          MINUTES: ${{ vars.LOCALE_TERMS_WAIT_MINUTES || '15' }}
-        run: |
-          [[ "$MINUTES" =~ ^[0-9]+$ ]] && [ "$MINUTES" -le 120 ] || { echo "::error::LOCALE_TERMS_WAIT_MINUTES must be 0-120"; exit 1; }
-          echo "Waiting $MINUTES minutes; a newer merge to master restarts this wait. Run this workflow by hand to skip it."
-          sleep $((MINUTES * 60))
-
   extract:
-    needs: wait
-    if: ${{ !cancelled() && needs.wait.result == 'success' }}
     concurrency:
       group: locale-terms-extract
       cancel-in-progress: false
@@ -75,19 +51,13 @@ jobs:
       - name: Checkout master
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # the newest master after the wait, not the commit that started the run
+          # current master, including a dispatch started from another ref
           ref: master
-          # full history: the report greps the source and lists the code merges since the last terms merge
+          # The terms report walks history back to the last commit that changed locale/messages.po.
           fetch-depth: 0
 
-      - name: Setup Node.js (from .nvmrc)
-        uses: ./.github/actions/setup-node
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
 
       - name: Install gettext tools
         run: sudo apt-get update && sudo apt-get install -y gettext

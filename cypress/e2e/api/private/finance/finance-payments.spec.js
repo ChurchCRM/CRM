@@ -56,6 +56,39 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
         });
     });
 
+    describe("POST /api/payments/ - type and database errors", () => {
+        const createdDeposits = [];
+
+        after(() => {
+            createdDeposits.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]));
+        });
+
+        it("answers 400 unless type is exactly Pledge or Payment, and writes nothing", () => {
+            const marker = `type guard ${Date.now()}`;
+            const fundSplit = JSON.stringify([{ FundID: "1", Amount: 25, NonDeductible: 0, Comment: marker }]);
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: marker, depositDate: "2025-10-25" }, 200).then(({ body: deposit }) => {
+                createdDeposits.push(deposit.Id);
+                ["pledge", "payment", "Donation", ""].forEach((type) => {
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ type, DepositID: deposit.Id, FundSplit: fundSplit }), 400).then((resp) => {
+                        expect(resp.body.message).to.equal("Type must be 'Pledge' or 'Payment'");
+                    });
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${deposit.Id}/pledges`, null, 200).its("body").should("have.length", 0);
+                cy.makePrivateAdminAPICall("GET", "/api/payments/family/1/list?fyid=0", null, 200).then((resp) => {
+                    expect(resp.body.data.filter((row) => row.Comment === marker)).to.have.length(0);
+                });
+            });
+        });
+
+        it("answers 500 with a generic message for a database error", () => {
+            const outOfRange = JSON.stringify([{ FundID: "1", Amount: 999999999, NonDeductible: 0, Comment: "" }]);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: outOfRange }), 500).then((resp) => {
+                expect(resp.body.message).to.equal("Failed to create pledge");
+                expect(JSON.stringify(resp.body)).to.not.match(/SQLSTATE|INSERT|pledge_plg/i);
+            });
+        });
+    });
+
     describe("POST /api/payments/pledges - New MVC endpoint validation", () => {
         it("POST /api/payments/pledges - Returns 400 when FundSplit is missing", () => {
             cy.makePrivateAdminAPICall(
