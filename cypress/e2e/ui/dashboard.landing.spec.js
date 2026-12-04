@@ -21,7 +21,7 @@ describe("Dashboard tabs and main dashboard", () => {
     it("shows finance-only staff People and Finance, and no group dashboards", () => {
         cy.setupFinanceOnlySession();
         cy.visit("people/dashboard");
-        cy.get("#dashboardSwitch").should("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School");
+        cy.get("#dashboardSwitch").should("contain", "Finance").and("contain", "Deposits").and("not.contain", "Groups").and("not.contain", "Sunday School").and("not.contain", "Admin");
     });
 
     it("opens on the People dashboard when no main dashboard is set", () => {
