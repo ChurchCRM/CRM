@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { recordGuid } from "../../../support/photo-guid-fixtures";
+
 /**
  * Member Portal (MP4, #9865) — Profile self-service.
  *
@@ -22,16 +24,28 @@
  * administrator turns it on.
  */
 describe("Member Portal — Profile", () => {
-    // Uploading Lena's photo writes Images/Person/100.png, which the test stack
+    // Uploading Lena's photo replaces her seeded photo, which the test stack
     // bind-mounts from a tracked fixture, so its bytes are put back afterwards.
+    // The seeded file starts as the legacy 100.png, but serving it once adopts
+    // it under Lena's GUID and removes the legacy name (#10195) - an earlier
+    // spec in this shard may already have done that, so capture the bytes from
+    // the GUID name after a photo request has settled where the file lives.
     const LENA_PHOTO = "cypress/data/images/people/100.png";
     let lenaPhoto = null;
-    before(() =>
-        cy.readFile(LENA_PHOTO, null).then((bytes) => {
-            lenaPhoto = bytes;
-        }),
-    );
-    after(() => cy.writeFile(LENA_PHOTO, lenaPhoto, null));
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", "/api/person/100/photo", null, 200);
+        recordGuid("Person", 100).then((guid) => {
+            cy.readFile(`cypress/data/images/people/${guid}.png`, null).then((bytes) => {
+                lenaPhoto = bytes;
+            });
+        });
+    });
+    // The upload is stored under Lena's GUID (#10195); remove it so the tracked
+    // legacy 100.png is her photo again.
+    after(() => {
+        cy.makePrivateAdminAPICall("DELETE", "/api/person/100/photo", null, 200);
+        cy.writeFile(LENA_PHOTO, lenaPhoto, null);
+    });
 
     const login = () => {
         cy.signInAsMember(100);
@@ -97,13 +111,18 @@ describe("Member Portal — Profile", () => {
         // decodes to nothing and shows as a broken image. naturalWidth is what
         // tells a loaded photo from a broken one.
         //
-        // The file read from is somebody else's fixture and is only ever read;
-        // Lena's own file is restored by the after() hook.
+        // The upload bytes are Lena's own photo, captured in before() and written
+        // to a scratch file here. No seeded photo can be read by path as the
+        // donor: serving one (Samantha's 102.png included) adopts it under its
+        // owner's GUID and removes the legacy name (#10195), so an earlier spec
+        // in this shard may already have renamed the file away. Lena's own file
+        // is restored by the after() hook.
+        cy.writeFile("cypress/downloads/portal-photo-upload.png", lenaPhoto, null);
         login();
         cy.visit("/portal/profile/edit");
         cy.get("#portal-photo-button").click();
         cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
-        cy.get(".uppy-Dashboard-input").first().selectFile("cypress/data/images/people/102.png", { force: true });
+        cy.get(".uppy-Dashboard-input").first().selectFile("cypress/downloads/portal-photo-upload.png", { force: true });
         cy.get(".uppy-DashboardContent-save", { timeout: 10000 }).should("not.be.disabled").click();
         cy.get(".uppy-StatusBar-actionBtn--upload", { timeout: 10000 }).click();
 

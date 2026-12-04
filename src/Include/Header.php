@@ -38,7 +38,7 @@ PluginManager::init($pluginsPath);
 $currentUser = AuthenticationManager::getCurrentUser();
 // Until the church has a name, an administrator sees only the Setup Dashboard: no sidebar, a minimal top bar.
 $setupMode = $currentUser->isAdmin() && InstallSetupService::needsChurchSetup();
-$homeUrl = $setupMode ? SystemURLs::getRootPath() . DashboardLandingService::SETUP_PATH : SystemURLs::getRootPath() . '/session/dashboard';
+$homeUrl = SystemURLs::getRootPath() . ($setupMode ? DashboardLandingService::SETUP_PATH : DashboardLandingService::ENTRY_PATH);
 // Hydrate the notification registry before the top nav renders: the
 // notification center drops down from it. Remote announcements join on
 // every page except in setup mode — the church has not used the system yet.
@@ -160,7 +160,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               },
           ],
           'plugins' => $pluginsClientConfig ?: new stdClass(),
-          'bEnableGravatarPhotos' => $pluginsClientConfig['gravatar']['enabled'] ?? false,
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),

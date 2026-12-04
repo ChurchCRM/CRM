@@ -264,17 +264,6 @@ function initializeApp() {
   initializeFAB();
 }
 
-// Helper function to run initialization code after locales are loaded
-// Usage: window.CRM.onLocalesReady(function() { /* your init code */ });
-window.CRM = window.CRM || {};
-window.CRM.onLocalesReady = (callback) => {
-  if (window.CRM.localesLoaded) {
-    callback();
-  } else {
-    window.addEventListener("CRM.localesReady", callback, { once: true });
-  }
-};
-
 // Wait for both DOM and locales to be ready
 // Guard against jQuery not being available yet
 if (window.jQuery && typeof window.jQuery === "function") {

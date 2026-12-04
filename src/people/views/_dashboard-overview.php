@@ -238,7 +238,7 @@ use ChurchCRM\Utils\InputUtils;
                                 <?php endif; ?>
                             </div>
                             <?php if ($note['excerpt'] !== '') : ?>
-                                <div class="text-body text-break small"><?= InputUtils::escapeHTML($note['excerpt']) ?></div>
+                                <div class="text-body text-break small"><bdi><?= InputUtils::escapeHTML($note['excerpt']) ?></bdi></div>
                             <?php endif; ?>
                             <div class="text-body-secondary small"><?= InputUtils::escapeHTML(sprintf(gettext('%s by %s'), $note['date'], $note['author'])) ?></div>
                         </a>

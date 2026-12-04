@@ -38,9 +38,26 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Download CSV Template'), 'url' => '/admin/api/import/csv/families', 'icon' => 'fa-download'],
+                ['label' => gettext('Import Group Rosters'), 'url' => '/admin/import/rosters', 'icon' => 'fa-people-group'],
             ]),
         ];
 
         return $renderer->render($response, 'csv-import.php', $pageArgs);
+    });
+
+    $group->get('/rosters', function (Request $request, Response $response): Response {
+        $renderer = new PhpRenderer(__DIR__ . '/../views/');
+        return $renderer->render($response, 'csv-import.php', [
+            'sRootPath' => SystemURLs::getRootPath(),
+            'sPageTitle' => gettext('Import Group Rosters'),
+            'sPageSubtitle' => gettext('Add people to groups from a CSV with one membership per row.'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Admin'), '/admin/'],
+                [gettext('Set Up Your Data'), '/admin/setup'],
+                [gettext('Import Data'), '/admin/import'],
+                [gettext('Import Group Rosters')],
+            ]),
+            'rosterImport' => true,
+        ]);
     });
 })->add(AdminRoleAuthMiddleware::class);

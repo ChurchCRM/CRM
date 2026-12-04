@@ -8,6 +8,7 @@ intent: How agents commit and push on ChurchCRM.
 ## Must
 
 - Branch from current `master`. `fix/issue-N-short` (or `fix/short`, `ci/short` with no issue) or `feature/short`
+- Never name a branch `external/...`, in any letter case. `External` is a long-lived branch, and a macOS or Windows clone cannot hold both names: every `git fetch` then fails for everyone. The same goes for any `<existing branch>/...` name. For a PR into `External`, use `feature/external-short` or `fix/external-short`
 - Link an open issue when the PR changes user-visible behavior (feature or bug fix). CI, docs, tooling, dependency, and trivial PRs need none; say why in the PR body
 - Imperative subject, under 72 chars, for commits and PR titles. A squash merge makes the PR title the `master` commit subject
 - Branch every PR from `master`, one per independent change. Base a PR on another unmerged PR only when it needs that PR's code; a PR that removes what the others stopped using waits until they merge, then branches from `master`. The last PR of an epic says `Part of #epic`; a maintainer closes the epic

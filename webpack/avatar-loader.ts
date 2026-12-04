@@ -51,13 +51,7 @@ const avatarInfoCache = new Map<string, AvatarInfo>();
  * Check if Gravatar is enabled via the Gravatar plugin
  */
 function isGravatarEnabled(): boolean {
-  // First try the new plugin config structure
-  const plugins = window.CRM?.plugins;
-  if (plugins?.gravatar?.enabled !== undefined) {
-    return plugins.gravatar.enabled;
-  }
-  // Fall back to legacy config for backward compatibility
-  return window.CRM?.bEnableGravatarPhotos ?? false;
+  return window.CRM?.plugins?.gravatar?.enabled ?? false;
 }
 
 /**
@@ -540,5 +534,3 @@ export default avatarLoader;
 // Also attach to window for legacy code
 window.CRM = window.CRM || {};
 window.CRM.avatarLoader = avatarLoader;
-// Keep backward compatibility with old name
-window.CRM.peopleImageLoader = avatarLoader;
