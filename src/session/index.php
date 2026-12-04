@@ -39,6 +39,14 @@ require __DIR__ . '/routes/password-reset.php';
 $app->get('[/]', 'sessionLanding');
 $app->map(['GET', 'POST'], '/begin', [StaffSignInPage::class, 'handle']);
 $app->get('/end', 'endSession');
+// The main navigation's Dashboard link: the dashboard this user pinned.
+$app->get('/dashboard', function (Request $request, Response $response): Response {
+    $path = AuthenticationManager::validateUserSessionIsActive(false)
+        ? DashboardLandingService::urlFor(AuthenticationManager::getCurrentUser())
+        : SystemURLs::getRootPath() . '/session';
+
+    return $response->withHeader('Location', $path)->withStatus(302);
+});
 $app->get('/two-factor', 'processTwoFactorGet');
 $app->post('/two-factor', 'processTwoFactorPost');
 

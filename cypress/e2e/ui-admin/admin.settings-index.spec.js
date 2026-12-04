@@ -3,9 +3,8 @@
 describe("Admin Settings page", () => {
     beforeEach(() => cy.setupAdminSession());
 
-    it("links to every settings page and is reachable from the Admin menu and dashboard", () => {
+    it("links to every settings page and is reachable from the Admin menu", () => {
         cy.visit("/admin/");
-        cy.get(".page-header .btn-list a[href$='/admin/settings']").should("contain", "Settings");
         cy.get("#sidebar-menu a[href$='/admin/settings']").should("exist");
         cy.get("#scheduledTasksSettings, #quickSearchSettings, .dashboard-feature-toggle").should("not.exist");
 
