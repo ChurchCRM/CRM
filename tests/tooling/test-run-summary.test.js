@@ -4,9 +4,9 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const { check, render } = require('../../scripts/ci/test-run-summary');
+const { check, render, retrySync } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['configure', 'lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const groups = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -21,15 +21,28 @@ test('all required test groups must pass', () => {
     }
 });
 
-test('locale skip requires a successful configure and every test/build group skipped', () => {
-    const needs = Object.fromEntries(groups.map(name => [name, { result: name === 'configure' ? 'success' : 'skipped' }]));
+test('summary API reads retry transient failures with backoff, then give up', () => {
+    let calls = 0;
+    const delays = [];
+    const value = retrySync(() => {
+        calls++;
+        if (calls < 3) throw new Error('gh: Server Error (HTTP 502)');
+        return 'ok';
+    }, 3, 100, ms => delays.push(ms));
+    assert.equal(value, 'ok');
+    assert.equal(calls, 3);
+    assert.deepEqual(delays, [100, 200]);
+    assert.throws(() => retrySync(() => { throw new Error('still down'); }, 2, 0, () => {}), /still down/);
+});
+
+test('locale skip requires every test and build group skipped', () => {
+    const needs = Object.fromEntries(groups.map(name => [name, { result: 'skipped' }]));
     assert.equal(check(needs, true).ok, true);
     assert.equal(check(needs, false).ok, false);
-    needs.build.result = 'failure';
-    assert.equal(check(needs, true).ok, false);
-    needs.build.result = 'skipped';
-    needs.configure.result = 'cancelled';
-    assert.equal(check(needs, true).ok, false);
+    for (const result of ['failure', 'cancelled', undefined]) {
+        needs.build = { result };
+        assert.equal(check(needs, true).ok, false);
+    }
 });
 
 test('report links failures, distinguishes skipped jobs, and ranks completed steps', () => {
@@ -76,12 +89,12 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 2],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 3],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 4],
+        ['test-api-root', 'api', 'docker-api', 1],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.match(job, /needs: \[configure, build, lint\]/);
+        assert.match(job, /needs: build\n/);
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
@@ -92,12 +105,28 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     }
     const summary = workflow.split('\n  test-summary:\n')[1];
     for (const group of groups) assert.ok(summary.split('    if:')[0].includes(group), group);
-    assert.match(summary, /if: always\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
+    assert.match(summary, /if: \$\{\{ !cancelled\(\)[\s\S]*NEEDS_JSON: \$\{\{ toJSON\(needs\) }}/);
     assert.equal(workflow.match(/      - '.github\/workflows\/test-root-suite.yml'/g).length, 2);
     const shared = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
     assert.match(shared, /- name: Stop Docker\n      if: always\(\)/);
     assert.match(shared, /ROW_GUARD_REQUIRED=1/);
     assert.match(shared, /shard-index: \$\{\{ inputs.shard-index }}/);
+});
+
+test('the full suite caps its concurrent jobs and keeps every shard', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-full.yml'), 'utf8');
+    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    for (const [area, count] of [['api', 1], ['admin-ui', 2], ['ui', 3]]) {
+        const shards = [...job('test-suite').matchAll(new RegExp(`name: ${area}-shard-(\\d), .*index: '(\\d)', total: (\\d)`, 'g'))];
+        assert.deepEqual(shards.map(match => match.slice(1).join()), Array.from({ length: count }, (_, i) => `${i},${i},${count}`), area);
+    }
+    assert.match(job('test-suite'), /max-parallel: 6/);
+    assert.match(job('upgrade-mysql'), /max-parallel: 1/);
+    assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
+    for (const [id, previous] of [['test-new-system-subdir', 'test-new-system'], ['test-locale-root', 'test-new-system-subdir'], ['test-locale-subdir', 'test-locale-root']]) {
+        assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
+        assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+    }
 });
 
 test('Docker image commands treat the reusable PHP version input as data', t => {

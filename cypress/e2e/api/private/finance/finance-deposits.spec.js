@@ -243,7 +243,7 @@ describe("API Private Deposit Operations", () => {
             { depositType: "CreditCard", method: "CREDITCARD" },
             { depositType: "BankDraft", method: "BANKDRAFT" },
         ].forEach(({ depositType, method }) => {
-            it(`Closing a ${depositType} deposit keeps its payments and pledges`, () => {
+            it(`Closing a ${depositType} deposit keeps its payments`, () => {
                 const date = "2025-10-25";
                 const item = (depositId, type) => ({
                     type,
@@ -272,7 +272,7 @@ describe("API Private Deposit Operations", () => {
                 }, 200).then((created) => {
                     const id = created.body.Id;
                     cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", item(id, "Payment"), 200);
-                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", item(id, "Pledge"), 200);
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", item(null, "Pledge"), 200).as("pledge");
                     update(id, true).then((closed) => {
                         expect(closed.body.Closed).to.be.oneOf([true, 1, "1"]);
                     });
@@ -280,8 +280,11 @@ describe("API Private Deposit Operations", () => {
                         expect(payments.body).to.have.length(1);
                         expect(Number(payments.body[0].sumAmount)).to.equal(15);
                     });
-                    cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/pledges`, null, 200).then((pledges) => {
-                        expect(pledges.body).to.have.length(1);
+                    cy.makePrivateAdminAPICall("GET", `/api/deposits/${id}/pledges`, null, 200).its("body").should("have.length", 0);
+                    cy.get("@pledge").then((pledge) => {
+                        const key = encodeURIComponent(pledge.body.groupKey);
+                        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${key}`, null, 200);
+                        cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200);
                     });
 
                     update(id, false);

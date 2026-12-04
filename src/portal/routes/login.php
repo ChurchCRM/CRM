@@ -3,6 +3,7 @@
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\PersonSigninRequest;
+use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Portal\Auth\EmailSignInOutcome;
 use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
 use ChurchCRM\Portal\Auth\PasskeySite;
@@ -28,6 +29,7 @@ $renderLoginPage = static function (Response $response, string $template, array 
         'loginUrl' => PortalSignInPages::loginUrl(),
         'offerRememberDevice' => PortalSignInPages::offersRememberDevice(),
         'memberSignInEnabled' => EmailSignInService::isEnabled(),
+        'demoSignInAvailable' => DemoMemberSignIn::isAvailable(),
     ]);
 };
 
@@ -61,6 +63,19 @@ $loginForm = static function (Request $request, Response $response) use ($render
 };
 $group->get('', $loginForm);
 $group->get('/', $loginForm);
+
+$group->post('/demo', function (Request $request, Response $response) use ($renderLoginPage, $redirect): Response {
+    $body = (array) $request->getParsedBody();
+    $email = $body['email'] ?? null;
+    $code = $body['code'] ?? null;
+    if (!is_string($email) || !is_string($code) || !DemoMemberSignIn::signIn($email, $code)) {
+        return $renderLoginPage($response, 'login/failed.html.twig');
+    }
+
+    $response = PortalSignInPages::withoutBrowserCookie($redirect(PortalSignInPages::landingUrl()));
+
+    return PortalSignInPages::rememberDevice($request, $response, false);
+});
 
 $group->post('', function (Request $request, Response $response) use ($renderLoginPage, $redirect): Response {
     $typed = trim((string) ($request->getParsedBody()['email'] ?? ''));

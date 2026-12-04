@@ -6,7 +6,7 @@ Repo tooling. Node by default; PHP only when a script must load the app or ORM; 
 |--------|----------------|
 | `lint/` | Checks that run in `npm run lint`: one file per check, one entry in the `checks` map in `lint/lint.js` |
 | `build/` | Building, packaging and cleaning the app |
-| `ci/` | Helpers the test and CI workflows share with local runs: docker config, test database, Cypress sharding, nightly gating |
+| `ci/` | Helpers the test and CI workflows share with local runs: docker config, test database, Cypress sharding, full-suite gating |
 | `release/` | Version bumps, changelog and release-notes input, docs notification |
 | `marketing/` | The Playwright capture pipeline: screenshots, videos, manifest, visual guard |
 | `maintainer/` | Repo upkeep run by a workflow or a maintainer: dependency and review bots, branch cleanup |

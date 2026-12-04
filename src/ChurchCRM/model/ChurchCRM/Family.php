@@ -35,6 +35,7 @@ use Propel\Runtime\Map\TableMap;
 class Family extends BaseFamily implements PhotoInterface
 {
     use GeocodedAddress;
+    use HasRecordGuid;
 
     /** Characters (not bytes) family_fam.fam_ExternalID holds. */
     public const EXTERNAL_ID_MAX_LENGTH = 50;
@@ -43,6 +44,16 @@ class Family extends BaseFamily implements PhotoInterface
     public static function externalIdFits(string $externalId): bool
     {
         return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
+
+    public function setExternalId($value): self
+    {
+        if ($value === null) {
+            // Perpl compares against the in-memory value, which starts at null for a lazy column.
+            $this->getExternalId();
+        }
+
+        return parent::setExternalId($value);
     }
 
     private ?Photo $photo = null;
@@ -683,7 +694,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function getPhoto(): ?Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Family', $this->getId());
+            $this->photo = new Photo('Family', $this->getId(), $this->getGuidForPhoto());
         }
 
         return $this->photo;
@@ -858,7 +869,7 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
         $array['Address'] = $this->getAddress();
         $array['FamilyString'] = $this->getFamilyString();
         // Additive, read-only mailing-address resolution (#9743). `Address` stays the

@@ -57,7 +57,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#sidebar").should("not.exist");
         cy.get("#globalSearch").should("not.exist");
         cy.get("#finishSetup").should("not.exist");
-        cy.get("#setupSteps").should("not.exist");
 
         cy.visit("/people/dashboard");
         cy.location("pathname").should("match", SETUP);
@@ -78,8 +77,51 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#church-info-form button[type=submit]").click();
 
         cy.location("pathname").should("match", SETUP);
-        cy.get("#setupSteps [data-step-done]").first().should("have.attr", "data-step-done", "true");
         cy.get("#globalSearch").should("exist");
+    });
+
+    it("should show an upfront warning (no API call) when the database already has data", () => {
+        cy.freshAdminFormLogin();
+        cy.visit("/admin/setup");
+        cy.get('#setupChoiceImport a[href$="/admin/import"]').should("be.visible");
+
+        // Intercept the demo load endpoint so we can assert it is NOT hit
+        // by the initial click — the warning should appear first and only
+        // an explicit "Import demo data anyway" click should trigger POST.
+        cy.intercept("POST", "**/api/demo/load").as("demoLoad");
+
+        cy.get("#importDemoDataSetup").click();
+        cy.get("#demoImportModal").should("be.visible");
+
+        // The warning block and the amber "Import demo data anyway" button
+        // should both be present because the DB has data.
+        cy.get("#importDemoDataSetup").should("have.attr", "data-has-existing-data", "true");
+        cy.get("#demoImportWarning").should("be.visible");
+        cy.contains("#demoImportWarning", "Your database already contains data");
+        cy.get("#demoImportConfirmBtn")
+            .should("have.class", "btn-warning")
+            .and("contain", "Import demo data anyway");
+
+        cy.get("#demoImportWarning").should("contain", "people").and("contain", "families");
+
+        // And no API call has fired yet — just opening the overlay must
+        // not trigger /api/demo/load.
+        cy.get("@demoLoad.all").should("have.length", 0);
+
+        cy.get("#demoImportCancelBtn").should("be.focused").click();
+        cy.get("#demoImportModal").should("not.be.visible");
+    });
+
+    it("links the people and finance practice files from the import page", () => {
+        cy.freshAdminFormLogin();
+        cy.visit("/admin/import");
+        ["people", "giving-detail", "pledges"].forEach((file) => {
+            cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`)
+                .should("be.visible")
+                .invoke("prop", "href")
+                .then((href) => cy.request(href).its("status").should("eq", 200));
+        });
+        cy.get('#importSources a[href$="/admin/import/people"]').should("be.visible");
     });
 
     it("shows no remote announcements before setup is done", () => {
@@ -118,7 +160,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.location("pathname").should("match", SETUP);
         cy.get("#setupChoiceDemo #importDemoDataSetup").should("be.visible");
         cy.get("#setupChoiceRestore a").should("have.attr", "href").and("match", /\/admin\/system\/restore$/);
-        cy.get("#setupSteps [data-step-done]").first().should("contain.text", "Church Information");
 
         cy.get("#finishSetup").click();
         cy.get(".bootbox .btn-primary").click();
@@ -156,7 +197,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
             .find(".js-start-fresh")
             .should("be.visible");
         cy.get("#startChurchSetup").should("not.exist");
-        cy.get("#setupSteps").should("not.exist");
 
         cy.visit("/people/dashboard");
         cy.get("#notificationCenterMenuItem").should("be.visible");

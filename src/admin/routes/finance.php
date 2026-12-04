@@ -94,7 +94,7 @@ $app->get('/finance/quickbooks', function (Request $request, Response $response)
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'finance-quickbooks.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
         'sPageTitle'   => gettext('QuickBooks Deposit Ticket Settings'),
-        'sPageSubtitle' => gettext('Positions in millimetres on the preprinted deposit ticket'),
+        'sPageSubtitle' => gettext('Positions in millimeters on the preprinted deposit ticket'),
         'aBreadcrumbs' => $financeBreadcrumbs(gettext('QuickBooks Deposit Ticket Settings')),
         'values'       => (new QuickBooksTicketSettingsService())->read(),
         'csrfToken'    => CSRFUtils::generateToken(),

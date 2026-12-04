@@ -1,0 +1,196 @@
+{
+  "{{name}} (CSV row {{row}})": [
+    "webpack/csv-import.js:198"
+  ],
+  "{{name}} (person ID {{id}})": [
+    "webpack/csv-import.js:197"
+  ],
+  "A selected person is unavailable. Choose another person.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:47"
+  ],
+  "Add people to groups from a CSV with one membership per row.": [
+    "src/admin/routes/import.php:53",
+    "src/admin/views/import.php:57"
+  ],
+  "Ambiguous match. Row will be skipped.": [
+    "webpack/csv-import.js:190"
+  ],
+  "Another group import is running. Please try again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:47"
+  ],
+  "Back to Mapping": [
+    "src/admin/views/csv-import.php:251",
+    "src/admin/views/csv-import.php:306"
+  ],
+  "Back to People Matching": [
+    "src/admin/views/csv-import.php:304"
+  ],
+  "Bible Study": [
+    "src/admin/demo/events.csv:11",
+    "src/event/views/types-new.php:27",
+    "src/mysql/install/Install.sql:426"
+  ],
+  "Child": [
+    "src/ChurchCRM/Portal/PortalDirectoryService.php:407",
+    "src/ChurchCRM/Portal/PortalSelfService.php:762",
+    "src/ChurchCRM/Service/DashboardService.php:57"
+  ],
+  "Choose an existing person for each row you want to include. Leave a selection blank to skip that row.": [
+    "src/admin/views/csv-import.php:234"
+  ],
+  "ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.": [
+    "src/admin/views/finance-import.php:168"
+  ],
+  "Create Group": [
+    "src/groups/views/cart-to-group.php:83",
+    "webpack/csv-import.js:227"
+  ],
+  "CSV Row": [
+    "src/admin/views/csv-import.php:239",
+    "src/admin/views/csv-import.php:289"
+  ],
+  "Each group uses its default role when the role is blank or missing from its role list.": [
+    "src/admin/views/csv-import.php:209",
+    "src/admin/views/csv-import.php:211"
+  ],
+  "Existing Group": [
+    "src/groups/views/group-properties-form.php:78",
+    "webpack/csv-import.js:227"
+  ],
+  "Existing Memberships Skipped": [
+    "src/admin/views/csv-import.php:151",
+    "src/admin/views/csv-import.php:270"
+  ],
+  "Group Type for New Groups": [
+    "src/admin/views/csv-import.php:203"
+  ],
+  "Groups Created": [
+    "src/admin/views/csv-import.php:153"
+  ],
+  "Groups to Create": [
+    "src/admin/views/csv-import.php:278"
+  ],
+  "Head of Household": [
+    "src/ChurchCRM/Service/PersonMergeService.php:83",
+    "src/ChurchCRM/Service/PersonMergeService.php:256",
+    "src/ChurchCRM/Service/PersonMergeService.php:509"
+  ],
+  "Import Group Rosters": [
+    "src/admin/routes/import.php:41",
+    "src/admin/routes/import.php:52",
+    "src/admin/routes/import.php:58"
+  ],
+  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": [
+    "src/admin/views/finance-import.php:105"
+  ],
+  "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": [
+    "src/admin/views/csv-import.php:72"
+  ],
+  "Map each import field to one CSV column.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:25",
+    "src/ChurchCRM/Service/PeopleGroupImportService.php:24"
+  ],
+  "Map the first and last name columns before previewing groups.": [
+    "src/ChurchCRM/Service/PeopleGroupImportService.php:32"
+  ],
+  "Map the group and person columns to continue.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:30"
+  ],
+  "Map the group and person columns. ChurchCRM checks External Person ID first, then the exact first and last name.": [
+    "src/admin/views/csv-import.php:208"
+  ],
+  "Match People": [
+    "src/admin/views/csv-import.php:221"
+  ],
+  "Matched Person": [
+    "src/admin/views/csv-import.php:291"
+  ],
+  "Memberships Added": [
+    "src/admin/views/csv-import.php:149"
+  ],
+  "Memberships to Add": [
+    "src/admin/views/csv-import.php:269"
+  ],
+  "Non Relative": [
+    "src/mysql/install/Install.sql:423"
+  ],
+  "Non-Attender": [
+    "src/ChurchCRM/Service/DemoCongregation.php:84",
+    "src/ChurchCRM/Service/DemoCongregation.php:88",
+    "src/mysql/install/Install.sql:417"
+  ],
+  "Non-Attender (staff)": [
+    "src/mysql/install/Install.sql:418"
+  ],
+  "Other Relative": [
+    "src/mysql/install/Install.sql:422"
+  ],
+  "Person Match Value": [
+    "src/admin/routes/api/import.php:461",
+    "src/admin/views/csv-import.php:240"
+  ],
+  "Regular Attender": [
+    "src/ChurchCRM/Service/DemoCongregation.php:82",
+    "src/ChurchCRM/Service/DemoCongregation.php:88",
+    "src/mysql/install/Install.sql:415"
+  ],
+  "Resolve Unmatched People": [
+    "src/admin/views/csv-import.php:231"
+  ],
+  "Review Person Matches": [
+    "src/admin/views/csv-import.php:283"
+  ],
+  "Review the group import preview before importing.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:128",
+    "src/admin/routes/api/import.php:853",
+    "src/admin/routes/api/import.php:1052"
+  ],
+  "Rows to skip because no person was matched: {{rows}}": [
+    "webpack/csv-import.js:236"
+  ],
+  "Rows with Unmatched People": [
+    "src/admin/views/csv-import.php:158"
+  ],
+  "Rows with Unresolved Groups": [
+    "src/admin/views/csv-import.php:155"
+  ],
+  "Rows with unresolved groups: {{rows}}": [
+    "webpack/csv-import.js:222"
+  ],
+  "Select a Group Type": [
+    "src/admin/views/csv-import.php:205"
+  ],
+  "Select a person for row {{row}}": [
+    "webpack/csv-import.js:179"
+  ],
+  "Select a type for the new groups.": [
+    "src/ChurchCRM/Service/GroupImportService.php:87"
+  ],
+  "Select a valid group type.": [
+    "src/ChurchCRM/Service/GroupImportService.php:24",
+    "src/admin/routes/api/import.php:445"
+  ],
+  "Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.": [
+    "src/admin/views/csv-import.php:211"
+  ],
+  "Spouse": [
+    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:32",
+    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:38",
+    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:51"
+  ],
+  "This import will create no groups.": [
+    "src/admin/views/csv-import.php:281"
+  ],
+  "To import ambiguous rows, add unique External Person IDs to the CSV and upload it again.": [
+    "src/admin/views/csv-import.php:284"
+  ],
+  "Use External Person IDs to distinguish people who share a name. The preview shows which people will be reused and which rows will be skipped because the match is ambiguous.": [
+    "src/admin/views/csv-import.php:212"
+  ],
+  "Use the External Family ID, ChurchCRM envelope number, or exact family name.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:26"
+  ],
+  "View Groups": [
+    "src/admin/views/csv-import.php:166"
+  ]
+}

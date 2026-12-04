@@ -1,0 +1,407 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FinanceImportCsv;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\InputUtils;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$url = SystemURLs::getRootPath() . '/admin/import/finance';
+$escape = InputUtils::escapeHTML(...);
+$attr = InputUtils::escapeAttribute(...);
+$draft ??= [];
+$step = isset($summary) ? 7 : $step;
+$types = FinanceImportCsv::types();
+$headings = [
+    1 => gettext('What are you bringing over?'),
+    2 => gettext('Upload CSV'),
+    3 => gettext('Map columns'),
+    4 => gettext('Match families'),
+    5 => gettext('Map funds'),
+    6 => gettext('Preview import'),
+    7 => gettext('Import summary'),
+];
+$revision = $draft['revision'] ?? '';
+?>
+
+<?php if ($step === 1): ?>
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the Finance Import Works') ?></h3>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-primary"><i class="fa-solid fa-upload me-2"></i><?= gettext('1. Upload your export') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-info"><i class="fa-solid fa-table-columns me-2"></i><?= gettext('2. Map and match') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Match each column, family and fund to what you have in ChurchCRM.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-success"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('3. Preview and import') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Check the totals first. Nothing is saved until you commit the import.') ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+        <div class="card mb-3 border-top border-warning border-3">
+            <div class="card-header">
+                <div>
+                    <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
+                    <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= $headings[$step] ?></h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <?php if (!empty($error)): ?>
+                    <div class="alert alert-danger" role="alert">
+                        <?php if ($step === 6): ?>
+                            <strong><?= gettext('No records or funds were imported.') ?></strong>
+                        <?php endif; ?>
+                        <?= $escape($error) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($step < 7): ?>
+                    <form id="finance-import-form" method="post" action="<?= $attr($url) ?>" <?= $step === 2 ? 'enctype="multipart/form-data"' : '' ?>>
+                        <?= CSRFUtils::getTokenInputField() ?>
+                        <input type="hidden" name="revision" value="<?= $attr($revision) ?>">
+                <?php endif; ?>
+
+                <?php switch ($step):
+                    case 1: ?>
+                        <fieldset>
+                            <legend class="form-label"><?= gettext('Choose which records to import') ?></legend>
+                            <p class="text-secondary"><?= gettext('Import people and families first so their gifts can be matched to existing records.') ?></p>
+                            <?php foreach ($types as $value => $label): ?>
+                                <label class="form-check mb-3">
+                                    <input type="radio" class="form-check-input" name="mode" value="<?= $attr($value) ?>" <?= ($draft['mode'] ?? 'Payment') === $value ? 'checked' : '' ?>>
+                                    <span class="form-check-label"><?= $label ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </fieldset>
+                        <?php break;
+                    case 2: ?>
+                        <p><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                        <?php if ($draft['mode'] !== 'Pledge'): ?>
+                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
+                        <?php endif; ?>
+                        <?php if ($draft['mode'] !== 'Payment'): ?>
+                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
+                        <?php endif; ?>
+                        <?php if ($draft['mode'] === 'both'): ?>
+                            <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
+                        <?php endif; ?>
+                        <div id="dropzone" class="dropzone-area text-center p-5 rounded position-relative">
+                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                            <i class="fa-solid fa-file-arrow-up fa-4x text-body-secondary mb-3 d-block"></i>
+                            <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
+                            <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
+                        </div>
+                        <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.') ?></div>
+                        <?php if (isset($draft['csv'])): ?>
+                            <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
+                        <?php endif; ?>
+                        <?php break;
+                    case 3: ?>
+                        <p><?= gettext('Choose the source column for each ChurchCRM field. You can leave optional fields unmapped.') ?></p>
+                        <div class="row mb-3">
+                            <label for="finance-date-order" class="col-md-4 col-form-label"><?= gettext('Source Date Order') ?></label>
+                            <div class="col-md-8">
+                                <select id="finance-date-order" name="dateOrder" class="form-select" aria-describedby="finance-date-order-help">
+                                    <?php foreach (FinanceImportCsv::dateOrders() as $value => $label): ?>
+                                        <option value="<?= $attr($value) ?>" <?= ($draft['dateOrder'] ?? 'iso') === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
+                            </div>
+                        </div>
+                        <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required, $aliases]): ?>
+                            <?php
+                            $selected = $draft['mapping'][$key] ?? null;
+                            $selected = is_string($selected) ? $selected : null;
+                            if ($selected === null) {
+                                $headers = array_map(mb_strtolower(...), $draft['csv']['headers']);
+                                foreach ($aliases as $alias) {
+                                    $selected = array_search(mb_strtolower($alias), $headers, true);
+                                    if ($selected !== false) {
+                                        break;
+                                    }
+                                }
+                            }
+                            ?>
+                            <div class="row mb-3">
+                                <label for="finance-map-<?= $key ?>" class="col-md-4 col-form-label <?= $required ? 'required' : '' ?>"><?= $label ?></label>
+                                <div class="col-md-8">
+                                    <select id="finance-map-<?= $key ?>" name="mapping[<?= $key ?>]" class="form-select"
+                                            aria-describedby="finance-help-<?= $key ?>" <?= $required ? 'required' : '' ?>>
+                                        <option value=""><?= $required ? gettext('Choose a column') : gettext('Unmapped') ?></option>
+                                        <?php foreach ($draft['csv']['headers'] as $index => $header): ?>
+                                            <option value="<?= $index ?>" <?= $selected !== false && (string) $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <div class="form-text" id="finance-help-<?= $key ?>"><?= $hint ?></div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                        <?php break;
+                    case 4: ?>
+                        <?php $unmatched = count(array_keys($draft['matches'], null, true)); ?>
+                        <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
+                        <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
+                        <?php if ($unmatched > 0): ?>
+                            <datalist id="finance-family-options">
+                                <?php foreach ($families as $family): ?>
+                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?><?php if ($family['DateDeactivated'] !== null): ?> (<?= $escape(gettext('Inactive')) ?>)<?php endif; ?></option>
+                                <?php endforeach; ?>
+                            </datalist>
+                            <p class="text-secondary"><?= gettext('Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.') ?></p>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-vcenter" id="finance-unmatched">
+                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <tbody>
+                                        <?php foreach ($draft['matches'] as $number => $id): ?>
+                                            <?php if ($id !== null) { continue; } ?>
+                                            <tr>
+                                                <th scope="row" id="finance-family-row-<?= $number ?>"><?= $number ?></th>
+                                                <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                <td>
+                                                    <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
+                                                           aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? '') ?>">
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="submit" name="action" value="skip-unmatched" class="btn btn-outline-secondary mb-3"><?= gettext('Skip unresolved records') ?></button>
+                        <?php endif; ?>
+                        <?php if ($unmatched < count($draft['matches'])): ?>
+                            <details>
+                                <summary><?= gettext('Review automatic matches') ?></summary>
+                                <div class="table-responsive">
+                                    <table class="table table-vcenter" id="finance-matched">
+                                        <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th></tr></thead>
+                                        <tbody>
+                                            <?php foreach ($draft['matches'] as $number => $id): ?>
+                                                <?php if ($id === null) { continue; } ?>
+                                                <tr>
+                                                    <th scope="row"><?= $number ?></th>
+                                                    <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                    <td>
+                                                        <?= $escape($families[$id]['Name'] ?? '') ?>
+                                                        <?php if (isset($families[$id]['DateDeactivated'])): ?>
+                                                            <span class="badge bg-secondary-lt text-secondary ms-1"><?= $escape(gettext('Inactive')) ?></span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        <?php endif; ?>
+                        <?php break;
+                    case 5: ?>
+                        <p><?= gettext('Choose an existing ChurchCRM fund for each source value, or choose Create Fund and enter a name. New funds are created when you commit the import.') ?></p>
+                        <?php if ($draft['sources'] === []): ?>
+                            <p><?= gettext('There are no matched records to assign to a fund.') ?></p>
+                        <?php endif; ?>
+                        <?php $skippedSources = array_diff(array_unique(array_column($draft['records'], 'fund')), $draft['sources']); ?>
+                        <?php if ($skippedSources !== []): ?>
+                            <details class="mb-3">
+                                <summary><?= gettext('Funds on skipped records only') ?></summary>
+                                <ul class="mt-2">
+                                    <?php foreach ($skippedSources as $source): ?>
+                                        <li><?= $source === '' ? gettext('Records with no source fund') : $escape($source) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </details>
+                        <?php endif; ?>
+                        <?php foreach ($draft['sources'] as $index => $source): ?>
+                            <?php
+                            $selected = $draft['fundChoices'][$index] ?? '';
+                            if ($selected === '' && $source !== '') {
+                                foreach ($fundOptions as $option) {
+                                    if (strcasecmp($source, $option['Name']) === 0) {
+                                        $selected = (string) $option['Id'];
+                                        break;
+                                    }
+                                }
+                            }
+                            ?>
+                            <fieldset class="border rounded p-3 mb-3">
+                                <legend class="form-label"><?= $source === '' ? gettext('Records with no source fund') : $escape($source) ?></legend>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="finance-fund-<?= $index ?>" class="form-label required"><?= gettext('Destination Fund') ?></label>
+                                        <select id="finance-fund-<?= $index ?>" name="fund[<?= $index ?>]" class="form-select" required>
+                                            <option value=""><?= gettext('Select a fund') ?></option>
+                                            <?php foreach ($fundOptions as $option): ?>
+                                                <option value="<?= (int) $option['Id'] ?>" <?= (string) $option['Id'] === $selected ? 'selected' : '' ?>><?= $escape($option['Name']) ?></option>
+                                            <?php endforeach; ?>
+                                            <option value="create" <?= $selected === 'create' ? 'selected' : '' ?>><?= gettext('Create Fund') ?></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="finance-fund-name-<?= $index ?>" class="form-label"><?= gettext('New Fund Name') ?></label>
+                                        <input id="finance-fund-name-<?= $index ?>" name="fundName[<?= $index ?>]" class="form-control"
+                                               maxlength="30" value="<?= $attr($draft['fundNames'][$index] ?? $source) ?>">
+                                    </div>
+                                </div>
+                            </fieldset>
+                        <?php endforeach; ?>
+                        <?php break;
+                    case 6:
+                    case 7: ?>
+                        <?php $result = $summary ?? $draft['preview']; ?>
+                        <?php if (isset($result['refusal'])): ?>
+                            <div class="alert alert-danger" role="alert">
+                                <strong><?= gettext('No records or funds were imported.') ?></strong>
+                                <?= $escape($result['refusal']) ?>
+                            </div>
+                        <?php endif; ?>
+                        <div id="finance-import-counts" class="row g-3 mb-4">
+                            <?php foreach ([
+                                'matched' => [gettext('Matched Records'), $result['matched']],
+                                'unmatched' => [gettext('Unmatched Records'), $result['unmatched']],
+                                'imported' => [$step === 7 ? gettext('Imported Records') : gettext('Records to Import'), $result['imported']],
+                                'skipped' => [gettext('Skipped Records'), count($result['skipped'])],
+                                ...($step === 7 ? ['fundsCreated' => [gettext('Funds Created'), $result['fundsCreated']]] : []),
+                            ] as $name => [$label, $count]): ?>
+                                <div class="col-6 col-md">
+                                    <div class="border rounded p-3 h-100">
+                                        <div class="text-secondary small"><?= $label ?></div>
+                                        <div class="h2 mb-0" data-count="<?= $name ?>"><?= $count ?></div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="row g-3">
+                            <?php foreach (['byFund' => gettext('Totals by Fund'), 'byYear' => gettext('Totals by Calendar Year')] as $group => $label): ?>
+                                <section class="col-md-6">
+                                    <h3><?= $label ?></h3>
+                                    <?php if ($result[$group] === []): ?>
+                                        <p class="text-secondary"><?= gettext('No records to total.') ?></p>
+                                    <?php else: ?>
+                                        <div class="table-responsive">
+                                            <table class="table table-vcenter" data-totals="<?= $group ?>">
+                                                <thead><tr><th><?= $group === 'byFund' ? gettext('Fund') : gettext('Year') ?></th><th><?= gettext('Type') ?></th><th class="text-end"><?= gettext('Count') ?></th><th class="text-end"><?= gettext('Total') ?></th></tr></thead>
+                                                <tbody>
+                                                    <?php foreach ($result[$group] as $type => $totals): ?>
+                                                        <?php foreach ($totals as $total): ?>
+                                                            <tr>
+                                                                <th scope="row"><?= $escape($total['label']) ?></th><td><?= $types[$type] ?></td>
+                                                                <td class="text-end"><?= $total['count'] ?></td>
+                                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($total['cents'] / 100)) ?></td>
+                                                            </tr>
+                                                        <?php endforeach; ?>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    <?php endif; ?>
+                                </section>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php if ($step === 6 && $result['duplicates'] !== []): ?>
+                            <h3><?= gettext('Likely Duplicates') ?></h3>
+                            <p><?= gettext('These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview.') ?></p>
+                            <div class="table-responsive">
+                                <table class="table table-vcenter" id="finance-duplicates">
+                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Date') ?></th><th class="text-end"><?= gettext('Amount') ?></th><th><?= gettext('Include') ?></th></tr></thead>
+                                    <tbody>
+                                        <?php foreach ($result['duplicates'] as $number): ?>
+                                            <tr>
+                                                <th scope="row"><?= $number ?></th>
+                                                <td><?= $escape(DateTimeUtils::formatDate($draft['records'][$number]['date'])) ?></td>
+                                                <td class="text-end"><?= $escape(CurrencyFormatter::format($draft['records'][$number]['cents'] / 100)) ?></td>
+                                                <td><input class="form-check-input" type="checkbox" name="include[<?= $number ?>]" value="1"
+                                                        aria-label="<?= $attr(sprintf(gettext('Include CSV record %d'), $number)) ?>" <?= in_array($number, $draft['overrides'], true) ? 'checked' : '' ?>></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary mb-3" name="action" value="preview"><?= gettext('Update Preview') ?></button>
+                        <?php endif; ?>
+                        <?php if ($result['skipped'] !== []): ?>
+                            <details class="mb-3" <?= $step === 7 ? 'open' : '' ?>>
+                                <summary><?= gettext('Skipped Records') ?></summary>
+                                <ul class="mt-2" id="finance-import-skipped">
+                                    <?php foreach ($result['skipped'] as $number => $reason): ?>
+                                        <li><?= sprintf(gettext('CSV record %1$d: %2$s'), $number, match ($reason) {
+                                            'duplicate' => gettext('Likely Duplicate'),
+                                            'refused' => gettext('The file was refused'),
+                                            default => gettext('No family selected'),
+                                        }) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </details>
+                        <?php endif; ?>
+                        <?php if ($step === 6): ?>
+                            <p><?= gettext('Imported payments will appear on their families as undeposited giving.') ?></p>
+                        <?php endif; ?>
+                        <?php break;
+                endswitch; ?>
+
+                <?php if ($step < 7): ?>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <?php if ($step > 1): ?>
+                            <button type="submit" name="action" value="back" class="btn btn-outline-secondary" formnovalidate><?= gettext('Back') ?></button>
+                            <button type="submit" name="action" value="cancel" class="btn btn-ghost-secondary" formnovalidate><?= gettext('Cancel') ?></button>
+                        <?php endif; ?>
+                        <?php if ($step < 6): ?>
+                            <button type="submit" name="action" value="next" class="btn btn-primary ms-auto"><?= gettext('Continue') ?></button>
+                        <?php endif; ?>
+                    </div>
+                    </form>
+                <?php endif; ?>
+                <?php if ($step === 6): ?>
+                    <form method="post" action="<?= $attr($url) ?>" class="d-flex justify-content-end">
+                        <?= CSRFUtils::getTokenInputField() ?>
+                        <input type="hidden" name="revision" value="<?= $attr($revision) ?>">
+                        <button type="submit" name="action" value="commit" class="btn btn-primary">
+                            <?= $result['imported'] > 0 ? gettext('Commit Import') : gettext('Save Summary') ?>
+                        </button>
+                    </form>
+                <?php elseif ($step === 7): ?>
+                    <a class="btn btn-primary" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php if (!empty($receipts) && count($receipts) > 0): ?>
+            <section class="card mb-3">
+                <div class="card-header"><h2 class="card-title"><?= gettext('Recent Import Summaries') ?></h2></div>
+                <div class="list-group list-group-flush">
+                    <?php foreach ($receipts as $receipt): ?>
+                        <a class="list-group-item list-group-item-action" href="<?= $attr($url . '/summary/' . $receipt->getId()) ?>">
+                            <?= $escape(DateTimeUtils::formatDate($receipt->getCreatedAt(), true)) ?>
+                            <span class="visually-hidden"><?= $escape($receipt->getId()) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+<?php if (in_array($step, [2, 4, 5, 6], true)): ?>
+    <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-import.min.js') ?>"></script>
+<?php endif; ?>
+<?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

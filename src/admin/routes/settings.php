@@ -73,6 +73,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
     $searchDependsOn['bSearchIncludeFamilyHOH'] = 'bSearchIncludeFamilies';
 
     $calendarLabels = [
+        'bEnableExternalCalendarAPI' => gettext('Public Calendar API'),
         'bCalendarStrictMonth' => gettext('Month View Shows Only Its Month'),
         'bCalendarStrictPrint' => gettext('Printed Calendar Shows Only Its Month'),
         'sCalendarEmbedOrigins' => gettext('Calendar Embed Origins'),

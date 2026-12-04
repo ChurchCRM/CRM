@@ -125,7 +125,7 @@ function handleRestoreSubmit($form) {
 
   if (exceedsUploadLimit(file)) {
     window.CRM.notify(
-      `${i18next.t("The selected file exceeds this servers maximum upload size of")}: ${window.CRM.maxUploadSize}`,
+      `${i18next.t("The selected file exceeds this server's maximum upload size of")}: ${window.CRM.maxUploadSize}`,
       { type: "danger", delay: 6000 },
     );
     return;

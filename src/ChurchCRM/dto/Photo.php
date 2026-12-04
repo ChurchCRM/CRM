@@ -5,6 +5,7 @@ namespace ChurchCRM\dto;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\ImageSupportUtils;
+use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Photo class handles uploaded photos for Person and Family entities.
@@ -27,17 +28,76 @@ class Photo
     // HTTP cache duration for photo responses (in seconds)
     public const CACHE_DURATION_SECONDS = 7200; // 2 hours
 
+    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+
     private string $photoType;
     private int $id;
+    private ?string $guid;
     private ?string $photoURI = null;
     private ?string $photoContentType = null;
     private bool $hasUploadedPhoto = false;
 
-    public function __construct(string $photoType, int $id)
+    /**
+     * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). A file that still
+     * carries the legacy {id}.ext name is served, and the request copies it to the GUID name.
+     *
+     * @param string|null $guid the record's GUID when the caller already has it; looked up otherwise
+     */
+    public function __construct(string $photoType, int $id, ?string $guid = null)
     {
         $this->photoType = $photoType;
         $this->id = $id;
+        $this->guid = self::isGuid($guid) ? $guid : self::lookUpGuid($photoType, $id);
         $this->findUploadedPhoto();
+    }
+
+    private static function isGuid(?string $guid): bool
+    {
+        return $guid !== null && preg_match(self::GUID_PATTERN, $guid) === 1;
+    }
+
+    private static function lookUpGuid(string $photoType, int $id): ?string
+    {
+        try {
+            $guid = match ($photoType) {
+                'Person' => PersonQuery::create()->filterById($id)->select('Guid')->findOne(),
+                'Family' => FamilyQuery::create()->filterById($id)->select('Guid')->findOne(),
+                default => null,
+            };
+        } catch (\Throwable $e) {
+            // A schema from before the GUID columns (mid-upgrade) still finds legacy-named photos.
+            return null;
+        }
+
+        return is_string($guid) && self::isGuid($guid) ? $guid : null;
+    }
+
+    /**
+     * The file name stems to look for, GUID first, then the legacy record id.
+     *
+     * @return string[]
+     */
+    private function getBaseNames(): array
+    {
+        $dir = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        $baseNames = $this->guid !== null ? [$dir . $this->guid] : [];
+        $baseNames[] = $dir . $this->id;
+
+        return $baseNames;
+    }
+
+    /**
+     * Where a photo with this extension is stored for this record.
+     *
+     * @throws \RuntimeException when the record has no GUID (for example, it does not exist)
+     */
+    public function getStoragePath(string $extension): string
+    {
+        if ($this->guid === null) {
+            throw new \RuntimeException("No GUID for {$this->photoType} {$this->id}; cannot store a photo");
+        }
+
+        return SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->guid . '.' . strtolower($extension);
     }
 
     public static function getValidExtensions(): array
@@ -59,15 +119,15 @@ class Photo
     private function findUploadedPhoto(): void
     {
         $this->ensurePhotoDirsExist();
-        
-        $baseName = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id;
 
-        foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $ext) {
-            $photoFile = $baseName . '.' . $ext;
-            if (is_file($photoFile)) {
-                $this->photoURI = $photoFile;
-                $this->hasUploadedPhoto = true;
-                return;
+        foreach ($this->getBaseNames() as $baseName) {
+            foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $ext) {
+                $photoFile = $baseName . '.' . $ext;
+                if (is_file($photoFile)) {
+                    $this->photoURI = $photoFile;
+                    $this->hasUploadedPhoto = true;
+                    return;
+                }
             }
         }
         
@@ -100,20 +160,96 @@ class Photo
      */
     public function getPhotoBytes(): string
     {
-        if (!$this->hasUploadedPhoto || !$this->photoURI) {
+        $this->adoptLegacyName();
+        if (!$this->hasUploadedPhoto || $this->photoURI === null || !is_file($this->photoURI)) {
+            $this->findUploadedPhoto();
+        }
+        if (!$this->hasUploadedPhoto || $this->photoURI === null || !is_file($this->photoURI)) {
             throw new \Exception('No uploaded photo exists for this entity');
         }
-        
-        if (!file_exists($this->photoURI)) {
-            throw new \Exception("Photo file not found: " . $this->photoURI);
-        }
-        
+
         $content = file_get_contents($this->photoURI);
         if ($content === false) {
             throw new \Exception("Failed to read photo file: " . $this->photoURI);
         }
 
         return $content;
+    }
+
+    /**
+     * A request found {id}.ext. Copy it to {guid}.ext and remove the old file only after the
+     * copy matches, so a failed copy leaves the photo where it was.
+     */
+    private function adoptLegacyName(): void
+    {
+        if ($this->guid === null || $this->photoURI === null || !is_file($this->photoURI)) {
+            return;
+        }
+
+        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        $legacyPrefix = $directory . $this->id . '.';
+        if (!str_starts_with($this->photoURI, $legacyPrefix)) {
+            $this->removeLegacyFiles();
+
+            return;
+        }
+
+        $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
+        if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+            return;
+        }
+
+        $target = $directory . $this->guid . '.' . $extension;
+        $legacy = $this->photoURI;
+        if (!is_file($target) && !$this->copyVerified($legacy, $target)) {
+            return;
+        }
+        if (!is_file($target)) {
+            return;
+        }
+
+        if (is_file($legacy) && !unlink($legacy)) {
+            return;
+        }
+        $this->photoURI = $target;
+        $this->hasUploadedPhoto = true;
+        $this->removeLegacyFiles();
+        LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
+            'type' => $this->photoType,
+            'id' => $this->id,
+        ]);
+    }
+
+    private function copyVerified(string $source, string $target): bool
+    {
+        $temporary = $target . '.' . getmypid() . '.tmp';
+        if (!copy($source, $temporary)) {
+            @unlink($temporary);
+
+            return false;
+        }
+
+        $copied = is_file($temporary)
+            && filesize($temporary) === filesize($source)
+            && hash_file('sha256', $temporary) === hash_file('sha256', $source);
+        if (!$copied || !rename($temporary, $target)) {
+            @unlink($temporary);
+
+            return false;
+        }
+
+        return is_file($target);
+    }
+
+    private function removeLegacyFiles(): void
+    {
+        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
+        foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $extension) {
+            $legacy = $directory . $this->id . '.' . $extension;
+            if (is_file($legacy)) {
+                unlink($legacy);
+            }
+        }
     }
 
     public function getPhotoContentType(): ?string
@@ -170,12 +306,13 @@ class Photo
         // size limit before GD allocates anything.
         $resizedImage = ImageSupportUtils::createResizedImage($fileData, self::PHOTO_WIDTH, self::PHOTO_HEIGHT);
 
-        // Delete any existing photo first
+        $fileName = $this->getStoragePath('png');
+
+        // Delete any existing photo first, under its GUID or legacy name
         $this->delete();
 
         // Save as PNG at standard dimensions; written to a temp file and
         // renamed into place so a reader never sees a partial file.
-        $fileName = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.png';
         ImageSupportUtils::savePngAtomically($resizedImage, $fileName);
 
         // Update state
@@ -206,7 +343,8 @@ class Photo
     }
 
     /**
-     * Delete the uploaded photo and any legacy remote/initials files
+     * Delete the uploaded photo under both its GUID and legacy id names, and any legacy
+     * remote/initials files
      */
     public function delete(): bool
     {
@@ -214,7 +352,16 @@ class Photo
         if ($this->photoURI && is_file($this->photoURI)) {
             unlink($this->photoURI);
         }
-        
+
+        // A half-migrated install can hold the photo under both names
+        foreach ($this->getBaseNames() as $photoBase) {
+            foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $ext) {
+                if (is_file($photoBase . '.' . $ext)) {
+                    unlink($photoBase . '.' . $ext);
+                }
+            }
+        }
+
         // Also clean up any legacy remote/initials files
         $baseName = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id;
         $legacyPatterns = ['-remote.png', '-initials.png', '-remote.jpg', '-initials.jpg'];
@@ -238,9 +385,15 @@ class Photo
      */
     public function moveTo(int $id): bool
     {
-        if ($this->photoURI !== null && !(new self($this->photoType, $id))->hasUploadedPhoto()) {
-            $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-            if (!rename($this->photoURI, SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $id . '.' . $extension)) {
+        $target = new self($this->photoType, $id);
+        if ($this->photoURI !== null && !$target->hasUploadedPhoto()) {
+            $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
+            try {
+                $targetPath = $target->getStoragePath($extension);
+            } catch (\RuntimeException $e) {
+                return false;
+            }
+            if (!rename($this->photoURI, $targetPath)) {
                 return false;
             }
         }

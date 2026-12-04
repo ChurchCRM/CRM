@@ -172,7 +172,7 @@ function staffVolunteerMinistryEvents(Request $request, Response $response): Res
     $ministry = $request->getAttribute('volunteerMinistry');
     $eventIds = volunteerEventIdList(((array) $request->getParsedBody())['eventIds'] ?? null);
     if ($eventIds === null) {
-        return SlimUtils::renderErrorJSON($response, gettext('eventIds must be a list of event ids'), [], 400, null, $request);
+        return SlimUtils::renderErrorJSON($response, gettext('eventIds must be a list of event IDs'), [], 400, null, $request);
     }
 
     try {
@@ -368,7 +368,7 @@ function deleteVolunteerMinistryEvents(Request $request, Response $response): Re
     $ministry = $request->getAttribute('volunteerMinistry');
     $eventIds = volunteerEventIdList(((array) $request->getParsedBody())['eventIds'] ?? null);
     if ($eventIds === null) {
-        return SlimUtils::renderErrorJSON($response, gettext('eventIds must be a list of event ids'), [], 400, null, $request);
+        return SlimUtils::renderErrorJSON($response, gettext('eventIds must be a list of event IDs'), [], 400, null, $request);
     }
 
     try {

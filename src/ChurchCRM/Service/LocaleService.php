@@ -108,11 +108,22 @@ class LocaleService
         return json_decode($localesContent, true, 512) ?? [];
     }
 
+    public static function isRightToLeft(string $locale, array $locales): bool
+    {
+        foreach ($locales as $supported) {
+            if (($supported['locale'] ?? null) === $locale) {
+                return ($supported['isRTL'] ?? false) === true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array<string, array<string, mixed>> $locales Supported locale metadata */
-    public static function preferredLocale(string $acceptLanguage, array $locales): string
+    public static function preferredLocale(string $acceptLanguage, ?array $locales = null): ?string
     {
         $preferences = [];
-        foreach (explode(',', strtolower($acceptLanguage)) as $range) {
+        foreach (explode(',', strtolower(str_replace('_', '-', $acceptLanguage))) as $range) {
             if (!preg_match('/^([a-z]{1,8}(?:-[a-z0-9]{1,8})*)(?:\s*;\s*q=(0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?))?$/D', trim($range), $match)) {
                 continue;
             }
@@ -121,14 +132,17 @@ class LocaleService
                 $preferences[$match[1]] = max($quality, $preferences[$match[1]] ?? 0);
             }
         }
+        if ($preferences === []) {
+            return null;
+        }
         arsort($preferences, SORT_NUMERIC);
 
         $exact = [];
-        $byLanguage = ['en' => self::DEFAULT_LOCALE];
-        foreach ($locales as $locale) {
+        $byLanguage = [];
+        foreach ($locales ?? self::getSupportedLocales() as $locale) {
             $exact[strtolower(str_replace('_', '-', $locale['locale']))] = $locale['locale'];
             $language = $locale['languageCode'];
-            if ($language !== 'en' && $locale['localeCode'] === $language) {
+            if ($locale['locale'] === self::DEFAULT_LOCALE || ($language !== 'en' && $locale['localeCode'] === $language)) {
                 $byLanguage[$language] = $locale['locale'];
             }
             $byLanguage[$language] ??= $locale['locale'];
@@ -143,7 +157,7 @@ class LocaleService
             }
         }
 
-        return self::DEFAULT_LOCALE;
+        return null;
     }
 
     private static function canonicalTag(string $tag): string

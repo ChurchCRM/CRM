@@ -38,6 +38,25 @@ Keep acronyms `ID`, `URL`, `API`.
 
 Family status in UI: Active / Inactive. Actions: Set Active / Set Inactive.
 
+## Language review
+
+Every PR that adds or changes UI text gets this check from its author before Ready and from its reviewer before merge:
+
+- Correct US English: spelling, grammar, punctuation.
+- Plain, professional wording a church volunteer understands: no jargon, variable names, or exclamation marks.
+- One name per concept, matching the catalog and the status wording above, on every surface the PR touches.
+- Capitalization follows Phrases above.
+- Several values in one string use numbered placeholders (`%1$s`, `%2$d`) or named i18next variables, so translators can reorder them.
+
+## Right-to-left
+
+Check changed UI in a right-to-left language (Hebrew or Arabic) as well as English:
+
+- Direction-aware classes and logical CSS: `ms-`/`me-`, `text-start`/`text-end`, `margin-inline-start`; never `left`/`right` for layout.
+- Directional icons (arrows, chevrons) point the reading direction.
+- Left-to-right values inside translated text (email, URL, phone, ID, code) stay readable.
+- A new stylesheet loads in both directions (`webpack-typescript.md`, Skin Bundles).
+
 ## Counts
 
 Put the number after a label so no language needs plural forms: `sprintf(gettext('Families emailed: %d'), $n)`, `i18next.t('Members copied: {{total}}', { total: n })`.

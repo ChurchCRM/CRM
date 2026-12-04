@@ -7,35 +7,6 @@ if (!window.jQuery) {
   console.warn("[CRMJSOM] jQuery not available at script load time");
 }
 
-/**
- * Escape HTML special characters to prevent XSS when inserting user data into DOM
- * GHSA-8r36-fvxj-26qv: Used to sanitize property values before rendering
- * @param {string} text - The text to escape
- * @returns {string} - HTML-escaped text safe for DOM insertion
- */
-window.CRM.escapeHtml = (text) => {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-};
-/**
- * Escape text for safe insertion into HTML attribute values (e.g. title="...", value="...").
- * Extends escapeHtml to also encode double and single quotes so attackers cannot
- * break out of a quoted attribute context.
- * GHSA-369j-c5w2-48m4: attribute-context escaping for dashboard DataTables render callbacks
- * @param {string} text - The text to escape
- * @returns {string} - Text safe for use inside HTML attribute values
- */
-window.CRM.escapeAttribute = (text) => {
-  if (text === null || text === undefined) {
-    return "";
-  }
-  return window.CRM.escapeHtml(text).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-};
-
 window.CRM.APIRequest = (options) => {
   // Guard against jQuery not being available
   if (!window.jQuery || typeof window.jQuery.ajax !== "function") {
@@ -467,7 +438,7 @@ window.CRM.groups = {
     }),
   addGroup: (callbackM) => {
     window.CRM.promptAction(
-      i18next.t("Add A Group Name"),
+      i18next.t("Add a Group Name"),
       (result) => {
         if (!result) {
           return;
@@ -691,7 +662,6 @@ window.CRM.dashboard = {
 // `buildActionMenu()` owns the dropdown scaffold and all escaping; the three
 // entity renderers below only describe their item lists. Wrapped in an IIFE so
 // the shared cart-item helper stays private to this block.
-// `.agents/skills/churchcrm/table-action-menu.md` documents the markup emitted here.
 // ─────────────────────────────────────────────────────────────────────────────
 (function setupActionMenuBuilders() {
   /**

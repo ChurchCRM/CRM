@@ -557,6 +557,10 @@
       "duration": 3000
     },
     {
+      "spec": "cypress/e2e/api/private/standard/private.people.photo-guid-names.spec.js",
+      "duration": 8000
+    },
+    {
       "spec": "cypress/e2e/api/private/standard/private.people.photo.spec.js",
       "duration": 8000
     },
@@ -911,10 +915,6 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.get-actions-csrf.spec.js",
       "duration": 15879
-    },
-    {
-      "spec": "cypress/e2e/ui-admin/admin.get-started.spec.js",
-      "duration": 5000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.group-xss.spec.js",

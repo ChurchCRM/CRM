@@ -1,0 +1,198 @@
+<?php
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\Service\FinanceImportCsv;
+use ChurchCRM\Service\FinanceImportService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
+use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\view\PageHeader;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpNotFoundException;
+use Slim\Routing\RouteCollectorProxy;
+use Slim\Views\PhpRenderer;
+
+$app->group('/import/finance', function (RouteCollectorProxy $group): void {
+    $group->get('', function (Request $request, Response $response): Response {
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $draft = $_SESSION['financeImportDraft'][$userId] ?? [];
+        $error = $_SESSION['financeImportError'][$userId] ?? '';
+        unset($_SESSION['financeImportError'][$userId]);
+
+        return renderFinanceImport($response, [
+            'draft' => $draft,
+            'error' => $error,
+            'receipts' => $draft === [] ? (new FinanceImportService())->recentReceipts($userId) : [],
+        ]);
+    });
+
+    $group->post('', function (Request $request, Response $response): Response {
+        $body = (array) $request->getParsedBody();
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $draft = $_SESSION['financeImportDraft'][$userId] ?? [];
+        $url = SystemURLs::getRootPath() . '/admin/import/finance';
+
+        if (($body['revision'] ?? '') !== ($draft['revision'] ?? '')) {
+            $_SESSION['financeImportError'][$userId] = gettext('This import changed in another tab. Review the current step before continuing.');
+
+            return $response->withStatus(303)->withHeader('Location', $url);
+        }
+
+        try {
+            $action = $body['action'] ?? 'next';
+            if ($action === 'cancel') {
+                unset($_SESSION['financeImportDraft'][$userId]);
+
+                return $response->withStatus(303)->withHeader('Location', $url);
+            }
+
+            $service = new FinanceImportService();
+            if ($action === 'back') {
+                $draft['step'] = max(1, ($draft['step'] ?? 1) - 1);
+            } else {
+                switch ($draft['step'] ?? 1) {
+                    case 1:
+                        $mode = $body['mode'] ?? '';
+                        if (!is_string($mode) || !isset(FinanceImportCsv::types()[$mode])) {
+                            throw new InvalidArgumentException(gettext('Choose what to import.'));
+                        }
+                        $draft = ['step' => 2, 'mode' => $mode, 'id' => bin2hex(random_bytes(16))];
+                        break;
+                    case 2:
+                        $file = $request->getUploadedFiles()['csv'] ?? null;
+                        if (($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv'])) {
+                            $draft['step'] = 3;
+                            break;
+                        }
+                        if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
+                            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                        }
+                        $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
+                        unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                        $draft['step'] = 3;
+                        break;
+                    case 3:
+                        $draft['mapping'] = (array) ($body['mapping'] ?? []);
+                        $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
+                        $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
+                        $draft['matches'] = $service->matchFamilies($draft['records'], $service->families());
+                        unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                        $draft['step'] = 4;
+                        break;
+                    case 4:
+                        $families = $service->families();
+                        $matches = $service->matchFamilies($draft['records'], $families);
+                        if ($matches !== $draft['matches']) {
+                            foreach ($matches as $number => $match) {
+                                if ($match !== $draft['matches'][$number]) {
+                                    unset($draft['familyChoices'][$number]);
+                                }
+                            }
+                            $draft['matches'] = $matches;
+                            throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
+                        }
+                        $draft['familyChoices'] = financeImportChoices($body, 'family');
+                        if ($action === 'skip-unmatched') {
+                            foreach (array_keys($draft['matches'], null, true) as $number) {
+                                if (empty($draft['familyChoices'][$number])) {
+                                    $draft['familyChoices'][$number] = 'skip';
+                                }
+                            }
+                        }
+                        $draft['resolved'] = $service->resolveFamilies($draft['matches'], $draft['familyChoices'], $families);
+                        $sources = $service->sourceFunds($draft['records'], $draft['resolved']);
+                        if ($sources !== ($draft['sources'] ?? [])) {
+                            unset($draft['fundChoices'], $draft['fundNames']);
+                        }
+                        $draft['sources'] = $sources;
+                        $draft['step'] = 5;
+                        break;
+                    case 5:
+                        $draft['fundChoices'] = financeImportChoices($body, 'fund');
+                        $draft['fundNames'] = financeImportChoices($body, 'fundName');
+                        $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
+                        $draft['overrides'] = [];
+                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);
+                        $draft['step'] = 6;
+                        break;
+                    case 6:
+                        if ($action === 'commit') {
+                            $summaryId = $draft['id'];
+                            try {
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                                unset($_SESSION['financeImportDraft'][$userId]);
+                            } catch (InvalidArgumentException $error) {
+                                $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
+                            }
+
+                            return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
+                        }
+                        $requested = financeImportChoices($body, 'include');
+                        $draft['overrides'] = array_values(array_intersect($draft['preview']['duplicates'], array_keys($requested)));
+                        $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                        break;
+                }
+            }
+        } catch (InvalidArgumentException $error) {
+            $_SESSION['financeImportError'][$userId] = $error->getMessage();
+        } catch (Throwable $error) {
+            LoggerUtils::getAppLogger()->error('Finance import failed', ['exception' => $error::class]);
+            $_SESSION['financeImportError'][$userId] = gettext('The import could not be completed. Try again or contact your ChurchCRM administrator.');
+        }
+
+        if ($draft !== []) {
+            $draft['revision'] = bin2hex(random_bytes(16));
+            $_SESSION['financeImportDraft'][$userId] = $draft;
+        }
+
+        return $response->withStatus(303)->withHeader('Location', $url);
+    })->add(new CSRFMiddleware());
+
+    $group->get('/summary/{id:[a-f0-9]{32}}', function (Request $request, Response $response, array $args): Response {
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $summary = (new FinanceImportService())->receipt($args['id'], $userId);
+        if ($summary === null) {
+            throw new HttpNotFoundException($request);
+        }
+
+        return renderFinanceImport($response, ['summary' => $summary]);
+    });
+})->add(FinanceRoleAuthMiddleware::class);
+
+function renderFinanceImport(Response $response, array $args): Response
+{
+    $draft = $args['draft'] ?? [];
+    $step = $draft['step'] ?? 1;
+    $service = new FinanceImportService();
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+    return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'finance-import.php', [
+        'sPageTitle' => gettext('Import Finance Records'),
+        'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('Admin'), '/admin/'],
+            [gettext('Import Data'), '/admin/import'],
+            [gettext('Import Finance Records')],
+        ]),
+        'step' => $step,
+        'families' => $step === 4 ? array_column($service->families(), null, 'Id') : [],
+        'fundOptions' => $step === 5 ? DonationFundQuery::create()->orderByName()->select(['Id', 'Name'])->find()->getData() : [],
+        ...$args,
+    ]);
+}
+
+function financeImportChoices(array $body, string $name): array
+{
+    $packed = $body[$name . 'Choices'] ?? null;
+    if (is_string($packed)) {
+        $choices = json_decode($packed, true);
+        if (is_array($choices)) {
+            return $choices;
+        }
+    }
+
+    return (array) ($body[$name] ?? []);
+}

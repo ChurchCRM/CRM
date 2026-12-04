@@ -161,7 +161,7 @@ class MailChimpPlugin extends AbstractPlugin
         return [
             [
                 'parent' => 'email',
-                'label' => gettext('MailChimp Dashboard'),
+                'label' => gettext('Mailchimp Dashboard'),
                 'url' => 'plugins/mailchimp/dashboard',
                 'icon' => 'fa-brands fa-mailchimp',
             ],

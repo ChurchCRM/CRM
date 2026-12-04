@@ -84,7 +84,7 @@ describe('marketing-capture-check.yml', () => {
     const text = read('.github/workflows/marketing-capture-check.yml');
     const workflow = jobs('.github/workflows/marketing-capture-check.yml');
 
-    it('runs daily after the 03:17 UTC nightly and on demand', () => {
+    it('runs daily and on demand', () => {
         assert.match(text, /cron: "17 5 \* \* \*"/);
         assert.match(text, /workflow_dispatch:/);
     });

@@ -10,6 +10,19 @@ const escaped = (name) => name.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const LAST_NAME = `CyDropdowns${suffix}`;
 const created = { classificationId: null, roleId: null, personId: null, familyId: null };
 
+const checkEmptyOptions = (row = "", roleName = "FamilyRole") => {
+    [
+        ["Gender", "0"],
+        ["Classification", "0"],
+        ["Grade", ""],
+        ["BirthMonth", "0"],
+        ["BirthDay", "0"],
+        [roleName, "0"],
+    ].forEach(([name, value]) => {
+        cy.get(`select[name="${name}${row}"] option[value="${value}"]`).should("have.text", "-");
+    });
+};
+
 const createOption = (listId, name, key) =>
     cy.makePrivateAdminAPICall("POST", `/admin/api/options/${listId}`, { name }, 200).then((resp) => {
         created[key] = resp.body.optionId ?? resp.body.id;
@@ -55,6 +68,7 @@ describe("Person and Family editor dropdowns", () => {
     it("re-selects the saved classification, family role and family on the Person editor", () => {
         cy.setupAdminSession();
         cy.visit(`/PersonEditor.php?PersonID=${created.personId}`);
+        checkEmptyOptions();
         cy.get("#Classification").should("have.value", String(created.classificationId));
         cy.get("#FamilyRole").should("have.value", String(created.roleId));
         cy.get("#familyId")
@@ -80,6 +94,8 @@ describe("Person and Family editor dropdowns", () => {
     it("re-selects the member classification on the Family editor and prints names escaped", () => {
         cy.setupAdminSession();
         cy.then(() => cy.visit(`/FamilyEditor.php?FamilyID=${created.familyId}`));
+        checkEmptyOptions("1", "Role");
+        cy.contains('label[for="ExternalID"]', /^External Family ID:/);
         cy.get('select[name="Classification1"]').should("have.value", String(created.classificationId));
         cy.get(`select[name="Classification1"] option[value="${created.classificationId}"]`).should(
             "contain",
@@ -91,10 +107,15 @@ describe("Person and Family editor dropdowns", () => {
             .and("contain", escaped(FAMILY_ROLE));
     });
 
-    it("lists classifications and family roles in an added member row on a new family", () => {
+    it("uses a dash for empty options and lists options in an added member row on a new family", () => {
         cy.setupAdminSession();
         cy.visit("/FamilyEditor.php");
-        cy.get("#addFamilyMemberRow").click();
+        cy.contains('label[for="ExternalID"]', /^External Family ID:/);
+        checkEmptyOptions("1", "Role");
+        cy.get('input[name="FamCount"]').invoke("val").then((count) => {
+            cy.get("#addFamilyMemberRow").click();
+            checkEmptyOptions(String(Number(count) + 1), "Role");
+        });
         cy.get("#familyMembersTbody tr")
             .last()
             .within(() => {

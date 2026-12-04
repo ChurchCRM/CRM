@@ -35,7 +35,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = in_array($requestedLocale, array_column($view['locales'], 'locale'), true)
                 ? $requestedLocale
-                : LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
+                : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
+                    ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
         }
 
@@ -183,6 +184,15 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         } catch (\Throwable $e) {
             // Non-fatal during setup
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
+        }
+
+        $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
+        if (is_array($failedChecks) && $failedChecks !== []) {
+            try {
+                TelemetryService::captureSetupChecksBypassed($failedChecks);
+            } catch (\Throwable) {
+                // Setup can finish even if telemetry is unavailable.
+            }
         }
 
         return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);

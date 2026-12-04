@@ -11,7 +11,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php if (!$bEmailEnabled): ?>
 <div class="card border-warning">
     <div class="card-header bg-warning-lt">
-        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is Disabled') ?></h3>
+        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is disabled') ?></h3>
     </div>
     <div class="card-body">
         <p class="mb-0"><?= gettext('Enable email below, then configure your SMTP server.') ?></p>
