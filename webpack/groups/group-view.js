@@ -10,7 +10,14 @@ import { notifyAPIError } from "../api-utils";
 import { confirmAction, promptAction } from "../common/confirm-action";
 import { notifySuccess, notifyWarning } from "../common/notify";
 import { initPersonSelect } from "../common/person-select";
-import { setMemberRole, setMembersRole } from "./group-api";
+import {
+  addPersonToGroup,
+  getGroupRoles,
+  getGroups,
+  removePersonFromGroup,
+  setMemberRole,
+  setMembersRole,
+} from "./group-api";
 
 const MODAL_ID = "groupViewModal";
 
@@ -174,7 +181,7 @@ function showGroupAndRoleModal(title, callback) {
   let selectedGroupId = null;
   let selectedRoleId = null;
 
-  window.CRM.groups.get().done((groups) => {
+  getGroups().done((groups) => {
     const groupEl = document.getElementById("gv-group-select");
     populateSelect(
       groupEl,
@@ -211,7 +218,7 @@ function showGroupAndRoleModal(title, callback) {
             roleEl.innerHTML = "";
             roleWrapper.classList.add("d-none");
 
-            window.CRM.groups.getRoles(value).done((roles) => {
+            getGroupRoles(value).done((roles) => {
               if (!isOpen) return;
               if (roles.length === 0) {
                 selectedRoleId = null;
@@ -824,7 +831,7 @@ function initializeGroupView() {
 
         const selectedData = this.options[value];
         showRoleModal(i18next.t("Select Role"), (roleId) => {
-          window.CRM.groups.addPerson(window.CRM.currentGroup, selectedData.objid, roleId).then(() => {
+          addPersonToGroup(window.CRM.currentGroup, selectedData.objid, roleId).then(() => {
             this.clear(true);
             this.clearOptions();
             window.CRM.DataTableAPI.ajax.reload();
@@ -851,7 +858,7 @@ function initializeGroupView() {
     const roleId = $(this).data("role-id");
     showGroupAndRoleModal(i18next.t("Copy Members to Group"), (data) => {
       getMembersByRole(roleId).forEach((row) => {
-        window.CRM.groups.addPerson(data.GroupID, row.PersonId, data.RoleID);
+        addPersonToGroup(data.GroupID, row.PersonId, data.RoleID);
       });
     });
   });
@@ -870,8 +877,8 @@ function initializeGroupView() {
       () => {
         showGroupAndRoleModal(i18next.t("Move Members to Group"), (data) => {
           getMembersByRole(roleId).forEach((row) => {
-            window.CRM.groups.addPerson(data.GroupID, row.PersonId, data.RoleID);
-            window.CRM.groups.removePerson(window.CRM.currentGroup, row.PersonId);
+            addPersonToGroup(data.GroupID, row.PersonId, data.RoleID);
+            removePersonFromGroup(window.CRM.currentGroup, row.PersonId);
           });
           setTimeout(() => {
             window.CRM.DataTableAPI.ajax.reload();
@@ -986,7 +993,7 @@ function initializeGroupView() {
         "</b> " +
         i18next.t("from this group?"),
       () => {
-        window.CRM.groups.removePerson(window.CRM.currentGroup, personId).then(() => {
+        removePersonFromGroup(window.CRM.currentGroup, personId).then(() => {
           window.CRM.DataTableAPI.row((_idx, data) => Number(data.PersonId) === Number(personId)).remove();
           window.CRM.DataTableAPI.rows().invalidate().draw(true);
         });

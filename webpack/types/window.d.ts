@@ -226,7 +226,7 @@ interface CRMVolunteerTeamViewConfig {
 }
 
 /**
- * The slice of `window.CRM.groups` (src/skin/js/CRMJSOM.js) that V2 calls.
+ * The group picker installed by CRMJSOM on the skin's groups namespace.
  *
  * Declared so the group picker is type-checked rather than resolving through
  * the `[key: string]: unknown` catch-all below (U10). `promptSelection()` hands
