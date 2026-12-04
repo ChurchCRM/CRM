@@ -1,0 +1,26 @@
+name: "Dependabot: dispatch fact-check"
+
+# The fact-check workflow (dependabot-review.yml) is dispatch-only: triggering
+# it directly on pull_request_target created a dead run record for every PR in
+# the repo (all conclusions startup_failure, including non-Dependabot PRs).
+# This dispatcher is the only pull_request_target entry point; it filters on
+# the PR author at job level and dispatches the fact-check for Dependabot PRs
+# only, so other PRs create no run at all.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch the fact-check for this Dependabot PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run dependabot-review.yml --repo "$GITHUB_REPOSITORY" -f pr=${{ github.event.pull_request.number }}

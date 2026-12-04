@@ -1,31 +1,9 @@
 name: "Security: Semgrep"
 
+# Pull request and push scans run inside quick CI (build-test-package.yml,
+# Actions audit item 4). This workflow keeps the weekly full scan and manual
+# dispatches so master keeps a fresh result in the Security tab.
 on:
-  push:
-    branches: [master, develop]
-    paths:
-      - '**/*.php'
-      - '**/*.js'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.json'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.sql'
-  pull_request:
-    # ready_for_review included so a draft marked ready gets its first scan then;
-    # the jobs below skip drafts.
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [master]
-    paths:
-      - '**/*.php'
-      - '**/*.js'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.json'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.sql'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
