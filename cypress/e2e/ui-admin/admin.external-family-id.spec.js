@@ -34,7 +34,7 @@ describe("An administrator records the church's own household numbers", () => {
     };
 
     const uploadCsv = (fileName, csv) => {
-        cy.visit("admin/import/people");
+        cy.visit("/admin/import/people");
         // A submit before the page binds its handler posts the form natively.
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -155,12 +155,23 @@ describe("An administrator records the church's own household numbers", () => {
             family(familyId).its("ExternalId").should("eq", `09${run}`);
         });
 
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
         uploadCsv(
             "over-limit.csv",
-            `FirstName,LastName,Household Number\nBatchFine,${lastName},10${run}\nBatchLong,${lastName},${tooLong}\n`,
+            [
+                "FirstName,LastName,Household Number,Given Name,Replacement Number",
+                `EarlierName,${lastName},${tooLong},BatchFine,10${run}`,
+                `BatchLong,${lastName},${tooLong}`,
+            ].join("\n"),
         );
         cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
+        cy.get('.mapping-select[data-header="Replacement Number"]').select("ExternalFamilyID");
         cy.get("#execute-import").click();
+        cy.wait("@execute").then(({ response }) => {
+            expect(response.statusCode).to.eq(400);
+            expect(response.body.rowErrors).to.have.length(1);
+            expect(response.body.rowErrors[0]).to.include({ row: 3, column: "Household Number", field: "ExternalFamilyID" });
+        });
         cy.get('#crm-toasts .toast[data-type="danger"]').should(
             "contain.text",
             'Row 3, column "Household Number" (External Family ID): 51 characters, the limit is 50.',

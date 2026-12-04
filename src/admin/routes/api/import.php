@@ -554,114 +554,74 @@ function autoMapRosterHeader(string $header): ?string
 }
 
 /**
- * Find rows whose mapped values cannot be stored, before anything is written.
+ * Yield present mapped cells in mapping order. An empty cell overrides an
+ * earlier value for the same field, while a missing cell leaves it in place.
  *
- * Mirrors the import loop: a core field takes the sanitized value of the last
- * present column mapped to it, and rows without a first and last name are skipped.
- * Each entry names the spreadsheet row (the header is row 1) and the
- * column so the administrator can correct the file and import it again.
+ * @param array<string, string|null> $row
+ * @param array<string, string> $mapping CSV header => CRM field key
+ * @return iterable<string, array{field: string, value: string}>
+ */
+function csvMappedCells(array $row, array $mapping): iterable
+{
+    foreach ($mapping as $header => $field) {
+        if (!empty($field) && isset($row[$header])) {
+            yield (string) $header => ['field' => $field, 'value' => trim($row[$header])];
+        }
+    }
+}
+
+/**
+ * Check external IDs before writing and collect the first External Family ID
+ * supplied for each source Family ID.
  *
  * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
- * @return list<array{row: int, column: string, field: string, message: string}>
- */
-function findUnstorableCsvRows(iterable $records, array $mapping): array
-{
-    $relevantMapping = array_filter(
-        $mapping,
-        static fn ($field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID'], true)
-    );
-    if (!in_array('ExternalPersonID', $relevantMapping, true)) {
-        return [];
-    }
-
-    $errors = [];
-    foreach ($records as $offset => $row) {
-        $columnFor = [];
-        foreach ($relevantMapping as $csvHeader => $crmField) {
-            if (isset($row[$csvHeader])) {
-                $columnFor[$crmField] = (string) $csvHeader;
-            }
-        }
-        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
-            continue;
-        }
-        $externalId = csvCoreValue($row, $columnFor, 'ExternalPersonID');
-        if (Person::externalIdFits($externalId)) {
-            continue;
-        }
-        $sourceRow = $offset + 1;
-        $errors[] = [
-            'row'     => $sourceRow,
-            'column'  => $columnFor['ExternalPersonID'],
-            'field'   => 'ExternalPersonID',
-            'message' => sprintf(
-                gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
-                $sourceRow,
-                $columnFor['ExternalPersonID'],
-                mb_strlen($externalId, 'UTF-8'),
-                Person::EXTERNAL_ID_MAX_LENGTH
-            ),
-        ];
-    }
-
-    return $errors;
-}
-
-/**
- * Read the mapped, sanitized core value of a CSV row. As in the import loop,
- * the last column mapped to a field wins.
- *
- * @param array<string, string|null> $row
- * @param array<string, string> $columnFor CRM field key => CSV header
- */
-function csvCoreValue(array $row, array $columnFor, string $field): string
-{
-    $header = $columnFor[$field] ?? null;
-    if ($header === null || !isset($row[$header])) {
-        return '';
-    }
-
-    return InputUtils::sanitizeText(trim((string) $row[$header]));
-}
-
-/**
- * Check the External Family ID column before anything is written.
- *
- * Collects the rows whose value is too long to store, naming the spreadsheet
- * row (the header is row 1) and column, and the first value given for each
- * Family ID so a household's number applies whichever of its rows carries it.
- * Rows without a first and last name are skipped, as the import skips them.
- *
- * @param iterable<int, array<string, string>> $records rows keyed by their file offset
- * @param array<string, string> $mapping CSV header => CRM field key
  * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
  */
-function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
+function scanCsvExternalIds(iterable $records, array $mapping): array
 {
-    $columnFor = [];
-    foreach ($mapping as $csvHeader => $crmField) {
-        if (in_array($crmField, ['FirstName', 'LastName', 'FamilyID', 'ExternalFamilyID'], true)) {
-            $columnFor[$crmField] = (string) $csvHeader;
-        }
+    if (!in_array('ExternalPersonID', $mapping, true) && !in_array('ExternalFamilyID', $mapping, true)) {
+        return ['rowErrors' => [], 'externalIds' => []];
     }
 
-    $result = ['rowErrors' => [], 'externalIds' => []];
-    if (!isset($columnFor['ExternalFamilyID'])) {
-        return $result;
-    }
-
+    $mapping = array_filter(
+        $mapping,
+        static fn (string $field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID', 'FamilyID', 'ExternalFamilyID'], true)
+    );
+    $personErrors = [];
+    $familyErrors = [];
+    $externalIds = [];
     foreach ($records as $offset => $row) {
-        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
+        $data = [];
+        $columnFor = [];
+        foreach (csvMappedCells($row, $mapping) as $header => ['field' => $field, 'value' => $value]) {
+            $data[$field] = InputUtils::sanitizeText($value);
+            $columnFor[$field] = $header;
+        }
+        if (empty($data['FirstName']) || empty($data['LastName'])) {
             continue;
         }
-        $externalId = csvCoreValue($row, $columnFor, 'ExternalFamilyID');
-        if ($externalId === '') {
-            continue;
+
+        $sourceRow = $offset + 1;
+        $externalPersonId = $data['ExternalPersonID'] ?? '';
+        if (!Person::externalIdFits($externalPersonId)) {
+            $personErrors[] = [
+                'row'     => $sourceRow,
+                'column'  => $columnFor['ExternalPersonID'],
+                'field'   => 'ExternalPersonID',
+                'message' => sprintf(
+                    gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
+                    $sourceRow,
+                    $columnFor['ExternalPersonID'],
+                    mb_strlen($externalPersonId, 'UTF-8'),
+                    Person::EXTERNAL_ID_MAX_LENGTH
+                ),
+            ];
         }
-        if (!Family::externalIdFits($externalId)) {
-            $sourceRow = $offset + 1;
-            $result['rowErrors'][] = [
+
+        $externalFamilyId = $data['ExternalFamilyID'] ?? '';
+        if (!Family::externalIdFits($externalFamilyId)) {
+            $familyErrors[] = [
                 'row'     => $sourceRow,
                 'column'  => $columnFor['ExternalFamilyID'],
                 'field'   => 'ExternalFamilyID',
@@ -669,19 +629,19 @@ function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
                     gettext('Row %d, column "%s" (External Family ID): %d characters, the limit is %d.'),
                     $sourceRow,
                     $columnFor['ExternalFamilyID'],
-                    mb_strlen($externalId, 'UTF-8'),
+                    mb_strlen($externalFamilyId, 'UTF-8'),
                     Family::EXTERNAL_ID_MAX_LENGTH
                 ),
             ];
             continue;
         }
-        $familyId = csvCoreValue($row, $columnFor, 'FamilyID');
-        if ($familyId !== '') {
-            $result['externalIds'][$familyId] ??= $externalId;
+        $familyId = $data['FamilyID'] ?? '';
+        if ($familyId !== '' && $externalFamilyId !== '') {
+            $externalIds[$familyId] ??= $externalFamilyId;
         }
     }
 
-    return $result;
+    return ['rowErrors' => array_merge($personErrors, $familyErrors), 'externalIds' => $externalIds];
 }
 
 /**
@@ -1068,8 +1028,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         // Reject the whole file before writing anything, so a bad row never
         // leaves a partial import behind.
-        $scan = scanCsvExternalFamilyIds($csv->getRecords(), $mapping);
-        $rowErrors = array_merge(findUnstorableCsvRows($csv->getRecords(), $mapping), $scan['rowErrors']);
+        $scan = scanCsvExternalIds($csv->getRecords(), $mapping);
+        $rowErrors = $scan['rowErrors'];
         if ($rowErrors !== []) {
             @unlink($tmpPath);
 
@@ -1185,11 +1145,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $familyCustoms  = [];
                 $personProps    = [];
                 $familyProps    = [];
-                foreach ($mapping as $csvHeader => $crmField) {
-                    if (empty($crmField) || !isset($row[$csvHeader])) {
-                        continue;
-                    }
-                    $value = trim($row[$csvHeader]);
+                foreach (csvMappedCells($row, $mapping) as ['field' => $crmField, 'value' => $value]) {
                     if (str_starts_with($crmField, CSV_PERSON_CUSTOM_PREFIX)) {
                         $col = substr($crmField, strlen(CSV_PERSON_CUSTOM_PREFIX));
                         if (preg_match('/^c\d+$/', $col) && isset($personCustomTypes[$col])) {

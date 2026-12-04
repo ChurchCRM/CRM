@@ -129,15 +129,22 @@ describe("An administrator records the church's own member numbers", () => {
         });
     });
 
-    it("names the row and column of an over-limit External Person ID in a CSV and imports nothing", () => {
+    it("names the effective ID column of a short CSV row and rejects the whole file", () => {
         const multibyteFifty = "番".repeat(50);
+        const tooLong = `${multibyteFifty}番`;
         const rows = (thirdRowId) =>
             [
-                "FirstName,LastName,Member Code",
-                `BatchZeros,${lastName},007`,
+                "FirstName,LastName,Member Code,Given Name,Replacement Code",
+                `EarlierName,${lastName},${tooLong},BatchZeros,007`,
                 `BatchLong,${lastName},${thirdRowId}`,
                 `BatchZero,${lastName},0`,
+                `SkippedBlankName,${lastName},${tooLong},`,
             ].join("\n");
+        const mapIdColumns = () => {
+            cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
+            cy.get('.mapping-select[data-header="Replacement Code"]').select("ExternalPersonID");
+            cy.get('.mapping-select[data-header="Given Name"]').should("have.value", "FirstName");
+        };
 
         cy.visit("PersonEditor.php");
         cy.get("#FirstName").type("Existing");
@@ -147,8 +154,8 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get("#personExternalId").should("contain.text", "0042");
 
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
-        uploadCsv("over-limit.csv", `${rows(`${multibyteFifty}番`)}\n`);
-        cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
+        uploadCsv("over-limit.csv", `${rows(tooLong)}\n`);
+        mapIdColumns();
         cy.get("#execute-import").click();
 
         cy.wait("@execute").then(({ response }) => {
@@ -163,14 +170,14 @@ describe("An administrator records the church's own member numbers", () => {
         cy.get("#summary-card").should("not.be.visible");
 
         peopleByFirstName().then((people) => {
-            expect(Object.keys(people).filter((name) => name.startsWith("Batch"))).to.be.empty;
+            expect(Object.keys(people).filter((name) => /^(Batch|EarlierName|SkippedBlankName)/.test(name))).to.be.empty;
             expect(people.Existing.ExternalId).to.eq("0042");
         });
 
-        // The corrected file imports every row, leading zeros and "0" intact.
         uploadCsv("corrected.csv", `${rows(multibyteFifty)}\n`);
-        cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
+        mapIdColumns();
         cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should("have.text", "3");
 
         peopleByFirstName().then((people) => {
