@@ -101,6 +101,9 @@ final class LocationService
 
     private function lock(int $id, ConnectionInterface $connection): ?Location
     {
+        // Hydrate from the locked row even when the place was read earlier.
+        LocationTableMap::removeInstanceFromPool($id);
+
         return LocationQuery::create()->filterByLocationId($id)->lockForUpdate()->findOne($connection);
     }
 
@@ -177,10 +180,15 @@ final class LocationService
             if (!is_bool($input[$field])) {
                 throw new InvalidArgumentException(sprintf(gettext('%s must be true or false.'), $field));
             }
-            $location->setByName($field, $input[$field]);
+            $fields[$field] = $input[$field];
         }
         foreach ($fields as $field => $value) {
-            $location->setByName($field === 'Timezone' ? 'LocationTimzezone' : 'Location' . $field, $value);
+            $column = match ($field) {
+                'IsActive', 'ShowAddress' => $field,
+                'Timezone' => 'LocationTimzezone',
+                default => 'Location' . $field,
+            };
+            $location->setByName($column, $value);
         }
     }
 }

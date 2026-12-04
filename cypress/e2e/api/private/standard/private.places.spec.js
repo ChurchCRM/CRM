@@ -105,6 +105,11 @@ describe("Places API", () => {
         ]) {
             placeApi("POST", "", { Name: `${PLACE_PREFIX}Invalid`, ...fields }, 400);
         }
+        createPlace("Validate update").then(({ Id }) => {
+            const path = `/${Id}`;
+            placeApi("PUT", path, { IsActive: false, ShowAddress: "false" }, 400);
+            placeApi("GET", path).should("include", { IsActive: true, ShowAddress: true });
+        });
     });
 
     it("requires places.manage even for staff who can add events", () => {
