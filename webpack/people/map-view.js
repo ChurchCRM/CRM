@@ -459,7 +459,7 @@ if (cfg && document.getElementById("map")) {
     });
 
     marker.bindPopup(() => {
-      let html = `<strong><a href="${item.profileUrl}">${item.salutation}</a></strong><br>${item.address}`;
+      let html = `<strong><a href="${window.CRM.escapeHtml(item.profileUrl)}">${window.CRM.escapeHtml(item.salutation)}</a></strong><br>${window.CRM.escapeHtml(item.address)}`;
       if (item.phone) {
         html += `<br><a href="tel:${encodeURIComponent(item.phone)}">${window.CRM.escapeHtml(item.phone)}</a>`;
       }
