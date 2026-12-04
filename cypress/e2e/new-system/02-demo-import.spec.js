@@ -13,6 +13,16 @@ import { pdfText } from "../../support/pdf-text.js";
  */
 
 describe('02 - Demo Data Import', () => {
+    const signInAsDemoMember = (emailKey) => {
+        cy.env([emailKey, 'demo.portal.code']).then((credentials) => {
+            cy.visit('/portal/login');
+            cy.get('#portalDemoEmail').type(credentials[emailKey]);
+            cy.get('#portalDemoCode').type(credentials['demo.portal.code']);
+            cy.get('#portalDemoSignInForm').submit();
+            cy.location('pathname').should('match', /\/portal\/$/);
+        });
+    };
+
     let importedPeople;
 
     const isoDay = (offsetDays) => {
@@ -37,6 +47,14 @@ describe('02 - Demo Data Import', () => {
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 
+    const assertLoadedPortrait = (selector, endpoint) => {
+        cy.get(selector).first().scrollIntoView();
+        cy.get(selector).first().should(($portrait) => {
+            expect($portrait.attr('src')).to.match(endpoint);
+            expect($portrait[0].naturalWidth).to.be.greaterThan(0);
+        });
+    };
+
     describe('Import Demo Data via Admin UI', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -48,8 +66,8 @@ describe('02 - Demo Data Import', () => {
             // Should see admin dashboard
             cy.contains('Admin Dashboard').should('be.visible');
 
-            // Should see Quick Start section (demo data moved to /admin/get-started)
-            cy.contains('Quick Start').should('be.visible');
+            // Should see the setup tasks (demo data moved to /admin/get-started)
+            cy.contains('Church setup').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {
@@ -201,11 +219,114 @@ describe('02 - Demo Data Import', () => {
             cy.get('table', { timeout: 10000 }).should('exist');
             cy.get('table tbody tr', { timeout: 10000 }).should('have.length.at.least', 1);
         });
+
+        it('fills the photo directory and opens a person profile with a portrait', () => {
+            const portraitSelector = "#photo-grid .avatar[style*='/photo']";
+            cy.request('/people/photos?photosOnly=0&perPage=0').its('body').then((html) => {
+                const directory = Cypress.$(html);
+                const portraits = directory.find(portraitSelector);
+                expect(portraits.length, 'directory entries with a portrait')
+                    .to.be.greaterThan(directory.find('#photo-grid .card').length * 0.8);
+            });
+
+            cy.visit('/people/photos');
+            cy.get(portraitSelector).first().parent('a').click();
+            assertLoadedPortrait('#uploadImageButton img', /\/api\/person\/\d+\/photo/);
+        });
+
+        it('shows family portraits across the demo households', () => {
+            cy.request('/api/families/latest').its('body.families').then((families) => {
+                expect(families).to.have.length.at.least(5);
+                families.forEach(({ FamilyId }) => {
+                    cy.request(`/api/family/${FamilyId}/photo`).its('headers.content-type').should('eq', 'image/jpeg');
+                });
+                cy.visit(`/people/family/${families[0].FamilyId}`);
+                assertLoadedPortrait('#uploadImageTrigger img', /\/api\/family\/\d+\/photo/);
+            });
+        });
+
+        it('shows a portrait next to a demo attendee in staff check-in', () => {
+            cy.request('/event/checkin').its('body').then((html) => {
+                const eventId = Cypress.$(html).find('#EventSelector option').filter((_, option) =>
+                    option.textContent.includes('Sunday Worship Service'),
+                ).last().val();
+                expect(eventId, 'past demo worship service').to.be.ok;
+                cy.visit(`/event/checkin/${eventId}`);
+                assertLoadedPortrait('#checkedinTable tbody img', /\/api\/person\/\d+\/photo/);
+            });
+        });
+    });
+
+    describe('Verify demo kiosk portraits', () => {
+        let kioskId;
+        let visibility;
+        const visibilityUrl = '/admin/api/system/config/sKioskVisibilityTimestamp';
+
+        after(() => {
+            if (kioskId) {
+                cy.request('DELETE', `/kiosk/api/devices/${kioskId}`);
+            }
+            if (visibility !== undefined) {
+                cy.request('POST', visibilityUrl, { value: visibility });
+            }
+        });
+
+        it('serves portraits for a class roster and a child on the kiosk', () => {
+            loginAsAdmin();
+
+            cy.request(visibilityUrl).its('body.value').then((value) => {
+                visibility = value;
+            });
+            cy.request('/kiosk/api/devices').its('body.KioskDevices').then((before) => {
+                cy.request('POST', '/kiosk/api/allowRegistration');
+                cy.request('/kiosk/device/');
+                cy.request('/kiosk/api/devices').its('body.KioskDevices').then((after) => {
+                    const added = after.filter(({ Id }) => !before.some((device) => device.Id === Id));
+                    expect(added).to.have.length(1);
+                    kioskId = added[0].Id;
+                    cy.request('POST', `/kiosk/api/devices/${kioskId}/accept`);
+                });
+            });
+
+            cy.request('/event/checkin').its('body').then((html) => {
+                const eventId = Cypress.$(html).find('#EventSelector option').filter((_, option) =>
+                    option.textContent.includes('Sunday School - Angels Class'),
+                ).first().val();
+                expect(eventId, 'demo Sunday School class event').to.be.ok;
+                cy.request('POST', `/kiosk/api/devices/${kioskId}/assignment`, { assignmentType: 1, eventId });
+            });
+            cy.request('/kiosk/device/activeClassMembers').its('body.People').then((people) => {
+                expect(people).to.have.length.at.least(3);
+                expect(people.every(({ hasPhoto }) => hasPhoto)).to.eq(true);
+                const student = people.find(({ RoleName }) => RoleName === 'Student');
+                expect(student, 'a demo student on the roster').to.exist;
+                cy.request(`/kiosk/device/activeClassMember/${student.Id}/photo`)
+                    .its('headers.content-type').should('eq', 'image/jpeg');
+            });
+        });
     });
 
     describe('Verify Demo Group Rosters', () => {
         beforeEach(() => {
             loginAsAdmin();
+        });
+
+        it('assigns the preferred Welcome Team leader by external ID without an email', () => {
+            cy.request('/api/groups/').then(({ body: groups }) => {
+                const welcomeTeam = groups.find((group) => group.Name === 'Welcome Team');
+                expect(welcomeTeam, 'Welcome Team').to.exist;
+                cy.request(`/api/groups/${welcomeTeam.Id}/events`).then(({ body: members }) => {
+                    const leaders = members.filter((member) => welcomeTeam.roles[member.RoleId - 1] === 'Leader');
+                    expect(leaders).to.have.length(1);
+                    const { PersonId, Person } = leaders[0];
+                    expect(Person).to.include({ FirstName: 'Thomas', LastName: 'Hernandez', Email: null });
+
+                    cy.visit(`/people/view/${PersonId}`);
+                    cy.get('#personExternalId').should('contain.text', 'P-00004');
+                    cy.visit(`/people/family/${Person.FamId}`);
+                    cy.get('#familyExternalId').should('contain.text', 'F-00002');
+                });
+            });
         });
 
         it('gives every imported person a roster and keeps home groups small', () => {
@@ -274,6 +395,96 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Verify Events and Attendance Demo Data', () => {
+        const eventDay = (event) => event.Start.slice(0, 10);
+        const checkSeason = (events, title, today, weekday) => {
+            const days = events.filter((event) => event.Title === title).map(eventDay).sort();
+            const past = days.filter((day) => day < today);
+            const future = days.filter((day) => day > today);
+            expect(days, title).to.have.length(24);
+            for (const season of [past, future]) {
+                expect(season, title).to.have.length(12);
+                const dates = season.map((day) => new Date(day));
+                expect(dates.every((date) => date.getUTCDay() === weekday), title).to.equal(true);
+                dates.slice(1).forEach((date, index) => {
+                    expect((date - dates[index]) / 86400000, title).to.equal(7);
+                });
+            }
+        };
+        const attendanceReport = (type, from, to, group) => cy.request({
+            url: '/people/reports/attendance',
+            qs: { eventType: type, from, to, ...(group ? { group } : {}) },
+        }).then(({ body }) => {
+            const report = Cypress.$(body);
+            expect(report.find('#attendanceEvents').text()).to.equal('12');
+            const weeks = JSON.parse(report.find('#attendanceChart').attr('data-weeks'));
+            const counts = weeks.map(({ attendees }) => attendees);
+            expect(counts.filter((count) => count > 0)).to.have.length(12);
+            expect(new Set(counts).size, 'weekly headcounts vary').to.be.greaterThan(1);
+            const percentages = report.find('#reportResults tr[data-person-id] td:nth-child(4)')
+                .map((_, cell) => parseInt(cell.textContent.trim(), 10)).get();
+            expect(percentages.some((value) => value > 0 && value < 100)).to.equal(true);
+            return counts;
+        });
+        const calendarEvents = (calendars, name) => {
+            const calendar = calendars.find(({ Name }) => Name === name);
+            expect(calendar, name).to.exist;
+            return cy.request(`/api/calendars/${calendar.Id}/events`).its('body');
+        };
+
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('shows a season behind and ahead on the church, class, and youth calendars', () => {
+            cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
+                calendarEvents(calendars, 'Church Events').then((events) => {
+                    const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
+                    checkSeason(events, 'Sunday Worship Service', today, 0);
+                    checkSeason(events, 'Adult Bible Study', today, 3);
+                    const supperDay = eventDay(events.find(({ Title }) => Title === 'Community Supper'));
+                    expect(supperDay > today, 'Community Supper is upcoming').to.equal(true);
+
+                    calendarEvents(calendars, 'Sunday School').then((classes) => {
+                        checkSeason(classes, 'Sunday School - Angels Class', today, 0);
+                        checkSeason(classes, 'Sunday School - Class 1-3', today, 0);
+                    });
+                    calendarEvents(calendars, 'Youth Ministry').then((meetings) => {
+                        checkSeason(meetings, 'Youth Group Night', today, 5);
+                        checkSeason(meetings, 'Boys Scouts Troop Meeting', today, 2);
+                    });
+                });
+            });
+        });
+
+        it('reports varied congregation and class attendance and leaves upcoming rosters open', () => {
+            cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
+                calendarEvents(calendars, 'Church Events').then((events) => {
+                    const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
+                    const pastWorship = events.filter((event) => event.Title === 'Sunday Worship Service' && eventDay(event) < today);
+                    const from = pastWorship.map(eventDay).sort()[0];
+                    attendanceReport(pastWorship[0].Type, from, today).then((counts) => {
+                        expect(Math.min(...counts.filter((count) => count > 0)), 'worship check-ins').to.be.greaterThan(50);
+                    });
+
+                    calendarEvents(calendars, 'Sunday School').then((events) => {
+                        const angels = events.filter((event) => event.Title === 'Sunday School - Angels Class');
+                        const past = angels.find((event) => eventDay(event) < today);
+                        const future = angels.find((event) => eventDay(event) > today);
+                        cy.request(`/api/events/${past.Id}/roster`).its('body').then(({ groups, stats }) => {
+                            expect(stats.checkedIn).to.be.within(1, stats.total - 1);
+                            attendanceReport(past.Type, from, today, groups[0].id);
+                        });
+                        cy.request(`/api/events/${future.Id}/roster`).its('body.stats').then((stats) => {
+                            expect(stats.total).to.be.greaterThan(0);
+                            expect(stats.checkedIn).to.equal(0);
+                        });
+                    });
+                });
+            });
+        });
+    });
+
     describe('Verify Finance Demo Data', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -297,7 +508,7 @@ describe('02 - Demo Data Import', () => {
                         cy.request(`/api/deposits/dashboard-by-fund?from=${year}-01-01&to=${year}-12-31`).then(({ body: { dates, funds } }) => {
                             expect(dates).to.deep.eq(yearDeposits.map(({ Date }) => Date));
                             expect(funds.map(({ name }) => name)).to.include.members([
-                                'Pledges', 'Missions & Outreach', 'Building Fund', 'Benevolence',
+                                'General Fund', 'Missions & Outreach', 'Building Fund', 'Benevolence',
                             ]);
 
                             const deposit = yearDeposits[3];
@@ -352,6 +563,45 @@ describe('02 - Demo Data Import', () => {
 
             // Should see the finance dashboard title
             cy.contains('Finance Dashboard').should('be.visible');
+        });
+
+        it('shows an active bazaar with donated lots, winners, and registered buyers', () => {
+            cy.visit('/fundraiser/');
+            cy.contains('#fundraisers tbody tr', 'Christmas Bazaar').within(() => {
+                cy.contains('td', /^Active$/).should('be.visible');
+                cy.contains('a', 'Christmas Bazaar').click();
+            });
+
+            cy.contains('.page-title', 'Christmas Bazaar').should('be.visible');
+            cy.get('table tbody tr').should('have.length.at.least', 10);
+            cy.contains('table tbody tr', 'Handcrafted entryway bench')
+                .should('contain.text', 'Jason Johnson')
+                .and('contain.text', 'Sold');
+            cy.contains('table tbody tr', 'Lake cabin weekend').should('contain.text', 'Unsold');
+
+            cy.contains('a', 'View Buyers').click();
+            cy.get('table tbody tr').should('have.length.at.least', 12);
+            cy.contains('table tbody tr', 'Kevin Thomas').within(() => {
+                cy.get('td').eq(1).find('a').should(($paddle) => {
+                    expect($paddle.text().trim()).to.eq('15');
+                });
+            });
+        });
+
+        it('includes multibuy purchases in the bazaar buyer statements', () => {
+            cy.request('/api/fundraisers').then(({ body }) => {
+                const bazaar = body.fundraisers.find((fundraiser) => fundraiser.title === 'Christmas Bazaar');
+                expect(bazaar, 'imported bazaar').to.exist;
+                cy.request({
+                    url: `/fundraiser/${bazaar.id}/reports/statement`,
+                    encoding: 'binary',
+                }).then(({ body: pdf, headers }) => {
+                    expect(headers['content-type']).to.include('application/pdf');
+                    return pdfText(pdf).then((lines) => {
+                        expect(lines.join(' ')).to.include('C3 3 Holiday cookie boxes');
+                    });
+                });
+            });
         });
 
     });
@@ -477,6 +727,56 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Explore the Member Portal with demo accounts', () => {
+        it('shows the giving household, its statement and the opted-in directory', () => {
+            signInAsDemoMember('demo.giving.email');
+            cy.visit('/portal/family');
+            cy.get('#portal-family-members').should('contain.text', 'Thomas Hernandez');
+
+            cy.visit('/portal/giving');
+            cy.get('#year').invoke('val').then((year) => {
+                cy.request({ url: '/portal/giving/statement', qs: { year }, encoding: 'binary' }).then(({ body, headers }) => {
+                    expect(headers['content-type']).to.contain('application/pdf');
+                    return pdfText(body);
+                }).then((lines) => {
+                    const title = lines.indexOf('Giving Statement');
+                    expect(lines[title + 2]).to.eq('Hernandez');
+                    expect(lines).to.include('Total contributions');
+                    expect(lines).to.include('Building Fund');
+                });
+            });
+
+            cy.visit('/portal/directory');
+            cy.get('[data-directory-entry^="family-"]').should('have.length.within', 25, 35);
+            cy.contains('[data-directory-entry^="family-"]', 'Nancy Hernandez')
+                .find('img[src*="/api/portal/directory/family/"]')
+                .scrollIntoView()
+                .should(($photo) => expect($photo[0].naturalWidth).to.be.greaterThan(0));
+            cy.get('.portal-directory').should('not.contain.text', 'Brian Robinson');
+        });
+
+        it('shows the volunteer household and its Welcome Desk assignment', () => {
+            signInAsDemoMember('demo.volunteer.email');
+            cy.visit('/portal/family');
+            cy.get('#portal-family-members').should('contain.text', 'Joseph Scott');
+            cy.visit('/portal/volunteer/schedule');
+            cy.get('#assignments-content').should('be.visible').and('contain.text', 'Welcome Desk');
+
+            cy.visit('/people/dashboard');
+            cy.location('pathname').should('match', /\/session\/begin$/);
+        });
+
+        it('refuses a demo account when the code is wrong', () => {
+            cy.env(['demo.giving.email']).then((credentials) => {
+                cy.visit('/portal/login');
+                cy.get('#portalDemoEmail').type(credentials['demo.giving.email']);
+                cy.get('#portalDemoCode').type('000000');
+                cy.get('#portalDemoSignInForm').submit();
+                cy.get('#portalSignInFailed').should('be.visible');
+            });
+        });
+    });
+
     describe('Demo mode settings', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -536,6 +836,15 @@ describe('02 - Demo Data Import', () => {
                 const names = body.calendars.map((c) => c.name);
                 expect(names.filter((n) => n === 'Church Events')).to.have.length(1);
             });
+            cy.request('/api/fundraisers').then(({ body }) => {
+                expect(body.fundraisers.filter((fundraiser) => fundraiser.title === 'Christmas Bazaar'))
+                    .to.have.length(1);
+            });
+
+            cy.clearCookies();
+            signInAsDemoMember('demo.volunteer.email');
+            cy.visit('/portal/volunteer/schedule');
+            cy.get('#assignments-content').should('contain.text', 'Welcome Desk');
         });
     });
 

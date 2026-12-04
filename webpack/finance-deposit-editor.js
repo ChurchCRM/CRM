@@ -40,7 +40,7 @@ import { confirmAction } from "./common/confirm-action";
         data: null,
         title:
           '<input type="checkbox" class="form-check-input" id="selectAllPayments" aria-label="' +
-          window.CRM.escapeAttribute(i18next.t("Select all")) +
+          window.CRM.escapeAttribute(i18next.t("Select All")) +
           '">',
         orderable: false,
         searchable: false,
@@ -246,7 +246,7 @@ import { confirmAction } from "./common/confirm-action";
       $.getJSON(`${window.CRM.root}/api/deposits/${depositId}/payments`)
         .done((data) => {
           if (!Array.isArray(data) || data.length === 0) {
-            window.CRM.notify(i18next.t("No payments on this deposit"), { type: "warning", delay: 5000 });
+            window.CRM.notify(i18next.t("No Payments on this Deposit"), { type: "warning", delay: 5000 });
             return;
           }
           window.CRM.VerifyThenLoadAPIContent(

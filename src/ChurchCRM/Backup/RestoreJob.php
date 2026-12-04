@@ -30,7 +30,7 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->info('Beginning to process incoming archive for restoration');
         if ($this->isIncomingFileFailed() || ($_FILES['restoreFile']['error'] ?? null) === UPLOAD_ERR_INI_SIZE) {
-            $message = 'The selected file exceeds this servers maximum upload size of: ' . SystemService::getMaxUploadFileSize();
+            $message = 'The selected file exceeds this server\'s maximum upload size of: ' . SystemService::getMaxUploadFileSize();
             LoggerUtils::getAppLogger()->error($message);
 
             throw new \Exception($message, 500);

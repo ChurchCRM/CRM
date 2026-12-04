@@ -20,6 +20,12 @@
  */
 
 describe('05 - Post-Reset Verification', () => {
+    beforeEach(() => {
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = '*';
+        });
+    });
+
     const adminCredentials = {
         username: 'admin',
         password: 'changeme'

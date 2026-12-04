@@ -6,7 +6,8 @@
  *
  * Fails (exit 1):
  *   - the Propel schema or Install.sql changed without a src/mysql/upgrade/ script that upgrade.json lists
- *     (a schema.xml change to lazyLoad, phpName or description alone is not a schema change)
+ *     (a schema.xml change to lazyLoad, phpName or description alone is not a schema change, nor is an
+ *     Install.sql change that only rewrites values in existing seed rows, keeping their ids)
  *   - a workflow or action passes untrusted GitHub context straight into a `run:` script
  *   - a removed element id is still a Playwright selector (`#id` under playwright/) and is no longer rendered
  * Warns (exit 0, printed): behavior changes without a Cypress spec or script test, a changed
@@ -73,6 +74,19 @@ function propelOnlyChange(diffLines) {
     return removed.length > 0 && removed.join('\n') === added.join('\n');
 }
 
+const SEED_ROW = /^\s*\((\d+)\s*,.*\)\s*([,;])\s*$/;
+
+/** True when the changed Install.sql lines are only existing seed rows with new values: same ids, same row ends, no DDL. */
+function seedValuesOnlyChange(diffLines) {
+    const side = (sign) => {
+        const rows = diffLines.filter((line) => line.startsWith(sign) && !line.startsWith(sign.repeat(3))).map((line) => SEED_ROW.exec(line.slice(1)));
+        return rows.every(Boolean) ? rows.map((match) => `${match[1]}${match[2]}`).sort() : null;
+    };
+    const removed = side('-');
+    const added = side('+');
+    return removed !== null && added !== null && removed.length > 0 && removed.join('\n') === added.join('\n');
+}
+
 function gates(files, isListed = upgradeJsonLists) {
     const fail = [];
     const warn = [];
@@ -136,10 +150,10 @@ function removedIdLines(base) {
     return diff.split('\n').filter((line) => line.startsWith('-') && !line.startsWith('---'));
 }
 
-function schemaDiffLines() {
+function schemaDiffLines(file) {
     try {
         const base = execFileSync('git', ['merge-base', 'HEAD', 'origin/master'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-        return execFileSync('git', ['diff', '-U0', base, '--', 'orm/schema.xml'], { cwd: root, encoding: 'utf8' }).split('\n');
+        return execFileSync('git', ['diff', '-U0', base, '--', file], { cwd: root, encoding: 'utf8' }).split('\n');
     } catch {
         return [];
     }
@@ -162,7 +176,11 @@ if (require.main === module) {
     const problems = workflowFiles().flatMap((file) =>
         injections(fs.readFileSync(file, 'utf8')).map((hit) => `${path.relative(root, file)}:${hit.line}  untrusted context in run: ${hit.text}`),
     );
-    const files = changedFiles()?.filter((file) => file !== 'orm/schema.xml' || !propelOnlyChange(schemaDiffLines()));
+    const files = changedFiles()?.filter(
+        (file) =>
+            !(file === 'orm/schema.xml' && propelOnlyChange(schemaDiffLines(file))) &&
+            !(file === 'src/mysql/install/Install.sql' && seedValuesOnlyChange(schemaDiffLines(file))),
+    );
     const { fail, warn } = files ? gates(files) : { fail: [], warn: [] };
     problems.push(...fail);
     if (files) {
@@ -190,4 +208,4 @@ if (require.main === module) {
     process.exit(problems.length ? 1 : 0);
 }
 
-module.exports = { gates, injections, orphanedCaptureIds, propelOnlyChange };
+module.exports = { gates, injections, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange };

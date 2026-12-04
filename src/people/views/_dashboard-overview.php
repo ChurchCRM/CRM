@@ -184,47 +184,32 @@ use ChurchCRM\Utils\InputUtils;
     <!-- People card — primary content (2/3 width) -->
     <div class="col-lg-8">
         <div class="card mb-3">
-            <div class="card-header">
-                <div class="card-title">
-                    <i class="fa-solid fa-users me-2 text-body-secondary"></i><?= gettext('People') ?>
+            <div class="card-header flex-wrap justify-content-between gap-2" id="people-switcher">
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="people-who" id="people-who-fam" value="fam" autocomplete="off" checked>
+                    <label class="btn btn-sm btn-outline-primary" for="people-who-fam"><i class="fa-solid fa-house-chimney me-1"></i><?= gettext('Families') ?></label>
+                    <input type="radio" class="btn-check" name="people-who" id="people-who-ppl" value="ppl" autocomplete="off">
+                    <label class="btn btn-sm btn-outline-primary" for="people-who-ppl"><i class="fa-solid fa-user me-1"></i><?= gettext('People') ?></label>
                 </div>
-                <div class="card-options">
-                    <ul class="nav nav-tabs card-header-tabs" id="people-tabs" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" id="latest-fam-tab" data-bs-toggle="tab" href="#latest-fam-pane" role="tab" aria-controls="latest-fam-pane" aria-selected="true">
-                                <i class="fa-solid fa-house-chimney me-1"></i><span class="d-none d-xl-inline"><?= gettext('Latest Families') ?></span><span class="d-xl-none"><?= gettext('New') ?></span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="updated-fam-tab" data-bs-toggle="tab" href="#updated-fam-pane" role="tab" aria-controls="updated-fam-pane" aria-selected="false">
-                                <i class="fa-solid fa-house-circle-check me-1"></i><span class="d-none d-xl-inline"><?= gettext('Updated Families') ?></span><span class="d-xl-none"><?= gettext('Updated') ?></span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="latest-ppl-tab" data-bs-toggle="tab" href="#latest-ppl-pane" role="tab" aria-controls="latest-ppl-pane" aria-selected="false">
-                                <i class="fa-solid fa-user-plus me-1"></i><span class="d-none d-xl-inline"><?= gettext('Latest People') ?></span><span class="d-xl-none"><?= gettext('New') ?></span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="updated-ppl-tab" data-bs-toggle="tab" href="#updated-ppl-pane" role="tab" aria-controls="updated-ppl-pane" aria-selected="false">
-                                <i class="fa-solid fa-user-pen me-1"></i><span class="d-none d-xl-inline"><?= gettext('Updated People') ?></span><span class="d-xl-none"><?= gettext('Updated') ?></span>
-                            </a>
-                        </li>
-                    </ul>
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="people-what" id="people-what-latest" value="latest" autocomplete="off" checked>
+                    <label class="btn btn-sm btn-outline-primary" for="people-what-latest"><i class="fa-solid fa-plus me-1"></i><?= gettext('Added') ?></label>
+                    <input type="radio" class="btn-check" name="people-what" id="people-what-updated" value="updated" autocomplete="off">
+                    <label class="btn btn-sm btn-outline-primary" for="people-what-updated"><i class="fa-solid fa-pen me-1"></i><?= gettext('Updated') ?></label>
                 </div>
             </div>
             <div class="card-body p-0">
                 <div class="tab-content" id="people-tabs-content">
-                    <div class="tab-pane fade show active" id="latest-fam-pane" role="tabpanel" aria-labelledby="latest-fam-tab">
+                    <div class="tab-pane fade show active" id="latest-fam-pane">
                         <table class="table table-vcenter table-hover card-table mb-0" width="100%" id="latestFamiliesDashboardItem"></table>
                     </div>
-                    <div class="tab-pane fade" id="updated-fam-pane" role="tabpanel" aria-labelledby="updated-fam-tab">
+                    <div class="tab-pane fade" id="updated-fam-pane">
                         <table class="table table-vcenter table-hover card-table mb-0" width="100%" id="updatedFamiliesDashboardItem"></table>
                     </div>
-                    <div class="tab-pane fade" id="latest-ppl-pane" role="tabpanel" aria-labelledby="latest-ppl-tab">
+                    <div class="tab-pane fade" id="latest-ppl-pane">
                         <table class="table table-vcenter table-hover card-table mb-0" width="100%" id="latestPersonDashboardItem"></table>
                     </div>
-                    <div class="tab-pane fade" id="updated-ppl-pane" role="tabpanel" aria-labelledby="updated-ppl-tab">
+                    <div class="tab-pane fade" id="updated-ppl-pane">
                         <table class="table table-vcenter table-hover card-table mb-0" width="100%" id="updatedPersonDashboardItem"></table>
                     </div>
                 </div>

@@ -23,7 +23,7 @@ if (isset($_GET['resetDirectoryOptions'])) {
     RedirectUtils::redirect(array_key_exists('cartdir', $_GET) ? 'DirectoryReports.php?cartdir=M' : 'DirectoryReports.php');
 }
 
-$sPageTitle = gettext('Directory reports');
+$sPageTitle = gettext('Directory Reports');
 $sPageSubtitle = gettext('Generate directory listings and printed materials');
 $aBreadcrumbs = PageHeader::breadcrumbs([
     [gettext('People Reports'), '/people/reports'],
@@ -89,7 +89,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
 
       <div class="mb-3">
         <label class="form-label"><?= gettext('Select classifications to include') ?></label>
-        <small class="text-secondary d-block mb-1"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+        <small class="text-secondary d-block mb-1"><?= gettext('Use the Ctrl key to select more than one') ?></small>
         <select class="form-select" name="sDirClassifications[]" size="5" multiple required>
           <option value="0"<?= $savedOptions !== null && in_array(0, $aDefaultClasses, false) ? ' selected' : '' ?>><?= gettext('Unassigned') ?></option>
           <?php foreach ($classifications as $classification) : ?>
@@ -100,7 +100,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
 
       <div class="mb-3">
         <label class="form-label"><?= gettext('Group Membership') ?>:</label>
-        <small class="text-secondary d-block mb-1"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+        <small class="text-secondary d-block mb-1"><?= gettext('Use the Ctrl key to select more than one') ?></small>
         <select class="form-select" name="GroupID[]" size="5" multiple>
           <?php foreach ($groups as $group) : ?>
             <option value="<?= (int) $group->getId() ?>"<?= in_array($group->getId(), $aSelectedGroups) ? ' selected' : '' ?>><?= InputUtils::escapeHTML($group->getName()) ?></option>
@@ -111,7 +111,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
 
       <div class="mb-3">
         <label class="form-label"><?= gettext('Which role is the head of household?') ?></label>
-        <small class="text-secondary d-block mb-1"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+        <small class="text-secondary d-block mb-1"><?= gettext('Use the Ctrl key to select more than one') ?></small>
         <select class="form-select" name="sDirRoleHead[]" size="5" multiple>
           <?php foreach ($familyRoles as $role) : ?>
             <option value="<?= (int) $role->getOptionId() ?>"<?= in_array($role->getOptionId(), $aDirRoleHead) ? ' selected' : '' ?>><?= InputUtils::escapeHTML(gettext($role->getOptionName())) ?></option>
@@ -121,7 +121,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
 
       <div class="mb-3">
         <label class="form-label"><?= gettext('Which role is the spouse?') ?></label>
-        <small class="text-secondary d-block mb-1"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+        <small class="text-secondary d-block mb-1"><?= gettext('Use the Ctrl key to select more than one') ?></small>
         <select class="form-select" name="sDirRoleSpouse[]" size="5" multiple>
           <?php foreach ($familyRoles as $role) : ?>
             <option value="<?= (int) $role->getOptionId() ?>"<?= in_array($role->getOptionId(), $aDirRoleSpouse) ? ' selected' : '' ?>><?= InputUtils::escapeHTML(gettext($role->getOptionName())) ?></option>
@@ -131,7 +131,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
 
       <div class="mb-3">
         <label class="form-label"><?= gettext('Which role is a child?') ?></label>
-        <small class="text-secondary d-block mb-1"><?= gettext('Use Ctrl Key to select multiple') ?></small>
+        <small class="text-secondary d-block mb-1"><?= gettext('Use the Ctrl key to select more than one') ?></small>
         <select class="form-select" name="sDirRoleChild[]" size="5" multiple>
           <?php foreach ($familyRoles as $role) : ?>
             <option value="<?= (int) $role->getOptionId() ?>"<?= in_array($role->getOptionId(), $aDirRoleChild) ? ' selected' : '' ?>><?= InputUtils::escapeHTML(gettext($role->getOptionName())) ?></option>
@@ -255,7 +255,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
               'sChurchAddress' => gettext('Address'),
               'sChurchCity'    => gettext('City'),
               'sChurchState'   => gettext('State'),
-              'sChurchZip'     => gettext('Zip'),
+              'sChurchZip'     => gettext('ZIP Code'),
               'sChurchPhone'   => gettext('Phone'),
           ];
           foreach ($titleFields as $key => $label) : ?>

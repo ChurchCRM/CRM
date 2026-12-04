@@ -29,8 +29,6 @@ $configuredTimezone = SystemConfig::getValue('sTimeZone');
 $currentServerTime = new DateTime('now', new DateTimeZone($serverTimezone));
 $serverConfigMismatch = !empty($configuredTimezone) && $configuredTimezone !== $serverTimezone;
 
-// Count prerequisite failures so we can surface the state in the card header
-// and in the summary banner without the user having to expand the card.
 $appPrereqs = AppIntegrityService::getApplicationPrerequisites();
 $fsPrereqs = AppIntegrityService::getFilesystemPrerequisites();
 $prereqFailingCount = 0;
@@ -40,34 +38,31 @@ foreach (array_merge($appPrereqs, $fsPrereqs) as $p) {
     }
 }
 
-// Build the summary banner. Each chip: label, color, count-or-null, anchor to
-// scroll to the matching card. Orphaned files are only included when present.
+// Build the summary banner. Each chip links to its card. Orphaned files are only included when present.
 $statusChips = [
     [
         'label' => gettext('Integrity'),
         'ok' => $integrityPassed,
         'count' => $integrityPassed ? null : $failingCount,
-        'target' => null, // Integrity card is always visible, no collapse
+        'target' => '#debug-integrity',
     ],
     [
         'label' => gettext('Prerequisites'),
         'ok' => $prereqFailingCount === 0,
         'count' => $prereqFailingCount === 0 ? null : $prereqFailingCount,
-        'target' => '#collapsePrerequisites',
+        'target' => '#debug-prerequisites',
     ],
     [
         'label' => gettext('Locale'),
         'ok' => $localeDetected,
         'count' => null,
-        // Locale now lives inside the Environment card as a tab — the hash
-        // handler opens the card and activates the tab.
         'target' => '#env-locale',
     ],
     [
-        'label' => gettext('Timezone'),
+        'label' => gettext('Time Zone'),
         'ok' => !$serverConfigMismatch,
         'count' => null,
-        'target' => '#collapseTimezone',
+        'target' => '#debug-timezone',
     ],
 ];
 if ($orphanedCount > 0) {
@@ -75,7 +70,7 @@ if ($orphanedCount > 0) {
         'label' => gettext('Orphaned Files'),
         'ok' => false,
         'count' => $orphanedCount,
-        'target' => null, // Orphaned card is always visible when present
+        'target' => '#debug-integrity',
     ];
 }
 $hasAnyIssue = $integrityPassed === false
@@ -103,19 +98,15 @@ $hasAnyIssue = $integrityPassed === false
                 if ($chip['count'] !== null) {
                     $chipInner .= ' <span class="ms-1">' . (int) $chip['count'] . '</span>';
                 }
-                if (!empty($chip['target'])) {
-                    ?>
-                    <a href="<?= $chip['target'] ?>" class="badge <?= $chipClass ?> text-decoration-none debug-status-chip"><?= $chipInner ?></a>
-                <?php } else { ?>
-                    <span class="badge <?= $chipClass ?>"><?= $chipInner ?></span>
-                <?php }
-            endforeach; ?>
+                ?>
+                <a href="<?= $chip['target'] ?>" class="badge <?= $chipClass ?> text-decoration-none debug-status-chip"><?= $chipInner ?></a>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
 
 <?php
-// Environment data — paths (with copy chips), PHP runtime, extensions.
+// Environment data: paths (with copy chips), PHP runtime, extensions.
 $envPaths = [
     gettext('Installation ID') => SystemIdentity::current(),
     gettext('Install Source') => TelemetryService::installSource() ?? gettext('Unknown'),
@@ -164,21 +155,174 @@ $fmtBytes = static function ($bytes): string {
     }
     return sprintf('%.1f %s', $bytes, $units[$i]);
 };
+
+$mailOk = SystemConfig::hasValidMailServerSettings();
+$integrityTone = $orphanedCount > 0 ? 'danger' : ($integrityPassed ? 'success' : 'warning');
+$prereqTone = $prereqFailingCount === 0 ? 'success' : 'warning';
+$prereqs = array_merge($appPrereqs, $fsPrereqs);
+$prereqProblems = array_filter($prereqs, static fn ($p): bool => !$p->isPrerequisiteMet());
+$prereqPassed = array_filter($prereqs, static fn ($p): bool => $p->isPrerequisiteMet());
+$prereqRow = static function ($prerequisite) use ($appPrereqs): void {
+    $isOk = $prerequisite->isPrerequisiteMet();
+    $iconClass = $isOk ? 'fa-check text-success' : ($prerequisite->isSoft() ? 'fa-triangle-exclamation text-warning' : 'fa-xmark text-danger');
+    ?>
+    <li class="list-group-item px-0 py-1">
+        <i class="fa <?= $iconClass ?> me-2"></i>
+        <?php if (in_array($prerequisite, $appPrereqs, true)): ?>
+            <a href="<?= InputUtils::escapeAttribute($prerequisite->getWikiLink()) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($prerequisite->getName()) ?></a>
+        <?php else: ?>
+            <?= InputUtils::escapeHTML($prerequisite->getName()) ?>
+        <?php endif; ?>
+        <?php if (!$isOk && $prerequisite->isSoft()): ?>
+            <div class="small text-warning"><?= InputUtils::escapeHTML($prerequisite->getStatusText()) ?></div>
+            <?php if ($prerequisite->getWarningMessage() !== null): ?>
+                <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
+            <?php endif; ?>
+        <?php endif; ?>
+    </li>
+    <?php
+};
 ?>
-<!-- Environment card: full-width reference data with tabs.
-     Sits outside the masonry grid so DSN / paths / Apache modules have
-     room to breathe; status cards (Integrity, Orphaned, etc.) flow in
-     the grid below. -->
-<div class="debug-env">
-    <div class="card">
-        <div class="card-header" id="headingEnvironment">
-            <h4 data-bs-toggle="collapse" data-bs-target="#collapseEnvironment" aria-expanded="false" aria-controls="collapseEnvironment" class="cursor-pointer">
-                <i class="fa fa-server me-2"></i><?= gettext('Environment') ?>
-                <i class="fa fa-chevron-down float-end"></i>
-            </h4>
-        </div>
-        <div id="collapseEnvironment" class="collapse" aria-labelledby="headingEnvironment">
+
+<div class="row g-3 mb-3">
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 admin-scroll-anchor" id="debug-integrity">
+            <div class="card-status-top bg-<?= $integrityTone ?>"></div>
+            <div class="card-header">
+                <h4 class="card-title"><i class="fa fa-shield-halved me-2"></i><?= gettext('Application Integrity') ?></h4>
+            </div>
             <div class="card-body">
+                <?php if ($integrityPassed): ?>
+                    <p class="mb-1"><i class="fa fa-circle-check text-success me-2"></i><?= gettext('All system files have passed integrity validation.') ?></p>
+                    <p class="text-body-secondary small mb-0"><?= gettext('File signatures match the official release.') ?></p>
+                <?php else: ?>
+                    <p class="mb-1"><i class="fa fa-triangle-exclamation text-warning me-2"></i><?= sprintf(gettext('%d files have failed integrity validation.'), $failingCount) ?></p>
+                    <p class="text-body-secondary small"><?= gettext('Files may be modified or missing. Consider re-deploying from an official release.') ?></p>
+                    <a href="<?= SystemURLs::getRootPath() ?>/admin/system/upgrade" class="btn btn-warning">
+                        <i class="fa fa-cloud-upload-alt me-2"></i><?= gettext('System Upgrade') ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($orphanedCount > 0): ?>
+                    <hr>
+                    <p class="mb-1"><i class="fa fa-triangle-exclamation text-danger me-2"></i><?= sprintf(gettext('%d orphaned files were detected on your server.'), $orphanedCount) ?></p>
+                    <p class="text-body-secondary small"><?= gettext('These files are not part of the official release and may pose security risks.') ?></p>
+                    <a href="<?= SystemURLs::getRootPath() ?>/admin/system/orphaned-files" class="btn btn-outline-danger">
+                        <i class="fa fa-trash me-2"></i><?= gettext('Manage Orphaned Files') ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 admin-scroll-anchor" id="debug-prerequisites">
+            <div class="card-status-top bg-<?= $prereqTone ?>"></div>
+            <div class="card-header">
+                <h4 class="card-title">
+                    <i class="fa fa-list-check me-2"></i><?= gettext('Application Prerequisites') ?>
+                    <?php if ($prereqFailingCount > 0): ?>
+                        <span class="badge bg-warning-lt text-warning ms-2"><?= $prereqFailingCount ?></span>
+                    <?php endif; ?>
+                </h4>
+            </div>
+            <div class="card-body">
+                <?php if ($prereqProblems): ?>
+                    <ul class="list-group list-group-flush mb-3">
+                        <?php array_map($prereqRow, $prereqProblems); ?>
+                    </ul>
+                <?php endif; ?>
+                <details>
+                    <summary class="cursor-pointer"><i class="fa fa-circle-check text-success me-2"></i><?= sprintf(gettext('%d checks passed'), count($prereqPassed)) ?></summary>
+                    <ul class="list-group list-group-flush mt-2 admin-scroll-300">
+                        <?php array_map($prereqRow, $prereqPassed); ?>
+                    </ul>
+                </details>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-status-top <?= $mailOk ? 'bg-success' : 'bg-warning' ?>"></div>
+            <div class="card-header">
+                <h4 class="card-title"><i class="fa fa-envelope me-2"></i><?= gettext('Email') ?></h4>
+                <a href="<?= SystemURLs::getRootPath() ?>/admin/email/debug" class="btn btn-sm <?= $mailOk ? 'btn-outline-secondary' : 'btn-warning' ?> ms-auto" title="<?= gettext('Open the email debug tester') ?>">
+                    <i class="fa fa-vial me-1"></i><?= gettext('Test') ?>
+                </a>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm debug-kv mb-0">
+                    <tbody>
+                        <tr>
+                            <td><?= gettext('SMTP Host') ?></td>
+                            <td><?= SystemConfig::getValueForHtml('sSMTPHost') ?: '<span class="text-body-secondary">' . gettext('Not configured') . '</span>' ?></td>
+                        </tr>
+                        <tr>
+                            <td><?= gettext('Settings Valid') ?></td>
+                            <td>
+                                <?php if ($mailOk): ?>
+                                    <span class="badge bg-success-lt text-success"><i class="fa fa-check me-1"></i><?= gettext('Yes') ?></span>
+                                <?php else: ?>
+                                    <span class="badge bg-warning-lt text-warning"><i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Incomplete') ?></span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 admin-scroll-anchor" id="debug-timezone">
+            <div class="card-status-top <?= $serverConfigMismatch ? 'bg-warning' : 'bg-success' ?>"></div>
+            <div class="card-header">
+                <h4 class="card-title"><i class="fa fa-clock me-2"></i><?= gettext('Timezone Information') ?></h4>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm debug-kv mb-3">
+                    <tbody>
+                        <tr>
+                            <td><?= gettext('System Config') ?></td>
+                            <td><?= InputUtils::escapeHTML($configuredTimezone ?: gettext('Not set')) ?></td>
+                            <td class="text-end"><span class="badge bg-primary-lt text-primary"><?= gettext('Baseline') ?></span></td>
+                        </tr>
+                        <tr>
+                            <td><?= gettext('PHP Active') ?></td>
+                            <td>
+                                <?= InputUtils::escapeHTML($serverTimezone) ?>
+                                <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($currentServerTime->format('Y-m-d H:i:s T')) ?></small>
+                            </td>
+                            <td class="text-end">
+                                <?php if ($serverConfigMismatch): ?>
+                                    <span class="badge bg-warning-lt text-warning" title="<?= gettext('Does not match system config') ?>"><i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Mismatch') ?></span>
+                                <?php elseif (!empty($configuredTimezone)): ?>
+                                    <span class="badge bg-success-lt text-success"><i class="fa fa-check"></i></span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary-lt"><?= gettext('Default') ?></span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><?= gettext('Browser') ?></td>
+                            <td>
+                                <span id="browser-timezone"><?= gettext('Loading...') ?></span>
+                                <small class="text-body-secondary d-block" id="browser-time"></small>
+                            </td>
+                            <td class="text-end"><span class="badge" id="browser-tz-badge"></span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="timezone-summary">
+                    <small class="text-body-secondary"><?= gettext('Comparing timezones...') ?></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3 admin-scroll-anchor" id="debug-environment">
+    <div class="card-header">
+        <h4 class="card-title"><i class="fa fa-server me-2"></i><?= gettext('Environment') ?></h4>
+    </div>
+    <div class="card-body">
                 <ul class="nav nav-tabs" role="tablist">
                     <li class="nav-item" role="presentation"><a class="nav-link active" id="env-app-tab" data-bs-toggle="tab" href="#env-app" role="tab"><?= gettext('App') ?></a></li>
                     <li class="nav-item" role="presentation"><a class="nav-link" id="env-server-tab" data-bs-toggle="tab" href="#env-server" role="tab"><?= gettext('Server') ?></a></li>
@@ -245,7 +389,6 @@ $fmtBytes = static function ($bytes): string {
                     <div class="tab-pane fade" id="env-db" role="tabpanel">
                         <table class="table table-sm debug-kv mb-0">
                             <tbody>
-                                <tr><td><?= gettext('Schema Version') ?></td><td><?= VersionUtils::getDBVersion() ?></td></tr>
                                 <tr><td><?= gettext('Server Version') ?></td><td><?= InputUtils::escapeHTML(SystemService::getDBServerVersion()) ?></td></tr>
                                 <tr><td><?= gettext('Connection') ?></td>
                                     <td>
@@ -355,231 +498,18 @@ $fmtBytes = static function ($bytes): string {
                         </table>
                     </div>
                 </div>
-            </div>
-        </div>
     </div>
 </div>
 
-<!-- Status + quick-check cards arranged in a 2-column responsive grid
-     via Bootstrap. Each card wraps in col-12 col-lg-6 so they stack on
-     narrow viewports and pair up on desktop. -->
-<div class="row g-3 debug-grid">
-    <div class="col-12 col-lg-6">
-    <!-- Application Integrity Check -->
-    <div class="card <?= $integrityPassed ? '' : 'border-warning' ?>">
-            <div class="card-status-top <?= $integrityPassed ? 'bg-success' : 'bg-warning' ?>"></div>
-            <div class="card-header">
-                <h4 class="mb-0">
-                    <i class="fa fa-shield-halved me-2"></i><?= gettext('Application Integrity') ?>
-                    <?php if (!$integrityPassed): ?>
-                        <span class="badge bg-warning text-dark ms-2"><?= $failingCount ?></span>
-                    <?php endif; ?>
-                </h4>
-            </div>
-            <div class="card-body">
-                <?php if ($integrityPassed): ?>
-                    <p><i class="fa fa-circle-check text-success me-2"></i><?= gettext('All system files have passed integrity validation.') ?></p>
-                    <p class="text-body-secondary small mb-0"><?= gettext('File signatures match the official release.') ?></p>
-                <?php else: ?>
-                    <p><?= sprintf(gettext('%d files have failed integrity validation.'), $failingCount) ?></p>
-                    <p class="text-body-secondary small"><?= gettext('Files may be modified or missing. Consider re-deploying from an official release.') ?></p>
-                    <a href="<?= SystemURLs::getRootPath() ?>/admin/system/upgrade" class="btn btn-warning w-100">
-                        <i class="fa fa-cloud-upload-alt me-2"></i><?= gettext('System Upgrade') ?>
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-    </div>
-    <?php if ($orphanedCount > 0): ?>
-    <div class="col-12 col-lg-6">
-    <div class="card border-danger">
-        <div class="card-status-top bg-danger"></div>
-        <div class="card-header">
-            <h4 class="mb-0">
-                <i class="fa fa-triangle-exclamation me-2"></i><?= gettext('Orphaned Files') ?>
-                <span class="badge bg-danger text-white ms-2"><?= $orphanedCount ?></span>
-            </h4>
-        </div>
-        <div class="card-body">
-            <p><?= sprintf(gettext('%d orphaned files were detected on your server.'), $orphanedCount) ?></p>
-            <p class="text-body-secondary small"><?= gettext('These files are not part of the official release and may pose security risks.') ?></p>
-            <a href="<?= SystemURLs::getRootPath() ?>/admin/system/orphaned-files" class="btn btn-danger w-100">
-                <i class="fa fa-trash me-2"></i><?= gettext('Manage Orphaned Files') ?>
-            </a>
-        </div>
-    </div>
-    </div>
-    <?php endif; ?>
-    <div class="col-12 col-lg-6">
-    <div class="card <?= $prereqFailingCount === 0 ? '' : 'border-warning' ?>">
-            <div class="card-status-top <?= $prereqFailingCount === 0 ? 'bg-success' : 'bg-warning' ?>"></div>
-            <div class="card-header" id="headingPrerequisites">
-                <h4 data-bs-toggle="collapse" data-bs-target="#collapsePrerequisites" aria-expanded="false" aria-controls="collapsePrerequisites" class="cursor-pointer">
-                    <i class="fa fa-circle-check me-2"></i><?= gettext('Application Prerequisites') ?>
-                    <?php if ($prereqFailingCount > 0): ?>
-                        <span class="badge bg-warning text-dark ms-2"><?= $prereqFailingCount ?></span>
-                    <?php endif; ?>
-                    <i class="fa fa-chevron-down float-end"></i>
-                </h4>
-            </div>
-            <div id="collapsePrerequisites" class="collapse" aria-labelledby="collapsePrerequisites">
-                <div class="card-body">
-                <h6 class="text-body-secondary"><?= gettext('PHP & Server Requirements') ?></h6>
-                <table class="table table-sm">
-                    <?php foreach ($appPrereqs as $prerequisite) {
-                        $status = $prerequisite->getStatusText();
-                        $isOk = $prerequisite->isPrerequisiteMet();
-                        $iconClass = $isOk ? 'fa-check text-success' : ($prerequisite->isSoft() ? 'fa-triangle-exclamation text-warning' : 'fa-xmark text-danger');
-                    ?>
-                        <tr>
-                            <td>
-                                <i class="fa <?= $iconClass ?> me-2"></i><a href="<?= InputUtils::escapeAttribute($prerequisite->getWikiLink()) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($prerequisite->getName()) ?></a>
-                                <?php if (!$isOk && $prerequisite->isSoft()): ?>
-                                    <div class="small text-warning"><?= InputUtils::escapeHTML($status) ?></div>
-                                    <?php if ($prerequisite->getWarningMessage() !== null): ?>
-                                        <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                </table>
-                <hr>
-                <h6 class="text-body-secondary"><?= gettext('Filesystem Permissions') ?></h6>
-                <table class="table table-sm">
-                    <?php foreach ($fsPrereqs as $prerequisite) {
-                        $status = $prerequisite->getStatusText();
-                        $isOk = $status === gettext('Passed');
-                        $iconClass = $isOk ? 'fa-check text-success' : 'fa-xmark text-danger';
-                    ?>
-                        <tr>
-                            <td><i class="fa <?= $iconClass ?> me-2"></i><?= $prerequisite->getName() ?></td>
-                        </tr>
-                    <?php } ?>
-                </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Locale Support moved into the Environment card's Locale tab — the
-         actionable "does the system support your chosen locale?" state
-         remains as a chip in the top status banner. -->
-    <!-- Email — extracted from the old "System & Configuration" card so the
-         SMTP status is discoverable at a glance and the /admin/email/debug
-         page has an inbound entry point. -->
-    <?php $mailOk = SystemConfig::hasValidMailServerSettings(); ?>
-    <div class="col-12 col-lg-6">
-    <div class="card <?= $mailOk ? '' : 'border-warning' ?>">
-        <div class="card-status-top <?= $mailOk ? 'bg-success' : 'bg-warning' ?>"></div>
-        <div class="card-header d-flex align-items-center">
-            <h4 class="mb-0">
-                <i class="fa fa-envelope me-2"></i><?= gettext('Email') ?>
-            </h4>
-            <a href="<?= SystemURLs::getRootPath() ?>/admin/email/debug" class="btn btn-sm <?= $mailOk ? 'btn-outline-secondary' : 'btn-warning' ?> ms-auto" title="<?= gettext('Open the email debug tester') ?>">
-                <i class="fa fa-vial me-1"></i><?= gettext('Test') ?>
-            </a>
-        </div>
-        <div class="card-body">
-            <table class="table table-sm debug-kv mb-0">
-                <tbody>
-                    <tr>
-                        <td><?= gettext('SMTP Host') ?></td>
-                        <td><?= SystemConfig::getValueForHtml('sSMTPHost') ?: '<span class="text-body-secondary">' . gettext('Not configured') . '</span>' ?></td>
-                    </tr>
-                    <tr>
-                        <td><?= gettext('Settings Valid') ?></td>
-                        <td>
-                            <?php if ($mailOk): ?>
-                                <span class="badge bg-success-lt text-success"><i class="fa fa-check me-1"></i><?= gettext('Yes') ?></span>
-                            <?php else: ?>
-                                <span class="badge bg-warning-lt text-warning"><i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Incomplete') ?></span>
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    </div>
-    <!-- Timezone Information -->
-    <div class="col-12 col-lg-6">
-    <div class="card <?= $serverConfigMismatch ? 'border-warning' : '' ?>">
-            <div class="card-status-top <?= $serverConfigMismatch ? 'bg-warning' : 'bg-success' ?>"></div>
-            <div class="card-header" id="headingTimezone">
-                <h4 data-bs-toggle="collapse" data-bs-target="#collapseTimezone" aria-expanded="false" aria-controls="collapseTimezone" class="cursor-pointer">
-                    <i class="fa fa-clock me-2"></i><?= gettext('Timezone Information') ?>
-                    <?php if ($serverConfigMismatch): ?>
-                        <i class="fa fa-triangle-exclamation text-warning ms-2" id="tz-header-alert" title="<?= gettext('Timezone mismatch detected') ?>"></i>
-                    <?php else: ?>
-                        <i class="fa fa-triangle-exclamation text-warning ms-2 d-none" id="tz-header-alert" title="<?= gettext('Timezone mismatch detected') ?>"></i>
-                    <?php endif; ?>
-                    <i class="fa fa-chevron-down float-end"></i>
-                </h4>
-            </div>
-            <div id="collapseTimezone" class="collapse" aria-labelledby="headingTimezone">
-                <div class="card-body p-0">
-                    <!-- System Config (Baseline) -->
-                    <div class="p-3 bg-surface-secondary border-bottom">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <small class="text-body-secondary d-block"><?= gettext('System Config') ?> (sTimeZone)</small>
-                                <strong class="h6 mb-0"><?= InputUtils::escapeHTML($configuredTimezone ?: gettext('Not set')) ?></strong>
-                            </div>
-                            <span class="badge bg-primary-lt text-primary"><?= gettext('Baseline') ?></span>
-                        </div>
-                    </div>
-
-                    <!-- PHP Active -->
-                    <div class="p-3 border-bottom <?= $serverConfigMismatch ? 'bg-warning-lt' : '' ?>">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <small class="text-body-secondary d-block"><?= gettext('PHP Active') ?></small>
-                                <strong class="mb-0"><?= InputUtils::escapeHTML($serverTimezone) ?></strong>
-                                <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($currentServerTime->format('Y-m-d H:i:s T')) ?></small>
-                            </div>
-                            <?php if ($serverConfigMismatch): ?>
-                                <span class="badge bg-warning-lt text-warning" title="<?= gettext('Does not match system config') ?>">
-                                    <i class="fa fa-triangle-exclamation me-1"></i><?= gettext('Mismatch') ?>
-                                </span>
-                            <?php elseif (!empty($configuredTimezone)): ?>
-                                <span class="badge bg-green-lt text-green"><i class="fa fa-check"></i></span>
-                            <?php else: ?>
-                                <span class="badge bg-light text-dark"><?= gettext('Default') ?></span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    
-                    <!-- Browser -->
-                    <div class="p-3 border-bottom" id="browser-tz-row">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <small class="text-body-secondary d-block"><?= gettext('Browser') ?></small>
-                                <strong class="mb-0" id="browser-timezone"><?= gettext('Loading...') ?></strong>
-                                <small class="text-body-secondary d-block" id="browser-time"><?= gettext('Loading...') ?></small>
-                            </div>
-                            <span class="badge" id="browser-tz-badge"><?= gettext('Loading...') ?></span>
-                        </div>
-                    </div>
-                    
-                    <!-- Summary -->
-                    <div class="p-3" id="timezone-summary">
-                        <small class="text-body-secondary"><i class="fa fa-spinner fa-spin me-1"></i><?= gettext('Comparing timezones...') ?></small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
     <!-- Anonymous Telemetry configuration card -->
     <?php
     $telemetryLevel = TelemetryService::getLevel();
     $levelLabel = $telemetryLevel === TelemetryService::LEVEL_FULL ? gettext('Full') : gettext('Default');
     ?>
-    <div class="col-12">
-    <div class="card" id="telemetry">
+    <div class="card admin-scroll-anchor" id="telemetry">
         <div class="card-status-top bg-success"></div>
         <div class="card-header">
-            <h4 class="mb-0">
+            <h4 class="card-title">
                 <i class="fa-solid fa-broadcast-tower me-2"></i><?= gettext('Anonymous Telemetry') ?>
                 <span class="badge bg-success-lt text-success ms-2"><?= InputUtils::escapeHTML($levelLabel) ?></span>
             </h4>
@@ -590,18 +520,17 @@ $fmtBytes = static function ($bytes): string {
                     <p id="telemetry-default-description"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
                     <label class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="telemetry-page-usage"
-                               aria-describedby="telemetry-page-usage-description"
                                <?= $telemetryLevel === TelemetryService::LEVEL_FULL ? 'checked' : '' ?>>
                         <span class="form-check-label"><?= gettext('Share which pages are used') ?></span>
                     </label>
-                    <p class="form-text" id="telemetry-page-usage-description"><?= gettext('Also send which pages are used.') ?></p>
                     <p class="text-secondary small mt-2 mb-0">
                         <?= gettext('Sending to') ?> <code class="debug-code"><?= InputUtils::escapeHTML(TelemetryService::POSTHOG_ENDPOINT) ?></code>
                     </p>
                 </div>
                 <div class="col-12 col-md-6">
-                    <h5 class="mb-2"><?= gettext('What is sent') ?></h5>
-                    <div class="table-responsive">
+                    <details class="mb-3">
+                        <summary class="cursor-pointer fw-semibold"><?= gettext('What is sent') ?></summary>
+                    <div class="table-responsive mt-2">
                         <table class="table table-sm mb-2">
                             <thead><tr><th><?= gettext('Data') ?></th><th><?= gettext('Purpose') ?></th></tr></thead>
                             <tbody>
@@ -614,6 +543,10 @@ $fmtBytes = static function ($bytes): string {
                                 <tr><td><?= gettext('Church country') ?></td><td><?= gettext('Understand where ChurchCRM is used') ?></td></tr>
                                 <tr><td><?= gettext('PHP Version') ?></td><td><?= gettext('Plan runtime support') ?></td></tr>
                                 <tr><td><?= gettext('OS family') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
+                                <tr><td><?= gettext('Time zone and whether installed in a subdirectory') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
+                                <tr><td><?= gettext('Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins') ?></td><td><?= gettext('Understand plugin usage') ?></td></tr>
+                                <tr><td><?= gettext('Install and upgrade problems: failed checks, missing or changed release files, database errors') ?></td><td><?= gettext('Fix installation and upgrade failures') ?></td></tr>
+                                <tr><td><?= gettext('Denied access: page pattern, required permission and permission flags') ?></td><td><?= gettext('Find permission problems') ?></td></tr>
                                 <tr><td><?= gettext('Install source and container engine') ?></td><td><?= gettext('Understand how ChurchCRM is installed and run') ?></td></tr>
                                 <tr><td><?= gettext('Log level + message') ?></td><td><?= gettext('Catch recurring errors') ?></td></tr>
                                 <tr><td><?= gettext('JS exceptions') ?></td><td><?= gettext('Catch JS errors') ?></td></tr>
@@ -621,10 +554,11 @@ $fmtBytes = static function ($bytes): string {
                             </tbody>
                         </table>
                     </div>
+                    </details>
                     <strong class="d-block mb-1 small"><?= gettext('Never sent') ?></strong>
                     <ul class="mb-0 ps-3 small text-secondary">
                         <li><?= gettext('Church name, address, or contact details') ?></li>
-                        <li><?= gettext('User names, emails, or roles') ?></li>
+                        <li><?= gettext('User names or emails') ?></li>
                         <li><?= gettext('Member or family records') ?></li>
                         <li><?= gettext('Financial data') ?></li>
                         <li><?= gettext('IP addresses') ?></li>
@@ -637,236 +571,21 @@ $fmtBytes = static function ($bytes): string {
             </div>
         </div>
     </div>
-    </div>
-</div>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
-    // Translated strings as a JSON object — never embed raw gettext() output
-    // inside JS string literals; apostrophes in translations (e.g. French
-    // "s'afficher") break single-quoted JS strings.
-    var t = <?= InputUtils::jsonEncodeForScript([
-        'unknown'        => gettext('Unknown'),
-        'mismatch'       => gettext('Mismatch'),
-        'issuesDetected' => gettext('Issues detected'),
-        'allMatch'       => gettext('All timezones match'),
-        'mismatchOne'    => gettext('mismatch detected'),
-        'mismatchMany'   => gettext('mismatches detected'),
-        'browserDiffers' => gettext('Browser differs from system config - dates may display incorrectly for this user.'),
+    window.CRM.debugPage = <?= InputUtils::jsonEncodeForScript([
+        'serverTimezone'     => $serverTimezone,
+        'configuredTimezone' => $configuredTimezone,
+        'text'               => [
+            'unknown'        => gettext('Unknown'),
+            'mismatch'       => gettext('Mismatch'),
+            'issuesDetected' => gettext('Issues detected'),
+            'allMatch'       => gettext('All time zones match'),
+            'mismatchOne'    => gettext('mismatch detected'),
+            'mismatchMany'   => gettext('mismatches detected'),
+            'browserDiffers' => gettext('Browser differs from system config - dates may display incorrectly for this user.'),
+        ],
     ], JSON_UNESCAPED_UNICODE) ?>;
-
-    var initializeDebugPage = function() {
-        // Populate browser timezone information with guard for older browsers
-        var browserTimezone;
-        try {
-            browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || t.unknown;
-        } catch (e) {
-            browserTimezone = t.unknown;
-        }
-        var now = new Date();
-        var browserOffset = -now.getTimezoneOffset();
-        var offsetHours = Math.floor(Math.abs(browserOffset) / 60);
-        var offsetMinutes = Math.abs(browserOffset) % 60;
-        var offsetSign = browserOffset >= 0 ? '+' : '-';
-        var offsetString = 'UTC' + offsetSign + String(offsetHours).padStart(2, '0') + ':' + String(offsetMinutes).padStart(2, '0');
-        
-        var browserTimeString = now.getFullYear() + '-' + 
-            String(now.getMonth() + 1).padStart(2, '0') + '-' + 
-            String(now.getDate()).padStart(2, '0') + ' ' +
-            String(now.getHours()).padStart(2, '0') + ':' + 
-            String(now.getMinutes()).padStart(2, '0') + ':' + 
-            String(now.getSeconds()).padStart(2, '0');
-        
-        // Update browser timezone display - .text() handles escaping
-        $('#browser-timezone').text(browserTimezone);
-        $('#browser-time').text(browserTimeString + ' (' + offsetString + ')');
-        
-        // Compare against baseline (configured timezone, or server if not configured)
-        var serverTimezone = <?= InputUtils::jsonEncodeForScript($serverTimezone) ?>;
-        var configuredTimezone = <?= InputUtils::jsonEncodeForScript($configuredTimezone) ?>;
-        var baselineTimezone = configuredTimezone || serverTimezone;
-        
-        var browserMatchesBaseline = (browserTimezone === baselineTimezone);
-        var $badge = $('#browser-tz-badge');
-        var $row = $('#browser-tz-row');
-        var $headerAlert = $('#tz-header-alert');
-        
-        // The top banner's Timezone chip is server-rendered and can't know
-        // about the browser mismatch until this runs. Sync it now so the
-        // banner state matches the card content.
-        var $timezoneChip = $('.debug-status-chip[href="#collapseTimezone"]');
-        var $bannerHeadline = $('#debug-status-banner-headline');
-        var $banner = $('#debug-status-banner');
-        var setChipState = function($chip, ok) {
-            if (!$chip.length) return;
-            var iconFrom = ok ? 'fa-triangle-exclamation' : 'fa-check';
-            var iconTo = ok ? 'fa-check' : 'fa-triangle-exclamation';
-            $chip.removeClass('bg-success-lt text-success bg-warning-lt text-warning')
-                 .addClass(ok ? 'bg-success-lt text-success' : 'bg-warning-lt text-warning');
-            $chip.find('i.fa').removeClass(iconFrom).addClass(iconTo);
-        };
-
-        if (browserMatchesBaseline) {
-            $badge.removeClass('bg-warning-lt text-warning bg-secondary text-white')
-                  .addClass('bg-success-lt text-success')
-                  .html('<i class="fa fa-check"></i>');
-            $row.removeClass('bg-warning-lt');
-        } else {
-            $badge.removeClass('bg-success-lt text-success bg-secondary text-white')
-                  .addClass('bg-warning-lt text-warning')
-                  .html('<i class="fa fa-triangle-exclamation me-1"></i>' + t.mismatch);
-            $row.addClass('bg-warning-lt');
-            // Show alert icon in card header
-            $headerAlert.removeClass('d-none');
-            // Update banner: flip the Timezone chip and promote headline if
-            // this is the first issue detected on the page.
-            setChipState($timezoneChip, false);
-            $('#collapseTimezone').closest('.card')
-                .removeClass('border-success')
-                .addClass('border-warning')
-                .find('.card-status-top').removeClass('bg-success').addClass('bg-warning');
-            if ($bannerHeadline.length) {
-                $bannerHeadline.html('<i class="fa fa-triangle-exclamation text-warning me-1"></i>' + t.issuesDetected);
-                $banner.removeClass('border-success').addClass('border-warning');
-            }
-        }
-        
-        // Update summary
-        var serverConfigMismatch = configuredTimezone && (configuredTimezone !== serverTimezone);
-        var issueCount = 0;
-        if (serverConfigMismatch) issueCount++;
-        if (!browserMatchesBaseline) issueCount++;
-        
-        // Update header alert visibility based on any mismatch
-        if (issueCount > 0) {
-            $headerAlert.removeClass('d-none');
-        }
-        
-        var summaryHtml = '';
-        if (issueCount === 0) {
-            summaryHtml = '<span class="text-success"><i class="fa fa-circle-check me-1"></i>' + t.allMatch + '</span>';
-        } else {
-            summaryHtml = '<span class="text-warning"><i class="fa fa-triangle-exclamation me-1"></i>' + 
-                          issueCount + ' ' + (issueCount === 1 ? t.mismatchOne : t.mismatchMany) + '</span>';
-            if (!browserMatchesBaseline) {
-                summaryHtml += '<br><small class="text-body-secondary">' + t.browserDiffers + '</small>';
-            }
-        }
-        $('#timezone-summary').html(summaryHtml);
-        
-        // Delegate to the shared helper in CRMJSOM.js — no need for a
-        // page-local clipboard implementation.
-        $(document).on('click', '.copy-btn', function() {
-            window.CRM.copyToClipboard($(this).data('copy'));
-        });
-
-        // Keep the trailing chevron in sync with each card's collapse state.
-        // Scope the selector to just the chevron element — the old `i.fa`
-        // match was rewriting the leading card icon AND the timezone warning
-        // triangle, producing stray double chevrons.
-        var syncChevron = function(headingEl) {
-            var $heading = $(headingEl);
-            var $icon = $heading.find('i.fa-chevron-down, i.fa-chevron-up');
-            if ($heading.attr('aria-expanded') === 'true') {
-                $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
-            } else {
-                $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
-            }
-        };
-
-        // Bootstrap updates aria-expanded on the trigger AFTER the click
-        // handler runs, so listen to the collapse events on the pane itself.
-        $('.card .collapse').on('shown.bs.collapse hidden.bs.collapse', function() {
-            var $trigger = $('[data-bs-target="#' + this.id + '"]');
-            $trigger.each(function() { syncChevron(this); });
-        });
-
-        // Initial render — catches any card that starts expanded via the hash.
-        $('.card-header h4[data-bs-toggle="collapse"]').each(function() {
-            syncChevron(this);
-        });
-
-        // Deep-link support: /admin/system/debug#collapseTimezone should open
-        // the matching section. Bootstrap 5 does not do this out of the box.
-        var openFromHash = function() {
-            if (!window.location.hash) return;
-            // getElementById side-steps CSS-selector parsing entirely, so a
-            // pasted URL fragment with invalid selector chars (e.g. ".") won't
-            // throw DOMException and break the rest of the initializer.
-            var target = document.getElementById(window.location.hash.slice(1));
-            if (!target) return;
-
-            // If the hash points at a tab pane inside the Environment card,
-            // open the card first and activate the correct tab.
-            var parentCollapse = target.closest('.collapse');
-            var tabPane = target.classList.contains('tab-pane') ? target : null;
-
-            if (parentCollapse && !parentCollapse.classList.contains('show')) {
-                if (window.bootstrap && bootstrap.Collapse) {
-                    bootstrap.Collapse.getOrCreateInstance(parentCollapse).show();
-                } else {
-                    $(parentCollapse).collapse('show');
-                }
-            }
-            if (tabPane) {
-                var tabLink = document.querySelector('[href="#' + tabPane.id + '"]');
-                if (tabLink && window.bootstrap && bootstrap.Tab) {
-                    bootstrap.Tab.getOrCreateInstance(tabLink).show();
-                } else if (tabLink) {
-                    $(tabLink).tab('show');
-                }
-            } else if (target.classList.contains('collapse')) {
-                if (target.classList.contains('show')) return;
-                if (window.bootstrap && bootstrap.Collapse) {
-                    bootstrap.Collapse.getOrCreateInstance(target).show();
-                } else {
-                    $(target).collapse('show');
-                }
-            }
-
-            // Scroll the relevant card into view after any expansion animates.
-            var scrollTarget = parentCollapse
-                ? parentCollapse.closest('.card')
-                : (target.classList.contains('collapse') ? target : null);
-            if (scrollTarget) {
-                setTimeout(function() {
-                    scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 300);
-            }
-        };
-        openFromHash();
-        window.addEventListener('hashchange', openFromHash);
-
-        // Auto-expand any collapsible card that's in a warning/danger state so
-        // the admin doesn't have to click to find the problem. The chips in
-        // the summary banner serve as the quick-scan navigation; expanding
-        // just surfaces the details inline.
-        var autoOpenProblemCards = function() {
-            $('.card .collapse').each(function() {
-                if (this.classList.contains('show')) return;
-                var $card = $(this).closest('.card');
-                if (!$card.hasClass('border-warning') && !$card.hasClass('border-danger')) return;
-                if (window.bootstrap && bootstrap.Collapse) {
-                    bootstrap.Collapse.getOrCreateInstance(this).show();
-                } else {
-                    $(this).collapse('show');
-                }
-            });
-        };
-        autoOpenProblemCards();
-    };
-
-    // Initialize page once locales (i18next) are ready, with DOM-ready fallback
-    if (window.CRM && typeof window.CRM.onLocalesReady === 'function') {
-        window.CRM.onLocalesReady(function() {
-            initializeDebugPage();
-        });
-    } else {
-        $(document).ready(function() {
-            initializeDebugPage();
-        });
-    }
-
-
 </script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/debug.min.js') ?>"></script>
 <?php

@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery as ChildPledgeQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
@@ -24,15 +25,27 @@ class Deposit extends BaseDeposit
 {
     public function preDelete(?ConnectionInterface $con = null): bool
     {
-        $this->getPledges()->delete();
+        $this->getPayments($con)->delete($con);
+        PledgeQuery::create()
+            ->filterByDepId($this->getId())
+            ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
+            ->update(['DepId' => null], $con);
 
         return true;
+    }
+
+    /**
+     * The payment rows on this deposit. A pledge is never money on a deposit, even when a row carries its id.
+     */
+    public function getPayments(?ConnectionInterface $con = null): Collection
+    {
+        return $this->getPledges(PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT), $con);
     }
 
     public function getOFX(): \stdClass
     {
         $OFXReturn = new \stdClass();
-        if ($this->getPledges()->count() === 0) {
+        if ($this->getPayments()->count() === 0) {
             throw new \Exception('No Payments on this Deposit', 404);
         }
 
@@ -90,7 +103,7 @@ class Deposit extends BaseDeposit
     public function getTotalChecks()
     {
         return PledgeQuery::create()
-            ->filterByDepId($this->getId())
+            ->filterByDepositPayments($this->getId())
             ->filterByMethod('CHECK')
             ->addAsColumn('sumAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->find()
@@ -100,7 +113,7 @@ class Deposit extends BaseDeposit
     public function getTotalCash()
     {
         return PledgeQuery::create()
-            ->filterByDepId($this->getId())
+            ->filterByDepositPayments($this->getId())
             ->filterByMethod('CASH')
             ->addAsColumn('sumAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->find()
@@ -110,7 +123,7 @@ class Deposit extends BaseDeposit
     public function getCountChecks()
     {
         return PledgeQuery::create()
-            ->filterByDepId($this->getId())
+            ->filterByDepositPayments($this->getId())
             ->groupByGroupKey()
             ->filterByMethod('CHECK')
             ->find()
@@ -120,7 +133,7 @@ class Deposit extends BaseDeposit
     public function getCountCash()
     {
         return PledgeQuery::create()
-            ->filterByDepId($this->getId())
+            ->filterByDepositPayments($this->getId())
             ->groupByGroupKey()
             ->filterByMethod('CASH')
             ->find()
@@ -130,7 +143,7 @@ class Deposit extends BaseDeposit
     public function getFundTotals()
     {
         return PledgeQuery::create()
-        ->filterByDepId($this->getId())
+        ->filterByDepositPayments($this->getId())
         ->groupByFundId()
         ->addAsColumn('Total', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
         ->joinDonationFund()
