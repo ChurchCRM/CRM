@@ -366,6 +366,17 @@ class Bootstrapper
         }
     }
 
+    public static function churchLocale(): string
+    {
+        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
+    }
+
+    /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
+    public static function inChurchLocale(callable $work): mixed
+    {
+        return self::inLocale(self::churchLocale(), $work);
+    }
+
     /**
      * Configure locale settings with proper error handling
      */

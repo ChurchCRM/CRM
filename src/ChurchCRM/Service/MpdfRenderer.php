@@ -3,12 +3,14 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ChurchLogoService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Twig\GettextExtension;
+use Closure;
 use Mpdf\Mpdf;
 use RuntimeException;
 use Twig\Environment;
@@ -53,11 +55,20 @@ class MpdfRenderer
     }
 
     /**
+     * A PDF is the church's document: it renders in the church's language, not the signed-in
+     * user's. Pass $data as a closure when building it translates or formats text.
+     *
+     * @param array<string, mixed>|Closure(): array<string, mixed> $data
      * @param array<string, mixed> $mpdfOptions Mpdf constructor settings that replace the Letter-page defaults, such as a custom format and margins.
      */
-    public function renderToString(string $template, array $data, bool $landscape = false, array $mpdfOptions = []): string
+    public function renderToString(string $template, array|Closure $data, bool $landscape = false, array $mpdfOptions = []): string
     {
-        return $this->build($template, $data, $landscape, $mpdfOptions)->Output('', 'S');
+        return Bootstrapper::inChurchLocale(fn (): string => $this->build(
+            $template,
+            $data instanceof Closure ? $data() : $data,
+            $landscape,
+            $mpdfOptions
+        )->Output('', 'S'));
     }
 
     private function build(string $template, array $data, bool $landscape = false, array $mpdfOptions = []): Mpdf
@@ -86,7 +97,7 @@ class MpdfRenderer
             static fn (array $link): bool => ChurchMetaData::isValidSocialUrl((string) $link['url'])
         ));
         $data['church_logo'] = $this->churchLogo();
-        $locale = Bootstrapper::getCurrentLocale();
+        $locale = new LocaleInfo(Bootstrapper::churchLocale(), null);
         $localeCode = str_replace('_', '-', (string) $locale->getLocale());
         $data['lang'] = str_starts_with($localeCode, 'zh') ? $localeCode : substr($localeCode, 0, 2);
         $data['text_dir'] = $locale->isRTL() ? 'rtl' : 'ltr';
