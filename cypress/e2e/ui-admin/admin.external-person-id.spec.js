@@ -16,7 +16,7 @@ describe("An administrator records the church's own member numbers", () => {
         });
 
     const uploadCsv = (fileName, csv) => {
-        cy.visit("admin/import/csv");
+        cy.visit("admin/import/people");
         // A submit before the page binds its handler posts the form natively.
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");

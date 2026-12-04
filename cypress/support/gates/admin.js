@@ -23,7 +23,7 @@ export const ADMIN_GATES = [
         id: "finance-statement-settings",
         audience: "admin",
         classification: "configuration",
-        api: { method: "GET", url: "/finance/api/config/sChurchTaxId" },
+        api: { method: "GET", url: "/finance/api/config/sTaxSigner" },
         page: "/finance/statements/settings",
         allow: ["church-admin"],
         deny: except(STAFF, "church-admin"),

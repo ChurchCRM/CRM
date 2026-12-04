@@ -21,7 +21,7 @@ describe("Admin finance CSV import", () => {
             contents: Cypress.Buffer.from(csv),
             fileName: "finance-export.csv",
             mimeType: "text/csv",
-        });
+        }, { force: true });
         submit();
     }
 
@@ -67,7 +67,7 @@ describe("Admin finance CSV import", () => {
     });
 
     it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
-        cy.visit("/admin/get-started");
+        cy.visit("/admin/import");
         cy.get(`a[href$="${path}"]`).should("be.visible").click();
         upload(payments);
         cy.get("#finance-map-family").select("14");

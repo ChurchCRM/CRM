@@ -18,7 +18,6 @@ $userService = new UserService();
 // Get all users and statistics
 $rsUsers = $userService->getAllUsers();
 $userStats = $userService->getUserStats();
-$userSettingsConfig = $userService->getUserSettingsConfig();
 
 $bEmailEnabled = SystemConfig::isEmailEnabled();
 
@@ -107,10 +106,6 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
         </div>
     </div>
 </div>
-
-<!-- System Settings Panel Component -->
-<link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.css') ?>">
-<script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <div class="card">
     <div class="card-header d-flex align-items-center">

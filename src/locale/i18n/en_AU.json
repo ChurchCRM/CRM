@@ -100,7 +100,6 @@
   "Canceling tells nobody: no email is sent. Assignments are kept, no reminders are scheduled while it is canceled, and nobody can be assigned until it is restored.": "Cancelling tells nobody: no email is sent. Assignments are kept, no reminders are scheduled while it is cancelled, and nobody can be assigned until it is restored.",
   "Color": "Colour",
   "Emailed sign-in code and link canceled": "Emailed sign-in code and link cancelled",
-  "Family roles (Head of Household, Spouse, Child, etc.) help organize your records.": "Family roles (Head of Household, Spouse, Child, etc.) help organise your records.",
   "Occurrence canceled": "Occurrence cancelled",
   "Prioritize translations": "Prioritise translations",
   "The assignment could not be canceled": "The assignment could not be cancelled",
