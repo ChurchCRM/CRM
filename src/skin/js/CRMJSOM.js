@@ -412,13 +412,6 @@ Object.assign(window.CRM.groups, {
 });
 
 window.CRM.system = {
-  runTimerJobs: () => {
-    window.CRM.APIRequest({
-      method: "POST",
-      path: "background/timerjobs",
-      suppressErrorDialog: true,
-    });
-  },
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {
     if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
       window.location = window.CRM.root + "/session/begin";
@@ -443,69 +436,6 @@ window.CRM.system = {
 };
 
 window.CRM.dashboard = {
-  /**
-   * Load event counters once on page load (birthdays, anniversaries, events today)
-   */
-  loadEventCounters: () => {
-    const birthdays = document.getElementById("BirthdateNumber");
-    if (!birthdays) return; // Calendar menu not present for this user (Events module off)
-    // Pass the browser's local date so the counter matches the calendar's "today" cell.
-    // FullCalendar highlights today using the browser local date, not the server timezone.
-    const today = new Date().toLocaleDateString("en-CA"); // yields YYYY-MM-DD
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "calendar/events-counters?date=" + today,
-      suppressErrorDialog: true,
-    }).done((data) => {
-      birthdays.innerText = data.Birthdays;
-      document.getElementById("AnniversaryNumber").innerText = data.Anniversaries;
-      document.getElementById("EventsNumber").innerText = data.Events;
-    });
-  },
-
-  /**
-   * Load open deposit count once on page load
-   * Used by Finance menu badge to show real-time count of open deposits
-   */
-  loadOpenDepositCount: () => {
-    const el = document.getElementById("openDeposits");
-    if (!el) return; // Finance menu not present for this user
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "deposits/open-count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      el.innerText = data.count;
-    });
-  },
-
-  /**
-   * Show the number of self-registrations awaiting review on the People menu badge
-   * and on the home dashboard card.
-   */
-  loadSelfRegisterPendingCount: () => {
-    const badge = document.getElementById("selfRegisterPending");
-    const alert = document.getElementById("selfRegisterDashboardCard");
-    if (!badge && !alert) return;
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "persons/self-register/count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      if (badge) {
-        badge.innerText = data.count;
-        badge.classList.toggle("d-none", !data.count);
-      }
-      if (alert) {
-        document.getElementById("selfRegisterDashboardCount").innerText = data.count;
-      }
-    });
-  },
-
-  /**
-   * Load active fundraiser count once on page load for menu badge.
-   * Replaces session-cached count, ensuring always fresh data.
-   */
   /**
    * Topic count for the Support menu, and the topic cards on the feedback page.
    * Any signed-in staff user. Hidden when the count is zero.
@@ -590,18 +520,6 @@ window.CRM.dashboard = {
       card.append(body);
       col.append(card);
       list.append(col);
-    });
-  },
-
-  loadFundraiserCount: () => {
-    const el = document.getElementById("activeFundraisers");
-    if (!el) return; // Fundraiser menu badge not present for this user (feature disabled or no permission)
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "fundraisers/active-count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      el.innerText = data.count;
     });
   },
 };
