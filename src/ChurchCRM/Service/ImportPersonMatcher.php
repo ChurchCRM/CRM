@@ -27,21 +27,31 @@ final class ImportPersonMatcher
 
     public function byName(string $value): ?int
     {
-        return $this->names[mb_convert_case(trim($value), MB_CASE_FOLD)] ?? null;
+        return $this->names[self::nameKey($value)] ?? null;
+    }
+
+    public static function nameKey(string $value): string
+    {
+        return mb_convert_case(trim($value), MB_CASE_FOLD);
+    }
+
+    public function nameFor(int $personId): string
+    {
+        return $this->people[$personId]['name'];
     }
 
     public function isLiving(int $personId): bool
     {
-        return $this->people[$personId] ?? false;
+        return $this->people[$personId]['living'] ?? false;
     }
 
     public function remember(int $personId, string $externalId, string $name, bool $living = true): void
     {
-        $this->people[$personId] = $living;
+        $this->people[$personId] = ['name' => $name, 'living' => $living];
         if ($externalId !== '') {
             $this->ids[$externalId] = isset($this->ids[$externalId]) ? 0 : $personId;
         }
-        $name = mb_convert_case(trim($name), MB_CASE_FOLD);
+        $name = self::nameKey($name);
         if ($name !== '') {
             $this->names[$name] = isset($this->names[$name]) ? 0 : $personId;
         }

@@ -185,6 +185,31 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
+  function showPeopleReview({ reusedPeople, ambiguousPeople }) {
+    const $rows = $("#preview-people-review-rows").empty();
+    const ambiguousMatch = i18next.t("Ambiguous match. Row will be skipped.");
+    const people = [
+      ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
+        line,
+        name,
+        match:
+          matchedLine === null
+            ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
+            : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
+      })),
+      ...ambiguousPeople.map(({ line, name }) => ({ line, name, match: ambiguousMatch })),
+    ];
+    for (const { line, name, match } of people.sort((first, second) => first.line - second.line)) {
+      const $row = $("<tr>");
+      for (const text of [line, name, match]) {
+        $row.append($("<td>").addClass("text-break").text(text));
+      }
+      $rows.append($row);
+    }
+    $("#preview-people-review").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+  }
+
   function showGroupPreview(data) {
     const $names = $("#preview-group-names").empty();
     for (const name of data.newGroups) {
@@ -213,6 +238,8 @@ $(document).ready(() => {
           }),
         );
       $("#edit-roster-matches").toggleClass("d-none", $("#roster-match-rows").children().length === 0);
+    } else {
+      showPeopleReview(data);
     }
     $("#mapping-card, #roster-match-card").addClass("d-none");
     $("#group-preview-card").removeClass("d-none");

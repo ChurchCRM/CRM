@@ -19,7 +19,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
-use ChurchCRM\Service\ImportPersonMatcher;
+use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -447,83 +447,6 @@ function csvGroupType(array $body): ?int
     return (int) $type;
 }
 
-function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ConnectionInterface $connection): array
-{
-    $columns = [];
-    foreach ($mapping as $header => $field) {
-        if (!in_array($field, ['Group', 'GroupRole', 'FirstName', 'LastName', 'ExternalPersonID'], true)) {
-            continue;
-        }
-        if (isset($columns[$field])) {
-            throw new DomainException(gettext('Map each import field to one CSV column.'));
-        }
-        if (!in_array((string) $header, $csv->getHeader(), true)) {
-            throw new DomainException(gettext('Invalid import request'));
-        }
-        $columns[$field] = $header;
-    }
-    if (!isset($columns['FirstName'], $columns['LastName'])) {
-        throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
-    }
-
-    $hasPlacements = false;
-    foreach ($csv->getRecords() as $row) {
-        if (trim((string) ($row[$columns['Group']] ?? '')) !== '') {
-            $hasPlacements = true;
-            break;
-        }
-    }
-    if (!$hasPlacements) {
-        return $groups->plan([]) + ['personMatches' => []];
-    }
-
-    $people = new ImportPersonMatcher($connection);
-    $entries = [];
-    $unresolved = [];
-    $personMatches = [];
-    foreach ($csv->getRecords() as $offset => $row) {
-        $groupCell = trim((string) ($row[$columns['Group']] ?? ''));
-        $line = $offset + 1;
-        $first = InputUtils::sanitizeText((string) ($row[$columns['FirstName']] ?? ''));
-        $last = InputUtils::sanitizeText((string) ($row[$columns['LastName']] ?? ''));
-        if (empty($first) || empty($last)) {
-            if ($groupCell !== '') {
-                $unresolved[] = $line;
-            }
-            continue;
-        }
-        $externalId = isset($columns['ExternalPersonID']) ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? '')) : '';
-        $personId = peopleImportMatch($people, $externalId, $first, $last);
-        if ($personId !== null && !$people->isLiving($personId)) {
-            $personId = 0;
-        }
-        $personMatches[$line] = $personId;
-        if ($personId === null) {
-            // A negative row number identifies a person the file will create before a database ID exists.
-            $people->remember(-$line, $externalId, $first . ' ' . $last);
-        }
-        if ($groupCell === '') {
-            continue;
-        }
-        if ($personId === 0) {
-            $unresolved[] = $line;
-            continue;
-        }
-        $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($groupCell))), static fn (string $name): bool => $name !== '');
-        $entries[$line] = ['groups' => $names === [] ? [''] : $names];
-    }
-    $plan = $groups->plan($entries);
-    $plan['personMatches'] = $personMatches;
-    $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
-    sort($plan['unresolved']);
-    return $plan;
-}
-
-function peopleImportMatch(ImportPersonMatcher $people, string $externalId, string $first, string $last): ?int
-{
-    return $externalId !== '' ? $people->byExternalId($externalId) : $people->byName($first . ' ' . $last);
-}
-
 function csvGroupPreviewKey(array $mapping, ?int $groupType, array $plan): string
 {
     ksort($mapping);
@@ -855,7 +778,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="Names of groups to create and unresolved CSV row numbers"),
+     *     @OA\Response(response=200, description="New groups, unresolved CSV rows, and people reused or skipped as ambiguous"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -877,12 +800,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $type = csvGroupType($body);
             $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
             $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
-            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), $con);
+            $plan = (new PeopleGroupImportService($con, new GroupImportService($con, $type)))->plan($csv, $mapping);
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
-            return SlimUtils::renderJSON($response, [
-                'newGroups' => $plan['newGroups'],
-                'unresolved' => $plan['unresolved'],
-            ]);
+            return SlimUtils::renderJSON($response, array_intersect_key($plan, array_flip([
+                'newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople',
+            ])));
         } catch (DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
         } catch (\Throwable $e) {
@@ -1125,7 +1047,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
             if ($withGroups) {
                 $groups = new GroupImportService($con, $type);
-                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $con);
+                $plan = (new PeopleGroupImportService($con, $groups))->plan($csv, $mapping);
                 if (($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, $plan)) {
                     throw new DomainException(gettext('Review the group import preview before importing.'));
                 }

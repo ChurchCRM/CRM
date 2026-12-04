@@ -52,6 +52,8 @@ describe("Import people and their groups", () => {
             `Amelia,${lastName},${lastName}-001,${existingGroup.toLowerCase()}; ${newGroup},teacher`,
             `Noah,${lastName},,${existingGroup},Unknown role`,
             `Mia,${lastName},,${"x".repeat(51)},`,
+            `Jordan,${lastName},,${existingGroup},`,
+            `Jordan,${lastName},,${newGroup},`,
         ].join("\n");
 
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
@@ -70,6 +72,10 @@ describe("Import people and their groups", () => {
         preview();
         cy.get("#preview-group-names li").should("have.length", 1).and("have.text", newGroup);
         cy.get("#preview-unresolved-groups").should("contain.text", "4");
+        cy.get("#preview-people-review-rows tr").should("have.length", 2).each(($row, index) => {
+            cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
+            cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
+        });
         checkImportLayout("#group-preview-card", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
@@ -77,14 +83,17 @@ describe("Import people and their groups", () => {
         execute();
         checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
         cy.get("#summary-imported").should("have.text", "3");
+        cy.get("#summary-skipped").should("have.text", "2");
         cy.get("#summary-memberships-added").should("have.text", "3");
         cy.get("#summary-groups-created").should("have.text", "1");
-        cy.get("#summary-unresolved-groups").should("have.text", "1");
+        cy.get("#summary-unresolved-groups").should("have.text", "3");
 
         cy.get("#restart-import-summary").click();
         upload(csv);
         preview();
         cy.get("#preview-existing-groups").should("be.visible");
+        cy.get("#preview-people-review-rows tr").first().find("td").eq(2)
+            .invoke("text").should("match", /^Amelia .* \(person ID \d+\)$/);
         execute();
         cy.get("#summary-imported").should("have.text", "0");
         cy.get("#summary-memberships-added").should("have.text", "0");

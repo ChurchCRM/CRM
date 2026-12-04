@@ -209,7 +209,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <p class="form-text mb-0"><?= gettext('Each group uses its default role when the role is blank or missing from its role list.') ?></p>
             <?php else: ?>
                 <p class="form-text mb-0"><?= gettext('Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.') ?></p>
-                <p class="form-text mb-0"><?= gettext('When the file contains groups, the import reuses people by External Person ID, or by exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name.') ?></p>
+                <p class="form-text mb-0"><?= gettext('Use External Person IDs to distinguish people who share a name. The preview shows which people will be reused and which rows will be skipped because the match is ambiguous.') ?></p>
             <?php endif; ?>
         </div>
     </div>
@@ -279,6 +279,22 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <ul id="preview-group-names"></ul>
         </div>
         <p id="preview-existing-groups" class="d-none"><?= gettext('This import will create no groups.') ?></p>
+        <div id="preview-people-review" class="d-none mb-3">
+            <h4><?= gettext('Review Person Matches') ?></h4>
+            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import ambiguous rows, add unique External Person IDs to the CSV and upload it again.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Matched Person') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-people-review-rows"></tbody>
+                </table>
+            </div>
+        </div>
         <?php endif; ?>
         <p class="d-none mb-0" id="preview-unresolved-groups"></p>
     </div>
