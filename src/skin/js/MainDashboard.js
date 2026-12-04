@@ -447,7 +447,7 @@ export function initializeMainDashboard() {
         data: "WeddingDate",
         render: (data, type, row) => {
           if (!data) return "";
-          const weddingDate = moment(data, ["MMMM D, YYYY", "MMMM D", "MM-DD-YYYY"]);
+          const weddingDate = moment(data, "MMMM D, YYYY", "en").locale(moment.locale());
           const thisYear = moment().year();
           const anniversaryThisYear = weddingDate.clone().year(thisYear);
           const today = moment().startOf("day");
@@ -483,7 +483,7 @@ export function initializeMainDashboard() {
               i18next.t("ago") +
               "</span>";
           }
-          return data + '<div class="small lh-1 mt-1">' + badge + "</div>";
+          return weddingDate.format("LL") + '<div class="small lh-1 mt-1">' + badge + "</div>";
         },
       },
     ],

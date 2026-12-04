@@ -216,7 +216,7 @@ function listPeople(Request $request, Response $response, array $args): Response
             $filterByClsId = gettext('Unassigned');
             $sMode = $filterByClsId;
         } else {
-            $filterByClsId = $option->getOptionName();
+            $filterByClsId = gettext($option->getOptionName());
             $sMode = $filterByClsId;
         }
     }
@@ -232,7 +232,7 @@ function listPeople(Request $request, Response $response, array $args): Response
             $filterByFmrId = gettext('Unassigned');
             $sMode = $filterByFmrId;
         } else {
-            $filterByFmrId = $option->getOptionName();
+            $filterByFmrId = gettext($option->getOptionName());
             $sMode = $filterByFmrId;
         }
     }
