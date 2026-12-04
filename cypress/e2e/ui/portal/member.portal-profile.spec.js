@@ -111,13 +111,18 @@ describe("Member Portal — Profile", () => {
         // decodes to nothing and shows as a broken image. naturalWidth is what
         // tells a loaded photo from a broken one.
         //
-        // The file read from is somebody else's fixture and is only ever read;
-        // Lena's own file is restored by the after() hook.
+        // The upload bytes are Lena's own photo, captured in before() and written
+        // to a scratch file here. No seeded photo can be read by path as the
+        // donor: serving one (Samantha's 102.png included) adopts it under its
+        // owner's GUID and removes the legacy name (#10195), so an earlier spec
+        // in this shard may already have renamed the file away. Lena's own file
+        // is restored by the after() hook.
+        cy.writeFile("cypress/downloads/portal-photo-upload.png", lenaPhoto, null);
         login();
         cy.visit("/portal/profile/edit");
         cy.get("#portal-photo-button").click();
         cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
-        cy.get(".uppy-Dashboard-input").first().selectFile("cypress/data/images/people/102.png", { force: true });
+        cy.get(".uppy-Dashboard-input").first().selectFile("cypress/downloads/portal-photo-upload.png", { force: true });
         cy.get(".uppy-DashboardContent-save", { timeout: 10000 }).should("not.be.disabled").click();
         cy.get(".uppy-StatusBar-actionBtn--upload", { timeout: 10000 }).click();
 
