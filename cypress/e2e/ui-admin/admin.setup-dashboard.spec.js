@@ -81,6 +81,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     });
 
     it("should show an upfront warning (no API call) when the database already has data", () => {
+        cy.freshAdminFormLogin();
         cy.visit("/admin/setup");
         cy.get('#setupChoiceImport a[href$="/admin/import"]').should("be.visible");
 
