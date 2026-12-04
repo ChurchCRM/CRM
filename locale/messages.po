@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 03:38+0000\n"
+"POT-Creation-Date: 2026-12-04 07:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -830,6 +830,9 @@ msgstr ""
 msgid "A selected fund was removed. Map the funds again before importing."
 msgstr ""
 
+msgid "A selected person is unavailable. Choose another person."
+msgstr ""
+
 msgid "A shared email address can't be used to sign in to the member portal"
 msgstr ""
 
@@ -1273,6 +1276,9 @@ msgid "Add or edit items donated for fundraising events"
 msgstr ""
 
 msgid "Add people and families"
+msgstr ""
+
+msgid "Add people to groups from a CSV with one membership per row."
 msgstr ""
 
 msgid "Add people to the cart before adding them as volunteers"
@@ -1864,6 +1870,9 @@ msgstr ""
 msgid "Anonymous Telemetry"
 msgstr ""
 
+msgid "Another group import is running. Please try again."
+msgstr ""
+
 msgid "Another ministry"
 msgstr ""
 
@@ -2390,6 +2399,9 @@ msgstr ""
 msgid "Back to Login"
 msgstr ""
 
+msgid "Back to Mapping"
+msgstr ""
+
 msgid "Back to Menu"
 msgstr ""
 
@@ -2400,6 +2412,9 @@ msgid "Back to Occurrences"
 msgstr ""
 
 msgid "Back to People Dashboard"
+msgstr ""
+
+msgid "Back to People Matching"
 msgstr ""
 
 msgid "Back to Person"
@@ -2835,6 +2850,9 @@ msgid "CSV Individual Records"
 msgstr ""
 
 msgid "CSV Record"
+msgstr ""
+
+msgid "CSV Row"
 msgstr ""
 
 #, php-format
@@ -3518,6 +3536,9 @@ msgid "Choose an existing family or skip CSV record %d."
 msgstr ""
 
 msgid "Choose an existing fund or create one for each source value."
+msgstr ""
+
+msgid "Choose an existing person for each row you want to include. Leave a selection blank to skip that row."
 msgstr ""
 
 msgid "Choose an existing person property for Do Not Email."
@@ -4507,6 +4528,9 @@ msgid "Create Fund"
 msgstr ""
 
 msgid "Create Fundraiser"
+msgstr ""
+
+msgid "Create Group"
 msgstr ""
 
 msgid "Create Group + ADD Cart"
@@ -5689,6 +5713,9 @@ msgstr ""
 msgid "Each default volunteer must name a person"
 msgstr ""
 
+msgid "Each group uses its default role when the role is blank or missing from its role list."
+msgstr ""
+
 msgid "Each message is recorded in the person's email history."
 msgstr ""
 
@@ -6724,7 +6751,13 @@ msgstr ""
 msgid "Existing Family"
 msgstr ""
 
+msgid "Existing Group"
+msgstr ""
+
 msgid "Existing Group Properties"
+msgstr ""
+
+msgid "Existing Memberships Skipped"
 msgstr ""
 
 msgid "Existing Options"
@@ -8492,6 +8525,9 @@ msgstr ""
 msgid "Group Type"
 msgstr ""
 
+msgid "Group Type for New Groups"
+msgstr ""
+
 msgid "Group Types"
 msgstr ""
 
@@ -8556,6 +8592,12 @@ msgid "Grouped by Family"
 msgstr ""
 
 msgid "Groups"
+msgstr ""
+
+msgid "Groups Created"
+msgstr ""
+
+msgid "Groups to Create"
 msgstr ""
 
 #. Context: countries
@@ -9073,6 +9115,9 @@ msgstr ""
 msgid "Import Finance Records"
 msgstr ""
 
+msgid "Import Group Rosters"
+msgstr ""
+
 msgid "Import People"
 msgstr ""
 
@@ -9125,9 +9170,6 @@ msgid "Imported payments will appear on their families as undeposited giving."
 msgstr ""
 
 msgid "Importing demo data..."
-msgstr ""
-
-msgid "Importing..."
 msgstr ""
 
 msgid "In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views."
@@ -9186,6 +9228,9 @@ msgid "Include only these classifications in the directory, comma separated"
 msgstr ""
 
 msgid "Include payment memos: I reviewed them as suitable for the donor."
+msgstr ""
+
+msgid "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one."
 msgstr ""
 
 msgid "Include this family in the download"
@@ -10582,7 +10627,19 @@ msgstr ""
 msgid "Map columns"
 msgstr ""
 
+msgid "Map each import field to one CSV column."
+msgstr ""
+
 msgid "Map funds"
+msgstr ""
+
+msgid "Map the first and last name columns before previewing groups."
+msgstr ""
+
+msgid "Map the group and person columns to continue."
+msgstr ""
+
+msgid "Map the group and person columns. ChurchCRM checks External Person ID first, then the exact first and last name."
 msgstr ""
 
 msgid "Map to Field"
@@ -10618,6 +10675,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Martinique"
+msgstr ""
+
+msgid "Match People"
 msgstr ""
 
 msgid "Match each column, family and fund to what you have in ChurchCRM."
@@ -10858,6 +10918,12 @@ msgid "Membership not found"
 msgstr ""
 
 msgid "Memberships"
+msgstr ""
+
+msgid "Memberships Added"
+msgstr ""
+
+msgid "Memberships to Add"
 msgstr ""
 
 msgid "Memo"
@@ -13402,6 +13468,9 @@ msgstr ""
 msgid "Person Listing"
 msgstr ""
 
+msgid "Person Match Value"
+msgstr ""
+
 msgid "Person Name"
 msgstr ""
 
@@ -14815,6 +14884,9 @@ msgstr ""
 msgid "Resetting..."
 msgstr ""
 
+msgid "Resolve Unmatched People"
+msgstr ""
+
 msgid "Response recorded"
 msgstr ""
 
@@ -14959,6 +15031,9 @@ msgstr ""
 msgid "Review the files below and delete them to improve security."
 msgstr ""
 
+msgid "Review the group import preview before importing."
+msgstr ""
+
 msgid "Review the plugin files on disk before enabling. Unverified plugins run with the same permissions as approved plugins."
 msgstr ""
 
@@ -15031,6 +15106,18 @@ msgid "Rows per page"
 msgstr ""
 
 msgid "Rows shown per page in every table and dashboard card. Takes effect on next page load."
+msgstr ""
+
+msgid "Rows to skip because no person was matched: {{rows}}"
+msgstr ""
+
+msgid "Rows with Unmatched People"
+msgstr ""
+
+msgid "Rows with Unresolved Groups"
+msgstr ""
+
+msgid "Rows with unresolved groups: {{rows}}"
 msgstr ""
 
 msgid "Run"
@@ -15591,6 +15678,9 @@ msgstr ""
 msgid "Select State"
 msgstr ""
 
+msgid "Select a Group Type"
+msgstr ""
+
 msgid "Select a backup file and click Restore Database."
 msgstr ""
 
@@ -15615,7 +15705,16 @@ msgstr ""
 msgid "Select a person"
 msgstr ""
 
+msgid "Select a person for row {{row}}"
+msgstr ""
+
+msgid "Select a type for the new groups."
+msgstr ""
+
 msgid "Select a valid deposit."
+msgstr ""
+
+msgid "Select a valid group type."
 msgstr ""
 
 msgid "Select an event type…"
@@ -15842,6 +15941,9 @@ msgid "Sent on install and upgrade: approved plugin IDs, which are active, and a
 msgstr ""
 
 msgid "Sep"
+msgstr ""
+
+msgid "Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list."
 msgstr ""
 
 msgid "Separate production, demo, and test installs"
@@ -18474,6 +18576,9 @@ msgstr ""
 msgid "This import changed in another tab. Review the current step before continuing."
 msgstr ""
 
+msgid "This import will create no groups."
+msgstr ""
+
 msgid "This installation has no calendars yet."
 msgstr ""
 
@@ -20088,6 +20193,9 @@ msgstr ""
 msgid "View Group"
 msgstr ""
 
+msgid "View Groups"
+msgstr ""
+
 msgid "View Payment"
 msgstr ""
 
@@ -20640,6 +20748,9 @@ msgid "When enabled, hides the latitude/longitude fields in the Family Editor. G
 msgstr ""
 
 msgid "When someone puts you on a team, or you sign up yourself, it will show up here."
+msgstr ""
+
+msgid "When the file contains groups, the import reuses people by External Person ID, or by exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name."
 msgstr ""
 
 msgid "Where"
