@@ -75,6 +75,8 @@ A behavior spec creates, changes, reads and deletes records through the API or t
 - a dedicated schema spec: columns, UNIQUE keys, foreign keys and their ON DELETE rules, enum domains, migrations (`private.volunteer.setup.spec.js` for Volunteer v2). A constraint test goes in such a spec, not in a behavior spec
 - a deterministic fixture or reset utility that does not stand in for the rule under test: a named function in `cypress/support/` for a state no route writes, or for time passing (`member-sign-in-fixtures.js`: a passkey, a grant's last day, an expired link). It passes its own file, `cy.dbQuery(sql, params, { fixture: "cypress/support/<file>.js" })`
 
+To request pages while a database rebuild is in flight, pause it with the `rebuild:*` tasks (`cypress/e2e/new-system/06-start-fresh.spec.js`) and run `rebuild:resume` in `afterEach`.
+
 Settings go through `cy.setSystemConfig()` (the admin API checks them); capture with `cy.getSystemConfig()` and put back with `cy.restoreSystemConfig()`. An x-api-key request answers with its own session cookie, so a step between a sign-in and the pages it opens runs in `inOwnCookieJar()` (`cypress/support/cookie-jar.js`).
 
 ```js

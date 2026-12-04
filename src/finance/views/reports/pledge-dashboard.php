@@ -270,9 +270,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                 ?>
                                 <tr>
                                     <td class="fw-bold">
-                                        <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family['family_id'] ?>">
+                                        <?php if ($family['family_id'] !== null): ?>
+                                        <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= (int) $family['family_id'] ?>">
                                             <?= InputUtils::escapeHTML($family['family_name']) ?>
                                         </a>
+                                        <?php else: ?>
+                                        <?= InputUtils::escapeHTML($family['family_name']) ?>
+                                        <?php endif; ?>
                                     </td>
                                     <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')): ?>
                                     <td class="text-body-secondary small">

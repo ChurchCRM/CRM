@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
@@ -28,6 +29,11 @@ class DepositReportService
      * Null when the deposit does not exist or holds no payments.
      */
     public static function report(int $depositId): ?array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): ?array => self::buildReport($depositId));
+    }
+
+    private static function buildReport(int $depositId): ?array
     {
         $deposit = $depositId > 0 ? DepositQuery::create()->findPk($depositId) : null;
         if ($deposit === null) {
@@ -101,8 +107,8 @@ class DepositReportService
             'other_total' => $otherCents !== 0 ? self::money($otherCents) : '',
             'funds' => $funds,
             'bill_counts' => SystemConfig::getBooleanValue('bDisplayBillCounts'),
-            'coins' => ['0.01', '0.05', '0.10', '0.25', '0.50', '1.00'],
-            'bills' => ['$1', '$2', '$5', '$10', '$20', '$50', '$100'],
+            'coins' => array_map(static fn (float $coin): string => CurrencyFormatter::format($coin), [0.01, 0.05, 0.10, 0.25, 0.50, 1.00]),
+            'bills' => array_map(static fn (int $bill): string => CurrencyFormatter::format($bill, 0), [1, 2, 5, 10, 20, 50, 100]),
             'ticket' => self::ticket($date, $groups, $byMethod['CASH'], self::money($byMethod['CASH'] + $byMethod['CHECK']), $itemCount),
         ];
     }

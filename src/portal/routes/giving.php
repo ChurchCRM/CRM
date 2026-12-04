@@ -93,9 +93,8 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         $statements = [GivingStatementService::emptyStatement($family, $isHousehold ? $family->getName() : $actor->getFullName())];
     }
 
-    $data = GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd']);
     $fileLabel = GivingStatementService::fileLabel($year, $family->getName());
 
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', $data);
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd']));
     return PdfResponse::create($response, $pdf, $fileLabel);
 });

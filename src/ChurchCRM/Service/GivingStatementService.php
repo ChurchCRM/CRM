@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
@@ -168,6 +169,11 @@ class GivingStatementService
      */
     public static function families(array $groups, bool $withEnvelope = false): array
     {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope));
+    }
+
+    private static function buildFamilies(array $groups, bool $withEnvelope): array
+    {
         $families = [];
         foreach ($groups as $payments) {
             $family = $payments[0]->getFamily();
@@ -202,6 +208,11 @@ class GivingStatementService
      * A statement with no gifts, for a family whose year has none.
      */
     public static function emptyStatement(Family $family, string $salutation): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildEmptyStatement($family, $salutation));
+    }
+
+    private static function buildEmptyStatement(Family $family, string $salutation): array
     {
         return [
             'salutation' => $salutation,
@@ -587,6 +598,11 @@ class GivingStatementService
     }
 
     public static function canadianDocument(array $input): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCanadianDocument($input));
+    }
+
+    private static function buildCanadianDocument(array $input): array
     {
         $options = self::canadianOptions($input);
         foreach (['donorNames', 'donorVerified', 'mixedDonors'] as $key) {

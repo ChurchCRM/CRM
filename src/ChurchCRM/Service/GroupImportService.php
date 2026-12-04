@@ -44,7 +44,7 @@ final class GroupImportService
         $statement = $connection->prepare('SELECT GET_LOCK(?, 5)');
         $statement->execute([self::LOCK_NAME]);
         if ((int) $statement->fetchColumn() !== 1) {
-            throw new DomainException(gettext('Another group import is running. Please try again.'));
+            throw new DomainException(gettext('Another import is running. Please try again.'));
         }
     }
 

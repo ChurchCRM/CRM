@@ -55,7 +55,7 @@ $app->group('/reports/family-pledge-summary', function (RouteCollectorProxy $gro
         }
 
         $fy = FiscalYearUtils::getFiscalYearDatesById($fiscalYearId);
-        $pdf = (new MpdfRenderer())->renderToString('family-pledge-summary', $report + [
+        $pdf = (new MpdfRenderer())->renderToString('family-pledge-summary', fn (): array => $report + [
             'fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($fiscalYearId),
             'date_range' => DateTimeUtils::formatDate($fy['startDate']) . ' – ' . DateTimeUtils::formatDate($fy['endDate']),
         ]);
