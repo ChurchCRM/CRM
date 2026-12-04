@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 // The audit log's snapshots carry each row's id, which no other endpoint exposes.
 describe("Office pledge entry through PledgeWriter", () => {
     const date = "2024-08-05";
@@ -52,6 +54,26 @@ describe("Office pledge entry through PledgeWriter", () => {
                     expect(edited[3]).to.be.a("number").and.not.equal(original[2]);
                     expect(update.after.find((row) => row.fundId === 1).amount).to.equal(150);
                 });
+            });
+        });
+    });
+
+    it("leaves one complete split and a matching audit trail when two edits of a pledge arrive at once", () => {
+        record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
+            cy.readEnv("admin.api.key").then((apiKey) => {
+                cy.task("pledgeGroup:concurrentEdits", {
+                    groupKey: key,
+                    url: absoluteUrl(`/api/payments/${encodeURIComponent(key)}`),
+                    apiKey,
+                    bodies: [pledge(split(["1", 150], ["3", 40])), pledge(split(["1", 160], ["3", 30]))],
+                }).should("deep.equal", [200, 200]);
+            });
+
+            history(key).then((entries) => {
+                expect(entries.map((entry) => entry.action)).to.deep.equal(["pledge.create", "pledge.update", "pledge.update"]);
+                expect(entries[2].before).to.deep.equal(entries[1].after);
+                const funds = entries[2].after.map((row) => row.fundId);
+                expect(funds).to.have.members([1, 3]).and.have.length(2);
             });
         });
     });

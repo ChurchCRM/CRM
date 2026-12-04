@@ -111,7 +111,7 @@ final class PledgeWriter
         /** @var Pledge[] $added */
         $added = [];
         $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
-            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find($con);
+            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($existing->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
             }

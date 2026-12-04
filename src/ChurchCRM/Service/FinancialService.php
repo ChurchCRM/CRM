@@ -404,7 +404,7 @@ class FinancialService
         $con->transaction(function () use ($payment, $groupKey, $con): void {
             $input = PledgeGroupInput::fromPayload($payment);
             // A pledge with a period but no per-installment amounts (an imported one) keeps its period.
-            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->findOne($con);
+            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->findOne($con);
             if ($existing !== null && $input->firstInstallment === null && $input->type === Pledge::TYPE_PLEDGE
                 && $existing->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $existing->getInstallmentAmount() === null) {
                 $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');
