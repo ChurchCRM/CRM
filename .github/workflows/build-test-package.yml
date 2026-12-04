@@ -103,8 +103,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Concurrency budget: one run holds at most 7 of the organization's 20 job slots
-  # (6 Cypress shards and the setup wizard), so two runs fit beside the small automations.
+  # Concurrency budget: one run holds at most 8 of the organization's 20 job slots
+  # (6 Cypress shards, the setup wizard and Semgrep), so two runs fit beside the small automations.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
@@ -345,6 +345,49 @@ jobs:
     - name: Stop Docker
       if: always()
       run: npm run docker:ci:new-system:down
+
+  # Semgrep lives here instead of its own workflow (Actions audit item 4):
+  # security-analysis.yml keeps only the weekly scheduled scan and manual
+  # dispatches, so a PR no longer starts a second workflow run for one job.
+  semgrep:
+    name: 'Semgrep (PHP/JS/Config)'
+    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Semgrep
+        run: pip install semgrep
+      - name: Test local PHP XSS rule
+        run: semgrep --test .semgrep/
+      - name: Run Semgrep
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/owasp-top-ten \
+            --config p/php \
+            --config .semgrep/echoed-request.yml \
+            --config .semgrep/twig-templates.yml \
+            --exclude-rule php.lang.security.injection.echoed-request.echoed-request \
+            --exclude-rule generic.html-templates.security.var-in-href.var-in-href \
+            --exclude-rule generic.html-templates.security.var-in-script-tag.var-in-script-tag \
+            --exclude-rule dockerfile.security.last-user-is-root.last-user-is-root \
+            --exclude .semgrep/echoed-request.php \
+            --sarif \
+            --output semgrep.sarif \
+            --error
+        continue-on-error: true
+      - name: Upload Semgrep results to GitHub Security tab
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+          wait-for-processing: true
 
   test-summary:
     needs: [build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]

@@ -53,6 +53,27 @@ function check(needs, localePR) {
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
 }
 
+function sleep(ms) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+// The overview is informational, but its GitHub API reads run in the gating
+// summary job: one transient 5xx from `gh api` failed master run 47235608098
+// even though every required test group had passed. Retry a failed read with
+// backoff before giving up; a persistent failure still throws.
+function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
+    let lastError;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+        try {
+            return fn();
+        } catch (err) {
+            lastError = err;
+            if (attempt < attempts) sleepFn(delayMs * attempt);
+        }
+    }
+    throw lastError;
+}
+
 function main() {
     if (process.argv[2] === 'check') {
         const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true');
@@ -61,7 +82,7 @@ function main() {
         return;
     }
     const repo = `/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-    const read = (endpoint, key) => JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', `${repo}${endpoint}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flatMap(page => page[key]);
+    const read = (endpoint, key) => retrySync(() => JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', `${repo}${endpoint}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flatMap(page => page[key]));
     const jobs = read(`/attempts/${process.env.GITHUB_RUN_ATTEMPT}/jobs?per_page=100`, 'jobs');
     const artifacts = read('/artifacts?per_page=100', 'artifacts');
     const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
@@ -69,4 +90,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { render, check };
+module.exports = { render, check, retrySync };
