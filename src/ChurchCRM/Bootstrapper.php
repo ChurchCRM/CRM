@@ -14,6 +14,7 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
 use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
@@ -479,10 +480,14 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+            // The schema's GUID default is only a portable fallback; give the seeded admin a CSPRNG GUID.
+            $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([Uuid::uuid4()->toString()]);
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
                 SystemConfig::setValue('sSetupLocale', $setupLocale, true);
+                // The first sign-in otherwise takes the browser's language over the one just chosen.
+                UserService::saveLocale(1, $setupLocale);
             }
 
             $version->setUpdateEnd(new \DateTime());
@@ -634,7 +639,7 @@ class Bootstrapper
                 $rootPath = standaloneRootPath();
             }
             if (str_starts_with($reportReason ?? '', 'database_')) {
-                $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '">' . gettext('How to fix database connection problems') . '</a>';
+                $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '" target="_blank" rel="noopener noreferrer">' . gettext('How to fix database connection problems') . '</a>';
             }
             $title = gettext($header);
             $content = '<div class="alert alert-danger mb-0" role="alert">' . $message . '</div>';

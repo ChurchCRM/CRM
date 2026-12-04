@@ -467,7 +467,7 @@ window.CRM.groups = {
     }),
   addGroup: (callbackM) => {
     window.CRM.promptAction(
-      i18next.t("Add A Group Name"),
+      i18next.t("Add a Group Name"),
       (result) => {
         if (!result) {
           return;
@@ -691,7 +691,6 @@ window.CRM.dashboard = {
 // `buildActionMenu()` owns the dropdown scaffold and all escaping; the three
 // entity renderers below only describe their item lists. Wrapped in an IIFE so
 // the shared cart-item helper stays private to this block.
-// `.agents/skills/churchcrm/table-action-menu.md` documents the markup emitted here.
 // ─────────────────────────────────────────────────────────────────────────────
 (function setupActionMenuBuilders() {
   /**

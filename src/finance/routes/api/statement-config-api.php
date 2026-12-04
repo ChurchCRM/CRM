@@ -22,7 +22,6 @@ $allowedKeys = [
     'sGivingStatementClosing',
     'sGivingStatementQuestions',
     'sTaxSigner',
-    'sChurchTaxId',
     'sCharityLegalName',
     'sCharityRegisteredAddress',
     'sCharityRegistrationNumber',

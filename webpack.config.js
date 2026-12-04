@@ -102,6 +102,7 @@ module.exports = {
     backup: './webpack/backup',
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
+    'finance-import': './webpack/finance-import',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
@@ -113,7 +114,6 @@ module.exports = {
     // Admin → Convert Volunteer Opportunities (#10606).
     // Shared note / Why Came modal on the person and family views.
     'note-why-came-modal': './webpack/note-why-came-modal.ts',
-    'get-started': './webpack/get-started',
     'church-info': './webpack/church-info',
     'report-settings': './webpack/report-settings',
     'email-settings': './webpack/email-settings',

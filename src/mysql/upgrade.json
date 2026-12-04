@@ -171,7 +171,10 @@
     "scripts": [
       "/mysql/upgrade/7.9.0-drop-fam-email.sql",
       "/mysql/upgrade/7.9.0-person-external-id.sql",
-      "/mysql/upgrade/7.9.0-family-external-id.sql"
+      "/mysql/upgrade/7.9.0-family-external-id.sql",
+      "/mysql/upgrade/7.9.0-user-sundayschool-dates.sql",
+      "/mysql/upgrade/7.9.0-finance-import-receipts.sql",
+      "/mysql/upgrade/7.9.0-person-family-guids.php"
     ],
     "dbVersion": "7.9.0"
   }

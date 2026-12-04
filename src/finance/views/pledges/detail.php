@@ -139,6 +139,8 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
         <div><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['firstInstallment'])) ?> – <?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['lastInstallment'])) ?></div>
         <div><?= gettext('Reports and reminders use the full commitment shown above. The remaining balance is not an overdue installment calculation.') ?></div>
     </div>
+    <?php elseif ($isPledge && $pledge['lastInstallment'] !== null): ?>
+    <p><?= gettext('Pledge End') ?> <strong><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['lastInstallment'])) ?></strong></p>
     <?php endif; ?>
 
     <!-- Fund Breakdown Card -->

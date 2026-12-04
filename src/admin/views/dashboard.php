@@ -1,8 +1,15 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Service\AdminService;
 use ChurchCRM\Service\AppIntegrityService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\InputUtils;
 
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -27,10 +34,14 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
 
 ?>
 
-<!-- Load admin dashboard CSS -->
-<link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/admin-dashboard.min.css') ?>">
 
 <div class="container-fluid">
+    <?php
+    $dashboardSwitchActive = 'admin';
+    include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php';
+    include SystemURLs::getDocumentRoot() . '/Include/partials/setup-data-banner.php';
+    ?>
+
     <?php if ($hasURLError): ?>
     <!-- Configuration URL Error Alert -->
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -160,7 +171,7 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
                 <i class="fa-solid fa-right-to-bracket fa-2x"></i>
             </div>
             <div class="flex-grow-1">
-                <h4 class="alert-heading mb-2"><?= gettext('Member sign-in is off') ?></h4>
+                <h4 class="alert-heading mb-2"><?= gettext('Member sign-in is off.') ?></h4>
                 <p class="mb-2">
                     <?= sprintf(gettext('People who used to sign in to the Member Portal: %d'), (int) $formerPortalAccounts) ?>.
                     <?= gettext('Their old logins were removed by the upgrade. Turn on member sign-in so they can sign in with their own email.') ?>
@@ -186,18 +197,36 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
 
 <?php
 $root = SystemURLs::getRootPath();
+
+PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
+$activePlugins = array_column(array_filter(PluginManager::getAllPlugins(), static fn (array $plugin): bool => $plugin['isActive']), 'name');
+
+$counts = [
+    [gettext('Users'), $userStats['total'], '/admin/system/users', 'fa-user-shield', 'bg-primary'],
+    [gettext('Locked'), $userStats['locked'], '/admin/system/users', 'fa-lock', 'bg-warning'],
+    [gettext('2FA Enabled'), $userStats['twoFactor'], '/admin/system/users', 'fa-shield-halved', 'bg-success'],
+];
+$address = implode(', ', array_filter(array_map([SystemConfig::class, 'getValue'], ['sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip'])));
+$today = DateTimeUtils::getToday();
+// title => [edit path, [label => value]]
+$summaries = [
+    gettext('Church Information') => ['/admin/system/church-info', [
+        gettext('Name') => SystemConfig::getValue('sChurchName'),
+        gettext('Address') => $address,
+        gettext('Phone') => SystemConfig::getValue('sChurchPhone'),
+        gettext('Email') => SystemConfig::getValue('sChurchEmail'),
+    ]],
+    gettext('Localization & Formats') => ['/admin/system/localization', [
+        gettext('Language') => (new LocaleInfo(SystemConfig::getValue('sLanguage'), null))->getName(),
+        gettext('Time Zone') => SystemConfig::getValue('sTimeZone'),
+        gettext('Date') => $today->format(SystemConfig::getValue('sDateFormatLong')),
+        gettext('Currency') => CurrencyFormatter::format(1234.56),
+    ]],
+];
 // [label, path, icon, description]
 $taskGroups = [
-    gettext('Church setup') => [
-        [gettext('Church Information'), '/admin/system/church-info', 'fa-church', gettext('Name, address, contact details')],
-        [gettext('Localization & Formats'), '/admin/system/localization', 'fa-globe', gettext('Language, time zone, date & phone formats')],
-        [gettext('Configure Email'), '/admin/email', 'fa-envelope', gettext('SMTP server for sending emails')],
-        [gettext('Add Your Data'), '/admin/get-started', 'fa-users', gettext('Import, restore, or enter manually')],
-        [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on', ''],
-        [gettext('Plugins'), '/plugins/management', 'fa-plug', gettext('MailChimp, backups, and more')],
-    ],
     gettext('Database') => [
-        [gettext('Backup Database'), '/admin/system/backup', 'fa-download', ''],
+        [gettext('Back Up Database'), '/admin/system/backup', 'fa-download', ''],
         [gettext('Restore Database'), '/admin/system/restore', 'fa-upload text-warning', gettext('Restore from a backup file. Erases existing data.')],
         [gettext('Reset Database'), '/admin/system/reset', 'fa-triangle-exclamation text-danger', gettext('Clear all data and start fresh. Cannot be undone.')],
     ],
@@ -207,70 +236,77 @@ $taskGroups = [
     ],
 ];
 $statusRows = [
-    [gettext('File Integrity'), '/admin/system/debug#debug-integrity', $integrityPassed, gettext('OK'), gettext('Failed')],
-    [gettext('Orphaned Files'), '/admin/system/orphaned-files', !$hasOrphanedFiles, gettext('None'), count($orphanedFiles) . ' ' . gettext('found')],
-    [gettext('Configuration'), '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
+    [gettext('Email'), $root . '/admin/email', $hasEmail, gettext('OK'), gettext('Not set up')],
+    ['HTTPS', SystemURLs::attributed('https://docs.churchcrm.io/installation/ssl-https', 'admin_health_https'), $hasHttps, gettext('OK'), gettext('Off')],
+    [gettext('Admin Contact'), $root . '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(), $adminHasEmail, gettext('OK'), gettext('No email')],
+    [gettext('File Integrity'), $root . '/admin/system/debug#debug-integrity', $integrityPassed, gettext('OK'), gettext('Failed')],
+    [gettext('Orphaned Files'), $root . '/admin/system/orphaned-files', !$hasOrphanedFiles, gettext('None'), count($orphanedFiles) . ' ' . gettext('found')],
+    [gettext('Configuration'), $root . '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
 ];
 ?>
+    <div class="row row-cards mb-3 g-2" id="admin-counts">
+        <?php foreach ($counts as [$label, $count, $path, $icon, $colour]): ?>
+        <div class="col-12 col-sm-4">
+            <a href="<?= $root . $path ?>" class="card card-sm card-link card-link-pop text-decoration-none">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="<?= $colour ?> text-white avatar rounded-circle">
+                                <i class="fa-solid <?= $icon ?> icon"></i>
+                            </span>
+                        </div>
+                        <div class="col">
+                            <div class="fw-medium text-body"><?= InputUtils::escapeHTML((string) $count) ?></div>
+                            <div class="text-body-secondary"><?= $label ?></div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
     <div class="row">
         <div class="col-lg-8">
-            <?php if (!$allDone): ?>
-            <div class="card shadow-sm border-0 mb-4 setup-progress-card">
-                <div class="card-status-top bg-primary"></div>
-                <div class="card-header py-2 d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0">
-                        <i class="fa-solid fa-list-check me-1"></i> <?= gettext('Setup Progress') ?>
-                    </h5>
-                    <small class="text-secondary"><?= $completedSteps ?>/<?= $totalSteps ?> <?= gettext('complete') ?></small>
-                </div>
-                <div class="card-body p-0">
-                    <!-- Progress bar -->
-                    <div class="progress admin-progress-thin">
-                        <div class="progress-bar bg-success" role="progressbar"
-                             style="width: <?= round(($completedSteps / $totalSteps) * 100) ?>%"
-                             aria-valuenow="<?= round(($completedSteps / $totalSteps) * 100) ?>"
-                             aria-valuemin="0"
-                             aria-valuemax="100"></div>
+            <div class="row">
+                <?php foreach ($summaries as $title => [$path, $rows]): ?>
+                <div class="col-md-6">
+                    <div class="card mb-4 admin-summary">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="card-title"><?= $title ?></h3>
+                            <a href="<?= $root . $path ?>" class="ms-auto"><?= gettext('Edit') ?></a>
+                        </div>
+                        <dl class="card-body row mb-0">
+                            <?php foreach ($rows as $label => $value): ?>
+                            <dt class="col-4 text-body-secondary fw-normal"><?= $label ?></dt>
+                            <dd class="col-8"><?= InputUtils::escapeHTML($value === '' ? '—' : $value) ?></dd>
+                            <?php endforeach; ?>
+                        </dl>
                     </div>
-                    <ul class="list-group list-group-flush">
-                        <?php foreach ($setupChecklist as $step): ?>
-                        <li class="list-group-item px-3 py-2">
-                            <div class="d-flex align-items-center">
-                                <div class="me-3 admin-step-icon-box">
-                                    <?php if ($step['done']): ?>
-                                        <i class="fa-solid fa-circle-check text-success"></i>
-                                    <?php else: ?>
-                                        <i class="fa-regular fa-circle text-body-secondary"></i>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="flex-grow-1 <?= $step['done'] ? 'text-body-secondary' : '' ?>">
-                                    <span class="fw-semibold <?= $step['done'] ? '' : 'text-body' ?> fs-4">
-                                        <?= $step['label'] ?>
-                                    </span>
-                                    <?php if (!$step['done']): ?>
-                                        <br><small class="text-body-secondary"><?= $step['desc'] ?></small>
-                                    <?php endif; ?>
-                                </div>
-                                <?php if (!$step['done']): ?>
-                                <a href="<?= $step['link'] ?>" <?= strpos($step['link'], 'http') === 0 ? 'target="_blank"' : '' ?> class="btn btn-sm btn-outline-primary ms-3 flex-shrink-0">
-                                    <?= gettext('Set up') ?> <i class="fa-solid fa-arrow-right fa-xs ms-1"></i>
-                                </a>
-                                <?php endif; ?>
-                            </div>
-                        </li>
-                        <?php endforeach; ?>
-                    </ul>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="card mb-4" id="admin-plugins">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title"><?= gettext('Plugins') ?></h3>
+                    <a href="<?= $root ?>/plugins/management" class="ms-auto"><?= gettext('Manage') ?></a>
+                </div>
+                <div class="card-body">
+                    <?php foreach ($activePlugins as $name): ?>
+                        <span class="badge bg-primary-lt me-1"><?= InputUtils::escapeHTML($name) ?></span>
+                    <?php endforeach; ?>
+                    <?php if ($activePlugins === []): ?>
+                        <span class="text-body-secondary"><?= gettext('None') ?></span>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php endif; ?>
 
-            <?php $columns = array_chunk($taskGroups, 1, true); ?>
             <div class="row">
-                <?php foreach ([$columns[0], $columns[1] + $columns[2]] as $column): ?>
+                <?php foreach ($taskGroups as $groupTitle => $tasks): ?>
                 <div class="col-md-6">
-                    <?php foreach ($column as $groupTitle => $tasks): ?>
                     <div class="card mb-4 admin-task-group">
-                        <div class="card-header py-2"><h5 class="mb-0"><?= $groupTitle ?></h5></div>
+                        <div class="card-header"><h3 class="card-title"><?= $groupTitle ?></h3></div>
                         <div class="list-group list-group-flush">
                             <?php foreach ($tasks as [$label, $path, $icon, $description]): ?>
                             <a href="<?= $root . $path ?>" class="list-group-item list-group-item-action d-flex align-items-start gap-3">
@@ -285,7 +321,6 @@ $statusRows = [
                             <?php endforeach; ?>
                         </div>
                     </div>
-                    <?php endforeach; ?>
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -294,16 +329,20 @@ $statusRows = [
         <div class="col-lg-4">
             <div class="card mb-4" id="system-status">
                 <div class="card-status-top <?= $healthStatus ? 'bg-success' : 'bg-warning' ?>"></div>
-                <div class="card-header py-2">
-                    <h5 class="mb-0"><i class="fa-solid fa-heart-pulse"></i> <?= gettext('System Health') ?></h5>
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fa-solid fa-heart-pulse"></i> <?= gettext('System Health') ?></h3>
                 </div>
                 <div class="list-group list-group-flush">
                     <?php foreach ($statusRows as [$label, $path, $ok, $okText, $badText]): ?>
-                    <a href="<?= $root . $path ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <a href="<?= InputUtils::escapeAttribute($path) ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"<?= str_starts_with($path, 'https://docs.') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
                         <span><?= $label ?></span>
                         <span class="badge <?= $ok ? 'bg-success-lt text-success' : 'bg-warning-lt text-warning' ?>"><?= $ok ? $okText : $badText ?></span>
                     </a>
                     <?php endforeach; ?>
+                    <a href="<?= $root ?>/admin/system/debug#telemetry" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" id="telemetry-status">
+                        <span><?= gettext('Share which pages are used') ?></span>
+                        <span class="badge bg-secondary-lt"><?= TelemetryService::capturesPageViews() ? gettext('On') : gettext('Off') ?></span>
+                    </a>
                 </div>
                 <div class="card-footer d-flex justify-content-between small">
                     <span class="text-body-secondary" id="latest-release">
@@ -316,12 +355,12 @@ $statusRows = [
             </div>
 
             <!-- Register Your Church Card -->
-            <div class="card shadow-sm border-0 mb-4">
+            <div class="card mb-4">
                 <div class="card-status-top bg-primary"></div>
-                <div class="card-header py-2">
-                    <h5 class="mb-0">
+                <div class="card-header">
+                    <h3 class="card-title">
                         <i class="fa-solid fa-handshake"></i> <?= gettext('Register Your Church') ?>
-                    </h5>
+                    </h3>
                 </div>
                 <div class="card-body">
                     <p class="small text-body-secondary mb-3"><?= gettext('Join the ChurchCRM community and help us improve by sharing your information. It takes less than a minute!') ?></p>

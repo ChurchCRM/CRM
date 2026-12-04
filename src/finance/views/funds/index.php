@@ -83,7 +83,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-md-3">
                     <label for="newFundName" class="form-label"><?= gettext('Name') ?> <span class="text-danger">*</span></label>
                     <input type="text" id="newFundName" class="form-control" maxlength="30"
-                           placeholder="<?= InputUtils::escapeAttribute(gettext('Fund name')) ?>">
+                           placeholder="<?= InputUtils::escapeAttribute(gettext('Fund Name')) ?>">
                 </div>
                 <div class="col-md-3">
                     <label for="newFundDesc" class="form-label"><?= gettext('Description') ?></label>

@@ -50,9 +50,9 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
      *     ),
      *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
-     *     @OA\Response(response=500, description="Database error"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=500, description="Database error")
      * )
      */
     $group->post('/', function (Request $request, Response $response, array $args): Response {

@@ -6,7 +6,7 @@ import { captureScreen, defineCapture } from '../support/capture';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
 import { uploadDemoPhoto } from '../support/photo';
 
-const KEVIN_THOMAS_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'kevin.thomas.jpg');
+const KEVIN_THOMAS_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'adult-male-2.jpg');
 
 test.describe('People & Families', () => {
   const peopleFamilyOverviewCapture = defineCapture({
