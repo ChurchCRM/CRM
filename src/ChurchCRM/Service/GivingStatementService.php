@@ -264,7 +264,7 @@ class GivingStatementService
                 $mailing = $family instanceof Family ? $family->getMailingAddressParts() : [];
                 $rows[] = [
                     $pledge->getFamId(),
-                    $family?->getName() ?? 'Unassigned',
+                    $family?->getName() ?? gettext('Anonymous'),
                     $mailing['Address1'] ?? '',
                     $mailing['Address2'] ?? '',
                     $mailing['City'] ?? '',
