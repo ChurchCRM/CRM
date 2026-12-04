@@ -137,6 +137,7 @@ module.exports = {
     'people-attendance-report': './webpack/people/attendance-report.js',
     'people-sign-in-email': './webpack/people/sign-in-email.ts',
     'people-status-mismatches': './webpack/people/status-mismatches.ts',
+    'people-address-suggestions': './webpack/people/address-suggestions',
     'people-custom-fields-editor': './webpack/people/custom-fields-editor',
     'email-history-modal': './webpack/people/email-history-modal',
     'email-delete-queue': './webpack/people/email-delete-queue',

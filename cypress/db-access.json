@@ -37,6 +37,10 @@
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
         },
+        "cypress/support/address-suggestion-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Address suggestions (#10273): only a live geocoding service writes a pending suggestion; no HTTP route takes one."
+        },
         "cypress/support/api-commands.js": {
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."

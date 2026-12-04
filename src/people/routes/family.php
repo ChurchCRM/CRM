@@ -11,11 +11,13 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -232,6 +234,11 @@ function viewFamily(Request $request, Response $response, array $args): Response
         })(),
         'taxYears' => [],
     ];
+
+    if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
+        $pageArgs['addressSuggestion'] = (new AddressSuggestionService())->pendingFor($family);
+        $pageArgs['addressSuggestionToken'] = CSRFUtils::generateToken();
+    }
 
     // Sign-in status under each member, for staff who edit records
     if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled() && SystemConfig::getBooleanValue('bMemberSignIn')) {

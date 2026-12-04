@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
@@ -365,8 +366,11 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     // ── Render ───────────────────────────────────────────────────────────────
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $mayEditAddress = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 
     $pageArgs = [
+        'addressSuggestion'      => $mayEditAddress ? (new AddressSuggestionService())->pendingFor($person) : null,
+        'addressSuggestionToken' => $mayEditAddress ? CSRFUtils::generateToken() : '',
         'sRootPath'              => SystemURLs::getRootPath(),
         'sPageTitle'             => $sPageTitle,
         'sPageSubtitle'          => $sPageSubtitle,
