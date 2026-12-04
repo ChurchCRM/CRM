@@ -17,6 +17,20 @@ form?.addEventListener("formdata", ({ formData }) => {
   }
 });
 
+const file = document.getElementById("finance-import-file");
+if (file) {
+  const dropzone = document.getElementById("dropzone");
+  const fileName = document.getElementById("finance-file-name");
+  for (const type of ["dragenter", "dragleave", "drop"]) {
+    file.addEventListener(type, () => dropzone.classList.toggle("dragover", type === "dragenter"));
+  }
+  file.addEventListener("change", () => {
+    if (file.files.length === 0) return;
+    fileName.textContent = file.files[0].name;
+    dropzone.classList.add("has-file");
+  });
+}
+
 if (commit) {
   for (const checkbox of form.querySelectorAll('#finance-duplicates input[type="checkbox"]')) {
     checkbox.addEventListener("change", () => {

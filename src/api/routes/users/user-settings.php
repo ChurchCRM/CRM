@@ -63,7 +63,7 @@ $app->group('/user/{userId:[0-9]+}/setting', function (RouteCollectorProxy $grou
             'ui.table.size' => '/^-?\d{1,4}$/',
             'ui.sidebar.folded' => '/^[01]$/',
             FirstWalkService::SETTING => FirstWalkService::VALUE_PATTERN,
-            'ui.landing' => '/^(people|groups|sundayschool|events|finance|deposits)$/',
+            'ui.landing' => '/^(people|groups|sundayschool|events|finance|deposits|admin)$/',
             'ui.dashboard.people.days' => '/^(7|14|30|60|90|180)$/',
             'ui.dashboard.finance.range' => '/^(days:(30|90|365)|fy|all)$/',
             UserSetting::SUNDAYSCHOOL_CLASS_HIDDEN_COLUMNS => '/^(' . $classColumn . '(,' . $classColumn . ')*)?$/',

@@ -5,7 +5,8 @@ const { test } = require('node:test');
 
 test('pull request CI runs the database regressions', () => {
     const quick = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
-    assert.match(quick.split('\n  lint:')[1].split('\n  build:')[0], /npm run test:php:integration/);
+    const job = quick.split('\n  build:')[1].split('\n  test-api-root:')[0];
+    assert.match(job, /npm run test:php:integration[\s\S]*npm run package/);
 });
 
 test('full CI runs the database regressions on MariaDB', () => {

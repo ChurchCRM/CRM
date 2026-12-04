@@ -171,9 +171,10 @@ function renderFinanceImport(Response $response, array $args): Response
 
     return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'finance-import.php', [
         'sPageTitle' => gettext('Import Finance Records'),
+        'sPageSubtitle' => gettext('Bring in pledges or giving history after your families are in ChurchCRM.'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
-            [gettext('Get Started'), '/admin/get-started'],
+            [gettext('Import Data'), '/admin/import'],
             [gettext('Import Finance Records')],
         ]),
         'step' => $step,
