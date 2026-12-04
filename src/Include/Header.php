@@ -160,7 +160,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               },
           ],
           'plugins' => $pluginsClientConfig ?: new stdClass(),
-          'bEnableGravatarPhotos' => $pluginsClientConfig['gravatar']['enabled'] ?? false,
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
