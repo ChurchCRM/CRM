@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
+use ChurchCRM\Service\PhotoGuidMigrationService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
@@ -279,6 +280,10 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
+
+        // A backup made before #12156 still names photos {id}.ext. Rename them to their GUID
+        // names now, or, for a database from before the GUID columns, in the upgrade that follows.
+        PhotoGuidMigrationService::runAfterRestore(Propel::getConnection());
     }
 
     /**
