@@ -163,10 +163,22 @@ class GivingStatementService
 
     /**
      * Payments in the run that are on no statement: no family and no person.
+     *
+     * @return Pledge[]
      */
+    public static function anonymousPayments(array $criteria): array
+    {
+        return iterator_to_array(self::anonymousQuery($criteria)->find());
+    }
+
     public static function anonymousPaymentCount(array $criteria): int
     {
-        return self::paymentQuery($criteria)->filterByFamId(null)->filterByPerId(null)->count();
+        return self::anonymousQuery($criteria)->count();
+    }
+
+    private static function anonymousQuery(array $criteria): PledgeQuery
+    {
+        return self::paymentQuery($criteria)->filterByFamId(null)->filterByPerId(null);
     }
 
     private static function paymentQuery(array $criteria): PledgeQuery

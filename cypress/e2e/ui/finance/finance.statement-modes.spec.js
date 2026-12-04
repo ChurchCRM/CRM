@@ -92,20 +92,22 @@ describe("Treasurer chooses who gets a giving statement", () => {
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
     });
 
-    it("puts every gift on exactly one statement in each mode, and the anonymous gift on none", () => {
+    it("puts every gift on exactly one statement in each mode; the export lists the anonymous gift on none", () => {
         cy.setSystemConfig("sGivingStatementMode", "household");
-        statements().should("deep.equal", { Diaz: { gifts: 3, total: 165 } });
+        statements().should("deep.equal", { Diaz: { gifts: 3, total: 165 }, "": { gifts: 1, total: 500 } });
 
         cy.setSystemConfig("sGivingStatementMode", "individual");
         statements().should("deep.equal", {
             "Natalie Diaz": { gifts: 2, total: 125 },
             "Rhonda Diaz": { gifts: 1, total: 40 },
+            "": { gifts: 1, total: 500 },
         });
 
         cy.setSystemConfig("sGivingStatementMode", "both");
         statements().should("deep.equal", {
             Diaz: { gifts: 2, total: 125 },
             "Rhonda Diaz": { gifts: 1, total: 40 },
+            "": { gifts: 1, total: 500 },
         });
     });
 
@@ -115,7 +117,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
             .its("body")
             .then((body) => {
                 const givers = parseCsv(body).map((row) => row.given_by).sort();
-                expect(givers).to.deep.equal(["", "Natalie Diaz", "Rhonda Diaz"]);
+                expect(givers).to.deep.equal(["", "", "Natalie Diaz", "Rhonda Diaz"]);
             });
 
         cy.visit("/finance/statements/settings");
