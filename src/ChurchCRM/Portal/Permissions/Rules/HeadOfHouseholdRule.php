@@ -42,7 +42,7 @@ final class HeadOfHouseholdRule implements BulkPortalRule
 
     public function getSourceName(): string
     {
-        return gettext('Head of household');
+        return gettext('Head of Household');
     }
 
     public function getCapabilityKeys(): array
@@ -68,6 +68,6 @@ final class HeadOfHouseholdRule implements BulkPortalRule
 
     private static function grant(int $familyId): PortalRuleGrant
     {
-        return new PortalRuleGrant(CorePortalCapabilities::GIVING_HOUSEHOLD, Scope::family($familyId), gettext('Head of household'));
+        return new PortalRuleGrant(CorePortalCapabilities::GIVING_HOUSEHOLD, Scope::family($familyId), gettext('Head of Household'));
     }
 }
