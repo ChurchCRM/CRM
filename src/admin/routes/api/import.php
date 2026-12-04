@@ -1091,6 +1091,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $transaction = false;
         $groupSummary = [];
         $peopleCreated = [];
+        $writtenPersonIds = [];
 
         $imported = 0;
         $updated = 0;
@@ -1234,7 +1235,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if ($personId !== null && $personId < 0) {
                     $personId = $peopleCreated[-$personId];
                 }
-                if ($personId !== null && $externalId === '') {
+                // A person takes one row per file, so a repeated ID never overwrites the earlier row.
+                if ($personId !== null && ($externalId === '' || isset($writtenPersonIds[$personId]))) {
                     foreach ($placements as $key) {
                         $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
                     }
@@ -1376,17 +1378,20 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                if (!empty($data['Envelope']))   $person->setEnvelope((int) $data['Envelope']);
+                if (!empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0))   $person->setEnvelope((int) $data['Envelope']);
                 // A string, so "0" and leading zeros survive.
                 if ($externalId !== '') $person->setExternalId($externalId);
 
                 // Gender: Male=1, Female=2, unknown=0
                 if (!empty($data['Gender'])) {
-                    $person->setGender(match (strtolower($data['Gender'])) {
+                    $gender = match (strtolower($data['Gender'])) {
                         'male', 'm', 'man', 'boy'     => 1,
                         'female', 'f', 'woman', 'girl' => 2,
                         default                        => 0,
-                    });
+                    };
+                    if ($isNew || $gender !== 0) {
+                        $person->setGender($gender);
+                    }
                 }
 
                 // Birth date — see DateTimeUtils::parsePartialDate() for accepted formats.
@@ -1450,7 +1455,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 if (!empty($data['Grade'])) {
-                    $person->setGradeId($gradeMap[mb_strtolower(trim($data['Grade']))] ?? null);
+                    $gradeId = $gradeMap[mb_strtolower(trim($data['Grade']))] ?? null;
+                    if ($isNew || $gradeId !== null) {
+                        $person->setGradeId($gradeId);
+                    }
                 }
 
                 if ($family !== null) {
@@ -1474,6 +1482,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $person->setEditedBy($actor->getId());
                     $person->save($con);
                 }
+                $writtenPersonIds[$person->getId()] = true;
                 if ($isNew && $withGroups) {
                     $peopleCreated[$line] = $person->getId();
                 }
@@ -1482,6 +1491,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
+                if (!$isNew) {
+                    // A blank or unreadable cell keeps the saved value.
+                    $personCustoms = array_filter(
+                        $personCustoms,
+                        static fn (string $raw, string $col): bool => formatCustomFieldValue($personCustomTypes[$col], $raw) !== null,
+                        ARRAY_FILTER_USE_BOTH,
+                    );
+                }
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
                 writeProperties($con, $person->getId(), $personProps, $personPropPrompts);
                 if (!$isNew) {

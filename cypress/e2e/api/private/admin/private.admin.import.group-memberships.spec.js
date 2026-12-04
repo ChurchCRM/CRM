@@ -76,7 +76,7 @@ describe("Admin API group membership imports", () => {
                 post("csv/execute", csrf, request, 400).its("success").should("eq", false);
                 post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [study], unresolved: [4] });
                 post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 4, updated: 1, skipped: 1, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
+                    imported: 4, updated: 0, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
                 });
             });
 
@@ -84,7 +84,7 @@ describe("Admin API group membership imports", () => {
                 const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [], unresolved: [4] });
                 post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 0, updated: 4, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
+                    imported: 0, updated: 3, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
                 });
             });
 
