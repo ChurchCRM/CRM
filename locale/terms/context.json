@@ -1,0 +1,129 @@
+{
+  "A selected person is unavailable. Choose another person.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:47"
+  ],
+  "Add people to groups from a CSV with one membership per row.": [
+    "src/admin/routes/import.php:53",
+    "src/admin/views/import.php:57"
+  ],
+  "Another group import is running. Please try again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:47"
+  ],
+  "Back to Mapping": [
+    "src/admin/views/csv-import.php:251",
+    "src/admin/views/csv-import.php:290"
+  ],
+  "Back to People Matching": [
+    "src/admin/views/csv-import.php:288"
+  ],
+  "Choose an existing person for each row you want to include. Leave a selection blank to skip that row.": [
+    "src/admin/views/csv-import.php:234"
+  ],
+  "Create Group": [
+    "src/groups/views/cart-to-group.php:83",
+    "webpack/csv-import.js:202"
+  ],
+  "CSV Row": [
+    "src/admin/views/csv-import.php:239"
+  ],
+  "Each group uses its default role when the role is blank or missing from its role list.": [
+    "src/admin/views/csv-import.php:209",
+    "src/admin/views/csv-import.php:211"
+  ],
+  "Existing Group": [
+    "src/groups/views/group-properties-form.php:78",
+    "webpack/csv-import.js:202"
+  ],
+  "Existing Memberships Skipped": [
+    "src/admin/views/csv-import.php:151",
+    "src/admin/views/csv-import.php:270"
+  ],
+  "Group Type for New Groups": [
+    "src/admin/views/csv-import.php:203"
+  ],
+  "Groups Created": [
+    "src/admin/views/csv-import.php:153"
+  ],
+  "Groups to Create": [
+    "src/admin/views/csv-import.php:278"
+  ],
+  "Import Group Rosters": [
+    "src/admin/routes/import.php:41",
+    "src/admin/routes/import.php:52",
+    "src/admin/routes/import.php:58"
+  ],
+  "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": [
+    "src/admin/views/csv-import.php:72"
+  ],
+  "Map each import field to one CSV column.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:25",
+    "src/admin/routes/api/import.php:458"
+  ],
+  "Map the first and last name columns before previewing groups.": [
+    "src/admin/routes/api/import.php:466"
+  ],
+  "Map the group and person columns to continue.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:30"
+  ],
+  "Map the group and person columns. ChurchCRM checks External Person ID first, then the exact first and last name.": [
+    "src/admin/views/csv-import.php:208"
+  ],
+  "Match People": [
+    "src/admin/views/csv-import.php:221"
+  ],
+  "Memberships Added": [
+    "src/admin/views/csv-import.php:149"
+  ],
+  "Memberships to Add": [
+    "src/admin/views/csv-import.php:269"
+  ],
+  "Person Match Value": [
+    "src/admin/routes/api/import.php:538",
+    "src/admin/views/csv-import.php:240"
+  ],
+  "Resolve Unmatched People": [
+    "src/admin/views/csv-import.php:231"
+  ],
+  "Review the group import preview before importing.": [
+    "src/ChurchCRM/Service/GroupRosterImportService.php:128",
+    "src/admin/routes/api/import.php:971",
+    "src/admin/routes/api/import.php:1170"
+  ],
+  "Rows to skip because no person was matched: {{rows}}": [
+    "webpack/csv-import.js:211"
+  ],
+  "Rows with Unmatched People": [
+    "src/admin/views/csv-import.php:158"
+  ],
+  "Rows with Unresolved Groups": [
+    "src/admin/views/csv-import.php:155"
+  ],
+  "Rows with unresolved groups: {{rows}}": [
+    "webpack/csv-import.js:197"
+  ],
+  "Select a Group Type": [
+    "src/admin/views/csv-import.php:205"
+  ],
+  "Select a person for row {{row}}": [
+    "webpack/csv-import.js:179"
+  ],
+  "Select a type for the new groups.": [
+    "src/ChurchCRM/Service/GroupImportService.php:87"
+  ],
+  "Select a valid group type.": [
+    "src/ChurchCRM/Service/GroupImportService.php:24",
+    "src/admin/routes/api/import.php:445"
+  ],
+  "Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.": [
+    "src/admin/views/csv-import.php:211"
+  ],
+  "This import will create no groups.": [
+    "src/admin/views/csv-import.php:281"
+  ],
+  "View Groups": [
+    "src/admin/views/csv-import.php:166"
+  ],
+  "When the file contains groups, the import reuses people by External Person ID, or by exact first and last name when no ID is supplied. Use IDs to distinguish people who share a name.": [
+    "src/admin/views/csv-import.php:212"
+  ]
+}
