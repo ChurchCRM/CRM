@@ -23,6 +23,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
+use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
