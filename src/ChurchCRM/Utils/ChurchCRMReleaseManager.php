@@ -19,6 +19,9 @@ class ChurchCRMReleaseManager
     public const GITHUB_USER_NAME = 'ChurchCRM';
     public const GITHUB_REPOSITORY_NAME = 'CRM';
 
+    private const RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
+    private const RELEASE_DOWNLOAD_TTL = 86400;
+
     /** @var bool true when an upgrade is in progress */
     private static ?bool $isUpgradeInProgress = null;
 
@@ -282,7 +285,10 @@ class ChurchCRMReleaseManager
         $logger = LoggerUtils::getAppLogger();
         $url = $release->getDownloadURL();
         $tempDir = realpath(sys_get_temp_dir());
-        $destPath = $tempDir === false ? false : @tempnam($tempDir, 'churchcrm-release-');
+        if ($tempDir !== false) {
+            self::cleanUpReleaseDownloads($tempDir);
+        }
+        $destPath = $tempDir === false ? false : @tempnam($tempDir, self::RELEASE_DOWNLOAD_PREFIX);
         $saveError = gettext('Failed to save the downloaded release file. Please check disk space and permissions.');
         if ($destPath === false) {
             throw new \RuntimeException($saveError);
@@ -292,31 +298,27 @@ class ChurchCRMReleaseManager
         $executionTime = new ExecutionTime();
         $maxAttempts = 3;
         $sha1 = false;
+        $file = @fopen($destPath, 'r+b');
 
         try {
+            if ($file === false || !@flock($file, LOCK_EX | LOCK_NB)) {
+                throw new \RuntimeException($saveError);
+            }
             for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
                 $logger->info('Download attempt ' . $attempt . ' of ' . $maxAttempts);
+                if (!@ftruncate($file, 0) || !rewind($file)) {
+                    throw new \RuntimeException($saveError);
+                }
                 if (function_exists('curl_init')) {
-                    $file = @fopen($destPath, 'wb');
-                    if ($file === false) {
-                        throw new \RuntimeException($saveError);
-                    }
-                    try {
-                        $error = self::streamReleaseWithCurl($url, $file);
-                        if (!@fflush($file)) {
-                            throw new \RuntimeException($saveError);
-                        }
-                    } finally {
-                        fclose($file);
-                    }
+                    $error = self::streamReleaseWithCurl($url, $file);
                 } else {
-                    // PHP's stream wrappers support downloads when cURL is unavailable.
-                    error_clear_last();
-                    $error = @copy($url, $destPath) ? null : (error_get_last()['message'] ?? 'Could not copy the release file');
+                    $error = self::streamReleaseWithPhp($url, $file);
                 }
 
-                clearstatcache(true, $destPath);
-                $downloadSize = @filesize($destPath);
+                if (!@fflush($file)) {
+                    throw new \RuntimeException($saveError);
+                }
+                $downloadSize = fstat($file)['size'] ?? 0;
                 if ($error === null && $downloadSize > 0) {
                     break;
                 }
@@ -330,13 +332,17 @@ class ChurchCRMReleaseManager
                 sleep($attempt);
             }
 
-            $sha1 = @sha1_file($destPath);
-            if ($sha1 === false) {
+            $hash = hash_init('sha1');
+            if (!rewind($file) || @hash_update_stream($hash, $file) !== $downloadSize) {
                 throw new \RuntimeException($saveError);
             }
+            $sha1 = hash_final($hash);
         } finally {
             if ($sha1 === false) {
                 @unlink($destPath);
+            }
+            if ($file !== false) {
+                fclose($file);
             }
         }
 
@@ -367,6 +373,62 @@ class ChurchCRMReleaseManager
         $logger->info('Release notes: ' . $returnFile['releaseNotes']);
 
         return $returnFile;
+    }
+
+    private static function cleanUpReleaseDownloads(string $tempDir): void
+    {
+        $cutoff = time() - self::RELEASE_DOWNLOAD_TTL;
+        $owner = function_exists('posix_geteuid') ? posix_geteuid() : null;
+        foreach (@scandir($tempDir, SCANDIR_SORT_NONE) ?: [] as $name) {
+            if (!preg_match('/^' . self::RELEASE_DOWNLOAD_PREFIX . '[a-zA-Z0-9]+$/D', $name)) {
+                continue;
+            }
+            $path = $tempDir . DIRECTORY_SEPARATOR . $name;
+            clearstatcache(true, $path);
+            if (is_link($path) || !is_file($path) || (@filemtime($path) ?: PHP_INT_MAX) >= $cutoff) {
+                continue;
+            }
+            $file = @fopen($path, 'r+b');
+            if ($file === false) {
+                continue;
+            }
+            try {
+                // Check the age under the same lock used by download and apply.
+                if (!@flock($file, LOCK_EX | LOCK_NB)) {
+                    continue;
+                }
+                $archive = fstat($file);
+                clearstatcache(true, $path);
+                $entry = @lstat($path);
+                if ($archive !== false && $entry !== false
+                    && $archive['mtime'] < $cutoff
+                    && ($owner === null || $archive['uid'] === $owner)
+                    && $entry['dev'] === $archive['dev'] && $entry['ino'] === $archive['ino']
+                    && @unlink($path)
+                ) {
+                    unset($_SESSION['upgrade_expected_sha1'][$path]);
+                }
+            } finally {
+                fclose($file);
+            }
+        }
+    }
+
+    /** @param resource $file */
+    private static function streamReleaseWithPhp(string $url, $file): ?string
+    {
+        error_clear_last();
+        $source = @fopen($url, 'rb');
+        if ($source === false) {
+            return error_get_last()['message'] ?? 'Could not open the release file';
+        }
+        try {
+            return @stream_copy_to_stream($source, $file) === false
+                ? (error_get_last()['message'] ?? 'Could not copy the release file')
+                : null;
+        } finally {
+            fclose($source);
+        }
     }
 
     /** @param resource $file */
@@ -442,7 +504,12 @@ class ChurchCRMReleaseManager
         $logger->info('Beginning upgrade process');
         $logger->info('PHP max_execution_time is now: ' . ini_get('max_execution_time'));
 
+        $archive = @fopen($zipFilename, 'rb');
         try {
+            if ($archive === false || !@flock($archive, LOCK_SH | LOCK_NB)) {
+                throw new \RuntimeException('Could not lock the upgrade archive: ' . $zipFilename);
+            }
+            clearstatcache(true, $zipFilename);
             // Pre-flight validation: Check if we can create the Upgrade directory
             $docRoot = SystemURLs::getDocumentRoot();
             $upgradeDir = $docRoot . '/Upgrade';
@@ -624,6 +691,7 @@ class ChurchCRMReleaseManager
             }
             $logger->info('Deleting zip archive: ' . $zipFilename);
             unlink($zipFilename);
+            unset($_SESSION['upgrade_expected_sha1'][$zipFilename]);
 
             $logger->info('Upgrade process complete');
 
@@ -657,6 +725,9 @@ class ChurchCRMReleaseManager
                 $logger->warning('Skipping automatic database upgrade because code deployment did not complete successfully');
             }
         } finally {
+            if ($archive !== false) {
+                fclose($archive);
+            }
             ini_set('display_errors', $displayErrors);
             self::$isUpgradeInProgress = false;
         }
