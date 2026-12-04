@@ -1,17 +1,27 @@
 <?php
 
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\Auth\LoginAsPerson;
+use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
+use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\PortalNav;
+use ChurchCRM\Portal\PortalPledgeService;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Portal\PortalTwig;
-use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\GivingScope;
 use ChurchCRM\Service\GivingStatementService;
+use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Twig\Markup;
 
 // Member-facing year-end statement.
 // A household adult sees the family's gifts. Anyone else sees an empty
@@ -22,41 +32,70 @@ $portalGivingActor = static function (Request $request): ?Person {
     return $person instanceof Person ? $person : null;
 };
 
-$group->get('/giving', function (Request $request, Response $response) use ($portalGivingActor): Response {
-    $actor = $portalGivingActor($request);
-    $family = $actor?->getFamily();
-    $today = date('Y-m-d');
-    $currentYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
-    $entered = $family?->getDateEntered('Y-m-d') ?: $today;
-    $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($entered));
-    $isHousehold = $family && PortalSelfService::isAdultOf($family, $actor);
-    $givingYears = [];
-    if ($family && $isHousehold) {
-        foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
-        }
-    }
-    $years = [];
-    for ($year = $currentYear; $year >= $firstYear; --$year) {
-        $years[] = [
-            'value' => $year,
-            'label' => FiscalYearUtils::getFiscalYearDatesForCalendarYear($year)['label'],
-            'hasGiving' => isset($givingYears[$year]),
+// The Giving and Pledges tabs need `portal.giving.pledges`. During Login as Person only an
+// administrator with Finance sees them (T21).
+$portalGivingTabs = static fn (?Person $actor): bool => $actor !== null
+    && (new PortalAuthorizationService())->decideForPerson((int) $actor->getId(), CorePortalCapabilities::GIVING_PLEDGES)->allowed
+    && (!LoginAsPerson::isActive() || LoginAsPerson::administrator()?->isFinanceEnabled() === true);
+
+// The Pledges tab (RFC 0004 §2.1). The cards are drawn here so a theme can override
+// giving/partials/pledge-card.html.twig; the page's bundle opens the add, edit and end dialogs
+// and talks to /api/portal/giving.
+$portalPledgesPage = static function (Response $response, Person $actor): Response {
+    $scope = GivingScope::forPortal($actor);
+    $service = new PortalPledgeService($actor, $scope);
+    $scheduleLabels = [
+        'Once'      => gettext('Once'),
+        'Weekly'    => gettext('Weekly'),
+        'Monthly'   => gettext('Monthly'),
+        'Quarterly' => gettext('Quarterly'),
+        'Other'     => gettext('Other'),
+    ];
+    $pledges = array_map(static function (array $card) use ($scheduleLabels): array {
+        $ownerLabel = match ($card['owner']) {
+            PortalPledgeService::OWNER_ME        => gettext('You'),
+            PortalPledgeService::OWNER_HOUSEHOLD => sprintf(gettext('%s household'), $card['ownerName']),
+            default                              => $card['ownerName'],
+        };
+        $card['lines'] = array_map(static fn (array $line): array => $line + [
+            'amountPerGiftText' => $line['amountPerGift'] === null ? null : CurrencyFormatter::format($line['amountPerGift']),
+            'pledgedText'       => CurrencyFormatter::format($line['pledged']),
+            'givenText'         => CurrencyFormatter::format($line['given']),
+            'remainingText'     => CurrencyFormatter::format($line['remaining']),
+        ], $card['lines']);
+
+        return $card + [
+            'ownerLabel'    => $ownerLabel,
+            'fundNames'     => implode(', ', array_column($card['lines'], 'fundName')),
+            'scheduleLabel' => $scheduleLabels[$card['schedule']] ?? $card['schedule'],
+            'pledgedText'   => CurrencyFormatter::format($card['pledged']),
+            'givenText'     => CurrencyFormatter::format($card['given']),
+            'remainingText' => CurrencyFormatter::format($card['remaining']),
+            'percent'       => $card['pledged'] > 0 ? (int) min(100, round($card['given'] / $card['pledged'] * 100)) : 0,
+            'json'          => json_encode(array_intersect_key($card, array_flip(['id', 'fyId', 'owner', 'schedule', 'start', 'end', 'lines'])), JSON_THROW_ON_ERROR),
         ];
-    }
-    $year = max($firstYear, FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1));
-    return PortalTwig::render(
-        $response,
-        'giving/index.html.twig',
-        [
-            'pageTitle' => gettext('My Giving'),
-            'year' => $year,
-            'isHousehold' => $isHousehold,
-            'years' => $years,
-        ],
-        PortalNav::GIVING
-    );
-});
+    }, $service->cards());
+    $years = PortalPledgeService::pledgeYears();
+    $today = DateTimeUtils::getTodayDate();
+    // "Pledge again" for next year is offered in the last month of the fiscal year (D19).
+    $pledgeAgain = (new \DateTimeImmutable($years[0]['endDate']))->modify('-1 month') < new \DateTimeImmutable($today);
+
+    return PortalTwig::render($response, 'giving/index.html.twig', [
+        'pageTitle'             => gettext('My Pledges'),
+        'pledges'               => $pledges,
+        'funds'                 => $service->funds(),
+        'canPledgeForHousehold' => $service->canPledgeForHousehold(),
+        'showHouseholdNote'     => $scope->familyId !== null && !$scope->household,
+        'pledgeAgain'           => $pledgeAgain ? $years[1] : null,
+        'scheduleLabels'        => array_intersect_key($scheduleLabels, array_flip(PortalPledgeService::SCHEDULES)),
+        'givingConfigJson'      => new Markup(InputUtils::jsonEncodeForScript([
+            'apiBase'  => SystemURLs::getRootPath() . '/api/portal/giving/pledges',
+            'today'    => $today,
+            'years'    => $years,
+            'currency' => CurrencyFormatter::toArray(),
+        ]), 'UTF-8'),
+    ], PortalNav::GIVING);
+};
 
 $group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor): Response {
     $actor = $portalGivingActor($request);
@@ -98,4 +137,58 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $pdf = (new MpdfRenderer())->renderToString('tax-report', $data);
     return PdfResponse::create($response, $pdf, $fileLabel);
+});
+
+// My Giving: the Giving tab, and the whole page while the tabs are off. A household adult
+// gets the household statement.
+$portalGivingPage = static function (Response $response, ?Person $actor) use ($portalGivingTabs): Response {
+    $family = $actor?->getFamily();
+    $today = date('Y-m-d');
+    $currentYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
+    $entered = $family?->getDateEntered('Y-m-d') ?: $today;
+    $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($entered));
+    $isHousehold = $family && PortalSelfService::isAdultOf($family, $actor);
+    $givingYears = [];
+    if ($family && $isHousehold) {
+        foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
+            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
+        }
+    }
+    $years = [];
+    for ($year = $currentYear; $year >= $firstYear; --$year) {
+        $years[] = [
+            'value' => $year,
+            'label' => FiscalYearUtils::getFiscalYearDatesForCalendarYear($year)['label'],
+            'hasGiving' => isset($givingYears[$year]),
+        ];
+    }
+    $year = max($firstYear, FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1));
+
+    return PortalTwig::render(
+        $response,
+        'giving/history.html.twig',
+        [
+            'pageTitle'   => gettext('My Giving'),
+            'showTabs'    => $portalGivingTabs($actor),
+            'year'        => $year,
+            'isHousehold' => $isHousehold,
+            'years'       => $years,
+        ],
+        PortalNav::GIVING
+    );
+};
+
+// GET /portal/giving — My Giving opens on the Giving tab.
+$group->get('/giving', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingPage): Response {
+    return $portalGivingPage($response, $portalGivingActor($request));
+});
+
+// GET /portal/giving/pledges — the Pledges tab.
+$group->get('/giving/pledges', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs, $portalPledgesPage): Response {
+    $actor = $portalGivingActor($request);
+    if (!$portalGivingTabs($actor)) {
+        return $response->withStatus(303)->withHeader('Location', SystemURLs::getRootPath() . '/portal/giving');
+    }
+
+    return $portalPledgesPage($response, $actor);
 });
