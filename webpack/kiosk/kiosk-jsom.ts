@@ -6,6 +6,7 @@
  */
 
 import Avatar from "avatar-initials";
+import { escapeHtml } from "../utils/escape-html";
 import type {
   ActiveClassMembersResponse,
   AjaxOptions,
@@ -62,16 +63,6 @@ let currentFamilyMembers: FamilyMember[] = [];
 // The XHR .done() handler checks the token before writing currentFamilyMembers
 // so rapid double-tap on touch screens cannot corrupt state with a stale response.
 let currentFamilyRequestToken = 0;
-
-/**
- * HTML escape helper to prevent XSS
- */
-function escapeHtml(text: string | null | undefined): string {
-  if (text === null || text === undefined) return "";
-  const div = document.createElement("div");
-  div.textContent = String(text);
-  return div.innerHTML;
-}
 
 /** Render configured church branding for kiosk status screens. */
 function renderChurchBrand(): string {

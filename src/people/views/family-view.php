@@ -460,10 +460,10 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                             <a href="<?= $person->getViewURI() ?>"><?= InputUtils::escapeHTML($person->getTitle()) ?> <?= InputUtils::escapeHTML($person->getFullName()) ?></a>
                                             <?php renderMemberStatus($person); ?>
                                         </div>
-                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
+                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
                                     </td>
                                     <td class="text-center d-none d-md-table-cell">
-                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?></span>
+                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?></span>
                                     </td>
                                     <td class="d-none d-md-table-cell"><?= $person->getFormattedBirthDate() ?></td>
                                     <td class="member-email-cell"><?php renderMemberEmail($person, $canSendEmail, $portalStatuses); ?></td>

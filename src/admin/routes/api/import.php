@@ -19,7 +19,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
-use ChurchCRM\Service\ImportPersonMatcher;
+use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -447,83 +447,6 @@ function csvGroupType(array $body): ?int
     return (int) $type;
 }
 
-function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ConnectionInterface $connection): array
-{
-    $columns = [];
-    foreach ($mapping as $header => $field) {
-        if (!in_array($field, ['Group', 'GroupRole', 'FirstName', 'LastName', 'ExternalPersonID'], true)) {
-            continue;
-        }
-        if (isset($columns[$field])) {
-            throw new DomainException(gettext('Map each import field to one CSV column.'));
-        }
-        if (!in_array((string) $header, $csv->getHeader(), true)) {
-            throw new DomainException(gettext('Invalid import request'));
-        }
-        $columns[$field] = $header;
-    }
-    if (!isset($columns['FirstName'], $columns['LastName'])) {
-        throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
-    }
-
-    $hasPlacements = false;
-    foreach ($csv->getRecords() as $row) {
-        if (trim((string) ($row[$columns['Group']] ?? '')) !== '') {
-            $hasPlacements = true;
-            break;
-        }
-    }
-    if (!$hasPlacements) {
-        return $groups->plan([]) + ['personMatches' => []];
-    }
-
-    $people = new ImportPersonMatcher($connection);
-    $entries = [];
-    $unresolved = [];
-    $personMatches = [];
-    foreach ($csv->getRecords() as $offset => $row) {
-        $groupCell = trim((string) ($row[$columns['Group']] ?? ''));
-        $line = $offset + 1;
-        $first = InputUtils::sanitizeText((string) ($row[$columns['FirstName']] ?? ''));
-        $last = InputUtils::sanitizeText((string) ($row[$columns['LastName']] ?? ''));
-        if (empty($first) || empty($last)) {
-            if ($groupCell !== '') {
-                $unresolved[] = $line;
-            }
-            continue;
-        }
-        $externalId = isset($columns['ExternalPersonID']) ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? '')) : '';
-        $personId = peopleImportMatch($people, $externalId, $first, $last);
-        if ($personId !== null && !$people->isLiving($personId)) {
-            $personId = 0;
-        }
-        $personMatches[$line] = $personId;
-        if ($personId === null) {
-            // A negative row number identifies a person the file will create before a database ID exists.
-            $people->remember(-$line, $externalId, $first . ' ' . $last);
-        }
-        if ($groupCell === '') {
-            continue;
-        }
-        if ($personId === 0) {
-            $unresolved[] = $line;
-            continue;
-        }
-        $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($groupCell))), static fn (string $name): bool => $name !== '');
-        $entries[$line] = ['groups' => $names === [] ? [''] : $names];
-    }
-    $plan = $groups->plan($entries);
-    $plan['personMatches'] = $personMatches;
-    $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
-    sort($plan['unresolved']);
-    return $plan;
-}
-
-function peopleImportMatch(ImportPersonMatcher $people, string $externalId, string $first, string $last): ?int
-{
-    return $externalId !== '' ? $people->byExternalId($externalId) : $people->byName($first . ' ' . $last);
-}
-
 function csvGroupPreviewKey(array $mapping, ?int $groupType, array $plan): string
 {
     ksort($mapping);
@@ -553,114 +476,74 @@ function autoMapRosterHeader(string $header): ?string
 }
 
 /**
- * Find rows whose mapped values cannot be stored, before anything is written.
+ * Yield present mapped cells in mapping order. An empty cell overrides an
+ * earlier value for the same field, while a missing cell leaves it in place.
  *
- * Mirrors the import loop: a core field takes the sanitized value of the last
- * present column mapped to it, and rows without a first and last name are skipped.
- * Each entry names the spreadsheet row (the header is row 1) and the
- * column so the administrator can correct the file and import it again.
+ * @param array<string, string|null> $row
+ * @param array<string, string> $mapping CSV header => CRM field key
+ * @return iterable<string, array{field: string, value: string}>
+ */
+function csvMappedCells(array $row, array $mapping): iterable
+{
+    foreach ($mapping as $header => $field) {
+        if (!empty($field) && isset($row[$header])) {
+            yield (string) $header => ['field' => $field, 'value' => trim($row[$header])];
+        }
+    }
+}
+
+/**
+ * Check external IDs before writing and collect the first External Family ID
+ * supplied for each source Family ID.
  *
  * @param iterable<int, array<string, string|null>> $records rows keyed by their file offset
  * @param array<string, string> $mapping CSV header => CRM field key
- * @return list<array{row: int, column: string, field: string, message: string}>
- */
-function findUnstorableCsvRows(iterable $records, array $mapping): array
-{
-    $relevantMapping = array_filter(
-        $mapping,
-        static fn ($field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID'], true)
-    );
-    if (!in_array('ExternalPersonID', $relevantMapping, true)) {
-        return [];
-    }
-
-    $errors = [];
-    foreach ($records as $offset => $row) {
-        $columnFor = [];
-        foreach ($relevantMapping as $csvHeader => $crmField) {
-            if (isset($row[$csvHeader])) {
-                $columnFor[$crmField] = (string) $csvHeader;
-            }
-        }
-        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
-            continue;
-        }
-        $externalId = csvCoreValue($row, $columnFor, 'ExternalPersonID');
-        if (Person::externalIdFits($externalId)) {
-            continue;
-        }
-        $sourceRow = $offset + 1;
-        $errors[] = [
-            'row'     => $sourceRow,
-            'column'  => $columnFor['ExternalPersonID'],
-            'field'   => 'ExternalPersonID',
-            'message' => sprintf(
-                gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
-                $sourceRow,
-                $columnFor['ExternalPersonID'],
-                mb_strlen($externalId, 'UTF-8'),
-                Person::EXTERNAL_ID_MAX_LENGTH
-            ),
-        ];
-    }
-
-    return $errors;
-}
-
-/**
- * Read the mapped, sanitized core value of a CSV row. As in the import loop,
- * the last column mapped to a field wins.
- *
- * @param array<string, string|null> $row
- * @param array<string, string> $columnFor CRM field key => CSV header
- */
-function csvCoreValue(array $row, array $columnFor, string $field): string
-{
-    $header = $columnFor[$field] ?? null;
-    if ($header === null || !isset($row[$header])) {
-        return '';
-    }
-
-    return InputUtils::sanitizeText(trim((string) $row[$header]));
-}
-
-/**
- * Check the External Family ID column before anything is written.
- *
- * Collects the rows whose value is too long to store, naming the spreadsheet
- * row (the header is row 1) and column, and the first value given for each
- * Family ID so a household's number applies whichever of its rows carries it.
- * Rows without a first and last name are skipped, as the import skips them.
- *
- * @param iterable<int, array<string, string>> $records rows keyed by their file offset
- * @param array<string, string> $mapping CSV header => CRM field key
  * @return array{rowErrors: list<array{row: int, column: string, field: string, message: string}>, externalIds: array<string, string>}
  */
-function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
+function scanCsvExternalIds(iterable $records, array $mapping): array
 {
-    $columnFor = [];
-    foreach ($mapping as $csvHeader => $crmField) {
-        if (in_array($crmField, ['FirstName', 'LastName', 'FamilyID', 'ExternalFamilyID'], true)) {
-            $columnFor[$crmField] = (string) $csvHeader;
-        }
+    if (!in_array('ExternalPersonID', $mapping, true) && !in_array('ExternalFamilyID', $mapping, true)) {
+        return ['rowErrors' => [], 'externalIds' => []];
     }
 
-    $result = ['rowErrors' => [], 'externalIds' => []];
-    if (!isset($columnFor['ExternalFamilyID'])) {
-        return $result;
-    }
-
+    $mapping = array_filter(
+        $mapping,
+        static fn (string $field): bool => in_array($field, ['FirstName', 'LastName', 'ExternalPersonID', 'FamilyID', 'ExternalFamilyID'], true)
+    );
+    $personErrors = [];
+    $familyErrors = [];
+    $externalIds = [];
     foreach ($records as $offset => $row) {
-        if (empty(csvCoreValue($row, $columnFor, 'FirstName')) || empty(csvCoreValue($row, $columnFor, 'LastName'))) {
+        $data = [];
+        $columnFor = [];
+        foreach (csvMappedCells($row, $mapping) as $header => ['field' => $field, 'value' => $value]) {
+            $data[$field] = InputUtils::sanitizeText($value);
+            $columnFor[$field] = $header;
+        }
+        if (empty($data['FirstName']) || empty($data['LastName'])) {
             continue;
         }
-        $externalId = csvCoreValue($row, $columnFor, 'ExternalFamilyID');
-        if ($externalId === '') {
-            continue;
+
+        $sourceRow = $offset + 1;
+        $externalPersonId = $data['ExternalPersonID'] ?? '';
+        if (!Person::externalIdFits($externalPersonId)) {
+            $personErrors[] = [
+                'row'     => $sourceRow,
+                'column'  => $columnFor['ExternalPersonID'],
+                'field'   => 'ExternalPersonID',
+                'message' => sprintf(
+                    gettext('Row %d, column "%s" (External Person ID): %d characters, the limit is %d.'),
+                    $sourceRow,
+                    $columnFor['ExternalPersonID'],
+                    mb_strlen($externalPersonId, 'UTF-8'),
+                    Person::EXTERNAL_ID_MAX_LENGTH
+                ),
+            ];
         }
-        if (!Family::externalIdFits($externalId)) {
-            $sourceRow = $offset + 1;
-            $result['rowErrors'][] = [
+
+        $externalFamilyId = $data['ExternalFamilyID'] ?? '';
+        if (!Family::externalIdFits($externalFamilyId)) {
+            $familyErrors[] = [
                 'row'     => $sourceRow,
                 'column'  => $columnFor['ExternalFamilyID'],
                 'field'   => 'ExternalFamilyID',
@@ -668,19 +551,19 @@ function scanCsvExternalFamilyIds(iterable $records, array $mapping): array
                     gettext('Row %d, column "%s" (External Family ID): %d characters, the limit is %d.'),
                     $sourceRow,
                     $columnFor['ExternalFamilyID'],
-                    mb_strlen($externalId, 'UTF-8'),
+                    mb_strlen($externalFamilyId, 'UTF-8'),
                     Family::EXTERNAL_ID_MAX_LENGTH
                 ),
             ];
             continue;
         }
-        $familyId = csvCoreValue($row, $columnFor, 'FamilyID');
-        if ($familyId !== '') {
-            $result['externalIds'][$familyId] ??= $externalId;
+        $familyId = $data['FamilyID'] ?? '';
+        if ($familyId !== '' && $externalFamilyId !== '') {
+            $externalIds[$familyId] ??= $externalFamilyId;
         }
     }
 
-    return $result;
+    return ['rowErrors' => array_merge($personErrors, $familyErrors), 'externalIds' => $externalIds];
 }
 
 /**
@@ -895,7 +778,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="Names of groups to create and unresolved CSV row numbers"),
+     *     @OA\Response(response=200, description="New groups, unresolved CSV rows, and people reused or skipped as ambiguous"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -917,12 +800,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $type = csvGroupType($body);
             $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
             $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
-            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), $con);
+            $plan = (new PeopleGroupImportService($con, new GroupImportService($con, $type)))->plan($csv, $mapping);
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
-            return SlimUtils::renderJSON($response, [
-                'newGroups' => $plan['newGroups'],
-                'unresolved' => $plan['unresolved'],
-            ]);
+            return SlimUtils::renderJSON($response, array_intersect_key($plan, array_flip([
+                'newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople',
+            ])));
         } catch (DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
         } catch (\Throwable $e) {
@@ -1067,8 +949,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         // Reject the whole file before writing anything, so a bad row never
         // leaves a partial import behind.
-        $scan = scanCsvExternalFamilyIds($csv->getRecords(), $mapping);
-        $rowErrors = array_merge(findUnstorableCsvRows($csv->getRecords(), $mapping), $scan['rowErrors']);
+        $scan = scanCsvExternalIds($csv->getRecords(), $mapping);
+        $rowErrors = $scan['rowErrors'];
         if ($rowErrors !== []) {
             @unlink($tmpPath);
 
@@ -1165,7 +1047,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
             if ($withGroups) {
                 $groups = new GroupImportService($con, $type);
-                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $con);
+                $plan = (new PeopleGroupImportService($con, $groups))->plan($csv, $mapping);
                 if (($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, $plan)) {
                     throw new DomainException(gettext('Review the group import preview before importing.'));
                 }
@@ -1179,11 +1061,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $familyCustoms  = [];
                 $personProps    = [];
                 $familyProps    = [];
-                foreach ($mapping as $csvHeader => $crmField) {
-                    if (empty($crmField) || !isset($row[$csvHeader])) {
-                        continue;
-                    }
-                    $value = trim($row[$csvHeader]);
+                foreach (csvMappedCells($row, $mapping) as ['field' => $crmField, 'value' => $value]) {
                     if (str_starts_with($crmField, CSV_PERSON_CUSTOM_PREFIX)) {
                         $col = substr($crmField, strlen(CSV_PERSON_CUSTOM_PREFIX));
                         if (preg_match('/^c\d+$/', $col) && isset($personCustomTypes[$col])) {

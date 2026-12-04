@@ -12,7 +12,9 @@ const expectPdf = (response) => {
 };
 
 describe("Giving statements download", () => {
+    const groupKeys = [];
     beforeEach(() => cy.setupAdminSession());
+    after(() => groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, 200)));
 
     it("Statement Settings previews only fictional gifts, ignoring donor filters", () => {
         cy.visit("/finance/statements/settings");
@@ -52,6 +54,22 @@ describe("Giving statements download", () => {
                     expect(occurrences.length).to.be.greaterThan(1,
                         "letterhead church name should appear on more than one family's statement");
                 });
+            });
+        });
+    });
+
+    it("the CSV names a gift with no family Anonymous", () => {
+        const marker = `no-family gift ${Date.now()}`;
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "2025-11-05", FamilyID: null, FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 12, NonDeductible: 0, Comment: marker }]),
+        }, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${download}?DateStart=2025-11-05&DateEnd=2025-11-05&output=csv`).then((response) => {
+                const row = response.body.split(/\r?\n/).find((line) => line.includes(marker));
+                expect(row, "CSV row for the no-family gift").to.be.a("string");
+                expect(row.split(",")[1]).to.eq("Anonymous");
             });
         });
     });

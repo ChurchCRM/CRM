@@ -4,6 +4,7 @@ describe("Admin API group membership imports", () => {
     const kitchen = `${surname} Kitchen`;
     const sunday = `${surname} Class`;
     const refusedGroup = `${surname} Ambiguous`;
+    const secondRefusedGroup = `${surname} Also Ambiguous`;
     const taylorId = `${surname}-003`;
 
     function upload(mode, token, csv) {
@@ -49,7 +50,7 @@ describe("Admin API group membership imports", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
-            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup].includes(Name)).forEach(({ Id }) => {
+            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
             });
         });
@@ -74,7 +75,14 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, peopleCsv).then((token) => {
                 const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
                 post("csv/execute", csrf, request, 400).its("success").should("eq", false);
-                post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [study], unresolved: [4] });
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [study],
+                    unresolved: [4],
+                    reusedPeople: [{
+                        line: 7, name: `Jordan ${surname}`, matchedName: `Jordan ${surname}`, personId: null, matchedLine: 2,
+                    }],
+                    ambiguousPeople: [{ line: 4, name: `Jordan ${surname}` }],
+                });
                 post("csv/execute", csrf, request).should("deep.include", {
                     imported: 4, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
                 });
@@ -82,7 +90,7 @@ describe("Admin API group membership imports", () => {
 
             upload("csv", csrf, peopleCsv).then((token) => {
                 const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
-                post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [], unresolved: [4] });
+                post("csv/preview-groups", csrf, request).should("deep.include", { newGroups: [], unresolved: [4] });
                 post("csv/execute", csrf, request).should("deep.include", {
                     imported: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
                 });
@@ -90,7 +98,9 @@ describe("Admin API group membership imports", () => {
 
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
-                post("csv/preview-groups", csrf, request).should("deep.eq", { newGroups: [kitchen], unresolved: [] });
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [],
+                });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });
 
@@ -137,6 +147,50 @@ describe("Admin API group membership imports", () => {
                         expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
                     });
                 }
+            });
+        });
+    });
+
+    it("skips both same-name group rows without IDs and imports a blank Group row as a new person", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const mapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
+            const header = "FirstName,LastName,Group";
+            upload("csv", csrf, `${header}\nAna,${surname},`).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request).its("reusedPeople").should("deep.eq", []);
+                post("csv/execute", csrf, request).its("imported").should("eq", 1);
+            });
+
+            const csv = [
+                header,
+                `John,${surname},${refusedGroup}`,
+                `JOHN,${surname},${secondRefusedGroup}`,
+                `Ana,${surname},`,
+                `Ana,${surname},${refusedGroup}`,
+            ].join("\n");
+            upload("csv", csrf, csv).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [],
+                    unresolved: [2, 3, 5],
+                    reusedPeople: [],
+                    ambiguousPeople: [
+                        { line: 2, name: `John ${surname}` },
+                        { line: 3, name: `JOHN ${surname}` },
+                        { line: 5, name: `Ana ${surname}` },
+                    ],
+                });
+                post("csv/execute", csrf, request).should("deep.include", {
+                    imported: 1, skipped: 3, groupsCreated: 0, membershipsAdded: 0, unresolvedGroupRows: 3,
+                });
+                cy.request(`/api/persons/search/${surname}`).its("body").should((people) => {
+                    expect(people.filter(({ text }) => text.includes("Ana"))).to.have.length(2);
+                    expect(people.some(({ text }) => /john/i.test(text))).to.eq(false);
+                });
+                cy.request("/api/groups/").its("body").should((groups) => {
+                    expect(groups.some(({ Name }) => [refusedGroup, secondRefusedGroup].includes(Name))).to.eq(false);
+                });
             });
         });
     });

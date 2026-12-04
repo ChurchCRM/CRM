@@ -102,7 +102,7 @@ $revision = $draft['revision'] ?? '';
                     case 2: ?>
                         <p><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
                         <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Giving Detail, Date and Amount describe the gift. Category or Campaign can identify the fund. Add a column with ChurchCRM envelope numbers or family names if needed.') ?></p>
+                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
                         <?php endif; ?>
                         <?php if ($draft['mode'] !== 'Payment'): ?>
                             <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
@@ -165,12 +165,12 @@ $revision = $draft['revision'] ?? '';
                         <?php break;
                     case 4: ?>
                         <?php $unmatched = count(array_keys($draft['matches'], null, true)); ?>
-                        <p><?= gettext('ChurchCRM looks for a unique envelope number first, then an exact family name. For each unresolved record, choose an existing family or skip it.') ?></p>
+                        <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
                         <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
                         <?php if ($unmatched > 0): ?>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>
-                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?></option>
+                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?><?php if ($family['DateDeactivated'] !== null): ?> (<?= $escape(gettext('Inactive')) ?>)<?php endif; ?></option>
                                 <?php endforeach; ?>
                             </datalist>
                             <p class="text-secondary"><?= gettext('Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.') ?></p>
@@ -203,7 +203,16 @@ $revision = $draft['revision'] ?? '';
                                         <tbody>
                                             <?php foreach ($draft['matches'] as $number => $id): ?>
                                                 <?php if ($id === null) { continue; } ?>
-                                                <tr><th scope="row"><?= $number ?></th><td><?= $escape($draft['records'][$number]['family']) ?></td><td><?= $escape($families[$id]['Name'] ?? '') ?></td></tr>
+                                                <tr>
+                                                    <th scope="row"><?= $number ?></th>
+                                                    <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                    <td>
+                                                        <?= $escape($families[$id]['Name'] ?? '') ?>
+                                                        <?php if (isset($families[$id]['DateDeactivated'])): ?>
+                                                            <span class="badge bg-secondary-lt text-secondary ms-1"><?= $escape(gettext('Inactive')) ?></span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
                                             <?php endforeach; ?>
                                         </tbody>
                                     </table>

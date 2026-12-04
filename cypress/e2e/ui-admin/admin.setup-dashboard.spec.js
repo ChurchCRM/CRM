@@ -118,7 +118,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         ["people", "giving-detail", "pledges"].forEach((file) => {
             cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`)
                 .should("be.visible")
-                .invoke("attr", "href")
+                .invoke("prop", "href")
                 .then((href) => cy.request(href).its("status").should("eq", 200));
         });
         cy.get('#importSources a[href$="/admin/import/people"]').should("be.visible");

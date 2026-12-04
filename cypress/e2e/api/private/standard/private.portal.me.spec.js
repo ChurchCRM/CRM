@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { recordGuid } from "../../../../support/photo-guid-fixtures";
+
 /**
  * Member Portal API (MP4, #9865) — `/api/portal/*`.
  *
@@ -358,12 +360,25 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
         // family) has one too and is only ever read.
         const LENA_PHOTO = "cypress/data/images/people/100.png";
         let lenaPhoto = null;
-        before(() =>
-            cy.readFile(LENA_PHOTO, null).then((bytes) => {
-                lenaPhoto = bytes;
-            }),
-        );
-        after(() => cy.writeFile(LENA_PHOTO, lenaPhoto, null));
+        // The seeded file starts as the legacy 100.png, but serving it once
+        // adopts it under Lena's GUID and removes the legacy name (#10195) -
+        // an earlier spec in this shard may already have done that, so capture
+        // the bytes from the GUID name after a photo request has settled
+        // where the file lives.
+        before(() => {
+            cy.makePrivateAdminAPICall("GET", "/api/person/100/photo", null, 200);
+            recordGuid("Person", LENA_PERSON_ID).then((guid) => {
+                cy.readFile(`cypress/data/images/people/${guid}.png`, null).then((bytes) => {
+                    lenaPhoto = bytes;
+                });
+            });
+        });
+        // The upload is stored under Lena's GUID (#10195); remove it so the tracked
+        // legacy 100.png is her photo again.
+        after(() => {
+            cy.makePrivateAdminAPICall("DELETE", "/api/person/100/photo", null, 200);
+            cy.writeFile(LENA_PHOTO, lenaPhoto, null);
+        });
 
         const PNG_1PX =
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";

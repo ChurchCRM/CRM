@@ -53,7 +53,7 @@ import { showNoInvitationNotice } from "./common/no-invitation-notice";
 // Shared AJAX person-search TomSelect (#9819)
 import { initAllPersonSelects, initPersonSelect } from "./common/person-select";
 import { installPageConfig } from "./crm-bootstrap";
-import { escapeHtml } from "./utils/escape-html";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 // Row/dropdown menus escape overflow-clipping containers
 import "./common/dropdown-overflow";
@@ -106,6 +106,8 @@ if (typeof window !== "undefined") {
   // Make photo utilities available globally
   window.CRM = window.CRM || {};
   installPageConfig();
+  window.CRM.escapeHtml = escapeHtml;
+  window.CRM.escapeAttribute = escapeAttribute;
   window.CRM.confirmAction = confirmAction;
   window.CRM.alertAction = alertAction;
   window.CRM.promptAction = promptAction;
