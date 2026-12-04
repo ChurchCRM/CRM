@@ -41,6 +41,7 @@ PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
 // Group routes for better organization
 require __DIR__ . '/routes/calendar/events.php';
 require __DIR__ . '/routes/calendar/calendar.php';
+require __DIR__ . '/routes/locations.php';
 require __DIR__ . '/routes/finance/finance-deposits.php';
 require __DIR__ . '/routes/finance/finance-donation-funds.php';
 require __DIR__ . '/routes/finance/finance-fiscalyear.php';
