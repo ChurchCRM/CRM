@@ -58,7 +58,7 @@ describe("Import people and their groups", () => {
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
-        cy.visit("/admin/import/csv");
+        cy.visit("/admin/import/people");
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
         });

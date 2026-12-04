@@ -42,7 +42,7 @@ describe("Import a season of group rosters", () => {
         cy.intercept("POST", "**/PersonEditor.php*").as("markDeceased");
         cy.intercept("GET", "**/api/persons/search/**").as("personSearch");
 
-        cy.visit("/admin/import/csv");
+        cy.visit("/admin/import/people");
         upload([
             "FirstName,LastName,ExternalPersonID",
             `Jordan,${suffix},000142`,
@@ -64,7 +64,7 @@ describe("Import a season of group rosters", () => {
             cy.get("#person-profile-header").should("be.visible");
         });
 
-        cy.visit("/admin/get-started");
+        cy.visit("/admin/import");
         const rosterLink = 'a[href$="/admin/import/rosters"]';
         checkImportLayout(rosterLink);
         cy.get(rosterLink).click();
