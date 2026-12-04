@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { basePath } from "../../../support/urls";
 
 describe("Finance Deposits", () => {
     beforeEach(() => {
@@ -45,7 +46,7 @@ describe("Finance Deposits", () => {
 
         cy.get("#crm-toasts .toast").should("be.visible").and("contain", "Please select a date");
         cy.get("#newDepositModal").should("be.visible");
-        cy.location("pathname").should("eq", "/finance/deposit/search");
+        cy.location("pathname").should("eq", `${basePath()}/finance/deposit/search`);
         cy.get("@createDeposit.all").should("have.length", 0);
     });
 
@@ -61,7 +62,7 @@ describe("Finance Deposits", () => {
         cy.wait("@createDeposit");
 
         cy.get("#crm-toasts .toast").should("be.visible").and("contain", "Invalid deposit date.");
-        cy.location("pathname").should("eq", "/finance/deposit/search");
+        cy.location("pathname").should("eq", `${basePath()}/finance/deposit/search`);
         cy.get("#newDepositModal").should("be.visible");
     });
 
