@@ -5,6 +5,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\PledgeGroupInput;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -226,6 +227,9 @@ final class PledgeWriter
         if ($input->type === Pledge::TYPE_PLEDGE && $input->familyId === null) {
             throw new \UnexpectedValueException(gettext('Choose who made this pledge.'));
         }
+        if ($input->familyId !== null && !FamilyQuery::create()->filterById($input->familyId)->exists()) {
+            throw new \UnexpectedValueException(gettext('Family not found'));
+        }
     }
 
     /**
@@ -251,8 +255,8 @@ final class PledgeWriter
             ->setFyId($input->fyId ?? FiscalYearUtils::getFiscalYearIdForDate($input->date))
             ->setDate($input->date)
             ->setFundId($fund['fundId'])
-            ->setAmount($fund['amount'])
-            ->setNondeductible($fund['nonDeductible'])
+            ->setAmount(round($fund['amount'], 2))
+            ->setNondeductible(round($fund['nonDeductible'], 2))
             ->setComment($fund['comment'])
             ->setMethod($input->method)
             ->setSchedule($input->schedule)
@@ -260,7 +264,7 @@ final class PledgeWriter
             ->setScanString($input->scanString)
             ->setAutId($input->autId ?? 0)
             ->setDepId($input->type === Pledge::TYPE_PLEDGE ? null : $input->depositId)
-            ->setInstallmentAmount($input->firstInstallment === null ? null : $fund['installmentAmount'])
+            ->setInstallmentAmount($input->firstInstallment === null || $fund['installmentAmount'] === null ? null : round($fund['installmentAmount'], 2))
             ->setFirstInstallment($input->firstInstallment)
             ->setLastInstallment($input->lastInstallment)
             ->setDateLastEdited(date('Y-m-d'))

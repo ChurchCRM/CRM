@@ -106,4 +106,20 @@ describe("Office pledge entry through PledgeWriter", () => {
             cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).its("body.familyId").should("equal", 9);
         });
     });
+
+    it("refuses a family that does not exist", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 50]), { FamilyID: 999999 }), 400).then(({ body }) => {
+            expect(body.message).to.equal("Family not found");
+        });
+    });
+
+    it("stores and audits an amount rounded to the cent", () => {
+        record(pledge(split(["1", 10.129]))).then((key) => {
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 20])), 200);
+            history(key).then(([create, update]) => {
+                expect(create.after[0].amount).to.equal(10.13);
+                expect(update.before[0].amount).to.equal(10.13);
+            });
+        });
+    });
 });
