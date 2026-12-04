@@ -1,38 +1,58 @@
 {% extends "layout.html.twig" %}
 
+{#
+  The Pledges tab (RFC 0004 §2.1).
+
+  Variables: `pledges` (cards, see giving/partials/pledge-card.html.twig), `funds`
+  (the church's active funds), `canPledgeForHousehold`, `showHouseholdNote`, `pledgeAgain`
+  (next fiscal year, offered in the last month of this one, or null), `scheduleLabels`.
+#}
+
 {% block content %}
 <div class="portal-giving" id="portal-giving">
 
+    {% include 'giving/partials/tabs.html.twig' with { active: 'pledges' } %}
+
     <section class="portal-card">
-        <h1 class="portal-page-title">{{ gettext('My Giving') }}</h1>
-        <p class="portal-card-text">
-            {% if isHousehold %}
-                {{ gettext('This is the household statement. It includes gifts for your family.') }}
-            {% else %}
-                {{ gettext('Contribution statements are issued to the adults of a household. Please contact the church office if you need one.') }}
+        <div class="portal-giving-heading">
+            <div>
+                <h1 class="portal-page-title">{{ gettext('My Pledges') }}</h1>
+                <p class="portal-card-text">{{ gettext('Your pledges: what you plan to give, and what you have given toward it.') }}</p>
+            </div>
+            {% if funds is not empty %}
+            <button type="button" class="portal-button" id="portal-pledge-add">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>{{ gettext('Add a pledge') }}</span>
+            </button>
             {% endif %}
-        </p>
+        </div>
+        {% if funds is empty %}
+        <p class="portal-card-text" data-cy="no-funds">{{ gettext('Contact the church office to make a pledge.') }}</p>
+        {% endif %}
+        {% if showHouseholdNote %}
+        <p class="portal-card-text portal-giving-note">{{ gettext('Pledges you make are also visible to your head of household.') }}</p>
+        {% endif %}
     </section>
 
-    {% if isHousehold %}
-    <section class="portal-card">
-        <h2 class="portal-card-title">
-            <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
-            <span>{{ gettext('Year-end statement') }}</span>
-        </h2>
-        <form method="get" action="{{ url('/portal/giving/statement') }}">
-            <div class="portal-field">
-                <label class="portal-field-label" for="year">{{ gettext('Year') }}</label>
-                <select class="portal-input" name="year" id="year">
-                    {% for option in years %}
-                        <option value="{{ option.value }}"{% if option.value == year %} selected{% endif %}>{{ option.label|default(option.value) }}{% if not option.hasGiving %} — {{ gettext('No contributions') }}{% endif %}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <button type="submit" class="portal-button">{{ gettext('Download statement') }}</button>
-        </form>
+    {% if pledges is empty %}
+    <section class="portal-card" data-cy="no-pledges">
+        <p class="portal-card-text">{{ gettext('No pledges yet.') }}</p>
     </section>
+    {% else %}
+    {% for pledge in pledges %}
+        {% include 'giving/partials/pledge-card.html.twig' %}
+    {% endfor %}
     {% endif %}
 
 </div>
+
+{% include 'giving/partials/pledge-form.html.twig' %}
+{% endblock %}
+
+{% block scripts_extra %}
+<script nonce="{{ nonce() }}">
+    window.CRM = window.CRM || {};
+    window.CRM.portalGiving = {{ givingConfigJson }};
+</script>
+<script src="{{ asset('/skin/v2/portal-giving.min.js') }}"></script>
 {% endblock %}

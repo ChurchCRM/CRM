@@ -62,6 +62,7 @@ require __DIR__ . '/routes/people/people-attendance.php';
 require __DIR__ . '/routes/portal/portal-calendar.php';
 require __DIR__ . '/routes/portal/portal-directory.php';
 require __DIR__ . '/routes/portal/portal-emails.php';
+require __DIR__ . '/routes/portal/portal-giving.php';
 require __DIR__ . '/routes/portal/portal-me.php';
 require __DIR__ . '/routes/portal/portal-plugins.php';
 require __DIR__ . '/routes/public/public.php';
