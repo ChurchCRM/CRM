@@ -624,6 +624,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) default NULL,
+  `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
   `plg_amount` decimal(8,2) default NULL,
@@ -651,6 +652,7 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
+  INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
