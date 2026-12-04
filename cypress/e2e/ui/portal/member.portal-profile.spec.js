@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { recordGuid } from "../../../support/photo-guid-fixtures";
+
 /**
  * Member Portal (MP4, #9865) — Profile self-service.
  *
@@ -22,15 +24,22 @@
  * administrator turns it on.
  */
 describe("Member Portal — Profile", () => {
-    // Uploading Lena's photo replaces Images/Person/100.png, which the test stack
+    // Uploading Lena's photo replaces her seeded photo, which the test stack
     // bind-mounts from a tracked fixture, so its bytes are put back afterwards.
+    // The seeded file starts as the legacy 100.png, but serving it once adopts
+    // it under Lena's GUID and removes the legacy name (#10195) - an earlier
+    // spec in this shard may already have done that, so capture the bytes from
+    // the GUID name after a photo request has settled where the file lives.
     const LENA_PHOTO = "cypress/data/images/people/100.png";
     let lenaPhoto = null;
-    before(() =>
-        cy.readFile(LENA_PHOTO, null).then((bytes) => {
-            lenaPhoto = bytes;
-        }),
-    );
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", "/api/person/100/photo", null, 200);
+        recordGuid("Person", 100).then((guid) => {
+            cy.readFile(`cypress/data/images/people/${guid}.png`, null).then((bytes) => {
+                lenaPhoto = bytes;
+            });
+        });
+    });
     // The upload is stored under Lena's GUID (#10195); remove it so the tracked
     // legacy 100.png is her photo again.
     after(() => {
