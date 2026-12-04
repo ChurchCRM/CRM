@@ -220,7 +220,7 @@ class TelemetryService
                 ? (ConfigQuery::create()->findOneByName('sTelemetryHeartbeatDate')?->getValue() ?? '')
                 : SystemConfig::getValue('sTelemetryHeartbeatDate');
             if ($lastHeartbeat !== $today
-                && ($send ?? self::capture(...))('heartbeat', self::lifecycleProperties($currentVersion)) !== false) {
+                && ($send ?? self::capture(...))('heartbeat', self::heartbeatProperties($currentVersion)) !== false) {
                 SystemConfig::setValue('sTelemetryHeartbeatDate', $today);
             }
         } finally {
@@ -677,6 +677,45 @@ class TelemetryService
         }
 
         return $properties;
+    }
+
+    public static function heartbeatProperties(string $version): array
+    {
+        $properties = self::lifecycleProperties($version);
+        $bucket = self::activeUsersBucket();
+        if ($bucket !== null) {
+            $properties['active_users_bucket'] = $bucket;
+        }
+
+        return $properties;
+    }
+
+    public static function activeUsersBucketFromCount(int $count): ?string
+    {
+        return match (true) {
+            $count >= 6 => '6+',
+            $count >= 2 => '2-5',
+            $count === 1 => '1',
+            default => null,
+        };
+    }
+
+    public static function activeUsersBucket(?\DateTimeImmutable $now = null): ?string
+    {
+        try {
+            $timezone = new \DateTimeZone(self::installTimezone());
+            $reference = $now !== null ? $now->setTimezone($timezone) : new \DateTimeImmutable('now', $timezone);
+            $cutoff = $reference->modify('-30 days')->format('Y-m-d H:i:s');
+            // UserService::createUser stamps usr_LastLogin with usr_LoginCount = 0 before first sign-in.
+            $statement = Propel::getConnection()->prepare(
+                'SELECT COUNT(*) FROM user_usr WHERE usr_LoginCount > 0 AND usr_LastLogin >= ?'
+            );
+            $statement->execute([$cutoff]);
+
+            return self::activeUsersBucketFromCount((int) $statement->fetchColumn());
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private static function pluginProperties(): array
