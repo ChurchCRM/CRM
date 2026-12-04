@@ -107,11 +107,12 @@ jobs:
   # (6 Cypress shards and the setup wizard), so two runs fit beside the small automations.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
-  # `lint` runs beside `build`, which takes longer, so it adds no wall-clock time. A red lint
-  # stops the Cypress jobs before they start instead of after 160 runner-minutes.
-  lint:
+  # Lint and tests run before the packaging steps, so a failure stops the run early.
+  build:
+    # Locale PRs only touch translations.
+    # Draft PRs skip too: no suite until the PR is marked ready (ready_for_review re-triggers).
     if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    timeout-minutes: 10
+    timeout-minutes: 40
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -135,6 +136,22 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - uses: ./.github/actions/checkout-node-npm
+
+    - name: Declare variables
+      id: vars
+      shell: bash
+      run: |
+        branch_name="${GITHUB_REF#refs/heads/}"
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          branch_name="pr-${{ github.event.number }}"
+        fi
+        safe_branch=$(echo "$branch_name" | sed 's/[\/\\<>:"|?*]/-/g')
+        echo "branch=$branch_name" >> $GITHUB_OUTPUT
+        echo "safe_branch=$safe_branch" >> $GITHUB_OUTPUT
+
+    - name: Get package version
+      id: package-version
+      run: echo "current-version=$(node -p 'require("./package.json").version')" >> $GITHUB_OUTPUT
 
     - uses: ./.github/actions/composer-install
 
@@ -160,40 +177,6 @@ jobs:
         name: php-tests-${{ github.run_id }}
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
-
-  build:
-    # Locale PRs only touch translations.
-    # Draft PRs skip too: no suite until the PR is marked ready (ready_for_review re-triggers).
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    timeout-minutes: 40
-    permissions:
-      contents: read
-    runs-on: ubuntu-24.04
-    env:
-      CYPRESS_INSTALL_BINARY: '0'
-    steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-    - uses: ./.github/actions/checkout-node-npm
-
-    - name: Declare variables
-      id: vars
-      shell: bash
-      run: |
-        branch_name="${GITHUB_REF#refs/heads/}"
-        if [ "${{ github.event_name }}" = "pull_request" ]; then
-          branch_name="pr-${{ github.event.number }}"
-        fi
-        safe_branch=$(echo "$branch_name" | sed 's/[\/\\<>:"|?*]/-/g')
-        echo "branch=$branch_name" >> $GITHUB_OUTPUT
-        echo "safe_branch=$safe_branch" >> $GITHUB_OUTPUT
-
-    - name: Get package version
-      id: package-version
-      run: echo "current-version=$(node -p 'require("./package.json").version')" >> $GITHUB_OUTPUT
-
-    - uses: ./.github/actions/composer-install
 
     - name: Build app
       run: npm run package
@@ -253,7 +236,7 @@ jobs:
 
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [build, lint]
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -270,7 +253,7 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [build, lint]
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -287,7 +270,7 @@ jobs:
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: [build, lint]
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -303,7 +286,7 @@ jobs:
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
-    needs: [build, lint]
+    needs: build
     timeout-minutes: 40
     permissions:
       contents: read
@@ -364,7 +347,7 @@ jobs:
       run: npm run docker:ci:new-system:down
 
   test-summary:
-    needs: [lint, build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    needs: [build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
     # Not always(): a superseded run ends without taking another slot.
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04

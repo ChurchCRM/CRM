@@ -20,7 +20,7 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 ## Pipeline
 
-`lint` (`npm run lint`) and `build` run first. Every test job needs both, so a red lint stops the Docker jobs. `build` uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy.
 
 Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
 
@@ -48,10 +48,12 @@ GitHub runs `pull_request` workflows for every PR in a [stack](https://docs.gith
 
 ```bash
 npm run docker:test:start       # start test containers
+npm run docker:test:setup       # start as a new install: empty database, no Config.php
 npm run docker:test:stop        # stop, keep volumes
 npm run docker:test:rebuild     # rebuild images
 npm run docker:test:down        # remove containers and volumes
 npm run docker:test:reset:db    # rebuild the test database: Install.sql, then cypress/data/seed.sql
+npm run docker:test:reset:db:clear # empty database, no Config.php: setup wizard
 npm run test                    # all Cypress specs, headless
 npm run test:open               # interactive
 npm run test:php                # fast PHP regression suite

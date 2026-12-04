@@ -58,6 +58,13 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node locale/scripts/lib/locale-terms-guard.js --base "$BASE_SHA" --report terms-guard-report.md
 
+      - name: Publish the guard report to the run summary
+        if: always() && steps.guard.outcome == 'failure'
+        run: |
+          if [ -f terms-guard-report.md ]; then
+            cat terms-guard-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Show the guard report for fork PRs
         if: steps.guard.outcome == 'failure' && github.event.pull_request.head.repo.full_name != github.repository
         run: cat terms-guard-report.md
