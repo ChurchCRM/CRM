@@ -347,6 +347,11 @@ describe('01 - Setup Wizard', () => {
             cy.request('POST', '/admin/api/system/config/sLanguage', { value: 'en_US' })
                 .its('body.value').should('eq', 'en_US');
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
+
+            // The install seeds the admin's own UI locale with es_MX, and that
+            // beats sLanguage. The English specs that follow need it back.
+            cy.request('POST', '/api/user/1/setting/ui.locale', { value: 'en_US' })
+                .its('body.value').should('eq', 'en_US');
         });
     });
 
