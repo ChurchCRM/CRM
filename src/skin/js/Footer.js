@@ -258,6 +258,11 @@ function initializeApp() {
   // Initialize just-validate for all forms with data-validate attribute
   initializeFormValidation();
 
+  // Pages refresh these after a change. Assigned here because CRMJSOM.js creates the object after this bundle loads.
+  if (window.CRM.dashboard) {
+    Object.assign(window.CRM.dashboard, { loadEventCounters, loadSelfRegisterPendingCount });
+  }
+
   // Load event counters once on page load (no polling needed - values only change at midnight)
   loadEventCounters();
 
