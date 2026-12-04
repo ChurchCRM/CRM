@@ -53,7 +53,7 @@ test.describe('Module Dashboards', () => {
       locales: 'all',
       title: 'Admin Dashboard',
       path: '/admin/',
-      purpose: 'Show the Admin dashboard — setup wizard, onboarding checklist',
+      purpose: 'Show the Admin dashboard — church overview, plugins and system health',
       usedIn: ['website'],
     },
   ];

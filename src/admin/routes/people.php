@@ -17,7 +17,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
 
     $sectionDefinitions = [
         'peopleNewMembers' => [gettext('New Members & Greeting'), 'fa-solid fa-user-plus', [
-            'bEnableSelfRegistration', 'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
+            'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
             'sDefaultCountry', 'sDefaultState', 'sDefaultCity', 'sDefaultZip',
         ]],
         'peoplePeople' => [gettext('People'), 'fa-solid fa-user', [
@@ -42,7 +42,6 @@ $app->get('/people', function (Request $request, Response $response): Response {
 
     // Short labels; the legacy sentence stays as the help text.
     $labels = [
-        'bEnableSelfRegistration'              => gettext('Self-Registration'),
         'iPersonNameStyle'                     => gettext('Name Format'),
         'iPersonInitialStyle'                  => gettext('Initials Format'),
         'bHidePersonAddress'                   => gettext('Hide Address Without Family'),

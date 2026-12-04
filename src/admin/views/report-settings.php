@@ -8,12 +8,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $letterheadUrl = LetterheadService::getUrlPath();
-foreach ($letterSettings as &$setting) {
-    if ($setting['name'] === 'sConfirmSigner') {
-        $setting['label'] = gettext('Confirmation Letter Printed Signer');
-    }
-}
-unset($setting);
 ?>
 
 <div class="row">

@@ -53,6 +53,7 @@ const checks = {
     'cypress db access': script('lint/validate-cypress-db-access.js'),
     'capture used-in': script('lint/validate-capture-used-in.js'),
     'seed data only': script('lint/validate-seed-data-only.js'),
+    'src references': script('lint/validate-src-references.js'),
     'mysql upgrade syntax': script('lint/validate-mysql-upgrade-syntax.js'),
     'mysql index length': script('lint/validate-mysql-index-length.js'),
     'upgrade handoff': script('lint/validate-upgrade-handoff.js'),

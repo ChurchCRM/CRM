@@ -26,9 +26,8 @@ class TelemetryService
     public const LEVEL_DEFAULT = 'default';
     public const LEVEL_FULL = 'full';
 
-    // The shared development system ID, planted into Include/SystemID.php by
-    // scripts/ci/docker-config.js and seeded by cypress/data/seed.sql: an install
-    // carrying it is a dev/CI system, never a church, whatever its stored profile says.
+    // The shared development system ID: an install carrying it is a dev system,
+    // never a church, whatever its stored profile says.
     private const DEV_SYSTEM_ID = 'dev-churchcrm-testing';
 
     // Environment variable a channel that cannot write config itself (Docker, a

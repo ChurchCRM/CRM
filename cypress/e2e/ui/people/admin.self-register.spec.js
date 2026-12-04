@@ -81,10 +81,10 @@ describe("Self Registrations review page", () => {
     describe("Status and counters", () => {
         beforeEach(() => cy.setupAdminSession());
 
-        it("shows the registration status, a People Settings link and the counters", () => {
+        it("shows the registration status, a Feature Toggles link and the counters", () => {
             cy.visit("people/self-register");
             cy.contains(".alert", "Self-registration is enabled");
-            cy.contains(".alert a", "Change in People Settings").should("have.attr", "href").and("include", "/admin/people");
+            cy.contains(".alert a", "Feature Toggles").should("have.attr", "href").and("include", "/admin/system/feature-toggles");
             cy.contains(".card-sm", "Pending review");
             cy.contains(".card-sm", "Approved");
             cy.contains(".card-sm", "Total registrations");
@@ -263,7 +263,7 @@ describe("Self Registrations review page without EditRecords", () => {
         cy.get("#selectAll").should("not.exist");
         cy.get("#bulkBar").should("have.class", "d-none");
         cy.get(".approve-review").should("not.exist");
-        cy.contains(".alert a", "Change in People Settings").should("not.exist");
+        cy.contains(".alert a", "Feature Toggles").should("not.exist");
     });
 
     it("does not show the review action on the home dashboard", () => {
