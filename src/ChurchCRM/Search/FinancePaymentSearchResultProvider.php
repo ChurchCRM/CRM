@@ -8,6 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -47,7 +48,6 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
             ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
             ->addAsColumn('GroupAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->addAsColumn('displayName', 'CONCAT("#",' . PledgeTableMap::COL_PLG_PLGID . ')')
-            ->addAsColumn('uri', 'CONCAT("' . SystemURLs::getRootPath() . '/finance/deposit/",' . PledgeTableMap::COL_PLG_DEPID . ')')
             //->limit(SystemConfig::getValue("bSearchIncludePaymentsMax")) // this can't be limited here due to how Propel ORM doesn't handle HAVING clause nicely, so we do it in PHP
             ->groupByGroupKey()
             ->find();
@@ -58,7 +58,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                     // I can't seem to get the SQL HAVING clause to work through Propel ORM to use
                     // both MIN and MAX value.  Just filter it in PHP
                     if ($Payment->getVirtualColumn('GroupAmount') >= $min && $Payment->getVirtualColumn('GroupAmount') <= $max) {
-                        $searchResults[] = new SearchResult('finance-payment-' . $id, CurrencyFormatter::format($Payment->getVirtualColumn('GroupAmount') ?? 0.0) . ' Payment on Deposit ' . $Payment->getDepid(), $Payment->getVirtualColumn('uri'));
+                        $searchResults[] = new SearchResult('finance-payment-' . $id, CurrencyFormatter::format($Payment->getVirtualColumn('GroupAmount') ?? 0.0) . ' Payment' . $this->depositSuffix($Payment), $this->paymentUri($Payment));
                     }
                 }
             }
@@ -82,7 +82,6 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
             ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
             ->filterByCheckNo("$SearchQuery", Criteria::EQUAL)
             ->addAsColumn('displayName', 'CONCAT("#",' . PledgeTableMap::COL_PLG_PLGID . ')')
-            ->addAsColumn('uri', 'CONCAT("' . SystemURLs::getRootPath() . '/finance/deposit/",' . PledgeTableMap::COL_PLG_DEPID . ')')
             ->limit(SystemConfig::getIntValue('bSearchIncludePaymentsMax'))
             ->groupByGroupKey()
             ->find();
@@ -90,7 +89,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
             if ($Payments->count() > 0) {
                 $id++;
                 foreach ($Payments as $Payment) {
-                    $searchResults[] = new SearchResult('finance-payment-' . $id, 'Check ' . $Payment->getCheckNo() . ' on Deposit ' . $Payment->getDepId(), $Payment->getVirtualColumn('uri'));
+                    $searchResults[] = new SearchResult('finance-payment-' . $id, 'Check ' . $Payment->getCheckNo() . $this->depositSuffix($Payment), $this->paymentUri($Payment));
                 }
             }
         } catch (\Exception $e) {
@@ -98,5 +97,17 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
         }
 
         return $searchResults;
+    }
+
+    private function depositSuffix(Pledge $payment): string
+    {
+        return $payment->getDepId() ? ' on Deposit ' . $payment->getDepId() : '';
+    }
+
+    private function paymentUri(Pledge $payment): string
+    {
+        return $payment->getDepId()
+            ? SystemURLs::getRootPath() . '/finance/deposit/' . $payment->getDepId()
+            : (new FinancialService())->getPaymentViewURI($payment->getGroupKey());
     }
 }
