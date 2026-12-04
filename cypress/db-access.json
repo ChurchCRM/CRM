@@ -3,7 +3,7 @@
     "approved": {
         "cypress/configs/_shared.ts": {
             "kind": "fixture",
-            "reason": "Defines the db:query task behind cy.dbQuery()."
+            "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
         },
         "cypress/configs/row-count-guard.ts": {
             "kind": "fixture",
