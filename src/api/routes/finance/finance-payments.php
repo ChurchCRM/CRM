@@ -9,6 +9,7 @@ use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Exception\PropelException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -48,16 +49,22 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Created pledge or payment record",
      *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
      *     ),
-     *     @OA\Response(response=400, description="Validation error (fund, check number, date, or a deposit on a pledge)"),
+     *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=500, description="Database error")
      * )
      */
     $group->post('/', function (Request $request, Response $response, array $args): Response {
         $payment = (object) $request->getParsedBody();
+        if (empty($payment->type) || !in_array($payment->type, ['Pledge', 'Payment'], true)) {
+            return SlimUtils::renderErrorJSON($response, gettext("Type must be 'Pledge' or 'Payment'"), [], 400);
+        }
         $financialService = new FinancialService();
         try {
             $groupPayment = $financialService->submitPledgeOrPayment($payment);
+        } catch (\PDOException | PropelException $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
         } catch (\Exception $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
         }
