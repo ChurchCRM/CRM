@@ -54,7 +54,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
     $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds) {
-        $pdf = (new MpdfRenderer())->renderToString('class-list', [
+        $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         ]);
@@ -87,7 +87,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
         $fiscalYearId = InputUtils::filterInt($query['FYID'] ?? '') ?: FiscalYearUtils::getCurrentFiscalYearId();
 
-        $pdf = (new MpdfRenderer())->renderToString('class-attendance', [
+        $pdf = (new MpdfRenderer())->renderToString('class-attendance', fn (): array => [
             'classes' => ClassAttendanceService::classes(
                 $groupIds,
                 InputUtils::filterInt($query['AllRoles'] ?? '') === 1,

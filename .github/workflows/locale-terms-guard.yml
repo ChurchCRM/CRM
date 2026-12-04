@@ -51,12 +51,12 @@ jobs:
         with:
           node-version-file: '.nvmrc'
 
+      # HEAD^1 is the base tip the PR merges into. The event's base.sha can be an older commit
+      # that the depth-2 fetch does not contain.
       - name: Run the terms guard against the PR base
         id: guard
         continue-on-error: true
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: node locale/scripts/lib/locale-terms-guard.js --base "$BASE_SHA" --report terms-guard-report.md
+        run: node locale/scripts/lib/locale-terms-guard.js --base HEAD^1 --report terms-guard-report.md
 
       - name: Publish the guard report to the run summary
         if: always() && steps.guard.outcome == 'failure'

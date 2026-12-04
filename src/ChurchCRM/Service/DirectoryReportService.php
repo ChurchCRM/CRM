@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
@@ -100,6 +101,11 @@ class DirectoryReportService
      * @param array<string, mixed> $layout
      */
     public function pdf(array $options, array $layout): string
+    {
+        return Bootstrapper::inChurchLocale(fn (): string => $this->buildPdf($options, $layout));
+    }
+
+    private function buildPdf(array $options, array $layout): string
     {
         [$format, $sheetWidth, $sheetHeight] = self::PAPER[$layout['paper']] ?? self::PAPER['legal'];
         $booklet = !empty($layout['booklet']);

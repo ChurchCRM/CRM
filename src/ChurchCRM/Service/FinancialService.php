@@ -11,6 +11,7 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -25,6 +26,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
@@ -235,13 +237,24 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
 
-        $count = PledgeQuery::create()
-            ->filterByGroupKey($groupKey)
-            ->delete();
+        $audit = new FinanceAuditService();
+        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($groupKey, $audit, $con): void {
+            $before = $audit->snapshotGroup($groupKey, $con);
+            if ($before === []) {
+                throw new \InvalidArgumentException('Pledge group not found');
+            }
+            PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
+            $audit->record(self::auditAction($before, 'delete'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, null, null, $con);
+        });
+    }
 
-        if ($count === 0) {
-            throw new \InvalidArgumentException('Pledge group not found');
-        }
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     */
+    private static function auditAction(array $rows, string $verb): string
+    {
+        return strtolower((string) ($rows[0]['type'] ?? 'pledge')) . '.' . $verb;
     }
 
     public function getViewURI(string $Id): string
@@ -355,69 +368,87 @@ class FinancialService
 
         // $presetGroupKey reuses the caller's GroupKey (updatePledgeOrPayment) instead of
         // generating a new one — the loop below only auto-generates when this is null.
-        $sGroupKey = $presetGroupKey;
+        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $saved = [];
+        // The rows and their audit entry commit or roll back together, so a failed
+        // audit write never leaves a group a retry would duplicate.
+        $sGroupKey = $con->transaction(function () use ($payment, $FundSplit, $presetGroupKey, $pledgePeriod, $con, &$saved): ?string {
+            $sGroupKey = $presetGroupKey;
 
-        foreach ($FundSplit as $Fund) {
-            if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
-                if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
-                    $iAutID = $payment->iAutID ?? null;
-                    // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
-                    // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
-                    $famIdStr = (string) ($payment->FamilyID ?? '');
-                    if ($payment->iMethod === 'CHECK') {
-                        $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'BANKDRAFT') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'CREDITCARD') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
-                    } else {
-                        $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
+            foreach ($FundSplit as $Fund) {
+                if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
+                    if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
+                        $iAutID = $payment->iAutID ?? null;
+                        // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
+                        // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
+                        $famIdStr = (string) ($payment->FamilyID ?? '');
+                        if ($payment->iMethod === 'CHECK') {
+                            $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date, $con);
+                        } elseif ($payment->iMethod === 'BANKDRAFT') {
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date, $con);
+                        } elseif ($payment->iMethod === 'CREDITCARD') {
+                            $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date, $con);
+                        } else {
+                            $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date, $con);
+                        }
                     }
-                }
 
-                $pledge = new Pledge();
-                $pledge
-                    ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
-                    ->setFyId($payment->FYID)
-                    ->setDate($payment->Date)
-                    ->setAmount($Fund->Amount)
-                    ->setMethod($payment->iMethod)
-                    ->setComment($Fund->Comment ?? '')
-                    ->setDateLastEdited(date('YmdHis'))
-                    ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
-                    ->setPledgeOrPayment($payment->type)
-                    ->setFundId($Fund->FundID)
-                    ->setDepId($payment->DepositID)
-                    ->setGroupKey($sGroupKey);
-                if (($payment->amountBasis ?? 'total') === 'installment') {
-                    $pledge->setInstallmentAmount($Fund->InstallmentAmount)
-                        ->setFirstInstallment($payment->firstInstallment)
-                        ->setLastInstallment($payment->lastInstallment);
-                } elseif ($pledgePeriod !== null) {
-                    $pledge->setFirstInstallment($pledgePeriod[0])
-                        ->setLastInstallment($pledgePeriod[1]);
+                    $pledge = new Pledge();
+                    $pledge
+                        ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
+                        ->setFyId($payment->FYID)
+                        ->setDate($payment->Date)
+                        ->setAmount($Fund->Amount)
+                        ->setMethod($payment->iMethod)
+                        ->setComment($Fund->Comment ?? '')
+                        ->setDateLastEdited(date('YmdHis'))
+                        ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
+                        ->setPledgeOrPayment($payment->type)
+                        ->setFundId($Fund->FundID)
+                        ->setDepId($payment->DepositID)
+                        ->setGroupKey($sGroupKey);
+                    if (($payment->amountBasis ?? 'total') === 'installment') {
+                        $pledge->setInstallmentAmount($Fund->InstallmentAmount)
+                            ->setFirstInstallment($payment->firstInstallment)
+                            ->setLastInstallment($payment->lastInstallment);
+                    } elseif ($pledgePeriod !== null) {
+                        $pledge->setFirstInstallment($pledgePeriod[0])
+                            ->setLastInstallment($pledgePeriod[1]);
+                    }
+                    if (!empty($payment->schedule)) {
+                        $pledge->setSchedule($payment->schedule);
+                    }
+                    if (!empty($payment->iCheckNo)) {
+                        $pledge->setCheckNo($payment->iCheckNo);
+                    }
+                    if (!empty($payment->tScanString)) {
+                        $pledge->setScanString($payment->tScanString);
+                    }
+                    if (!empty($payment->iAutID)) {
+                        $pledge->setAutId($payment->iAutID);
+                    }
+                    // Always set NonDeductible — the column is NOT NULL with no default.
+                    // Using empty() here would skip 0, leaving the property null and
+                    // causing a MySQL constraint error on INSERT.
+                    $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
+                    $pledge->save($con);
+                    $saved[] = $pledge;
                 }
-                if (!empty($payment->schedule)) {
-                    $pledge->setSchedule($payment->schedule);
-                }
-                if (!empty($payment->iCheckNo)) {
-                    $pledge->setCheckNo($payment->iCheckNo);
-                }
-                if (!empty($payment->tScanString)) {
-                    $pledge->setScanString($payment->tScanString);
-                }
-                if (!empty($payment->iAutID)) {
-                    $pledge->setAutId($payment->iAutID);
-                }
-                // Always set NonDeductible — the column is NOT NULL with no default.
-                // Using empty() here would skip 0, leaving the property null and
-                // causing a MySQL constraint error on INSERT.
-                $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
-                $pledge->save();
-                if (!$historical) {
-                    HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
-                }
-                // Do NOT return here — continue to save all fund rows before returning.
+            }
+
+            if ($presetGroupKey === null && $sGroupKey !== null) {
+                $audit = new FinanceAuditService();
+                $after = $audit->snapshotGroup($sGroupKey, $con);
+                $audit->record(self::auditAction($after, 'create'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $sGroupKey, null, $after, null, $con);
+            }
+
+            return $sGroupKey;
+        });
+
+        // An imported (historical) gift is not a new donation, so it fires no hook.
+        if (!$historical) {
+            foreach ($saved as $pledge) {
+                HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
             }
         }
 
@@ -426,14 +457,21 @@ class FinancialService
 
     /**
      * Returns method|n|family|fund|date with the lowest n that no pledge_plg row uses,
-     * pledge or payment: delete and edit act on every row with the key.
+     * pledge or payment: delete and edit act on every row with the key. A key the
+     * finance audit log has seen is never reused, so its history belongs to one group.
      */
-    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date): string
+    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date, ConnectionInterface $con): string
     {
+        // Concurrent creations for one fund queue on its row, and the locking reads
+        // below see what the one before committed, so no two groups share a key.
+        DonationFundQuery::create()->filterById((int) $fundId)->lockForUpdate()->findOne($con);
         $uniqueNum = 0;
         do {
             $groupKey = implode('|', [$methodSpecificId, $uniqueNum++, $famId, $fundId, $date]);
-        } while (PledgeQuery::create()->filterByGroupKey($groupKey)->exists());
+        } while (
+            PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->exists($con)
+            || FinanceAuditQuery::create()->filterByEntityType(FinanceAuditService::ENTITY_PLEDGE_GROUP)->filterByEntityId($groupKey)->lockForUpdate()->exists($con)
+        );
 
         return $groupKey;
     }
@@ -559,8 +597,12 @@ class FinancialService
             $pledgePeriod = $existing->getPledgeOrPayment() === 'Pledge' && $payment->type === 'Pledge' && $existing->getInstallmentAmount() === null
                 ? [$existing->getFirstInstallment('Y-m-d'), $existing->getLastInstallment('Y-m-d')]
                 : null;
+            $audit = new FinanceAuditService();
+            $before = $audit->snapshotGroup($groupKey, $con);
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
             $this->insertPledgeorPayment($payment, $groupKey, pledgePeriod: $pledgePeriod);
+            $after = $audit->snapshotGroup($groupKey, $con);
+            $audit->record(self::auditAction($after ?: $before, 'update'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after, null, $con);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
