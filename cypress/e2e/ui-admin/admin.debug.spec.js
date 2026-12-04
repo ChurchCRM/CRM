@@ -48,6 +48,9 @@ describe("Admin Debug", () => {
         cy.get("#system-status a[href$='/admin/system/orphaned-files']").should("be.visible");
         cy.get("#system-status a[href$='/admin/system/upgrade']").should("be.visible");
         cy.get("#latest-release").should("exist");
+        cy.get("#telemetry-status").should("have.attr", "href").and("match", /\/admin\/system\/debug#telemetry$/);
+        cy.get(".page-header .btn-list").should("not.exist");
+        cy.get("#admin-counts a[href$='/admin/system/users']").should("have.length", 3);
     });
 
     it("is one click from the admin dashboard", () => {

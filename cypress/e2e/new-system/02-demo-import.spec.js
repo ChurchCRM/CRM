@@ -68,6 +68,9 @@ describe('02 - Demo Data Import', () => {
 
             // Should see the maintenance tasks
             cy.contains('Troubleshooting').should('be.visible');
+
+            // Only the admin exists yet, so the data setup bar is offered.
+            cy.get('#setupDataBanner a[href$="/admin/setup"]').should('be.visible');
         });
 
         it('should click Import Demo Data button and see confirmation', () => {

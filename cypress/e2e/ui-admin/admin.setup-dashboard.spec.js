@@ -111,6 +111,18 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#demoImportModal").should("not.be.visible");
     });
 
+    it("links the people and finance practice files from the import page", () => {
+        cy.freshAdminFormLogin();
+        cy.visit("/admin/import");
+        ["people", "giving-detail", "pledges"].forEach((file) => {
+            cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`)
+                .should("be.visible")
+                .invoke("attr", "href")
+                .then((href) => cy.request(href).its("status").should("eq", 200));
+        });
+        cy.get('#importSources a[href$="/admin/import/people"]').should("be.visible");
+    });
+
     it("shows no remote announcements before setup is done", () => {
         cy.setSystemConfig(CHURCH, "");
         // Raw form login: freshAdminFormLogin would dismiss any notifications,
