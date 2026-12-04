@@ -528,6 +528,8 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+            // The schema's GUID default is only a portable fallback; give the seeded admin a CSPRNG GUID.
+            $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([Uuid::uuid4()->toString()]);
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);

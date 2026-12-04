@@ -788,7 +788,7 @@ function getCalendarFilterElement(calendar, type) {
 
   const publicBadge = calendar.AccessToken
     ? '<span class="badge bg-azure-lt ms-1" title="' +
-      i18next.t("Public calendar") +
+      i18next.t("Public Calendar") +
       '"><i class="fa-solid fa-globe fa-xs"></i></span>'
     : "";
 

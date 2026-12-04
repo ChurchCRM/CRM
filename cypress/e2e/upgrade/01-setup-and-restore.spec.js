@@ -120,7 +120,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#continue-to-login').should('be.visible').click();
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
-            cy.get('.login-form-title h1').should('contain.text', 'Login to your account');
+            cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
         });
 
         it('should complete forced password change', () => {

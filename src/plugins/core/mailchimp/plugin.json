@@ -30,7 +30,7 @@
   "menuItems": [
     {
       "parent": "email",
-      "label": "MailChimp Dashboard",
+      "label": "Mailchimp Dashboard",
       "url": "/plugins/mailchimp/dashboard",
       "icon": "fa-brands fa-mailchimp",
       "permission": "bEmailMailto"

@@ -37,8 +37,7 @@
           "birthMonth": 1,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "rebecca.garcia.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -56,8 +55,7 @@
           "birthMonth": 2,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "john.garcia.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -69,6 +67,7 @@
     {
       "externalId": "F-00002",
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "173 Clay St",
         "line2": null,
@@ -103,8 +102,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "nancy.hernandez.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -122,8 +120,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "thomas.hernandez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -159,20 +156,19 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "mary.hernandez.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [],
       "createdAt": "2024-01-02",
       "weddingDate": "2000-02-15T00:00:00.000Z",
       "active": true,
-      "verified": false,
-      "photo": "family.hernandez.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00003",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "246 Claycomo Rd",
         "line2": null,
@@ -207,8 +203,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jason.johnson85.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -226,8 +221,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "matthew.johnson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -281,8 +275,7 @@
           "birthDay": 15,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "jessica.johnson32.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [
@@ -296,12 +289,12 @@
       "createdAt": "2024-01-03",
       "weddingDate": "2000-03-15T00:00:00.000Z",
       "active": true,
-      "verified": false,
-      "photo": "family.johnson2.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00004",
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "319 5th St",
         "line2": null,
@@ -343,8 +336,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "carol.williams.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -362,8 +354,7 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "mary.williams.jpg"
+          "familyRole": 3
         },
         {
           "title": null,
@@ -435,6 +426,7 @@
     {
       "externalId": "F-00005",
       "name": "Scott",
+      "portalDirectory": true,
       "address": {
         "line1": "392 Raytown Rd",
         "line2": null,
@@ -476,8 +468,7 @@
           "birthDay": 17,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "richard.scott2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -502,8 +493,7 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "stephanie.scott.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -522,7 +512,6 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 3,
-          "photo": "joseph.scott37.jpg",
           "hideAge": true
         },
         {
@@ -542,7 +531,6 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 3,
-          "photo": "daniel.scott2.jpg",
           "hideAge": true
         },
         {
@@ -561,8 +549,7 @@
           "birthDay": 21,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "stephanie.scott2.jpg"
+          "familyRole": 3
         },
         {
           "title": null,
@@ -580,8 +567,7 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "george.scott1.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [],
@@ -634,8 +620,7 @@
           "birthDay": 23,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "dorothy.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -653,8 +638,7 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kenneth.johnson22.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -673,8 +657,7 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 4,
-          "photo": "daniel.johnson.jpg"
+          "familyRole": 4
         }
       ],
       "notes": [],
@@ -685,6 +668,7 @@
     {
       "externalId": "F-00007",
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "538 Metcalf Ave",
         "line2": null,
@@ -726,8 +710,7 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "andrew.baker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -752,8 +735,7 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": "Baker",
-          "familyRole": 2,
-          "photo": "ashley.baker.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -779,7 +761,6 @@
       "weddingDate": "2016-07-15T00:00:00.000Z",
       "active": true,
       "verified": true,
-      "photo": "family.baker.jpg",
       "secondAddress": {
         "line1": "PO Box 1180",
         "line2": null,
@@ -834,8 +815,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "steven.thompson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -860,8 +840,7 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "cynthia.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -945,6 +924,7 @@
     {
       "externalId": "F-00009",
       "name": "Nelson",
+      "portalDirectory": true,
       "address": {
         "line1": "684 Roe Ave",
         "line2": null,
@@ -986,8 +966,7 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "elizabeth.nelson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -1012,8 +991,7 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.nelson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -1138,8 +1116,7 @@
           "birthMonth": 5,
           "birthDay": 14,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "melissa.lewis.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -1164,8 +1141,7 @@
           "birthMonth": 6,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.lewis.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -1234,7 +1210,6 @@
       "weddingDate": "2000-10-15T00:00:00.000Z",
       "active": true,
       "verified": true,
-      "photo": "family.lewis.jpg",
       "secondAddress": {
         "line1": "412 Lakeshore Dr",
         "line2": null,
@@ -1289,8 +1264,7 @@
           "birthDay": 19,
           "classification": "Visitor",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "daniel.hernandez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -1315,8 +1289,7 @@
           "birthDay": 20,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "donna.hernandez.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1328,6 +1301,7 @@
     {
       "externalId": "F-00012",
       "name": "Adams",
+      "portalDirectory": true,
       "address": {
         "line1": "903 Santa Fe",
         "line2": null,
@@ -1369,8 +1343,7 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "stephanie.adams.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -1395,8 +1368,7 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "andrew.adams.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -1487,6 +1459,7 @@
     {
       "externalId": "F-00013",
       "name": "Thomas",
+      "portalDirectory": true,
       "address": {
         "line1": "976 Santa Fe",
         "line2": null,
@@ -1528,8 +1501,7 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kevin.thomas.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -1554,8 +1526,7 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "susan.thomas.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1567,6 +1538,7 @@
     {
       "externalId": "F-00014",
       "name": "Clark",
+      "portalDirectory": true,
       "address": {
         "line1": "1049 Oak St",
         "line2": null,
@@ -1608,8 +1580,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.clark.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -1635,8 +1606,7 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 2,
-          "dateDeceased": "2022-09-30",
-          "photo": "emily.clark.jpg"
+          "dateDeceased": "2022-09-30"
         },
         {
           "title": null,
@@ -1754,8 +1724,7 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "donna.jackson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -1809,6 +1778,7 @@
     {
       "externalId": "F-00016",
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "1195 Parkway Ave",
         "line2": null,
@@ -1843,8 +1813,7 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "laura.lee.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -1862,8 +1831,7 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kenneth.lee.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1875,6 +1843,7 @@
     {
       "externalId": "F-00017",
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1268 Main St",
         "line2": null,
@@ -1909,8 +1878,7 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "margaret.rodriguez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -1928,8 +1896,7 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "christopher.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -1990,12 +1957,12 @@
       "createdAt": "2024-01-17",
       "weddingDate": "2019-05-16",
       "active": true,
-      "verified": false,
-      "photo": "family.rodriguez.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00018",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "1341 Blue Ridge Blvd",
         "line2": null,
@@ -2030,8 +1997,7 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "carol.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -2049,8 +2015,7 @@
           "birthDay": 19,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.johnson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -2093,8 +2058,7 @@
       "createdAt": "2024-01-18",
       "weddingDate": "2019-06-17",
       "active": true,
-      "verified": false,
-      "photo": "family.johnson.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00019",
@@ -2133,8 +2097,7 @@
           "birthMonth": 4,
           "birthDay": 22,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "brian.robinson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -2158,12 +2121,12 @@
       "notes": [],
       "createdAt": "2024-01-19",
       "active": true,
-      "verified": true,
-      "photo": "family.robinson.jpg"
+      "verified": true
     },
     {
       "externalId": "F-00020",
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "1487 Marty St",
         "line2": null,
@@ -2198,8 +2161,7 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "mary.williams2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -2217,8 +2179,7 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kevin.williams.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2230,6 +2191,7 @@
     {
       "externalId": "F-00021",
       "name": "Parker",
+      "portalDirectory": true,
       "address": {
         "line1": "1560 Nall Ave",
         "line2": null,
@@ -2264,8 +2226,7 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "donna.parker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -2283,8 +2244,7 @@
           "birthDay": 27,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.parker.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2330,8 +2290,7 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "christopher.lopez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -2349,8 +2308,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "amanda.lopez.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2362,6 +2320,7 @@
     {
       "externalId": "F-00023",
       "name": "Robinson",
+      "portalDirectory": true,
       "address": {
         "line1": "1706 Mission Rd",
         "line2": null,
@@ -2396,8 +2355,7 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": "Robinson",
-          "familyRole": 1,
-          "photo": "nancy.robinson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -2415,8 +2373,7 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "joshua.robinson.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2428,6 +2385,7 @@
     {
       "externalId": "F-00024",
       "name": "Carter",
+      "portalDirectory": true,
       "address": {
         "line1": "1779 Shawnee Mission Parkway",
         "line2": null,
@@ -2462,8 +2420,7 @@
           "birthDay": 5,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.carter.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -2481,8 +2438,7 @@
           "birthDay": 6,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.carter.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -2537,6 +2493,7 @@
     {
       "externalId": "F-00025",
       "name": "Brown",
+      "portalDirectory": true,
       "address": {
         "line1": "1852 Parallel Rd",
         "line2": null,
@@ -2571,8 +2528,7 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "robert.brown.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -2590,8 +2546,7 @@
           "birthDay": 10,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "linda.brown.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -2616,12 +2571,12 @@
       "createdAt": "2024-01-25",
       "weddingDate": "2019-01-14",
       "active": true,
-      "verified": true,
-      "photo": "family.brown.jpg"
+      "verified": true
     },
     {
       "externalId": "F-00026",
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1925 Strang Line Rd",
         "line2": null,
@@ -2656,8 +2611,7 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "ryan.rodriguez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -2675,8 +2629,7 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sandra.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -2794,8 +2747,7 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "daniel.rivera.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -2912,8 +2864,7 @@
           "birthMonth": 8,
           "birthDay": 23,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "linda.nguyen.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -2931,8 +2882,7 @@
           "birthMonth": 9,
           "birthDay": 24,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ryan.nguyen.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3014,8 +2964,7 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": "Torres",
-          "familyRole": 1,
-          "photo": "laura.torres.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3033,8 +2982,7 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "timothy.torres.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -3053,6 +3001,7 @@
     {
       "externalId": "F-00030",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "2217 Commerce St",
         "line2": null,
@@ -3087,8 +3036,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jason.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -3106,8 +3054,7 @@
           "birthDay": 3,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "susan.johnson.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -3119,6 +3066,7 @@
     {
       "externalId": "F-00031",
       "name": "Harris",
+      "portalDirectory": true,
       "address": {
         "line1": "2290 Raytown Rd",
         "line2": null,
@@ -3153,8 +3101,7 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kenneth.harris.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -3172,8 +3119,7 @@
           "birthDay": 5,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "betty.harris.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -3192,6 +3138,7 @@
     {
       "externalId": "F-00032",
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "2363 Pleasant St",
         "line2": null,
@@ -3226,8 +3173,7 @@
           "birthDay": 6,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jennifer.lee.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3245,8 +3191,7 @@
           "birthDay": 7,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.lee.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3353,8 +3298,7 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jessica.flores.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3372,8 +3316,7 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.flores.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3421,6 +3364,7 @@
     {
       "externalId": "F-00034",
       "name": "Flores",
+      "portalDirectory": true,
       "address": {
         "line1": "2509 Johnson Dr",
         "line2": null,
@@ -3455,8 +3399,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "karen.flores.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3474,8 +3417,7 @@
           "birthDay": 16,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kevin.flores.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3541,6 +3483,7 @@
     {
       "externalId": "F-00035",
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "2582 College Blvd",
         "line2": null,
@@ -3575,8 +3518,7 @@
           "birthDay": 20,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.baker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -3594,8 +3536,7 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "donna.baker.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -3607,7 +3548,6 @@
     {
       "externalId": "F-00036",
       "name": "Campbell",
-      "photo": "family.campbell.jpg",
       "address": {
         "line1": "2655 Prairie Ln",
         "line2": null,
@@ -3642,8 +3582,7 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kenneth.campbell.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -3661,8 +3600,7 @@
           "birthDay": 23,
           "classification": "Guest",
           "maidenName": "Campbell",
-          "familyRole": 2,
-          "photo": "jennifer.campbell.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3726,8 +3664,7 @@
           "birthMonth": 12,
           "birthDay": 24,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kimberly.nelson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3745,8 +3682,7 @@
           "birthMonth": 1,
           "birthDay": 25,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ryan.nelson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3812,6 +3748,7 @@
     {
       "externalId": "F-00038",
       "name": "Davis",
+      "portalDirectory": true,
       "address": {
         "line1": "2801 Santa Fe",
         "line2": null,
@@ -3846,8 +3783,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": "Davis",
-          "familyRole": 1,
-          "photo": "karen.davis.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -3865,8 +3801,7 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "matthew.davis.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -3950,6 +3885,7 @@
     {
       "externalId": "F-00039",
       "name": "Nguyen",
+      "portalDirectory": true,
       "address": {
         "line1": "2874 Santa Fe",
         "line2": null,
@@ -3984,8 +3920,7 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kevin.nguyen.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -4003,8 +3938,7 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "mary.nguyen.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -4023,6 +3957,7 @@
     {
       "externalId": "F-00040",
       "name": "Evans",
+      "portalDirectory": true,
       "address": {
         "line1": "2947 Walnut St",
         "line2": null,
@@ -4057,8 +3992,7 @@
           "birthDay": 10,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "emily.evans.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -4118,8 +4052,7 @@
       "notes": [],
       "createdAt": "2024-02-09",
       "active": true,
-      "verified": true,
-      "photo": "family.evans.jpg"
+      "verified": true
     },
     {
       "externalId": "F-00041",
@@ -4158,8 +4091,7 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "richard.harris.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -4177,8 +4109,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "nancy.harris.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -4225,8 +4156,7 @@
           "birthDay": 16,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "mark.king.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -4244,8 +4174,7 @@
           "birthDay": 17,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sharon.king.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -4298,8 +4227,7 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kimberly.jones.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4317,8 +4245,7 @@
           "birthDay": 19,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "mark.jones.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -4403,6 +4330,7 @@
     {
       "externalId": "F-00044",
       "name": "King",
+      "portalDirectory": true,
       "address": {
         "line1": "3239 Blue Ridge Blvd",
         "line2": null,
@@ -4437,8 +4365,7 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "elizabeth.king.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4456,8 +4383,7 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "anthony.king.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -4575,8 +4501,7 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jennifer.rivera.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4594,8 +4519,7 @@
           "birthDay": 4,
           "classification": "Visitor",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "jeffrey.rivera.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -4695,8 +4619,7 @@
           "birthMonth": 2,
           "birthDay": 8,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "sharon.mitchell.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4714,8 +4637,7 @@
           "birthMonth": 3,
           "birthDay": 9,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.mitchell.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -4815,8 +4737,7 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "sarah.hall2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4834,8 +4755,7 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ronald.hall.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -4901,6 +4821,7 @@
     {
       "externalId": "F-00048",
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "3531 Roe Ave",
         "line2": null,
@@ -4935,8 +4856,7 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": "Thompson",
-          "familyRole": 1,
-          "photo": "betty.thompson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -4954,8 +4874,7 @@
           "birthDay": 19,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "daniel.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -5073,8 +4992,7 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": "Brown",
-          "familyRole": 2,
-          "photo": "patricia.brown.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -5138,8 +5056,7 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "melissa.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -5264,8 +5181,7 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "cynthia.thomas.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -5348,6 +5264,7 @@
     {
       "externalId": "F-00052",
       "name": "Green",
+      "portalDirectory": true,
       "address": {
         "line1": "3823 Strang Line Rd",
         "line2": null,
@@ -5382,8 +5299,7 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "charles.green.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
@@ -5446,8 +5362,7 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "michelle.young.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -5497,12 +5412,12 @@
       "createdAt": "2024-02-22",
       "weddingDate": "2019-05-12",
       "active": true,
-      "verified": false,
-      "photo": "family.young.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00054",
       "name": "Hall",
+      "portalDirectory": true,
       "address": {
         "line1": "3969 Armour Blvd",
         "line2": null,
@@ -5537,8 +5452,7 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "joseph.hall.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
@@ -5556,8 +5470,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.hall.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -5639,8 +5552,7 @@
           "birthMonth": 3,
           "birthDay": 18,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "ashley.jones.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
@@ -5677,6 +5589,7 @@
     {
       "externalId": "F-00056",
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "4115 Main St",
         "line2": null,
@@ -5729,8 +5642,7 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "michelle.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -5755,8 +5667,7 @@
       "createdAt": "2024-02-25",
       "weddingDate": "2019-08-15",
       "active": true,
-      "verified": false,
-      "photo": "family.thompson.jpg"
+      "verified": false
     },
     {
       "externalId": "F-00057",
@@ -5894,8 +5805,7 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.evans.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
@@ -6122,6 +6032,7 @@
     {
       "externalId": "F-00060",
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "4407 Nall Ave",
         "line2": null,
@@ -6139,7 +6050,6 @@
           "cell": null
         }
       },
-      "photo": "family.hernandez60.jpg",
       "members": [
         {
           "title": "Mr",
@@ -6204,6 +6114,7 @@
     {
       "externalId": "F-00061",
       "name": "Campbell",
+      "portalDirectory": true,
       "address": {
         "line1": "512 Elm Street",
         "line2": null,

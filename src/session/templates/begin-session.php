@@ -15,7 +15,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
 
 <?php
 if (isset($_GET['Timeout'])) {
-    $loginPageMsg = gettext('Your previous session timed out. Please login again.');
+    $loginPageMsg = gettext('Your previous session timed out. Log in again.');
 }
 ?>
 
@@ -39,7 +39,7 @@ if (isset($_GET['Timeout'])) {
       <div class="login-form-title">
         <h1>
           <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-          <?= gettext('Login to your account') ?>
+          <?= gettext('Log in to your account') ?>
         </h1>
         <p><?= gettext('Welcome back! Please enter your details to continue') ?></p>
       </div>

@@ -12,12 +12,13 @@ use ChurchCRM\Portal\Auth\SignInMethod;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Utils\LoggerUtils;
 use Collator;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Throwable;
 
 /**
- * The language a person chose for the Member Portal and the emails it sends
- * them (`psi_Language`). Unset, or set to a language this installation no
- * longer ships, it is the church's `sLanguage`.
+ * The language preference for the Member Portal and its emails (`psi_Language`).
+ * A null value is unset. An empty string follows the church's `sLanguage`, as
+ * does a saved locale this installation no longer ships.
  *
  * A member session (an email, device or passkey sign-in) and Login as Person use
  * the person's language. A staff session opening the portal keeps the staff
@@ -62,7 +63,7 @@ final class MemberLanguage
     {
         $stored = self::storedFor($personId);
 
-        return $stored !== null && self::isAvailable($stored) ? $stored : null;
+        return $stored !== null && $stored !== '' && self::isAvailable($stored) ? $stored : null;
     }
 
     public static function churchLocale(): string
@@ -75,13 +76,28 @@ final class MemberLanguage
         return array_key_exists($locale, self::names());
     }
 
-    /** Null, or an empty string, is the church's language. */
-    public static function choose(int $personId, ?string $locale): void
+    /** An empty string records an explicit choice to follow the church's language. */
+    public static function choose(int $personId, string $locale): void
     {
-        $locale = $locale === '' ? null : $locale;
         $state = PersonSigninQuery::create()->findPk($personId) ?? (new PersonSignin())->setPersonId($personId);
         $state->setLanguage($locale)->save();
         self::$stored[$personId] = $locale;
+    }
+
+    public static function chooseFromBrowser(int $personId, string $acceptLanguage): void
+    {
+        $locale = LocaleService::preferredLocale($acceptLanguage);
+        if ($locale === null) {
+            return;
+        }
+
+        $updated = PersonSigninQuery::create()
+            ->filterByPersonId($personId)
+            ->filterByLanguage(null, Criteria::ISNULL)
+            ->update(['Language' => $locale]);
+        if ($updated > 0) {
+            self::$stored[$personId] = $locale;
+        }
     }
 
     /**
@@ -132,7 +148,7 @@ final class MemberLanguage
                 LoggerUtils::getAppLogger()->debug('Could not read the member language', ['message' => $e->getMessage()]);
                 $value = null;
             }
-            self::$stored[$personId] = is_string($value) && $value !== '' ? $value : null;
+            self::$stored[$personId] = $value;
         }
 
         return self::$stored[$personId];

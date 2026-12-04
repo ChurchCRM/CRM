@@ -35,7 +35,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = in_array($requestedLocale, array_column($view['locales'], 'locale'), true)
                 ? $requestedLocale
-                : LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
+                : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
+                    ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
         }
 
