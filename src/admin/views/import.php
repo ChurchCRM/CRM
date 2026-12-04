@@ -49,6 +49,18 @@ $root = SystemURLs::getRootPath();
         </div>
     </div>
 
+    <div class="card mb-3" id="importRosters">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-people-group me-2" aria-hidden="true"></i><?= gettext('Import Group Rosters') ?></h3>
+        </div>
+        <div class="card-body">
+            <p><?= gettext('Add people to groups from a CSV with one membership per row.') ?></p>
+            <div class="btn-list">
+                <a href="<?= $root ?>/admin/import/rosters" class="btn btn-primary"><?= gettext('Import Group Rosters') ?></a>
+            </div>
+        </div>
+    </div>
+
     <div class="card mb-3" id="importFinance">
         <div class="card-header">
             <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2" aria-hidden="true"></i><?= gettext('Import Finance Records') ?></h3>

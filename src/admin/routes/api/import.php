@@ -14,8 +14,12 @@ use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Service\GradeService;
+use ChurchCRM\Service\GroupImportService;
+use ChurchCRM\Service\GroupRosterImportService;
+use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -86,6 +90,8 @@ const CSV_CORE_FIELD_LABELS = [
     'Classification' => 'Classification',
     'FamilyRole'     => 'Family Role',
     'Grade'          => 'Grade',
+    'Group'          => 'Group',
+    'GroupRole'      => 'Group Role',
 ];
 
 // Maps ChurchCRM field names to known CSV header aliases (all lowercase)
@@ -127,6 +133,8 @@ const CSV_FIELD_ALIASES = [
     'Classification' => ['classification', 'class', 'member_type', 'member type', 'membertype', 'membership_type', 'membership type'],
     'FamilyRole'     => ['familyrole', 'family_role', 'family role', 'role', 'household_role', 'household role'],
     'Grade'          => ['grade', 'grade level', 'grade_level', 'gradelevel', 'school grade', 'school_grade'],
+    'Group'          => ['group', 'groups', 'group name'],
+    'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
 
 function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
@@ -134,7 +142,7 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
     // A custom field or property already using one of these names keeps its column.
-    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID'];
+    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID', 'Group', 'GroupRole'];
     // Priority 1: exact case-sensitive match on the canonical machine key.
     // This ensures the template round-trips cleanly: a downloaded "BirthDay"
     // header maps back to 'BirthDay', not to the 'birthday' alias of 'BirthDate'.
@@ -427,6 +435,123 @@ function formatCustomFieldValue(int $typeId, string $raw)
     }
 }
 
+function csvGroupType(array $body): ?int
+{
+    $type = $body['groupType'] ?? '';
+    if ($type === '') {
+        return null;
+    }
+    if (!is_scalar($type) || !ctype_digit((string) $type)) {
+        throw new DomainException(gettext('Select a valid group type.'));
+    }
+    return (int) $type;
+}
+
+function peopleImportGroupPlan(Reader $csv, array $mapping, GroupImportService $groups, ConnectionInterface $connection): array
+{
+    $columns = [];
+    foreach ($mapping as $header => $field) {
+        if (!in_array($field, ['Group', 'GroupRole', 'FirstName', 'LastName', 'ExternalPersonID'], true)) {
+            continue;
+        }
+        if (isset($columns[$field])) {
+            throw new DomainException(gettext('Map each import field to one CSV column.'));
+        }
+        if (!in_array((string) $header, $csv->getHeader(), true)) {
+            throw new DomainException(gettext('Invalid import request'));
+        }
+        $columns[$field] = $header;
+    }
+    if (!isset($columns['FirstName'], $columns['LastName'])) {
+        throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
+    }
+
+    $hasPlacements = false;
+    foreach ($csv->getRecords() as $row) {
+        if (trim((string) ($row[$columns['Group']] ?? '')) !== '') {
+            $hasPlacements = true;
+            break;
+        }
+    }
+    if (!$hasPlacements) {
+        return $groups->plan([]) + ['personMatches' => []];
+    }
+
+    $people = new ImportPersonMatcher($connection);
+    $entries = [];
+    $unresolved = [];
+    $personMatches = [];
+    foreach ($csv->getRecords() as $offset => $row) {
+        $groupCell = trim((string) ($row[$columns['Group']] ?? ''));
+        $line = $offset + 1;
+        $first = InputUtils::sanitizeText((string) ($row[$columns['FirstName']] ?? ''));
+        $last = InputUtils::sanitizeText((string) ($row[$columns['LastName']] ?? ''));
+        if (empty($first) || empty($last)) {
+            if ($groupCell !== '') {
+                $unresolved[] = $line;
+            }
+            continue;
+        }
+        $externalId = isset($columns['ExternalPersonID']) ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? '')) : '';
+        $personId = peopleImportMatch($people, $externalId, $first, $last);
+        if ($personId !== null && !$people->isLiving($personId)) {
+            $personId = 0;
+        }
+        $personMatches[$line] = $personId;
+        if ($personId === null) {
+            // A negative row number identifies a person the file will create before a database ID exists.
+            $people->remember(-$line, $externalId, $first . ' ' . $last);
+        }
+        if ($groupCell === '') {
+            continue;
+        }
+        if ($personId === 0) {
+            $unresolved[] = $line;
+            continue;
+        }
+        $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($groupCell))), static fn (string $name): bool => $name !== '');
+        $entries[$line] = ['groups' => $names === [] ? [''] : $names];
+    }
+    $plan = $groups->plan($entries);
+    $plan['personMatches'] = $personMatches;
+    $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
+    sort($plan['unresolved']);
+    return $plan;
+}
+
+function peopleImportMatch(ImportPersonMatcher $people, string $externalId, string $first, string $last): ?int
+{
+    return $externalId !== '' ? $people->byExternalId($externalId) : $people->byName($first . ' ' . $last);
+}
+
+function csvGroupPreviewKey(array $mapping, ?int $groupType, array $plan): string
+{
+    ksort($mapping);
+    return hash('sha256', serialize([$mapping, $groupType, $plan]));
+}
+
+function csvRosterFieldCatalog(): array
+{
+    $group = gettext('Group Roster');
+    return [
+        ['key' => 'Group', 'label' => gettext('Group'), 'group' => $group],
+        ['key' => 'Person', 'label' => gettext('Person Match Value'), 'group' => $group],
+        ['key' => 'GroupRole', 'label' => gettext('Group Role'), 'group' => $group],
+    ];
+}
+
+function autoMapRosterHeader(string $header): ?string
+{
+    $name = mb_strtolower(trim($header));
+    if (in_array($name, CSV_FIELD_ALIASES['Group'], true)) {
+        return 'Group';
+    }
+    if (in_array($name, ['person', 'person name', 'name', 'full name', 'person match value', ...CSV_FIELD_ALIASES['ExternalPersonID']], true)) {
+        return 'Person';
+    }
+    return $name === 'role' || in_array($name, CSV_FIELD_ALIASES['GroupRole'], true) ? 'GroupRole' : null;
+}
+
 /**
  * Find rows whose mapped values cannot be stored, before anything is written.
  *
@@ -640,24 +765,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         return $response;
     });
 
-    /**
-     * @OA\Post(
-     *     path="/admin/api/import/csv/upload",
-     *     summary="Upload a CSV file and return headers with auto-detected field mappings",
-     *     tags={"Import"},
-     *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(
-     *         @OA\MediaType(mediaType="multipart/form-data",
-     *             @OA\Schema(@OA\Property(property="csvFile", type="string", format="binary"))
-     *         )
-     *     ),
-     *     @OA\Response(response=200, description="Headers and auto-mapped suggestions returned"),
-     *     @OA\Response(response=400, description="Invalid file"),
-     *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Admin role required")
-     * )
-     */
-    $group->post('/csv/upload', function (Request $request, Response $response, array $_args): Response {
+    $uploadCsv = function (Request $request, Response $response, array $args): Response {
+        $mode = $args['mode'];
         $uploadedFiles = $request->getUploadedFiles();
 
         if (empty($uploadedFiles['csvFile'])) {
@@ -670,7 +779,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 400, null, $request);
         }
 
-        if (!str_ends_with(strtolower($upload->getClientFilename()), '.csv')) {
+        if (!str_ends_with(strtolower((string) $upload->getClientFilename()), '.csv')) {
             return SlimUtils::renderErrorJSON($response, gettext('Only .csv files are accepted'), [], 400, null, $request);
         }
 
@@ -678,14 +787,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         $upload->moveTo($tmpPath);
-        $_SESSION['csv_import_tokens'][$token] = true;
+        $_SESSION['csv_import_tokens'][$token] = $mode;
 
         // Parse headers and grab first data row as sample. League\Csv throws
         // SyntaxError when the header row has duplicate column names (common
         // when a user manually adds columns to the template). Catch it and
         // return a clean 400 instead of a raw 500.
         try {
-            $csv = Reader::createFromPath($tmpPath, 'r');
+            $csv = Reader::fromPath($tmpPath, 'r');
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
@@ -718,14 +827,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             );
         }
 
-        $fieldCatalog = buildCsvImportFieldCatalog();
+        $fieldCatalog = $mode === 'roster' ? csvRosterFieldCatalog() : buildCsvImportFieldCatalog();
 
         // Use custom/property entries (everything past the core columns) as auto-map fallback
         $extensionFields = array_slice($fieldCatalog, count(CSV_CORE_FIELD_LABELS));
 
         $mappings = [];
         foreach ($headers as $header) {
-            $mappings[$header] = autoMapHeader($header, $extensionFields, $headers);
+            $mappings[$header] = $mode === 'roster' ? autoMapRosterHeader($header) : autoMapHeader($header, $extensionFields, $headers);
         }
 
         return SlimUtils::renderJSON($response, [
@@ -735,8 +844,194 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'mappings' => $mappings,
             'fields'   => $fieldCatalog,
             'sample'   => $sample,
+            'groupTypes' => GroupImportService::groupTypes(),
         ]);
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/upload",
+     *     summary="Upload a CSV file and return headers with auto-detected field mappings",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(
+     *         @OA\MediaType(mediaType="multipart/form-data",
+     *             @OA\Schema(@OA\Property(property="csvFile", type="string", format="binary"))
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Headers and auto-mapped suggestions returned"),
+     *     @OA\Response(response=400, description="Invalid file"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/csv/upload', $uploadCsv)->setArgument('mode', 'csv');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/upload",
+     *     summary="Upload a group roster and suggest column mappings",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\MediaType(mediaType="multipart/form-data",
+     *         @OA\Schema(required={"csvFile"}, @OA\Property(property="csvFile", type="string", format="binary"))
+     *     )),
+     *     @OA\Response(response=200, description="Upload token, headers, sample, field mappings and group types"),
+     *     @OA\Response(response=400, description="Invalid file"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/upload', $uploadCsv)->setArgument('mode', 'roster');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/preview-groups",
+     *     summary="Preview new groups and unresolved rows in a people import",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
+     *         @OA\Property(property="token", type="string", description="Session upload token"),
+     *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
+     *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
+     *     )),
+     *     @OA\Response(response=200, description="Names of groups to create and unresolved CSV row numbers"),
+     *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/csv/preview-groups', function (Request $request, Response $response): Response {
+        $body = (array) $request->getParsedBody();
+        $token = $body['token'] ?? '';
+        $mapping = (array) ($body['mapping'] ?? []);
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token] ?? '') !== 'csv' ||
+            !is_file(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv')) {
+            return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
+        }
+        if (!in_array('Group', $mapping, true) || array_filter($mapping, static fn ($field): bool => !is_string($field))) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
+        }
+
+        try {
+            $type = csvGroupType($body);
+            $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
+            $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
+            $plan = peopleImportGroupPlan($csv, $mapping, new GroupImportService($con, $type), $con);
+            $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
+            return SlimUtils::renderJSON($response, [
+                'newGroups' => $plan['newGroups'],
+                'unresolved' => $plan['unresolved'],
+            ]);
+        } catch (DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        } catch (\Throwable $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Import failed. Please try again.'), [], 500, $e, $request);
+        }
     });
+
+    $processRoster = function (Request $request, Response $response, array $args): Response {
+        $body = (array) $request->getParsedBody();
+        $token = $body['token'] ?? '';
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token] ?? '') !== 'roster') {
+            return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
+        }
+        $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
+        if (!is_file($tmpPath)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
+        }
+
+        $execute = $args['action'] === 'execute';
+        $mapping = (array) ($body['mapping'] ?? []);
+        $resolutions = (array) ($body['resolutions'] ?? []);
+        $con = $execute ? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME) : Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
+        $locked = false;
+        $transaction = false;
+        try {
+            $type = csvGroupType($body);
+            if ($execute) {
+                GroupImportService::lock($con);
+                $locked = true;
+                $con->beginTransaction();
+                $transaction = true;
+            }
+
+            $csv = Reader::fromPath($tmpPath, 'r')->setHeaderOffset(0);
+            $roster = new GroupRosterImportService($con, $type);
+            $plan = $roster->plan($csv, $mapping, $resolutions);
+            $previewKey = csvGroupPreviewKey($mapping, $type, $plan);
+            if (!$execute) {
+                if ($plan['unmatched'] === [] || ($body['reviewUnmatched'] ?? false) === true) {
+                    $_SESSION['csv_group_previews'][$token] = $previewKey;
+                }
+                return SlimUtils::renderJSON($response, $roster->preview($plan));
+            }
+
+            if (($_SESSION['csv_group_previews'][$token] ?? '') !== $previewKey) {
+                throw new DomainException(gettext('Review the group import preview before importing.'));
+            }
+            $summary = $roster->execute($plan);
+            $con->commit();
+            unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
+            @unlink($tmpPath);
+            return SlimUtils::renderJSON($response, $summary);
+        } catch (DomainException $e) {
+            if ($transaction) {
+                $con->rollBack();
+            }
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        } catch (\Throwable $e) {
+            if ($transaction) {
+                $con->rollBack();
+            }
+            return SlimUtils::renderErrorJSON($response, gettext('Import failed. Please try again.'), [], 500, $e, $request);
+        } finally {
+            if ($locked) {
+                GroupImportService::unlock($con);
+            }
+        }
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/preview",
+     *     summary="Resolve people and preview additions and duplicate skips per group",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
+     *         @OA\Property(property="token", type="string", description="Session upload token"),
+     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person","Position":"GroupRole"}),
+     *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups"),
+     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
+     *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
+     *     )),
+     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows and unmatched people"),
+     *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/preview', $processRoster)->setArgument('action', 'preview');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/execute",
+     *     summary="Commit an unchanged, reviewed group roster import",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"token","mapping"},
+     *         @OA\Property(property="token", type="string", description="Session upload token associated with the reviewed preview"),
+     *         @OA\Property(property="mapping", type="object", example={"Small Group":"Group","Member Number":"Person"}),
+     *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
+     *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
+     *     )),
+     *     @OA\Response(response=200, description="Group and membership totals and unmatched person row numbers"),
+     *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/execute', $processRoster)->setArgument('action', 'execute');
     /**
      * @OA\Post(
      *     path="/admin/api/import/csv/execute",
@@ -751,24 +1046,23 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      */
     $group->post('/csv/execute', function (Request $request, Response $response, array $_args): Response {
         $body = (array) $request->getParsedBody();
-        $token = preg_replace('/[^a-f0-9]/', '', (string) ($body['token'] ?? ''));
+        $token = $body['token'] ?? '';
         $mapping = (array) ($body['mapping'] ?? []);
 
-        if (empty($token) || empty($mapping)) {
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($mapping) ||
+            array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
 
-        if (empty($_SESSION['csv_import_tokens'][$token])) {
+        if (($_SESSION['csv_import_tokens'][$token] ?? '') !== 'csv') {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
-        unset($_SESSION['csv_import_tokens'][$token]);
-
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         if (!file_exists($tmpPath)) {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
 
-        $csv = Reader::createFromPath($tmpPath, 'r');
+        $csv = Reader::fromPath($tmpPath, 'r');
         $csv->setHeaderOffset(0);
 
         // Reject the whole file before writing anything, so a bad row never
@@ -790,7 +1084,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         }
 
         $con = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-        $con->beginTransaction();
+        $withGroups = in_array('Group', $mapping, true);
+        $locked = false;
+        $transaction = false;
+        $groupSummary = [];
+        $peopleCreated = [];
 
         $imported = 0;
         $skipped = 0;
@@ -857,7 +1155,24 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $emailPolicy = new SignInEmailPolicy();
 
         try {
-            foreach ($csv->getRecords() as $row) {
+            if ($withGroups) {
+                $type = csvGroupType($body);
+                GroupImportService::lock($con);
+                $locked = true;
+            }
+            $con->beginTransaction();
+            $transaction = true;
+
+            if ($withGroups) {
+                $groups = new GroupImportService($con, $type);
+                $plan = peopleImportGroupPlan($csv, $mapping, $groups, $con);
+                if (($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, $plan)) {
+                    throw new DomainException(gettext('Review the group import preview before importing.'));
+                }
+                $groupSummary = GroupImportService::summary($plan['unresolved']);
+            }
+
+            foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
                 $data           = [];
                 $personCustoms  = [];
@@ -899,6 +1214,20 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 if (empty($data['FirstName']) || empty($data['LastName'])) {
+                    $skipped++;
+                    continue;
+                }
+
+                $line = $offset + 1;
+                $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
+                $personId = $withGroups ? ($plan['personMatches'][$line] ?? null) : null;
+                if ($personId !== null) {
+                    if ($personId < 0) {
+                        $personId = $peopleCreated[-$personId];
+                    }
+                    foreach ($placements as $key) {
+                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                    }
                     $skipped++;
                     continue;
                 }
@@ -1121,6 +1450,12 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $person->setDateEntered(date('YmdHis'));
                 $person->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
                 $person->save($con);
+                if ($withGroups) {
+                    $peopleCreated[$line] = $person->getId();
+                    foreach ($placements as $key) {
+                        $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    }
+                }
                 $emailPolicy->recordChange($person, null, EmailChangeChannel::IMPORT, AuthenticationManager::getCurrentUser());
 
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
@@ -1138,17 +1473,28 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             }
 
             $con->commit();
+            unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
+            @unlink($tmpPath);
+        } catch (DomainException $e) {
+            if ($transaction) {
+                $con->rollBack();
+            }
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
         } catch (\Throwable $e) {
-            $con->rollBack();
+            if ($transaction) {
+                $con->rollBack();
+            }
             return SlimUtils::renderErrorJSON($response, sprintf(gettext('Import failed: %s'), $e->getMessage()), [], 500, $e, $request);
         } finally {
-            @unlink($tmpPath);
+            if ($locked) {
+                GroupImportService::unlock($con);
+            }
         }
 
         return SlimUtils::renderJSON($response, [
             'imported' => $imported,
             'skipped'  => $skipped,
             'families' => count($createdFamilyIds),
-        ]);
+        ] + $groupSummary);
     });
-})->add(AdminRoleAuthMiddleware::class);
+})->add(new CSRFMiddleware())->add(AdminRoleAuthMiddleware::class);
