@@ -4,7 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
-const { check, render } = require('../../scripts/ci/test-run-summary');
+const { check, render, retrySync } = require('../../scripts/ci/test-run-summary');
 
 const groups = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
@@ -19,6 +19,20 @@ test('all required test groups must pass', () => {
             assert.match(check(needs, false).summary, new RegExp(`${name} \\(${result ?? 'missing'}\\)`));
         }
     }
+});
+
+test('summary API reads retry transient failures with backoff, then give up', () => {
+    let calls = 0;
+    const delays = [];
+    const value = retrySync(() => {
+        calls++;
+        if (calls < 3) throw new Error('gh: Server Error (HTTP 502)');
+        return 'ok';
+    }, 3, 100, ms => delays.push(ms));
+    assert.equal(value, 'ok');
+    assert.equal(calls, 3);
+    assert.deepEqual(delays, [100, 200]);
+    assert.throws(() => retrySync(() => { throw new Error('still down'); }, 2, 0, () => {}), /still down/);
 });
 
 test('locale skip requires every test and build group skipped', () => {
