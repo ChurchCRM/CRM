@@ -143,7 +143,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.get("#portal-pledge-add").should("not.exist");
         cy.get(".portal-tabs").should("not.exist");
         cy.contains("h1", "My Giving").should("be.visible");
-        cy.contains("h2", "Year-end statement").should("be.visible");
+        cy.get('[data-cy="household-statement"]').should("be.visible");
         cy.visit("/portal/giving/pledges");
         cy.location("pathname").should("match", /\/portal\/giving$/);
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
