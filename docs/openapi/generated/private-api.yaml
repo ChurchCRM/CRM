@@ -72,11 +72,13 @@ paths:
                   payment: { type: object }
                 type: object
         '400':
-          description: 'Validation error (fund, check number, date, or a deposit on a pledge)'
+          description: 'Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)'
         '401':
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '500':
+          description: 'Database error'
       security:
         -
           ApiKeyAuth: []
@@ -11920,7 +11922,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Names of groups to create and unresolved CSV row numbers'
+          description: 'New groups, unresolved CSV rows, and people reused or skipped as ambiguous'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
