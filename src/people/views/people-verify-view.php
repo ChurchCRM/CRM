@@ -403,7 +403,7 @@ if ($emailErrorReason !== '') {
             columns: [
                 {
                     width: '15%',
-                    title: i18next.t('Family Id'),
+                    title: i18next.t('Family ID'),
                     data: 'Family.Id',
                     searchable: false,
                     render: function (data) {

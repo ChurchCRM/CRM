@@ -373,7 +373,7 @@ function getMemberPortalDirectoryAPI(Request $request, Response $response): Resp
  *     path="/admin/api/member-portal/directory",
  *     operationId="saveMemberPortalDirectory",
  *     summary="Save the Member Portal directory settings (Admin role required)",
- *     description="Send any subset of listed (classification ids), viewers (classification ids), fields, browse, birthday and anniversary (withYear, withoutYear or hidden). Every part is checked first; a malformed part or an unknown classification or field returns 400 and nothing is saved.",
+ *     description="Send any subset of listed (classification IDs), viewers (classification IDs), fields, browse, birthday and anniversary (withYear, withoutYear or hidden). Every part is checked first; a malformed part or an unknown classification or field returns 400 and nothing is saved.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(type="object",

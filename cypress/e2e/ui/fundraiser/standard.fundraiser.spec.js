@@ -40,7 +40,7 @@ describe("Fund Raiser", () => {
 
     it("Create new FundRaiser", () => {
         cy.visit("/fundraiser/editor");
-        cy.contains("Create New Fund Raiser");
+        cy.contains("Create New Fundraiser");
 
         cy.get('#Title').type('Summer Car Wash');
         cy.get('#Description').type('This is the youth carwash');

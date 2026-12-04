@@ -164,7 +164,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.visit(`/finance/deposit/${id}`);
             cy.wait("@loadPayments");
             cy.get("#generateDepositReport").click();
-            cy.contains("No payments on this deposit");
+            cy.contains("No Payments on this Deposit");
 
             addPayment(id, 1, 15);
             cy.intercept("HEAD", `**/finance/reports/print-deposit/download*`).as("pdf");

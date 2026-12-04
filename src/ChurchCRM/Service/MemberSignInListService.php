@@ -584,7 +584,7 @@ final class MemberSignInListService
                 'via' => $confirmation === null ? 'email_link' : 'portal',
                 'viaLabel' => $confirmation === null ? gettext('Emailed verification link') : gettext('Member Portal'),
                 'result' => $result,
-                'resultLabel' => $result === PortalSelfService::CONFIRM_NO_CHANGE ? gettext('No changes') : gettext('Changes needed'),
+                'resultLabel' => $result === PortalSelfService::CONFIRM_NO_CHANGE ? gettext('No Changes') : gettext('Changes needed'),
             ];
         }
 

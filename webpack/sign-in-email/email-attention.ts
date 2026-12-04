@@ -244,7 +244,7 @@ export function wireEmailAttentionTools(options: AttentionToolsOptions): Attenti
     }
     if (selectAll) {
       selectAll.disabled = all.length === 0;
-      selectAll.textContent = all.length > 0 && ticks === all.length ? t("Clear selection") : t("Select all");
+      selectAll.textContent = all.length > 0 && ticks === all.length ? t("Clear selection") : t("Select All");
     }
   }
 
