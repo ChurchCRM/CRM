@@ -9,7 +9,8 @@ import {
 const BASE = "/api/locations";
 
 function placeApi(method, path = "", body = null, status = 200) {
-    return cy.makePrivateAdminAPICall(method, BASE + path, body, status).its("body");
+    const response = cy.makePrivateAdminAPICall(method, BASE + path, body, status);
+    return status === 204 ? response : response.its("body");
 }
 
 function createPlace(name, fields = {}) {
@@ -20,7 +21,7 @@ function clearFixtures() {
     setPlacesTestEventPermission(false);
     clearPlaceEventReferences();
     placeApi("GET").then(({ Locations }) => {
-        for (const { Id, Name } of Locations.filter(({ Name }) => Name.startsWith(PLACE_PREFIX))) {
+        for (const { Id } of Locations.filter(({ Name }) => Name.startsWith(PLACE_PREFIX))) {
             placeApi("DELETE", `/${Id}`, null, 204);
         }
     });
