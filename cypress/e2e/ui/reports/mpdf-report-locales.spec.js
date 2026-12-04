@@ -1,13 +1,14 @@
 /// <reference types="cypress" />
 
+import localesJson from "../../../../src/locale/locales.json";
 import { pdfText } from "../../../support/pdf-text";
 
 /**
  * A report renders in the church's language, not the signed-in user's. Envelope Numbers is the simplest mPDF report,
  * and the seed has no envelopes, so it shows the translated empty-state message.
  *
- * Latin locales are read back as text. Other scripts must come out with an embedded font: a PDF with
- * no font file for non-Latin text is the "empty squares" failure.
+ * Latin locales are read back as text. Every non-Latin locale must embed the font locales.json names
+ * for it (pdfFont): a PDF with no font file for its script is the "empty squares" failure.
  */
 const ADMIN_PERSON = 1;
 const LOCALE_URL = `/api/user/${ADMIN_PERSON}/setting/ui.locale`;
@@ -15,7 +16,9 @@ const REPORT = "finance/reports/envelope-numbers";
 const MESSAGE = "No records were returned from the previous report. Please adjust your filters or date range and try again.";
 
 const LATIN = ["fr_FR", "es_ES"];
-const OTHER_SCRIPTS = ["ar_EG", "he_IL", "zh_CN", "ja_JP", "ko_KR", "th_TH", "hi_IN", "ru_RU", "el_GR"];
+const OTHER_SCRIPTS = Object.values(localesJson).filter((entry) => !entry.scripts.includes("Latin"));
+
+const embeddedFonts = (body) => [...body.matchAll(/\/BaseFont \/(?:[A-Z]{6}\+)?([^\s/]+)/g)].map((m) => m[1].toLowerCase());
 
 const post = (url, value) => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200);
 const setUserLocale = (value) => post(LOCALE_URL, value);
@@ -63,17 +66,14 @@ describe("mPDF reports follow the church's language", () => {
         });
     });
 
-    OTHER_SCRIPTS.forEach((locale) => {
-        it(`${locale}: a valid PDF with an embedded font for the script`, () => {
+    OTHER_SCRIPTS.forEach(({ locale, pdfFont }) => {
+        it(`${locale}: a valid PDF embedding its ${pdfFont} font`, () => {
             setChurchLocale(locale);
-            translation(locale).then((msgstr) => {
-                fetchReport().then((response) => {
-                    expect(response.headers["content-type"]).to.include("application/pdf");
-                    expect(response.body.slice(0, 5)).to.eq("%PDF-");
-                    if (msgstr !== "") {
-                        expect(response.body).to.include("/FontFile2");
-                    }
-                });
+            fetchReport().then((response) => {
+                expect(response.headers["content-type"]).to.include("application/pdf");
+                expect(response.body.slice(0, 5)).to.eq("%PDF-");
+                expect(response.body).to.include("/FontFile2");
+                expect(embeddedFonts(response.body).some((name) => name.includes(pdfFont))).to.eq(true);
             });
         });
     });

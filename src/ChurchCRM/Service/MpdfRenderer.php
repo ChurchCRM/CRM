@@ -146,7 +146,7 @@ class MpdfRenderer
 
     public static function createDocument(array $options): Mpdf
     {
-        return new Mpdf(['tempDir' => self::temporaryDirectory((string) SystemConfig::getValue('sPDFTempDir'))] + $options);
+        return new Mpdf(['tempDir' => self::temporaryDirectory((string) SystemConfig::getValue('sPDFTempDir'))] + $options + ReportFonts::config());
     }
 
     public static function temporaryDirectory(string $configured): string
