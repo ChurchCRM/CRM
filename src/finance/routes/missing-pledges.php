@@ -54,7 +54,7 @@ $app->group('/reports/missing-pledges', function (RouteCollectorProxy $group): v
 
         $pdf = (new MpdfRenderer())->renderToString(
             'missing-pledges',
-            MissingPledgesService::document($families, $criteria['pledgedFyId'], $criteria['missingFyId'])
+            fn (): array => MissingPledgesService::document($families, $criteria['pledgedFyId'], $criteria['missingFyId'])
         );
 
         return PdfResponse::create($response, $pdf, $fileLabel);
