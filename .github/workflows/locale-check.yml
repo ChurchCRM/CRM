@@ -27,17 +27,9 @@ jobs:
     steps:
       - name: Checkout the PR
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
-      - name: Setup Node.js (from .nvmrc)
-        uses: ./.github/actions/setup-node
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
 
       - name: Run the locale script tests
         run: npm run locale:test

@@ -3,7 +3,7 @@
   "sections": [
     {
       "title": "Overview",
-      "content": "The External Backup plugin allows you to automatically backup your ChurchCRM database to WebDAV-compatible cloud storage services. This includes popular services like Nextcloud, ownCloud, or any server supporting WebDAV protocol."
+      "content": "The External Backup plugin allows you to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services. This includes popular services like Nextcloud, ownCloud, or any server supporting WebDAV protocol."
     },
     {
       "title": "Configuration",

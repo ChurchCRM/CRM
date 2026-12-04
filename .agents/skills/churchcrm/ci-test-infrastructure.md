@@ -20,20 +20,40 @@ Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/R
 
 ## Pipeline
 
-`lint` (`npm run lint`) and `build` run first. Every test job needs both, so a red lint stops the Docker jobs. `build` uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy.
 
 Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
 
-Pull requests run the suite at the site root. The nightly workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, three times a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-nightly.yml`; read them there.
+Pull requests run the suite at the site root. The full CI workflow runs it at the root and under `/churchcrm`, plus the setup wizard, the locale sweep and the upgrade matrix, twice a day. A scheduled run ends green without testing when every file changed since the last successful run is one `build-test-package.yml` ignores on push; a failed run is never the baseline, and manual and release runs always test. Shard counts and matrix cells live in `.github/workflows/build-test-package.yml` and `build-test-full.yml`; read them there.
+
+## Concurrency budget
+
+The organization runs 20 Actions jobs at once. Under that cap, total job-minutes set the queue.
+
+| Workflow | Peak jobs | Superseded runs |
+|---|---|---|
+| Quick (`build-test-package.yml`) | 7 | A newer push to a PR cancels the older run. Every branch push runs to the end |
+| Full (`build-test-full.yml`) | 8 | A newer dispatch on a branch or push to `release/**` cancels the older run. `master` runs finish |
+
+- A shard runs about 25 minutes of specs on about 2 minutes of setup. Add a shard when the slowest one nears 35 minutes; its timeout is 45.
+- A new full-suite job joins one of the three lanes: the `test-suite` matrix, the setup and locale chain, or the upgrade chain.
+
+## Stacked pull requests
+
+GitHub runs `pull_request` workflows for every PR in a [stack](https://docs.github.com/en/pull-requests/how-tos/stacked-pull-requests) as if it targets the stack's base, so each slice gets the full quick gate. Push a stack once per finished slice, since a push to a lower layer rebuilds the layers rebased onto it.
+
+`github.event.pull_request.stack` is set only on stacked PRs: `number`, `size`, `position` (1 is the bottom), `base.ref`, `base.sha`. [GitHub's CI guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/optimizing-ci-for-stacked-pull-requests) limits expensive jobs to the lowest unmerged PR (`stack.base.ref == pull_request.base.ref`) or the top (`stack.position == stack.size`). Applying that to Cypress changes what gates a slice, so it needs a maintainer decision.
 
 ## Test stack
 
 ```bash
 npm run docker:test:start       # start test containers
+npm run docker:test:setup       # start as a new install: empty database, no Config.php
 npm run docker:test:stop        # stop, keep volumes
 npm run docker:test:rebuild     # rebuild images
 npm run docker:test:down        # remove containers and volumes
 npm run docker:test:reset:db    # rebuild the test database: Install.sql, then cypress/data/seed.sql
+npm run docker:test:reset:db:clear # empty database, no Config.php: setup wizard
 npm run test                    # all Cypress specs, headless
 npm run test:open               # interactive
 npm run test:php                # fast PHP regression suite
@@ -43,7 +63,7 @@ Dev stack: `npm run docker:dev:start`, `docker:dev:stop`, `docker:dev:logs`. Com
 
 Artifacts: `cypress-artifacts-{run_id}` (logs, screenshots, videos) and `cypress-reports-{branch}`, under Actions, workflow run, Artifacts. `cypress-terminal-report` writes browser console output to `cypress/logs/`.
 
-A check that runs locally belongs in the commit and pre-push checkpoint first (`git-workflow.md`). Exhaustive suites too expensive for every push, such as the full locale matrix, run in `build-test-nightly.yml`.
+A check that runs locally belongs in the commit and pre-push checkpoint first (`git-workflow.md`). Exhaustive suites too expensive for every push, such as the full locale matrix, run in `build-test-full.yml`.
 
 ## Shards
 
@@ -58,9 +78,9 @@ A check that runs locally belongs in the commit and pre-push checkpoint first (`
 
 A site can live under `/churchcrm`. `npm run lint` (`subdir-safe urls`) fails on a root-relative or `./` literal handed to `fetch`, `$.ajax`, `url:`, `location`, `href`, `src`, `action` or `header('Location')` in `src/` and `webpack/`. It also scans `cypress/`, but only for constructions that bypass Cypress and discard the install path: a literal root-relative first argument to `new URL()`, a zero-arg `url()` call passed to `new URL()`, a raw `fetch('/…')`, or a `location.href` assignment. Cypress resolves root-relative paths in `cy.request` / `cy.visit` / `cy.intercept` against `baseUrl`, so those stay allowed. A line that is deliberately root-relative ends with `// subdir-ok: <reason>`. Build production URLs from `SystemURLs::getRootPath()` or `window.CRM.root`. Build test URLs that leave Cypress with `absoluteUrl()` from `cypress/support/urls.js`.
 
-`cypress/e2e/ui/navigation/install-path-requests.spec.js` loads every page and fails on a same-origin request outside the install path. Bugs in server-built URLs, `.htaccess` or cookie paths show up in the nightly subdirectory run.
+`cypress/e2e/ui/navigation/install-path-requests.spec.js` loads every page and fails on a same-origin request outside the install path. Bugs in server-built URLs, `.htaccess` or cookie paths show up in the full CI subdirectory run.
 
-A form `action` that already includes `SystemURLs::getRootPath()` and is then passed to `cy.request` doubles the install path on subdirectory runs (see `cypress-testing.md` → Install path). The lint does not catch that dynamic construction; the nightly subdirectory suite does.
+A form `action` that already includes `SystemURLs::getRootPath()` and is then passed to `cy.request` doubles the install path on subdirectory runs (see `cypress-testing.md` → Install path). The lint does not catch that dynamic construction; the full CI subdirectory suite does.
 
 ## Test database
 

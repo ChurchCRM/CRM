@@ -313,7 +313,7 @@ function render() {
       html = renderStatusEnabled();
       break;
     default:
-      html = `<h4>${t("Two Factor Enrollment Error")}</h4>`;
+      html = `<h4>${t("Two-Factor Enrollment Error")}</h4>`;
   }
 
   container.innerHTML = html;

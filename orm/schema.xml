@@ -198,7 +198,7 @@
         <column name="fam_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="fam_Envelope" phpName="Envelope" type="SMALLINT" size="9" required="true" defaultValue="0"/>
         <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
-        <column name="fam_ExternalID" phpName="ExternalId" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
+        <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
         <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
         <unique name="fam_guid_uidx">
             <unique-column name="fam_Guid"/>

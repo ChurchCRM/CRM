@@ -33,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="card card-sm">
                     <div class="card-body">
                         <h3 class="card-title text-warning"><i class="fa-solid fa-copy me-2"></i><?= gettext('Multiple Copies') ?></h3>
-                        <p class="text-secondary"><?= gettext('Keep one copy in a fire-proof safe on-site and another off-site.') ?></p>
+                        <p class="text-secondary"><?= gettext('Keep one copy in a fireproof safe on-site and another off-site.') ?></p>
                     </div>
                 </div>
             </div>
@@ -100,7 +100,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-md-6 mb-2">
                     <?php if ($externalBackupEnabled && $externalBackupConfigured): ?>
                         <button type="button" class="btn btn-outline-secondary w-100" id="doRemoteBackup">
-                            <i class="fa-solid fa-cloud-upload-alt me-2"></i><?= gettext('Backup to External Storage Now') ?>
+                            <i class="fa-solid fa-cloud-upload-alt me-2"></i><?= gettext('Back Up to External Storage Now') ?>
                         </button>
                         <small class="form-text text-secondary d-block text-center mt-1">
                             <?= gettext('Also runs automatically via WebDAV based on your configured interval.') ?>

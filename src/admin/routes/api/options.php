@@ -209,7 +209,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
         $direction = $input['direction'] ?? '';
 
         if ($direction !== 'up' && $direction !== 'down') {
-            throw new HttpBadRequestException($request, gettext('Direction must be "up" or "down"'));
+            throw new HttpBadRequestException($request, gettext('Direction must be \'up\' or \'down\'.'));
         }
 
         $option = ListOptionQuery::create()

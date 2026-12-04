@@ -170,6 +170,8 @@ Rules live in `frontend-development.md`; check the diff against it.
 ### i18n
 
 - [ ] New user-visible strings wrapped in `gettext()` / `i18next.t()` (hard block if missing)
+- [ ] Every added or changed string passes `i18n-localization.md` Language review (hard block)
+- [ ] Changed UI passes `i18n-localization.md` Right-to-left, or the review says it was not run (hard block if broken)
 - [ ] `npm run locale:build` and `messages.po` stay out of the PR (that job runs on every merge to `master`)
 - [ ] Canonical terms: `People` not `Persons` in UI; `Active` / `Inactive` not `Deactivated`
 - [ ] Verb+noun strings use a whole phrase or `sprintf(gettext('Delete %s'), …)`, not `gettext('Delete') . ' ' . gettext('Group')`

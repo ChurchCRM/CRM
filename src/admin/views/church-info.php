@@ -219,7 +219,7 @@ $socialPlaceholders = [
                             </div>
                         </div>
                         <div class="mb-3 col-md-2">
-                            <label for="sChurchZip"><?= gettext('Zip Code') ?> <span class="text-danger">*</span></label>
+                            <label for="sChurchZip"><?= gettext('ZIP Code') ?> <span class="text-danger">*</span></label>
                             <input type="text"
                                    class="form-control"
                                    id="sChurchZip"

@@ -1,9 +1,0 @@
-{
-  "External Person ID can be at most %d characters. This one has %d.": [
-    "src/PersonEditor.php:361"
-  ],
-  "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d.": [
-    "src/admin/routes/api/import.php:473",
-    "src/admin/routes/api/import.php:543"
-  ]
-}

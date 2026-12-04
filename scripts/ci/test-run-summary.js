@@ -15,7 +15,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl) {
-    const visible = jobs.filter(job => !['test-summary', 'nightly-summary'].includes(job.name));
+    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',
@@ -42,12 +42,12 @@ function render(jobs, artifacts, runUrl) {
     return `${lines.join('\n')}\n`;
 }
 
-const required = ['configure', 'lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
 function check(needs, localePR) {
     const bad = required.filter(name => needs[name]?.result !== 'success');
     if (!bad.length) return { ok: true, summary: '**Overall: ✅ PASSED**\n' };
-    if (localePR && needs.configure?.result === 'success' && required.slice(1).every(name => needs[name]?.result === 'skipped')) {
+    if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
