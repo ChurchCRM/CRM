@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const groups = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
@@ -80,7 +80,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
         ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.match(job, /needs: \[build, lint\]/);
+        assert.match(job, /needs: build\n/);
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));
