@@ -354,6 +354,26 @@ class TelemetryService
         return preg_replace('#(?<=/)[0-9]+(?=/|$)#', '{id}', $route) ?? '/';
     }
 
+    /**
+     * Sent at every level when the admin starts applying a release, so started minus completed minus failed
+     * counts the upgrades that never finished. A reinstall never reports completion, so it is not counted.
+     */
+    public static function captureUpgradeStarted(string $toVersion): void
+    {
+        try {
+            $fromVersion = VersionUtils::getInstalledVersion();
+            if (self::installProfile() === 'test' || $toVersion === $fromVersion) {
+                return;
+            }
+            self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
+                'from_version' => $fromVersion,
+                'to_version' => $toVersion,
+            ]));
+        } catch (\Throwable) {
+            // Telemetry must never stop an upgrade.
+        }
+    }
+
     public static function captureUpgradeSqlDuration(string $version, int $durationMs, bool $completed): void
     {
         if (!self::isEnabled()) {
