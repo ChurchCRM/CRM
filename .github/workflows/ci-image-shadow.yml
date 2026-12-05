@@ -1,0 +1,114 @@
+name: "CI: prebuilt image shadow test"
+
+# Shadow-proves the published GHCR test images while the prebuilt-image
+# rollout settles. Each job STRICT-pulls the image for the current master
+# Dockerfile hash (scripts/ci/ci-test-image.sh pull — no build fallback, so a
+# missing or broken publish fails here instead of silently costing a compile
+# in the real workflows), boots it on a fresh install, and runs the
+# new-system Cypress suite against it.
+#
+# Matrix: PHP 8.4 and 8.5 (the two published images) x MySQL 8.4 and
+# MariaDB 10.11 (the compose DB override the upgrade jobs use). The database
+# is a compose service, not part of the test image, so two images cover all
+# four combinations.
+#
+# Not a required check and never triggered by a pull request: it runs after
+# each publish on master, once a day, and on manual dispatch. Delete this
+# workflow once the pull path is trusted, or keep it as the publish canary.
+
+on:
+  workflow_run:
+    workflows: ["CI: publish prebuilt test image"]
+    branches: [master]
+    types: [completed]
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-image-shadow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: write
+  packages: read
+
+jobs:
+  shadow:
+    name: Shadow / PHP ${{ matrix.php }} / ${{ matrix.db.name }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.4", "8.5"]
+        db:
+          - name: MySQL
+            image: "mysql:8.4"
+            compose: "-f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml"
+            files: "docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml"
+          - name: MariaDB
+            image: "mariadb:10.11"
+            compose: "-f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml"
+            files: "docker/docker-compose.yaml,docker/docker-compose.parallel.yaml"
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+      with:
+        cache-cypress: 'true'
+
+    - uses: ./.github/actions/composer-install
+
+    # The test jobs consume the packaged app from the build artifact; the
+    # shadow builds that same package locally and swaps only the image
+    # source (artifact tarball -> strict GHCR pull).
+    - name: Build app
+      run: npm run package
+
+    - name: Pull the published test image (no build fallback)
+      env:
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
+      run: |
+        bash scripts/ci/ci-test-image.sh pull "${{ matrix.php }}"
+        docker tag "churchcrm/crm:php${{ matrix.php }}-test" churchcrm/crm:php8-debian
+
+    - name: Generate file signatures
+      run: node scripts/build/generate-signatures-node.js
+
+    - name: Prepare fresh install (docker-config.js --remove)
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (new system, ${{ matrix.db.name }})
+      env:
+        MYSQL_IMAGE: ${{ matrix.db.image }}
+      run: docker compose ${{ matrix.db.compose }} --profile ci-new-system up -d
+
+    - name: Wait for server (new system)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: 'http://127.0.0.1:8081/'
+        expect-status: '302|200'
+        docker-compose-files: ${{ matrix.db.files }}
+        docker-compose-profile: 'ci-new-system'
+
+    - name: Run Cypress tests (setup wizard, PHP ${{ matrix.php }}, ${{ matrix.db.name }})
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/new-system.config.ts
+        spec: cypress/e2e/new-system/**/*.spec.js
+        test-name: shadow-setup
+        php-version: ${{ matrix.php }}
+        deployment: new-system
+        shard-total: 1
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+        docker-compose-files: ${{ matrix.db.files }}
+
+    - name: Stop Docker
+      if: always()
+      run: npm run docker:ci:new-system:down

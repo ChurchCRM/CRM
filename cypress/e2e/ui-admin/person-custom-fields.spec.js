@@ -89,6 +89,13 @@ const FAMILY_EDITOR = "/admin/people/family-custom-fields";
                 .should("eq", 403);
         });
     });
+
+    it("requires a browser session even for an administrator API key", () => {
+        [PERSON_EDITOR, FAMILY_EDITOR].forEach((page) => {
+            cy.makePrivateAdminAPICall("GET", page, null, 403);
+            cy.makePrivateAdminAPICall("POST", page, {}, 403);
+        });
+    });
 });
 
 describe("Custom field editors — administrators only", () => {

@@ -107,11 +107,14 @@ class CustomFieldDefinitionService
                 continue;
             }
             $values = $submitted[$id];
+            if ((int) $field->getTypeId() !== self::GROUP_MEMBER_TYPE_ID) {
+                unset($values['special']);
+            }
             $values['name'] = InputUtils::sanitizeText($values['name']);
             if ($values['name'] === '') {
                 $errors[$id]['name'] = gettext('You must enter a name');
             }
-            if ((int) $field->getTypeId() === self::GROUP_MEMBER_TYPE_ID && ($values['special'] ?? null) === 0) {
+            if (($values['special'] ?? null) === 0) {
                 $errors[$id]['special'] = gettext('You must select a group.');
             }
             $changes[] = [$field, $values];

@@ -154,6 +154,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      packages: read
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -169,16 +170,16 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    - name: Build Docker images (PHP 8.4 and 8.5)
+    - name: Pull or build CI test images
+      env:
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
       run: |
+        mkdir -p temp
         for version in 8.4 8.5; do
-          echo "Building Docker image for PHP $version..."
-          docker build --target test \
-            --build-arg PHP_VERSION=$version \
-            -t churchcrm/crm:php${version}-test \
-            -f docker/Dockerfile.churchcrm-apache-php8 docker/
-          docker save churchcrm/crm:php${version}-test | gzip > temp/docker-image-${version}.tar.gz
-          echo "Saved: $(du -h temp/docker-image-${version}.tar.gz | cut -f1)"
+          bash scripts/ci/ci-test-image.sh ensure "$version"
+          docker save "churchcrm/crm:php${version}-test" | gzip > "temp/docker-image-${version}.tar.gz"
+          echo "Saved: $(du -h "temp/docker-image-${version}.tar.gz" | cut -f1)"
         done
 
     - name: Upload build artifact
