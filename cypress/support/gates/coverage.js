@@ -17,7 +17,7 @@ export const COVERAGE = {
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
-    "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },

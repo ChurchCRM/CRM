@@ -352,7 +352,7 @@ class FinancialService
         }
     }
 
-    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null, bool $historical = false, ?array $pledgePeriod = null)
+    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null, bool $historical = false, ?array $pledgePeriod = null, ?int $batchId = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
         // Only set PledgeOrPayment when the record is first created.
@@ -372,7 +372,7 @@ class FinancialService
         $saved = [];
         // The rows and their audit entry commit or roll back together, so a failed
         // audit write never leaves a group a retry would duplicate.
-        $sGroupKey = $con->transaction(function () use ($payment, $FundSplit, $presetGroupKey, $pledgePeriod, $con, &$saved): ?string {
+        $sGroupKey = $con->transaction(function () use ($payment, $FundSplit, $presetGroupKey, $pledgePeriod, $batchId, $con, &$saved): ?string {
             $sGroupKey = $presetGroupKey;
 
             foreach ($FundSplit as $Fund) {
@@ -406,7 +406,8 @@ class FinancialService
                         ->setPledgeOrPayment($payment->type)
                         ->setFundId($Fund->FundID)
                         ->setDepId($payment->DepositID)
-                        ->setGroupKey($sGroupKey);
+                        ->setGroupKey($sGroupKey)
+                        ->setImportBatchId($batchId);
                     if (($payment->amountBasis ?? 'total') === 'installment') {
                         $pledge->setInstallmentAmount($Fund->InstallmentAmount)
                             ->setFirstInstallment($payment->firstInstallment)
@@ -507,7 +508,7 @@ class FinancialService
         return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
     }
 
-    public function recordPledgeOrPayment(object $payment, bool $historical = false): string
+    public function recordPledgeOrPayment(object $payment, bool $historical = false, ?int $batchId = null): string
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
@@ -520,7 +521,7 @@ class FinancialService
             ? [$payment->firstInstallment, $payment->lastInstallment]
             : null;
 
-        return $this->insertPledgeorPayment($payment, historical: $historical, pledgePeriod: $pledgePeriod);
+        return $this->insertPledgeorPayment($payment, historical: $historical, pledgePeriod: $pledgePeriod, batchId: $batchId);
     }
 
     /**
@@ -600,7 +601,7 @@ class FinancialService
             $audit = new FinanceAuditService();
             $before = $audit->snapshotGroup($groupKey, $con);
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
-            $this->insertPledgeorPayment($payment, $groupKey, pledgePeriod: $pledgePeriod);
+            $this->insertPledgeorPayment($payment, $groupKey, pledgePeriod: $pledgePeriod, batchId: $existing->getImportBatchId());
             $after = $audit->snapshotGroup($groupKey, $con);
             $audit->record(self::auditAction($after ?: $before, 'update'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after, null, $con);
             $con->commit();
