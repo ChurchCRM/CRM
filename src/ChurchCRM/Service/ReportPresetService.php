@@ -13,7 +13,7 @@ use InvalidArgumentException;
  *
  * A preset holds only the fields of that report's options form, keyed by form field name.
  * Loading it fills the form, so the report runs through its own route and validation.
- * Dates are stored ISO; a date-picker field travels in the church's picker format.
+ * Dates are ISO Y-m-d.
  */
 class ReportPresetService
 {
@@ -44,16 +44,9 @@ class ReportPresetService
      */
     public function list(User $user, string $report): array
     {
-        $fields = $this->fields($report) ?? [];
         $presets = [];
         foreach (ReportPresetQuery::create()->filterByUserId($user->getId())->filterByReport($report)->orderByName()->find() as $preset) {
-            $options = json_decode($preset->getOptions(), true) ?: [];
-            foreach ($options as $name => $value) {
-                if (($fields[$name][0] ?? '') === 'pickerDate' && $value !== '') {
-                    $options[$name] = DateTimeUtils::formatForDatePicker($value);
-                }
-            }
-            $presets[] = ['id' => (int) $preset->getId(), 'name' => $preset->getName(), 'options' => $options];
+            $presets[] = ['id' => (int) $preset->getId(), 'name' => $preset->getName(), 'options' => json_decode($preset->getOptions(), true) ?: []];
         }
 
         return $presets;
@@ -164,7 +157,6 @@ class ReportPresetService
             'int' => ctype_digit($value) && strlen($value) <= 9 ? $value : null,
             'amount' => preg_match('/^[0-9]{1,12}([.,][0-9]{1,3}){0,4}$/', $value) === 1 ? $value : null,
             'date' => DateTimeUtils::parseIsoDate($value) ?: null,
-            'pickerDate' => DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate($value)) ?: null,
             default => null,
         };
     }
@@ -181,17 +173,17 @@ class ReportPresetService
         }
 
         $filters = ['classList' => ['ids'], 'family' => ['ids'], 'funds' => ['ids']];
-        $dates = static fn (string $type): array => ['DateStart' => [$type], 'DateEnd' => [$type]];
+        $dates = ['DateStart' => ['date'], 'DateEnd' => ['date']];
         $letterhead = ['choice', ['graphic', 'address', 'none']];
 
         return match ($report) {
-            'giving-statements' => $dates('pickerDate') + $filters + [
+            'giving-statements' => $dates + $filters + [
                 'datetype' => ['choice', ['Payment', 'Deposit']],
                 'deposit' => ['int'],
                 'minimum' => ['amount'],
                 'remittance' => ['choice', ['yes', 'no']],
             ],
-            'zero-givers' => $dates('pickerDate') + ['letterhead' => $letterhead],
+            'zero-givers' => $dates + ['letterhead' => $letterhead],
             'family-pledge-summary' => ['FYID' => ['int']] + $filters,
             'pledge-comparison' => ['firstFY' => ['int'], 'secondFY' => ['int']],
             'missing-pledges' => ['pledgedFY' => ['int'], 'missingFY' => ['int']],
@@ -207,7 +199,7 @@ class ReportPresetService
                 'RequireDonationYears' => ['int'],
                 'FYID' => ['int'],
             ],
-            'deposits' => $dates('date') + $filters + [
+            'deposits' => $dates + $filters + [
                 'deposit' => ['int'],
                 'datetype' => ['choice', ['Deposit', 'Payment']],
                 'output' => ['choice', ['pdf', 'csv']],

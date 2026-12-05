@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Service\ReportPresetService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -35,6 +36,7 @@ $app->group('/report-presets/{report:[a-z-]+}', function (RouteCollectorProxy $g
      * @OA\Post(
      *     path="/report-presets/{report}",
      *     summary="Save a preset; an existing name is replaced",
+     *     description="Session callers send the X-CSRF-Token header.",
      *     tags={"Reports"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="report", in="path", required=true, @OA\Schema(type="string")),
@@ -72,6 +74,7 @@ $app->group('/report-presets/{report:[a-z-]+}', function (RouteCollectorProxy $g
      * @OA\Delete(
      *     path="/report-presets/{report}/{id}",
      *     summary="Delete one of the current user's presets",
+     *     description="Session callers send the X-CSRF-Token header.",
      *     tags={"Reports"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="report", in="path", required=true, @OA\Schema(type="string")),
@@ -91,6 +94,7 @@ $app->group('/report-presets/{report:[a-z-]+}', function (RouteCollectorProxy $g
         return SlimUtils::renderJSON($response, ['presets' => $service->list($user, $args['report'])]);
     });
 })
+    ->add(new CSRFMiddleware())
     ->add(function (Request $request, Handler $handler): Response {
         $report = RouteContext::fromRequest($request)->getRoute()->getArgument('report');
         $allowed = (new ReportPresetService())->canUse(AuthenticationManager::getCurrentUser(), $report);

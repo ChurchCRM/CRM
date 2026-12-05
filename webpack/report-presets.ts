@@ -12,6 +12,7 @@ interface Preset {
   options: Record<string, Value>;
 }
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+type DatePicker = { datepicker: (method: string, value?: Date) => Date | null };
 type EnhancedSelect = HTMLSelectElement & { tomselect?: { setValue: (value: string[] | string) => void } };
 
 const SKIPPED = ["hidden", "submit", "button", "reset", "file", "password"];
@@ -27,6 +28,30 @@ function controls(form: HTMLFormElement): Control[] {
   );
 }
 
+// A date-picker shows the church's display format; presets carry ISO dates.
+function datePicker(control: Control): DatePicker | null {
+  const jq = (window as unknown as { $?: (el: Element) => DatePicker }).$;
+  return control.classList.contains("date-picker") && jq ? jq(control) : null;
+}
+
+function readDate(control: Control, picker: DatePicker): string {
+  const date = control.value.trim() === "" ? null : picker.datepicker("getDate");
+  if (!date) {
+    return control.value;
+  }
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function writeDate(control: Control, picker: DatePicker, iso: string): void {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (day) {
+    picker.datepicker("setDate", new Date(year, month - 1, day));
+  } else {
+    control.value = iso;
+  }
+}
+
 function read(form: HTMLFormElement): Record<string, Value> {
   const options: Record<string, Value> = {};
   for (const control of controls(form)) {
@@ -40,7 +65,8 @@ function read(form: HTMLFormElement): Record<string, Value> {
     } else if (control instanceof HTMLInputElement && control.type === "checkbox") {
       options[name] = control.checked ? control.value : "";
     } else {
-      options[name] = control.value;
+      const picker = datePicker(control);
+      options[name] = picker ? readDate(control, picker) : control.value;
     }
   }
   return options;
@@ -65,7 +91,12 @@ function apply(form: HTMLFormElement, options: Record<string, Value>): void {
     } else if (control instanceof HTMLInputElement && (control.type === "radio" || control.type === "checkbox")) {
       control.checked = value === control.value;
     } else {
-      control.value = String(value);
+      const picker = datePicker(control);
+      if (picker) {
+        writeDate(control, picker, String(value));
+      } else {
+        control.value = String(value);
+      }
     }
     control.dispatchEvent(new Event("change", { bubbles: true }));
   }
@@ -74,10 +105,14 @@ function apply(form: HTMLFormElement, options: Record<string, Value>): void {
   }
 }
 
-async function request(path: string, init: RequestInit = {}): Promise<{ id?: number; presets: Preset[] }> {
+async function request(
+  path: string,
+  init: RequestInit = {},
+  csrfToken = "",
+): Promise<{ id?: number; presets: Preset[] }> {
   const response = await fetch(buildAPIUrl(path), {
     credentials: "same-origin",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
     ...init,
   });
   const body = await response.json();
@@ -94,6 +129,7 @@ function wire(): void {
     return;
   }
   const path = `report-presets/${panel.dataset.report}`;
+  const token = panel.dataset.csrfToken;
   const select = document.getElementById("reportPresetSelect") as HTMLSelectElement;
   const name = document.getElementById("reportPresetName") as HTMLInputElement;
   const load = document.getElementById("reportPresetLoad") as HTMLButtonElement;
@@ -130,7 +166,7 @@ function wire(): void {
     }
   });
   save.addEventListener("click", () => {
-    request(path, { method: "POST", body: JSON.stringify({ name: name.value, options: read(form) }) })
+    request(path, { method: "POST", body: JSON.stringify({ name: name.value, options: read(form) }) }, token)
       .then((body) => {
         show(body.presets, body.id);
         window.CRM?.notify?.(i18next.t("Preset saved"), { type: "success" });
@@ -145,7 +181,7 @@ function wire(): void {
     const label = document.createElement("span");
     label.textContent = preset.name;
     confirmAction(i18next.t("Delete Preset"), label.outerHTML, () => {
-      request(`${path}/${preset.id}`, { method: "DELETE" })
+      request(`${path}/${preset.id}`, { method: "DELETE" }, token)
         .then((body) => {
           show(body.presets);
           name.value = "";

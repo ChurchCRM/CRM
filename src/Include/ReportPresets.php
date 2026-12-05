@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /**
@@ -10,7 +11,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string $presetForm   id of the options form they fill
  */
 ?>
-<div class="card mb-3" id="reportPresets" data-report="<?= InputUtils::escapeAttribute($presetReport) ?>" data-form="<?= InputUtils::escapeAttribute($presetForm) ?>">
+<div class="card mb-3" id="reportPresets" data-report="<?= InputUtils::escapeAttribute($presetReport) ?>" data-form="<?= InputUtils::escapeAttribute($presetForm) ?>" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
     <div class="card-header"><h3 class="card-title"><?= gettext('Saved Presets') ?></h3></div>
     <div class="card-body">
         <div class="row g-3">

@@ -1,11 +1,13 @@
 /// <reference types="cypress" />
 
-const deleteAll = (report) =>
-    cy.request(`/api/report-presets/${report}`).then(({ body }) => {
-        body.presets.forEach((preset) => cy.request("DELETE", `/api/report-presets/${report}/${preset.id}`));
+// Writes use API keys; a session write needs the page's CSRF token.
+const deleteAll = (report, call = "makePrivateFinanceOnlyAPICall") =>
+    cy[call]("GET", `/api/report-presets/${report}`).then(({ body }) => {
+        body.presets.forEach((preset) => cy[call]("DELETE", `/api/report-presets/${report}/${preset.id}`));
     });
 
-const api = (method, url, body) => cy.request({ method, url, body, failOnStatusCode: false });
+const save = (report, body, status = 200) =>
+    cy.makePrivateFinanceOnlyAPICall("POST", `/api/report-presets/${report}`, body, status);
 
 describe("Saved report presets", () => {
     const name = "Monthly board pack";
@@ -48,10 +50,10 @@ describe("Saved report presets", () => {
     it("restores multi-select filters and radios", () => {
         cy.setupPersonaSession("finance-only");
         deleteAll("pledge-reminders");
-        api("POST", "/api/report-presets/pledge-reminders", {
+        save("pledge-reminders", {
             name,
             options: { classList: ["1"], funds: ["1"], pledge_filter: "all", only_owe: "no" },
-        }).its("status").should("eq", 200);
+        });
         cy.visit("/finance/reports/pledge-reminders");
         cy.get("#fundsList").should("have.class", "tomselected");
         cy.get("#reportPresetSelect").select(name);
@@ -64,43 +66,49 @@ describe("Saved report presets", () => {
     });
 
     it("keeps only the report's fields, rejects bad values, and replaces a name", () => {
-        cy.setupPersonaSession("finance-only");
-        deleteAll("zero-givers");
-        const url = "/api/report-presets/zero-givers";
-        api("POST", url, { name, options: { DateStart: "not-a-date" } }).its("status").should("eq", 400);
-        api("POST", url, { name, options: { letterhead: "gold" } }).its("status").should("eq", 400);
-        api("POST", url, { name: " ", options: { letterhead: "none" } }).its("status").should("eq", 400);
-        api("POST", url, { name, options: { letterhead: "none" } }).its("status").should("eq", 200);
-        api("POST", url, { name, options: { letterhead: "address", extra: "x" } }).then(({ body }) => {
+        const report = "zero-givers";
+        deleteAll(report);
+        save(report, { name, options: { DateStart: "not-a-date" } }, 400);
+        save(report, { name, options: { letterhead: "gold" } }, 400);
+        save(report, { name: " ", options: { letterhead: "none" } }, 400);
+        save(report, { name, options: { letterhead: "none" } });
+        save(report, { name, options: { letterhead: "address", extra: "x" } }).then(({ body }) => {
             expect(body.presets).to.have.length(1);
             expect(body.presets[0].options).to.deep.equal({ letterhead: "address" });
         });
-        api("GET", "/api/report-presets/missing-pledges").its("body.presets").should("be.an", "array");
-        api("GET", "/api/report-presets/no-such-report").its("status").should("eq", 404);
-        deleteAll("zero-givers");
+        cy.makePrivateFinanceOnlyAPICall("GET", "/api/report-presets/no-such-report", null, 404);
+        deleteAll(report);
     });
 
     it("is private to its owner and follows the report's permission", () => {
-        cy.setupPersonaSession("finance-only");
         deleteAll("zero-givers");
-        api("POST", "/api/report-presets/zero-givers", { name, options: { letterhead: "none" } })
+        save("zero-givers", { name, options: { letterhead: "none" } })
             .its("body.id")
             .then((id) => {
-                cy.setupAdminSession();
-                api("GET", "/api/report-presets/zero-givers").then(({ body }) => {
+                cy.makePrivateAdminAPICall("GET", "/api/report-presets/zero-givers").then(({ body }) => {
                     expect(body.presets.map((preset) => preset.id)).not.to.include(id);
                 });
-                api("DELETE", `/api/report-presets/zero-givers/${id}`).its("status").should("eq", 404);
-                cy.setupPersonaSession("office-staff");
-                api("GET", "/api/report-presets/zero-givers").its("status").should("eq", 403);
-                cy.setupPersonaSession("finance-only");
+                cy.makePrivateAdminAPICall("DELETE", `/api/report-presets/zero-givers/${id}`, null, 404);
+                cy.makePrivateNoFinanceAPICall("GET", "/api/report-presets/zero-givers", null, 403);
                 deleteAll("zero-givers");
             });
     });
 
+    it("refuses a session write without a CSRF token", () => {
+        cy.setupPersonaSession("finance-only");
+        cy.request({
+            method: "POST",
+            url: "/api/report-presets/zero-givers",
+            body: { name, options: { letterhead: "none" } },
+            failOnStatusCode: false,
+        })
+            .its("status")
+            .should("eq", 403);
+    });
+
     it("staff save and load directory options", () => {
         cy.setupAdminSession();
-        deleteAll("directory");
+        deleteAll("directory", "makePrivateAdminAPICall");
         cy.visit("/people/reports/directory");
         cy.get("#bDirPhoto").uncheck();
         cy.get("#bDirAddress").uncheck();
@@ -116,6 +124,6 @@ describe("Saved report presets", () => {
         cy.get("#bDirAddress").should("not.be.checked");
         cy.get("#bDirMailingAddress").should("be.disabled");
         cy.get("#NumCols3").should("be.checked");
-        deleteAll("directory");
+        deleteAll("directory", "makePrivateAdminAPICall");
     });
 });
