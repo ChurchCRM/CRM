@@ -203,7 +203,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
             $count = Cart::emptyToFamily($familyId, $roleByPersonId, $con);
             $con->commit();
             // Cart is cleared only after a successful commit so a rollback leaves it intact
-            $_SESSION['aPeopleCart'] = [];
+            Cart::emptyAll();
         } catch (\Throwable $e) {
             $con->rollBack();
             LoggerUtils::getAppLogger()->error(

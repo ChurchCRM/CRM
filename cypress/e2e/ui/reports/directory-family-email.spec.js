@@ -24,7 +24,7 @@ describe("Directory report - email belongs to people", () => {
     });
 
     it("offers no Family Email option", () => {
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.get("#bDirFamilyEmail").should("not.exist");
         cy.get("#bDirPersonalEmail").should("be.checked");
         cy.contains("label", "Family Email").should("not.exist");

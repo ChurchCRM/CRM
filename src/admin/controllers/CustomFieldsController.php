@@ -17,7 +17,8 @@ use Slim\Exception\HttpBadRequestException;
 use Slim\Views\PhpRenderer;
 
 /**
- * The person and family custom field editors. The route's `recordType` argument picks one.
+ * The family custom field editor, served at /people/family-custom-fields. The person
+ * editor is PersonCustomFieldsController.
  */
 class CustomFieldsController
 {
@@ -50,10 +51,9 @@ class CustomFieldsController
                     $submitted[$id]['special'] = self::readInteger($values['special']);
                 }
             }
-            $errors = $service->saveFields($recordType, $submitted);
+            $errors = $service->saveFamilyFields($submitted);
         } elseif (isset($body['addField'])) {
-            $addError = $service->addField(
-                $recordType,
+            $addError = $service->addFamilyField(
                 (string) ($body['newFieldName'] ?? ''),
                 self::readInteger($body['newFieldType'] ?? null),
                 self::readSecurityOption($request, $body['newFieldSec'] ?? null),
