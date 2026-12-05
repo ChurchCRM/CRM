@@ -197,6 +197,21 @@ describe("People Reports (#9914, #9915)", () => {
             .should("be.visible");
         cy.contains("#reportResults tbody tr", "Franklin Beck").should("not.contain", "This Family is Inactive");
 
+        cy.get("#printLabels").click();
+        cy.get("#labelsModal").should("be.visible").within(() => {
+            cy.get('input[name="groupbymode"][value="indiv"]').check();
+            cy.get("#onlyfull").uncheck();
+            cy.get("#filetype").select("CSV");
+            cy.get("#labelsForm")
+                .then(($form) => cy.request(`${$form.prop("action")}?${$form.serialize()}`))
+                .its("body")
+                .should("include", `Bea ${familyName}`)
+                .and("include", "Franklin Beck")
+                .and("not.include", "Mark Smith");
+            cy.contains("button", "Cancel").click();
+        });
+        cy.get("#labelsModal").should("not.be.visible");
+
         rows().then(($rows) => {
             const displayedIds = [...$rows].map((row) => Number(row.dataset.personId));
             cy.get("#addAllToCart").click();
@@ -204,17 +219,6 @@ describe("People Reports (#9914, #9915)", () => {
             cy.request("/api/cart/").its("body.PeopleCart").should("have.members", displayedIds);
         });
         cy.request({ method: "DELETE", url: "/api/cart/", body: {} });
-
-        cy.get("#printLabels").click();
-        cy.get('#labelsForm input[name="groupbymode"][value="indiv"]').check();
-        cy.get("#onlyfull").uncheck();
-        cy.get("#filetype").select("CSV");
-        cy.get("#labelsForm")
-            .then(($form) => cy.request(`${$form.prop("action")}?${$form.serialize()}`))
-            .its("body")
-            .should("include", `Bea ${familyName}`)
-            .and("include", "Franklin Beck")
-            .and("not.include", "Mark Smith");
     });
 
     it("reports without a required choice show the form and no results", () => {
