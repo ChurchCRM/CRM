@@ -14,6 +14,7 @@ final class BuiltinRoles
 {
     public const SCOPE_ALL = 'all';
     public const SCOPE_MY_MINISTRIES = 'my-ministries';
+    public const PLACES_MANAGER = 'places-manager';
 
     /**
      * @return array<string, list<array{permission: string, scope: string}>>
@@ -72,9 +73,11 @@ final class BuiltinRoles
             'email' => self::grantsFor([
                 'email.mailto',
             ]),
+            self::PLACES_MANAGER => self::grantsFor(['places.manage']),
             'administrator' => self::grantsFor([
                 'system.admin',
                 'roles.assign',
+                'places.manage',
             ]),
             'legacy-administrator' => self::grantsFor(PermissionRegistry::keys()),
         ];
