@@ -16,7 +16,6 @@ class MailChimpService
 {
     private const LIST_CACHE = 'mailchimp-lists';
     private const LIST_CACHE_TTL_SECONDS = 3600;
-    private const LIST_RETRY_DELAY_SECONDS = 900;
 
     private ?MailChimp $client = null;
     private bool $connectionVerified = false;
@@ -303,12 +302,9 @@ class MailChimpService
             }
             unset($list);
 
-            InstallCache::put(
-                self::LIST_CACHE,
-                $lists,
-                $complete ? self::LIST_CACHE_TTL_SECONDS : self::LIST_RETRY_DELAY_SECONDS,
-                (string) $this->apiKey
-            );
+            if ($complete) {
+                InstallCache::put(self::LIST_CACHE, $lists, self::LIST_CACHE_TTL_SECONDS, (string) $this->apiKey);
+            }
         }
 
         return $lists;
