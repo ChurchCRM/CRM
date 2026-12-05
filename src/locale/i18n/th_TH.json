@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "การนำเข้าอีกรายการกำลังทำงานอยู่ โปรดลองอีกครั้ง",
   "ChurchCRM is getting ready": "ChurchCRM กำลังเตรียมพร้อม",
   "No history for this pledge or payment": "ไม่มีประวัติสำหรับคำมั่นสัญญาหรือการชำระเงินนี้",
-  "This takes a moment. This page will continue on its own.": "ขั้นตอนนี้ใช้เวลาสักครู่ หน้านี้จะดำเนินการต่อเอง"
+  "This takes a moment. This page will continue on its own.": "ขั้นตอนนี้ใช้เวลาสักครู่ หน้านี้จะดำเนินการต่อเอง",
+  "%1$s must be text of at most %2$d characters.": "%1$s ต้องเป็นข้อความที่มีความยาวไม่เกิน %2$d ตัวอักษร",
+  "%s must be true or false.": "%s ต้องเป็นจริงหรือเท็จ",
+  "Choose a valid time zone.": "เลือกเขตเวลาที่ถูกต้อง",
+  "Enter a place name.": "ป้อนชื่อสถานที่",
+  "Help us choose what's next": "ช่วยเราเลือกสิ่งต่อไป",
+  "See the work": "ดูงาน",
+  "Selected for build": "ได้รับเลือกให้สร้าง",
+  "Send the place fields as an object.": "ส่งฟิลด์สถานที่เป็นออบเจ็กต์",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "ใช้งานโดยระเบียน %d รายการ ปิดใช้งานแทน หรือมอบหมายใหม่ก่อน",
+  "User must have Manage places permission": "ผู้ใช้ต้องมีสิทธิ์จัดการสถานที่",
+  "What we are building comes first. Ideas that still need a vote are under that.": "สิ่งที่เรากำลังสร้างมาก่อน ไอเดียที่ยังต้องการคะแนนโหวตอยู่ด้านล่างนั้น"
 }

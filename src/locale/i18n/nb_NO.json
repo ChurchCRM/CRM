@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "En annen import kjører. Vennligst prøv igjen.",
   "ChurchCRM is getting ready": "ChurchCRM gjør seg klar",
   "No history for this pledge or payment": "Ingen historikk for dette løftet eller denne betalingen",
-  "This takes a moment. This page will continue on its own.": "Dette tar et øyeblikk. Denne siden fortsetter av seg selv."
+  "This takes a moment. This page will continue on its own.": "Dette tar et øyeblikk. Denne siden fortsetter av seg selv.",
+  "%1$s must be text of at most %2$d characters.": "%1$s må være tekst på høyst %2$d tegn.",
+  "%s must be true or false.": "%s må være sann eller usann.",
+  "Choose a valid time zone.": "Velg en gyldig tidssone.",
+  "Enter a place name.": "Skriv inn et stedsnavn.",
+  "Help us choose what's next": "Hjelp oss å velge hva som kommer neste",
+  "See the work": "Se arbeidet",
+  "Selected for build": "Valgt for bygging",
+  "Send the place fields as an object.": "Send stedsfeltene som et objekt.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Brukes av %d oppføringer. Deaktiver den i stedet, eller tilordne dem på nytt først.",
+  "User must have Manage places permission": "Brukeren må ha tillatelse til å administrere steder",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Det vi bygger kommer først. Ideer som fortsatt trenger en stemme, er under det."
 }
