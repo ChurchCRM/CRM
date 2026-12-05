@@ -3,6 +3,9 @@ describe("Admin API group membership imports", () => {
     const study = `${surname} Study`;
     const kitchen = `${surname} Kitchen`;
     const sunday = `${surname} Class`;
+    const ministries = "/api/ministries/ministries";
+    let classId;
+    let ministryId;
     const refusedGroup = `${surname} Ambiguous`;
     const secondRefusedGroup = `${surname} Also Ambiguous`;
     const taylorId = `${surname}-003`;
@@ -49,6 +52,15 @@ describe("Admin API group membership imports", () => {
     }
 
     after(() => {
+        cy.then(() => {
+            if (ministryId) {
+                cy.makePrivateAdminAPICall("POST", `${ministries}/${ministryId}`, { active: false }, 200);
+                cy.makePrivateAdminAPICall("DELETE", `${ministries}/${ministryId}`, null, 200);
+            }
+            if (classId) {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${classId}`, null, 200);
+            }
+        });
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
             body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
@@ -60,7 +72,6 @@ describe("Admin API group membership imports", () => {
     });
 
     it("skips Teacher rows of a volunteer-linked class and imports the Student rows", () => {
-        const ministries = "/api/ministries/ministries";
         const names = { ministryName: `${surname} Children`, teamName: "Faith City" };
         const linked = `${surname} Linked`;
         const header = "FirstName,LastName,ExternalPersonID,Group,GroupRole";
@@ -68,9 +79,7 @@ describe("Admin API group membership imports", () => {
             `Sam,${surname},${surname}-S,${linked},Student`,
             `Tess,${surname},${surname}-T,${linked},Teacher`,
         ];
-        const blocked = { line: 2, name: `Tess ${surname}`, group: linked, ...names };
-        let classId;
-        let ministryId;
+        const blocked = { line: 3, name: `Tess ${surname}`, group: linked, ...names };
 
         cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: linked, isSundaySchool: true }, 200).then(({ body }) => {
             classId = body.Id;
@@ -110,12 +119,6 @@ describe("Admin API group membership imports", () => {
                     expect(members.map(({ Person }) => Person.FirstName)).to.deep.eq(["Sam"]);
                 });
             });
-        });
-
-        cy.then(() => {
-            cy.makePrivateAdminAPICall("POST", `${ministries}/${ministryId}`, { active: false }, 200);
-            cy.makePrivateAdminAPICall("DELETE", `${ministries}/${ministryId}`, null, 200);
-            cy.makePrivateAdminAPICall("DELETE", `/api/groups/${classId}`, null, 200);
         });
     });
 
