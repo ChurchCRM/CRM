@@ -1,0 +1,103 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
+use ChurchCRM\Service\CustomFieldDefinitionService;
+use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\view\PageHeader;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Views\PhpRenderer;
+
+class PersonCustomFieldsController
+{
+    private const SECURITY_LIST_ID = 5;
+
+    public static function show(Request $request, Response $response): Response
+    {
+        return self::render($response);
+    }
+
+    public static function submit(Request $request, Response $response): Response
+    {
+        $body = (array) $request->getParsedBody();
+        $service = new CustomFieldDefinitionService();
+        $submitted = [];
+        $addError = null;
+        $errors = [];
+
+        if (isset($body['saveChanges'])) {
+            foreach ((array) ($body['fields'] ?? []) as $id => $values) {
+                $values = (array) $values;
+                $submitted[$id] = [
+                    'name' => (string) ($values['name'] ?? ''),
+                    'fieldSecurity' => (int) ($values['fieldSecurity'] ?? 0),
+                ];
+                if (isset($values['special'])) {
+                    $submitted[$id]['special'] = (int) $values['special'];
+                }
+            }
+            $errors = $service->savePersonFields($submitted);
+        } elseif (isset($body['addField'])) {
+            $addError = $service->addPersonField(
+                (string) ($body['newFieldName'] ?? ''),
+                (int) ($body['newFieldType'] ?? 0),
+                (int) ($body['newFieldSec'] ?? 0),
+            );
+        }
+
+        if ($errors === [] && $addError === null) {
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/people/custom-fields');
+        }
+
+        return self::render($response, $addError, $errors, $submitted);
+    }
+
+    /**
+     * @param array<string, array{name?: string, special?: string}>              $errors    keyed by field id
+     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted refused values to show again
+     */
+    private static function render(Response $response, ?string $addError = null, array $errors = [], array $submitted = []): Response
+    {
+        $fields = [];
+        foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            $fields[] = ($submitted[$field->getId()] ?? []) + [
+                'id' => $field->getId(),
+                'typeId' => (int) $field->getTypeId(),
+                'name' => (string) $field->getName(),
+                'special' => (int) $field->getSpecial(),
+                'fieldSecurity' => (int) $field->getFieldSecurity(),
+            ];
+        }
+
+        $securityOptions = [];
+        foreach (ListOptionQuery::create()->filterById(self::SECURITY_LIST_ID)->orderByOptionSequence()->find() as $option) {
+            $securityOptions[(int) $option->getOptionId()] = (string) $option->getOptionName();
+        }
+
+        $groups = [];
+        foreach (GroupQuery::create()->orderByName()->find() as $group) {
+            $groups[(int) $group->getId()] = (string) $group->getName();
+        }
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'person-custom-fields.php', [
+            'sRootPath' => SystemURLs::getRootPath(),
+            'sPageTitle' => gettext('Custom Person Fields Editor'),
+            'sPageSubtitle' => gettext('Define custom fields to collect additional person data'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('People'), '/people/dashboard'],
+                [gettext('Custom Person Fields')],
+            ]),
+            'sPageHeaderButtons' => PageHeader::peopleSettingsButton(),
+            'fieldTypes' => CustomFieldUtils::getPropTypes(),
+            'fields' => $fields,
+            'securityOptions' => $securityOptions,
+            'groups' => $groups,
+            'addError' => $addError,
+            'errors' => $errors,
+        ]);
+    }
+}
