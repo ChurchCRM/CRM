@@ -66,6 +66,21 @@ describe("Finance Deposits", () => {
         cy.get("#newDepositModal").should("be.visible");
     });
 
+    it("The New Deposit dialog shows a refusal message as text, not markup", () => {
+        cy.intercept("POST", "/api/deposits", {
+            statusCode: 400,
+            body: { error: "<b>Deposit refused</b>" },
+        }).as("createDeposit");
+        cy.visit("/finance/deposit/search");
+        cy.get("[data-bs-target='#newDepositModal']").click();
+        cy.get("#newDepositModal").should("be.visible");
+        cy.get("#addNewDeposit").click();
+        cy.wait("@createDeposit");
+
+        cy.get("#crm-toasts .toast .crm-toast-message").should("contain", "<b>Deposit refused</b>");
+        cy.get("#crm-toasts .toast .crm-toast-message b").should("not.exist");
+    });
+
     it("Create a new Deposit", () => {
         const uniqueSeed = Date.now().toString();
         const name = "New Test Deposit " + uniqueSeed;

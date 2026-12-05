@@ -246,10 +246,7 @@ import { confirmAction } from "./common/confirm-action";
         .fail((jqXHR) => {
           const message =
             jqXHR.responseJSON?.message || jqXHR.responseJSON?.error || i18next.t("Failed to create deposit");
-          window.CRM.notify(message, {
-            type: "danger",
-            delay: 6000,
-          });
+          window.CRM.notify(window.CRM.escapeHtml(message), { type: "danger", delay: 6000 });
         });
     }
   }
