@@ -7174,5 +7174,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "使用外部家庭ID、ChurchCRM 信封號碼或完全一致的家庭姓氏。",
   "View Groups": "查看組",
   "{{name}} (CSV row {{row}})": "{{name}}（CSV 列 {{row}}）",
-  "{{name}} (person ID {{id}})": "{{name}}（人員 ID {{id}}）"
+  "{{name}} (person ID {{id}})": "{{name}}（人員 ID {{id}}）",
+  "Another database rebuild is already running. Try again shortly.": "另一個資料庫重建正在執行。請稍後再試。",
+  "Another import is running. Please try again.": "另一個匯入正在執行。請重試。",
+  "ChurchCRM is getting ready": "ChurchCRM 正在準備中",
+  "No history for this pledge or payment": "此承諾或付款沒有歷史紀錄",
+  "This takes a moment. This page will continue on its own.": "這需要一點時間。此頁面將自動繼續。"
 }

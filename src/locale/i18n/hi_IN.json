@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "बाहरी परिवार आईडी, ChurchCRM लिफाफा संख्या, या सटीक परिवार नाम का उपयोग करें।",
   "View Groups": "समूह देखें",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV पंक्ति {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (व्यक्ति आईडी {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (व्यक्ति आईडी {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "एक और डेटाबेस पुनर्निर्माण पहले से चल रहा है। थोड़ी देर बाद पुनः प्रयास करें।",
+  "Another import is running. Please try again.": "एक और आयात चल रहा है। कृपया पुनः प्रयास करें।",
+  "ChurchCRM is getting ready": "ChurchCRM तैयार हो रहा है",
+  "No history for this pledge or payment": "इस प्रतिज्ञा या भुगतान के लिए कोई इतिहास नहीं है",
+  "This takes a moment. This page will continue on its own.": "इसमें एक क्षण लगता है। यह पृष्ठ अपने आप जारी रहेगा।"
 }

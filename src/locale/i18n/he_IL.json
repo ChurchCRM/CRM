@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "השתמש במזהה משפחה חיצוני, במספר מעטפה של ChurchCRM או בשם משפחה מדויק.",
   "View Groups": "הצג קבוצות",
   "{{name}} (CSV row {{row}})": "{{name}} (שורת CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (מזהה אדם {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (מזהה אדם {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "בנייה מחדש נוספת של מסד הנתונים כבר פועלת. נסה שוב בעוד זמן קצר.",
+  "Another import is running. Please try again.": "ייבוא נוסף פועל. נסה שנית.",
+  "ChurchCRM is getting ready": "ChurchCRM מתכונן",
+  "No history for this pledge or payment": "אין היסטוריה להתחייבות או לתשלום זה",
+  "This takes a moment. This page will continue on its own.": "זה לוקח רגע. דף זה ימשיך מעצמו."
 }

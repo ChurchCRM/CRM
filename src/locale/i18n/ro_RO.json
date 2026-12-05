@@ -7244,5 +7244,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Folosiți ID-ul extern al familiei, numărul de plic ChurchCRM sau numele de familie exact.",
   "View Groups": "Vizualizați grupurile",
   "{{name}} (CSV row {{row}})": "{{name}} (rând CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID persoană {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID persoană {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "O altă reconstrucție a bazei de date este deja în curs. Încercați din nou în scurt timp.",
+  "Another import is running. Please try again.": "Un alt import este în curs. Vă rugăm să încercați din nou.",
+  "ChurchCRM is getting ready": "ChurchCRM se pregătește",
+  "No history for this pledge or payment": "Niciun istoric pentru acest angajament sau această plată",
+  "This takes a moment. This page will continue on its own.": "Acest lucru durează un moment. Această pagină va continua singură."
 }

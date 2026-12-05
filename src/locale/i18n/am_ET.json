@@ -7209,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "የውጫዊ ቤተሰብ መለያን፣ የChurchCRM የፖስታ ቁጥርን ወይም ትክክለኛ የቤተሰብ ስምን ይጠቀሙ።",
   "View Groups": "ቡድኖችን ይመልከቱ",
   "{{name}} (CSV row {{row}})": "{{name}} (የCSV ረድፍ {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (የግለሰብ መለያ {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (የግለሰብ መለያ {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "ሌላ የዳታቤዝ ዳግም ግንባታ አስቀድሞ እየተካሄደ ነው። ከትንሽ ጊዜ በኋላ እንደገና ይሞክሩ።",
+  "Another import is running. Please try again.": "ሌላ ማስመጣት እየሄደ ነው። እባክዎ እንደገና ሞክሩ።",
+  "ChurchCRM is getting ready": "ChurchCRM እየተዘጋጀ ነው",
+  "No history for this pledge or payment": "ለዚህ ቃል ኪዳን ወይም ክፍያ ምንም ታሪክ የለም",
+  "This takes a moment. This page will continue on its own.": "ይህ ትንሽ ጊዜ ይወስዳል። ይህ ገጽ በራሱ ይቀጥላል።"
 }
