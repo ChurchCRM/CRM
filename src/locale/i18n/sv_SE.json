@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "En vald person är inte tillgänglig. Välj en annan person.",
   "Add people to groups from a CSV with one membership per row.": "Lägg till personer i grupper från en CSV med ett medlemskap per rad.",
   "Ambiguous match. Row will be skipped.": "Tvetydig matchning. Raden kommer att hoppas över.",
-  "Another group import is running. Please try again.": "En annan gruppimport pågår. Försök igen.",
   "Back to Mapping": "Tillbaka till Mappning",
   "Back to People Matching": "Tillbaka till Personmatchning",
   "Bible Study": "Bibelstudium",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Använd Extern familj-ID, ChurchCRM-kuvertnummer eller exakt familjenamn.",
   "View Groups": "Visa Grupper",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV-rad {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (person-ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (person-ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "En annan databasåteruppbyggnad körs redan. Försök igen om en stund.",
+  "Another import is running. Please try again.": "En annan import körs redan. Försök igen.",
+  "ChurchCRM is getting ready": "ChurchCRM gör sig redo",
+  "No history for this pledge or payment": "Ingen historik för detta löfte eller denna betalning",
+  "This takes a moment. This page will continue on its own.": "Detta tar en stund. Den här sidan fortsätter av sig själv."
 }

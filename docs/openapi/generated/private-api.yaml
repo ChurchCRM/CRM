@@ -10409,6 +10409,147 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /api/locations:
+    get:
+      tags:
+        - Places
+      summary: 'List places by descending use count, then by name'
+      operationId: listPlaces
+      parameters:
+        -
+          name: active
+          in: query
+          description: 'Use 1 to list active places only'
+          schema:
+            type: integer
+            enum:
+              - 1
+      responses:
+        '200':
+          description: Places
+          content:
+            application/json:
+              schema:
+                properties:
+                  Locations: { type: array, items: { $ref: '#/components/schemas/Place' } }
+                type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Requires places.manage'
+      security:
+        -
+          ApiKeyAuth: []
+    post:
+      tags:
+        - Places
+      summary: 'Create a place'
+      operationId: createPlace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                -
+                  $ref: '#/components/schemas/PlaceFields'
+                -
+                  required: [Name]
+      responses:
+        '201':
+          description: 'Place created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        '400':
+          description: 'Invalid place data'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Requires places.manage'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/locations/{id}':
+    get:
+      tags:
+        - Places
+      summary: 'Get a place'
+      operationId: getPlace
+      parameters:
+        -
+          $ref: '#/components/parameters/PlaceId'
+      responses:
+        '200':
+          description: Place
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Requires places.manage'
+        '404':
+          description: 'Place not found'
+      security:
+        -
+          ApiKeyAuth: []
+    put:
+      tags:
+        - Places
+      summary: 'Update the supplied fields of a place'
+      operationId: updatePlace
+      parameters:
+        -
+          $ref: '#/components/parameters/PlaceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceFields'
+      responses:
+        '200':
+          description: 'Place updated'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Place'
+        '400':
+          description: 'Invalid place data'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Requires places.manage'
+        '404':
+          description: 'Place not found'
+      security:
+        -
+          ApiKeyAuth: []
+    delete:
+      tags:
+        - Places
+      summary: 'Delete an unused place'
+      operationId: deletePlace
+      parameters:
+        -
+          $ref: '#/components/parameters/PlaceId'
+      responses:
+        '204':
+          description: 'Place deleted'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Requires places.manage'
+        '404':
+          description: 'Place not found'
+        '409':
+          description: 'Place is referenced by stored records'
+      security:
+        -
+          ApiKeyAuth: []
   '/admin/api/properties/definition/{propertyId}':
     delete:
       tags:
@@ -14102,6 +14243,74 @@ components:
                 type: boolean
             type: object
       type: object
+    PlaceFields:
+      properties:
+        Name:
+          type: string
+          maxLength: 256
+          minLength: 1
+        Address:
+          type: string
+          maxLength: 255
+        City:
+          type: string
+          maxLength: 255
+        State:
+          type: string
+          maxLength: 45
+        Zip:
+          type: string
+          maxLength: 45
+        Country:
+          type: string
+          maxLength: 45
+        Phone:
+          type: string
+          nullable: true
+          maxLength: 45
+        Email:
+          type: string
+          format: email
+          nullable: true
+          maxLength: 255
+        Timezone:
+          type: string
+          example: America/Los_Angeles
+          nullable: true
+          maxLength: 45
+        IsActive:
+          type: boolean
+          default: true
+        ShowAddress:
+          description: 'Whether members may see the street address'
+          type: boolean
+          default: true
+      type: object
+    Place:
+      allOf:
+        -
+          $ref: '#/components/schemas/PlaceFields'
+        -
+          properties:
+            Id:
+              type: integer
+            UseCount:
+              type: integer
+              minimum: 0
+            LastUsedAt:
+              description: 'Latest start time among records that reference this place, in church time'
+              type: string
+              example: '2026-12-01 10:00:00'
+              nullable: true
+          type: object
+  parameters:
+    PlaceId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
@@ -14112,6 +14321,9 @@ tags:
   -
     name: Calendar
     description: 'Calendar and event management'
+  -
+    name: Places
+    description: 'Place management (places.manage permission required)'
   -
     name: People
     description: 'Person records'

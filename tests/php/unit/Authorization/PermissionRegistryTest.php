@@ -47,6 +47,7 @@ $catalog = [
     ['events.read', 'bEnabledEvents', 'ordinary'],
     ['events.create', 'bEnabledEvents', 'ordinary'],
     ['calendars.manage', 'bEnabledEvents', 'ordinary'],
+    ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
     ['roles.assign', null, 'ordinary'],
