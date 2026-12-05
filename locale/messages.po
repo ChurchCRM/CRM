@@ -8,7 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:27+0000\n"
+"POT-Creation-Date: 2026-12-05 04:01+0000
+"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,6 +88,10 @@ msgstr ""
 
 #, php-format
 msgid "%1$s merged the duplicate record %2$s (#%3$d) into this person."
+msgstr ""
+
+#, php-format
+msgid "%1$s must be text of at most %2$d characters."
 msgstr ""
 
 #, php-format
@@ -391,6 +396,10 @@ msgstr ""
 
 #, php-format
 msgid "%s must be a full https:// web address, for example https://example.org/yourchurch."
+msgstr ""
+
+#, php-format
+msgid "%s must be true or false."
 msgstr ""
 
 #, php-format
@@ -3524,6 +3533,9 @@ msgstr ""
 msgid "Choose a valid donation calendar year."
 msgstr ""
 
+msgid "Choose a valid time zone."
+msgstr ""
+
 msgid "Choose a volunteer"
 msgstr ""
 
@@ -6275,6 +6287,9 @@ msgstr ""
 msgid "Enter a new password"
 msgstr ""
 
+msgid "Enter a place name."
+msgstr ""
+
 msgid "Enter a search term"
 msgstr ""
 
@@ -8721,6 +8736,9 @@ msgid "Help Wanted"
 msgstr ""
 
 msgid "Help on types"
+msgstr ""
+
+msgid "Help us choose what's next"
 msgstr ""
 
 msgid "Help wanted could not be saved"
@@ -15671,6 +15689,9 @@ msgstr ""
 msgid "See the whole calendar"
 msgstr ""
 
+msgid "See the work"
+msgstr ""
+
 msgid "See their volunteer schedule, sign up for open places and ask for a substitute."
 msgstr ""
 
@@ -15839,6 +15860,9 @@ msgstr ""
 msgid "Selected family"
 msgstr ""
 
+msgid "Selected for build"
+msgstr ""
+
 msgid "Selected record successfully removed from the Cart."
 msgstr ""
 
@@ -15939,6 +15963,9 @@ msgid "Send the directory settings as a JSON object."
 msgstr ""
 
 msgid "Send the fields to show as an object of true and false values."
+msgstr ""
+
+msgid "Send the place fields as an object."
 msgstr ""
 
 msgid "Send the settings as a JSON object."
@@ -19968,6 +19995,10 @@ msgstr ""
 msgid "Used as the default start time when creating events of this type."
 msgstr ""
 
+#, php-format
+msgid "Used by %d records. Deactivate it instead, or reassign them first."
+msgstr ""
+
 msgid "Used for new records and for geocoding when a record has no country."
 msgstr ""
 
@@ -20043,6 +20074,9 @@ msgid "User must have Email permission"
 msgstr ""
 
 msgid "User must have Manage Groups permission"
+msgstr ""
+
+msgid "User must have Manage places permission"
 msgstr ""
 
 msgid "User must have Notes permission"
@@ -20758,6 +20792,9 @@ msgid "What this plugin does"
 msgstr ""
 
 msgid "What to do"
+msgstr ""
+
+msgid "What we are building comes first. Ideas that still need a vote are under that."
 msgstr ""
 
 msgid "What went wrong? What did you expect to happen?"
