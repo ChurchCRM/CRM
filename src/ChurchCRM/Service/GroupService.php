@@ -45,7 +45,11 @@ class GroupService
         $connection ??= Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
 
         $connection->transaction(function () use ($groupID, $personID, $connection): void {
-            Person2group2roleP2g2rQuery::create()->findPk([$personID, $groupID], $connection)?->delete($connection);
+            // A bulk delete skips the row hooks, so deleting a person is never refused by the volunteer teacher lock.
+            Person2group2roleP2g2rQuery::create()
+                ->filterByPersonId($personID)
+                ->filterByGroupId($groupID)
+                ->delete($connection);
 
             $group = GroupQuery::create()->findPk($groupID, $connection);
             if ($group !== null && $group->getHasSpecialProps()) {

@@ -82,6 +82,7 @@ final class ImportBatchService
             $groupService = new GroupService();
             $records['attendance']->delete($connection);
             foreach ($records['memberships'] as $membership) {
+                $membership->delete($connection);
                 $groupService->removeUserFromGroup($membership->getGroupId(), $membership->getPersonId(), $connection);
             }
             $records['group_roles']->delete($connection);
