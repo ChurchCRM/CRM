@@ -80,6 +80,19 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
             });
         });
 
+        it("saves no fund row when a later row of a two-fund payment fails", () => {
+            const marker = `atomic create ${Date.now()}`;
+            const fundSplit = JSON.stringify([
+                { FundID: "1", Amount: 25, NonDeductible: 0, Comment: marker },
+                // Longer than the plg_comment TEXT column, so only this row's insert fails.
+                { FundID: "2", Amount: 10, NonDeductible: 0, Comment: "x".repeat(70000) },
+            ]);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: fundSplit }), 500);
+            cy.makePrivateAdminAPICall("GET", "/api/payments/family/1/list?fyid=0", null, 200).then((resp) => {
+                expect(resp.body.data.filter((row) => row.Comment === marker)).to.have.length(0);
+            });
+        });
+
         it("answers 500 with a generic message for a database error", () => {
             const outOfRange = JSON.stringify([{ FundID: "1", Amount: 999999999, NonDeductible: 0, Comment: "" }]);
             cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: outOfRange }), 500).then((resp) => {

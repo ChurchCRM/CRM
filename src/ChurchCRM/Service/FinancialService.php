@@ -446,13 +446,24 @@ class FinancialService
         });
 
         // An imported (historical) gift is not a new donation, so it fires no hook.
-        if (!$historical) {
-            foreach ($saved as $pledge) {
-                HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
-            }
+        // With a preset GroupKey the caller's transaction is still open, so the caller fires it.
+        if (!$historical && $presetGroupKey === null) {
+            $this->announceDonations($saved);
         }
 
         return $sGroupKey;
+    }
+
+    /**
+     * Call only after the rows are committed: a hook's effects cannot be rolled back.
+     *
+     * @param iterable<Pledge> $pledges
+     */
+    private function announceDonations(iterable $pledges): void
+    {
+        foreach ($pledges as $pledge) {
+            HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
+        }
     }
 
     /**
@@ -608,6 +619,8 @@ class FinancialService
             $con->rollBack();
             throw $e;
         }
+
+        $this->announceDonations(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find());
 
         return $this->getPledgeorPayment($groupKey);
     }
