@@ -160,6 +160,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('bUseScannedChecks',''),
 ('iChurchLatitude','39.1111974'),
 ('iChurchLongitude','-94.5838009'),
+('iDoNotEmailPropertyId','31'),
 ('iMaxFailedLoginsPerIP','1000'),
 ('iMemberSignInRequestsPerIP','1000'),
 ('IncludeDataInNewPersonNotifications',''),
@@ -1770,7 +1771,8 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (27,'f',2,'Test','Who','What do you want'),
 (28,'p',1,'Test','Who','What do you want'),
 (29,'f',2,'Test','Who','What do you want'),
-(30,'p',1,'Test','Who','What do you want');
+(30,'p',1,'Test','Who','What do you want'),
+(31,'p',1,'Do Not Email','does not receive email.','');
 
 INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
 (2,'f','General','General Family Properties'),
