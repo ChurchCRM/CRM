@@ -122,15 +122,16 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Set the LastLogin and Increment the LoginCount
         $date = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
-        $isFirstSignIn = (int) $this->currentUser->getLoginCount() === 0;
+        // The login count marks a first sign-in, so it stays at zero until the tour has started.
+        $retryTourAtNextSignIn = (int) $this->currentUser->getLoginCount() === 0
+            && !FirstWalkService::startForNewAccount($this->currentUser);
         $this->currentUser->setLastLogin($date->format('Y-m-d H:i:s'));
-        $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        if (!$retryTourAtNextSignIn) {
+            $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        }
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');
-        if ($isFirstSignIn) {
-            FirstWalkService::startForNewAccount($this->currentUser);
-        }
 
         if ($this->currentUser->getSetting(UserSetting::UI_LOCALE) === null) {
             $locale = LocaleService::preferredLocale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
