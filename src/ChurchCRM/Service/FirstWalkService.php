@@ -6,6 +6,10 @@ use ChurchCRM\Config\Menu\MenuItem;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\model\ChurchCRM\UserSettingQuery;
+use ChurchCRM\Utils\LoggerUtils;
+use Propel\Runtime\Exception\PropelException;
 
 /**
  * The welcome tour: a walk through the menu after a first sign-in.
@@ -20,11 +24,31 @@ class FirstWalkService
     public const FIRST_STEP = '0';
     public const VALUE_PATTERN = '/^(\d{1,2}|finished|skipped)$/';
 
-    public static function startForNewAccount(User $user): void
+    /**
+     * A failed write is logged, not thrown: the tour is optional and must not stop a sign-in.
+     *
+     * @return bool whether the account now has a tour state, new or existing
+     */
+    public static function startForNewAccount(User $user): bool
     {
-        if ($user->getSetting(self::SETTING) === null) {
-            $user->setSetting(self::SETTING, self::FIRST_STEP);
+        $userId = (int) $user->getId();
+
+        try {
+            if (!self::hasStaffState($userId)) {
+                // setUserId, not setUser: a failed row left on the user would be saved again with it.
+                (new UserSetting())->setUserId($userId)->setName(self::SETTING)->setValue(self::FIRST_STEP)->save();
+            }
+        } catch (PropelException $e) {
+            // A concurrent first sign-in may have inserted the row between the check and the save.
+            if (!self::hasStaffState($userId)) {
+                LoggerUtils::getAppLogger()->warning('Welcome tour not started; sign-in continues', ['userId' => $userId, 'exception' => $e]);
+
+                return false;
+            }
         }
+        $user->clearUserSettings();
+
+        return true;
     }
 
     public static function isValidValue(string $value): bool
@@ -119,6 +143,11 @@ class FirstWalkService
             'url' => $entry['url'],
             'icon' => $entry['icon'],
         ], array_values($nav));
+    }
+
+    private static function hasStaffState(int $userId): bool
+    {
+        return UserSettingQuery::create()->filterByUserId($userId)->filterByName(self::SETTING)->count() > 0;
     }
 
     private static function firstPage(MenuItem $item): string
