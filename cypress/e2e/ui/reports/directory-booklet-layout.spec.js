@@ -47,7 +47,7 @@ describe("Directory report - page layout (#8958)", () => {
     });
 
     it("offers a Page Layout choice with single pages selected by default", () => {
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.contains("label", "Page Layout");
         cy.get("#sDirLayoutPages").should("be.checked");
         cy.get("#sDirLayoutBooklet").should("not.be.checked");
