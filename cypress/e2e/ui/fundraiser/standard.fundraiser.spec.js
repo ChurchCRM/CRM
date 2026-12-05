@@ -209,59 +209,89 @@ describe("Fund Raiser", () => {
     // Multibuy purchases in totals and item status
     // -----------------------------------------------------------------------
 
-    const raisedThisYear = () =>
-        cy
-            .contains(".card-sm", "Raised This Fiscal Year")
-            .find(".fw-medium")
-            .invoke("text")
-            .then((text) => Number(text.replace(/[^0-9.]/g, "")));
+    describe("multibuy purchases", () => {
+        const created = {};
 
-    it("counts multibuy quantity x price in Raised and marks the item Sold", () => {
-        const title = `Multibuy totals ${Date.now()}`;
-        cy.visit("/fundraiser/");
-        raisedThisYear().then((before) => {
-            cy.request("POST", "/api/fundraisers", { title, goalAmount: 100 }).then((res) => {
-                const id = res.body.fundraiser.id;
-                const post = (url, body) =>
-                    cy.request(url).then((page) =>
-                        cy.request({
-                            method: "POST",
-                            url,
-                            form: true,
-                            followRedirect: false,
-                            body: { csrf_token: extractCsrf(page.body), ...body },
-                        }),
-                    );
+        const postForm = (url, body, formPage = url) =>
+            cy.request(formPage).then((page) =>
+                cy.request({
+                    method: "POST",
+                    url,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: extractCsrf(page.body), ...body },
+                }),
+            );
 
-                post(`/fundraiser/${id}/donated-items/editor`, {
-                    Item: "M1",
-                    Title: "Multibuy ornaments",
-                    Multibuy: "1",
-                    SellPrice: "8",
-                    DonatedItemSubmit: "Save",
-                });
-                cy.request(`/fundraiser/${id}/paddle-numbers/editor`).then((page) => {
-                    const field = page.body.match(/name="(MBItem\d+)"/)[1];
-                    post(`/fundraiser/${id}/paddle-numbers/editor`, {
-                        Num: "1",
-                        PerID: "2",
-                        [field]: "3",
-                        PaddleNumSubmit: "Save",
+        const raisedThisYear = () =>
+            cy
+                .contains(".card-sm", "Raised This Fiscal Year")
+                .find(".fw-medium")
+                .invoke("text")
+                .then((text) => Number(text.replace(/[^0-9.]/g, "")));
+
+        after(() => {
+            const { id, field, paddleUrl } = created;
+            if (!id) {
+                return;
+            }
+            cy.setupStandardSession();
+            const editor = `/fundraiser/editor/${id}`;
+            if (paddleUrl) {
+                postForm(paddleUrl, { Num: "1", PerID: "2", [field]: "0", PaddleNumSubmit: "Save" });
+                const deleteUrl = paddleUrl.replace(/editor\/(\d+)$/, "$1/delete");
+                postForm(deleteUrl, {}, editor);
+            }
+            cy.request(editor).then((page) => {
+                const item = page.body.match(/donated-items\/(\d+)\/delete/);
+                if (item) {
+                    postForm(`/fundraiser/${id}/donated-items/${item[1]}/delete`, {}, editor);
+                }
+            });
+            cy.request({ method: "DELETE", url: `/api/fundraisers/${id}` });
+        });
+
+        it("counts multibuy quantity x price in Raised and marks the item Sold", () => {
+            const title = `Multibuy totals ${Date.now()}`;
+            cy.visit("/fundraiser/");
+            raisedThisYear().then((before) => {
+                cy.request("POST", "/api/fundraisers", { title, goalAmount: 100 }).then((res) => {
+                    const id = res.body.fundraiser.id;
+                    created.id = id;
+                    const paddleEditor = `/fundraiser/${id}/paddle-numbers/editor`;
+
+                    postForm(`/fundraiser/${id}/donated-items/editor`, {
+                        Item: "M1",
+                        Title: "Multibuy ornaments",
+                        Multibuy: "1",
+                        SellPrice: "8",
+                        DonatedItemSubmit: "Save",
                     });
+                    cy.request(paddleEditor).then((page) => {
+                        created.field = page.body.match(/name="(MBItem\d+)"/)[1];
+                        postForm(paddleEditor, {
+                            Num: "1",
+                            PerID: "2",
+                            [created.field]: "3",
+                            PaddleNumSubmit: "Save",
+                        }).then((saved) => {
+                            created.paddleUrl = `${paddleEditor}/${saved.headers.location.match(/\/editor\/(\d+)$/)[1]}`;
+                        });
+                    });
+
+                    cy.visit(`/fundraiser/view/${id}`);
+                    cy.contains(".card", "Fundraising").should("contain.text", "24.00");
+                    cy.contains("tr", "Multibuy ornaments")
+                        .should("contain.text", "3 × ")
+                        .and("contain.text", "Sold")
+                        .and("not.contain.text", "Unsold");
+
+                    cy.visit("/fundraiser/");
+                    cy.contains("#fundraisers tbody tr", title)
+                        .should("contain.text", "24.00")
+                        .and("contain.text", "24%");
+                    raisedThisYear().should("eq", before + 24);
                 });
-
-                cy.visit(`/fundraiser/view/${id}`);
-                cy.contains(".card", "Fundraising").should("contain.text", "24.00");
-                cy.contains("tr", "Multibuy ornaments")
-                    .should("contain.text", "3 × ")
-                    .and("contain.text", "Sold")
-                    .and("not.contain.text", "Unsold");
-
-                cy.visit("/fundraiser/");
-                cy.contains("#fundraisers tbody tr", title).should("contain.text", "24.00").and("contain.text", "24%");
-                raisedThisYear().should("eq", before + 24);
-
-                cy.request({ method: "DELETE", url: `/api/fundraisers/${id}` });
             });
         });
     });
