@@ -11,6 +11,17 @@
   "Enter a place name.": [
     "src/ChurchCRM/Service/LocationService.php:168"
   ],
+  "Help us choose what's next": [
+    "src/v2/templates/root/community-feedback.php:41",
+    "src/v2/templates/root/community-feedback.php:55"
+  ],
+  "See the work": [
+    "src/v2/templates/root/community-feedback.php:57"
+  ],
+  "Selected for build": [
+    "src/v2/templates/root/community-feedback.php:24",
+    "src/v2/templates/root/community-feedback.php:56"
+  ],
   "Send the place fields as an object.": [
     "src/api/routes/locations.php:173"
   ],
@@ -19,5 +30,8 @@
   ],
   "User must have Manage places permission": [
     "src/ChurchCRM/Slim/Middleware/Request/Auth/ManagePlacesRoleAuthMiddleware.php:18"
+  ],
+  "What we are building comes first. Ideas that still need a vote are under that.": [
+    "src/v2/routes/root.php:60"
   ]
 }
