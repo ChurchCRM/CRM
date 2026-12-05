@@ -13,6 +13,13 @@ $canDelete = AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled();
 $cart = $_SESSION['aPeopleCart'] ?? [];
 $missingLabels = array_map(static fn (string $key): string => $report['params'][$key]['label'], $missing);
 ?>
+<?php
+if ($report['params'] !== []) {
+    $presetReport = 'people-' . $slug;
+    $presetForm = 'reportFilters';
+    require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+}
+?>
 <div class="card mb-3">
     <div class="card-header">
         <h3 class="card-title"><?= gettext('Filters') ?></h3>

@@ -16,6 +16,7 @@ export const MVC_PAGES = {
         "/people/text",
         "/people/reports",
         "/people/reports/letters-and-labels",
+        "/people/reports/directory",
         "/people/map",
         "/people/photos",
         "/people/self-register",
@@ -53,5 +54,4 @@ export const MVC_PAGES = {
 export const LEGACY_PAGES = [
     "/PersonEditor.php?PersonID=2",
     "/FamilyEditor.php?FamilyID=1",
-    "/DirectoryReports.php",
 ];
