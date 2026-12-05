@@ -162,7 +162,7 @@ class ReportPresetService
 
         return match ($type) {
             'int' => ctype_digit($value) && strlen($value) <= 9 ? $value : null,
-            'amount' => is_numeric($value) && (float) $value >= 0 ? $value : null,
+            'amount' => preg_match('/^[0-9]{1,12}([.,][0-9]{1,3}){0,4}$/', $value) === 1 ? $value : null,
             'date' => DateTimeUtils::parseIsoDate($value) ?: null,
             'pickerDate' => DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate($value)) ?: null,
             default => null,

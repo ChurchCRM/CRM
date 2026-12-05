@@ -165,8 +165,19 @@ function wire(): void {
     .catch(fail);
 }
 
-if (typeof window.CRM?.onLocalesReady === "function") {
-  window.CRM.onLocalesReady(wire);
-} else {
-  wire();
+// The panel's script tag precedes the options form, so wait for the whole page.
+function start(): void {
+  if (typeof window.CRM?.onLocalesReady === "function") {
+    window.CRM.onLocalesReady(wire);
+  } else {
+    wire();
+  }
 }
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", start);
+} else {
+  start();
+}
+
+export {};
