@@ -36,7 +36,7 @@ describe("Finance Deposits", () => {
     });
 
     it("Saving the New Deposit dialog with an empty date asks for a date and sends no request", () => {
-        cy.intercept("POST", "/api/deposits").as("createDeposit");
+        cy.intercept("POST", `${basePath()}/api/deposits`).as("createDeposit");
         cy.visit("/finance/deposit/search");
         cy.get("[data-bs-target='#newDepositModal']").click();
         cy.get("#newDepositModal").should("be.visible");
@@ -51,7 +51,7 @@ describe("Finance Deposits", () => {
     });
 
     it("The New Deposit dialog shows the server message when a deposit is refused", () => {
-        cy.intercept("POST", "/api/deposits", {
+        cy.intercept("POST", `${basePath()}/api/deposits`, {
             statusCode: 400,
             body: { message: "Invalid deposit date." },
         }).as("createDeposit");
@@ -67,7 +67,7 @@ describe("Finance Deposits", () => {
     });
 
     it("The New Deposit dialog shows a refusal message as text, not markup", () => {
-        cy.intercept("POST", "/api/deposits", {
+        cy.intercept("POST", `${basePath()}/api/deposits`, {
             statusCode: 400,
             body: { error: "<b>Deposit refused</b>" },
         }).as("createDeposit");
