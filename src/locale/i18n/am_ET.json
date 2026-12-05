@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "የተመረጠው ግለሰብ አይገኝም። ሌላ ግለሰብ ይምረጡ።",
   "Add people to groups from a CSV with one membership per row.": "ሰዎችን በአንድ ረድፍ አንድ አባልነት ከCSV ወደ ቡድኖች ያክሉ።",
   "Ambiguous match. Row will be skipped.": "ግልጽ ያልሆነ ተዛማጅ። ረድፉ ይዘለላል።",
-  "Another group import is running. Please try again.": "ሌላ የቡድን ማስመጣት በሂደት ላይ ነው። እባክዎ እንደገና ይሞክሩ።",
   "Back to Mapping": "ወደ ማዛመጃ ተመለስ",
   "Back to People Matching": "ወደ ሰዎች ማዛመጃ ተመለስ",
   "Bible Study": "የመጽሐፍ ቅዱስ ጥናት",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "የውጫዊ ቤተሰብ መለያን፣ የChurchCRM የፖስታ ቁጥርን ወይም ትክክለኛ የቤተሰብ ስምን ይጠቀሙ።",
   "View Groups": "ቡድኖችን ይመልከቱ",
   "{{name}} (CSV row {{row}})": "{{name}} (የCSV ረድፍ {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (የግለሰብ መለያ {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (የግለሰብ መለያ {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "ሌላ የዳታቤዝ ዳግም ግንባታ አስቀድሞ እየተካሄደ ነው። ከትንሽ ጊዜ በኋላ እንደገና ይሞክሩ።",
+  "Another import is running. Please try again.": "ሌላ ማስመጣት እየሄደ ነው። እባክዎ እንደገና ሞክሩ።",
+  "ChurchCRM is getting ready": "ChurchCRM እየተዘጋጀ ነው",
+  "No history for this pledge or payment": "ለዚህ ቃል ኪዳን ወይም ክፍያ ምንም ታሪክ የለም",
+  "This takes a moment. This page will continue on its own.": "ይህ ትንሽ ጊዜ ይወስዳል። ይህ ገጽ በራሱ ይቀጥላል።"
 }

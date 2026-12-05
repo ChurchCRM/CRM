@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Një person i zgjedhur nuk është i disponueshëm. Zgjidhni një person tjetër.",
   "Add people to groups from a CSV with one membership per row.": "Shtoni njerëz në grupe nga një CSV me një anëtarësim për rresht.",
   "Ambiguous match. Row will be skipped.": "Përputhje e paqartë. Rreshti do të anashkalohet.",
-  "Another group import is running. Please try again.": "Një import tjetër grupi është në ekzekutim. Ju lutemi provoni përsëri.",
   "Back to Mapping": "Kthehu te hartëzimi",
   "Back to People Matching": "Kthehu te përputhja e njerëzve",
   "Bible Study": "Studim biblik",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Përdorni ID-në e jashtme të familjes, numrin e zarfit të ChurchCRM ose emrin e saktë të familjes.",
   "View Groups": "Shikoni grupet",
   "{{name}} (CSV row {{row}})": "{{name}} (rreshti CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID e personit {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID e personit {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Një rindërtim tjetër i bazës së të dhënave është tashmë në ekzekutim. Provoni përsëri pas pak.",
+  "Another import is running. Please try again.": "Një import tjetër është në ekzekutim. Ju lutemi provoni përsëri.",
+  "ChurchCRM is getting ready": "ChurchCRM po përgatitet",
+  "No history for this pledge or payment": "Nuk ka historik për këtë zotim ose pagesë",
+  "This takes a moment. This page will continue on its own.": "Kjo zgjat një moment. Kjo faqe do të vazhdojë vetë."
 }

@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "אדם שנבחר אינו זמין. בחר אדם אחר.",
   "Add people to groups from a CSV with one membership per row.": "הוסף אנשים לקבוצות מקובץ CSV עם חברות אחת בכל שורה.",
   "Ambiguous match. Row will be skipped.": "התאמה לא חד-משמעית. השורה תדולג.",
-  "Another group import is running. Please try again.": "ייבוא קבוצות אחר פועל. נסה שנית.",
   "Back to Mapping": "חזרה למיפוי",
   "Back to People Matching": "חזרה להתאמת אנשים",
   "Bible Study": "לימוד כתבי הקודש",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "השתמש במזהה משפחה חיצוני, במספר מעטפה של ChurchCRM או בשם משפחה מדויק.",
   "View Groups": "הצג קבוצות",
   "{{name}} (CSV row {{row}})": "{{name}} (שורת CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (מזהה אדם {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (מזהה אדם {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "בנייה מחדש נוספת של מסד הנתונים כבר פועלת. נסה שוב בעוד זמן קצר.",
+  "Another import is running. Please try again.": "ייבוא נוסף פועל. נסה שנית.",
+  "ChurchCRM is getting ready": "ChurchCRM מתכונן",
+  "No history for this pledge or payment": "אין היסטוריה להתחייבות או לתשלום זה",
+  "This takes a moment. This page will continue on its own.": "זה לוקח רגע. דף זה ימשיך מעצמו."
 }

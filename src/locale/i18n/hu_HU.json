@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "A kiválasztott személy nem érhető el. Válasszon másik személyt.",
   "Add people to groups from a CSV with one membership per row.": "Személyek hozzáadása csoportokhoz CSV-ből, soronként egy tagsággal.",
   "Ambiguous match. Row will be skipped.": "Kétértelmű egyezés. A sor ki lesz hagyva.",
-  "Another group import is running. Please try again.": "Egy másik csoportimportálás fut. Kérjük, próbálja újra.",
   "Back to Mapping": "Vissza a leképezéshez",
   "Back to People Matching": "Vissza a személyek párosításához",
   "Bible Study": "Bibliaóra",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Használja a külső család-azonosítót, a ChurchCRM borítékszámot vagy a pontos családnevet.",
   "View Groups": "Csoportok megtekintése",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV sor {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (személyazonosító {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (személyazonosító {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Egy másik adatbázis-újraépítés már fut. Kérjük, próbálja újra rövidesen.",
+  "Another import is running. Please try again.": "Egy másik importálás fut. Kérjük, próbálja újra.",
+  "ChurchCRM is getting ready": "ChurchCRM készülődik",
+  "No history for this pledge or payment": "Ehhez a vállaláshoz vagy fizetéshez nincs előzmény",
+  "This takes a moment. This page will continue on its own.": "Ez egy pillanatig tart. Ez az oldal magától folytatódik."
 }
