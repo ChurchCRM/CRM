@@ -122,6 +122,7 @@ try {
         require APP_ROOT . $upgradePath;
     };
     $upgrade();
+    Assert::false($connection->isInTransaction());
 
     $upgraded = $readGuids();
     Assert::same(array_keys($freshGuids['people']), array_keys($upgraded['people']));
@@ -130,6 +131,7 @@ try {
     $assertGuids($upgraded);
 
     $upgrade();
+    Assert::false($connection->isInTransaction());
     Assert::same($upgraded, $readGuids());
     Assert::exception(static fn () => $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = ?')->execute([$existingGuid, $person->getId()]), PDOException::class);
     Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$upgraded['families'][$family->getId()]]), PDOException::class);
