@@ -81,6 +81,9 @@ the integration suite. Tests require `integration/bootstrap.php`, which checks
 isolation and database settings before connecting. Missing prerequisites fail
 the requested suite. Upgrade tests create small schemas and SQL/PHP scripts to
 exercise checkpointing, interruption, concurrency and request continuation.
+A data migration test starts from a released schema: `integration/fixtures/Install-X.Y.Z.sql`
+is that release's `src/mysql/install/Install.sql`, unchanged
+(`git show X.Y.Z:src/mysql/install/Install.sql`).
 
 ## Benchmarks
 
