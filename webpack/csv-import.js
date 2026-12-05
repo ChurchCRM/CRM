@@ -192,9 +192,11 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
     const $rows = $("#preview-people-review-rows").empty();
-    const ambiguousMatch = i18next.t("Ambiguous match. Row will be skipped.");
+    const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
+    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
         line,
@@ -204,7 +206,12 @@ $(document).ready(() => {
             ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
             : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
       })),
-      ...ambiguousPeople.map(({ line, name }) => ({ line, name, match: ambiguousMatch })),
+      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
+        line,
+        name,
+        match: inChurchCRM ? existingName : repeatedName,
+      })),
+      ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
     for (const { line, name, match } of people.sort((first, second) => first.line - second.line)) {
       const $row = $("<tr>");
@@ -215,6 +222,12 @@ $(document).ready(() => {
     }
     $("#preview-people-review").toggleClass("d-none", people.length === 0);
     $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    $("#preview-repeated-name-help").toggleClass(
+      "d-none",
+      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+    );
+    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
   function showGroupPreview(data) {

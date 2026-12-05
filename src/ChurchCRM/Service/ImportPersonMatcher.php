@@ -10,6 +10,7 @@ final class ImportPersonMatcher
     private array $ids = [];
     private array $names = [];
     private array $people = [];
+    private array $savedNames = [];
 
     public function __construct(ConnectionInterface $connection)
     {
@@ -28,6 +29,11 @@ final class ImportPersonMatcher
     public function byName(string $value): ?int
     {
         return $this->names[self::nameKey($value)] ?? null;
+    }
+
+    public function hasSavedName(string $value): bool
+    {
+        return isset($this->savedNames[self::nameKey($value)]);
     }
 
     public static function nameKey(string $value): string
@@ -54,6 +60,9 @@ final class ImportPersonMatcher
         $name = self::nameKey($name);
         if ($name !== '') {
             $this->names[$name] = isset($this->names[$name]) ? 0 : $personId;
+            if ($personId > 0) {
+                $this->savedNames[$name] = true;
+            }
         }
     }
 }

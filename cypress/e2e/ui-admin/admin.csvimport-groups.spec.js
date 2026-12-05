@@ -76,7 +76,9 @@ describe("Import people and their groups", () => {
             cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
             cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
         });
-        checkImportLayout("#group-preview-card", "#execute-group-import");
+        cy.get("#preview-repeated-name-help").should("be.visible");
+        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("not.be.visible");
+        checkImportLayout("#group-preview-card", "#preview-repeated-name-help", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
         });
@@ -99,6 +101,15 @@ describe("Import people and their groups", () => {
         cy.get("#summary-memberships-added").should("have.text", "0");
         cy.get("#summary-memberships-skipped").should("have.text", "3");
         cy.get("#summary-groups-created").should("have.text", "0");
+
+        cy.get("#restart-import-summary").click();
+        upload(`FirstName,LastName,ExternalPersonID,Group,Group Role\nNoah,${lastName},,,\nNoah,${lastName},,${newGroup},`);
+        preview();
+        cy.get("#preview-people-review-rows tr").should("have.length", 2)
+            .first().should("contain.text", "A new person will be added.");
+        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("be.visible");
+        cy.get("#preview-repeated-name-help").should("not.be.visible");
+        checkImportLayout("#group-preview-card", "#preview-new-namesake-help", "#execute-group-import");
 
         cy.request(`/api/groups/${existingGroupId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
             expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
