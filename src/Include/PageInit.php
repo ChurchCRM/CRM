@@ -73,13 +73,9 @@ if (isset($_POST['BulkAddToCart'])) {
     $aItemsToProcess = explode(',', $_POST['BulkAddToCart']);
 
     if (isset($_POST['AndToCartSubmit'])) {
-        if (isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = array_intersect($_SESSION['aPeopleCart'], $aItemsToProcess);
-        }
+        Cart::intersectArrayWithPeopleCart($aItemsToProcess);
     } elseif (isset($_POST['NotToCartSubmit'])) {
-        if (isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = array_diff($_SESSION['aPeopleCart'], $aItemsToProcess);
-        }
+        Cart::removePersonArray($aItemsToProcess);
     } else {
         for ($iCount = 0; $iCount < count($aItemsToProcess); $iCount++) {
             Cart::addPerson(str_replace(',', '', $aItemsToProcess[$iCount]));

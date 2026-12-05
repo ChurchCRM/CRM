@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
@@ -10,7 +11,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $reportUrl = $sRootPath . '/people/reports/' . InputUtils::escapeAttribute($slug);
 $canEdit = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 $canDelete = AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled();
-$cart = $_SESSION['aPeopleCart'] ?? [];
 $missingLabels = array_map(static fn (string $key): string => $report['params'][$key]['label'], $missing);
 ?>
 <?php
@@ -117,7 +117,7 @@ if ($report['params'] !== []) {
                 <?php endif; ?>
                 <?php foreach ($rows as $row) :
                     $personId = (int) $row['Id'];
-                    $inCart = in_array($personId, $cart, false);
+                    $inCart = Cart::hasPerson($personId);
                     ?>
                 <tr data-person-id="<?= $personId ?>"<?= !empty($row['BelowThreshold']) ? ' data-below-threshold="true"' : '' ?>>
                     <?php foreach (array_keys($report['columns']) as $column) : ?>
