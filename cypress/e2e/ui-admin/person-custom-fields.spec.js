@@ -83,6 +83,11 @@ describe("Person Custom Fields", () => {
             .its("status")
             .should("eq", 403);
     });
+
+    it("requires a browser session even for an administrator API key", () => {
+        cy.makePrivateAdminAPICall("GET", PERSON_EDITOR, null, 403);
+        cy.makePrivateAdminAPICall("POST", PERSON_EDITOR, {}, 403);
+    });
 });
 
 describe("Family Custom Fields", () => {

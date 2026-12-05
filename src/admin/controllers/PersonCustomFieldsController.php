@@ -7,9 +7,11 @@ use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\Service\CustomFieldDefinitionService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpBadRequestException;
 use Slim\Views\PhpRenderer;
 
 class PersonCustomFieldsController
@@ -31,21 +33,23 @@ class PersonCustomFieldsController
 
         if (isset($body['saveChanges'])) {
             foreach ((array) ($body['fields'] ?? []) as $id => $values) {
-                $values = (array) $values;
+                if (!is_array($values) || !is_string($values['name'] ?? null)) {
+                    throw new HttpBadRequestException($request);
+                }
                 $submitted[$id] = [
-                    'name' => (string) ($values['name'] ?? ''),
-                    'fieldSecurity' => (int) ($values['fieldSecurity'] ?? 0),
+                    'name' => $values['name'],
+                    'fieldSecurity' => self::readSecurityOption($request, $values['fieldSecurity'] ?? null),
                 ];
                 if (isset($values['special'])) {
-                    $submitted[$id]['special'] = (int) $values['special'];
+                    $submitted[$id]['special'] = self::readInteger($values['special']);
                 }
             }
             $errors = $service->savePersonFields($submitted);
         } elseif (isset($body['addField'])) {
             $addError = $service->addPersonField(
                 (string) ($body['newFieldName'] ?? ''),
-                (int) ($body['newFieldType'] ?? 0),
-                (int) ($body['newFieldSec'] ?? 0),
+                self::readInteger($body['newFieldType'] ?? null),
+                self::readSecurityOption($request, $body['newFieldSec'] ?? null),
             );
         }
 
@@ -54,6 +58,21 @@ class PersonCustomFieldsController
         }
 
         return self::render($response, $addError, $errors, $submitted);
+    }
+
+    private static function readSecurityOption(Request $request, mixed $value): int
+    {
+        $option = self::readInteger($value);
+        if ($option <= 0) {
+            throw new HttpBadRequestException($request);
+        }
+
+        return $option;
+    }
+
+    private static function readInteger(mixed $value): int
+    {
+        return is_int($value) || is_string($value) ? InputUtils::filterInt($value) : 0;
     }
 
     /**
