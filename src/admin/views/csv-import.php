@@ -173,6 +173,24 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <dd class="col-sm-4" id="summary-unmatched-people"></dd>
             <?php endif; ?>
         </dl>
+        <div id="summary-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="card-footer">
         <?php if ($rosterImport): ?>
@@ -315,6 +333,24 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <?php endif; ?>
         <p class="d-none mb-0" id="preview-unresolved-groups"></p>
+        <div id="preview-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
         <button class="btn btn-primary" id="execute-group-import"><?= gettext('Import Data') ?></button>
