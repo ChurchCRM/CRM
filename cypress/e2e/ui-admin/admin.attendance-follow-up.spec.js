@@ -7,7 +7,6 @@ const HOUSEHOLDS = 200;
 
 describe("Staff follow up with a large congregation from the attendance report", () => {
     const lastName = `FollowUp${Date.now()}`;
-    const familyIds = [];
     let eventId;
     let attendeeId;
 
@@ -42,6 +41,20 @@ describe("Staff follow up with a large congregation from the attendance report",
         cy.get("#summary-families", { timeout: 120000 }).should("have.text", String(HOUSEHOLDS));
     };
 
+    // Person search answers 15 at a time, so delete until it finds nobody.
+    const removeHouseholds = () =>
+        api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
+            if (body.length === 0) {
+                return;
+            }
+            const familyIds = [];
+            body.forEach(({ objid }) => {
+                api("GET", `/api/person/${objid}`).then(({ body: person }) => familyIds.push(person.FamId));
+            });
+            cy.then(() => cy.cleanupFamilies(familyIds));
+            cy.then(removeHouseholds);
+        });
+
     before(() => {
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
         importHouseholds();
@@ -65,13 +78,7 @@ describe("Staff follow up with a large congregation from the attendance report",
     after(() => {
         api("DELETE", `/api/events/${eventId}/attendance/${attendeeId}`);
         cy.cleanupEvents([eventId]);
-        // The import answers with counts only, so each family is found through its member.
-        api("GET", `/api/persons/search/${lastName}`).then(({ body }) => {
-            body.forEach(({ objid }) => {
-                api("GET", `/api/person/${objid}`).then(({ body: person }) => familyIds.push(person.FamId));
-            });
-            cy.then(() => cy.cleanupFamilies(familyIds));
-        });
+        removeHouseholds();
     });
 
     it("filters to those below the threshold and sends only them to the cart and labels", () => {
