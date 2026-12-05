@@ -22,6 +22,7 @@ use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
 use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -654,6 +655,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
     $uploadCsv = function (Request $request, Response $response, array $args): Response {
         $mode = $args['mode'];
+        $source = ImportSourceProfiles::resolve(((array) $request->getParsedBody())['source'] ?? null);
         $uploadedFiles = $request->getUploadedFiles();
 
         if (empty($uploadedFiles['csvFile'])) {
@@ -721,7 +723,21 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $mappings = [];
         foreach ($headers as $header) {
-            $mappings[$header] = $mode === 'roster' ? autoMapRosterHeader($header) : autoMapHeader($header, $extensionFields, $headers);
+            $mappings[$header] = match (true) {
+                $mode === 'roster' => autoMapRosterHeader($header),
+                $source === ImportSourceProfiles::GENERIC => autoMapHeader($header, $extensionFields, $headers),
+                default => null,
+            };
+        }
+        if ($mode === 'csv') {
+            $aliases = ImportSourceProfiles::peopleAliases($source);
+            $suggestions = ImportSourceProfiles::suggestColumns($headers, $aliases);
+            foreach ($suggestions as $field => $index) {
+                $header = $headers[$index];
+                if ($mappings[$header] === null && !in_array($field, $mappings, true)) {
+                    $mappings[$header] = $field;
+                }
+            }
         }
 
         return SlimUtils::renderJSON($response, [

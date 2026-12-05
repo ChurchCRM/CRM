@@ -26,5 +26,5 @@ test('allows reads and unrelated permission checks', () => {
 test('does not flag the service or the field definition screens', () => {
     const source = "$user->isEnabledSecurity($names[$fieldSecurityOptionId]) UPDATE person_custom SET c1 = 1";
     assert.deepEqual(findViolations('src/ChurchCRM/Service/CustomFieldService.php', source), []);
-    assert.deepEqual(findViolations('src/PersonCustomFieldsEditor.php', source), []);
+    assert.deepEqual(findViolations('src/FamilyCustomFieldsEditor.php', source), []);
 });

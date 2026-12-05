@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\FinanceImportService;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
@@ -62,17 +63,21 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft = ['step' => 2, 'mode' => $mode, 'id' => bin2hex(random_bytes(16))];
                         break;
                     case 2:
+                        $previousSource = ImportSourceProfiles::resolve($draft['source'] ?? null);
+                        $source = ImportSourceProfiles::resolve($body['source'] ?? $previousSource);
                         $file = $request->getUploadedFiles()['csv'] ?? null;
-                        if (($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv'])) {
-                            $draft['step'] = 3;
-                            break;
+                        $reuseFile = ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv']);
+                        if (!$reuseFile) {
+                            if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
+                                throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                            }
+                            $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
+                            $draft['filename'] = (string) $file->getClientFilename();
                         }
-                        if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
-                            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                        if (!$reuseFile || $source !== $previousSource) {
+                            unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         }
-                        $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
-                        $draft['filename'] = (string) $file->getClientFilename();
-                        unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                        $draft['source'] = $source;
                         $draft['step'] = 3;
                         break;
                     case 3:

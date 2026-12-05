@@ -39,28 +39,37 @@ class GroupService
         }
     }
 
-    /**
-     *  removeUserFromGroup.
-     *
-     * @param int $groupID  Group ID from which  to remove the user
-     * @param int $personID UserID to remove from the group
-     */
-    public function removeUserFromGroup(int $groupID, int $personID): void
+    public function removeUserFromGroup(int $groupID, int $personID, ?ConnectionInterface $connection = null): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        Person2group2roleP2g2rQuery::create()
-            ->filterByPersonId($personID)
-            ->filterByGroupId($groupID)
-            ->delete();
+        $connection ??= Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
 
-        $group = GroupQuery::create()->findPk($groupID);
-        if ($group !== null && $group->getHasSpecialProps()) {
-            $statement = Propel::getConnection()->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
-            $statement->bindValue(1, $personID, \PDO::PARAM_INT);
-            $statement->execute();
+        $connection->transaction(function () use ($groupID, $personID, $connection): void {
+            Person2group2roleP2g2rQuery::create()->findPk([$personID, $groupID], $connection)?->delete($connection);
+
+            $group = GroupQuery::create()->findPk($groupID, $connection);
+            if ($group !== null && $group->getHasSpecialProps()) {
+                $statement = $connection->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
+                $statement->bindValue(1, $personID, \PDO::PARAM_INT);
+                $statement->execute();
+            }
+
+            (new CustomFieldService())->clearGroupMemberReferences($groupID, $personID, $connection);
+        });
+    }
+
+    public function deleteGroup(Group $group, ConnectionInterface $connection): void
+    {
+        $groupId = (int) $group->getId();
+        Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete($connection);
+        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete($connection);
+        PropertyService::deleteAssignments(PropertyService::CLASS_GROUP, $groupId, $connection);
+        $group->delete($connection);
+
+        $roleListId = $group->getRoleListId();
+        if ($roleListId >= 10 && !GroupQuery::create()->filterByRoleListId($roleListId)->exists($connection)) {
+            ListOptionQuery::create()->filterById($roleListId)->delete($connection);
         }
-
-        (new CustomFieldService())->clearGroupMemberReferences((int) $groupID, (int) $personID);
     }
 
     /**

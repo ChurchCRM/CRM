@@ -38,6 +38,7 @@ class TelemetryService
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
+    private static ?string $milestonePath = null;
 
     /** Public demo hosts (Softaculous) run real installs without our demo data; classify them by host. */
     public static function isKnownDemoHost(string $host): bool
@@ -255,6 +256,77 @@ class TelemetryService
         ];
     }
 
+    /** Called once a request has built the schema into an empty database. */
+    public static function captureSchemaInstalled(bool $installedByWizard): void
+    {
+        if (self::hasMilestone('start_fresh_pending')) {
+            self::captureStartFreshCompleted();
+        } elseif ($installedByWizard) {
+            self::captureMilestone('setup_completed');
+        }
+    }
+
+    /** The database was cleared; the next schema install completes the start fresh. */
+    public static function markStartFreshPending(): void
+    {
+        if (self::installProfile() !== 'test') {
+            self::claimMilestone('start_fresh_pending');
+        }
+    }
+
+    public static function captureStartFreshCompleted(): void
+    {
+        self::captureMilestone('start_fresh_completed');
+    }
+
+    /** At most once per install: the milestone is claimed before the send, so a lost event is not repeated. */
+    private static function captureMilestone(string $event): void
+    {
+        try {
+            if (self::installProfile() === 'test' || !self::claimMilestone($event)) {
+                return;
+            }
+            self::capture($event, self::lifecycleProperties(VersionUtils::getInstalledVersion()));
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureMilestone failed: ' . $e->getMessage());
+        }
+    }
+
+    /** Kept in a file because start fresh and restore replace the database. */
+    private static function milestonePath(): string
+    {
+        return self::$milestonePath ?? dirname(__DIR__, 2) . '/Include/TelemetryMilestones.php';
+    }
+
+    private static function hasMilestone(string $name): bool
+    {
+        return str_contains((string) @file_get_contents(self::milestonePath()), "// $name\n");
+    }
+
+    /** True for the one caller that records the milestone; false when already recorded or not writable. */
+    private static function claimMilestone(string $name): bool
+    {
+        $handle = @fopen(self::milestonePath(), 'c+');
+        if ($handle === false) {
+            return false;
+        }
+        try {
+            if (!flock($handle, LOCK_EX)) {
+                return false;
+            }
+            $contents = (string) stream_get_contents($handle);
+            $line = "// $name\n";
+            if (str_contains($contents, $line)) {
+                return false;
+            }
+            $line = ($contents === '' ? "<?php\n" : '') . $line;
+
+            return fwrite($handle, $line) === strlen($line);
+        } finally {
+            fclose($handle);
+        }
+    }
+
     /**
      * Fire a page_view event. Only sent at LEVEL_FULL.
      * Pass the Slim route pattern (e.g. /people/person/{id}), never a raw URL.
@@ -280,6 +352,26 @@ class TelemetryService
         }
 
         return preg_replace('#(?<=/)[0-9]+(?=/|$)#', '{id}', $route) ?? '/';
+    }
+
+    /**
+     * Sent at every level when the admin starts applying a release, so started minus completed minus failed
+     * counts the upgrades that never finished. A reinstall never reports completion, so it is not counted.
+     */
+    public static function captureUpgradeStarted(string $toVersion): void
+    {
+        try {
+            $fromVersion = VersionUtils::getInstalledVersion();
+            if (self::installProfile() === 'test' || $toVersion === $fromVersion) {
+                return;
+            }
+            self::capture('upgrade_started', array_merge(self::lifecycleProperties($fromVersion), [
+                'from_version' => $fromVersion,
+                'to_version' => $toVersion,
+            ]));
+        } catch (\Throwable) {
+            // Telemetry must never stop an upgrade.
+        }
     }
 
     public static function captureUpgradeSqlDuration(string $version, int $durationMs, bool $completed): void

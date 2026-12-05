@@ -838,6 +838,25 @@
         </index>
     </table>
 
+    <table name="report_preset_rpp" idMethod="native" phpName="ReportPreset">
+        <column name="rpp_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rpp_per_ID" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rpp_report" phpName="Report" type="VARCHAR" size="64" required="true"/>
+        <column name="rpp_name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="rpp_options" phpName="Options" type="LONGVARCHAR" required="true"/>
+        <foreign-key foreignTable="user_usr" name="fk_report_preset_user" onDelete="cascade">
+            <reference local="rpp_per_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <unique name="uq_rpp_user_report_name">
+            <unique-column name="rpp_per_ID"/>
+            <unique-column name="rpp_report"/>
+            <unique-column name="rpp_name"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
     <table name="userconfig_ucfg" idMethod="native" phpName="UserConfig">
         <column name="ucfg_per_id" phpName="PeronId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
         <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>
