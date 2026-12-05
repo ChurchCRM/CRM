@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "चयनित व्यक्ति उपलब्ध नहीं है। कोई अन्य व्यक्ति चुनें।",
   "Add people to groups from a CSV with one membership per row.": "प्रति पंक्ति एक सदस्यता के साथ CSV से समूहों में लोगों को जोड़ें।",
   "Ambiguous match. Row will be skipped.": "अस्पष्ट मिलान। पंक्ति छोड़ दी जाएगी।",
-  "Another group import is running. Please try again.": "एक अन्य समूह आयात चल रहा है। कृपया पुनः प्रयास करें।",
   "Back to Mapping": "मैपिंग पर वापस जाएं",
   "Back to People Matching": "लोगों के मिलान पर वापस जाएं",
   "Bible Study": "बाइबल अध्ययन",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "बाहरी परिवार आईडी, ChurchCRM लिफाफा संख्या, या सटीक परिवार नाम का उपयोग करें।",
   "View Groups": "समूह देखें",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV पंक्ति {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (व्यक्ति आईडी {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (व्यक्ति आईडी {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "एक और डेटाबेस पुनर्निर्माण पहले से चल रहा है। थोड़ी देर बाद पुनः प्रयास करें।",
+  "Another import is running. Please try again.": "एक और आयात चल रहा है। कृपया पुनः प्रयास करें।",
+  "ChurchCRM is getting ready": "ChurchCRM तैयार हो रहा है",
+  "No history for this pledge or payment": "इस प्रतिज्ञा या भुगतान के लिए कोई इतिहास नहीं है",
+  "This takes a moment. This page will continue on its own.": "इसमें एक क्षण लगता है। यह पृष्ठ अपने आप जारी रहेगा।"
 }
