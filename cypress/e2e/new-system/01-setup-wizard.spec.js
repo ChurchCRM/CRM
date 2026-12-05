@@ -283,6 +283,30 @@ describe('01 - Setup Wizard', () => {
                 expect($link[0].sheet, 'RTL stylesheet loaded').to.not.equal(null);
             });
             cy.get('#setup-url-display').should('have.attr', 'dir', 'ltr');
+
+            ['#URL', '#ROOT_PATH', '#DB_SERVER_NAME', '#DB_SERVER_PORT', '#DB_NAME', '#DB_USER', '#DB_PASSWORD'].forEach((field) => {
+                cy.get(field).should('have.css', 'direction', 'ltr');
+            });
+
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            cy.get('#URL_HELP code, #ROOT_PATH_HELP code').should('have.length', 4).each(($code) => {
+                cy.wrap($code).should('be.visible').and(($el) => {
+                    const text = $el[0].firstChild;
+                    const charLeft = (index) => {
+                        const range = text.ownerDocument.createRange();
+                        range.setStart(text, index);
+                        range.setEnd(text, index + 1);
+                        return range.getBoundingClientRect().left;
+                    };
+                    expect(charLeft(0), `${text.data} reads left to right`).to.be.at.most(charLeft(text.length - 1));
+                });
+            });
+
+            cy.get('#DB_PASSWORD').then(($password) => {
+                cy.get('#toggle-db-password').should(($toggle) => {
+                    expect($toggle[0].getBoundingClientRect().right).to.be.at.most($password[0].getBoundingClientRect().left + 1);
+                });
+            });
         });
 
         it('keeps the wizard left to right for a left-to-right language', () => {
