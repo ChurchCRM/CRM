@@ -105,7 +105,7 @@ class PhotoGuidMigrationService
                         break;
                 }
             }
-            $records->closeCursor();
+            $records->close();
 
             foreach (array_keys($stems) as $stem) {
                 if (ctype_digit((string) $stem) && !isset($recordIds[(int) $stem])) {

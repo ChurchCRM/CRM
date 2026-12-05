@@ -42,7 +42,8 @@ describe("03b - Photo GUID file names after restore", () => {
         loginAsAdmin();
         cy.request("/api/persons/latest").its("body.people").then((people) => {
             expect(people).to.have.length.at.least(3);
-            [migratedPerson, jpegPerson, halfMigratedPerson] = people.slice(0, 3).map(({ PersonId }) => Number(PersonId));
+            // Not person 1: the signed-in admin's avatar loads on every page and renames the photo.
+            [migratedPerson, jpegPerson, halfMigratedPerson] = people.map(({ PersonId }) => Number(PersonId)).filter((id) => id !== 1);
         });
         cy.request("/api/families/latest").its("body.families").then((families) => {
             migratedFamily = Number(families[0].FamilyId);
