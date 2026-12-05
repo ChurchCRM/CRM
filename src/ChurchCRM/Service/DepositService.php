@@ -20,6 +20,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Emails\notifications\DepositPostedEmail;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
@@ -116,6 +117,13 @@ class DepositService {
             });
             if ($closing) {
                 HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
+                if (SystemConfig::getBooleanValue('bEnableDepositPostedNotification')) {
+                    $toAddress = SystemConfig::getValue('sToEmailAddress');
+                    if (!empty($toAddress)) {
+                        $email = new DepositPostedEmail([$toAddress], $deposit, $this->getDepositTotal($iDepositSlipID));
+                        $email->send();
+                    }
+                }
             }
         } else {
             $deposit = new Deposit();
