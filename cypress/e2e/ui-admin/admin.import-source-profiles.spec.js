@@ -72,6 +72,46 @@ describe("Import source profiles", () => {
 
     after(() => cy.cleanupFamilies(familyIds));
 
+    it("helps an admin get the right files before uploading", () => {
+        const visibleGuide = () => cy.get("#import-source-guide [data-source]:visible").should("have.length", 1);
+
+        cy.visit("/admin/import/people");
+        visibleGuide().should("contain.text", "Keep the column names in the first row");
+
+        cy.get("#import-source").select("planning-center");
+        visibleGuide()
+            .should("contain.text", "Generate and send CSV")
+            .and("contain.text", "By Donation")
+            .and("contain.text", "member list")
+            .and("contain.text", "before you cancel")
+            .and("contain.text", "set up recurring gifts again");
+
+        cy.get("#import-source").select("breeze");
+        visibleGuide()
+            .should("contain.text", "Manage Account")
+            .and("contain.text", "export one year at a time")
+            .and("contain.text", "choose Tags")
+            .and("contain.text", "Save As");
+
+        cy.get("#import-source").select("churchtrac");
+        visibleGuide().should("contain.text", "Export to CSV").and("contain.text", "Category Detail by Date");
+        visibleGuide().contains("a", "Ask us for help with group rosters on Discord.").should("have.attr", "href");
+
+        cy.get("#import-source").select("church-community-builder");
+        visibleGuide()
+            .should("contain.text", "Export Individuals")
+            .and("contain.text", "Transaction Detail")
+            .and("contain.text", "Export All Groups");
+
+        cy.get("#import-source").select("spreadsheet");
+        visibleGuide().should("contain.text", "For a different church system, ask us for help");
+
+        cy.visit("/admin/import/finance");
+        submitFinance();
+        cy.get("#import-source").select("breeze");
+        visibleGuide().should("contain.text", "choose Contributions");
+    });
+
     for (const profile of profiles) {
         it(`suggests people, household and giving columns for ${profile.name}`, () => {
             uploadPeople(profile);
