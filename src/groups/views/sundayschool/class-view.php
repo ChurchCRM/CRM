@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -350,7 +351,7 @@ if ($bCanManageGroups) {
                             <?php foreach ($thisClassChildren as $child):
                                 $hideAge = $child['hideAge'];
                                 $age     = MiscUtils::formatAge($child['birthMonth'], $child['birthDay'], $child['birthYear']);
-                                $inCart  = isset($_SESSION['aPeopleCart']) && in_array($child['kidId'], $_SESSION['aPeopleCart'], false);
+                                $inCart  = Cart::hasPerson($child['kidId']);
                             ?>
                             <tr class="ss-member" data-person-id="<?= (int) $child['kidId'] ?>" data-role="Student">
                                 <td>

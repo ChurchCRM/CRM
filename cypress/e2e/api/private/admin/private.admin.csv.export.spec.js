@@ -7,7 +7,7 @@
  * form-encoded POSTs directly against the export endpoint and assert the
  * response status, content-type, and absence of PHP errors in the body.
  *
- * UI-level coverage (opening FinancialReports.php, selecting a report type,
+ * UI-level coverage (opening the report page, choosing filters,
  * clicking Create Report, intercepting the download) lives in
  * cypress/e2e/ui/reports/standard.csv.reports.spec.js.
  */
