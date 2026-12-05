@@ -1,4 +1,6 @@
+
 import { escapeAttribute, escapeHtml } from "../utils/escape-html";
+
 
 /**
  * Build the canonical Tabler row-action dropdown (U1/#9820).
@@ -15,7 +17,7 @@ import { escapeAttribute, escapeHtml } from "../utils/escape-html";
  * strings and must not pre-escape. Falsy items are skipped, so a caller can write
  * `condition && item` inline.
  */
-function buildActionMenu(
+export function buildActionMenu(
   items: Array<CRMActionMenuItem | null | false | undefined>,
   opts?: CRMActionMenuOptions,
 ): string {
@@ -36,6 +38,9 @@ function buildActionMenu(
     return `class="dropdown-item${extra ? ` ${escapeAttribute(extra)}` : ""}"`;
   };
 
+  const disabledAttributes = (item: CRMActionMenuItem): string =>
+    item.disabledReason ? ` aria-disabled="true" title="${escapeAttribute(item.disabledReason)}"` : "";
+
   const itemBody = (item: CRMActionMenuItem): string => {
     const icon = item.icon ? `<i class="${escapeAttribute(item.icon)} me-2"></i>` : "";
     const label = escapeHtml(item.label || "");
@@ -51,14 +56,14 @@ function buildActionMenu(
       return '<div class="dropdown-divider"></div>';
     }
     if (item.type === "link") {
-      return `<a ${classAttribute(item)} href="${escapeAttribute(item.href || "")}"${dataAttributes(item.data)}>${itemBody(item)}</a>`;
+      return `<a ${classAttribute(item)} href="${escapeAttribute(item.href || "")}"${dataAttributes(item.data)}${disabledAttributes(item)}>${itemBody(item)}</a>`;
     }
     // classBeforeType keeps the cart button's historical attribute order.
     const leading = item.classBeforeType
       ? `${classAttribute(item)} type="button"`
       : `type="button" ${classAttribute(item)}`;
 
-    return `<button ${leading}${dataAttributes(item.data)}>${itemBody(item)}</button>`;
+    return `<button ${leading}${dataAttributes(item.data)}${disabledAttributes(item)}>${itemBody(item)}</button>`;
   };
 
   return (
@@ -72,9 +77,11 @@ function buildActionMenu(
   );
 }
 
+
 /**
  * Fill in missing escaping and action-menu helpers for shared volunteer components (#9868).
  */
+
 export function ensureCrmHelpers(): void {
   window.CRM = window.CRM || {};
   const crm = window.CRM;
