@@ -80,9 +80,16 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
             });
         });
 
-        it("answers 500 with a generic message for a database error", () => {
+        it("answers 400 for an amount out of range", () => {
             const outOfRange = JSON.stringify([{ FundID: "1", Amount: 999999999, NonDeductible: 0, Comment: "" }]);
-            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: outOfRange }), 500).then((resp) => {
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: outOfRange }), 400).then((resp) => {
+                expect(resp.body.message).to.equal("Each amount must be between 0.01 and 999,999.99.");
+            });
+        });
+
+        it("answers 500 with a generic message for a database error", () => {
+            // plg_FYID is mediumint(9), so this fiscal year id fails the insert.
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FYID: 99999999 }), 500).then((resp) => {
                 expect(resp.body.message).to.equal("Failed to create pledge");
                 expect(JSON.stringify(resp.body)).to.not.match(/SQLSTATE|INSERT|pledge_plg/i);
             });
