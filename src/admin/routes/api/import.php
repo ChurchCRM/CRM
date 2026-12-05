@@ -1034,6 +1034,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $groupSummary = [];
         $resolvedPeople = [];
         $writtenPersonIds = [];
+        $reusedExternalIds = [];
 
         $imported = 0;
         $updated = 0;
@@ -1170,11 +1171,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $line = $offset + 1;
                 $placements = $withGroups ? ($plan['rows'][$line] ?? []) : [];
                 $externalId = $data['ExternalPersonID'] ?? '';
-                $personId = $externalId !== '' ? $people->byExternalId($externalId) : ($plan['personMatches'][$line] ?? null);
+                $personId = $externalId !== ''
+                    ? ($people->byExternalId($externalId) ?? $reusedExternalIds[$externalId] ?? null)
+                    : ($plan['personMatches'][$line] ?? null);
                 if (array_key_exists($line, $decisions)) {
                     $personId = $decisions[$line];
-                    if ($personId === null && $duplicates[$line]['exact']) {
-                        // The existing record keeps its unique import identity.
+                    if ($personId === null && $externalId !== '' && $people->byExternalId($externalId) !== null) {
+                        // The record already holding the ID keeps its unique import identity.
                         $externalId = '';
                     }
                 }
@@ -1186,8 +1189,12 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $personId = $resolvedPeople[-$personId];
                 }
                 // A person takes one row per file, so a repeated ID never overwrites the earlier row.
-                if ($personId !== null && (isset($contactReview[$line]) || $externalId === '' || isset($writtenPersonIds[$personId]))) {
+                if ($personId !== null && (isset($contactReview[$line]) || $externalId === '' || isset($reusedExternalIds[$externalId]) || isset($writtenPersonIds[$personId]))) {
                     $resolvedPeople[$line] = $personId;
+                    if (isset($contactReview[$line]) && $externalId !== '') {
+                        // Later rows with this ID are the same person, not a new one.
+                        $reusedExternalIds[$externalId] ??= $personId;
+                    }
                     foreach ($placements as $key) {
                         $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
                     }
