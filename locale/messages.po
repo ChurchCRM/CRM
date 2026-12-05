@@ -8,8 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 04:01+0000
-"
+"POT-Creation-Date: 2026-12-05 15:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3354,6 +3353,9 @@ msgstr ""
 msgid "Check that the event start/end times are correct"
 msgstr ""
 
+msgid "Check the Column Matches"
+msgstr ""
+
 msgid "Check the server logs for more details"
 msgstr ""
 
@@ -3370,6 +3372,9 @@ msgid "Check them on the Volunteers tab of this team, then assign them here."
 msgstr ""
 
 msgid "Check this only on your own phone or computer, never on a shared or public one."
+msgstr ""
+
+msgid "Check where each column will go in ChurchCRM. You can change any match for this import."
 msgstr ""
 
 msgid "Check your email"
@@ -3661,9 +3666,6 @@ msgstr ""
 
 #, php-format
 msgid "Choose the position of %1$s that the teachers of %2$s are qualified for. Teachers: %3$d"
-msgstr ""
-
-msgid "Choose the source column for each ChurchCRM field. You can leave optional fields unmapped."
 msgstr ""
 
 msgid "Choose the team this position serves on"
@@ -5181,6 +5183,9 @@ msgstr ""
 msgid "Delete Photo"
 msgstr ""
 
+msgid "Delete Preset"
+msgstr ""
+
 msgid "Delete Queue"
 msgstr ""
 
@@ -6288,6 +6293,9 @@ msgid "Enter a new password"
 msgstr ""
 
 msgid "Enter a place name."
+msgstr ""
+
+msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
 msgid "Enter a search term"
@@ -7866,6 +7874,9 @@ msgstr ""
 msgid "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file."
 msgstr ""
 
+msgid "For an Excel export, save a copy as a CSV file before uploading it."
+msgstr ""
+
 #. plugin:custom-links:section:3:content
 msgid ""
 "For security:\n"
@@ -8146,9 +8157,6 @@ msgid "Generate annual tax-deductible giving statements for donors. Can be print
 msgstr ""
 
 msgid "Generate directory listings and printed materials"
-msgstr ""
-
-msgid "Generate financial statements and giving reports"
 msgstr ""
 
 msgid "Generate letters and mailing labels"
@@ -8736,9 +8744,6 @@ msgid "Help Wanted"
 msgstr ""
 
 msgid "Help on types"
-msgstr ""
-
-msgid "Help us choose what's next"
 msgstr ""
 
 msgid "Help wanted could not be saved"
@@ -9593,6 +9598,10 @@ msgstr ""
 msgid "Invalid type value"
 msgstr ""
 
+#, php-format
+msgid "Invalid value for %s."
+msgstr ""
+
 msgid "Invalid version format"
 msgstr ""
 
@@ -10234,6 +10243,9 @@ msgstr ""
 msgid "Living"
 msgstr ""
 
+msgid "Load"
+msgstr ""
+
 msgid "Load demo data"
 msgstr ""
 
@@ -10662,9 +10674,6 @@ msgid "Map cart items"
 msgstr ""
 
 msgid "Map centered on"
-msgstr ""
-
-msgid "Map columns"
 msgstr ""
 
 msgid "Map each import field to one CSV column."
@@ -14104,6 +14113,21 @@ msgstr ""
 msgid "Prerequisites"
 msgstr ""
 
+msgid "Preset"
+msgstr ""
+
+msgid "Preset Name"
+msgstr ""
+
+msgid "Preset loaded. Check the options, then run the report."
+msgstr ""
+
+msgid "Preset not found"
+msgstr ""
+
+msgid "Preset saved"
+msgstr ""
+
 msgid "Press ? to focus search"
 msgstr ""
 
@@ -15402,6 +15426,9 @@ msgstr ""
 msgid "Save Name"
 msgstr ""
 
+msgid "Save Preset"
+msgstr ""
+
 msgid "Save Settings"
 msgstr ""
 
@@ -15438,6 +15465,9 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
+msgid "Saved Presets"
+msgstr ""
+
 msgid "Saved successfully"
 msgstr ""
 
@@ -15445,6 +15475,9 @@ msgid "Saved — this ministry is no longer asking for help"
 msgstr ""
 
 msgid "Saved — this ministry is now asking for help"
+msgstr ""
+
+msgid "Saves the options on this page. An existing name is replaced."
 msgstr ""
 
 msgid "Saving..."
@@ -15689,9 +15722,6 @@ msgstr ""
 msgid "See the whole calendar"
 msgstr ""
 
-msgid "See the work"
-msgstr ""
-
 msgid "See their volunteer schedule, sign up for open places and ask for a substitute."
 msgstr ""
 
@@ -15740,9 +15770,6 @@ msgstr ""
 msgid "Select Property Type"
 msgstr ""
 
-msgid "Select Report Type"
-msgstr ""
-
 msgid "Select Role"
 msgstr ""
 
@@ -15780,6 +15807,9 @@ msgid "Select a person"
 msgstr ""
 
 msgid "Select a person for row {{row}}"
+msgstr ""
+
+msgid "Select a preset"
 msgstr ""
 
 msgid "Select a type for the new groups."
@@ -15858,9 +15888,6 @@ msgid "Selected Language"
 msgstr ""
 
 msgid "Selected family"
-msgstr ""
-
-msgid "Selected for build"
 msgstr ""
 
 msgid "Selected record successfully removed from the Cart."
@@ -16717,6 +16744,9 @@ msgid "Spouse"
 msgstr ""
 
 msgid "Spouse Role"
+msgstr ""
+
+msgid "Spreadsheet or Other System"
 msgstr ""
 
 msgid "Spring"
@@ -18370,6 +18400,9 @@ msgstr ""
 msgid "There are no payments in the selected calendar year."
 msgstr ""
 
+msgid "There are no report options to save."
+msgstr ""
+
 #, php-format
 msgid "There is no church calendar with ID %d."
 msgstr ""
@@ -18884,7 +18917,13 @@ msgstr ""
 msgid "This position is assigned by its team leader or coordinator, not by signing up"
 msgstr ""
 
+msgid "This preset uses options that are no longer available."
+msgstr ""
+
 msgid "This removes the login only. The person and their notes stay."
+msgstr ""
+
+msgid "This report has too many saved presets. Delete one first."
 msgstr ""
 
 msgid "This report lists every event whose end date has passed but which is still marked Active. Common causes: a volunteer forgot to tap 'Check Out', a kiosk lost connectivity, or the event was created and abandoned. Old events (years past) that were never deactivated also show up here. The 'Still Checked In' column shows whether anyone was left mid-check-in. Closing an event from this report checks everyone out (using the current time) and marks the event Inactive."
@@ -20794,9 +20833,6 @@ msgstr ""
 msgid "What to do"
 msgstr ""
 
-msgid "What we are building comes first. Ideas that still need a vote are under that."
-msgstr ""
-
 msgid "What went wrong? What did you expect to happen?"
 msgstr ""
 
@@ -20858,6 +20894,9 @@ msgid "When someone puts you on a team, or you sign up yourself, it will show up
 msgstr ""
 
 msgid "Where"
+msgstr ""
+
+msgid "Where Is Your Data Now?"
 msgstr ""
 
 msgid "Where the dates come from"
