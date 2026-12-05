@@ -54,9 +54,9 @@ class UpgradeAPIService
     }
 
     /**
-     * Refresh upgrade information from GitHub and update session state
+     * Refresh the shared release cache from GitHub
      *
-     * @return array Session update data (updateAvailable, updateVersion, latestVersion)
+     * @return array{updateAvailable: bool, updateVersion: string|null, latestVersion: string|null}
      * @throws \Exception
      */
     public static function refreshUpgradeInfo(): array
@@ -66,15 +66,11 @@ class UpgradeAPIService
 
         // Recompute whether an update is available
         $updateInfo = ChurchCRMReleaseManager::checkSystemUpdateAvailable();
-        $_SESSION['systemUpdateAvailable'] = $updateInfo['available'];
-        $_SESSION['systemUpdateVersion'] = $updateInfo['version'];
-        $_SESSION['systemLatestVersion'] = $updateInfo['latestVersion'];
 
-        // Return updated session data
         return [
-            'updateAvailable' => $_SESSION['systemUpdateAvailable'] ?? false,
-            'updateVersion' => isset($_SESSION['systemUpdateVersion']) ? $_SESSION['systemUpdateVersion']->__toString() : null,
-            'latestVersion' => isset($_SESSION['systemLatestVersion']) ? $_SESSION['systemLatestVersion']->__toString() : null
+            'updateAvailable' => $updateInfo['available'],
+            'updateVersion' => $updateInfo['version']?->__toString(),
+            'latestVersion' => $updateInfo['latestVersion']?->__toString(),
         ];
     }
 }
