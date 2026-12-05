@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -70,6 +71,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>">
             <?php if ($rosterImport): ?>
                 <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
+            <?php else: ?>
+                <?php
+                $importSource = ImportSourceProfiles::GENERIC;
+                require __DIR__ . '/import-source-select.php';
+                ?>
             <?php endif; ?>
             <div class="mb-3 mb-3">
                 <div id="dropzone" class="dropzone-area text-center p-5 rounded">
@@ -187,9 +193,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <!-- Step 2: Column Mapping -->
 <div class="card d-none" id="mapping-card">
     <div class="card-header d-flex align-items-center">
-        <h3 class="card-title"><i class="fa-solid fa-table-columns me-2"></i><?= gettext('Step 2 — Map Columns') ?></h3>
+        <h3 class="card-title"><i class="fa-solid fa-table-columns me-2"></i><?= $rosterImport ? gettext('Step 2 — Map Columns') : gettext('Check the Column Matches') ?></h3>
     </div>
     <div class="card-body">
+        <?php if (!$rosterImport): ?>
+            <p><strong id="people-import-source-name"></strong></p>
+            <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
+        <?php endif; ?>
         <p class="mb-3">
             <span class="badge bg-green-lt text-green me-2"><i class="fa-solid fa-check me-1"></i><?= gettext('Auto-mapped') ?></span><?= gettext('Column was automatically matched to a ChurchCRM field.') ?>
             <span class="badge bg-warning text-dark ms-3 me-2"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Unmapped') ?></span><?= gettext('No match found — select a field or leave as Ignore.') ?>

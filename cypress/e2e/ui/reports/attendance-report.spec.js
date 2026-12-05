@@ -13,9 +13,10 @@ const HALF = 3;
 const ONCE = 4;
 const NEVER = 5;
 const MEMBERS = [ALWAYS, HALF, ONCE, NEVER];
+const VISITOR = 6;
 
 const SUNDAYS = [
-    { date: "2001-03-04", attendees: [ALWAYS, HALF, ONCE] },
+    { date: "2001-03-04", attendees: [ALWAYS, HALF, ONCE, VISITOR] },
     { date: "2001-03-11", attendees: [ALWAYS, HALF] },
     { date: "2001-03-18", attendees: [ALWAYS] },
     { date: "2001-03-25", attendees: [ALWAYS] },
