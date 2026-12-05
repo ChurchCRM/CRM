@@ -986,14 +986,16 @@ CREATE TABLE `locations` (
   `location_id` INT NOT NULL AUTO_INCREMENT,
   `location_typeId` INT NOT NULL,
   `location_name` VARCHAR(256) NOT NULL,
-  `location_address` VARCHAR(45) NOT NULL,
-  `location_city` VARCHAR(45) NOT NULL,
+  `location_address` VARCHAR(255) NOT NULL,
+  `location_city` VARCHAR(255) NOT NULL,
   `location_state` VARCHAR(45) NOT NULL,
   `location_zip` VARCHAR(45) NOT NULL,
   `location_country` VARCHAR(45) NOT NULL,
   `location_phone` VARCHAR(45) NULL,
-  `location_email` VARCHAR(45) NULL,
+  `location_email` VARCHAR(255) NULL,
   `location_timzezone` VARCHAR(45) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `show_address` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`location_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
