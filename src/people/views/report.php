@@ -34,7 +34,15 @@ if ($report['params'] !== []) {
                     $invalid = $isMissing && $submitted ? ' is-invalid' : '';
                     ?>
                 <div class="<?= in_array($param['type'], ['classification', 'events'], true) ? 'col-md-6 col-lg-4' : 'col-md-4 col-lg-3' ?>">
+                    <?php if ($param['type'] === 'checkbox') : ?>
+                    <label class="form-label d-none d-md-block">&nbsp;</label>
+                    <label class="form-check mt-md-2">
+                        <input type="checkbox" class="form-check-input" id="<?= $id ?>" name="<?= $id ?>" value="1"<?= $value ? ' checked' : '' ?>>
+                        <span class="form-check-label"><?= InputUtils::escapeHTML($param['label']) ?></span>
+                    </label>
+                    <?php else : ?>
                     <label class="form-label" for="<?= $id ?>"><?= InputUtils::escapeHTML($param['label']) ?></label>
+                    <?php endif; ?>
                     <?php if ($param['type'] === 'number') : ?>
                     <input type="number" class="form-control" id="<?= $id ?>" name="<?= $id ?>"
                            min="<?= (int) $param['min'] ?>" max="<?= (int) $param['max'] ?>" value="<?= (int) $value ?>">
@@ -47,7 +55,7 @@ if ($report['params'] !== []) {
                         <option value="<?= (int) $optionId ?>"<?= in_array((int) $optionId, (array) $value, true) ? ' selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <?php else : ?>
+                    <?php elseif ($param['type'] !== 'checkbox') : ?>
                     <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $id ?>">
                         <?php if ($param['type'] !== 'month') : ?>
                         <option value=""><?= InputUtils::escapeHTML($param['placeholder'] ?? gettext('Choose...')) ?></option>
@@ -99,6 +107,12 @@ if ($report['params'] !== []) {
             </a>
         </div>
     </div>
+    <?php $inactiveFamilyCount = count(array_filter($rows, static fn (array $row): bool => !empty($row['FamilyInactive']))); ?>
+    <?php if ($inactiveFamilyCount > 0) : ?>
+    <div class="alert alert-warning m-3" id="inactiveFamilyNotice">
+        <?= InputUtils::escapeHTML(sprintf(ngettext('%d person in this list belongs to an inactive family. Check before adding to the cart or printing labels.', '%d people in this list belong to inactive families. Check before adding to the cart or printing labels.', $inactiveFamilyCount), $inactiveFamilyCount)) ?>
+    </div>
+    <?php endif; ?>
     <div class="table-clip-x">
         <table id="reportResults" class="table table-vcenter table-hover card-table">
             <thead>
@@ -122,7 +136,12 @@ if ($report['params'] !== []) {
                 <tr data-person-id="<?= $personId ?>"<?= !empty($row['BelowThreshold']) ? ' data-below-threshold="true"' : '' ?>>
                     <?php foreach (array_keys($report['columns']) as $column) : ?>
                     <?php if ($column === 'Name') : ?>
-                    <td><a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a></td>
+                    <td>
+                        <a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a>
+                        <?php if (!empty($row['FamilyInactive'])) : ?>
+                        <span class="badge bg-warning-lt text-warning ms-1 inactive-family"><i class="fa-solid fa-power-off me-1"></i><?= gettext('This Family is Inactive') ?></span>
+                        <?php endif; ?>
+                    </td>
                     <?php elseif ($column === 'Percentage' && $row['BelowThreshold']) : ?>
                     <td>
                         <span class="badge bg-danger-lt text-danger" title="<?= InputUtils::escapeAttribute(gettext('Below Threshold')) ?>">
