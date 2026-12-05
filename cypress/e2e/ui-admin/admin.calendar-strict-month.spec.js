@@ -44,6 +44,13 @@ const openMonthView = () => {
     cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
 };
 
+const assertBrowserPrint = (assertPrinted, assertScreen) => {
+    cy.window().then((win) => win.dispatchEvent(new win.Event("beforeprint")));
+    assertPrinted("#calendar");
+    cy.window().then((win) => win.dispatchEvent(new win.Event("afterprint")));
+    assertScreen("#calendar");
+};
+
 const openPrintView = () => {
     cy.visit(`event/calendars/print?month=${MONTH}&calendars=user-1`);
     cy.get('#calendarPrintSheet[data-loaded="true"]', { timeout: 20000 }).should("exist");
@@ -99,20 +106,41 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
         openMonthView();
         assertAdjacentDays("#calendar");
+        assertBrowserPrint(assertAdjacentDays, assertAdjacentDays);
 
         openPrintView();
         assertAdjacentDays("#calendarPrintGrid");
         cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
-    it("shows only the month on screen with the month setting on, leaving the print view alone", () => {
+    it("shows only the month on screen with the month setting on, and prints the adjacent months", () => {
         setStrict(true, false);
 
+        cy.intercept("GET", `**/api/calendars/1/fullcalendar?*start=${LEADING_DAY.slice(0, 7)}*`).as("printGridEvents");
         openMonthView();
+        assertStrict("#calendar");
+        cy.wait("@printGridEvents");
+        cy.window().its("CRM.isCalendarLoading").should("eq", false);
+        // The events must already be there: a real print does not wait for a request.
+        cy.window().then((win) => {
+            win.dispatchEvent(new win.Event("beforeprint"));
+            const grid = win.document.querySelector("#calendar");
+            expect(grid.querySelector(`[data-date="${TRAILING_DAY}"]`)).to.exist;
+            expect(grid.textContent).to.contain(NEXT_MONTH);
+            win.dispatchEvent(new win.Event("afterprint"));
+        });
         assertStrict("#calendar");
 
         openPrintView();
         assertAdjacentDays("#calendarPrintGrid");
+    });
+
+    it("keeps the screen and the browser's print on the month with both settings on", () => {
+        setStrict(true, true);
+
+        openMonthView();
+        assertStrict("#calendar");
+        assertBrowserPrint(assertStrict, assertStrict);
     });
 
     it("prints only the month with the print setting on, from the print view and the browser's print", () => {
@@ -120,10 +148,7 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
         openMonthView();
         assertAdjacentDays("#calendar");
-        cy.window().then((win) => win.dispatchEvent(new win.Event("beforeprint")));
-        assertStrict("#calendar");
-        cy.window().then((win) => win.dispatchEvent(new win.Event("afterprint")));
-        assertAdjacentDays("#calendar");
+        assertBrowserPrint(assertStrict, assertAdjacentDays);
 
         // Cypress cannot follow window.print(), so stop at the page the Print button opens.
         cy.get("#calendarPrintLink").click();
