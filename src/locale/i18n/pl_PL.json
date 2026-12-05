@@ -7193,7 +7193,6 @@
   "A selected person is unavailable. Choose another person.": "Wybrana osoba jest niedostępna. Wybierz inną osobę.",
   "Add people to groups from a CSV with one membership per row.": "Dodawaj osoby do grup z pliku CSV, z jednym członkostwem w każdym wierszu.",
   "Ambiguous match. Row will be skipped.": "Niejednoznaczne dopasowanie. Wiersz zostanie pominięty.",
-  "Another group import is running. Please try again.": "Trwa już inny import grup. Spróbuj ponownie.",
   "Back to Mapping": "Wróć do mapowania",
   "Back to People Matching": "Wróć do dopasowywania osób",
   "Bible Study": "Studium Biblijne",
@@ -7245,5 +7244,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Użyj Zewnętrznego identyfikatora rodziny, numeru koperty ChurchCRM lub dokładnej nazwy rodziny.",
   "View Groups": "Wyświetl grupy",
   "{{name}} (CSV row {{row}})": "{{name}} (wiersz CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (identyfikator osoby {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (identyfikator osoby {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Trwa już inna przebudowa bazy danych. Spróbuj ponownie za chwilę.",
+  "Another import is running. Please try again.": "Trwa już inny import. Spróbuj ponownie.",
+  "ChurchCRM is getting ready": "ChurchCRM się przygotowuje",
+  "No history for this pledge or payment": "Brak historii dla tej deklaracji lub płatności",
+  "This takes a moment. This page will continue on its own.": "To potrwa chwilę. Ta strona będzie kontynuowana automatycznie."
 }

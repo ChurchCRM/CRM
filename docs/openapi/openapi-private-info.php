@@ -27,6 +27,7 @@
  * )
  *
  * @OA\Tag(name="Calendar", description="Calendar and event management")
+ * @OA\Tag(name="Places", description="Place management (places.manage permission required)")
  * @OA\Tag(name="People", description="Person records")
  * @OA\Tag(name="Families", description="Family records")
  * @OA\Tag(name="Groups", description="Group management")

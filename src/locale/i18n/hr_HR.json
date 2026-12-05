@@ -7193,7 +7193,6 @@
   "A selected person is unavailable. Choose another person.": "Odabrana osoba nije dostupna. Odaberite drugu osobu.",
   "Add people to groups from a CSV with one membership per row.": "Dodajte osobe u skupine iz CSV datoteke, s jednim članstvom po retku.",
   "Ambiguous match. Row will be skipped.": "Dvosmisleno podudaranje. Redak će se preskočiti.",
-  "Another group import is running. Please try again.": "U tijeku je drugi uvoz skupina. Pokušajte ponovno.",
   "Back to Mapping": "Natrag na mapiranje",
   "Back to People Matching": "Natrag na uparivanje osoba",
   "Bible Study": "Biblijsko proučavanje",
@@ -7245,5 +7244,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Koristite Vanjski ID obitelji, broj kuverte ChurchCRM ili točan naziv obitelji.",
   "View Groups": "Prikaži skupine",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV redak {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID osobe {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID osobe {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Već je u tijeku druga obnova baze podataka. Pokušajte ponovno uskoro.",
+  "Another import is running. Please try again.": "U tijeku je drugi uvoz. Pokušajte ponovno.",
+  "ChurchCRM is getting ready": "ChurchCRM se priprema",
+  "No history for this pledge or payment": "Nema povijesti za ovaj zavjet ili plaćanje",
+  "This takes a moment. This page will continue on its own.": "Ovo traje trenutak. Ova stranica će se nastaviti sama."
 }

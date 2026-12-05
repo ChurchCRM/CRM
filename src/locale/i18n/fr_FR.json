@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Une personne sélectionnée est indisponible. Choisissez une autre personne.",
   "Add people to groups from a CSV with one membership per row.": "Ajoutez des personnes à des groupes à partir d'un CSV, avec une adhésion par ligne.",
   "Ambiguous match. Row will be skipped.": "Correspondance ambiguë. La ligne sera ignorée.",
-  "Another group import is running. Please try again.": "Un autre import de groupe est en cours. Veuillez réessayer.",
   "Back to Mapping": "Retour au mappage",
   "Back to People Matching": "Retour à la correspondance des personnes",
   "Bible Study": "Étude biblique",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Utilisez l'identifiant externe de la famille, le numéro d'enveloppe ChurchCRM ou le nom de famille exact.",
   "View Groups": "Voir les groupes",
   "{{name}} (CSV row {{row}})": "{{name}} (ligne CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID de personne {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID de personne {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Une autre reconstruction de la base de données est déjà en cours. Réessayez dans un instant.",
+  "Another import is running. Please try again.": "Un autre import est en cours. Veuillez réessayer.",
+  "ChurchCRM is getting ready": "ChurchCRM se prépare",
+  "No history for this pledge or payment": "Aucun historique pour cette promesse de don ou ce paiement",
+  "This takes a moment. This page will continue on its own.": "Cela prend un moment. Cette page continuera d'elle-même."
 }

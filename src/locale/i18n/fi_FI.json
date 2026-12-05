@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Valittu henkilö ei ole käytettävissä. Valitse toinen henkilö.",
   "Add people to groups from a CSV with one membership per row.": "Lisää ihmisiä ryhmiin CSV-tiedostosta, yksi jäsenyys riviä kohden.",
   "Ambiguous match. Row will be skipped.": "Epäselvä osuma. Rivi ohitetaan.",
-  "Another group import is running. Please try again.": "Toinen ryhmien tuonti on käynnissä. Yritä uudelleen.",
   "Back to Mapping": "Takaisin Määritykseen",
   "Back to People Matching": "Takaisin Henkilöiden Täsmäyttämiseen",
   "Bible Study": "Raamatun opiskelu",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Käytä Ulkoista perhetunnusta, ChurchCRM-kirjekuoren numeroa tai tarkkaa perheen nimeä.",
   "View Groups": "Näytä Ryhmät",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV-rivi {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (henkilötunnus {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (henkilötunnus {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Toinen tietokannan uudelleenrakennus on jo käynnissä. Yritä hetken kuluttua uudelleen.",
+  "Another import is running. Please try again.": "Toinen tuonti on käynnissä. Yritä uudelleen.",
+  "ChurchCRM is getting ready": "ChurchCRM valmistautuu",
+  "No history for this pledge or payment": "Ei historiaa tälle lupaukselle tai maksulle",
+  "This takes a moment. This page will continue on its own.": "Tämä kestää hetken. Tämä sivu jatkaa itsestään."
 }

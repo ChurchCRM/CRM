@@ -7123,7 +7123,6 @@
   "A selected person is unavailable. Choose another person.": "所选人员不可用。请选择其他人员。",
   "Add people to groups from a CSV with one membership per row.": "从 CSV 将人员添加到组中，每行一条成员关系。",
   "Ambiguous match. Row will be skipped.": "匹配不明确。该行将被跳过。",
-  "Another group import is running. Please try again.": "另一个组导入正在运行。请重试。",
   "Back to Mapping": "返回映射",
   "Back to People Matching": "返回人员匹配",
   "Bible Study": "圣经学习",
@@ -7175,5 +7174,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "使用外部家庭ID、ChurchCRM 信封号码或完全一致的家庭姓氏。",
   "View Groups": "查看组",
   "{{name}} (CSV row {{row}})": "{{name}}（CSV 行 {{row}}）",
-  "{{name}} (person ID {{id}})": "{{name}}（人员 ID {{id}}）"
+  "{{name}} (person ID {{id}})": "{{name}}（人员 ID {{id}}）",
+  "Another database rebuild is already running. Try again shortly.": "另一个数据库重建正在运行。请稍后重试。",
+  "Another import is running. Please try again.": "另一个导入正在运行。请重试。",
+  "ChurchCRM is getting ready": "ChurchCRM 正在准备中",
+  "No history for this pledge or payment": "此奉献承诺或付款没有历史记录",
+  "This takes a moment. This page will continue on its own.": "这需要一点时间。此页面将自动继续。"
 }
