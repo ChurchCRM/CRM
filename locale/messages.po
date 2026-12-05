@@ -8,7 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 02:04+0000\n"
+"POT-Creation-Date: 2026-12-05 04:01+0000
+"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8737,6 +8738,9 @@ msgstr ""
 msgid "Help on types"
 msgstr ""
 
+msgid "Help us choose what's next"
+msgstr ""
+
 msgid "Help wanted could not be saved"
 msgstr ""
 
@@ -15685,6 +15689,9 @@ msgstr ""
 msgid "See the whole calendar"
 msgstr ""
 
+msgid "See the work"
+msgstr ""
+
 msgid "See their volunteer schedule, sign up for open places and ask for a substitute."
 msgstr ""
 
@@ -15851,6 +15858,9 @@ msgid "Selected Language"
 msgstr ""
 
 msgid "Selected family"
+msgstr ""
+
+msgid "Selected for build"
 msgstr ""
 
 msgid "Selected record successfully removed from the Cart."
@@ -20782,6 +20792,9 @@ msgid "What this plugin does"
 msgstr ""
 
 msgid "What to do"
+msgstr ""
+
+msgid "What we are building comes first. Ideas that still need a vote are under that."
 msgstr ""
 
 msgid "What went wrong? What did you expect to happen?"
