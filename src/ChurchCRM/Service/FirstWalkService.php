@@ -40,7 +40,12 @@ class FirstWalkService
             }
         } catch (PropelException $e) {
             // A concurrent first sign-in may have inserted the row between the check and the save.
-            if (!self::hasStaffState($userId)) {
+            try {
+                $startedElsewhere = self::hasStaffState($userId);
+            } catch (PropelException) {
+                $startedElsewhere = false;
+            }
+            if (!$startedElsewhere) {
                 LoggerUtils::getAppLogger()->warning('Welcome tour not started; sign-in continues', ['userId' => $userId, 'exception' => $e]);
 
                 return false;
