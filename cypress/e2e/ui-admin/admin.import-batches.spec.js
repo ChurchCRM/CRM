@@ -3,6 +3,20 @@ describe("Admin import batches", () => {
     const pack = "src/admin/demo/import-pack";
     const batchRow = (file) => cy.contains("#importBatches tbody th", file).closest("tr");
 
+    function addGroupField(groupId, name, type = "1") {
+        cy.visit(`/groups/${groupId}/properties/form`);
+        cy.get("#newFieldType").select(type);
+        cy.get("#newFieldName").type(name);
+        cy.get('button[name="AddField"]').click();
+        return cy.get(`input[value="${name}"]`).closest("tr");
+    }
+
+    function enableGroupProperties(groupId) {
+        cy.request("POST", `/api/groups/${groupId}/setGroupSpecificPropertyStatus`, {
+            GroupSpecificPropertyStatus: true,
+        }).its("body.status").should("eq", "group specific properties enabled");
+    }
+
     function submitFinance(action = "next") {
         cy.get(`button[name="action"][value="${action}"]`).click();
         cy.wait("@financeImport", { responseTimeout: 120000 }).its("response.statusCode").should("eq", 303);
@@ -53,6 +67,7 @@ describe("Admin import batches", () => {
     }
 
     it("returns to the original people, families, groups and funds after importing and removing the demo pack", () => {
+        let importedRoleListId;
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("previewPeople");
@@ -80,6 +95,22 @@ describe("Admin import batches", () => {
             });
         });
 
+        cy.get("@beforeGroups").then((before) => {
+            cy.request("/api/groups/").its("body").then((groups) => {
+                const importedGroup = groups.find(({ Id }) => !before.some((group) => group.Id === Id));
+                const { Id, RoleListId } = importedGroup;
+                importedRoleListId = RoleListId;
+                enableGroupProperties(Id);
+                addGroupField(Id, "Imported group check-in");
+                cy.request("POST", `/api/groups/${Id}/roles`, { roleName: "Added after import" });
+                cy.request("POST", `/api/groups/${Id}/properties/3`, {});
+                cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").then((members) => {
+                    const { FamId } = members.find(({ Person }) => Number(Person.FamId) > 0).Person;
+                    cy.request("POST", `/api/people/properties/family/${FamId}/2`, {});
+                });
+            });
+        });
+
         importFinance("giving-detail.csv", "Payment");
         importFinance("pledges.csv", "Pledge");
 
@@ -100,6 +131,12 @@ describe("Admin import batches", () => {
         removeBatch("giving-detail.csv", "payments");
         removeBatch("people.csv", "people");
 
+        cy.then(() => {
+            cy.request({
+                url: `/admin/system/options?mode=groupcustom&ListID=${importedRoleListId}`,
+                followRedirect: false,
+            }).its("status").should("eq", 302);
+        });
         cy.get("@beforePeople").then((before) => peopleCounts().should("deep.equal", before));
         cy.get("@beforeGroups").then((before) => {
             cy.request("/api/groups/").its("body").should("deep.equal", before);
@@ -109,6 +146,76 @@ describe("Admin import batches", () => {
         });
         cy.get("@beforeGiving").then((before) => {
             cy.request("/api/payments/family/2/list?fyid=0").its("body.data").should("deep.equal", before);
+        });
+    });
+
+    describe("Roster batch in an existing group", () => {
+        const groupName = `Roster cleanup ${Date.now()}`;
+        const memberId = 2;
+        const retainedMemberId = 1;
+        let groupId;
+
+        after(() => {
+            if (groupId) {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, 200);
+            }
+        });
+
+        it("clears imported member values and references while keeping the group and its existing member", () => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.intercept("POST", "**/admin/api/import/roster/upload").as("uploadRoster");
+            cy.intercept("POST", "**/admin/api/import/roster/preview").as("previewRoster");
+            cy.intercept("POST", "**/admin/api/import/roster/execute").as("importRoster");
+            cy.request("POST", "/api/groups/", { groupName }).its("body.Id").then((id) => {
+                groupId = id;
+                enableGroupProperties(id);
+                cy.request("POST", `/api/groups/${id}/addperson/${retainedMemberId}`, { RoleID: 1 });
+                addGroupField(id, "Checked in");
+                addGroupField(id, "Contact person", "9").find('select[name$="special"]').select(String(id));
+                cy.get('button[name="SaveChanges"]').click();
+
+                cy.visit("/admin/import/rosters");
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(`Group,Person\n${groupName},Mathew Campbell\n`),
+                    fileName: "cleanup-roster.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
+                cy.get('#csv-import-form button[type="submit"]').click();
+                cy.wait("@uploadRoster").its("response.statusCode").should("eq", 200);
+                cy.get('.mapping-select[data-header="Group"]').select("Group");
+                cy.get('.mapping-select[data-header="Person"]').select("Person");
+                cy.get("#preview-import").click();
+                cy.wait("@previewRoster").its("response.statusCode").should("eq", 200);
+                cy.get("#execute-group-import").click();
+                cy.wait("@importRoster").its("response.statusCode").should("eq", 200);
+                cy.get("#summary-memberships-added").should("have.text", "1");
+
+                const memberProperties = (personId) => `/groups/${id}/members/${personId}/properties`;
+                const field = (label, selector) => cy.contains('form[name="GroupPropEditor"] tr', label).find(selector);
+                const saveProperties = () => cy.get('input[name="GroupPropSubmit"]').click();
+                cy.visit(memberProperties(memberId));
+                field("Checked in", 'input[value="true"]').check();
+                saveProperties();
+                cy.visit(memberProperties(memberId));
+                field("Checked in", 'input[value="true"]').should("be.checked");
+                cy.visit(memberProperties(retainedMemberId));
+                field("Contact person", "select").select(String(memberId));
+                saveProperties();
+                cy.visit(memberProperties(retainedMemberId));
+                field("Contact person", "select").should("have.value", String(memberId));
+
+                cy.visit(batchPage);
+                removeBatch("cleanup-roster.csv", "memberships");
+                cy.request(`/api/groups/${id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ PersonId }) => Number(PersonId))).to.deep.equal([retainedMemberId]);
+                });
+
+                cy.request("POST", `/api/groups/${id}/addperson/${memberId}`, { RoleID: 1 });
+                cy.visit(memberProperties(memberId));
+                field("Checked in", 'input[value=""]').should("be.checked");
+                cy.visit(memberProperties(retainedMemberId));
+                field("Contact person", "select").should("have.value", "0");
+            });
         });
     });
 });

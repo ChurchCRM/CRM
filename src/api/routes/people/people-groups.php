@@ -7,8 +7,8 @@ use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Group;
-use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -19,6 +19,7 @@ use ChurchCRM\Plugin\Hooks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use ChurchCRM\Service\GroupService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
@@ -985,12 +986,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             );
         }
 
-        // Cascade members and custom property definitions — these are owned by
-        // the group and have no meaning once it is gone.
-        Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete();
-        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete();
+        $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+        $connection->transaction(fn () => (new GroupService())->deleteGroup($group, $connection));
+        if ($group->getHasSpecialProps()) {
+            (new CustomFieldService())->dropGroupPropertyTable($groupId);
+        }
 
-        $group->delete();
         return SlimUtils::renderSuccessJSON($response);
     })->add(GroupMiddleware::class);
 
@@ -1010,26 +1011,26 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
     $group->delete('/{groupID:[0-9]+}/removeperson/{userID:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $person = $request->getAttribute('person');
         $group = $request->getAttribute('group');
+        $groupId = (int) $group->getId();
+        $personId = (int) $person->getId();
+        $roleId = _currentGroupRoleId($groupId, $personId);
         $locked = _renderTeacherRoleConflict($response, VolunteerClassLinkService::findTeacherWriteConflict(
-            (int) $group->getId(),
-            _currentGroupRoleId((int) $group->getId(), (int) $person->getId()),
+            $groupId,
+            $roleId,
             null
         ));
         if ($locked !== null) {
             return $locked;
         }
-        $groupRoleMemberships = $group->getPerson2group2roleP2g2rs();
-        foreach ($groupRoleMemberships as $groupRoleMembership) {
-            if ($groupRoleMembership->getPersonId() == $person->getId()) {
-                $groupRoleMembership->delete();
-                HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $person->getId(), $group);
-                $note = new Note();
-                $note->setText(gettext('Deleted from group') . ': ' . $group->getName());
-                $note->setType('group');
-                $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-                $note->setPerId($person->getId());
-                $note->save();
-            }
+        if ($roleId !== null) {
+            (new GroupService())->removeUserFromGroup($groupId, $personId);
+            HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $personId, $group);
+            $note = new Note();
+            $note->setText(gettext('Deleted from group') . ': ' . $group->getName());
+            $note->setType('group');
+            $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
+            $note->setPerId($personId);
+            $note->save();
         }
         return SlimUtils::renderSuccessJSON($response);
     })->add(new PersonMiddleware('userID'))->add(GroupMiddleware::class);

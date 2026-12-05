@@ -16,6 +16,7 @@ use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\PersonDeletionService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -524,16 +525,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->filterByFamId($familyId)
                     ->delete($con);
 
-                // Remove family property assignments
-                $familyProps = \ChurchCRM\model\ChurchCRM\PropertyQuery::create()
-                    ->filterByProClass('f')
-                    ->find($con);
-                foreach ($familyProps as $prop) {
-                    \ChurchCRM\model\ChurchCRM\RecordPropertyQuery::create()
-                        ->filterByPropertyId($prop->getProId())
-                        ->filterByRecordId($familyId)
-                        ->delete($con);
-                }
+                PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $familyId, $con);
 
                 if ($deleteMembers) {
                     foreach ($membersToDelete as $member) {
