@@ -27,6 +27,8 @@ describe(
         // members with it) and then by person for anyone unaffiliated.
         const IMPORTED_LAST_NAMES = [
             "ImportTest",
+            "EmailImportCheck",
+            "BirthDateImportCheck",
             "ExtTest",
             "ExtSfxTest",
             "BareYrTest",
@@ -96,14 +98,20 @@ describe(
         });
 
         it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
-            cy.visit("admin/import/people");
-            cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            cy.visit("/admin/import/people");
+            cy.fixture("test_import.csv", "utf8").then((csv) => {
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(csv.replaceAll("ImportTest", "EmailImportCheck")),
+                    fileName: "test_import.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
+            });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
             cy.get("#execute-import").click();
             cy.get("#summary-card").should("be.visible");
 
-            cy.request("GET", "/api/search/ImportTest").then((response) => {
+            cy.request("GET", "/api/search/EmailImportCheck").then((response) => {
                 const personsGroup = response.body.find((g) => g.text.startsWith("Persons"));
                 const hit = personsGroup.children.find((child) => child.text.startsWith("noBday "));
                 const personId = hit.uri.match(/\/people\/view\/(\d+)/)[1];
@@ -117,14 +125,20 @@ describe(
         });
 
         it("Verify CSV Import sets BirthDate correctly for mixed date formats", () => {
-            cy.visit("admin/import/people");
-            cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            cy.visit("/admin/import/people");
+            cy.fixture("test_import.csv", "utf8").then((csv) => {
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(csv.replaceAll("ImportTest", "BirthDateImportCheck")),
+                    fileName: "test_import.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
+            });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
             cy.get("#execute-import").click();
             cy.get("#summary-card").should("be.visible");
 
-            cy.request("GET", "/api/search/ImportTest").then((response) => {
+            cy.request("GET", "/api/search/BirthDateImportCheck").then((response) => {
                 expect(response.status).to.eq(200);
                 const personsGroup = response.body.find((g) =>
                     g.text.startsWith("Persons"),
