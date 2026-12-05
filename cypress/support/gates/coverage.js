@@ -57,6 +57,7 @@ export const COVERAGE = {
     "src/api/routes/people/people-sign-in-email.php": { rows: ["sign-in-email-api"] },
     "src/api/routes/people/people-persons.php": { rows: ["persons-duplicate-emails-api", "persons-self-register-approve-api", "people-emails-api"] },
     "src/api/routes/map.php": { spec: "cypress/e2e/api/private/standard/private.map.geocode-all.spec.js" },
+    "src/api/routes/system/report-presets.php": { spec: "cypress/e2e/ui/reports/report-presets.spec.js" },
     "src/api/routes/cart.php": { rows: ["cart-emails-api"] },
     "src/api/routes/email.php": { rows: ["email-send-api", "email-preview-api", "email-batch-api", "email-batch-send-api"] },
     "src/people/routes/properties.php": { rows: ["people-property-lists"] },

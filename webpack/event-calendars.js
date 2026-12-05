@@ -9,7 +9,7 @@ import "fullcalendar/themes/forma/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
-import { strictMonthOptions, strictWhilePrinting } from "./common/fc-strict-month";
+import { followPrintSetting, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
 window.moveEventModal = {
@@ -1155,7 +1155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     registerCalendarSelectionEvents();
     displayAccessTokenAPITest();
     initializePrintLink();
-    strictWhilePrinting(() => window.CRM.fullcalendar, window.CRM.calendarJSArgs);
+    followPrintSetting(window.CRM.fullcalendar, window.CRM.calendarJSArgs);
 
     await applyFcLocale(window.CRM.fullcalendar);
     window.CRM.fullcalendar.render();

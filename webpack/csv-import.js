@@ -16,6 +16,7 @@ $(document).ready(() => {
   const $fileName = $("#fileName");
   const $fileSize = $("#fileSize");
   const $form = $("#csv-import-form");
+  const $source = $("#import-source");
   const mode = $form.data("import-mode");
   const isRoster = mode === "roster";
   const headers = { "X-CSRF-Token": $form.data("csrf") };
@@ -120,7 +121,13 @@ $(document).ready(() => {
       return;
     }
     uppy.cancelAll();
-    uppy.addFile({ name: file.name, type: file.type || "text/csv", data: file });
+    $("#people-import-source-name").text($source.find(":selected").text());
+    uppy.addFile({
+      name: file.name,
+      type: file.type || "text/csv",
+      data: file,
+      meta: isRoster ? {} : { source: $source.val() },
+    });
     setStatus("running");
     uppy.upload();
   });
