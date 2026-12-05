@@ -322,7 +322,7 @@ function peopleReportQueryParams(array $report, array $values): array
     $params = [];
     foreach (array_keys($report['params']) as $key) {
         $value = $values[$key] ?? null;
-        if ($value === null || $value === []) {
+        if ($value === null || $value === [] || $value === false) {
             continue;
         }
         $params[$key] = $value;
