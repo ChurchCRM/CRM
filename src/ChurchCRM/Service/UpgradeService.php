@@ -22,6 +22,8 @@ use Propel\Runtime\Propel;
 
 class UpgradeService
 {
+    private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
     {
         $logger = LoggerUtils::getAppLogger();
@@ -94,6 +96,10 @@ class UpgradeService
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
+            if ($progressRepository->find($installed_version, self::ZERO_DATE_REPAIR) === null) {
+                LegacyZeroDateRepair::run($connection);
+                $progressRepository->recordComplete($installed_version, self::ZERO_DATE_REPAIR);
+            }
 
             $dbUpdatesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/mysql/upgrade.json');
             MiscUtils::throwIfFailed($dbUpdatesFile);
