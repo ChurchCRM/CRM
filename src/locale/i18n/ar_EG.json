@@ -7354,5 +7354,16 @@
   "Another import is running. Please try again.": "استيراد آخر قيد التشغيل. يرجى المحاولة مجددا.",
   "ChurchCRM is getting ready": "ChurchCRM يستعد",
   "No history for this pledge or payment": "لا يوجد سجل لهذا التعهد أو الدفع",
-  "This takes a moment. This page will continue on its own.": "يستغرق هذا لحظة. ستستمر هذه الصفحة من تلقاء نفسها."
+  "This takes a moment. This page will continue on its own.": "يستغرق هذا لحظة. ستستمر هذه الصفحة من تلقاء نفسها.",
+  "%1$s must be text of at most %2$d characters.": "يجب أن يكون %1$s نصًا لا يتجاوز %2$d حرفًا.",
+  "%s must be true or false.": "يجب أن تكون قيمة %s صحيحة أو خاطئة.",
+  "Choose a valid time zone.": "اختر منطقة زمنية صالحة.",
+  "Enter a place name.": "أدخل اسم مكان.",
+  "Help us choose what's next": "ساعدنا في اختيار ما هو قادم",
+  "See the work": "شاهد العمل",
+  "Selected for build": "تم اختياره للبناء",
+  "Send the place fields as an object.": "أرسل حقول المكان ككائن.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "يستخدمه %d سجل. عطّله بدلاً من ذلك، أو أعد تعيينها أولاً.",
+  "User must have Manage places permission": "يجب أن يكون لدى المستخدم إذن إدارة الأماكن",
+  "What we are building comes first. Ideas that still need a vote are under that.": "ما نبنيه يأتي أولاً. الأفكار التي لا تزال بحاجة إلى تصويت موجودة تحت ذلك."
 }

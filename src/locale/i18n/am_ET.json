@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "ሌላ ማስመጣት እየሄደ ነው። እባክዎ እንደገና ሞክሩ።",
   "ChurchCRM is getting ready": "ChurchCRM እየተዘጋጀ ነው",
   "No history for this pledge or payment": "ለዚህ ቃል ኪዳን ወይም ክፍያ ምንም ታሪክ የለም",
-  "This takes a moment. This page will continue on its own.": "ይህ ትንሽ ጊዜ ይወስዳል። ይህ ገጽ በራሱ ይቀጥላል።"
+  "This takes a moment. This page will continue on its own.": "ይህ ትንሽ ጊዜ ይወስዳል። ይህ ገጽ በራሱ ይቀጥላል።",
+  "%1$s must be text of at most %2$d characters.": "%1$s ቢበዛ %2$d ፍደሎች የሆነ ጽሑፍ መሆን አለበት።",
+  "%s must be true or false.": "%s እውነት ወይም ሐሰት መሆን አለበት።",
+  "Choose a valid time zone.": "ትክክለኛ አለማቀፋዊ የጊዜ ክልል ይምረጡ።",
+  "Enter a place name.": "የቦታ ስም ያስገቡ።",
+  "Help us choose what's next": "ቀጣዩን እንድንመርጥ ይርዱን",
+  "See the work": "ሥራውን ይመልከቱ",
+  "Selected for build": "ለግንባታ የተመረጠ",
+  "Send the place fields as an object.": "የቦታ መስኮቹን እንደ አንድ ነገር ይላኩ።",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "በ %d መዝገቦች ጥቅም ላይ ውሏል። ይልቁንስ ያቁሙት፣ ወይም መጀመሪያ እንደገና ይሰጡዋቸው።",
+  "User must have Manage places permission": "ተጠቃሚው ቦታዎችን የማስተዳደር ፍቃድ ሊኖረው ይገባል",
+  "What we are building comes first. Ideas that still need a vote are under that.": "እየገነባን ያለነው መጀመሪያ ይመጣል። አሁንም ድምጽ የሚያስፈልጋቸው ሀሳቦች ከዚያ በታች ናቸው።"
 }
