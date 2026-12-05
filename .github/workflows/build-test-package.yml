@@ -115,6 +115,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      packages: read
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
@@ -184,18 +185,17 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    - name: Build Docker image
-      # Quick CI stays on PHP 8.4 though the Dockerfile default is 8.5: digest-pinned, no drift.
+    # Quick CI stays on PHP 8.4. `ensure` pulls the prebuilt image from GHCR
+    # and only compiles it on a miss (e.g. a Dockerfile change not yet published).
+    - name: Pull or build CI test image
       env:
-        PHP_IMAGE: php:8.4.27-apache-trixie@sha256:a0b75cee7023ba2c127138dcad2ecc6ec7e09435534645e70450f29f24ea2a5a
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
       run: |
-        docker build --target test \
-          --build-arg PHP_VERSION=8.4 \
-          --build-arg PHP_IMAGE="$PHP_IMAGE" \
-          -t churchcrm/crm:php8.4-test \
-          -f docker/Dockerfile.churchcrm-apache-php8 docker/
-        docker save churchcrm/crm:php8.4-test | gzip > temp/docker-image-8.4.tar.gz
-        echo "Saved: $(du -h temp/docker-image-8.4.tar.gz | cut -f1)"
+        mkdir -p temp
+        bash scripts/ci/ci-test-image.sh ensure "8.4"
+        docker save "churchcrm/crm:php8.4-test" | gzip > "temp/docker-image-8.4.tar.gz"
+        echo "Saved: $(du -h "temp/docker-image-8.4.tar.gz" | cut -f1)"
 
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
