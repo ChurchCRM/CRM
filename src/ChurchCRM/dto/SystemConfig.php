@@ -196,6 +196,7 @@ class   SystemConfig
             'sChurchPhone'                         => new ConfigItem('sChurchPhone', 'text', '', ''),
             'sChurchEmail'                         => new ConfigItem('sChurchEmail', 'text', '', ''),
             
+            'sGivingStatementMode'                 => new ConfigItem('sGivingStatementMode', 'choice', 'household', gettext('Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.'), '', '{"Choices":["Household:household","Individual:individual","Both:both"]}'),
             'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', 'This letter shows our record of your payments for', gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
             'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', 'Thank you for your help in making a difference. We greatly appreciate your gift!', gettext('Thank-you paragraph of the giving statement.'), '', '', false),
             'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
@@ -246,6 +247,7 @@ class   SystemConfig
             'bPortalDeveloperMode'                 => new ConfigItem('bPortalDeveloperMode', 'boolean', '0', gettext('Turn off the Member Portal template cache and print the name of each template in an HTML comment. For theme designers; leave off in normal use.')),
             'bPortalShowVolunteer'                 => new ConfigItem('bPortalShowVolunteer', 'boolean', '1', gettext('Show volunteering and team pages in the Member Portal.')),
             'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext('Let members change their own and their family members\' birthdays in the Member Portal.')),
+            'bPortalShowGiving'                    => new ConfigItem('bPortalShowGiving', 'boolean', '0', gettext('Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.')),
             // The calendars the Member Portal shows, as a JSON list of
             // {"type":"calendar"|"system","id":<int>} entries — church and
             // ministry calendars by `calendars.calendar_id`, system calendars

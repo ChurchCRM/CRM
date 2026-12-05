@@ -73,6 +73,7 @@
             <th>{{ gettext('Date') }}</th>
             <th>{{ gettext('Fund') }}</th>
             <th>{{ gettext('Method') }}</th>
+            {% if family.show_given_by %}<th>{{ gettext('Given by') }}</th>{% endif %}
             <th class="right">{{ gettext('Amount') }}</th>
           </tr>
         </thead>
@@ -82,6 +83,7 @@
               <td>{{ gift.date }}</td>
               <td>{{ gift.fund }}</td>
               <td>{{ gift.method }}</td>
+              {% if family.show_given_by %}<td>{{ gift.given_by }}</td>{% endif %}
               <td class="right">{{ gift.amount }}</td>
             </tr>
           {% endfor %}
