@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -14,11 +15,12 @@ $escape = InputUtils::escapeHTML(...);
 $attr = InputUtils::escapeAttribute(...);
 $draft ??= [];
 $step = isset($summary) ? 7 : $step;
+$importSource = ImportSourceProfiles::resolve($draft['source'] ?? null);
 $types = FinanceImportCsv::types();
 $headings = [
     1 => gettext('What are you bringing over?'),
     2 => gettext('Upload CSV'),
-    3 => gettext('Map columns'),
+    3 => gettext('Check the Column Matches'),
     4 => gettext('Match families'),
     5 => gettext('Map funds'),
     6 => gettext('Preview import'),
@@ -100,7 +102,7 @@ $revision = $draft['revision'] ?? '';
                         </fieldset>
                         <?php break;
                     case 2: ?>
-                        <p><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                        <?php require __DIR__ . '/import-source-select.php'; ?>
                         <?php if ($draft['mode'] !== 'Pledge'): ?>
                             <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
                         <?php endif; ?>
@@ -122,7 +124,8 @@ $revision = $draft['revision'] ?? '';
                         <?php endif; ?>
                         <?php break;
                     case 3: ?>
-                        <p><?= gettext('Choose the source column for each ChurchCRM field. You can leave optional fields unmapped.') ?></p>
+                        <p><strong id="finance-import-source-name"><?= $escape(ImportSourceProfiles::options()[$importSource]) ?></strong></p>
+                        <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
                         <div class="row mb-3">
                             <label for="finance-date-order" class="col-md-4 col-form-label"><?= gettext('Source Date Order') ?></label>
                             <div class="col-md-8">
@@ -134,20 +137,9 @@ $revision = $draft['revision'] ?? '';
                                 <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
                             </div>
                         </div>
-                        <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required, $aliases]): ?>
-                            <?php
-                            $selected = $draft['mapping'][$key] ?? null;
-                            $selected = is_string($selected) ? $selected : null;
-                            if ($selected === null) {
-                                $headers = array_map(mb_strtolower(...), $draft['csv']['headers']);
-                                foreach ($aliases as $alias) {
-                                    $selected = array_search(mb_strtolower($alias), $headers, true);
-                                    if ($selected !== false) {
-                                        break;
-                                    }
-                                }
-                            }
-                            ?>
+                        <?php $suggested = FinanceImportCsv::suggestMapping($draft['csv']['headers'], $draft['mode'], $importSource); ?>
+                        <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required]): ?>
+                            <?php $selected = $draft['mapping'][$key] ?? $suggested[$key] ?? null; ?>
                             <div class="row mb-3">
                                 <label for="finance-map-<?= $key ?>" class="col-md-4 col-form-label <?= $required ? 'required' : '' ?>"><?= $label ?></label>
                                 <div class="col-md-8">
@@ -155,7 +147,7 @@ $revision = $draft['revision'] ?? '';
                                             aria-describedby="finance-help-<?= $key ?>" <?= $required ? 'required' : '' ?>>
                                         <option value=""><?= $required ? gettext('Choose a column') : gettext('Unmapped') ?></option>
                                         <?php foreach ($draft['csv']['headers'] as $index => $header): ?>
-                                            <option value="<?= $index ?>" <?= $selected !== false && (string) $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
+                                            <option value="<?= $index ?>" <?= $selected === $index || $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
                                         <?php endforeach; ?>
                                     </select>
                                     <div class="form-text" id="finance-help-<?= $key ?>"><?= $hint ?></div>
