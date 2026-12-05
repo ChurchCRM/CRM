@@ -129,9 +129,8 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
-        if ($isDatabaseEmpty) {
-            self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
-        }
+        $schemaInstalled = $isDatabaseEmpty
+            && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
         self::initSession();
         
         // Initialize SystemConfig with database values only once during bootstrap
@@ -240,6 +239,10 @@ class Bootstrapper
         }
 
         TelemetryService::syncLifecycle();
+
+        if ($schemaInstalled) {
+            TelemetryService::captureSchemaInstalled($installedByWizard);
+        }
 
         LoggerUtils::resetAppLoggerLevel();
 
@@ -495,16 +498,20 @@ class Bootstrapper
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
-    private static function installIntoEmptyDatabase(?string $setupLocale): void
+    /** True when this request installed the schema. */
+    private static function installIntoEmptyDatabase(?string $setupLocale): bool
     {
         if (!SchemaRebuildLock::acquire()) {
             self::gettingReady();
         }
         try {
             // Another request may have finished the install since the first look.
-            if (self::isDatabaseEmpty()) {
-                self::installChurchCRMSchema($setupLocale);
+            if (!self::isDatabaseEmpty()) {
+                return false;
             }
+            self::installChurchCRMSchema($setupLocale);
+
+            return true;
         } catch (\Throwable $e) {
             TelemetryService::captureInstallFailure($e instanceof SQLImportException ? 'schema_import_failed' : 'other');
             throw $e;

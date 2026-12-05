@@ -43,6 +43,13 @@ runs:
       shell: bash
       run: npm run marketing:install
 
+    - name: Pull or build the CI test image
+      shell: bash
+      env:
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
+      run: bash scripts/ci/ci-test-image.sh pull-compose 8.5
+
     - name: Capture ${{ inputs.locale }}
       shell: bash
       env:

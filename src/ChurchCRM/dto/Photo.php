@@ -28,6 +28,13 @@ class Photo
     // HTTP cache duration for photo responses (in seconds)
     public const CACHE_DURATION_SECONDS = 7200; // 2 hours
 
+    // Outcomes of adoptGuidName()
+    public const RENAME_MIGRATED = 'migrated';
+    public const RENAME_ALREADY_MIGRATED = 'alreadyMigrated';
+    public const RENAME_NO_PHOTO = 'noPhoto';
+    public const RENAME_NO_GUID = 'noGuid';
+    public const RENAME_FAILED = 'failed';
+
     private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
     private string $photoType;
@@ -51,7 +58,7 @@ class Photo
         $this->findUploadedPhoto();
     }
 
-    private static function isGuid(?string $guid): bool
+    public static function isGuid(?string $guid): bool
     {
         return $guid !== null && preg_match(self::GUID_PATTERN, $guid) === 1;
     }
@@ -182,42 +189,62 @@ class Photo
      */
     private function adoptLegacyName(): void
     {
-        if ($this->guid === null || $this->photoURI === null || !is_file($this->photoURI)) {
-            return;
+        if ($this->adoptGuidName() === self::RENAME_MIGRATED) {
+            LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
+                'type' => $this->photoType,
+                'id' => $this->id,
+            ]);
+        }
+    }
+
+    /**
+     * Moves this record's photo from the legacy {id}.ext name to {guid}.ext: copy, verify the
+     * copy's size and SHA-256 hash, then remove the old file. The old file is never removed
+     * before the copy is verified, so a failure leaves the photo on its legacy name, where the
+     * legacy fallback still finds it. Safe to call again on a photo that was already moved.
+     *
+     * @return string one of the RENAME_* constants
+     */
+    public function adoptGuidName(): string
+    {
+        if ($this->guid === null) {
+            return self::RENAME_NO_GUID;
+        }
+        if ($this->photoURI === null || !is_file($this->photoURI)) {
+            return self::RENAME_NO_PHOTO;
         }
 
         $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
         $legacyPrefix = $directory . $this->id . '.';
         if (!str_starts_with($this->photoURI, $legacyPrefix)) {
+            // The photo is already on its GUID name; a leftover legacy copy is stale.
             $this->removeLegacyFiles();
 
-            return;
+            return self::RENAME_ALREADY_MIGRATED;
         }
 
         $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
         if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
-            return;
+            return self::RENAME_FAILED;
         }
 
         $target = $directory . $this->guid . '.' . $extension;
         $legacy = $this->photoURI;
         if (!is_file($target) && !$this->copyVerified($legacy, $target)) {
-            return;
+            return self::RENAME_FAILED;
         }
         if (!is_file($target)) {
-            return;
+            return self::RENAME_FAILED;
         }
 
         if (is_file($legacy) && !unlink($legacy)) {
-            return;
+            return self::RENAME_FAILED;
         }
         $this->photoURI = $target;
         $this->hasUploadedPhoto = true;
         $this->removeLegacyFiles();
-        LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
-            'type' => $this->photoType,
-            'id' => $this->id,
-        ]);
+
+        return self::RENAME_MIGRATED;
     }
 
     private function copyVerified(string $source, string $target): bool
