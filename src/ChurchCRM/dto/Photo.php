@@ -263,10 +263,22 @@ class Photo
         }
 
         // Publish the verified copy without replacing a GUID photo that appeared during the copy.
-        $published = self::samePhotoBytes($source, $temporary) && link($temporary, $target);
-        unlink($temporary);
+        $published = self::samePhotoBytes($source, $temporary) && self::publishCopy($temporary, $target);
+        if (is_file($temporary)) {
+            unlink($temporary);
+        }
 
         return $published;
+    }
+
+    private static function publishCopy(string $temporary, string $target): bool
+    {
+        // Shared hosts can disable link(), and some filesystems have no hard links.
+        if (function_exists('link') && @link($temporary, $target)) {
+            return true;
+        }
+
+        return !file_exists($target) && rename($temporary, $target);
     }
 
     private static function samePhotoBytes(string $source, string $target): bool
