@@ -20,6 +20,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupImportService;
 use ChurchCRM\Service\GroupRosterImportService;
+use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
@@ -331,7 +332,7 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
  * @param array<int, string>       $assignments property_pro.pro_ID => raw CSV value
  * @param array<int, string|null>  $promptMap   property_pro.pro_ID => pro_Prompt text (null/empty means promptless)
  */
-function writeProperties(ConnectionInterface $con, int $recordId, array $assignments, array $promptMap): void
+function writeProperties(ConnectionInterface $con, int $recordId, array $assignments, array $promptMap, int $batchId): void
 {
     foreach ($assignments as $proId => $raw) {
         $prompt = $promptMap[$proId] ?? '';
@@ -366,6 +367,7 @@ function writeProperties(ConnectionInterface $con, int $recordId, array $assignm
         $rp->setPropertyId($proId);
         $rp->setRecordId($recordId);
         $rp->setPropertyValue($valueToStore);
+        $rp->setImportBatchId($batchId);
         $rp->save($con);
     }
 }
@@ -674,7 +676,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         $upload->moveTo($tmpPath);
-        $_SESSION['csv_import_tokens'][$token] = $mode;
+        $_SESSION['csv_import_tokens'][$token] = ['mode' => $mode, 'filename' => $upload->getClientFilename()];
 
         // Parse headers and grab first data row as sample. League\Csv throws
         // SyntaxError when the header row has duplicate column names (common
@@ -806,7 +808,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $body = (array) $request->getParsedBody();
         $token = $body['token'] ?? '';
         $mapping = (array) ($body['mapping'] ?? []);
-        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token] ?? '') !== 'csv' ||
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token]['mode'] ?? '') !== 'csv' ||
             !is_file(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv')) {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
@@ -833,7 +835,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
     $processRoster = function (Request $request, Response $response, array $args): Response {
         $body = (array) $request->getParsedBody();
         $token = $body['token'] ?? '';
-        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token] ?? '') !== 'roster') {
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || ($_SESSION['csv_import_tokens'][$token]['mode'] ?? '') !== 'roster') {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
@@ -870,7 +872,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if (($_SESSION['csv_group_previews'][$token] ?? '') !== $previewKey) {
                 throw new DomainException(gettext('Review the group import preview before importing.'));
             }
-            $summary = $roster->execute($plan);
+            $batchId = ImportBatchService::start($_SESSION['csv_import_tokens'][$token]['filename'], $con);
+            $summary = $roster->execute($plan, $batchId);
+            ImportBatchService::finish($batchId, $con);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
@@ -954,7 +958,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
 
-        if (($_SESSION['csv_import_tokens'][$token] ?? '') !== 'csv') {
+        if (($_SESSION['csv_import_tokens'][$token]['mode'] ?? '') !== 'csv') {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
@@ -1075,6 +1079,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $groupSummary = GroupImportService::summary($plan['unresolved']);
             }
+            $batchId = ImportBatchService::start($_SESSION['csv_import_tokens'][$token]['filename'], $con);
             $people = $withExternalIds && empty($plan['personMatches']) ? new ImportPersonMatcher($con) : null;
 
             foreach ($csv->getRecords() as $offset => $row) {
@@ -1133,7 +1138,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 // A person takes one row per file, so a repeated ID never overwrites the earlier row.
                 if ($personId !== null && ($externalId === '' || isset($writtenPersonIds[$personId]))) {
                     foreach ($placements as $key) {
-                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary, $batchId);
                     }
                     $skipped++;
                     continue;
@@ -1221,7 +1226,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         if ($externalFamilyId !== '') $family->setExternalId($externalFamilyId);
                         $family->setDateEntered(date('YmdHis'));
                         $family->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
-                        $family->save($con);
+                        $family->setImportBatchId($batchId)->save($con);
                         $familyCache[$familyKey] = $family;
                         $createdFamilyIds[$family->getId()] = true;
 
@@ -1253,7 +1258,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         writeCustomFields($con, 'family_custom', 'fam_ID', $family->getId(), $familyCustoms, $familyCustomTypes);
                     }
                     if (!empty($familyProps)) {
-                        writeProperties($con, $family->getId(), $familyProps, $familyPropPrompts);
+                        writeProperties($con, $family->getId(), $familyProps, $familyPropPrompts, $batchId);
                     }
                 }
 
@@ -1371,7 +1376,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if ($isNew) {
                     $person->setDateEntered(date('YmdHis'));
                     $person->setEnteredBy($actor->getId());
-                    $person->save($con);
+                    $person->setImportBatchId($batchId)->save($con);
                 } elseif ($person->isModified()) {
                     $person->setDateLastEdited(new DateTime());
                     $person->setEditedBy($actor->getId());
@@ -1382,7 +1387,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $peopleCreated[$line] = $person->getId();
                 }
                 foreach ($placements as $key) {
-                    $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary, $batchId);
                 }
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
@@ -1395,7 +1400,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     );
                 }
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
-                writeProperties($con, $person->getId(), $personProps, $personPropPrompts);
+                writeProperties($con, $person->getId(), $personProps, $personPropPrompts, $batchId);
                 if (!$isNew) {
                     $updated++;
                     continue;
@@ -1414,6 +1419,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $imported++;
             }
 
+            ImportBatchService::finish($batchId, $con);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);

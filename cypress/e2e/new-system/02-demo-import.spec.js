@@ -459,7 +459,7 @@ describe('02 - Demo Data Import', () => {
             });
         });
 
-        it('reports varied congregation and class attendance and leaves upcoming rosters open', () => {
+        it('reports varied attendance and removes the attendance batch while preserving its events', () => {
             cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
                 calendarEvents(calendars, 'Church Events').then((events) => {
                     const today = eventDay(events.find(({ Title }) => Title === 'Midday Prayer Meeting'));
@@ -481,6 +481,15 @@ describe('02 - Demo Data Import', () => {
                             expect(stats.total).to.be.greaterThan(0);
                             expect(stats.checkedIn).to.equal(0);
                         });
+
+                        cy.visit('/admin/import/batches');
+                        cy.contains('#importBatches tbody th', 'events.csv').closest('tr').contains('Review Batch').click();
+                        cy.get('#importBatchRemovalCounts [data-kind="attendance"]').should(($count) => {
+                            expect(Number($count.text())).to.be.greaterThan(0);
+                        });
+                        cy.contains('button', 'Remove Import Batch').click();
+                        cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
+                        cy.request(`/api/events/${past.Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
                     });
                 });
             });
