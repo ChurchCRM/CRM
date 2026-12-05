@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { deactivateFamilyOnly, reactivateFamilyOnly } from "../../../support/people-status-fixtures";
+
 // Event type 3 "Other" has no seed events in 2001, so every count below is exact.
 const EVENT_TYPE = 3;
 const CHURCH_SERVICE_TYPE = 1;
@@ -166,6 +168,41 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [ONCE, NEVER]);
         cy.get("#attendanceChart .apexcharts-bar-area").should(($bars) => {
             expect([...$bars].map((bar) => bar.getAttribute("val"))).to.deep.equal(["0", "4", "2", "1", "1"]);
+        });
+    });
+
+    it("shows only the rows below the threshold, keeping the totals and the exports in step", () => {
+        runReport({ groupId });
+        cy.get("#belowOnly").check();
+        cy.get("#runReport").click();
+        cy.location("search").should("include", "belowOnly=1");
+
+        cy.get("#belowOnly").should("be.checked");
+        cy.get("#reportResults tbody tr[data-person-id]").should("have.length", 2);
+        belowThreshold().should("deep.equal", [ONCE, NEVER]);
+        cy.get("#resultCount").should("have.text", "2");
+        cy.get("#attendanceAttendedOnce").should("have.text", "3 / 4");
+        cy.get("#attendanceAverage").should("have.text", "44%");
+        cy.get('#labelsForm input[name="belowOnly"]').should("have.value", "1");
+        cy.get("#downloadCsv")
+            .invoke("prop", "href")
+            .then((href) => cy.request(href))
+            .then(({ body }) => {
+                expect(body.trim().split(/\r?\n/)).to.have.length(3);
+            });
+    });
+
+    it("marks the people whose family is inactive", () => {
+        api("GET", `/api/person/${NEVER}`).then(({ body }) => {
+            const familyId = body.FamId;
+            deactivateFamilyOnly(familyId);
+            runReport({ groupId });
+
+            row(NEVER).find(".inactive-family").should("be.visible");
+            cy.get("#inactiveFamilyNotice").should("be.visible");
+            reactivateFamilyOnly(familyId);
+            cy.reload();
+            row(NEVER).find(".inactive-family").should("not.exist");
         });
     });
 
