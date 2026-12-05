@@ -25,6 +25,10 @@ final class PersonDeletionService
         if ($blockedReason !== null) {
             throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
         }
+        $givingReason = GivingAttributionService::deletionBlockedReason((int) $person->getId());
+        if ($givingReason !== null) {
+            throw new PersonDeletionBlockedException($givingReason);
+        }
 
         $personId = (int) $person->getId();
         $familyId = (int) $person->getFamId();
