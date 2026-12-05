@@ -38,8 +38,10 @@ try {
     $connection->exec("INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES ('7.8.8', NOW(), NOW())");
 
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
-    Assert::contains('7.8.8', $manifest['current']['versions']);
-    Assert::contains($upgradePath, $manifest['current']['scripts']);
+    $from788 = array_values(array_filter($manifest, static fn (array $block): bool => in_array('7.8.8', $block['versions'], true)));
+    Assert::count(1, $from788);
+    Assert::same('7.9.0', $from788[0]['dbVersion']);
+    Assert::contains($upgradePath, $from788[0]['scripts']);
 
     $connection->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName) VALUES (2, 'teacher')");
     $setDates = $connection->prepare('UPDATE user_usr SET ' . implode(', ', array_map(static fn (string $c): string => "$c = ?", array_keys($columns))) . ' WHERE usr_per_ID = ?');
