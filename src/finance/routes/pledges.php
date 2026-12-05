@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\FamilyPledgeSummaryService;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -94,7 +95,9 @@ $app->group('/pledge', function (RouteCollectorProxy $group): void {
 
     /**
      * Pledge/Payment editor — create mode.
-     * GET /finance/pledge/new[?type=Pledge|Payment][&depositId=N][&familyId=N]
+     * GET /finance/pledge/new[?type=Pledge|Payment][&depositId=N][&familyId=N | &personId=N]
+     * personId starts on that person's family with the gift credited to them (their family alone
+     * when gifts are not credited to people).
      */
     $group->get('/new', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -103,6 +106,13 @@ $app->group('/pledge', function (RouteCollectorProxy $group): void {
         $type = isset($queryParams['type']) && $queryParams['type'] === 'Pledge' ? 'Pledge' : 'Payment';
         $depositId = isset($queryParams['depositId']) ? (int) $queryParams['depositId'] : 0;
         $familyId = isset($queryParams['familyId']) ? (int) $queryParams['familyId'] : 0;
+        $giver = isset($queryParams['personId']) ? PersonQuery::create()->findPk((int) $queryParams['personId']) : null;
+        if ($giver !== null && !empty($giver->getFamId())) {
+            $familyId = (int) $giver->getFamId();
+        }
+        if (!SystemConfig::getBooleanValue('bFinanceShowGivenBy')) {
+            $giver = null;
+        }
         $linkBack = RedirectUtils::getLinkBackFromRequest('');
 
         // Active donation funds
@@ -155,7 +165,7 @@ $app->group('/pledge', function (RouteCollectorProxy $group): void {
             'currentFyId'        => $currentFyId,
             'enableNonDeductible' => $enableNonDeductible,
             'isEdit'             => false,
-            'pledge'             => null,
+            'pledge'             => $giver === null ? null : ['personId' => (int) $giver->getId(), 'personName' => $giver->getFullName()],
             'linkBack'           => $linkBack,
         ];
 
