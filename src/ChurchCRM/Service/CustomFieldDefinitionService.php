@@ -48,13 +48,16 @@ class CustomFieldDefinitionService
     }
 
     /**
-     * Adds a person custom field and its value column. A custom drop-down field also gets a
+     * Adds a person or family custom field and its value column. A custom drop-down field also gets a
      * new list with one example option. An unknown type adds nothing.
+     *
+     * @param string $recordType 'person' or 'family'
      *
      * @return string|null why the name was refused
      */
-    public function addPersonField(string $name, int $typeId, int $fieldSecurity): ?string
+    public function addField(string $recordType, string $name, int $typeId, int $fieldSecurity): ?string
     {
+        $isPerson = $this->isPerson($recordType);
         $name = InputUtils::sanitizeText($name);
         if ($name === '') {
             return gettext('You must enter a name');
@@ -62,19 +65,22 @@ class CustomFieldDefinitionService
         if (!isset(CustomFieldService::COLUMN_TYPES[$typeId])) {
             return null;
         }
-        if (PersonCustomMasterQuery::create()->filterByName($name)->count() > 0) {
+        if ($this->queryFor($recordType)->filterByName($name)->count() > 0) {
             return gettext('That field name already exists.');
         }
 
         $customFieldService = new CustomFieldService();
-        ['column' => $column, 'order' => $order] = $customFieldService->getNextFieldColumn(PersonCustomTableMap::TABLE_NAME);
-        $customFieldService->addFieldColumn(PersonCustomTableMap::TABLE_NAME, $column, $typeId);
+        $valuesTable = $isPerson ? PersonCustomTableMap::TABLE_NAME : FamilyCustomTableMap::TABLE_NAME;
+        ['column' => $column, 'order' => $order] = $customFieldService->getNextFieldColumn($valuesTable);
+        $customFieldService->addFieldColumn($valuesTable, $column, $typeId);
 
-        (new PersonCustomMaster())
+        $listId = $typeId === self::CUSTOM_LIST_TYPE_ID ? $this->createOptionList() : null;
+        $definition = $isPerson
+            ? (new PersonCustomMaster())->setId($column)->setSpecial($listId)
+            : (new FamilyCustomMaster())->setField($column)->setCustomSpecial($listId);
+        $definition
             ->setOrder($order)
-            ->setId($column)
             ->setName($name)
-            ->setSpecial($typeId === self::CUSTOM_LIST_TYPE_ID ? $this->createOptionList() : null)
             ->setFieldSecurity($fieldSecurity)
             ->setTypeId($typeId)
             ->save();
@@ -83,19 +89,20 @@ class CustomFieldDefinitionService
     }
 
     /**
-     * Saves the name, security option and group of the submitted person custom fields.
+     * Saves the name, security option and group of the submitted person or family custom fields.
      * Nothing is saved when any of them is refused.
      *
-     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
+     * @param string                                                                $recordType 'person' or 'family'
+     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted  keyed by field id
      *
      * @return array<string, array{name?: string, special?: string}> errors keyed by field id
      */
-    public function savePersonFields(array $submitted): array
+    public function saveFields(string $recordType, array $submitted): array
     {
         $changes = [];
         $errors = [];
-        foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $field) {
-            $id = $field->getId();
+        foreach ($this->queryFor($recordType)->orderByOrder()->find() as $field) {
+            $id = (string) $field->getPrimaryKey();
             if (!isset($submitted[$id])) {
                 continue;
             }
@@ -117,7 +124,11 @@ class CustomFieldDefinitionService
         foreach ($changes as [$field, $values]) {
             $field->setName($values['name'])->setFieldSecurity($values['fieldSecurity']);
             if (isset($values['special'])) {
-                $field->setSpecial($values['special']);
+                if ($field instanceof PersonCustomMaster) {
+                    $field->setSpecial($values['special']);
+                } else {
+                    $field->setCustomSpecial($values['special']);
+                }
             }
             $field->save();
         }
@@ -240,6 +251,22 @@ class CustomFieldDefinitionService
         foreach ($laterFields as $laterField) {
             $laterField->setOrder((int) $laterField->getOrder() - 1)->save($connection);
         }
+    }
+
+    private function isPerson(string $recordType): bool
+    {
+        return match ($recordType) {
+            'person' => true,
+            'family' => false,
+            default => throw new \InvalidArgumentException('Unknown custom field record type: ' . $recordType),
+        };
+    }
+
+    private function queryFor(string $recordType): PersonCustomMasterQuery|FamilyCustomMasterQuery
+    {
+        return $this->isPerson($recordType)
+            ? PersonCustomMasterQuery::create()
+            : FamilyCustomMasterQuery::create();
     }
 
     private function createOptionList(): int

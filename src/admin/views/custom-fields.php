@@ -13,8 +13,8 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
     }
 };
 ?>
-<form method="post" action="<?= InputUtils::escapeAttribute($sRootPath . '/admin/people/custom-fields') ?>" data-custom-field-type="person">
-    <?= CSRFUtils::getTokenInputField('person_custom_fields') ?>
+<form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" data-custom-field-type="<?= InputUtils::escapeAttribute($recordType) ?>">
+    <?= CSRFUtils::getTokenInputField($recordType . '_custom_fields') ?>
     <div class="card mb-4">
         <div class="card-status-top bg-success"></div>
         <div class="card-header">
@@ -59,7 +59,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
     <?php if ($fields === []) : ?>
         <div class="alert alert-info" role="alert">
             <i class="fa-solid fa-circle-info"></i>
-            <?= gettext('No custom person fields have been added yet') ?>
+            <?= InputUtils::escapeHTML($emptyText) ?>
         </div>
     <?php else : ?>
         <div class="alert alert-info" role="alert">
@@ -77,7 +77,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
             <div class="card-header d-flex align-items-center">
                 <h5 class="mb-0">
                     <i class="fa-solid fa-list me-2"></i>
-                    <?= gettext('Existing Custom Person Fields') ?>
+                    <?= InputUtils::escapeHTML($existingTitle) ?>
                 </h5>
                 <span class="badge bg-info text-white ms-auto"><?= count($fields) ?> <?= gettext('fields') ?></span>
             </div>
@@ -122,7 +122,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                     <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['special']) ?></small>
                                 <?php endif; ?>
                             <?php elseif ($field['typeId'] === 12) : ?>
-                                <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=custom&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>
+                                <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=' . $listMode . '&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>
                             <?php endif; ?>
                         </td>
                         <td>
