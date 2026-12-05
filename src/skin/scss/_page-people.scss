@@ -124,3 +124,10 @@
   font-size: 3rem;
   color: var(--tblr-muted);
 }
+
+// Custom person/family field editors: the table scrolls inside its card on a phone,
+// so inputs keep a usable width instead of shrinking to fit.
+.custom-fields-table {
+  input[type="text"] { min-width: 10rem; }
+  select { min-width: 9rem; }
+}
