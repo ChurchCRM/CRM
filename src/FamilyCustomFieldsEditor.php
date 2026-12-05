@@ -180,16 +180,30 @@ if (isset($_POST['SaveChanges'])) {
 
 function GetSecurityList($aSecGrp, $fld_name, $currOpt = 'bAll')
 {
-    $sOptList = '<select name="' . $fld_name . '" class="form-select form-select-sm">';
+    $securityLabels = [
+        'bAll' => gettext('All Users'),
+        'bAdmin' => gettext('Administrator'),
+        'bAddRecords' => gettext('Add Records'),
+        'bEditRecords' => gettext('Edit Records'),
+        'bDeleteRecords' => gettext('Delete Records'),
+        'bManageGroups' => gettext('Manage Groups and Roles'),
+        'bFinance' => gettext('Manage Donations and Finance'),
+        'bNotes' => gettext('Notes'),
+        'bAddEvent' => gettext('Manage Events'),
+    ];
+
+    $sOptList = '<select name="' . InputUtils::escapeAttribute($fld_name) . '" class="form-select form-select-sm">';
     $grp_Count = count($aSecGrp);
 
     for ($i = 0; $i < $grp_Count; $i++) {
         $aAryRow = $aSecGrp[$i];
-        $sOptList .= '<option value="' . $aAryRow['lst_OptionID'] . '"';
-        if ($aAryRow['lst_OptionName'] == $currOpt) {
+        $optionName = $aAryRow['lst_OptionName'];
+        $label = $securityLabels[$optionName] ?? $optionName;
+        $sOptList .= '<option value="' . InputUtils::escapeAttribute((string) $aAryRow['lst_OptionID']) . '"';
+        if ($optionName === $currOpt) {
             $sOptList .= ' selected';
         }
-        $sOptList .= '>' . $aAryRow['lst_OptionName'] ."</option>\n";
+        $sOptList .= '>' . InputUtils::escapeHTML($label) . "</option>\n";
     }
     $sOptList .= '</select>';
 
