@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Mtu aliyechaguliwa hapapatikana. Chagua mtu mwingine.",
   "Add people to groups from a CSV with one membership per row.": "Ongeza watu kwenye vikundi kutoka CSV yenye uanachama mmoja kwa kila safu.",
   "Ambiguous match. Row will be skipped.": "Ulinganisho wenye utata. Safu itarukwa.",
-  "Another group import is running. Please try again.": "Uingizaji mwingine wa kikundi unaendelea. Tafadhali jaribu tena.",
   "Back to Mapping": "Rudi kwenye Uoanishaji",
   "Back to People Matching": "Rudi kwenye Ulinganishaji wa Watu",
   "Bible Study": "Mafunzo ya Biblia",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Tumia Kitambulisho cha Nje cha Familia, namba ya bahasha ya ChurchCRM, au jina sahihi la familia.",
   "View Groups": "Tazama Vikundi",
   "{{name}} (CSV row {{row}})": "{{name}} (safu ya CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (Kitambulisho cha mtu {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (Kitambulisho cha mtu {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Ujenzi mwingine wa hifadhidata tayari unaendelea. Jaribu tena baada ya muda mfupi.",
+  "Another import is running. Please try again.": "Uingizaji mwingine unaendelea. Tafadhali jaribu tena.",
+  "ChurchCRM is getting ready": "ChurchCRM inajiandaa",
+  "No history for this pledge or payment": "Hakuna historia ya ahadi hii au malipo haya",
+  "This takes a moment. This page will continue on its own.": "Hii inachukua muda mfupi. Ukurasa huu utaendelea wenyewe."
 }
