@@ -29,9 +29,6 @@ namespace ChurchCRM\Remote;
  * Changes go live to ALL installs on the next user login — no deploy needed.
  * The notifications TTL (default 300 s) controls how long previous fetch
  * results are cached in each session.
- *
- * See .agents/skills/churchcrm/plugin-security-scan.md for the full review
- * checklist required before adding a plugin to approved-plugins.json.
  * ─────────────────────────────────────────────────────────────────────
  */
 class CentralServices

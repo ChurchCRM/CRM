@@ -393,7 +393,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 $(document).ready(function() {
-    window.CRM.settingsPanel.init({
+    new window.CRM.SettingsPanel().init({
         container: '#upgradeSettingsPanel',
         title: <?= InputUtils::jsonEncodeForScript(gettext('Upgrade Settings')) ?>,
         icon: 'fa-solid fa-sliders',

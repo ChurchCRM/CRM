@@ -1,0 +1,23 @@
+{
+  "%1$s must be text of at most %2$d characters.": [
+    "src/ChurchCRM/Service/LocationService.php:161"
+  ],
+  "%s must be true or false.": [
+    "src/ChurchCRM/Service/LocationService.php:181"
+  ],
+  "Choose a valid time zone.": [
+    "src/ChurchCRM/Service/LocationService.php:174"
+  ],
+  "Enter a place name.": [
+    "src/ChurchCRM/Service/LocationService.php:168"
+  ],
+  "Send the place fields as an object.": [
+    "src/api/routes/locations.php:173"
+  ],
+  "Used by %d records. Deactivate it instead, or reassign them first.": [
+    "src/ChurchCRM/Service/LocationService.php:94"
+  ],
+  "User must have Manage places permission": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/ManagePlacesRoleAuthMiddleware.php:18"
+  ]
+}

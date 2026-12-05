@@ -313,7 +313,7 @@ Legend for **Decision**:
 | U5 | Toasts / inline notifications | `src/skin/js/notifier.js` `window.CRM.notify`, backed by Notyf | **Reuse** | Pass `type: "danger"` for errors (`"error"` is accepted as an alias). Default delay is 3000. |
 | U6 | Loading / empty / error / success states | `src/people/views/partials/attendance-tab.php` + `webpack/people/attendance-history.ts`; widget-level Tabler `.empty` block via `src/skin/js/MainDashboard.js` | **Reuse (copy the template)** | This is the best reference in the tree: `d-none` toggling, spinner re-shown at the start of each attempt, `loaded = false` in `catch` to enable retry, `finally` always hides the spinner, `data-i18n` JSON blob instead of an inline `<script>` (CSP-friendly). V2 screens copy this structure verbatim. |
 | U7 | Email composer (ad-hoc coordinator mail) | `webpack/common/email-composer.ts`; declarative `data-email-composer` / `data-email-endpoint` / `data-email-title` | **Reuse, through core** | V2 adds no email button of its own: the pool Group's and the Cart's *Email* already use the composer (§3.3.2). **This is `mailto:` handoff, capped at 50 recipients — it cannot be used for automated assignment mail.** |
-| U8 | Settings panel | `webpack/system-settings-panel.js`, `window.CRM.settingsPanel`; reference usage `src/groups/views/dashboard.php` | **Reuse** | Renders the `sVolunteerVersion` choice and `iVolunteerReminderLeadHours` number on the V2 dashboard, wrapped in `if ($isAdmin)`. Backing API is `GET\|POST /admin/api/system/config/{configName}` (`src/admin/routes/api/system/system-config.php`, admin-gated at). |
+| U8 | Settings panel | `webpack/system-settings-panel.js`, `window.CRM.SettingsPanel`; reference usage `src/groups/views/dashboard.php` | **Reuse** | Renders the `sVolunteerVersion` choice and `iVolunteerReminderLeadHours` number on the V2 dashboard, wrapped in `if ($isAdmin)`. Backing API is `GET\|POST /admin/api/system/config/{configName}` (`src/admin/routes/api/system/system-config.php`, admin-gated at). |
 | U9 | API fetch / escaping helpers | `webpack/api-utils.ts` (`fetchAPIJSON<T>`); `webpack/utils/escape-html.ts` (`escapeHtml`, `escapeAttribute`); jQuery-era twins at `CRMJSOM.js` | **Reuse** | Read `window.CRM.root` **lazily** — bundles execute before `Header.php` populates `window.CRM` (`api-utils.ts`). |
 | U10 | `window.CRM` TypeScript surface | `webpack/types/window.d.ts` (80 lines) | **Extend** | ~25 real members (`plugin`, `permissions`, `currency`, `cartManager`, `groups`, `render*ActionMenu`, `localesLoaded`, …) resolve only through the `[key: string]: unknown` catch-all at. Add the members V2 touches so V2's TypeScript is actually checked. Cheap, reusable. |
 | U11 | Page chrome | `ChurchCRM\view\PageHeader::breadcrumbs()` (`src/ChurchCRM/view/PageHeader.php`) and `::buttons()`; `sPageTitle`/`sPageSubtitle`/`aBreadcrumbs` args | **Reuse** | Mandatory per `code-standards.md` → "Unified Page Header Standard". Never emit a second `<h2>`/`.page-header` in page content. |
@@ -388,7 +388,7 @@ Legend for **Decision**:
 | S1 | V1/V2 rollout state | `ConfigItem` type `choice` (`src/ChurchCRM/dto/ConfigItem.php`); working four-state precedent `sTelemetryLevel` (`SystemConfig.php`, registered) | **Reuse** | `sVolunteerVersion` ∈ {`v1`,`v2`,`both`}, default `v2` (#10562). **No SQL needed on install or upgrade** (F27). Appendix B. |
 | S2 | Rollout enforcement middleware | `BaseAuthSettingMiddleware` (`src/ChurchCRM/Slim/Middleware/Request/Setting/BaseAuthSettingMiddleware.php`) | **Extend (new sibling, not a subclass)** | The base class only understands `getBooleanValue()` and returns an **empty body** with the reason in the HTTP reason-phrase. A choice-valued gate needs its own small middleware that returns proper JSON. §3.1. |
 | S3 | Reminder lead time | `ConfigItem` type `number`; `SystemConfig::getIntValue()` | **Reuse** | `iVolunteerReminderLeadHours`, default `48`. Appendix B. |
-| S4 | Admin settings surface | `window.CRM.settingsPanel` (U8) vs `src/SystemSettings.php` + `buildCategories()` | **Reuse the panel** | V2 settings are `ConfigItem`s in `buildConfigs()` surfaced through the settings panel on Admin → Ministry Settings (Appendix B). |
+| S4 | Admin settings surface | `window.CRM.SettingsPanel` (U8) vs `src/SystemSettings.php` + `buildCategories()` | **Reuse the panel** | V2 settings are `ConfigItem`s in `buildConfigs()` surfaced through the settings panel on Admin → Ministry Settings (Appendix B). |
 | B1 | New tables / migration | `orm/schema.xml` + `src/mysql/upgrade/X.Y.Z-*.sql` + `src/mysql/upgrade.json` + `src/mysql/install/Install.sql`; worked example `src/mysql/upgrade/7.6.4-pledge-denominations.sql` | **Reuse the conventions** | Name the script `7.8.0-volunteer-v2-*.sql` (D17, F29). `CREATE TABLE IF NOT EXISTS`, InnoDB, `utf8mb4_unicode_ci`, index names `_idx` / `_uidx`, a leading comment naming the issue. Checklist in Appendix A. |
 | B2 | Model generation | `cd src && composer run orm-gen` | **Reuse** | `npm run build:orm` runs the same composer script. `orm/propel.php` is copied from `orm/propel.php.dist` first. Appendix A. |
 | L1 | Localization (PHP) | `gettext()` / `ngettext()`; bootstrapped in `Bootstrapper.php` | **Reuse** | Use `gettext()`; colons go outside the call. `locale/messages.po` changes only through the locale workflow (`git-workflow.md`). |
@@ -2948,9 +2948,9 @@ Only three globs are wired into a Cypress config (F32):
 
 | Directory | Config | CI leg |
 |---|---|---|
-| `cypress/e2e/api/**/*.spec.js` | `docker.config.ts` | `test-root` / `test-subdir`, `test-type.name == api` |
+| `cypress/e2e/api/**/*.spec.js` | `docker.config.ts` | `test-api-root` (quick); `test-suite`, `api-shard-*` (full) |
 | `cypress/e2e/ui/**/*.spec.js` | `docker.config.ts` locally, `docker-ui.config.ts` in CI | `ui-shard-{0,1,2}`, PHP 8.4 |
-| `cypress/e2e/ui-admin/**/*.spec.js` | `docker-admin.config.ts` | `test-type.name == admin-ui` |
+| `cypress/e2e/ui-admin/**/*.spec.js` | `docker-admin.config.ts` | `test-admin-ui-root` (quick); `test-suite`, `admin-ui-shard-*` (full) |
 
 > V2 specs live under `cypress/e2e/api/private/...`, `cypress/e2e/ui/` or `cypress/e2e/ui-admin/`:
 > a directory no `specPattern` matches never runs, and `npm run lint` fails on one.
@@ -3045,7 +3045,7 @@ an emailed code (`cypress/support/member-session.js`); there are no self-service
 - `cy.request()` rotates the PHP session cookie and silently invalidates a cached `cy.session()`.
   The order is **API setup → `freshAdminLogin()` → UI assertions → teardown API calls**. API-only
   specs need no login at all.
-- `cy.intercept()` patterns must start `**/` — `test-subdir` runs the whole suite at `/churchcrm/`.
+- `cy.intercept()` patterns must start `**/` — the `test-suite` subdir cells run the whole suite at `/churchcrm/`.
 - `x-api-key` authenticates Slim MVC pages (`/event`, `/ministries`, `/v2`), so a pure `cy.request()`
   can assert their status codes — but **not** `/people/*` or any root `.php` page: those
   require `Include/PageInit.php`, whose `ensureAuthentication()` runs at file-load time before any
@@ -3328,7 +3328,7 @@ Follow this for every V2 migration PR (#9705, #9706's permission column, #9713's
    `VolunteerXQuery.php`, each extending its generated Base class. Put lifecycle enum constants and
    `isVisibleTo(User)` here. **No `pre*` authorization hooks** (A12).
 8. **Run the build**: `npm run build:php` (or `npm run build`), then `npm run lint`.
-9. **Verify the upgrade path**, not just the install path: the nightly workflow restores
+9. **Verify the upgrade path**, not just the install path: the full CI workflow restores
    `cypress/fixtures/upgrade/churchcrm-6.0.0.sql` and migrates forward. A V2 migration that only
    works on a fresh install will fail there.
 10. **Docs issue** — any user-visible field, route, setting or terminology change needs a sibling
@@ -3358,7 +3358,7 @@ The items are `ConfigItem`s in `SystemConfig::buildConfigs()`; `getVolunteerVers
 
 `sVolunteerVersion` is the only rollout flag; code that wants a boolean calls `User::isVolunteerV2Enabled()`.
 
-The six user-facing settings are surfaced through `window.CRM.settingsPanel` (U8) on **Admin →
+The six user-facing settings are surfaced through `window.CRM.SettingsPanel` (U8) on **Admin →
 Ministry Settings** (`src/admin/views/ministry-settings.php`), backed by
 `POST /admin/api/system/config/{name}`; the default event type is a choice of the active event
 types, its empty entry saying what it falls back to. None is in a `buildCategories()` category, so that page — which exists in every rollout state — is their one home. The panel

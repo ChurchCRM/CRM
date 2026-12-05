@@ -29,7 +29,9 @@ $container = Propel::getServiceContainer();
 
 try {
     $manager = new ConnectionManagerSingle('default');
-    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema . ';charset=utf8mb4', 'user' => $user, 'password' => $password]);
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema . ';charset=utf8mb4', 'user' => $user, 'password' => $password,
+        // The app drops this mode on every connection; MySQL enables it by default.
+        'settings' => ['queries' => ["SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"]]]);
     $container->setAdapterClass('default', 'mysql');
     $container->setConnectionManager($manager);
     $container->setDefaultDatasource('default');

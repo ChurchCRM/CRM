@@ -27,6 +27,7 @@ export default defineConfig({
     baseUrl: process.env.CYPRESS_BASE_URL || 'http://localhost:8081/',
     specPattern: ['cypress/e2e/new-system/**/*.spec.js'],
     setupNodeEvents(on, config) {
+      process.env.DATABASE_PORT ||= process.env.DATABASE_NEW_SYSTEM_PORT || '3308';
       if (process.env.SPLIT) {
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);

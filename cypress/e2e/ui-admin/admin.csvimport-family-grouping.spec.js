@@ -49,7 +49,7 @@ describe(
         });
 
         function importFixture() {
-            cy.visit("admin/import/csv");
+            cy.visit("admin/import/people");
             cy.get("#csvFile").selectFile("cypress/fixtures/family_grouping_import.csv", {
                 force: true,
             });

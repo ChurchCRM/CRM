@@ -61,6 +61,39 @@ describe("A pledge is never money on a deposit", () => {
         });
     });
 
+    it("refuses to move a pledge onto a deposit on update, and keeps the stored group", () => {
+        record("Pledge", 519).then((pledgeKey) => {
+            openDeposit("Pledge guard: update").then((depositId) => {
+                cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(pledgeKey)}`, body("Pledge", 600, depositId), 400).then((resp) => {
+                    expect(resp.body.message).to.equal("A pledge cannot be added to a deposit.");
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(pledgeKey)}`, null, 200).then((resp) => {
+                    expect(resp.body.pledgeOrPayment).to.equal("Pledge");
+                    expect(resp.body.depositId).to.equal(null);
+                    expect(resp.body.total).to.be.closeTo(519, 0.01);
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/pledges`, null, 200).its("body").should("have.length", 0);
+            });
+        });
+    });
+
+    it("finds a payment by check number and leaves out a pledge with the same number", () => {
+        const checkNo = String(800000000 + (Date.now() % 100000000));
+        const check = (type, amount, depositId, fields = {}) =>
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", { ...body(type, amount, depositId), iMethod: "CHECK", iCheckNo: checkNo, ...fields }, 200).then((resp) => {
+                createdKeys.push(resp.body.groupKey);
+            });
+        openDeposit("Pledge guard: check search").then((depositId) => {
+            check("Payment", 41, depositId);
+            check("Pledge", 520, null, { Date: "2024-06-04" });
+            cy.makePrivateAdminAPICall("GET", `/api/search/${checkNo}`, null, 200).then((resp) => {
+                const payments = resp.body.find((group) => group.text?.startsWith("Payments"));
+                expect(payments, "payment search results").to.not.equal(undefined);
+                expect(payments.children.map((result) => result.text)).to.deep.equal([`Check ${checkNo} on Deposit ${depositId}`]);
+            });
+        });
+    });
+
     it("leaves a legacy pledge on a deposit out of its total, fund totals, OFX, CSV and search", () => {
         openDeposit("Pledge guard: totals").then((depositId) => {
             record("Payment", 40, depositId);

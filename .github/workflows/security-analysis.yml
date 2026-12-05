@@ -1,31 +1,9 @@
-name: "Security: CodeQL & Semgrep"
+name: "Security: Semgrep"
 
+# Pull request and push scans run inside quick CI (build-test-package.yml,
+# Actions audit item 4). This workflow keeps the weekly full scan and manual
+# dispatches so master keeps a fresh result in the Security tab.
 on:
-  push:
-    branches: [master, develop]
-    paths:
-      - '**/*.php'
-      - '**/*.js'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.json'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.sql'
-  pull_request:
-    # ready_for_review included so a draft marked ready gets its first scan then;
-    # the jobs below skip drafts.
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [master]
-    paths:
-      - '**/*.php'
-      - '**/*.js'
-      - '**/*.ts'
-      - '**/*.tsx'
-      - '**/*.json'
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.sql'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -39,31 +17,7 @@ permissions:
   security-events: write
 
 jobs:
-  codeql-analysis:
-    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
-    name: 'CodeQL (JS/TS)'
-    timeout-minutes: 30
-    runs-on: ubuntu-24.04
-    env:
-      CODEQL_ACTION_FILE_COVERAGE_ON_PRS: 'true'
-    permissions:
-      security-events: write
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          languages: javascript-typescript
-          queries: security-extended
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          category: "/language:javascript-typescript"
-
+  # CodeQL runs through the repository's code scanning default setup.
   semgrep-analysis:
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     name: 'Semgrep (PHP/JS/Config)'

@@ -986,14 +986,16 @@ CREATE TABLE `locations` (
   `location_id` INT NOT NULL AUTO_INCREMENT,
   `location_typeId` INT NOT NULL,
   `location_name` VARCHAR(256) NOT NULL,
-  `location_address` VARCHAR(45) NOT NULL,
-  `location_city` VARCHAR(45) NOT NULL,
+  `location_address` VARCHAR(255) NOT NULL,
+  `location_city` VARCHAR(255) NOT NULL,
   `location_state` VARCHAR(45) NOT NULL,
   `location_zip` VARCHAR(45) NOT NULL,
   `location_country` VARCHAR(45) NOT NULL,
   `location_phone` VARCHAR(45) NULL,
-  `location_email` VARCHAR(45) NULL,
+  `location_email` VARCHAR(255) NULL,
   `location_timzezone` VARCHAR(45) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `show_address` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`location_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1695,6 +1697,20 @@ CREATE TABLE `role_audit_rau` (
   `rau_Detail`         text                           DEFAULT NULL,
   `rau_Time`           datetime              NOT NULL,
   PRIMARY KEY (`rau_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `finance_audit_faud` (
+  `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `faud_Date`       datetime            NOT NULL,
+  `faud_ActorPerId` int(11)             NOT NULL,
+  `faud_Action`     varchar(40)         NOT NULL,
+  `faud_EntityType` varchar(20)         NOT NULL,
+  `faud_EntityId`   varchar(64)         NOT NULL,
+  `faud_Before`     longtext            DEFAULT NULL,
+  `faud_After`      longtext            DEFAULT NULL,
+  PRIMARY KEY (`faud_ID`),
+  KEY `idx_faud_Entity` (`faud_EntityType`, `faud_EntityId`),
+  KEY `idx_faud_Date`   (`faud_Date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 update version_ver set ver_update_end = now();

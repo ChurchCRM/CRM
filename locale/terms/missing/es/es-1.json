@@ -1,0 +1,9 @@
+{
+  "%1$s must be text of at most %2$d characters.": "",
+  "%s must be true or false.": "",
+  "Choose a valid time zone.": "",
+  "Enter a place name.": "",
+  "Send the place fields as an object.": "",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "",
+  "User must have Manage places permission": ""
+}

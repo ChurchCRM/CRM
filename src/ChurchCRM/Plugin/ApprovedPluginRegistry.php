@@ -18,7 +18,6 @@ use ChurchCRM\Utils\LoggerUtils;
  * later session.
  *
  * Adding an approved plugin requires a PR to the External branch registry file.
- * See .agents/skills/churchcrm/plugin-security-scan.md for the review checklist.
  */
 class ApprovedPluginRegistry
 {

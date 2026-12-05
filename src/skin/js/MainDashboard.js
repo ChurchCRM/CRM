@@ -394,8 +394,8 @@ export function initializeMainDashboard() {
   birthdayPersonTable.on("draw", () => {
     syncCartButtons();
     // Refresh image loader for dynamically added photos
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
 
@@ -447,7 +447,7 @@ export function initializeMainDashboard() {
         data: "WeddingDate",
         render: (data, type, row) => {
           if (!data) return "";
-          const weddingDate = moment(data, ["MMMM D, YYYY", "MMMM D", "MM-DD-YYYY"]);
+          const weddingDate = moment(data, "MMMM D, YYYY", "en").locale(moment.locale());
           const thisYear = moment().year();
           const anniversaryThisYear = weddingDate.clone().year(thisYear);
           const today = moment().startOf("day");
@@ -483,7 +483,7 @@ export function initializeMainDashboard() {
               i18next.t("ago") +
               "</span>";
           }
-          return data + '<div class="small lh-1 mt-1">' + badge + "</div>";
+          return weddingDate.format("LL") + '<div class="small lh-1 mt-1">' + badge + "</div>";
         },
       },
     ],
@@ -500,8 +500,8 @@ export function initializeMainDashboard() {
   const anniversaryFamiliesTable = $("#FamiliesWithAnniversariesDashboardItem").DataTable(dataTableConfig);
   anniversaryFamiliesTable.on("draw", () => {
     syncCartButtons();
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
 
@@ -633,8 +633,8 @@ export function initializeMainDashboard() {
   latestPersonTable.on("draw", () => {
     syncCartButtons();
     // Refresh image loader for dynamically added photos
-    if (window.CRM && window.CRM.peopleImageLoader) {
-      window.CRM.peopleImageLoader.refresh();
+    if (window.CRM && window.CRM.avatarLoader) {
+      window.CRM.avatarLoader.refresh();
     }
   });
   function syncCartButtons() {
