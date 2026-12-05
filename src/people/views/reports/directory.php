@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ReportPresetService;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -117,7 +118,7 @@ if (!$cartDirectory) {
               ?>
             <div class="col">
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="<?= $customName ?>" value="1" id="<?= $customName ?>"<?= $customChecked ? ' checked' : '' ?>>
+                <input class="form-check-input" type="checkbox" name="<?= $customName ?>" value="1" id="<?= $customName ?>" data-preset-field="<?= InputUtils::escapeAttribute(ReportPresetService::directoryCustomFieldKey($customField)) ?>"<?= $customChecked ? ' checked' : '' ?>>
                 <label class="form-check-label" for="<?= $customName ?>"><?= InputUtils::escapeHTML($customField->getName()) ?></label>
               </div>
             </div>

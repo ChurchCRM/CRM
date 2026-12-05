@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\model\ChurchCRM\ReportPreset;
 use ChurchCRM\model\ChurchCRM\ReportPresetQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -218,6 +219,14 @@ class ReportPresetService
         };
     }
 
+    public static function directoryCustomFieldKey(PersonCustomMaster $field): string
+    {
+        // Display order can change and a deleted column can be reused for a different field.
+        return 'bCustom-' . hash('sha256', serialize([
+            $field->getId(), $field->getName(), $field->getTypeId(), $field->getFieldSecurity(), $field->getSpecial(),
+        ]));
+    }
+
     private function directoryFields(): array
     {
         $flag = ['choice', ['', '1']];
@@ -238,7 +247,7 @@ class ReportPresetService
             $fields[$name] = $flag;
         }
         foreach ((new CustomFieldService())->getVisiblePersonFields() as $customField) {
-            $fields['bCustom' . (int) $customField->getOrder()] = $flag;
+            $fields[self::directoryCustomFieldKey($customField)] = $flag;
         }
         foreach (['sChurchName', 'sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip', 'sChurchPhone', 'sDirectoryDisclaimer'] as $name) {
             $fields[$name] = ['text'];

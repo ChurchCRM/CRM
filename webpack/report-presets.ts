@@ -17,7 +17,7 @@ type EnhancedSelect = HTMLSelectElement & { tomselect?: { setValue: (value: stri
 
 const SKIPPED = ["hidden", "submit", "button", "reset", "file", "password"];
 
-const fieldName = (control: Control): string => control.name.replace(/\[\]$/, "");
+const fieldName = (control: Control): string => control.dataset.presetField ?? control.name.replace(/\[\]$/, "");
 
 function controls(form: HTMLFormElement): Control[] {
   return Array.from(form.elements).filter(
@@ -72,9 +72,28 @@ function read(form: HTMLFormElement): Record<string, Value> {
   return options;
 }
 
+function hasUnavailableSelection(form: HTMLFormElement, options: Record<string, Value>): boolean {
+  const fields = controls(form);
+  const names = new Set(fields.map(fieldName));
+  const missingCustomField = Object.entries(options).some(
+    ([key, value]) => key.startsWith("bCustom") && value === "1" && !names.has(key),
+  );
+  return (
+    missingCustomField ||
+    fields.some((control) => {
+      const value = options[fieldName(control)];
+      if (!(control instanceof HTMLSelectElement) || value === undefined) {
+        return false;
+      }
+      const available = new Set(Array.from(control.options, (option) => option.value));
+      return (Array.isArray(value) ? value : [value]).some((saved) => !available.has(saved));
+    })
+  );
+}
+
 function apply(form: HTMLFormElement, options: Record<string, Value>): void {
   for (const control of controls(form)) {
-    const value = options[fieldName(control)];
+    const value = options[fieldName(control)] ?? (control.dataset.presetField ? "" : undefined);
     if (value === undefined) {
       continue;
     }
@@ -161,6 +180,12 @@ function wire(): void {
   load.addEventListener("click", () => {
     const preset = selected();
     if (preset) {
+      if (hasUnavailableSelection(form, preset.options)) {
+        window.CRM?.notify?.(i18next.t("This preset uses options that are no longer available."), {
+          type: "warning",
+        });
+        return;
+      }
       apply(form, preset.options);
       window.CRM?.notify?.(i18next.t("Preset loaded. Check the options, then run the report."), { type: "success" });
     }

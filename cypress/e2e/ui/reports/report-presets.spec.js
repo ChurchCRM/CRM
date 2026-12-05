@@ -71,6 +71,24 @@ describe("Saved report presets", () => {
         deleteAll("pledge-reminders");
     });
 
+    it("leaves current report options intact when a saved fund is unavailable", () => {
+        cy.setupPersonaSession("finance-only");
+        deleteAll("pledge-reminders");
+        inOwnCookieJar(() =>
+            save("pledge-reminders", {
+                name,
+                options: { funds: ["999999999"], pledge_filter: "all" },
+            }),
+        );
+        cy.visit("/finance/reports/pledge-reminders");
+        cy.get("#pledgeFilterPledge").check();
+        cy.get("#reportPresetSelect").select(name);
+        cy.get("#reportPresetLoad").click();
+        cy.contains("This preset uses options that are no longer available.").should("be.visible");
+        cy.get("#pledgeFilterPledge").should("be.checked");
+        deleteAll("pledge-reminders");
+    });
+
     it("keeps only the report's fields, rejects bad values, and replaces a name", () => {
         const report = "zero-givers";
         deleteAll(report);
