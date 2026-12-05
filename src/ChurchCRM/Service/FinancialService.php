@@ -614,13 +614,15 @@ class FinancialService
             $this->insertPledgeorPayment($payment, $groupKey, pledgePeriod: $pledgePeriod);
             $after = $audit->snapshotGroup($groupKey, $con);
             $audit->record(self::auditAction($after ?: $before, 'update'), FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey, $before, $after, null, $con);
+            // Read before the commit: a failure afterwards would report a saved edit as failed.
+            $savedRows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find($con);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
             throw $e;
         }
 
-        $this->announceDonations(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find());
+        $this->announceDonations($savedRows);
 
         return $this->getPledgeorPayment($groupKey);
     }
