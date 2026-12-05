@@ -214,37 +214,43 @@ class Photo
             return self::RENAME_NO_PHOTO;
         }
 
-        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
-        $legacyPrefix = $directory . $this->id . '.';
+        $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
+        $legacyPrefix = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.';
         if (!str_starts_with($this->photoURI, $legacyPrefix)) {
-            // The photo is already on its GUID name; a leftover legacy copy is stale.
-            $this->removeLegacyFiles();
+            $outcome = $this->adoptLegacyFile($extension);
 
-            return self::RENAME_ALREADY_MIGRATED;
+            return $outcome === self::RENAME_NO_PHOTO ? self::RENAME_ALREADY_MIGRATED : $outcome;
         }
 
-        $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-        if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+        $outcome = $this->adoptLegacyFile($extension);
+        if ($outcome === self::RENAME_MIGRATED || $outcome === self::RENAME_ALREADY_MIGRATED) {
+            $this->photoURI = $this->getStoragePath($extension);
+        }
+
+        return $outcome;
+    }
+
+    public function adoptLegacyFile(string $extension): string
+    {
+        if (!in_array(strtolower($extension), ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+            return self::RENAME_FAILED;
+        }
+        $legacy = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.' . $extension;
+        if (!is_file($legacy)) {
+            return self::RENAME_NO_PHOTO;
+        }
+
+        $target = $this->getStoragePath($extension);
+        $alreadyMigrated = is_file($target);
+        if (!$alreadyMigrated && !$this->copyVerified($legacy, $target)) {
             return self::RENAME_FAILED;
         }
 
-        $target = $directory . $this->guid . '.' . $extension;
-        $legacy = $this->photoURI;
-        if (!is_file($target) && !$this->copyVerified($legacy, $target)) {
-            return self::RENAME_FAILED;
-        }
-        if (!is_file($target)) {
+        if (!self::samePhotoBytes($legacy, $target) || !unlink($legacy)) {
             return self::RENAME_FAILED;
         }
 
-        if (is_file($legacy) && !unlink($legacy)) {
-            return self::RENAME_FAILED;
-        }
-        $this->photoURI = $target;
-        $this->hasUploadedPhoto = true;
-        $this->removeLegacyFiles();
-
-        return self::RENAME_MIGRATED;
+        return $alreadyMigrated ? self::RENAME_ALREADY_MIGRATED : self::RENAME_MIGRATED;
     }
 
     private function copyVerified(string $source, string $target): bool
@@ -256,27 +262,22 @@ class Photo
             return false;
         }
 
-        $copied = is_file($temporary)
-            && filesize($temporary) === filesize($source)
-            && hash_file('sha256', $temporary) === hash_file('sha256', $source);
-        if (!$copied || !rename($temporary, $target)) {
-            @unlink($temporary);
+        // Publish the verified copy without replacing a GUID photo that appeared during the copy.
+        $published = self::samePhotoBytes($source, $temporary) && link($temporary, $target);
+        unlink($temporary);
 
+        return $published;
+    }
+
+    private static function samePhotoBytes(string $source, string $target): bool
+    {
+        if (!is_file($source) || !is_file($target) || filesize($source) !== filesize($target)) {
             return false;
         }
 
-        return is_file($target);
-    }
+        $sourceHash = hash_file('sha256', $source);
 
-    private function removeLegacyFiles(): void
-    {
-        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
-        foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $extension) {
-            $legacy = $directory . $this->id . '.' . $extension;
-            if (is_file($legacy)) {
-                unlink($legacy);
-            }
-        }
+        return $sourceHash !== false && $sourceHash === hash_file('sha256', $target);
     }
 
     public function getPhotoContentType(): ?string
