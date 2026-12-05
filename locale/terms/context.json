@@ -5,25 +5,81 @@
   "%s must be true or false.": [
     "src/ChurchCRM/Service/LocationService.php:181"
   ],
+  "Check the Column Matches": [
+    "src/admin/views/csv-import.php:196",
+    "src/admin/views/finance-import.php:23"
+  ],
+  "Check where each column will go in ChurchCRM. You can change any match for this import.": [
+    "src/admin/views/csv-import.php:201",
+    "src/admin/views/finance-import.php:128"
+  ],
   "Choose a valid time zone.": [
     "src/ChurchCRM/Service/LocationService.php:174"
+  ],
+  "Delete Preset": [
+    "webpack/report-presets.ts:208"
   ],
   "Enter a place name.": [
     "src/ChurchCRM/Service/LocationService.php:168"
   ],
-  "Help us choose what's next": [
-    "src/v2/templates/root/community-feedback.php:41",
-    "src/v2/templates/root/community-feedback.php:55"
+  "Enter a preset name of up to 100 characters.": [
+    "src/ChurchCRM/Service/ReportPresetService.php:67"
   ],
-  "See the work": [
-    "src/v2/templates/root/community-feedback.php:57"
+  "For an Excel export, save a copy as a CSV file before uploading it.": [
+    "src/admin/views/import-source-select.php:13"
   ],
-  "Selected for build": [
-    "src/v2/templates/root/community-feedback.php:24",
-    "src/v2/templates/root/community-feedback.php:56"
+  "Invalid value for %s.": [
+    "src/ChurchCRM/Service/ReportPresetService.php:107",
+    "src/ChurchCRM/Slim/Middleware/InputSanitizationMiddleware.php:264"
+  ],
+  "Load": [
+    "src/ChurchCRM/Config/ConfigLoader.php:8",
+    "src/ChurchCRM/Config/ConfigLoader.php:16",
+    "src/ChurchCRM/Config/ConfigLoader.php:20"
+  ],
+  "Preset": [
+    "src/ChurchCRM/Service/GradePresetChangedException.php:9",
+    "src/ChurchCRM/Service/GradeService.php:5",
+    "src/ChurchCRM/Service/GradeService.php:21"
+  ],
+  "Preset loaded. Check the options, then run the report.": [
+    "webpack/report-presets.ts:190"
+  ],
+  "Preset Name": [
+    "src/Include/ReportPresets.php:29"
+  ],
+  "Preset not found": [
+    "src/api/routes/system/report-presets.php:91"
+  ],
+  "Preset saved": [
+    "webpack/report-presets.ts:197"
+  ],
+  "Save Preset": [
+    "src/Include/ReportPresets.php:32"
+  ],
+  "Saved Presets": [
+    "src/Include/ReportPresets.php:15"
+  ],
+  "Saves the options on this page. An existing name is replaced.": [
+    "src/Include/ReportPresets.php:34"
+  ],
+  "Select a preset": [
+    "src/Include/ReportPresets.php:22"
   ],
   "Send the place fields as an object.": [
     "src/api/routes/locations.php:173"
+  ],
+  "Spreadsheet or Other System": [
+    "src/ChurchCRM/Service/ImportSourceProfiles.php:24"
+  ],
+  "There are no report options to save.": [
+    "src/ChurchCRM/Service/ReportPresetService.php:110"
+  ],
+  "This preset uses options that are no longer available.": [
+    "webpack/report-presets.ts:184"
+  ],
+  "This report has too many saved presets. Delete one first.": [
+    "src/ChurchCRM/Service/ReportPresetService.php:75"
   ],
   "Used by %d records. Deactivate it instead, or reassign them first.": [
     "src/ChurchCRM/Service/LocationService.php:94"
@@ -31,7 +87,7 @@
   "User must have Manage places permission": [
     "src/ChurchCRM/Slim/Middleware/Request/Auth/ManagePlacesRoleAuthMiddleware.php:18"
   ],
-  "What we are building comes first. Ideas that still need a vote are under that.": [
-    "src/v2/routes/root.php:60"
+  "Where Is Your Data Now?": [
+    "src/admin/views/import-source-select.php:7"
   ]
 }
