@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "தேர்ந்தெடுக்கப்பட்ட நபர் கிடைக்கவில்லை. மற்றொரு நபரைத் தேர்ந்தெடுக்கவும்.",
   "Add people to groups from a CSV with one membership per row.": "ஒரு CSV இலிருந்து குழுக்களில் நபர்களைச் சேர்க்கவும், ஒவ்வொரு வரிசைக்கும் ஒரு உறுப்பினர் நிலை.",
   "Ambiguous match. Row will be skipped.": "தெளிவற்ற பொருத்தம். வரிசை தவிர்க்கப்படும்.",
-  "Another group import is running. Please try again.": "மற்றொரு குழு இறக்குமதி இயங்குகிறது. மீண்டும் முயற்சிக்கவும்.",
   "Back to Mapping": "மேப்பிங்கிற்குத் திரும்பு",
   "Back to People Matching": "நபர் பொருத்தத்திற்குத் திரும்பு",
   "Bible Study": "வேதாகமப் படிப்பு",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "வெளிப்புற குடும்ப ஐடி, ChurchCRM உறை எண் அல்லது சரியான குடும்பப் பெயரைப் பயன்படுத்தவும்.",
   "View Groups": "குழுக்களைக் காண்க",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV வரிசை {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (நபர் ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (நபர் ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "மற்றொரு தரவுத்தள மறுகட்டமைப்பு ஏற்கனவே இயங்குகிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.",
+  "Another import is running. Please try again.": "மற்றொரு இறக்குமதி இயங்குகிறது. மீண்டும் முயற்சிக்கவும்.",
+  "ChurchCRM is getting ready": "ChurchCRM தயாராகி வருகிறது",
+  "No history for this pledge or payment": "இந்த உறுதிமொழி அல்லது பணம் செலுத்துதலுக்கு வரலாறு இல்லை",
+  "This takes a moment. This page will continue on its own.": "இதற்கு சிறிது நேரம் ஆகும். இந்தப் பக்கம் தானாகவே தொடரும்."
 }

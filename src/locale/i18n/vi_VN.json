@@ -7123,7 +7123,6 @@
   "A selected person is unavailable. Choose another person.": "Một thành viên đã chọn không khả dụng. Hãy chọn một thành viên khác.",
   "Add people to groups from a CSV with one membership per row.": "Thêm thành viên vào các Ban/Mục vụ từ tệp CSV với một tư cách thành viên cho mỗi hàng.",
   "Ambiguous match. Row will be skipped.": "Kết quả khớp không rõ ràng. Hàng sẽ bị bỏ qua.",
-  "Another group import is running. Please try again.": "Một lần nhập Ban/Mục vụ khác đang chạy. Vui lòng thử lại.",
   "Back to Mapping": "Quay lại phần Ánh xạ",
   "Back to People Matching": "Quay lại phần Khớp Thành viên",
   "Bible Study": "Học Kinh Thánh",
@@ -7175,5 +7174,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Sử dụng ID Gia đình Bên Ngoài, số phong bì ChurchCRM, hoặc tên gia đình chính xác.",
   "View Groups": "Xem các Ban/Mục vụ",
   "{{name}} (CSV row {{row}})": "{{name}} (hàng CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID thành viên {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID thành viên {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "Một quá trình xây dựng lại cơ sở dữ liệu khác đang chạy. Vui lòng thử lại sau ít phút.",
+  "Another import is running. Please try again.": "Một lần nhập khác đang chạy. Vui lòng thử lại.",
+  "ChurchCRM is getting ready": "ChurchCRM đang chuẩn bị",
+  "No history for this pledge or payment": "Không có lịch sử cho cam kết hoặc thanh toán này",
+  "This takes a moment. This page will continue on its own.": "Việc này mất một lúc. Trang này sẽ tự tiếp tục."
 }

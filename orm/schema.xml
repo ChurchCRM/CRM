@@ -555,7 +555,7 @@
         <foreign-key foreignTable="person_per" name="SecondaryContact" refPhpName="SecondaryContactPerson" skipSql = "true">
             <reference local="secondary_contact_person_id" foreign="per_ID"/>
         </foreign-key>
-        <foreign-key foreignTable="locations">
+        <foreign-key foreignTable="locations" skipSql="true">
             <reference local="location_id" foreign="location_id"/>
         </foreign-key>
         <index name="event_txt">
@@ -969,17 +969,19 @@
     </table>
 
     <table name="locations" idMethod="native" phpName="Location"  description="This is a table for storing all physical locations (Church Offices, Events, etc) ">
-        <column name="location_id" phpName="LocationId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
-        <column name="location_typeID" phpName="LocationType" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"/>
-        <column name="location_name" type="VARCHAR" size="256" required="true" defaultValue="" description="Location Name (e.g 'Main Campus')"/>
-        <column name="location_address" type="VARCHAR" size="45" required="true" defaultValue="" />
-        <column name="location_city" type="VARCHAR" size="45" required="true" defaultValue="" />
-        <column name="location_state" type="VARCHAR" size="45" required="true" defaultValue=""/>
-        <column name="location_zip" type="VARCHAR" size="45" required="true" defaultValue=""/>
-        <column name="location_country" type="VARCHAR" size="45" required="true" defaultValue=""/>
-        <column name="location_phone" type="VARCHAR" size="45" required="true" defaultValue=""/>
-        <column name="location_email" type="VARCHAR" size="45" required="true" defaultValue=""/>
-        <column name="location_timzezone" type="VARCHAR" size="45" required="true" defaultValue="" />
+        <column name="location_id" phpName="LocationId" type="INTEGER" required="true" primaryKey="true" autoIncrement="true"/>
+        <column name="location_typeId" phpName="LocationType" type="INTEGER" required="true"/>
+        <column name="location_name" type="VARCHAR" size="256" required="true" description="Location Name (e.g 'Main Campus')"/>
+        <column name="location_address" type="VARCHAR" size="255" required="true"/>
+        <column name="location_city" type="VARCHAR" size="255" required="true"/>
+        <column name="location_state" type="VARCHAR" size="45" required="true"/>
+        <column name="location_zip" type="VARCHAR" size="45" required="true"/>
+        <column name="location_country" type="VARCHAR" size="45" required="true"/>
+        <column name="location_phone" type="VARCHAR" size="45"/>
+        <column name="location_email" type="VARCHAR" size="255"/>
+        <column name="location_timzezone" type="VARCHAR" size="45"/>
+        <column name="is_active" type="BOOLEAN" required="true" defaultValue="true"/>
+        <column name="show_address" type="BOOLEAN" required="true" defaultValue="true"/>
 
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>

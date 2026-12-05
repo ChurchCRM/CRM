@@ -7158,7 +7158,6 @@
   "A selected person is unavailable. Choose another person.": "Hindi available ang isang napiling tao. Pumili ng ibang tao.",
   "Add people to groups from a CSV with one membership per row.": "Magdagdag ng mga tao sa mga grupo mula sa isang CSV na may isang pagiging miyembro bawat row.",
   "Ambiguous match. Row will be skipped.": "Hindi malinaw ang tugma. Lalaktawan ang row.",
-  "Another group import is running. Please try again.": "May isa pang group import na tumatakbo. Pakisubukang muli.",
   "Back to Mapping": "Bumalik sa Pagma-map",
   "Back to People Matching": "Bumalik sa Pagtutugma ng Mga Tao",
   "Bible Study": "Pag-aaral ng Bibliya",
@@ -7210,5 +7209,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "Gamitin ang External na ID ng Pamilya, numero ng sobre ng ChurchCRM, o eksaktong pangalan ng pamilya.",
   "View Groups": "Tingnan ang Mga Grupo",
   "{{name}} (CSV row {{row}})": "{{name}} (row ng CSV {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (ID ng tao {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (ID ng tao {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "May isa pang muling pagbuo ng database na tumatakbo na. Pakisubukan muli maya-maya.",
+  "Another import is running. Please try again.": "Tumatakbo ang isa pang pag-import. Pakisubukan muli.",
+  "ChurchCRM is getting ready": "Naghahanda ang ChurchCRM",
+  "No history for this pledge or payment": "Walang kasaysayan para sa pangako o pagbabayad na ito",
+  "This takes a moment. This page will continue on its own.": "Magtatagal ito ng ilang sandali. Magpapatuloy ang pahinang ito nang kusa."
 }
