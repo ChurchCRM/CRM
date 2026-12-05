@@ -625,7 +625,7 @@ window.CRM.dashboard = {
 // `buildActionMenu()` owns the dropdown scaffold and all escaping; the three
 // entity renderers below only describe their item lists. Wrapped in an IIFE so
 // the shared cart-item helper stays private to this block.
-// `.agents/skills/churchcrm/table-action-menu.md` documents the markup emitted here.
+// buildActionMenu() emits the standard dropdown scaffold for every row menu below.
 // ─────────────────────────────────────────────────────────────────────────────
 (function setupActionMenuBuilders() {
   /**
