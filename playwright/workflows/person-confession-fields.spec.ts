@@ -4,7 +4,7 @@ import { captureScreen } from '../support/capture';
 import { ADMIN_PERSON_ID } from '../support/env';
 import { humanClick, humanSelect, humanType } from '../support/human';
 
-const EDITOR = '/PersonCustomFieldsEditor.php';
+const EDITOR = '/admin/people/custom-fields';
 const CONFESSOR = { name: 'Confessor', type: '9' };
 const LAST_CONFESSION = { name: 'Last Confession Date', type: '2' };
 const NOTES_PERMISSION = '9';
@@ -20,7 +20,7 @@ async function prepareField(page: Page, field: typeof CONFESSOR): Promise<void> 
 }
 
 async function addField(page: Page, name: string, fieldIds: string[]): Promise<void> {
-  await humanClick(page.locator('button[name="AddField"]'));
+  await humanClick(page.locator('button[name="addField"]'));
   const id = await fieldRow(page, name).locator('.js-delete-field').getAttribute('data-field-id');
   if (!id) {
     throw new Error(`Missing custom field ID for ${name}`);
@@ -88,12 +88,12 @@ for (const shot of shots) {
         }
         if (shot.stage === 'configuration' || shot.stage === 'person-editor') {
           await addField(page, LAST_CONFESSION.name, fieldIds);
-          const clergy = fieldRow(page, CONFESSOR.name).locator('select[name$="special"]');
+          const clergy = fieldRow(page, CONFESSOR.name).locator('select[name$="[special]"]');
           await humanSelect(clergy, { label: 'Clergy' });
-          await humanClick(page.locator('button[name="SaveChanges"]'));
+          await humanClick(page.locator('button[name="saveChanges"]'));
           await expect(clergy.locator('option:checked')).toHaveText('Clergy');
           for (const field of [CONFESSOR, LAST_CONFESSION]) {
-            await expect(fieldRow(page, field.name).locator('select[name$="FieldSec"]')).toHaveValue(NOTES_PERMISSION);
+            await expect(fieldRow(page, field.name).locator('select[name$="[fieldSecurity]"]')).toHaveValue(NOTES_PERMISSION);
           }
         }
 
