@@ -142,6 +142,7 @@ class Group extends BaseGroup
             $listOption->setOptionId($i);
             $listOption->setOptionSequence($i);
             $listOption->setOptionName($option);
+            $listOption->setImportBatchId($this->getImportBatchId());
             $listOption->save($con);
             $i++;
         }

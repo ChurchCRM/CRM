@@ -799,6 +799,26 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    it('removes the bundled attendance batch and leaves its events available', () => {
+        loginAsAdmin();
+        cy.request('/api/calendars').its('body.Calendars').then((calendars) => {
+            const calendar = calendars.find(({ Name }) => Name === 'Sunday School');
+            return cy.request(`/api/calendars/${calendar.Id}/events`).its('body');
+        }).then((events) => events.find(({ Title, End }) =>
+            Title === 'Sunday School - Angels Class' && End.slice(0, 10) < isoDay(0)
+        )).then(({ Id }) => {
+            cy.request(`/api/events/${Id}/roster`).its('body.stats.checkedIn').should('be.greaterThan', 0);
+            cy.visit('/admin/import/batches');
+            cy.contains('#importBatches tbody th', 'events.csv').closest('tr').contains('Review Batch').click();
+            cy.get('#importBatchRemovalCounts [data-kind="attendance"]').should(($count) => {
+                expect(Number($count.text())).to.be.greaterThan(0);
+            });
+            cy.contains('button', 'Remove Import Batch').click();
+            cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
+            cy.request(`/api/events/${Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
+        });
+    });
+
     describe('Re-run the Demo Import', () => {
         beforeEach(() => {
             loginAsAdmin();

@@ -70,6 +70,10 @@
         <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
         <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="person_per_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="per_guid_uidx">
             <unique-column name="per_Guid"/>
         </unique>
@@ -200,6 +204,10 @@
         <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
         <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
         <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="family_fam_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="fam_guid_uidx">
             <unique-column name="fam_Guid"/>
         </unique>
@@ -326,6 +334,10 @@
         <column name="grp_include_email_export" phpName="IncludeInEmailExport" type="BOOLEAN" size="1" required="true" description="Should members of this group be included in MailChimp Export"/>
         <column name="grp_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (D19): the volunteer ministry whose pool this group is (volunteer_ministry_vmin.vmin_ID). NULL = an ordinary group; the model hooks and the Groups module behave exactly as before."/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="group_grp_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="list_lst">
             <reference local="grp_RoleListID" foreign="lst_ID"/>
             <reference local="grp_Type" foreign="lst_OptionID"/>
@@ -377,6 +389,10 @@
                 primaryKey="true" required="true" defaultValue="0"/>
         <column name="p2g2r_rle_ID" phpName="RoleId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
                 required="true" defaultValue="0"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="person2group2role_p2g2r_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <index name="p2g2r_per_ID">
             <index-column name="p2g2r_per_ID"/>
             <index-column name="p2g2r_grp_ID"/>
@@ -442,6 +458,10 @@
         <column name="fun_Description" phpName="Description" type="VARCHAR" size="100"/>
         <column name="fun_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"/>
         <column name="fun_Category" phpName="Category" type="VARCHAR" size="50"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="donationfund_fun_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="fun_ID">
             <unique-column name="fun_ID"/>
         </unique>
@@ -460,6 +480,10 @@
         <column name="checkin_id" phpName="CheckinId" type="INTEGER"/>
         <column name="checkout_date" phpName="CheckoutDate" type="TIMESTAMP"/>
         <column name="checkout_id" phpName="CheckoutId" type="INTEGER"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="event_attend_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="events_event">
             <reference local="event_id" foreign="event_id"/>
         </foreign-key>
@@ -616,6 +640,10 @@
         <column name="plg_aut_ResultID" phpName="AutResultId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
         <column name="plg_NonDeductible" phpName="Nondeductible" type="DECIMAL" size="8" scale="2" required="true"/>
         <column name="plg_GroupKey" phpName="GroupKey" type="VARCHAR" size="64" required="true"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="pledge_plg_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <index name="idx_plg_FamID">
             <index-column name="plg_FamID"/>
         </index>
@@ -720,6 +748,10 @@
         <column name="lst_OptionID" phpName="OptionId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true" defaultValue="0" primaryKey="true" description="The ID of the option in this list.  ***List ID + List Option ID must be unique***"/>
         <column name="lst_OptionSequence" phpName="OptionSequence" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true" defaultValue="0" description="The order in which to display items in this list" />
         <column name="lst_OptionName" phpName="OptionName" type="VARCHAR" size="50" required="true" defaultValue="" description="The actual value for this list option"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="list_lst_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -786,6 +818,13 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+    </table>
+
+    <table name="import_batch" idMethod="native" phpName="ImportBatch">
+        <column name="id" phpName="Id" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="source_file" phpName="SourceFile" type="VARCHAR" size="255" required="true"/>
+        <column name="record_counts" phpName="RecordCounts" type="LONGVARCHAR"/>
+        <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
     </table>
 
     <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
@@ -898,6 +937,10 @@
         <column name="r2p_record_ID" phpName="RecordId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
         <column name="r2p_Value" phpName="PropertyValue" type="LONGVARCHAR" required="true" />
 
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="record2property_r2p_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="property_pro" description="This contains the definition of all person, family, and group properties">
             <reference local="r2p_pro_ID" foreign="pro_ID"/>
         </foreign-key>

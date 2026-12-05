@@ -71,6 +71,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
                         }
                         $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
+                        $draft['filename'] = (string) $file->getClientFilename();
                         unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         $draft['step'] = 3;
                         break;
@@ -122,7 +123,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
-                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides']);
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['filename'] ?? '');
                                 unset($_SESSION['financeImportDraft'][$userId]);
                             } catch (InvalidArgumentException $error) {
                                 $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());

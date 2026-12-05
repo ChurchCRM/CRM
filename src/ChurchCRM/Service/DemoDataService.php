@@ -157,7 +157,9 @@ class DemoDataService
             $this->personEmailToId = $emailMap;
 
             $this->importGroups($emailMap, $today);
-            $this->importEvents($this->importCalendars());
+            $calendars = $this->importCalendars();
+            $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+            $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             $this->importFinancial();
             $this->spreadDashboardActivity();
@@ -1117,7 +1119,7 @@ class DemoDataService
      *
      * @param array<string, Calendar> $calendars calendars.csv id → calendar
      */
-    private function importEvents(array $calendars = []): void
+    private function importEvents(array $calendars, ConnectionInterface $connection): void
     {
         $filepath = self::DATA_PATH . '/events.csv';
         if (!file_exists($filepath)) {
@@ -1140,6 +1142,8 @@ class DemoDataService
 
             return;
         }
+
+        $attendanceBatchId = null;
 
         // Category → EventType ID cache (reuse existing types by name)
         $typeMap = [];
@@ -1222,7 +1226,8 @@ class DemoDataService
                 $event->save();
 
                 if ($end < $now && (float) ($data['attended_fraction'] ?? 0) > 0) {
-                    $this->seedEventAttendance($event, $data);
+                    $attendanceBatchId ??= ImportBatchService::start(basename($filepath), $connection);
+                    $this->seedEventAttendance($event, $data, $attendanceBatchId);
                 }
 
                 $this->importResult['imported']['events']++;
@@ -1232,6 +1237,9 @@ class DemoDataService
         }
 
         fclose($handle);
+        if ($attendanceBatchId !== null) {
+            ImportBatchService::finish($attendanceBatchId, $connection);
+        }
         $this->logger->info('Demo events import complete', [
             'events'           => $this->importResult['imported']['events'],
             'event_types'      => $this->importResult['imported']['event_types'],
@@ -1310,7 +1318,7 @@ class DemoDataService
     /**
      * @param array<string, string> $data Demo event occurrence
      */
-    private function seedEventAttendance(Event $event, array $data): void
+    private function seedEventAttendance(Event $event, array $data, int $batchId): void
     {
         $people = $this->personMap;
         if (($data['attendance_scope'] ?? '') !== 'congregation') {
@@ -1355,7 +1363,7 @@ class DemoDataService
                 $attendance->setEventId($event->getId());
                 $attendance->setPersonId($personId);
                 $attendance->setCheckinDate($event->getStart('Y-m-d H:i:s'));
-                $attendance->save();
+                $attendance->setImportBatchId($batchId)->save();
                 $this->importResult['imported']['event_attendance']++;
             } catch (Exception $e) {
                 $this->addWarning(
