@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\AppIntegrityService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
@@ -369,6 +370,7 @@ class ChurchCRMReleaseManager
             $_SESSION['upgrade_expected_sha1'] = [];
         }
         $_SESSION['upgrade_expected_sha1'][$destPath] = $returnFile['sha1'];
+        $_SESSION['upgrade_target_version'][$destPath] = (string) $release;
         $logger->info('SHA1 hash for ' . $returnFile['fullPath'] . ': ' . $returnFile['sha1']);
         $logger->info('Release notes: ' . $returnFile['releaseNotes']);
 
@@ -510,6 +512,11 @@ class ChurchCRMReleaseManager
                 throw new \RuntimeException('Could not lock the upgrade archive: ' . $zipFilename);
             }
             clearstatcache(true, $zipFilename);
+            // Sent before the code is replaced, while the installed version is still the old one.
+            $targetVersion = $_SESSION['upgrade_target_version'][$zipFilename] ?? null;
+            if ($targetVersion !== null) {
+                TelemetryService::captureUpgradeStarted($targetVersion);
+            }
             // Pre-flight validation: Check if we can create the Upgrade directory
             $docRoot = SystemURLs::getDocumentRoot();
             $upgradeDir = $docRoot . '/Upgrade';
@@ -691,7 +698,7 @@ class ChurchCRMReleaseManager
             }
             $logger->info('Deleting zip archive: ' . $zipFilename);
             unlink($zipFilename);
-            unset($_SESSION['upgrade_expected_sha1'][$zipFilename]);
+            unset($_SESSION['upgrade_expected_sha1'][$zipFilename], $_SESSION['upgrade_target_version'][$zipFilename]);
 
             $logger->info('Upgrade process complete');
 
