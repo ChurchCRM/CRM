@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -39,14 +40,10 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $familiesInCart = [];
 
         // Check if cart has items
-        if (!empty($_SESSION['aPeopleCart'])) {
-            $cartPersonIDs = $_SESSION['aPeopleCart'];
-
+        if (Cart::hasPeople()) {
             // Optimized query: Query people by IDs in cart, get their families
             // This only loads people in cart (efficient) instead of all families
-            $people = PersonQuery::create()
-                ->filterById($cartPersonIDs)
-                ->find();
+            $people = Cart::getCartPeople();
 
             // Collect unique family IDs from the people in cart
             $uniqueFamilyIds = [];

@@ -6,11 +6,16 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
+<?php
+$presetReport = 'letters-and-labels';
+$presetForm = 'lettersLabelsForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
 <div class="card">
   <div class="card-header">
     <h3 class="card-title"><?= gettext('Family Labels') ?></h3>
   </div>
-  <form method="get" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/newsletter') ?>" target="_blank">
+  <form method="get" id="lettersLabelsForm" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/newsletter') ?>" target="_blank">
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-6 col-lg-3">
