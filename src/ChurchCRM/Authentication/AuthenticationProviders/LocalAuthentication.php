@@ -31,6 +31,7 @@ class LocalAuthentication implements IAuthenticationProvider
     private ?int $tPendingTwoFactorStarted = null;
     private bool $authenticated = false;
     private ?int $tLastOperationTimestamp = null;
+    private ?string $passwordStamp = null;
 
     public function __serialize(): array
     {
@@ -42,6 +43,7 @@ class LocalAuthentication implements IAuthenticationProvider
             'tPendingTwoFactorStarted' => $this->tPendingTwoFactorStarted,
             'authenticated' => $this->authenticated,
             'tLastOperationTimestamp' => $this->tLastOperationTimestamp,
+            'passwordStamp' => $this->passwordStamp,
         ];
     }
 
@@ -53,6 +55,7 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->tPendingTwoFactorStarted = $data['tPendingTwoFactorStarted'] ?? null;
         $this->authenticated = $data['authenticated'] ?? false;
         $this->tLastOperationTimestamp = $data['tLastOperationTimestamp'] ?? null;
+        $this->passwordStamp = $data['passwordStamp'] ?? null;
     }
 
     public function getPasswordChangeURL(): string
@@ -90,6 +93,16 @@ class LocalAuthentication implements IAuthenticationProvider
         }
 
         return $this->currentUser;
+    }
+
+    /**
+     * A session is valid only while the stored password hash is the one it signed in with,
+     * so any password change ends every other session of the account. Only a digest of the
+     * hash is kept in the session.
+     */
+    public function rememberPassword(User $user): void
+    {
+        $this->passwordStamp = hash('sha256', $user->getPassword());
     }
 
     private function setCurrentUser(?User $user): void
@@ -139,6 +152,7 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Initialize session variables (global message will be set only when needed)
         $this->tLastOperationTimestamp = time();
+        $this->rememberPassword($this->currentUser);
 
         // Pledge and payment preferences
         //$_SESSION['idefaultFY'] = CurrentFY(); // Improve the chance of getting the correct fiscal year assigned to new transactions
@@ -196,6 +210,10 @@ class LocalAuthentication implements IAuthenticationProvider
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->nextStepURL = SystemURLs::getRootPath() . '/session/two-factor';
                 $this->setCurrentUser($user);
+                // Stamp the password this attempt just verified, so a password
+                // change during the two-factor window ends the attempt instead
+                // of letting it complete against the new password.
+                $this->rememberPassword($user);
                 $this->bPendingTwoFactorAuth = true;
                 $this->tPendingTwoFactorStarted = time();
                 LoggerUtils::getAuthLogger()->info('User partially authenticated, pending 2FA', $logCtx);
@@ -222,6 +240,20 @@ class LocalAuthentication implements IAuthenticationProvider
                 $this->setCurrentUser(null);
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->nextStepURL = AuthenticationManager::getStaffSignInURL();
+                return $authenticationResult;
+            }
+            // The attempt is stamped with the password it verified. If that
+            // password changed while the attempt waited for its second factor,
+            // the attempt is over: the new password has to sign in itself.
+            if ($this->passwordStamp !== null && !hash_equals($this->passwordStamp, hash('sha256', $this->currentUser->getPassword()))) {
+                LoggerUtils::getAuthLogger()->info('Password changed during two-factor sign-in; expiring pending attempt', $logCtx);
+                $this->bPendingTwoFactorAuth = false;
+                $this->tPendingTwoFactorStarted = null;
+                $this->passwordStamp = null;
+                $this->setCurrentUser(null);
+                $authenticationResult->isAuthenticated = false;
+                $authenticationResult->nextStepURL = AuthenticationManager::getStaffSignInURL();
+
                 return $authenticationResult;
             }
             // Guard: if the account is already locked (e.g. from a prior OTP failure in
@@ -304,6 +336,18 @@ class LocalAuthentication implements IAuthenticationProvider
                 'User with active session no longer exists in the database.  Expiring session',
                 ['userId' => $this->currentUserId]
             );
+            AuthenticationManager::endSession(true);
+            $authenticationResult->isAuthenticated = false;
+
+            return $authenticationResult;
+        }
+        // Every sign-in path stamps the session with the password it verified,
+        // so a session with no stamp predates the stamp. It cannot show it
+        // signed in with the current password, and adopting the current
+        // password here would let it survive a password change made in
+        // another session, so it signs in again instead.
+        if ($this->passwordStamp === null || !hash_equals($this->passwordStamp, hash('sha256', $user->getPassword()))) {
+            LoggerUtils::getAuthLogger()->info('Password changed since sign-in, or session predates the password stamp; expiring session', ['userId' => $this->currentUserId]);
             AuthenticationManager::endSession(true);
             $authenticationResult->isAuthenticated = false;
 
