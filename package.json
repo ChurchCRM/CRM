@@ -137,7 +137,7 @@
         "@gglint/cli": "^0.6.0",
         "@playwright/test": "^1.65.1",
         "@types/jquery": "^3.5.33",
-        "archiver": "^7.0.1",
+        "archiver": "^8.0.0",
         "css-loader": "^7.1.5",
         "cy-verify-downloads": "^0.3.0",
         "cypress": "^15.21.2",
