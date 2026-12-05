@@ -555,7 +555,7 @@ export const mailTasks = {
   }
 };
 
-export function setupCommonNodeEvents(on: any, config: any) {
+export function setupCommonNodeEvents(on: any, config: any, extraTasks = {}) {
   // cypress-terminal-report logs printer for CI debugging
   try {
     const installLogsPrinter = require('cypress-terminal-report/src/installLogsPrinter');
@@ -574,7 +574,7 @@ export function setupCommonNodeEvents(on: any, config: any) {
 
   // Every task must be registered in a single on('task', ...) call — a second
   // registration replaces the first rather than merging with it.
-  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks };
+  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...extraTasks };
 
   // Register download verification tasks if available
   try {
