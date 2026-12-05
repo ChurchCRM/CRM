@@ -1,10 +1,14 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../support/cookie-jar";
+
 // Writes use API keys; a session write needs the page's CSRF token.
 const deleteAll = (report, call = "makePrivateFinanceOnlyAPICall") =>
-    cy[call]("GET", `/api/report-presets/${report}`).then(({ body }) => {
-        body.presets.forEach((preset) => cy[call]("DELETE", `/api/report-presets/${report}/${preset.id}`));
-    });
+    inOwnCookieJar(() =>
+        cy[call]("GET", `/api/report-presets/${report}`).then(({ body }) => {
+            body.presets.forEach((preset) => cy[call]("DELETE", `/api/report-presets/${report}/${preset.id}`));
+        }),
+    );
 
 const save = (report, body, status = 200) =>
     cy.makePrivateFinanceOnlyAPICall("POST", `/api/report-presets/${report}`, body, status);
@@ -50,10 +54,12 @@ describe("Saved report presets", () => {
     it("restores multi-select filters and radios", () => {
         cy.setupPersonaSession("finance-only");
         deleteAll("pledge-reminders");
-        save("pledge-reminders", {
-            name,
-            options: { classList: ["1"], funds: ["1"], pledge_filter: "all", only_owe: "no" },
-        });
+        inOwnCookieJar(() =>
+            save("pledge-reminders", {
+                name,
+                options: { classList: ["1"], funds: ["1"], pledge_filter: "all", only_owe: "no" },
+            }),
+        );
         cy.visit("/finance/reports/pledge-reminders");
         cy.get("#fundsList").should("have.class", "tomselected");
         cy.get("#reportPresetSelect").select(name);
