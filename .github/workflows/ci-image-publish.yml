@@ -1,0 +1,48 @@
+name: "CI: publish prebuilt test image"
+
+# Publishes the Dockerfile "test" target to GHCR so CI can pull it.
+# scripts/ci/ci-test-image.sh owns the tags: one image per PHP version,
+# named for a hash of the Dockerfile, the Apache config, and the 8.4 pin.
+# A consumer whose hash is not in the registry builds that same image.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'docker/Dockerfile.churchcrm-apache-php8'
+      - 'docker/apache/default.conf'
+      - 'scripts/ci/ci-test-image.sh'
+      - '.github/workflows/ci-image-publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: PHP ${{ matrix.version }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: ci-image-publish-${{ matrix.version }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["8.4", "8.5"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish the CI test image
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+          PHP_VERSION: ${{ matrix.version }}
+        run: bash scripts/ci/ci-test-image.sh publish "$PHP_VERSION"
