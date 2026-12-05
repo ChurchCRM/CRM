@@ -162,6 +162,8 @@ Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-
 
 See `.github/workflows/build-test-package.yml` for the full workflow.
 
+`docker:ci:*:start` reuses a local `churchcrm/crm:php8-debian` image. The matching `docker:ci:*:build` script rebuilds it. CI pulls the prebuilt image first (`scripts/ci/ci-test-image.sh`).
+
 ### CI-Only Commands
 
 | Command | Purpose |
