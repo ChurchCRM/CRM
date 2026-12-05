@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:27+0000\n"
+"POT-Creation-Date: 2026-12-05 02:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,6 +87,10 @@ msgstr ""
 
 #, php-format
 msgid "%1$s merged the duplicate record %2$s (#%3$d) into this person."
+msgstr ""
+
+#, php-format
+msgid "%1$s must be text of at most %2$d characters."
 msgstr ""
 
 #, php-format
@@ -391,6 +395,10 @@ msgstr ""
 
 #, php-format
 msgid "%s must be a full https:// web address, for example https://example.org/yourchurch."
+msgstr ""
+
+#, php-format
+msgid "%s must be true or false."
 msgstr ""
 
 #, php-format
@@ -3524,6 +3532,9 @@ msgstr ""
 msgid "Choose a valid donation calendar year."
 msgstr ""
 
+msgid "Choose a valid time zone."
+msgstr ""
+
 msgid "Choose a volunteer"
 msgstr ""
 
@@ -6273,6 +6284,9 @@ msgid "Enter a name of 1 to 30 characters for each new fund."
 msgstr ""
 
 msgid "Enter a new password"
+msgstr ""
+
+msgid "Enter a place name."
 msgstr ""
 
 msgid "Enter a search term"
@@ -15941,6 +15955,9 @@ msgstr ""
 msgid "Send the fields to show as an object of true and false values."
 msgstr ""
 
+msgid "Send the place fields as an object."
+msgstr ""
+
 msgid "Send the settings as a JSON object."
 msgstr ""
 
@@ -19968,6 +19985,10 @@ msgstr ""
 msgid "Used as the default start time when creating events of this type."
 msgstr ""
 
+#, php-format
+msgid "Used by %d records. Deactivate it instead, or reassign them first."
+msgstr ""
+
 msgid "Used for new records and for geocoding when a record has no country."
 msgstr ""
 
@@ -20043,6 +20064,9 @@ msgid "User must have Email permission"
 msgstr ""
 
 msgid "User must have Manage Groups permission"
+msgstr ""
+
+msgid "User must have Manage places permission"
 msgstr ""
 
 msgid "User must have Notes permission"
