@@ -50,19 +50,28 @@ export function followPrintSetting(calendar: StrictableCalendar, settings: Stric
   }
 
   // A browser cannot hold printing back for a request, so a strict screen fetches the print grid's
-  // days ahead of time. Only a date change fetches (setOption does not), and lazy fetching keeps
-  // the wider range when the grid narrows again.
-  let loading = false;
-  const preload = () =>
+  // days itself. Only a date change fetches (setOption does not). It replaces a request still in
+  // flight, so the screen never shows a loaded month before the print grid's events are here too.
+  let pending = false;
+  let preloading = false;
+  const preload = () => {
+    if (pending || preloading) {
+      return;
+    }
+    pending = true;
     setTimeout(() => {
-      if (!printing && !loading && calendar.view.type === "dayGridMonth") {
+      pending = false;
+      if (!printing && calendar.view.type === "dayGridMonth") {
+        preloading = true;
         calendar.batchRendering(() => {
           apply(print);
           calendar.gotoDate(calendar.getDate());
           apply(screen);
         });
+        preloading = false;
       }
     });
+  };
 
   let shown = "";
   calendar.on("datesSet", (info) => {
@@ -72,11 +81,7 @@ export function followPrintSetting(calendar: StrictableCalendar, settings: Stric
       preload();
     }
   });
-  // Also after every fetch: a newly added or refetched source only covers the on-screen days.
-  calendar.on("loading", (isLoading) => {
-    loading = isLoading;
-    if (!isLoading) {
-      preload();
-    }
-  });
+  // A new or refetched source asks for the on-screen days only: widen it as it starts, and once
+  // more when loading ends for any source added in the meantime.
+  calendar.on("loading", preload);
 }
