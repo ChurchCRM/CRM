@@ -4,6 +4,8 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\SystemService;
@@ -308,6 +310,9 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->info('Executing restore job');
 
+        // Read before the restore replaces the database.
+        $intoFreshInstall = InstallSetupService::needsChurchSetup();
+
         try {
             switch ($this->BackupType) {
                 case BackupType::SQL:
@@ -321,6 +326,9 @@ class RestoreJob extends JobBase
                     break;
             }
             $this->postRestoreCleanup();
+            if ($intoFreshInstall) {
+                TelemetryService::captureStartFreshCompleted();
+            }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {
             LoggerUtils::getAppLogger()->error('Error restoring backup: ' . $ex);
