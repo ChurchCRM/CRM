@@ -1814,6 +1814,99 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  '/api/report-presets/{report}':
+    get:
+      tags:
+        - Reports
+      summary: "List the current user's saved presets for one report"
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Presets
+          content:
+            application/json:
+              schema:
+                properties:
+                  presets: { type: array, items: { type: object } }
+                type: object
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'Unknown report'
+      security:
+        -
+          ApiKeyAuth: []
+    post:
+      tags:
+        - Reports
+      summary: 'Save a preset; an existing name is replaced'
+      description: 'Session callers send the X-CSRF-Token header.'
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                name:
+                  type: string
+                options:
+                  description: 'Report form values by field name'
+                  type: object
+              type: object
+      responses:
+        '200':
+          description: 'Saved preset id and the preset list'
+        '400':
+          description: 'Invalid name or option'
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'Unknown report'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/report-presets/{report}/{id}':
+    delete:
+      tags:
+        - Reports
+      summary: "Delete one of the current user's presets"
+      description: 'Session callers send the X-CSRF-Token header.'
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'The remaining presets'
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'No such preset'
+      security:
+        -
+          ApiKeyAuth: []
   /api/community-feedback:
     get:
       tags:
@@ -14378,6 +14471,9 @@ tags:
   -
     name: Email
     description: Email
+  -
+    name: Reports
+    description: Reports
   -
     name: Import
     description: Import
