@@ -69,6 +69,8 @@ class ApprovedPluginRegistry
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $cache = null;
 
+    private static ?bool $available = null;
+
     /**
      * Return all approved plugin entries keyed by plugin id.
      * Fetches the remote registry on the first call within a login session
@@ -93,6 +95,25 @@ class ApprovedPluginRegistry
         self::$cache = $_SESSION['RemotePluginRegistry'] ?? [];
 
         return self::$cache;
+    }
+
+    /**
+     * Whether the registry load succeeded. Distinguishes an unavailable registry
+     * (network/decode failure) from a genuinely empty approved list.
+     */
+    public static function isAvailable(): bool
+    {
+        if (self::$available !== null) {
+            return self::$available;
+        }
+
+        if (!array_key_exists('RemotePluginRegistry', $_SESSION)) {
+            self::all();
+        }
+
+        self::$available = (bool) ($_SESSION['RemotePluginRegistryAvailable'] ?? true);
+
+        return self::$available;
     }
 
     /**
@@ -137,27 +158,37 @@ class ApprovedPluginRegistry
             if ($contents === false) {
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
                 $_SESSION['RemotePluginRegistry'] = [];
+                $_SESSION['RemotePluginRegistryAvailable'] = false;
+                self::$cache = null;
+                self::$available = false;
 
                 return;
             }
             $data = json_decode($contents, true, 512);
-            $entries = $data['plugins'] ?? [];
-            if (!is_array($entries)) {
+            if (!is_array($data) || !array_key_exists('plugins', $data) || !is_array($data['plugins'])) {
                 $_SESSION['RemotePluginRegistry'] = [];
+                $_SESSION['RemotePluginRegistryAvailable'] = false;
+                self::$cache = null;
+                self::$available = false;
 
                 return;
             }
             $validated = [];
-            foreach ($entries as $entry) {
+            foreach ($data['plugins'] as $entry) {
                 if (is_array($entry) && self::isValidEntry($entry)) {
                     $validated[$entry['id']] = $entry;
                 }
             }
             $_SESSION['RemotePluginRegistry'] = $validated;
+            $_SESSION['RemotePluginRegistryAvailable'] = true;
             self::$cache = null;
+            self::$available = true;
         } catch (\Exception $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote plugin registry', ['error' => $e->getMessage()]);
             $_SESSION['RemotePluginRegistry'] = [];
+            $_SESSION['RemotePluginRegistryAvailable'] = false;
+            self::$cache = null;
+            self::$available = false;
         }
     }
 
@@ -179,6 +210,7 @@ class ApprovedPluginRegistry
     public static function reset(): void
     {
         self::$cache = null;
+        self::$available = null;
     }
 
     /**
