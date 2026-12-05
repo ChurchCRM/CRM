@@ -38,6 +38,7 @@ class AttendanceService
      * Check-ins of the given people at the events that started in the range, up to now.
      * With a group, an event linked only to other groups does not count.
      * Weeks start on Sunday; each counts the different people who attended that week.
+     * Without $withWeeks, the weeks list is empty.
      *
      * @param string $from ISO date
      * @param string $to ISO date
@@ -45,32 +46,31 @@ class AttendanceService
      *
      * @return array{totalEvents: int, attendedByPerson: array<int, int>, weeks: list<array{start: string, attendees: int}>}
      */
-    public function summarize(string $from, string $to, ?int $eventTypeId, ?int $groupId, array $personIds): array
+    public function summarize(string $from, string $to, ?int $eventTypeId, ?int $groupId, array $personIds, bool $withWeeks = true): array
     {
         $eventWeeks = $this->eventWeeks($from, $to, $eventTypeId, $groupId);
 
         $attendedByPerson = [];
         $peopleByWeek = [];
         if ($eventWeeks !== [] && $personIds !== []) {
-            $wanted = array_flip($personIds);
             $checkins = EventAttendQuery::create()
                 ->filterByEventId(array_keys($eventWeeks), Criteria::IN)
+                ->filterByPersonId($personIds, Criteria::IN)
                 ->filterByCheckinDate(null, Criteria::ISNOTNULL)
                 ->select(['EventId', 'PersonId'])
                 ->find();
             foreach ($checkins as $checkin) {
                 $personId = (int) $checkin['PersonId'];
-                if (!isset($wanted[$personId])) {
-                    continue;
-                }
                 $attendedByPerson[$personId] = ($attendedByPerson[$personId] ?? 0) + 1;
-                $peopleByWeek[$eventWeeks[(int) $checkin['EventId']]][$personId] = true;
+                if ($withWeeks) {
+                    $peopleByWeek[$eventWeeks[(int) $checkin['EventId']]][$personId] = true;
+                }
             }
         }
 
         $weeks = [];
         $last = min($to, DateTimeUtils::getTodayDate());
-        for ($week = $this->weekStart($from); $week <= $last; $week = DateTimeUtils::getDateRelativeTo($week, '+7 days')) {
+        for ($week = $this->weekStart($from); $withWeeks && $week <= $last; $week = DateTimeUtils::getDateRelativeTo($week, '+7 days')) {
             $weeks[] = ['start' => $week, 'attendees' => count($peopleByWeek[$week] ?? [])];
         }
 

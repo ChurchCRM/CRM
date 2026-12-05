@@ -79,18 +79,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     $familyMembers = $family->getPeople();
                     $memberCount = count($familyMembers);
                     
-                    // Check if all family members are in cart
-                    $isInCart = false;
-                    if (isset($_SESSION['aPeopleCart']) && $memberCount > 0) {
-                        $allInCart = true;
-                        foreach ($familyMembers as $member) {
-                            if (!in_array($member->getId(), $_SESSION['aPeopleCart'], false)) {
-                                $allInCart = false;
-                                break;
-                            }
-                        }
-                        $isInCart = $allInCart;
-                    }
+                    $isInCart = $family->checkAgainstCart();
                 ?>
                 <tr>
                     

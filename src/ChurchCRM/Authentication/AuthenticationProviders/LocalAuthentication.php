@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Authentication\AuthenticationProviders;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\AuthenticationResult;
 use ChurchCRM\Authentication\Requests\AuthenticationRequest;
@@ -134,8 +135,7 @@ class LocalAuthentication implements IAuthenticationProvider
             }
         }
 
-        // Create the Cart
-        $_SESSION['aPeopleCart'] = [];
+        Cart::emptyAll();
 
         // Initialize session variables (global message will be set only when needed)
         $this->tLastOperationTimestamp = time();

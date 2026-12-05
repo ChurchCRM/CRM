@@ -1,0 +1,135 @@
+describe("Import source profiles", () => {
+    const fixtureDir = "cypress/fixtures/import-profiles";
+    const familyIds = [];
+    const profiles = [
+        {
+            id: "planning-center",
+            name: "Planning Center",
+            people: {
+                "Person ID": "ExternalPersonID",
+                "First Name": "FirstName",
+                "Given Name": "",
+                "Household ID": "ExternalFamilyID",
+                "Home Email": "Email",
+                "Home Address Street Line 1": "Address1",
+            },
+            giving: { family: "Household ID", date: "Donation Date", amount: "Donation Amount", fund: "Fund Name" },
+        },
+        {
+            id: "breeze",
+            name: "Breeze",
+            people: { "Breeze ID": "ExternalPersonID", "Family ID": "ExternalFamilyID", "ZIP Code": "Zip" },
+            giving: { family: "Name", date: "Date", amount: "Contribution Amount", fund: "Fund" },
+        },
+        {
+            id: "churchtrac",
+            name: "ChurchTrac",
+            people: { "Family Name": "", "Family Address": "Address1", "Mobile Phone": "MobilePhone" },
+            giving: { family: "Giver", date: "Date", amount: "Amount", fund: "Category", method: "" },
+        },
+        {
+            id: "church-community-builder",
+            name: "Church Community Builder (Pushpay ChMS)",
+            people: { "Individual ID": "ExternalPersonID", "Family ID": "ExternalFamilyID", "Primary Email": "Email" },
+            giving: { family: "Family ID", date: "Transaction Date", amount: "Transaction Amount", fund: "Fund" },
+        },
+        {
+            id: "spreadsheet",
+            name: "Spreadsheet or Other System",
+            people: { "Preferred First Name": "FirstName", "FamilyID": "FamilyID", "Personal Email": "Email" },
+            giving: { family: "Family Name", date: "Gift Date", amount: "Gift Amount", fund: "Fund" },
+        },
+    ];
+
+    function uploadPeople(profile) {
+        cy.visit("/admin/import/people");
+        cy.get("#import-source").select(profile.id);
+        cy.get("#csvFile").selectFile(`${fixtureDir}/${profile.id}-people.csv`, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.wait("@uploadPeople").its("response.statusCode").should("eq", 200);
+        cy.get("#mapping-card").should("be.visible");
+    }
+
+    function submitFinance(action = "next") {
+        cy.get(`#finance-import-form button[value="${action}"]`).click();
+        cy.wait("@financeImport").its("response.statusCode").should("eq", 303);
+    }
+
+    function uploadGiving(profile) {
+        cy.visit("/admin/import/finance");
+        submitFinance();
+        cy.get("#import-source").select(profile.id);
+        cy.get("#finance-import-file").selectFile(`${fixtureDir}/${profile.id}-giving.csv`, { force: true });
+        submitFinance();
+    }
+
+    beforeEach(() => {
+        cy.freshAdminFormLogin();
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("importPeople");
+        cy.intercept("POST", "**/admin/import/finance").as("financeImport");
+    });
+
+    after(() => cy.cleanupFamilies(familyIds));
+
+    for (const profile of profiles) {
+        it(`suggests people, household and giving columns for ${profile.name}`, () => {
+            uploadPeople(profile);
+            cy.get("#people-import-source-name").should("have.text", profile.name);
+            for (const [header, field] of Object.entries(profile.people)) {
+                cy.get(`#mapping-tbody select[data-header="${header}"]`).should("have.value", field);
+            }
+
+            if (profile.id === "planning-center") {
+                cy.get("#execute-import").click();
+                cy.wait("@importPeople").its("response.statusCode").should("eq", 200);
+                cy.get("#summary-imported").should("have.text", "2");
+                cy.get("#summary-families").should("have.text", "1");
+                cy.request("/api/families/search/ProfileSample").then(({ body }) => {
+                    expect(body.Families).to.have.length(1);
+                    familyIds.push(body.Families[0].Id);
+                });
+                cy.request("/api/persons/search/ProfileSample").then(({ body }) => {
+                    expect(body.map((person) => person.text)).to.have.members(["Anna ProfileSample", "Sam ProfileSample"]);
+                });
+            }
+
+            uploadGiving(profile);
+            cy.get("#finance-import-source-name").should("have.text", profile.name);
+            for (const [field, header] of Object.entries(profile.giving)) {
+                const select = cy.get(`#finance-map-${field}`);
+                if (header === "") {
+                    select.should("have.value", "");
+                } else {
+                    select.find("option:selected").should("contain.text", `${header} (`);
+                }
+            }
+
+            submitFinance();
+            cy.get("#finance-family-counts").should("have.text", profile.id === "planning-center" ? "1 matched, 0 to review" : "0 matched, 1 to review");
+            submitFinance("cancel");
+        });
+    }
+
+    it("starts with fresh suggestions on another upload after a manual change", () => {
+        const profile = profiles[0];
+        uploadPeople(profile);
+        cy.get('#mapping-tbody select[data-header="Home Email"]').select("WorkEmail");
+        cy.get("#restart-import").click();
+        cy.get("#csvFile").selectFile(`${fixtureDir}/planning-center-people.csv`, { force: true });
+        cy.get("#csv-import-form").submit();
+        cy.wait("@uploadPeople");
+        cy.get('#mapping-tbody select[data-header="Home Email"]').should("have.value", "Email");
+
+        uploadGiving(profile);
+        cy.get("#finance-map-family").select("0");
+        submitFinance();
+        submitFinance("back");
+        cy.get("#finance-map-family").should("have.value", "0");
+        submitFinance("back");
+        cy.get("#finance-import-file").selectFile(`${fixtureDir}/planning-center-giving.csv`, { force: true });
+        submitFinance();
+        cy.get("#finance-map-family option:selected").should("contain.text", "Household ID (");
+        submitFinance("cancel");
+    });
+});
