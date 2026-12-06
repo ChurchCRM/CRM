@@ -32,8 +32,7 @@ describe("Review likely duplicates in a people import", () => {
         });
     });
 
-    it("keeps a reused person's details and adds a new member to their family", () => {
-        let originalFamilyId;
+    beforeEach(() => {
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
@@ -42,7 +41,10 @@ describe("Review likely duplicates in a people import", () => {
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
         });
+    });
 
+    it("keeps a reused person's details and adds a new member to their family", () => {
+        let originalFamilyId;
         upload([
             `Robin,${surname},,robin@example.com,212-555-0101,old,Townsville`,
             `Morgan,${surname},,,(212) 555-0100,old,Townsville`,
@@ -117,5 +119,43 @@ describe("Review likely duplicates in a people import", () => {
                 City: "Springfield",
             });
         });
+    });
+
+    it("creates a separate household when reused people belong to different families", () => {
+        upload([
+            `Blake,${surname},,blake@example.com,,active,Townsville`,
+            `Casey,${surname},,casey@example.com,,inactive,Townsville`,
+        ]);
+        cy.get("#execute-import").click();
+        cy.wait("@preview").its("response.statusCode").should("eq", 200);
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-families").should("have.text", "2");
+        cy.request(`/api/persons/search/${surname}`).its("body").then((people) => {
+            const casey = people.find(({ text }) => text.includes("Casey"));
+            cy.request(`/api/person/${casey.objid}`).its("body.FamId").then((familyId) => {
+                cy.sessionCsrfToken().then((token) => {
+                    cy.request({
+                        method: "POST",
+                        url: `/api/family/${familyId}/activate/false`,
+                        headers: { "X-CSRF-Token": token },
+                    }).its("body.success").should("eq", true);
+                });
+            });
+        });
+        cy.get("#restart-import-summary").click();
+
+        upload([
+            `Blake,${surname},,blake@example.com,,same,Springfield`,
+            `Casey,${surname},,casey@example.com,,same,Springfield`,
+            `Drew,${surname},,,,same,Springfield`,
+        ]);
+        cy.get("#execute-import").click();
+        cy.wait("@preview").its("response.body.duplicates").should("have.length", 2);
+        cy.get("#accept-duplicate-recommendations").click();
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-duplicates-existing").should("have.text", "2");
+        cy.get("#summary-imported").should("have.text", "1");
+        cy.get("#summary-families").should("have.text", "1");
     });
 });
