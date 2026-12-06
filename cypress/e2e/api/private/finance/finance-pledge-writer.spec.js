@@ -1,0 +1,87 @@
+/// <reference types="cypress" />
+
+// The audit log's snapshots carry each row's id, which no other endpoint exposes.
+describe("Office pledge entry through PledgeWriter", () => {
+    const date = "2024-08-05";
+    const createdKeys = [];
+    let fyId;
+
+    const split = (...funds) => JSON.stringify(funds.map(([FundID, Amount]) => ({ FundID, Amount, NonDeductible: 0, Comment: "" })));
+    const pledge = (fundSplit, extra = {}) => ({
+        type: "Pledge",
+        iMethod: "CASH",
+        FamilyID: 9,
+        Date: date,
+        FYID: fyId,
+        schedule: "Monthly",
+        FundSplit: fundSplit,
+        ...extra,
+    });
+    const record = (body) =>
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body, 200).then(({ body: created }) => {
+            createdKeys.push(created.groupKey);
+            return created.groupKey;
+        });
+    const history = (key) =>
+        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}/history`, null, 200).its("body.history");
+    const idsByFund = (rows) => Object.fromEntries(rows.map((row) => [row.fundId, row.id]));
+
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${date}`, null, 200).then((resp) => {
+            fyId = resp.body.fyId;
+        });
+    });
+
+    after(() => {
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+    });
+
+    it("keeps each fund's row when a pledge is edited, adds a row for a new fund and drops a removed one", () => {
+        record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
+            history(key).then(([create]) => {
+                const original = idsByFund(create.after);
+
+                cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 150], ["3", 40])), 200);
+
+                history(key).then((entries) => {
+                    const update = entries[1];
+                    expect(update.action).to.equal("pledge.update");
+                    const edited = idsByFund(update.after);
+                    expect(edited[1]).to.equal(original[1]);
+                    expect(edited[2]).to.equal(undefined);
+                    expect(edited[3]).to.be.a("number").and.not.equal(original[2]);
+                    expect(update.after.find((row) => row.fundId === 1).amount).to.equal(150);
+                });
+            });
+        });
+    });
+
+    it("puts a pledge sent without a fiscal year in the year its date falls in", () => {
+        record(pledge(split(["1", 75]), { FYID: undefined })).then((key) => {
+            cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).then(({ body }) => {
+                expect(body.fyId).to.equal(fyId);
+            });
+        });
+    });
+
+    it("refuses an amount above 999,999.99 and a fund that does not exist", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 1000000])), 400).then(({ body }) => {
+            expect(body.message).to.equal("Each amount must be between 0.01 and 999,999.99.");
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["250", 10])), 400).then(({ body }) => {
+            expect(body.message).to.equal("Must select a valid fund");
+        });
+    });
+
+    it("refuses a pledge with no giver, on create and on edit", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", pledge(split(["1", 50]), { FamilyID: 0 }), 400).then(({ body }) => {
+            expect(body.message).to.equal("Choose who made this pledge.");
+        });
+        record(pledge(split(["1", 50]))).then((key) => {
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(split(["1", 50]), { FamilyID: 0 }), 400).then(({ body }) => {
+                expect(body.message).to.equal("Choose who made this pledge.");
+            });
+            cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).its("body.familyId").should("equal", 9);
+        });
+    });
+});
