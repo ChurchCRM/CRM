@@ -8,8 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 04:01+0000
-"
+"POT-Creation-Date: 2026-12-06 02:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -864,12 +863,6 @@ msgid "A string value is required"
 msgstr ""
 
 msgid "A substitute has already been proposed for this assignment"
-msgstr ""
-
-msgid "A system update is available. Please ask your administrator to upgrade your installation."
-msgstr ""
-
-msgid "A system update is available. Please upgrade your installation."
 msgstr ""
 
 msgid "A tablet assigned to one event. The kiosk pulls the event's linked group roster and shows tap-to-check-in. Without a linked group the kiosk has no roster to display."
@@ -2104,6 +2097,12 @@ msgid "Ask someone to cover for you"
 msgstr ""
 
 msgid "Ask them"
+msgstr ""
+
+msgid "Ask us for help getting your files on Discord."
+msgstr ""
+
+msgid "Ask us for help with group rosters on Discord."
 msgstr ""
 
 msgid "Ask your system administrator to upgrade ChurchCRM to the latest version."
@@ -3354,6 +3353,9 @@ msgstr ""
 msgid "Check that the event start/end times are correct"
 msgstr ""
 
+msgid "Check the Column Matches"
+msgstr ""
+
 msgid "Check the server logs for more details"
 msgstr ""
 
@@ -3370,6 +3372,9 @@ msgid "Check them on the Volunteers tab of this team, then assign them here."
 msgstr ""
 
 msgid "Check this only on your own phone or computer, never on a shared or public one."
+msgstr ""
+
+msgid "Check where each column will go in ChurchCRM. You can change any match for this import."
 msgstr ""
 
 msgid "Check your email"
@@ -3661,9 +3666,6 @@ msgstr ""
 
 #, php-format
 msgid "Choose the position of %1$s that the teachers of %2$s are qualified for. Teachers: %3$d"
-msgstr ""
-
-msgid "Choose the source column for each ChurchCRM field. You can leave optional fields unmapped."
 msgstr ""
 
 msgid "Choose the team this position serves on"
@@ -5181,6 +5183,9 @@ msgstr ""
 msgid "Delete Photo"
 msgstr ""
 
+msgid "Delete Preset"
+msgstr ""
+
 msgid "Delete Queue"
 msgstr ""
 
@@ -6288,6 +6293,9 @@ msgid "Enter a new password"
 msgstr ""
 
 msgid "Enter a place name."
+msgstr ""
+
+msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
 msgid "Enter a search term"
@@ -7866,6 +7874,9 @@ msgstr ""
 msgid "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file."
 msgstr ""
 
+msgid "For a different church system, ask us for help getting your files."
+msgstr ""
+
 #. plugin:custom-links:section:3:content
 msgid ""
 "For security:\n"
@@ -8148,9 +8159,6 @@ msgstr ""
 msgid "Generate directory listings and printed materials"
 msgstr ""
 
-msgid "Generate financial statements and giving reports"
-msgstr ""
-
 msgid "Generate letters and mailing labels"
 msgstr ""
 
@@ -8233,6 +8241,9 @@ msgid "Get Directions"
 msgstr ""
 
 msgid "Get Started"
+msgstr ""
+
+msgid "Get Your Files Ready"
 msgstr ""
 
 msgid "Get a new calendar address?"
@@ -8738,9 +8749,6 @@ msgstr ""
 msgid "Help on types"
 msgstr ""
 
-msgid "Help us choose what's next"
-msgstr ""
-
 msgid "Help wanted could not be saved"
 msgstr ""
 
@@ -9102,6 +9110,9 @@ msgstr ""
 msgid "If you didn't ask for this, please contact the church office."
 msgstr ""
 
+msgid "If you have an Excel file, open it and use Save As to save a spreadsheet file in CSV format before uploading it."
+msgstr ""
+
 msgid "If you have shared this address by mistake, get a new one. The old address stops working right away."
 msgstr ""
 
@@ -9117,6 +9128,9 @@ msgid ""
 msgstr ""
 
 msgid "If you upload a backup from ChurchInfo or a previous version of ChurchCRM, it will be automatically upgraded to the current database schema."
+msgstr ""
+
+msgid "If your information is already in a spreadsheet, use separate files for people and families, giving history, and group members. Keep the column names in the first row."
 msgstr ""
 
 msgid "If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row."
@@ -9213,6 +9227,24 @@ msgid "In Admin → Telemetry, turn on Share which pages are used to select Full
 msgstr ""
 
 msgid "In Directory"
+msgstr ""
+
+msgid "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there."
+msgstr ""
+
+msgid "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV)."
+msgstr ""
+
+msgid "In Giving, open the By Donation report and export it as a spreadsheet file (CSV)."
+msgstr ""
+
+msgid "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file."
+msgstr ""
+
+msgid "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders."
+msgstr ""
+
+msgid "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours."
 msgstr ""
 
 msgid "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund."
@@ -9593,6 +9625,10 @@ msgstr ""
 msgid "Invalid type value"
 msgstr ""
 
+#, php-format
+msgid "Invalid value for %s."
+msgstr ""
+
 msgid "Invalid version format"
 msgstr ""
 
@@ -9742,6 +9778,9 @@ msgid "Kazakhstan (Казахстан)"
 msgstr ""
 
 msgid "Kebab-case. Must match the top-level directory name inside the zip and the ID in plugin.json."
+msgstr ""
+
+msgid "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system."
 msgstr ""
 
 msgid "Keep exploring"
@@ -10234,6 +10273,9 @@ msgstr ""
 msgid "Living"
 msgstr ""
 
+msgid "Load"
+msgstr ""
+
 msgid "Load demo data"
 msgstr ""
 
@@ -10664,9 +10706,6 @@ msgstr ""
 msgid "Map centered on"
 msgstr ""
 
-msgid "Map columns"
-msgstr ""
-
 msgid "Map each import field to one CSV column."
 msgstr ""
 
@@ -10867,6 +10906,9 @@ msgid "Member is not an adult family member of the roster child"
 msgstr ""
 
 msgid "Member or family records"
+msgstr ""
+
+msgid "Member photos will no longer appear if you restore a SQL-only backup made before ChurchCRM changed how it names photo files."
 msgstr ""
 
 msgid "Member portal access grants"
@@ -12665,7 +12707,16 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+msgid "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file."
+msgstr ""
+
 msgid "On the old system, create a database backup and download it."
+msgstr ""
+
+msgid "On the same Export screen, choose Contributions. If a large download fails, export one year at a time."
+msgstr ""
+
+msgid "On the same Export screen, choose Tags to save your tags in an Excel file."
 msgstr ""
 
 msgid "Once"
@@ -12836,6 +12887,9 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+msgid "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file."
+msgstr ""
+
 msgid "Open CSV Export"
 msgstr ""
 
@@ -12846,6 +12900,9 @@ msgid "Open GitHub Issue"
 msgstr ""
 
 msgid "Open MailChimp"
+msgstr ""
+
+msgid "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV)."
 msgstr ""
 
 msgid "Open a class → click \"Create Today's Event\" — the event is created and linked to the class in one shot, then you land on the check-in page ready for a kiosk or walk-in attendance."
@@ -14102,6 +14159,21 @@ msgid "Prepare for the Bank"
 msgstr ""
 
 msgid "Prerequisites"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Preset Name"
+msgstr ""
+
+msgid "Preset loaded. Check the options, then run the report."
+msgstr ""
+
+msgid "Preset not found"
+msgstr ""
+
+msgid "Preset saved"
 msgstr ""
 
 msgid "Press ? to focus search"
@@ -15402,6 +15474,9 @@ msgstr ""
 msgid "Save Name"
 msgstr ""
 
+msgid "Save Preset"
+msgstr ""
+
 msgid "Save Settings"
 msgstr ""
 
@@ -15435,7 +15510,13 @@ msgstr ""
 msgid "Save these recovery codes in a safe location. You can use them to access your account if you lose access to your authenticator app."
 msgstr ""
 
+msgid "Save your files before you cancel your old account."
+msgstr ""
+
 msgid "Saved"
+msgstr ""
+
+msgid "Saved Presets"
 msgstr ""
 
 msgid "Saved successfully"
@@ -15445,6 +15526,9 @@ msgid "Saved — this ministry is no longer asking for help"
 msgstr ""
 
 msgid "Saved — this ministry is now asking for help"
+msgstr ""
+
+msgid "Saves the options on this page. An existing name is replaced."
 msgstr ""
 
 msgid "Saving..."
@@ -15689,9 +15773,6 @@ msgstr ""
 msgid "See the whole calendar"
 msgstr ""
 
-msgid "See the work"
-msgstr ""
-
 msgid "See their volunteer schedule, sign up for open places and ask for a substitute."
 msgstr ""
 
@@ -15740,9 +15821,6 @@ msgstr ""
 msgid "Select Property Type"
 msgstr ""
 
-msgid "Select Report Type"
-msgstr ""
-
 msgid "Select Role"
 msgstr ""
 
@@ -15780,6 +15858,9 @@ msgid "Select a person"
 msgstr ""
 
 msgid "Select a person for row {{row}}"
+msgstr ""
+
+msgid "Select a preset"
 msgstr ""
 
 msgid "Select a type for the new groups."
@@ -15858,9 +15939,6 @@ msgid "Selected Language"
 msgstr ""
 
 msgid "Selected family"
-msgstr ""
-
-msgid "Selected for build"
 msgstr ""
 
 msgid "Selected record successfully removed from the Cart."
@@ -16717,6 +16795,9 @@ msgid "Spouse"
 msgstr ""
 
 msgid "Spouse Role"
+msgstr ""
+
+msgid "Spreadsheet or Other System"
 msgstr ""
 
 msgid "Spring"
@@ -18370,6 +18451,9 @@ msgstr ""
 msgid "There are no payments in the selected calendar year."
 msgstr ""
 
+msgid "There are no report options to save."
+msgstr ""
+
 #, php-format
 msgid "There is no church calendar with ID %d."
 msgstr ""
@@ -18884,7 +18968,13 @@ msgstr ""
 msgid "This position is assigned by its team leader or coordinator, not by signing up"
 msgstr ""
 
+msgid "This preset uses options that are no longer available."
+msgstr ""
+
 msgid "This removes the login only. The person and their notes stay."
+msgstr ""
+
+msgid "This report has too many saved presets. Delete one first."
 msgstr ""
 
 msgid "This report lists every event whose end date has passed but which is still marked Active. Common causes: a volunteer forgot to tap 'Check Out', a kiosk lost connectivity, or the event was created and abandoned. Old events (years past) that were never deactivated also show up here. The 'Still Checked In' column shows whether anyone was left mid-check-in. Closing an event from this report checks everyone out (using the current time) and marks the event Inactive."
@@ -19115,6 +19205,9 @@ msgid "To fix"
 msgstr ""
 
 msgid "To import ambiguous rows, add unique External Person IDs to the CSV and upload it again."
+msgstr ""
+
+msgid "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files."
 msgstr ""
 
 msgid "To start over with a clean database, use Reset Database from the Admin Dashboard before importing demo data."
@@ -20794,9 +20887,6 @@ msgstr ""
 msgid "What to do"
 msgstr ""
 
-msgid "What we are building comes first. Ideas that still need a vote are under that."
-msgstr ""
-
 msgid "What went wrong? What did you expect to happen?"
 msgstr ""
 
@@ -20858,6 +20948,9 @@ msgid "When someone puts you on a team, or you sign up yourself, it will show up
 msgstr ""
 
 msgid "Where"
+msgstr ""
+
+msgid "Where Is Your Data Now?"
 msgstr ""
 
 msgid "Where the dates come from"
