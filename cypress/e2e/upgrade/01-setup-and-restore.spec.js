@@ -62,8 +62,8 @@ describe('Upgrade via Restore', () => {
     // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
     let photosBeforeUpgrade;
     const legacyPhotos = () => [
-        ['Person', 1, 'png'],
-        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'jpg']] : []),
+        ['Person', 1, 'PnG'],
+        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'JPG']] : []),
     ];
 
     before(() => {
