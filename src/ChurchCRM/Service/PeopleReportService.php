@@ -530,14 +530,17 @@ class PeopleReportService
             ->toArray();
         $attended = array_values(array_unique(array_map('intval', $attended)));
 
-        $query = PersonQuery::create()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($attended !== []) {
             $query->filterById($attended, Criteria::NOT_IN);
         }
 
         $rows = [];
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
-            $rows[] = $this->row($person, ['LastName' => $person->getLastName()]);
+            $rows[] = $this->row($person, [
+                'LastName' => $person->getLastName(),
+                'InactiveFamily' => $person->getFamily()?->isActive() === false,
+            ]);
         }
 
         return $rows;

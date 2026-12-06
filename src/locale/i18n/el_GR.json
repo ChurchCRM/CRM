@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Μια άλλη εισαγωγή εκτελείται. Παρακαλώ δοκιμάστε ξανά.",
   "ChurchCRM is getting ready": "Το ChurchCRM ετοιμάζεται",
   "No history for this pledge or payment": "Δεν υπάρχει ιστορικό για αυτήν την υπόσχεση ή πληρωμή",
-  "This takes a moment. This page will continue on its own.": "Αυτό θα διαρκέσει λίγο. Αυτή η σελίδα θα συνεχιστεί από μόνη της."
+  "This takes a moment. This page will continue on its own.": "Αυτό θα διαρκέσει λίγο. Αυτή η σελίδα θα συνεχιστεί από μόνη της.",
+  "%1$s must be text of at most %2$d characters.": "Το %1$s πρέπει να είναι κείμενο με έως %2$d χαρακτήρες.",
+  "%s must be true or false.": "Το %s πρέπει να είναι αληθές ή ψευδές.",
+  "Choose a valid time zone.": "Επιλέξτε μια έγκυρη ζώνη ώρας.",
+  "Enter a place name.": "Εισαγάγετε ένα όνομα τόπου.",
+  "Help us choose what's next": "Βοηθήστε μας να επιλέξουμε τι ακολουθεί",
+  "See the work": "Δείτε το έργο",
+  "Selected for build": "Επιλεγμένα για κατασκευή",
+  "Send the place fields as an object.": "Στείλτε τα πεδία του τόπου ως αντικείμενο.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Χρησιμοποιείται από %d εγγραφές. Απενεργοποιήστε το αντ' αυτού ή αναθέστε τες πρώτα σε άλλο.",
+  "User must have Manage places permission": "Ο χρήστης πρέπει να έχει άδεια διαχείρισης τόπων",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Ό,τι κατασκευάζουμε έρχεται πρώτο. Οι ιδέες που χρειάζονται ακόμη ψήφο βρίσκονται από κάτω."
 }

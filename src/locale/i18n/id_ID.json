@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "Impor lain sedang berjalan. Silakan coba lagi.",
   "ChurchCRM is getting ready": "ChurchCRM sedang bersiap",
   "No history for this pledge or payment": "Tidak ada riwayat untuk janji atau pembayaran ini",
-  "This takes a moment. This page will continue on its own.": "Ini membutuhkan waktu sebentar. Halaman ini akan berlanjut dengan sendirinya."
+  "This takes a moment. This page will continue on its own.": "Ini membutuhkan waktu sebentar. Halaman ini akan berlanjut dengan sendirinya.",
+  "%1$s must be text of at most %2$d characters.": "%1$s harus berupa teks dengan maksimal %2$d karakter.",
+  "%s must be true or false.": "%s harus bernilai benar atau salah.",
+  "Choose a valid time zone.": "Pilih zona waktu yang valid.",
+  "Enter a place name.": "Masukkan nama tempat.",
+  "Help us choose what's next": "Bantu kami memilih langkah berikutnya",
+  "See the work": "Lihat pekerjaannya",
+  "Selected for build": "Terpilih untuk dibangun",
+  "Send the place fields as an object.": "Kirim bidang tempat sebagai objek.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Digunakan oleh %d catatan. Nonaktifkan saja, atau tetapkan ulang terlebih dahulu.",
+  "User must have Manage places permission": "Pengguna harus memiliki izin Kelola Tempat",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Apa yang kami bangun didahulukan. Ide yang masih membutuhkan suara ada di bawahnya."
 }
