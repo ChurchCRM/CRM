@@ -1,5 +1,6 @@
 {
   "name": "ChurchTrac",
+  "peopleIgnoredHeaders": ["Family Name"],
   "people": {
     "ExternalPersonID": ["Person ID", "Individual ID"],
     "FirstName": ["First Name"],
