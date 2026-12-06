@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Teine import on käimas. Palun proovige uuesti.",
   "ChurchCRM is getting ready": "ChurchCRM valmistub",
   "No history for this pledge or payment": "Selle lubaduse või makse ajalugu puudub",
-  "This takes a moment. This page will continue on its own.": "See võtab hetke. See leht jätkab iseenesest."
+  "This takes a moment. This page will continue on its own.": "See võtab hetke. See leht jätkab iseenesest.",
+  "%1$s must be text of at most %2$d characters.": "%1$s peab olema tekst pikkusega kuni %2$d märki.",
+  "%s must be true or false.": "%s peab olema tõene või väär.",
+  "Choose a valid time zone.": "Vali kehtiv ajavöönd.",
+  "Enter a place name.": "Sisesta koha nimi.",
+  "Help us choose what's next": "Aita meil valida, mis tuleb järgmisena",
+  "See the work": "Vaata tööd",
+  "Selected for build": "Valitud ehitamiseks",
+  "Send the place fields as an object.": "Saada koha väljad objektina.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Seda kasutab %d kirjet. Deaktiveeri see selle asemel või määra need kõigepealt ümber.",
+  "User must have Manage places permission": "Kasutajal peab olema kohtade haldamise luba",
+  "What we are building comes first. Ideas that still need a vote are under that.": "See, mida me ehitame, tuleb esimesena. Ideid, mis vajavad veel häält, on selle all."
 }

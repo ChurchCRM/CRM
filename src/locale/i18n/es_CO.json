@@ -7249,5 +7249,16 @@
   "Another import is running. Please try again.": "Otra importación está en curso. Por favor, inténtelo de nuevo.",
   "ChurchCRM is getting ready": "ChurchCRM se está preparando",
   "No history for this pledge or payment": "No hay historial para esta promesa o pago",
-  "This takes a moment. This page will continue on its own.": "Esto lleva un momento. Esta página continuará por sí sola."
+  "This takes a moment. This page will continue on its own.": "Esto lleva un momento. Esta página continuará por sí sola.",
+  "%1$s must be text of at most %2$d characters.": "%1$s debe ser texto de como máximo %2$d caracteres.",
+  "%s must be true or false.": "%s debe ser verdadero o falso.",
+  "Choose a valid time zone.": "Elija una zona horaria válida.",
+  "Enter a place name.": "Ingrese un nombre de lugar.",
+  "Help us choose what's next": "Ayúdenos a elegir lo que sigue",
+  "See the work": "Ver el trabajo",
+  "Selected for build": "Seleccionado para desarrollo",
+  "Send the place fields as an object.": "Envíe los campos del lugar como un objeto.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Usado por %d registros. Desactívelo en su lugar, o reasígnelos primero.",
+  "User must have Manage places permission": "El usuario debe tener permiso de Administrar lugares",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Lo que estamos construyendo va primero. Las ideas que aún necesitan un voto están debajo."
 }

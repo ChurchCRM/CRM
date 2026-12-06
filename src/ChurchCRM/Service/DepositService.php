@@ -129,7 +129,7 @@ class DepositService {
 
             $iDepositSlipID = $deposit->getId();
         }
-        $_SESSION['iCurrentDeposit'] = $iDepositSlipID;
+        FinanceSessionService::selectDeposit((int) $iDepositSlipID);
     }
 
     public function getDepositTotal($id, $type = null)

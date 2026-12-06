@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "మరొక దిగుమతి నడుస్తోంది. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "ChurchCRM is getting ready": "ChurchCRM సిద్ధమవుతోంది",
   "No history for this pledge or payment": "ఈ ప్రతిజ్ఞ లేదా చెల్లింపు కోసం చరిత్ర లేదు",
-  "This takes a moment. This page will continue on its own.": "దీనికి కొంత సమయం పడుతుంది. ఈ పేజీ దానంతట అదే కొనసాగుతుంది."
+  "This takes a moment. This page will continue on its own.": "దీనికి కొంత సమయం పడుతుంది. ఈ పేజీ దానంతట అదే కొనసాగుతుంది.",
+  "%1$s must be text of at most %2$d characters.": "%1$s గరిష్టంగా %2$d అక్షరాల వచనం అయి ఉండాలి.",
+  "%s must be true or false.": "%s true లేదా false అయి ఉండాలి.",
+  "Choose a valid time zone.": "చెల్లుబాటు అయ్యే సమయ మండలాన్ని ఎంచుకోండి.",
+  "Enter a place name.": "స్థలం పేరును నమోదు చేయండి.",
+  "Help us choose what's next": "తదుపరి దేన్ని నిర్మించాలో ఎంచుకోవడంలో మాకు సహాయపడండి",
+  "See the work": "పనిని చూడండి",
+  "Selected for build": "నిర్మాణం కోసం ఎంపిక చేయబడింది",
+  "Send the place fields as an object.": "స్థల ఫీల్డ్‌లను ఒక ఆబ్జెక్ట్‌గా పంపండి.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "దీన్ని %d రికార్డ్‌లు ఉపయోగిస్తున్నాయి. బదులుగా దీన్ని నిష్క్రియం చేయండి, లేదా ముందుగా వాటిని మళ్లీ కేటాయించండి.",
+  "User must have Manage places permission": "వినియోగదారుకు స్థలాలు నిర్వహించు అనుమతి ఉండాలి",
+  "What we are building comes first. Ideas that still need a vote are under that.": "మేము నిర్మిస్తున్నది ముందుగా వస్తుంది. ఇంకా ఓటు అవసరమైన ఆలోచనలు దాని క్రింద ఉన్నాయి."
 }
