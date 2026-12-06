@@ -92,15 +92,24 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $families = $service->families();
                         $details = $service->matchFamilies($draft['records'], $families);
                         $draft['familyChoices'] = financeImportChoices($body, 'family');
-                        if ($details !== ($draft['matchDetails'] ?? [])) {
+                        $previousDetails = $draft['matchDetails'] ?? [];
+                        if ($details !== $previousDetails) {
                             foreach ($details as $number => $detail) {
-                                if ($detail !== ($draft['matchDetails'][$number] ?? null)) {
-                                    unset($draft['familyChoices'][$number]);
+                                if ($detail === ($previousDetails[$number] ?? null)) {
+                                    continue;
+                                }
+                                $needsChoice = isset($draft['familyChoices'][$number]) || $detail['overlaps'] !== [];
+                                $draft['matches'][$number] = $needsChoice && $detail['overlaps'] === [] ? null : $detail['id'];
+                                if ($needsChoice && ($draft['familyChoices'][$number] ?? '') !== 'skip') {
+                                    $draft['familyChoices'][$number] = '';
                                 }
                             }
                             $draft['matchDetails'] = $details;
-                            $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $details);
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
+                        }
+                        // Keep refreshed rows in manual review when their need for a choice outlasts an overlap.
+                        foreach (array_keys($draft['matches'], null, true) as $number) {
+                            $details[$number]['id'] = null;
                         }
                         if ($action === 'skip-unmatched') {
                             foreach (array_keys($draft['matches'], null, true) as $number) {

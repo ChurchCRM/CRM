@@ -322,4 +322,38 @@ describe("Admin finance CSV import", () => {
             submit("cancel");
         });
     });
+
+    it("keeps an explicit skip when the overlapping envelope changes", () => {
+        cy.setFamilyEnvelope(2, 9601);
+        cy.setupAdminSession();
+        createFamily("Refresh External Family", "9601");
+        cy.visit(path);
+        upload([
+            "External Family ID,Date,Amount,Fund",
+            "9601,2022-08-04,13,General Fund",
+        ].join("\n"));
+        submit();
+        cy.get('#finance-overlaps input[name="family[2]"]').clear().type("skip");
+
+        cy.request("/finance/envelopes").then(({ body }) => {
+            cy.request({
+                method: "POST",
+                url: "/finance/envelopes",
+                form: true,
+                body: {
+                    csrf_token: body.match(/name="csrf_token" value="([^"]+)"/)[1],
+                    action: "save",
+                    "envelopes[2]": "0",
+                },
+            });
+        });
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "Family matches changed");
+        cy.get('#finance-unmatched input[name="family[2]"]').should("have.value", "skip");
+        submit();
+        submit();
+        count("imported", 0);
+        count("skipped", 1);
+        submit("cancel");
+    });
 });
