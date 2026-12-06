@@ -66,6 +66,7 @@ class FinanceAuditService
             'id'            => (int) $row->getId(),
             'type'          => $row->getPledgeOrPayment(),
             'familyId'      => $row->getFamId() === null ? null : (int) $row->getFamId(),
+            'personId'      => $row->getPerId() === null ? null : (int) $row->getPerId(),
             'fyId'          => $row->getFyId() === null ? null : (int) $row->getFyId(),
             'date'          => $row->getDate('Y-m-d'),
             'fundId'        => $row->getFundId() === null ? null : (int) $row->getFundId(),
@@ -117,7 +118,10 @@ class FinanceAuditService
         return $history;
     }
 
-    private static function currentActorId(): int
+    /**
+     * The signed-in person, or 0 (the system) when there is no session.
+     */
+    public static function currentActorId(): int
     {
         try {
             return (int) AuthenticationManager::getCurrentUser()->getId();
