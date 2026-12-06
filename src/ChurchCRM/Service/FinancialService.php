@@ -168,6 +168,7 @@ class FinancialService
             ->leftJoinWithDonationFund()
             ->leftJoinWithFamily()
             ->leftJoinWithDonor()
+            ->orderById()
             ->find();
 
         if ($pledges->count() === 0) {
@@ -205,6 +206,7 @@ class FinancialService
             $total += $amount;
 
             $funds[] = [
+                'id'                   => (int) $pledge->getId(),
                 'fundId'               => (int) $pledge->getFundId(),
                 'fundName'             => $fund ? $fund->getName() : '',
                 'amount'               => $amount,
@@ -400,20 +402,24 @@ class FinancialService
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        if (!isset($payment->amountBasis) && PledgeQuery::create()->filterByGroupKey($groupKey)->filterByInstallmentAmount(null, Criteria::ISNOTNULL)->exists($con)) {
-            throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
-        }
-        $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
-        $con->transaction(function () use ($payment, $groupKey, $con): void {
+        $writer = PledgeWriter::forCurrentUser();
+        $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
+            $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
+            foreach ($rows as $row) {
+                if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
+                    throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
+                }
+            }
+            $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
             $input = PledgeGroupInput::fromPayload($payment);
             // A pledge with a period but no per-installment amounts (an imported one) keeps its period.
-            $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->findOne($con);
+            $existing = $rows->getFirst();
             if ($existing !== null && $input->firstInstallment === null && $input->type === Pledge::TYPE_PLEDGE
                 && $existing->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $existing->getInstallmentAmount() === null) {
                 $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');
                 $input->lastInstallment = $existing->getLastInstallment('Y-m-d');
             }
-            PledgeWriter::forCurrentUser()->replace($groupKey, $input);
+            $writer->replace($groupKey, $input);
             // pledge_denominations_pdem has no Propel model, and installs without the legacy table skip the cleanup.
             try {
                 $con->prepare('DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey')
@@ -424,6 +430,7 @@ class FinancialService
                 }
             }
         });
+        $writer->releaseHooks();
 
         return $this->getPledgeorPayment($groupKey);
     }
@@ -432,7 +439,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $total = 0;
-        $pledges = PledgeQuery::create()->filterByGroupKey($GroupKey)->find();
+        $pledges = PledgeQuery::create()->filterByGroupKey($GroupKey)->orderById()->find();
         $payment = new \stdClass();
         $payment->funds = [];
         foreach ($pledges as $row) {
@@ -442,6 +449,7 @@ class FinancialService
             $payment->FYID = $row->getFyId();
             $payment->iMethod = $row->getMethod();
             $fund = [];
+            $fund['Id'] = $row->getId();
             $fund['FundID'] = $row->getFundId();
             $fund['Amount'] = $row->getAmount();
             $fund['amount_formatted'] = CurrencyFormatter::format($row->getAmount());

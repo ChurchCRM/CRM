@@ -625,12 +625,12 @@ class GivingStatementService
         return $counts;
     }
 
-    /** Fingerprint of what the treasurer reviewed, so a download can tell the gifts or address changed since. */
+    /** Fingerprint of what the treasurer reviewed, memos included, so a download can tell the gifts or address changed since. */
     private static function canadianSnapshot(Family $family, array $payments): string
     {
         return hash('sha256', json_encode([
             $family->getMailingAddressLines(),
-            array_map(static fn (Pledge $payment): array => [$payment->getId(), $payment->getAmount(), $payment->getNondeductible(), $payment->getDate('Y-m-d')], $payments),
+            array_map(static fn (Pledge $payment): array => [$payment->getId(), $payment->getAmount(), $payment->getNondeductible(), $payment->getDate('Y-m-d'), $payment->getComment()], $payments),
         ], JSON_THROW_ON_ERROR));
     }
 
