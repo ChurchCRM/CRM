@@ -796,7 +796,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="New groups, unresolved CSV rows, and people reused or skipped as ambiguous"),
+     *     @OA\Response(response=200, description="New groups, unresolved CSV rows, people reused or skipped as ambiguous, and new people whose name already exists"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -821,7 +821,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = (new PeopleGroupImportService($con, new GroupImportService($con, $type)))->plan($csv, $mapping);
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, $plan);
             return SlimUtils::renderJSON($response, array_intersect_key($plan, array_flip([
-                'newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople',
+                'newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes',
             ])));
         } catch (DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
