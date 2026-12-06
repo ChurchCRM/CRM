@@ -128,4 +128,57 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', 'Main St. Cathedral');
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
     });
+
+    it('moves a ChurchInfo backup through setup and shows the upgraded counts', () => {
+        signIn('changeme');
+        cy.get('[data-notification-id="demo-mode"]').should('exist');
+        cy.visit('/admin/setup');
+        cy.get('#moveFromChurchInfo').should('not.exist');
+        cy.visit('/admin/system/restore?context=churchinfo');
+        cy.location('pathname').should('match', /\/admin\/setup$/);
+        cy.sessionCsrfToken().then((csrfToken) => {
+            cy.request({
+                method: 'POST',
+                url: '/admin/api/database/restore/churchinfo',
+                headers: { Accept: 'application/json' },
+                body: { csrf_token: csrfToken },
+                failOnStatusCode: false,
+            }).its('status').should('eq', 409);
+        });
+
+        cy.get('#setupChoiceDemo .js-start-fresh').click();
+        cy.get('.bootbox .btn-danger').click();
+        cy.get('.bootbox .btn-primary', { timeout: 60000 }).click();
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
+
+        signIn('changeme');
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/account\/password$/);
+        cy.get('#OldPassword').type('changeme');
+        cy.get('#NewPassword1').type(newPassword);
+        cy.get('#NewPassword2').type(newPassword);
+        cy.get('button[type=submit]').click();
+
+        cy.get('#moveFromChurchInfo').click();
+        cy.location('search').should('eq', '?context=churchinfo');
+        cy.get('#restoreFile').selectFile('cypress/fixtures/upgrade/churchinfo-1.3.1.sql', { force: true });
+        cy.get('#submitRestore').click();
+
+        cy.get('#churchInfoMoveCounts', { timeout: 240000 }).should('be.visible').within(() => {
+            cy.get('[data-count="families"]').should('have.text', '0');
+            cy.get('[data-count="people"]').should('have.text', '1');
+            cy.get('[data-count="givingRecords"]').should('have.text', '0');
+        });
+        cy.get('#churchInfoMoveSignIn').click();
+        cy.get('input[name=User]').type('Admin');
+        cy.get('input[name=Password]').type('churchinfoadmin{enter}');
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/account\/password$/);
+        cy.get('#OldPassword').type('churchinfoadmin');
+        cy.get('#NewPassword1').type(newPassword);
+        cy.get('#NewPassword2').type(newPassword);
+        cy.get('button[type=submit]').click();
+
+        cy.expectStaffSignedIn({ timeout: 30000 });
+        cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', 'Some Church');
+        cy.request('/api/person/1').its('body.FirstName').should('eq', 'ChurchInfo');
+    });
 });

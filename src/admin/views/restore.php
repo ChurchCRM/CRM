@@ -2,16 +2,20 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
-
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $maxUploadSize = SystemService::getMaxUploadFileSize();
 // $isOnboarding is injected by the route handler when ?context=onboarding is present
-$isOnboarding = $isOnboarding ?? false;
+$restoreUrl = SystemURLs::getRootPath() . '/admin/api/database/restore' . ($isChurchInfoMove ? '/churchinfo' : '');
 ?>
 
-<?php if ($isOnboarding): ?>
+<?php if ($isChurchInfoMove): ?>
+<div class="alert alert-warning" role="alert">
+    <?= gettext('Restoring your backup replaces everything in this ChurchCRM installation.') ?>
+</div>
+<?php elseif ($isOnboarding): ?>
 <!-- Onboarding Welcome Card -->
 <div class="card mb-3">
     <div class="card-status-top bg-primary"></div>
@@ -57,7 +61,11 @@ $isOnboarding = $isOnboarding ?? false;
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Restore Database') ?></h3>
     </div>
-    <form id="restoredatabase" action="<?= SystemURLs::getRootPath() ?>/admin/api/database/restore" method="POST" enctype="multipart/form-data">
+    <form id="restoredatabase" action="<?= InputUtils::escapeAttribute($restoreUrl) ?>" method="POST" enctype="multipart/form-data"
+        <?php if ($isChurchInfoMove): ?>data-upgrade-url="<?= SystemURLs::getRootPath() ?>/external/system/db-upgrade"<?php endif; ?>>
+        <?php if ($isChurchInfoMove): ?>
+            <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
+        <?php endif; ?>
         <div class="card-body">
             <!-- File Upload Area -->
             <div class="mb-3">

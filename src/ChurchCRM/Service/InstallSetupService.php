@@ -3,6 +3,12 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\VersionUtils;
 
 /**
@@ -14,6 +20,7 @@ class InstallSetupService
 {
     public const DAYS_SETTING = 'iSetupDashboardDays';
     public const FINISHED_SETTING = 'bSetupFinished';
+    public const CHURCHINFO_MOVE_SESSION_KEY = 'churchInfoMovePending';
 
     public static function isWindowOpen(): bool
     {
@@ -35,6 +42,29 @@ class InstallSetupService
     public static function needsChurchSetup(): bool
     {
         return SystemConfig::getValue('sChurchName') === '';
+    }
+
+    public static function canMoveFromChurchInfo(): bool
+    {
+        return self::isWindowOpen()
+            && self::needsChurchSetup()
+            && !self::isDemoDataLoaded()
+            && !PersonQuery::create()->filterById(1, '<>')->exists()
+            && !FamilyQuery::create()->exists()
+            && !GroupQuery::create()->exists()
+            && !EventQuery::create()->exists()
+            && !DepositQuery::create()->exists()
+            && !PledgeQuery::create()->exists();
+    }
+
+    /** @return array{families: int, people: int, givingRecords: int} */
+    public static function getChurchInfoMoveCounts(): array
+    {
+        return [
+            'families' => FamilyQuery::create()->count(),
+            'people' => PersonQuery::create()->count(),
+            'givingRecords' => PledgeQuery::create()->count(),
+        ];
     }
 
     /**
