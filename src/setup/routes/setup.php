@@ -55,7 +55,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
     $activateCheckLocale = function (Request $request, RequestHandler $handler): Response {
         $locale = $request->getQueryParams()['locale'] ?? null;
-        activate_setup_locale(is_supported_setup_locale($locale) ? $locale : LocaleService::DEFAULT_LOCALE);
+        $useRequested = is_string($locale) && $locale !== LocaleService::DEFAULT_LOCALE && is_supported_setup_locale($locale);
+        activate_setup_locale($useRequested ? $locale : LocaleService::DEFAULT_LOCALE);
 
         return $handler->handle($request);
     };
