@@ -1,0 +1,16 @@
+# MariaDB override for upgrade-test CI jobs.
+# Layer this on top of docker-compose.yaml + docker-compose.parallel.yaml to select
+# the MariaDB image in the ci-new-system profile. MARIADB_IMAGE selects it
+# (default: the supported floor, mariadb:10.11).
+# Only the image differs from the base definition; every other property
+# (profile, ports, MYSQL_* env, depends_on, hostname, healthcheck) is inherited.
+#
+# Usage (Upgrade Tests workflow):
+#   docker compose -f docker/docker-compose.yaml \
+#                  -f docker/docker-compose.parallel.yaml \
+#                  -f docker/docker-compose.mariadb.yaml \
+#                  --profile ci-new-system up -d
+
+services:
+  database-new-system:
+    image: ${MARIADB_IMAGE:-mariadb:10.11}
