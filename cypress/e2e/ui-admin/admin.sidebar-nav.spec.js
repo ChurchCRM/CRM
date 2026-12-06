@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { basePath } from "../../support/urls";
+
 // A path stored with a leading slash used to render as //people/..., which the
 // browser treats as http://people/...
 
@@ -33,7 +35,7 @@ describe("Admin sidebar navigation", () => {
                 cy.get("#sidebar-menu a[href]").filter((_, el) => el.getAttribute("href") === href).first().click({ force: true });
                 cy.location("host", { timeout: 20000 }).should("eq", appHost());
                 const expected = new URL(href, Cypress.config("baseUrl"));
-                const landed = expected.pathname === "/dashboard" ? "/people/dashboard" : expected.pathname;
+                const landed = expected.pathname === `${basePath()}/dashboard` ? `${basePath()}/people/dashboard` : expected.pathname;
                 cy.location("pathname").should("eq", landed);
                 if (expected.pathname.endsWith("/people/properties/p")) {
                     cy.contains("#main-content, .container-fluid", "Person").should("be.visible");
