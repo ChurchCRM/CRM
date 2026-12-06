@@ -597,12 +597,8 @@ class GivingStatementService
         return $groups;
     }
 
+    /** Refusals are read on screen in the request's language; the receipt is written in the church's. */
     public static function canadianDocument(array $input): array
-    {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCanadianDocument($input));
-    }
-
-    private static function buildCanadianDocument(array $input): array
     {
         $options = self::canadianOptions($input);
         foreach (['donorNames', 'donorVerified', 'mixedDonors'] as $key) {
@@ -643,7 +639,7 @@ class GivingStatementService
         $groups = self::canadianPayments($year, $options['familyIds']);
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
-        $families = [];
+        $receipts = [];
         foreach (self::canadianReview($options) as $review) {
             $id = $review['id'];
             $name = trim(self::scalar($input['donorNames'][$id] ?? ''));
@@ -661,19 +657,37 @@ class GivingStatementService
                 throw new InvalidArgumentException(sprintf(gettext('%s: %s No receipt was generated.'), $review['name'], implode(' ', $problems)));
             }
             $envelope = (int) $family->getEnvelope();
+            $receipts[] = ['name' => $name, 'address' => $review['address'],
+                'serial' => $year . '-' . ($envelope > 0 ? $envelope : 'F' . $id), 'payments' => $payments];
+        }
+
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCanadianReceipts(
+            $receipts,
+            $legal,
+            $year,
+            $issueDate,
+            $options['copyKind'] === 'duplicate',
+            ($input['includeMemo'] ?? '') === '1',
+            $image
+        ));
+    }
+
+    private static function buildCanadianReceipts(array $receipts, array $legal, int $year, string $issueDate, bool $duplicate, bool $includeMemo, string $signature): array
+    {
+        $families = [];
+        foreach ($receipts as $receipt) {
             $total = 0;
             $gifts = [];
-            foreach ($payments as $payment) {
+            foreach ($receipt['payments'] as $payment) {
                 $cents = self::exactCents($payment->getAmount());
-                $paidOn = $payment->getDate('Y-m-d');
                 $total += $cents;
-                $gifts[] = ['date' => DateTimeUtils::formatDate($paidOn),
+                $gifts[] = ['date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
                     'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                    'memo' => ($input['includeMemo'] ?? '') === '1' ? $payment->getComment() : '',
+                    'memo' => $includeMemo ? $payment->getComment() : '',
                     'amount' => CurrencyFormatter::format($cents / 100)];
             }
-            $families[] = ['salutation' => $name, 'address' => $review['address'],
-                'serial' => $year . '-' . ($envelope > 0 ? $envelope : 'F' . $id),
+            $families[] = ['salutation' => $receipt['name'], 'address' => $receipt['address'],
+                'serial' => $receipt['serial'],
                 'total' => CurrencyFormatter::format($total / 100), 'gifts' => $gifts];
         }
         return array_merge(self::document($families, "$year-01-01", "$year-12-31"), [
@@ -682,8 +696,8 @@ class GivingStatementService
             'registration' => $legal['registration'], 'locality' => $legal['locality'],
             'gift_year' => $year, 'issue_date' => DateTimeUtils::formatDate($issueDate),
             'advantage' => CurrencyFormatter::format(0),
-            'duplicate' => $options['copyKind'] === 'duplicate', 'sincerely' => SystemConfig::getValue('sReceiptClosing'),
-            'signature' => 'data:image/png;base64,' . base64_encode($image), 'generated_on' => '',
+            'duplicate' => $duplicate, 'sincerely' => SystemConfig::getValue('sReceiptClosing'),
+            'signature' => 'data:image/png;base64,' . base64_encode($signature), 'generated_on' => '',
         ]);
     }
 

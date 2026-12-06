@@ -173,6 +173,14 @@ describe("Canadian reviewed receipts", () => {
             phrases.forEach((phrase) => expect(message).to.include(phrase));
         });
     });
+    const inLanguage = (locale, msgid) => {
+        if (locale === "en_US") return cy.wrap(msgid);
+        return cy.readFile(`src/locale/textdomain/${locale}/LC_MESSAGES/messages.po`).then((po) => {
+            const msgstr = po.split(`\nmsgid "${msgid}"\nmsgstr "`)[1]?.split('"\n')[0];
+            expect(msgstr, `${locale} translation of ${msgid}`).to.be.a("string").and.not.eq("");
+            return msgstr;
+        });
+    };
     before(() => {
         // createFamily seeds through the public register API, which needs
         // self-registration on; the after() settings restore puts it back.
@@ -266,6 +274,28 @@ describe("Canadian reviewed receipts", () => {
         cy.setSystemConfig("sCurrencySymbol", "USD");
         cy.freshAdminFormLogin({ enabled: true });
         refusal({}, "currency symbol");
+    });
+    [
+        { church: "en_US", staff: "fr_FR" },
+        { church: "fr_FR", staff: "en_US" },
+    ].forEach(({ church, staff }) => {
+        it(`refuses in the staff language (${staff}) and receipts in the church language (${church})`, () => {
+            const setStaffLocale = (value) => cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
+            later(() => cy.restoreSystemConfig("sLanguage", "en_US"));
+            later(() => setStaffLocale("en_US"));
+            cy.setSystemConfig("sLanguage", church);
+            setStaffLocale(staff);
+            cy.freshAdminFormLogin({ enabled: true });
+            inLanguage(staff, "Complete every receipt acknowledgment before downloading.")
+                .then((message) => refusal({ signerAuthorized: "0" }, message));
+            inLanguage(staff, "A payment is dated after the issue date.")
+                .then((message) => refusal({ issueDate: "2025-06-01" }, message));
+            inLanguage(church, "Date received").then((heading) => {
+                receipt().then((response) => pdfText(response.body)).then((lines) => {
+                    expect(lines.join(" ").toLowerCase()).to.include(heading.toLowerCase());
+                });
+            });
+        });
     });
     it("refuses Canadian receipts when the church country is not Canada", () => {
         later(() => cy.setSystemConfig("sChurchCountry", "CA"));
