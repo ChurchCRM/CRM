@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Başka bir içe aktarma çalışıyor. Lütfen tekrar deneyin.",
   "ChurchCRM is getting ready": "ChurchCRM hazırlanıyor",
   "No history for this pledge or payment": "Bu taahhüt veya ödeme için geçmiş yok",
-  "This takes a moment. This page will continue on its own.": "Bu biraz zaman alır. Bu sayfa kendi kendine devam edecek."
+  "This takes a moment. This page will continue on its own.": "Bu biraz zaman alır. Bu sayfa kendi kendine devam edecek.",
+  "%1$s must be text of at most %2$d characters.": "%1$s en fazla %2$d karakterlik metin olmalıdır.",
+  "%s must be true or false.": "%s doğru veya yanlış olmalıdır.",
+  "Choose a valid time zone.": "Geçerli bir saat dilimi seçin.",
+  "Enter a place name.": "Bir yer adı girin.",
+  "Help us choose what's next": "Sırada ne olduğunu seçmemize yardımcı olun",
+  "See the work": "Çalışmayı görün",
+  "Selected for build": "Yapım için seçilenler",
+  "Send the place fields as an object.": "Yer alanlarını bir nesne olarak gönderin.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d kayıt tarafından kullanılıyor. Bunun yerine devre dışı bırakın veya önce onları yeniden atayın.",
+  "User must have Manage places permission": "Kullanıcının Yerleri yönetme iznine sahip olması gerekir",
+  "What we are building comes first. Ideas that still need a vote are under that.": "İnşa ettiklerimiz önce gelir. Hâlâ oy gerektiren fikirler onun altında yer alır."
 }
