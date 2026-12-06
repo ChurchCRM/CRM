@@ -96,7 +96,7 @@ final class ImportPersonMatcher
         foreach ($peopleBySourceFamily as $key => $ids) {
             foreach ($ids as $id) {
                 $familyId = $familyByPerson[$id] ?? 0;
-                if (isset($activeFamilies[$familyId])) {
+                if ($familyId > 0) {
                     $familyIdsBySource[$key][$familyId] = true;
                     $sourcesByFamilyId[$familyId][$key] = true;
                 }
@@ -106,7 +106,7 @@ final class ImportPersonMatcher
         $matchedFamilies = [];
         foreach ($familyIdsBySource as $key => $familyIds) {
             $familyId = array_key_first($familyIds);
-            if (count($familyIds) === 1 && count($sourcesByFamilyId[$familyId]) === 1) {
+            if (count($familyIds) === 1 && count($sourcesByFamilyId[$familyId]) === 1 && isset($activeFamilies[$familyId])) {
                 $matchedFamilies[$key] = $activeFamilies[$familyId];
             }
         }
