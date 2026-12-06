@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
@@ -333,9 +334,32 @@ class FinancialService
         if ($method === 'CASH') {
             throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
-        if ($method === 'CHECK' && !$historical && !empty($payment->FamilyID) && $this->locateFamilyCheck($checkNumber, (string) $payment->FamilyID, $excludeGroupKey)) {
+        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey) : null;
+        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
+    }
+
+    /**
+     * The family a payment will be recorded for: the one sent, else the giving
+     * person's, else (on an edit that keeps who gave it) the group's.
+     */
+    private function checkFamilyId(object $payment, ?string $groupKey): ?int
+    {
+        if (!empty($payment->FamilyID)) {
+            return (int) $payment->FamilyID;
+        }
+        if (!empty($payment->PersonID)) {
+            $person = PersonQuery::create()->findPk((int) $payment->PersonID);
+
+            return $person === null ? null : PledgeWriter::familyOf($person);
+        }
+        if ($groupKey === null || property_exists($payment, 'PersonID')) {
+            return null;
+        }
+        $familyId = (int) PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId'])->findOne();
+
+        return $familyId > 0 ? $familyId : null;
     }
 
     /**
