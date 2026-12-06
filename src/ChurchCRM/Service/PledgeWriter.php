@@ -88,7 +88,7 @@ final class PledgeWriter
         });
 
         if (!$historical) {
-            $this->fireRecorded($rows);
+            $this->announce($rows);
             if ($input->type === Pledge::TYPE_PAYMENT) {
                 HookManager::doAction(Hooks::GIFT_RECORDED, $groupKey, $rows);
             }
@@ -100,14 +100,19 @@ final class PledgeWriter
     /**
      * Rewrites a group in place: a fund already in the group keeps its row, an
      * added fund gets a new row with the same key, a fund left out is deleted.
+     * Inside a caller's open transaction the added rows cannot be announced yet,
+     * so the caller passes the returned rows to announce() after its commit.
+     *
+     * @return Pledge[] the rows added to the group
      *
      * @throws \InvalidArgumentException when the group does not exist
      * @throws \DomainException when a row of the group is on a closed deposit
      */
-    public function replace(string $groupKey, PledgeGroupInput $input): void
+    public function replace(string $groupKey, PledgeGroupInput $input): array
     {
         $this->validate($input);
         $con = $this->connection();
+        $callerTransaction = $con->inTransaction();
 
         /** @var Pledge[] $added */
         $added = [];
@@ -159,7 +164,11 @@ final class PledgeWriter
             );
         });
 
-        $this->fireRecorded($added);
+        if (!$callerTransaction) {
+            $this->announce($added);
+        }
+
+        return $added;
     }
 
     /**
@@ -303,9 +312,11 @@ final class PledgeWriter
     }
 
     /**
+     * Call only after the rows are committed: a hook's effects cannot be rolled back.
+     *
      * @param Pledge[] $rows
      */
-    private function fireRecorded(array $rows): void
+    public function announce(array $rows): void
     {
         foreach ($rows as $row) {
             HookManager::doAction(Hooks::DONATION_RECEIVED, $row);

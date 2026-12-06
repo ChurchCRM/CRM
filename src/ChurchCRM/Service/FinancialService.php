@@ -397,7 +397,8 @@ class FinancialService
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $con->transaction(function () use ($payment, $groupKey, $con): void {
+        $writer = PledgeWriter::forCurrentUser();
+        $added = $con->transaction(function () use ($payment, $groupKey, $con, $writer): array {
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             foreach ($rows as $row) {
                 if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
@@ -413,7 +414,7 @@ class FinancialService
                 $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');
                 $input->lastInstallment = $existing->getLastInstallment('Y-m-d');
             }
-            PledgeWriter::forCurrentUser()->replace($groupKey, $input);
+            $added = $writer->replace($groupKey, $input);
             // pledge_denominations_pdem has no Propel model, and installs without the legacy table skip the cleanup.
             try {
                 $con->prepare('DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey')
@@ -423,7 +424,10 @@ class FinancialService
                     throw $e;
                 }
             }
+
+            return $added;
         });
+        $writer->announce($added);
 
         return $this->getPledgeorPayment($groupKey);
     }
