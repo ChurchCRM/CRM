@@ -20,7 +20,7 @@ Raw URLs used by running churches:
 - https://raw.githubusercontent.com/ChurchCRM/CRM/External/approved-plugins.json
 - https://raw.githubusercontent.com/ChurchCRM/CRM/External/notifications.json
 
-`ApprovedPluginRegistry` has no bundled fallback: a failed fetch gives an empty registry for the session, and `community-plugin-lifecycle.spec.js` (which waits for `#approvedPluginsList .btn-install-approved`) then times out.
+`ApprovedPluginRegistry` has no bundled fallback: a failed fetch gives an empty registry, cached install-wide for 15 minutes, and `community-plugin-lifecycle.spec.js` (which waits for `#approvedPluginsList .btn-install-approved`) then times out.
 
 ## Lock
 

@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Egy másik importálás fut. Kérjük, próbálja újra.",
   "ChurchCRM is getting ready": "ChurchCRM készülődik",
   "No history for this pledge or payment": "Ehhez a vállaláshoz vagy fizetéshez nincs előzmény",
-  "This takes a moment. This page will continue on its own.": "Ez egy pillanatig tart. Ez az oldal magától folytatódik."
+  "This takes a moment. This page will continue on its own.": "Ez egy pillanatig tart. Ez az oldal magától folytatódik.",
+  "%1$s must be text of at most %2$d characters.": "A(z) %1$s legfeljebb %2$d karakter hosszú szöveg lehet.",
+  "%s must be true or false.": "A(z) %s értékének igaznak vagy hamisnak kell lennie.",
+  "Choose a valid time zone.": "Válasszon érvényes időzónát.",
+  "Enter a place name.": "Adjon meg egy helynevet.",
+  "Help us choose what's next": "Segítsen kiválasztani, mi legyen a következő",
+  "See the work": "A munka megtekintése",
+  "Selected for build": "Építésre kiválasztva",
+  "Send the place fields as an object.": "A helymezőket objektumként küldje el.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d rekord használja. Ehelyett inaktiválja, vagy előbb rendelje hozzá őket újra.",
+  "User must have Manage places permission": "A felhasználónak Helyek kezelésének engedéllyel kell rendelkeznie",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Amit építünk, az jön először. Azok az ötletek, amelyeknek még szavazatra van szükségük, az alatt vannak."
 }

@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "ייבוא נוסף פועל. נסה שנית.",
   "ChurchCRM is getting ready": "ChurchCRM מתכונן",
   "No history for this pledge or payment": "אין היסטוריה להתחייבות או לתשלום זה",
-  "This takes a moment. This page will continue on its own.": "זה לוקח רגע. דף זה ימשיך מעצמו."
+  "This takes a moment. This page will continue on its own.": "זה לוקח רגע. דף זה ימשיך מעצמו.",
+  "%1$s must be text of at most %2$d characters.": "%1$s חייב להיות טקסט באורך של עד %2$d תווים.",
+  "%s must be true or false.": "%s חייב להיות true או false.",
+  "Choose a valid time zone.": "בחרו אזור זמן תקין.",
+  "Enter a place name.": "הזינו שם מקום.",
+  "Help us choose what's next": "עזרו לנו לבחור מה הלאה",
+  "See the work": "ראו את העבודה",
+  "Selected for build": "נבחר לבנייה",
+  "Send the place fields as an object.": "שלחו את שדות המקום כאובייקט.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "נמצא בשימוש של %d רשומות. השביתו אותו במקום זאת, או הקצו אותן מחדש תחילה.",
+  "User must have Manage places permission": "למשתמש חייבת להיות הרשאת ניהול מקומות",
+  "What we are building comes first. Ideas that still need a vote are under that.": "מה שאנו בונים בא קודם. רעיונות שעדיין זקוקים להצבעה נמצאים מתחת לזה."
 }

@@ -7249,5 +7249,16 @@
   "Another import is running. Please try again.": "Un alt import este în curs. Vă rugăm să încercați din nou.",
   "ChurchCRM is getting ready": "ChurchCRM se pregătește",
   "No history for this pledge or payment": "Niciun istoric pentru acest angajament sau această plată",
-  "This takes a moment. This page will continue on its own.": "Acest lucru durează un moment. Această pagină va continua singură."
+  "This takes a moment. This page will continue on its own.": "Acest lucru durează un moment. Această pagină va continua singură.",
+  "%1$s must be text of at most %2$d characters.": "%1$s trebuie să fie un text de cel mult %2$d caractere.",
+  "%s must be true or false.": "%s trebuie să fie adevărat sau fals.",
+  "Choose a valid time zone.": "Alegeți un fus orar valid.",
+  "Enter a place name.": "Introduceți un nume de loc.",
+  "Help us choose what's next": "Ajutați-ne să alegem ce urmează",
+  "See the work": "Vedeți activitatea",
+  "Selected for build": "Selectat pentru realizare",
+  "Send the place fields as an object.": "Trimiteți câmpurile locului ca un obiect.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Utilizat de %d înregistrări. Dezactivați-l în schimb sau reatribuiți-le mai întâi.",
+  "User must have Manage places permission": "Utilizatorul trebuie să dețină permisiuni de gestiune a locurilor",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Ceea ce construim este primul. Ideile care încă au nevoie de un vot sunt dedesubt."
 }
