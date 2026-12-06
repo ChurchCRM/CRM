@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
-import { expectMovedToGuidNames, lastMigrationSummary, photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
+import { photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
+import { storedGuid } from "../../support/photo-guid-fixtures";
 
 /**
  * Upgrade Restore Test — ChurchCRM 6.0.0 → current
@@ -209,7 +210,8 @@ describe('Upgrade via Restore', () => {
             cy.visit('/admin/system/restore');
 
             // Photos stored under legacy {id}.ext names, as installs before #10195 kept them.
-            // The SQL restore leaves Images alone; the upgrade renames them (#12156).
+            // The SQL restore leaves Images alone, and the upgrade renames nothing either:
+            // a photo moves to its record's GUID name only when it is first shown or changed.
             legacyPhotos().forEach(([type, id, extension]) => writeLegacyPhoto(type, id, extension));
             photoFiles().then((files) => {
                 photosBeforeUpgrade = files;
@@ -248,21 +250,24 @@ describe('Upgrade via Restore', () => {
     // Step 2.5 only runs for sources that force a password change after migration
     // (ChurchInfo 1.x / MD5). For ChurchCRM 6.x (SHA-256 silent migration) it is skipped.
     // The flag is assigned in before(), so the suite must skip at runtime.
-    // Checked right after the upgrade, before any signed-in page loads a photo (opening a
-    // photo also renames it), so only the upgrade can have moved these files.
-    describe('Step 2.1: Photo file names after the upgrade (#12156)', () => {
-        it('renames every legacy-named photo to its record GUID', () => {
-            const seeded = legacyPhotos().map(([type, id, extension]) => `${type}/${id}.${extension}`);
-            photoFiles().then((files) => expectMovedToGuidNames(photosBeforeUpgrade, files, seeded));
-            lastMigrationSummary().then((summary) => {
-                expect(summary.migrated).to.equal(seeded.length);
-                expect(summary.failed).to.equal(0);
+    // Checked right after the upgrade, before any signed-in page loads a photo (showing a
+    // photo is what heals it), so only the upgrade itself could have moved these files.
+    describe('Step 2.1: Photo file names after the upgrade (lazy heal)', () => {
+        it('renames nothing: legacy photos keep their names and records keep empty GUIDs', () => {
+            legacyPhotos().forEach(([type, id, extension]) => {
+                const file = `${type}/${id}.${extension}`;
+                photoFiles().then((files) => {
+                    expect(files, file).to.have.property(file);
+                    expect(files[file], file).to.equal(photosBeforeUpgrade[file]);
+                });
+                // The 7.9.0 upgrade added the GUID columns but backfilled none of them.
+                storedGuid(type, id).should('eq', null);
             });
         });
 
-        it('no longer serves a photo at its old record-number URL', () => {
+        it('still serves a photo at its old record-number URL', () => {
             legacyPhotos().forEach(([type, id, extension]) => {
-                cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('not.eq', 200);
+                cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('eq', 200);
             });
         });
     });
@@ -411,12 +416,24 @@ describe('Upgrade via Restore', () => {
             });
         });
 
-        it('should still show the renamed photos (#12156)', () => {
-            legacyPhotos().forEach(([type, id]) => {
+        it('should still show the photos, each healing on its first view (lazy heal)', () => {
+            legacyPhotos().forEach(([type, id, extension]) => {
                 const api = type === 'Person' ? 'person' : 'family';
+                const legacyFile = `${type}/${id}.${extension}`;
                 cy.request(`/api/${api}/${id}/photo`).its('headers.content-type').should('match', /^image\//);
                 cy.visit(type === 'Person' ? `/people/view/${id}` : `/people/family/${id}`);
                 cy.get('#view-larger-image-btn').should('exist');
+                // Being shown was the record's first touch: it has a GUID now, and the
+                // photo lives under the GUID name with the same bytes.
+                storedGuid(type, id).then((guid) => {
+                    expect(guid, `${type} ${id} GUID after its first view`).to.be.a('string');
+                    photoFiles().then((files) => {
+                        expect(files, legacyFile).to.not.have.property(legacyFile);
+                        const healed = Object.keys(files).filter((file) => file.startsWith(`${type}/${guid}.`));
+                        expect(healed, `${type} ${id} photo under its GUID name`).to.have.length(1);
+                        expect(files[healed[0]]).to.equal(photosBeforeUpgrade[legacyFile]);
+                    });
+                });
             });
         });
 

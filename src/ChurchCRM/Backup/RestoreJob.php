@@ -8,7 +8,6 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
-use ChurchCRM\Service\PhotoGuidMigrationService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
@@ -283,9 +282,9 @@ class RestoreJob extends JobBase
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
 
-        // A backup made before #12156 still names photos {id}.ext. Rename them to their GUID
-        // names now, or, for a database from before the GUID columns, in the upgrade that follows.
-        PhotoGuidMigrationService::runAfterRestore(Propel::getConnection());
+        // Restored photos keep their file names. A photo still stored under its legacy
+        // {id}.ext name moves to the record's GUID name the first time it is shown or
+        // changed after the restore (ChurchCRM\dto\Photo), never in bulk here.
     }
 
     /**

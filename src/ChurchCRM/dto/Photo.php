@@ -6,6 +6,8 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use Propel\Runtime\Propel;
+use Ramsey\Uuid\Uuid;
 
 /**
  * Photo class handles uploaded photos for Person and Family entities.
@@ -45,8 +47,11 @@ class Photo
     private bool $hasUploadedPhoto = false;
 
     /**
-     * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). A file that still
-     * carries the legacy {id}.ext name is served, and the request copies it to the GUID name.
+     * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). There is no bulk
+     * migration to that name: the first touch of a photo (a page that shows it, an edit, an
+     * upload) heals the record, creating its GUID when it has none and moving the file off
+     * the legacy {id}.ext name. A record nobody touches keeps its legacy name, and its
+     * photo still serves from it.
      *
      * @param string|null $guid the record's GUID when the caller already has it; looked up otherwise
      */
@@ -56,6 +61,73 @@ class Photo
         $this->id = $id;
         $this->guid = self::isGuid($guid) ? $guid : self::lookUpGuid($photoType, $id);
         $this->findUploadedPhoto();
+        $this->healLegacyPhoto();
+    }
+
+    /**
+     * The GUID that names this record's photo files, once one exists. A record created
+     * before the GUID columns has none until its photo is first touched.
+     */
+    public function getGuid(): ?string
+    {
+        return $this->guid;
+    }
+
+    /**
+     * The one-time heal: a photo still stored under the legacy {id}.ext name moves to the
+     * record's GUID name, creating the GUID first when the record has none. Records with
+     * no photo are never written, and a schema from before the GUID columns cannot store
+     * a GUID yet, so the legacy name simply keeps serving there.
+     */
+    private function healLegacyPhoto(): void
+    {
+        if (!$this->hasUploadedPhoto || $this->photoURI === null) {
+            return;
+        }
+        if ($this->guid === null && $this->ensureGuid() === null) {
+            return;
+        }
+        $this->adoptLegacyName();
+    }
+
+    /**
+     * Create this record's GUID on the fly and store it. The write only lands while the
+     * stored GUID is still empty, so two requests touching the same record at once cannot
+     * mint two GUIDs: the request that loses the race reads back the winner's GUID.
+     *
+     * @return string|null the record's GUID, or null when none could be stored (a schema
+     *                     from before the GUID columns, or a record that does not exist)
+     */
+    private function ensureGuid(): ?string
+    {
+        if ($this->guid !== null) {
+            return $this->guid;
+        }
+        $columns = match ($this->photoType) {
+            'Person' => ['person_per', 'per_ID', 'per_Guid'],
+            'Family' => ['family_fam', 'fam_ID', 'fam_Guid'],
+            default => null,
+        };
+        if ($columns === null) {
+            return null;
+        }
+        [$table, $idColumn, $guidColumn] = $columns;
+
+        $guid = Uuid::uuid4()->toString();
+        try {
+            $statement = Propel::getConnection()->prepare(
+                "UPDATE `$table` SET `$guidColumn` = ? WHERE `$idColumn` = ? AND (`$guidColumn` IS NULL OR `$guidColumn` = '')"
+            );
+            $statement->execute([$guid, $this->id]);
+            $stored = $statement->rowCount() === 1;
+            $statement->closeCursor();
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        $this->guid = $stored ? $guid : self::lookUpGuid($this->photoType, $this->id);
+
+        return $this->guid;
     }
 
     public static function isGuid(?string $guid): bool
@@ -94,12 +166,18 @@ class Photo
     }
 
     /**
-     * Where a photo with this extension is stored for this record.
+     * Where a photo with this extension is stored for this record. An existing record
+     * with no GUID yet gets one here, so storing a photo never falls back to the
+     * legacy {id}.ext name.
      *
-     * @throws \RuntimeException when the record has no GUID (for example, it does not exist)
+     * @throws \RuntimeException when the record has no GUID and none could be created
+     *                           (for example, it does not exist)
      */
     public function getStoragePath(string $extension): string
     {
+        if ($this->guid === null) {
+            $this->ensureGuid();
+        }
         if ($this->guid === null) {
             throw new \RuntimeException("No GUID for {$this->photoType} {$this->id}; cannot store a photo");
         }

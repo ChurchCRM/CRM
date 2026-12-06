@@ -51,8 +51,10 @@ try {
             'families' => $connection->query('SELECT fam_ID, fam_Guid FROM family_fam ORDER BY fam_ID')->fetchAll(PDO::FETCH_KEY_PAIR),
         ];
     };
+    // Every GUID that IS stored must be a unique UUIDv4. Empty is a valid state now:
+    // the lazy model leaves a record GUID-less until its photo is first touched.
     $assertGuids = static function (array $guids) use ($uuid4): void {
-        $values = array_merge(array_values($guids['people']), array_values($guids['families']));
+        $values = array_filter(array_merge(array_values($guids['people']), array_values($guids['families'])));
         foreach ($values as $guid) {
             Assert::type('string', $guid);
             Assert::match($uuid4, $guid);
@@ -60,7 +62,9 @@ try {
         Assert::same($values, array_unique($values));
     };
 
-    Assert::match($uuid4, $readGuids()['people'][1]);
+    // A fresh install seeds no GUID and the column has no default to invent one:
+    // the seeded admin stays GUID-less until a photo touch creates one.
+    Assert::null($readGuids()['people'][1]);
     $family = (new Family())->fromArray(['Name' => 'GUID family', 'DateEntered' => new DateTime(), 'Guid' => $existingGuid]);
     $family->save();
     $person = (new Person())->fromArray([
@@ -106,6 +110,17 @@ try {
     Assert::true($demo['imported']['families'] > 0);
     $freshGuids = $readGuids();
     $assertGuids($freshGuids);
+    // Records the ORM created carry the GUID preInsert gave them; the Install.sql-seeded
+    // admin was never touched, so it is still GUID-less.
+    Assert::null($freshGuids['people'][1]);
+    foreach ($freshGuids['people'] as $id => $guid) {
+        if ($id !== 1) {
+            Assert::type('string', $guid);
+        }
+    }
+    foreach ($freshGuids['families'] as $guid) {
+        Assert::type('string', $guid);
+    }
 
     $connection->exec('ALTER TABLE person_per DROP COLUMN per_Guid');
     $connection->exec('ALTER TABLE family_fam DROP COLUMN fam_Guid');
@@ -128,7 +143,30 @@ try {
     Assert::same(array_keys($freshGuids['people']), array_keys($upgraded['people']));
     Assert::same(array_keys($freshGuids['families']), array_keys($upgraded['families']));
     Assert::same($existingGuid, $upgraded['people'][1]);
+    // The lazy contract: the upgrade backfills NOTHING. The record whose GUID was emptied
+    // above is still empty afterwards, and every stored GUID is exactly what it was.
+    Assert::same('', $upgraded['people'][$person->getId()]);
+    $expected = $freshGuids;
+    $expected['people'][1] = $existingGuid;
+    $expected['people'][$person->getId()] = '';
+    Assert::same($expected, $upgraded);
     $assertGuids($upgraded);
+
+    // The columns land nullable with no default, and the unique index exists.
+    $columns = $connection->query(
+        "SELECT TABLE_NAME, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME IN ('per_Guid', 'fam_Guid')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    Assert::count(2, $columns);
+    foreach ($columns as $column) {
+        Assert::same('YES', $column['IS_NULLABLE']);
+        Assert::null($column['COLUMN_DEFAULT']);
+    }
+    $indexes = $connection->query(
+        "SELECT COUNT(*) FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND INDEX_NAME IN ('per_guid_uidx', 'fam_guid_uidx')"
+    )->fetchColumn();
+    Assert::same(2, (int) $indexes);
 
     $upgrade();
     Assert::false($connection->isInTransaction());

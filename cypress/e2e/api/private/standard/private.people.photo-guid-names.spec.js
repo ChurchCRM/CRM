@@ -1,10 +1,13 @@
 /// <reference types="cypress" />
 
-import { recordGuid } from "../../../../support/photo-guid-fixtures";
+import { clearRecordGuid, recordGuid, storedGuid } from "../../../../support/photo-guid-fixtures";
 
 /**
- * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png. A request
- * for a photo still stored as {id}.ext copies it to the GUID name and removes the old file.
+ * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png. There is
+ * no bulk migration to the GUID name: the first touch of a photo (a view that renders it,
+ * an edit, an upload) heals its record, creating the GUID when the record has none and
+ * moving the file off its legacy {id}.ext name. A record nobody touches keeps its legacy
+ * name, and its photo still serves from it.
  *
  * The dev and test compose profiles bind-mount cypress/data/images/people and
  * cypress/data/images/family as Images/Person and Images/Family, so this spec reads and
@@ -59,18 +62,17 @@ describe("API Private Photo - GUID file names", () => {
         expectPhoto("family", UPLOAD_FAMILY);
     });
 
-    it("renames a legacy photo to the record GUID when the photo is requested", () => {
+    it("renames a legacy photo to the record GUID the first time the photo is viewed", () => {
         writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        // The avatar info every page render asks for is itself the first touch: it heals.
         cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
             expect(response.body.hasPhoto).to.eq(true);
         });
-        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("exist");
-
-        expectPhoto("person", LEGACY_PERSON);
         cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
         });
+
         expectPhoto("person", LEGACY_PERSON);
         cy.visit(`/people/view/${LEGACY_PERSON}`);
         cy.get("#view-larger-image-btn").should("exist");
@@ -79,6 +81,48 @@ describe("API Private Photo - GUID file names", () => {
     it("replaces a legacy-named photo with a GUID-named one on upload", () => {
         writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
         upload("person", LEGACY_PERSON);
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+        });
+        expectPhoto("person", LEGACY_PERSON);
+    });
+
+    it("creates a GUID on upload for a record that has none", () => {
+        clearRecordGuid("Person", LEGACY_PERSON);
+        storedGuid("Person", LEGACY_PERSON).should("eq", null);
+
+        upload("person", LEGACY_PERSON);
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+        });
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        expectPhoto("person", LEGACY_PERSON);
+    });
+
+    it("heals a GUID-less record the first time its person page is viewed", () => {
+        clearRecordGuid("Person", LEGACY_PERSON);
+        writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        storedGuid("Person", LEGACY_PERSON).should("eq", null);
+
+        cy.visit(`/people/view/${LEGACY_PERSON}`);
+        cy.get("#view-larger-image-btn").should("exist");
+
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+        });
+        expectPhoto("person", LEGACY_PERSON);
+    });
+
+    it("heals a GUID-less record when the people list renders it", () => {
+        clearRecordGuid("Person", LEGACY_PERSON);
+        writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        storedGuid("Person", LEGACY_PERSON).should("eq", null);
+
+        cy.visit("/people/list");
+        cy.location("pathname").should("eq", "/people/list");
+
         cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");

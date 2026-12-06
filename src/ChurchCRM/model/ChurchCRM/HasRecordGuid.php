@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\dto\Photo;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Map\TableMap;
@@ -41,6 +42,10 @@ trait HasRecordGuid
      * One query for the GUIDs a list will use as photo file names.
      * Guid is left out of the list SELECT, so each getPhoto() would read it alone.
      *
+     * Rendering the list is also a first touch: a listed record with an empty GUID and a
+     * photo still on its legacy {id}.ext name is healed here (GUID created, file renamed),
+     * so the list links the GUID name directly. Records with no photo are never written.
+     *
      * @param iterable<self> $records
      */
     public static function loadPhotoGuids(iterable $records): void
@@ -66,13 +71,31 @@ trait HasRecordGuid
             return;
         }
 
+        $guidless = [];
         foreach ($rows as $row) {
             $record = $byId[(int) ($row['Id'] ?? 0)] ?? null;
             if ($record === null) {
                 continue;
             }
             $guid = $row['Guid'] ?? null;
-            $record->rememberPhotoGuid(is_string($guid) ? $guid : null);
+            $guid = is_string($guid) && Photo::isGuid($guid) ? $guid : null;
+            $record->rememberPhotoGuid($guid);
+            if ($guid === null) {
+                $guidless[] = $record;
+            }
+        }
+
+        if ($guidless === []) {
+            return;
+        }
+        $photoType = (new \ReflectionClass(static::class))->getShortName();
+        foreach ($guidless as $record) {
+            // Constructing the Photo performs the heal, and only when a legacy-named
+            // file actually exists for the record.
+            $photo = new Photo($photoType, (int) $record->getId());
+            if ($photo->getGuid() !== null) {
+                $record->rememberPhotoGuid($photo->getGuid());
+            }
         }
     }
 
