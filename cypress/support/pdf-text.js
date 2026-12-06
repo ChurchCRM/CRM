@@ -106,7 +106,10 @@ export const pdfText = (binaryBody) =>
  */
 export const pdfFillCount = (binaryBody, rgb) =>
     streamContents(binaryBody).then(
-        (contents) => contents.join("\n").split(new RegExp(`${rgb.replace(/\./g, "\\.")} rg\\s+[-\\d. ]+ re f`)).length - 1,
+        (contents) =>
+            Array.from(contents.join("\n").matchAll(/(?<![\d.])([\d.]+ [\d.]+ [\d.]+) rg\s+[-\d. ]+ re f/g)).filter(
+                ([, fill]) => fill === rgb,
+            ).length,
     );
 
 /**
