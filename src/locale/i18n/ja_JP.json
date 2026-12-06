@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "別のインポートが実行中です。もう一度お試しください。",
   "ChurchCRM is getting ready": "ChurchCRM の準備をしています",
   "No history for this pledge or payment": "この誓約または支払いには履歴がありません",
-  "This takes a moment. This page will continue on its own.": "少々お時間がかかります。このページは自動的に続行します。"
+  "This takes a moment. This page will continue on its own.": "少々お時間がかかります。このページは自動的に続行します。",
+  "%1$s must be text of at most %2$d characters.": "%1$s は最大 %2$d 文字のテキストでなければなりません。",
+  "%s must be true or false.": "%s は true または false でなければなりません。",
+  "Choose a valid time zone.": "有効なタイムゾーンを選択してください。",
+  "Enter a place name.": "場所の名前を入力してください。",
+  "Help us choose what's next": "次に何を作るか選ぶのを手伝ってください",
+  "See the work": "作業を見る",
+  "Selected for build": "構築対象に選択済み",
+  "Send the place fields as an object.": "場所のフィールドをオブジェクトとして送信してください。",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d 件のレコードが使用しています。代わりに無効化するか、最初に再割り当てしてください。",
+  "User must have Manage places permission": "ユーザーは場所管理権限が必要です",
+  "What we are building comes first. Ideas that still need a vote are under that.": "私たちが構築しているものが最初に来ます。まだ投票が必要なアイデアはその下にあります。"
 }

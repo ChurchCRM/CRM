@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "另一個匯入正在執行。請重試。",
   "ChurchCRM is getting ready": "ChurchCRM 正在準備中",
   "No history for this pledge or payment": "此承諾或付款沒有歷史紀錄",
-  "This takes a moment. This page will continue on its own.": "這需要一點時間。此頁面將自動繼續。"
+  "This takes a moment. This page will continue on its own.": "這需要一點時間。此頁面將自動繼續。",
+  "%1$s must be text of at most %2$d characters.": "%1$s 必須是最多 %2$d 個字元的文字。",
+  "%s must be true or false.": "%s 必須為 true 或 false。",
+  "Choose a valid time zone.": "請選擇有效的時區。",
+  "Enter a place name.": "請輸入地點名稱。",
+  "Help us choose what's next": "幫助我們選擇下一步要做什麼",
+  "See the work": "查看工作",
+  "Selected for build": "已選定要建置",
+  "Send the place fields as an object.": "請將地點欄位作為物件傳送。",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "有 %d 條記錄正在使用它。請改為將其停用，或先重新分配這些記錄。",
+  "User must have Manage places permission": "用戶必須具有「管理地點」權限",
+  "What we are building comes first. Ideas that still need a vote are under that.": "我們正在建置的內容排在最前面。仍需要投票的想法在其下方。"
 }
