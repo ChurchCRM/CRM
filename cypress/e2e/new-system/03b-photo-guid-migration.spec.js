@@ -3,6 +3,7 @@
 import {
     backupAndRestoreFull,
     expectMovedToGuidNames,
+    IMAGES_ROOT,
     lastMigrationSummary,
     photoFiles,
     writeLegacyPhoto,
@@ -13,8 +14,7 @@ import {
  *
  * Runs after 03 restored the demo church. Seeds photos under their legacy {id}.ext names, as
  * a backup made before the migration holds them, then restores a full backup of that state.
- * The restore renames every legacy photo to its record's {guid}.ext (copy, verify, delete),
- * and restoring again changes nothing.
+ * The restore moves recoverable photos to GUID names and preserves orphaned and conflicting files.
  *
  * Disk checks come before any page or photo request, because opening a photo also renames it
  * (#10195); only the restore can have moved the files at that point.
@@ -37,6 +37,7 @@ describe("03b - Photo GUID file names after restore", () => {
     let seeded;
     let beforeFiles;
     let afterFirstRestore;
+    const orphans = ["Person/2147483647.JPG", "Family/2147483647.PnG"];
 
     before(() => {
         loginAsAdmin();
@@ -54,42 +55,45 @@ describe("03b - Photo GUID file names after restore", () => {
             cy.request("DELETE", `/api/family/${migratedFamily}/photo`);
 
             writeLegacyPhoto("Person", migratedPerson, "png");
-            writeLegacyPhoto("Person", jpegPerson, "jpg");
-            writeLegacyPhoto("Family", migratedFamily, "png");
+            writeLegacyPhoto("Person", jpegPerson, "JPG");
+            writeLegacyPhoto("Family", migratedFamily, "PnG");
+            writeLegacyPhoto("Person", 2147483647, "JPG");
+            writeLegacyPhoto("Family", 2147483647, "PnG");
 
             // Half-migrated: the photo already has its GUID name, and an interrupted run
             // left the legacy copy behind.
             writeLegacyPhoto("Person", halfMigratedPerson, "png");
             cy.request(`/api/person/${halfMigratedPerson}/photo`).its("status").should("eq", 200);
-            writeLegacyPhoto("Person", halfMigratedPerson, "png");
+            writeLegacyPhoto("Person", halfMigratedPerson, "PNG");
 
-            seeded = [`Person/${migratedPerson}.png`, `Person/${jpegPerson}.jpg`, `Family/${migratedFamily}.png`];
+            seeded = [`Person/${migratedPerson}.png`, `Person/${jpegPerson}.JPG`, `Family/${migratedFamily}.PnG`];
         });
     });
 
     it("shows the legacy-named photos before the migration", () => {
         loginAsAdmin();
         // The avatar check reports a photo without renaming it.
-        [migratedPerson, jpegPerson, halfMigratedPerson].forEach((id) =>
+        [migratedPerson, halfMigratedPerson].forEach((id) =>
             cy.request(`/api/person/${id}/avatar`).its("body.hasPhoto").should("eq", true),
         );
         photoFiles().then((files) => {
             beforeFiles = files;
             seeded.forEach((file) => expect(files, file).to.have.property(file));
-            expect(files).to.have.property(`Person/${halfMigratedPerson}.png`);
+            orphans.forEach((file) => expect(files).to.have.property(file));
+            expect(files).to.have.property(`Person/${halfMigratedPerson}.PNG`);
         });
     });
 
-    it("renames every legacy photo to its GUID name when a backup made before the migration is restored", () => {
+    it("migrates mixed-case photo extensions and reports orphans during restore", () => {
         loginAsAdmin();
         backupAndRestoreFull();
 
         photoFiles().then((after) => {
-            expectMovedToGuidNames(beforeFiles, after, seeded);
-            expect(after, "the stale legacy copy is gone").to.not.have.property(`Person/${halfMigratedPerson}.png`);
+            expectMovedToGuidNames(beforeFiles, after, seeded, orphans);
+            expect(after, "the stale legacy copy is gone").to.not.have.property(`Person/${halfMigratedPerson}.PNG`);
             // Photos that already had GUID names are untouched.
             Object.keys(beforeFiles)
-                .filter((file) => !seeded.includes(file) && file !== `Person/${halfMigratedPerson}.png`)
+                .filter((file) => !seeded.includes(file) && file !== `Person/${halfMigratedPerson}.PNG`)
                 .forEach((file) => expect(after[file], file).to.equal(beforeFiles[file]));
             expect(Object.keys(after)).to.have.length(Object.keys(beforeFiles).length - 1);
             afterFirstRestore = after;
@@ -99,6 +103,10 @@ describe("03b - Photo GUID file names after restore", () => {
             expect(summary.migrated).to.equal(seeded.length);
             expect(summary.failed).to.equal(0);
             expect(summary.alreadyMigrated).to.be.at.least(1);
+            expect(summary.orphaned).to.equal(orphans.length);
+        });
+        cy.exec('grep -h "Photo GUID migration found a legacy photo with no matching record" src/logs/*-app.log').then(({ stdout }) => {
+            orphans.forEach((file) => expect(stdout).to.include(`"file":"Images/${file}"`));
         });
     });
 
@@ -128,6 +136,27 @@ describe("03b - Photo GUID file names after restore", () => {
             expect(summary.migrated).to.equal(0);
             expect(summary.failed).to.equal(0);
             expect(summary.alreadyMigrated).to.be.at.least(seeded.length + 1);
+            expect(summary.orphaned).to.equal(orphans.length);
         });
+    });
+
+    it("preserves a legacy photo when its GUID destination contains different bytes", () => {
+        loginAsAdmin();
+        const conflict = `Person/${jpegPerson}.JpG`;
+        cy.exec(`cp src/admin/demo/images/people/adult-female-2.jpg ${IMAGES_ROOT}/${conflict}`);
+        photoFiles().then((files) => {
+            const beforeConflictRestore = { ...afterFirstRestore, [conflict]: files[conflict] };
+            expect(files).to.deep.equal(beforeConflictRestore);
+            backupAndRestoreFull();
+            photoFiles().then((after) => expect(after).to.deep.equal(beforeConflictRestore));
+        });
+        lastMigrationSummary().then((summary) => {
+            expect(summary.failed).to.equal(1);
+            expect(summary.migrated).to.equal(0);
+        });
+    });
+
+    after(() => {
+        cy.exec(`rm -f ${[...orphans, `Person/${jpegPerson}.JpG`].map((file) => `${IMAGES_ROOT}/${file}`).join(" ")}`);
     });
 });

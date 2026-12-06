@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Tumatakbo ang isa pang pag-import. Pakisubukan muli.",
   "ChurchCRM is getting ready": "Naghahanda ang ChurchCRM",
   "No history for this pledge or payment": "Walang kasaysayan para sa pangako o pagbabayad na ito",
-  "This takes a moment. This page will continue on its own.": "Magtatagal ito ng ilang sandali. Magpapatuloy ang pahinang ito nang kusa."
+  "This takes a moment. This page will continue on its own.": "Magtatagal ito ng ilang sandali. Magpapatuloy ang pahinang ito nang kusa.",
+  "%1$s must be text of at most %2$d characters.": "%1$s ay dapat tekstong may hindi hihigit sa %2$d karakter.",
+  "%s must be true or false.": "%s ay dapat totoo o mali.",
+  "Choose a valid time zone.": "Pumili ng wastong time zone.",
+  "Enter a place name.": "Maglagay ng pangalan ng lugar.",
+  "Help us choose what's next": "Tulungan kaming pumili kung ano ang susunod",
+  "See the work": "Tingnan ang gawain",
+  "Selected for build": "Napili para itayo",
+  "Send the place fields as an object.": "Ipadala ang mga field ng lugar bilang isang object.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Ginagamit ng %d mga rekord. I-deactivate ito sa halip, o muling italaga muna ang mga ito.",
+  "User must have Manage places permission": "Ang user ay dapat may pahintulot sa Pamamahala ng mga Lugar",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Ang aming itinatayo ang nauuna. Ang mga ideyang kailangan pa ng boto ay nasa ilalim niyon."
 }
