@@ -74,6 +74,35 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 
+    it("keeps the row of the allocation that stays when the first of two allocations to one fund is removed", () => {
+        const twoToOneFund = JSON.stringify([
+            { FundID: "1", Amount: 50, NonDeductible: 0, Comment: "Building" },
+            { FundID: "1", Amount: 30, NonDeductible: 0, Comment: "Roof" },
+        ]);
+        record(pledge(twoToOneFund)).then((key) => {
+            history(key).then(([create]) => {
+                const roofId = create.after[1].id;
+                const roofOnly = JSON.stringify([{ Id: roofId, FundID: "1", Amount: 30, NonDeductible: 0, Comment: "Roof" }]);
+                cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(roofOnly), 200);
+                history(key).then(([, update]) => {
+                    expect(update.after.map((row) => [row.id, row.comment])).to.deep.equal([[roofId, "Roof"]]);
+                });
+            });
+        });
+    });
+
+    it("refuses a row id that is not a row of that fund in the pledge", () => {
+        record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
+            history(key).then(([create]) => {
+                const fundTwoRow = idsByFund(create.after)[2];
+                const wrongRow = JSON.stringify([{ Id: fundTwoRow, FundID: "1", Amount: 120, NonDeductible: 0, Comment: "" }]);
+                cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(wrongRow), 400).then(({ body }) => {
+                    expect(body.message).to.equal("A fund allocation does not belong to this payment.");
+                });
+            });
+        });
+    });
+
     it("leaves one complete split and a matching audit trail when two edits of a pledge arrive at once", () => {
         record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
             cy.readEnv("admin.api.key").then((apiKey) => {
@@ -98,6 +127,14 @@ describe("Office pledge entry through PledgeWriter", () => {
         record(pledge(split(["1", 75]), { FYID: undefined })).then((key) => {
             cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).then(({ body }) => {
                 expect(body.fyId).to.equal(fyId);
+            });
+        });
+    });
+
+    it("keeps an explicit fiscal year of 0 instead of the year of the date", () => {
+        record(pledge(split(["1", 75]), { FYID: 0 })).then((key) => {
+            cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).then(({ body }) => {
+                expect(body.fyId).to.equal(0);
             });
         });
     });

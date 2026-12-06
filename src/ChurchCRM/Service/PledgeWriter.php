@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -29,13 +30,17 @@ use Propel\Runtime\Propel;
  * - a group key is never reused, so its audit history belongs to one group.
  *
  * Hooks fire after the commit: DONATION_RECEIVED once per new row and
- * GIFT_RECORDED once per new payment group.
+ * GIFT_RECORDED once per new payment group. Inside a caller's open transaction
+ * they wait until the caller calls releaseHooks() after its commit.
  */
 final class PledgeWriter
 {
     public const MAX_AMOUNT = 999999.99;
 
     private FinanceAuditService $audit;
+
+    /** @var list<\Closure(): void> */
+    private array $heldHooks = [];
 
     public function __construct(private int $actorPersonId)
     {
@@ -66,6 +71,7 @@ final class PledgeWriter
         $this->validate($input);
         self::requireGiver($input);
         $con = $this->connection();
+        $callerTransaction = $con->inTransaction();
 
         /** @var Pledge[] $rows */
         $rows = [];
@@ -88,10 +94,12 @@ final class PledgeWriter
         });
 
         if (!$historical) {
-            $this->announce($rows);
-            if ($input->type === Pledge::TYPE_PAYMENT) {
-                HookManager::doAction(Hooks::GIFT_RECORDED, $groupKey, $rows);
-            }
+            $this->dispatch($callerTransaction, function () use ($rows, $input, $groupKey): void {
+                $this->announce($rows);
+                if ($input->type === Pledge::TYPE_PAYMENT) {
+                    HookManager::doAction(Hooks::GIFT_RECORDED, $groupKey, $rows);
+                }
+            });
         }
 
         return $groupKey;
@@ -100,15 +108,14 @@ final class PledgeWriter
     /**
      * Rewrites a group in place: a fund already in the group keeps its row, an
      * added fund gets a new row with the same key, a fund left out is deleted.
-     * Inside a caller's open transaction the added rows cannot be announced yet,
-     * so the caller passes the returned rows to announce() after its commit.
-     *
-     * @return Pledge[] the rows added to the group
+     * An allocation that names its row id updates that row; one without an id
+     * takes the next remaining row of its fund, in id order.
      *
      * @throws \InvalidArgumentException when the group does not exist
      * @throws \DomainException when a row of the group is on a closed deposit
+     * @throws \UnexpectedValueException when a row id is not a row of this fund in the group
      */
-    public function replace(string $groupKey, PledgeGroupInput $input): array
+    public function replace(string $groupKey, PledgeGroupInput $input): void
     {
         $this->validate($input);
         $con = $this->connection();
@@ -133,13 +140,30 @@ final class PledgeWriter
 
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
             self::requireGiver($input);
-            // Each fund's rows, in id order, are matched one per allocation of that fund.
-            $byFund = [];
+            $byId = [];
             foreach ($existing as $row) {
+                $byId[(int) $row->getId()] = $row;
+            }
+            $withoutId = [];
+            foreach ($input->funds as $fund) {
+                $rowId = $fund['rowId'] ?? null;
+                if ($rowId === null) {
+                    $withoutId[] = $fund;
+                    continue;
+                }
+                $row = $byId[$rowId] ?? null;
+                if ($row === null || (int) $row->getFundId() !== $fund['fundId']) {
+                    throw new \UnexpectedValueException(gettext('A fund allocation does not belong to this payment.'));
+                }
+                unset($byId[$rowId]);
+                $this->fillRow($row, $input, $fund)->save($con);
+            }
+            $byFund = [];
+            foreach ($byId as $row) {
                 $byFund[(int) $row->getFundId()][] = $row;
             }
 
-            foreach ($input->funds as $fund) {
+            foreach ($withoutId as $fund) {
                 $row = isset($byFund[$fund['fundId']]) ? array_shift($byFund[$fund['fundId']]) : null;
                 if ($row === null) {
                     $added[] = $this->insertRow($input, $fund, $groupKey, $con);
@@ -164,11 +188,20 @@ final class PledgeWriter
             );
         });
 
-        if (!$callerTransaction) {
-            $this->announce($added);
-        }
+        $this->dispatch($callerTransaction, fn () => $this->announce($added));
+    }
 
-        return $added;
+    /**
+     * Runs the hooks held back while the caller's transaction was open. Call it
+     * only after that transaction commits.
+     */
+    public function releaseHooks(): void
+    {
+        $held = $this->heldHooks;
+        $this->heldHooks = [];
+        foreach ($held as $hooks) {
+            $hooks();
+        }
     }
 
     /**
@@ -206,8 +239,7 @@ final class PledgeWriter
         if ($input->type === Pledge::TYPE_PLEDGE && $input->depositId !== null) {
             throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
         }
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $input->date);
-        if ($date === false || $date->format('Y-m-d') !== $input->date) {
+        if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
             throw new \UnexpectedValueException(gettext('Invalid Date'));
         }
         if ($input->funds === []) {
@@ -240,7 +272,7 @@ final class PledgeWriter
     }
 
     /**
-     * @param array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float} $fund
+     * @param array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float, rowId?: ?int} $fund
      */
     private function insertRow(PledgeGroupInput $input, array $fund, string $groupKey, ConnectionInterface $con): Pledge
     {
@@ -252,7 +284,7 @@ final class PledgeWriter
     }
 
     /**
-     * @param array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float} $fund
+     * @param array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float, rowId?: ?int} $fund
      */
     private function fillRow(Pledge $row, PledgeGroupInput $input, array $fund): Pledge
     {
@@ -312,11 +344,22 @@ final class PledgeWriter
     }
 
     /**
-     * Call only after the rows are committed: a hook's effects cannot be rolled back.
-     *
+     * A hook's effects cannot be rolled back, so hooks run only once their rows are committed.
+     */
+    private function dispatch(bool $callerTransaction, \Closure $hooks): void
+    {
+        if ($callerTransaction) {
+            $this->heldHooks[] = $hooks;
+
+            return;
+        }
+        $hooks();
+    }
+
+    /**
      * @param Pledge[] $rows
      */
-    public function announce(array $rows): void
+    private function announce(array $rows): void
     {
         foreach ($rows as $row) {
             HookManager::doAction(Hooks::DONATION_RECEIVED, $row);

@@ -301,12 +301,10 @@ window.CRM.onLocalesReady(() => {
       }
       if (amount > 0) hasAmount = true;
 
-      fundSplit.push({
-        FundID: fundId,
-        Amount: amount,
-        NonDeductible: nd,
-        Comment: comment,
-      });
+      const allocation = { FundID: fundId, Amount: amount, NonDeductible: nd, Comment: comment };
+      // A row keeps its saved id only while it still points at the fund it was saved with.
+      if (row.dataset.rowId && row.dataset.fundId === fundId) allocation.Id = Number(row.dataset.rowId);
+      fundSplit.push(allocation);
     });
 
     if (validationError) {

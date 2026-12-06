@@ -11,7 +11,7 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 final class PledgeGroupInput
 {
     /**
-     * @param array<int, array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float}> $funds
+     * @param array<int, array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float, rowId?: ?int}> $funds
      * @param ?string $firstInstallment set with $lastInstallment when the amounts were entered per installment
      */
     public function __construct(
@@ -48,6 +48,7 @@ final class PledgeGroupInput
                 'nonDeductible' => (float) ($fund->NonDeductible ?? 0),
                 'comment'       => (string) ($fund->Comment ?? ''),
                 'installmentAmount' => isset($fund->InstallmentAmount) ? (float) $fund->InstallmentAmount : null,
+                'rowId'         => (int) ($fund->Id ?? 0) > 0 ? (int) $fund->Id : null,
             ];
         }
 
@@ -56,7 +57,7 @@ final class PledgeGroupInput
             familyId: empty($payment->FamilyID) ? null : (int) $payment->FamilyID,
             date: (string) ($payment->Date ?? ''),
             funds: $funds,
-            fyId: empty($payment->FYID) ? null : (int) $payment->FYID,
+            fyId: ($payment->FYID ?? '') === '' ? null : (int) $payment->FYID,
             method: empty($payment->iMethod) ? null : (string) $payment->iMethod,
             schedule: empty($payment->schedule) ? null : (string) $payment->schedule,
             checkNo: empty($payment->iCheckNo) ? null : (string) $payment->iCheckNo,
