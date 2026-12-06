@@ -135,6 +135,7 @@ One built-in role per V1 switch, holding exactly what that switch allows today:
 | Events: Add | `events.create`, `calendars.manage` (module `bEnabledEvents`) |
 | Email | `email.mailto` |
 | Administrator | core administration, §4.3 |
+| `places-manager` (Manage places) | `places.manage`. Not a V1 switch: PR #12669 added it as a standalone staff role, so accounts can hold it before cutover |
 
 ### 4.2 Legacy Administrator (A4)
 
@@ -154,6 +155,8 @@ Core administration only. Today's `isAdmin()`-only features are split as follows
 | Login as Person (Member Portal as a member, audited in `login_as_person_session_lps`) | Administrator |
 | Kiosk device management | Administrator |
 | Property type definitions | Administrator |
+
+Administrator also grants `places.manage` (decision on #12591).
 
 Every remaining `isAdmin()` call is classified as one of these rows before the cutover merges (roadmap item 10).
 
