@@ -290,10 +290,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         // Recompute update availability with fresh data
         $updateInfo = ChurchCRMReleaseManager::checkSystemUpdateAvailable();
-        $_SESSION['systemUpdateAvailable'] = $updateInfo['available'];
-        $_SESSION['systemUpdateVersion'] = $updateInfo['version'];
-        $_SESSION['systemLatestVersion'] = $updateInfo['latestVersion'];
-        
         $integrityCheckFailed = AppIntegrityService::getIntegrityCheckStatus() === gettext("Failed");
         $orphanedFiles = AppIntegrityService::getOrphanedFiles();
         $hasOrphanedFiles = count($orphanedFiles) > 0;
@@ -316,22 +312,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         // Get version information
         $currentVersion = VersionUtils::getInstalledVersion();
-        $availableVersion = null;
-        $latestGitHubVersion = null;
-        $isUpdateAvailable = false;
-        
-        // Check if update information is available in session
-        if (isset($_SESSION['systemUpdateAvailable']) && $_SESSION['systemUpdateAvailable'] === true) {
-            $isUpdateAvailable = true;
-            if (isset($_SESSION['systemUpdateVersion']) && $_SESSION['systemUpdateVersion'] !== null) {
-                $availableVersion = $_SESSION['systemUpdateVersion']->__toString();
-            }
-        }
-        
-        // Get the latest GitHub version (always show this, even if no update available)
-        if (isset($_SESSION['systemLatestVersion']) && $_SESSION['systemLatestVersion'] !== null) {
-            $latestGitHubVersion = $_SESSION['systemLatestVersion']->__toString();
-        }
+        $isUpdateAvailable = $updateInfo['available'];
+        $availableVersion = $updateInfo['version']?->__toString();
+        // Always shown, even when no update is available
+        $latestGitHubVersion = $updateInfo['latestVersion']?->__toString();
 
         // Detect "running ahead of stable" — e.g. a prerelease or dev build installed
         // that is newer than the latest stable release known from GitHub.

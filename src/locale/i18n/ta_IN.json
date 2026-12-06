@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "மற்றொரு இறக்குமதி இயங்குகிறது. மீண்டும் முயற்சிக்கவும்.",
   "ChurchCRM is getting ready": "ChurchCRM தயாராகி வருகிறது",
   "No history for this pledge or payment": "இந்த உறுதிமொழி அல்லது பணம் செலுத்துதலுக்கு வரலாறு இல்லை",
-  "This takes a moment. This page will continue on its own.": "இதற்கு சிறிது நேரம் ஆகும். இந்தப் பக்கம் தானாகவே தொடரும்."
+  "This takes a moment. This page will continue on its own.": "இதற்கு சிறிது நேரம் ஆகும். இந்தப் பக்கம் தானாகவே தொடரும்.",
+  "%1$s must be text of at most %2$d characters.": "%1$s அதிகபட்சம் %2$d எழுத்துக்கள் கொண்ட உரையாக இருக்க வேண்டும்.",
+  "%s must be true or false.": "%s true அல்லது false ஆக இருக்க வேண்டும்.",
+  "Choose a valid time zone.": "சரியான நேர மண்டலத்தைத் தேர்ந்தெடுக்கவும்.",
+  "Enter a place name.": "இடத்தின் பெயரை உள்ளிடவும்.",
+  "Help us choose what's next": "அடுத்து எதை உருவாக்க வேண்டும் என்பதைத் தேர்ந்தெடுக்க எங்களுக்கு உதவுங்கள்",
+  "See the work": "பணியைப் பார்க்கவும்",
+  "Selected for build": "உருவாக்கத்திற்குத் தேர்ந்தெடுக்கப்பட்டது",
+  "Send the place fields as an object.": "இடப் புலங்களை ஒரு பொருளாக அனுப்பவும்.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d பதிவுகள் இதைப் பயன்படுத்துகின்றன. அதற்குப் பதிலாக இதைச் செயலிழக்கச் செய்யவும், அல்லது முதலில் அவற்றை மீண்டும் ஒதுக்கவும்.",
+  "User must have Manage places permission": "இடங்களை நிர்வகிக்க பயனர் அனுமதி பெற்றிருக்க வேண்டும்",
+  "What we are building comes first. Ideas that still need a vote are under that.": "நாங்கள் உருவாக்குவது முதலில் வருகிறது. இன்னும் வாக்கு தேவைப்படும் யோசனைகள் அதற்குக் கீழே உள்ளன."
 }

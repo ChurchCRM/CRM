@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\Service\FinanceReportOptions;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Service\GivingStatementService;
@@ -48,11 +49,11 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $year = YearEndGivingService::chooseYear(
             $years,
             $requested,
-            FiscalYearUtils::rememberedEndYear(),
+            FinanceSessionService::rememberedEndYear(),
             FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
         );
         if (in_array($requested, $years, true)) {
-            FiscalYearUtils::rememberEndYear($requested);
+            FinanceSessionService::rememberEndYear($requested);
         }
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -91,7 +92,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 $canadianError = $canadianError !== '' ? $canadianError : $error->getMessage();
             }
         }
-        $remembered = FiscalYearUtils::rememberedEndYear();
+        $remembered = FinanceSessionService::rememberedEndYear();
         if ($remembered !== null && ($query['year'] ?? '') === '' && ($query['DateStart'] ?? '') === '' && ($query['DateEnd'] ?? '') === '') {
             $query['year'] = $remembered;
         }

@@ -70,7 +70,7 @@ class YearEndGivingService
         return self::chooseYear(
             self::years(),
             $requested,
-            FiscalYearUtils::rememberedEndYear(),
+            FinanceSessionService::rememberedEndYear(),
             FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
         );
     }

@@ -7284,5 +7284,16 @@
   "Another import is running. Please try again.": "Триває інший імпорт. Спробуйте ще раз.",
   "ChurchCRM is getting ready": "ChurchCRM готується",
   "No history for this pledge or payment": "Немає історії для цієї обіцянки або платежу",
-  "This takes a moment. This page will continue on its own.": "Це займе трохи часу. Ця сторінка продовжить сама."
+  "This takes a moment. This page will continue on its own.": "Це займе трохи часу. Ця сторінка продовжить сама.",
+  "%1$s must be text of at most %2$d characters.": "%1$s має бути текстом довжиною не більше %2$d символів.",
+  "%s must be true or false.": "%s має бути істиною або хибністю.",
+  "Choose a valid time zone.": "Виберіть дійсний часовий пояс.",
+  "Enter a place name.": "Введіть назву місця.",
+  "Help us choose what's next": "Допоможіть нам вибрати, що далі",
+  "See the work": "Переглянути роботу",
+  "Selected for build": "Вибрано для реалізації",
+  "Send the place fields as an object.": "Надсилайте поля місця як об’єкт.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Це використовують %d записів. Деактивуйте це або спочатку перепризначте їх.",
+  "User must have Manage places permission": "Користувач повинен мати дозвіл на керування місцями",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Те, що ми будуємо, йде першим. Ідеї, які ще потребують голосування, розташовані нижче."
 }
