@@ -307,6 +307,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div id="duplicate-review" class="d-none mb-3">
             <h4 id="duplicate-review-title" tabindex="-1"><?= gettext('Likely Duplicates') ?></h4>
             <p><?= gettext('These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.') ?></p>
+            <p><?= gettext('For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.') ?></p>
             <button type="button" class="btn btn-outline-primary mb-3" id="accept-duplicate-recommendations"><?= gettext('Accept All Recommendations') ?></button>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">

@@ -498,7 +498,7 @@ function csvMappedCells(array $row, array $mapping): iterable
 function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $people): array
 {
     $mapping = array_filter($mapping, static fn (string $field): bool => in_array($field, [
-        'FirstName', 'LastName', 'ExternalPersonID', 'Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'MobilePhone',
+        'FirstName', 'LastName', 'ExternalPersonID', 'Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'MobilePhone', 'FamilyID',
     ], true));
     $duplicates = [];
     foreach ($csv->getRecords() as $offset => $row) {
@@ -523,6 +523,7 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
             'line' => $offset + 1,
             'name' => $data['FirstName'] . ' ' . $data['LastName'],
             'exact' => $exact,
+            'csvFamilyId' => $data['FamilyID'] ?? '',
             'candidates' => $candidates,
         ];
     }
@@ -547,6 +548,12 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
         $matches[$line] = $choice;
     }
     return $matches;
+}
+
+function csvHasFamilyId(string $familyId, array $externalIds): bool
+{
+    // A mapped External Family ID can identify the household using source ID "0".
+    return !empty($familyId) || ($familyId === '0' && isset($externalIds[0]));
 }
 
 /**
@@ -1055,9 +1062,6 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $imported = 0;
         $updated = 0;
         $skipped = 0;
-        // Families resolved during this import, keyed by the CSV's Family ID or,
-        // for rows without one, its External Family ID.
-        $familyCache = [];
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
 
@@ -1141,6 +1145,19 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     : gettext('Review the group import preview before importing.'));
             }
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
+
+            $peopleBySourceFamily = [];
+            foreach ($contactReview as $line => $duplicate) {
+                $familyId = $duplicate['csvFamilyId'];
+                if ($decisions[$line] !== null && csvHasFamilyId($familyId, $scan['externalIds'])) {
+                    $peopleBySourceFamily['id:' . $familyId][] = $decisions[$line];
+                }
+            }
+            // Resolve reused families before writing rows so row order cannot split a household.
+            $familyCache = ImportPersonMatcher::familiesForReusedPeople($peopleBySourceFamily, $con);
+            foreach ($familyCache as $family) {
+                $claimedFamilyIds[$family->getId()] = true;
+            }
 
             foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
@@ -1235,9 +1252,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 // Resolve or create Family
                 $csvFamilyId = $data['FamilyID'] ?? '';
                 $externalFamilyId = $data['ExternalFamilyID'] ?? '';
-                // A mapped External Family ID can identify the household using source ID "0".
-                $hasCsvFamilyId = !empty($csvFamilyId)
-                    || ($csvFamilyId === '0' && isset($scan['externalIds'][0]));
+                $hasCsvFamilyId = csvHasFamilyId($csvFamilyId, $scan['externalIds']);
                 if ($hasCsvFamilyId) {
                     $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
                     $familyKey = 'id:' . $csvFamilyId;
