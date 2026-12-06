@@ -83,20 +83,22 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
                         $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
-                        $draft['matches'] = $service->matchFamilies($draft['records'], $service->families());
+                        $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
+                        $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         $draft['step'] = 4;
                         break;
                     case 4:
                         $families = $service->families();
-                        $matches = $service->matchFamilies($draft['records'], $families);
-                        if ($matches !== $draft['matches']) {
-                            foreach ($matches as $number => $match) {
-                                if ($match !== $draft['matches'][$number]) {
+                        $details = $service->matchFamilies($draft['records'], $families);
+                        if ($details !== ($draft['matchDetails'] ?? [])) {
+                            foreach ($details as $number => $detail) {
+                                if ($detail !== ($draft['matchDetails'][$number] ?? null)) {
                                     unset($draft['familyChoices'][$number]);
                                 }
                             }
-                            $draft['matches'] = $matches;
+                            $draft['matchDetails'] = $details;
+                            $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $details);
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
                         }
                         $draft['familyChoices'] = financeImportChoices($body, 'family');
@@ -107,7 +109,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                                 }
                             }
                         }
-                        $draft['resolved'] = $service->resolveFamilies($draft['matches'], $draft['familyChoices'], $families);
+                        $draft['resolved'] = $service->resolveFamilies($details, $draft['familyChoices'], $families);
                         $sources = $service->sourceFunds($draft['records'], $draft['resolved']);
                         if ($sources !== ($draft['sources'] ?? [])) {
                             unset($draft['fundChoices'], $draft['fundNames']);
