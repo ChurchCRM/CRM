@@ -50,9 +50,9 @@ Approval attaches to the task, not to each git operation. When a maintainer assi
 
 Do not stop to show a diff for a yes before committing, and do not wait for a message that says "push". The PR carries the diff; report after the push with the PR link, the validation results, and anything unresolved.
 
-The checks before a push do not change — lint, build, and the touched specs above. They are gates the agent runs when its environment can, not maintainer taps, and never commit gates (see Sessions without a toolchain).
+The checks before a push do not change — lint, build, and the touched specs above. They are gates the agent runs when its environment can, not maintainer taps. The lint gate also runs at commit time: the pre-commit hook invokes the same `npm run lint` CI runs and blocks a red commit (see `lint-gate.md`). A session whose environment cannot run a check declares it not run instead (see Sessions without a toolchain).
 
-Push discipline, because every push runs the full GitHub CI matrix (about 15-20 billable minutes): commits are free and accumulate locally; a push is not a commit. Push once per finished slice, not per increment. After a push, wait for that CI run to finish, collect every CI failure and every open review thread, fix them in one batch, and make one follow-up push — never a push per fix, and never a new push while the previous run is still going.
+Push discipline, because every push runs the full GitHub CI matrix (about 15-20 billable minutes): a push is not a commit. Push once per finished slice, not per increment. After a push, wait for that CI run to finish, collect every CI failure and every open review thread, fix them in one batch, and make one follow-up push — never a push per fix, and never a new push while the previous run is still going.
 
 Still needs a specific yes, every time:
 
