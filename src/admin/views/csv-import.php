@@ -301,8 +301,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <h4><?= gettext('Review Person Matches') ?></h4>
             <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.') ?></p>
             <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
-            <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: enter that person’s External Person ID, or add the group membership in ChurchCRM. A new ID adds another person.') ?></p>
-            <p id="preview-new-namesake-help" class="d-none"><?= gettext('A row with a blank Group and no External Person ID always adds a new person. If that person is already in ChurchCRM, remove the row or enter their External Person ID.') ?></p>
+            <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
+            <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead>
