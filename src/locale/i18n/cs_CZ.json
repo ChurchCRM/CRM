@@ -7249,5 +7249,16 @@
   "Another import is running. Please try again.": "Probíhá jiný import. Zkuste to prosím znovu.",
   "ChurchCRM is getting ready": "ChurchCRM se připravuje",
   "No history for this pledge or payment": "Žádná historie pro tento příslib nebo platbu",
-  "This takes a moment. This page will continue on its own.": "To chvíli potrvá. Tato stránka bude pokračovat sama."
+  "This takes a moment. This page will continue on its own.": "To chvíli potrvá. Tato stránka bude pokračovat sama.",
+  "%1$s must be text of at most %2$d characters.": "%1$s musí být text o délce nejvýše %2$d znaků.",
+  "%s must be true or false.": "%s musí být true nebo false.",
+  "Choose a valid time zone.": "Zvolte platné časové pásmo.",
+  "Enter a place name.": "Zadejte název místa.",
+  "Help us choose what's next": "Pomozte nám vybrat, co bude dál",
+  "See the work": "Podívejte se na práci",
+  "Selected for build": "Vybráno k realizaci",
+  "Send the place fields as an object.": "Odešlete pole místa jako objekt.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Používá to %d záznamů. Místo toho to deaktivujte nebo je nejprve přeřaďte.",
+  "User must have Manage places permission": "Uživatel musí mít oprávnění Spravovat místa",
+  "What we are building comes first. Ideas that still need a vote are under that.": "To, co budujeme, je na prvním místě. Nápady, které ještě potřebují hlasování, jsou pod tím."
 }

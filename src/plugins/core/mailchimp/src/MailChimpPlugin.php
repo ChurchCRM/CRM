@@ -68,15 +68,13 @@ class MailChimpPlugin extends AbstractPlugin
 
     public function deactivate(): void
     {
-        // Clear cached data
-        unset($_SESSION['MailChimpLists']);
+        MailChimpService::invalidateListCache();
         $this->log('MailChimp plugin deactivated', 'debug');
     }
 
     public function uninstall(): void
     {
-        // Clear all MailChimp related session data
-        unset($_SESSION['MailChimpLists']);
+        MailChimpService::invalidateListCache();
     }
 
     public function isConfigured(): bool

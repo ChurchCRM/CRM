@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "Một lần nhập khác đang chạy. Vui lòng thử lại.",
   "ChurchCRM is getting ready": "ChurchCRM đang chuẩn bị",
   "No history for this pledge or payment": "Không có lịch sử cho cam kết hoặc thanh toán này",
-  "This takes a moment. This page will continue on its own.": "Việc này mất một lúc. Trang này sẽ tự tiếp tục."
+  "This takes a moment. This page will continue on its own.": "Việc này mất một lúc. Trang này sẽ tự tiếp tục.",
+  "%1$s must be text of at most %2$d characters.": "%1$s phải là văn bản có tối đa %2$d ký tự.",
+  "%s must be true or false.": "%s phải là đúng hoặc sai.",
+  "Choose a valid time zone.": "Chọn một múi giờ hợp lệ.",
+  "Enter a place name.": "Nhập tên địa điểm.",
+  "Help us choose what's next": "Giúp chúng tôi chọn điều tiếp theo",
+  "See the work": "Xem công việc",
+  "Selected for build": "Đã chọn để xây dựng",
+  "Send the place fields as an object.": "Gửi các trường địa điểm dưới dạng một đối tượng.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Được %d hồ sơ sử dụng. Hãy vô hiệu hóa nó thay vào đó, hoặc giao lại chúng trước.",
+  "User must have Manage places permission": "Người dùng phải có quyền Quản lý địa điểm",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Những gì chúng tôi đang xây dựng được ưu tiên trước. Các ý tưởng vẫn cần bỏ phiếu nằm ở bên dưới."
 }
