@@ -1,7 +1,7 @@
 name: "CI: prebuilt image shadow test"
 
 # Shadow-proves the published GHCR test images while the prebuilt-image
-# rollout settles. Each job STRICT-pulls the image for the current master
+# rollout settles. Each job STRICT-pulls the image for the checked-out
 # Dockerfile hash (scripts/ci/ci-test-image.sh pull — no build fallback, so a
 # missing or broken publish fails here instead of silently costing a compile
 # in the real workflows), boots it on a fresh install, and runs the
@@ -11,6 +11,10 @@ name: "CI: prebuilt image shadow test"
 # MariaDB 10.11 (the compose DB override the upgrade jobs use). The database
 # is a compose service, not part of the test image, so two images cover all
 # four combinations.
+#
+# A publish-triggered run checks out the commit that publish built, so the app,
+# the image hash, and the pushed tag agree even after master moves. Scheduled
+# and manual runs check out their selected ref.
 #
 # Not a required check and never triggered by a pull request: it runs after
 # each publish on master, once a day, and on manual dispatch. Delete this
@@ -37,7 +41,11 @@ permissions:
 jobs:
   shadow:
     name: Shadow / PHP ${{ matrix.php }} / ${{ matrix.db.name }}
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      ${{ github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository) }}
     timeout-minutes: 40
     runs-on: ubuntu-24.04
     strategy:
@@ -56,6 +64,9 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+        persist-credentials: false
 
     - uses: ./.github/actions/checkout-node-npm
       with:
