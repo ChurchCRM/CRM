@@ -736,6 +736,18 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $mappings[$header] = $field;
                 }
             }
+            if ($source !== ImportSourceProfiles::GENERIC) {
+                $ignoredHeaders = array_map('mb_strtolower', ImportSourceProfiles::peopleIgnoredHeaders($source));
+                foreach ($headers as $header) {
+                    if ($mappings[$header] !== null || in_array(mb_strtolower(trim($header)), $ignoredHeaders, true)) {
+                        continue;
+                    }
+                    $field = autoMapHeader($header, $extensionFields, $headers);
+                    if ($field !== null && !isset($suggestions[$field])) {
+                        $mappings[$header] = $field;
+                    }
+                }
+            }
         }
 
         return SlimUtils::renderJSON($response, [
