@@ -329,12 +329,9 @@ window.CRM.onLocalesReady(() => {
       }
       if (amount > 0) hasAmount = true;
 
-      fundSplit.push({
-        FundID: fundId,
-        Amount: amount,
-        NonDeductible: nd,
-        Comment: comment,
-      });
+      // A row keeps its saved id only while it still points at the fund it was saved with; 0 asks for a new row.
+      const id = row.dataset.rowId && row.dataset.fundId === fundId ? Number(row.dataset.rowId) : 0;
+      fundSplit.push({ Id: id, FundID: fundId, Amount: amount, NonDeductible: nd, Comment: comment });
     });
 
     if (validationError) {

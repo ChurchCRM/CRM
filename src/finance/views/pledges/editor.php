@@ -235,7 +235,7 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
                         if ($isEdit && !empty($pledge['funds'])) {
                             foreach ($pledge['funds'] as $f):
                         ?>
-                        <tr class="fund-row">
+                        <tr class="fund-row" data-row-id="<?= (int) $f['id'] ?>" data-fund-id="<?= (int) $f['fundId'] ?>">
                             <td>
                                 <select class="form-select fund-select" name="funds[][fundId]" required>
                                     <option value=""><?= gettext('Select a fund') ?></option>

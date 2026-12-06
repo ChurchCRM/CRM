@@ -187,8 +187,7 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
         });
 
         it("POST /api/payments/pledges - answers 500 with a generic message for a database error", () => {
-            const outOfRange = JSON.stringify([{ FundID: "1", Amount: 999999999, NonDeductible: 0, Comment: "" }]);
-            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", getPaymentPayload({ FundSplit: outOfRange }), 500).then((resp) => {
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", getPaymentPayload({ FYID: 99999999 }), 500).then((resp) => {
                 expect(resp.body.message).to.equal("Failed to create pledge");
                 expect(JSON.stringify(resp.body)).to.not.match(/SQLSTATE|INSERT|pledge_plg/i);
             });
