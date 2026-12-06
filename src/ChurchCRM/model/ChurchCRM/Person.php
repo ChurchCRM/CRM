@@ -200,17 +200,15 @@ class Person extends BasePerson implements PhotoInterface
         return null;
     }
 
-    public function getFormattedBirthDate()
+    public function getFormattedBirthDate(bool $translateMonth = true)
     {
         $birthDate = $this->getBirthDate();
         if (!$birthDate) {
             return false;
         }
-        if ($this->hideAge()) {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatNoYear'));
-        } else {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatLong'));
-        }
+        $format = SystemConfig::getValue($this->hideAge() ? 'sDateFormatNoYear' : 'sDateFormatLong');
+
+        return $translateMonth ? DateTimeUtils::formatWithMonthNames($birthDate, $format) : $birthDate->format($format);
     }
 
     public static function getViewURIForId(int $id): string
