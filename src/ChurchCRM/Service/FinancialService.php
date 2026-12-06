@@ -965,8 +965,8 @@ class FinancialService
      */
     public function getCurrentDeposit(): ?Deposit
     {
-        $currentDepositId = $_SESSION['iCurrentDeposit'] ?? null;
-        $deposit = $currentDepositId ? DepositQuery::create()->findOneById((int) $currentDepositId) : null;
+        $currentDepositId = FinanceSessionService::selectedDepositId();
+        $deposit = $currentDepositId ? DepositQuery::create()->findOneById($currentDepositId) : null;
         if ($deposit !== null && !$deposit->getClosed()) {
             return $deposit;
         }
