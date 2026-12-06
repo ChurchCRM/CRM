@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { basePath } from "../../support/urls";
+
 describe("Dashboard tabs and main dashboard", () => {
     const resetLanding = () =>
         cy.window().then((win) =>
@@ -10,11 +12,11 @@ describe("Dashboard tabs and main dashboard", () => {
         cy.clearCookies();
         cy.request({ url: "/session/dashboard", followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.eq("/dashboard");
+            expect(response.headers.location).to.eq(`${basePath()}/dashboard`);
         });
         cy.request({ url: "/dashboard", followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.eq("/session");
+            expect(response.headers.location).to.eq(`${basePath()}/session`);
         });
     });
 
@@ -53,7 +55,7 @@ describe("Dashboard tabs and main dashboard", () => {
 
         cy.visit("/");
         cy.location("pathname").should("match", /\/finance\/?$/);
-        cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", "/dashboard");
+        cy.contains("#sidebar .nav-link", /^\s*Dashboard\s*$/).should("have.attr", "href", `${basePath()}/dashboard`);
 
         cy.visit("people/dashboard");
         cy.get("#setLandingPage").click();
