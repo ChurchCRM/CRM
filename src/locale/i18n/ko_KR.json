@@ -7179,5 +7179,16 @@
   "Another import is running. Please try again.": "다른 가져오기가 실행 중입니다. 다시 시도해 주세요.",
   "ChurchCRM is getting ready": "ChurchCRM이 준비 중입니다",
   "No history for this pledge or payment": "이 서약 또는 결제에 대한 기록이 없습니다",
-  "This takes a moment. This page will continue on its own.": "잠시 시간이 걸립니다. 이 페이지는 자동으로 계속 진행됩니다."
+  "This takes a moment. This page will continue on its own.": "잠시 시간이 걸립니다. 이 페이지는 자동으로 계속 진행됩니다.",
+  "%1$s must be text of at most %2$d characters.": "%1$s은(는) 최대 %2$d자의 텍스트여야 합니다.",
+  "%s must be true or false.": "%s은(는) true 또는 false여야 합니다.",
+  "Choose a valid time zone.": "유효한 시간대를 선택하세요.",
+  "Enter a place name.": "장소 이름을 입력하세요.",
+  "Help us choose what's next": "다음에 무엇을 만들지 선택하는 데 도움을 주세요",
+  "See the work": "작업 보기",
+  "Selected for build": "구축 대상으로 선택됨",
+  "Send the place fields as an object.": "장소 필드를 객체로 보내세요.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d개의 기록이 사용 중입니다. 대신 비활성화하거나 먼저 다시 할당하세요.",
+  "User must have Manage places permission": "장소 관리 권한이 필요합니다",
+  "What we are building comes first. Ideas that still need a vote are under that.": "우리가 구축하고 있는 것이 먼저 옵니다. 아직 투표가 필요한 아이디어는 그 아래에 있습니다."
 }

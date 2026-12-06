@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Er wordt al een andere import uitgevoerd. Probeer het opnieuw.",
   "ChurchCRM is getting ready": "ChurchCRM wordt voorbereid",
   "No history for this pledge or payment": "Geen geschiedenis voor deze toezegging of betaling",
-  "This takes a moment. This page will continue on its own.": "Dit duurt een moment. Deze pagina gaat vanzelf verder."
+  "This takes a moment. This page will continue on its own.": "Dit duurt een moment. Deze pagina gaat vanzelf verder.",
+  "%1$s must be text of at most %2$d characters.": "%1$s moet tekst zijn van maximaal %2$d tekens.",
+  "%s must be true or false.": "%s moet waar of onwaar zijn.",
+  "Choose a valid time zone.": "Kies een geldige tijdzone.",
+  "Enter a place name.": "Voer een plaatsnaam in.",
+  "Help us choose what's next": "Help ons kiezen wat er hierna komt",
+  "See the work": "Bekijk het werk",
+  "Selected for build": "Geselecteerd om te bouwen",
+  "Send the place fields as an object.": "Stuur de plaatsvelden als een object.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Gebruikt door %d records. Deactiveer het in plaats daarvan, of wijs ze eerst opnieuw toe.",
+  "User must have Manage places permission": "De gebruiker moet het recht Beheer Plaatsen hebben",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Wat we bouwen komt eerst. Ideeën die nog een stem nodig hebben, staan daaronder."
 }

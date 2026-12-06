@@ -9,13 +9,8 @@ use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
- * Renames every Person and Family photo still stored under its legacy {id}.ext name to its
- * record's {guid}.ext name (#12156), so no photo file is named by a sequential record number.
- *
- * Each rename goes through Photo::adoptGuidName(), the same copy, verify, then delete step a
- * photo request uses (#10195), so a failure leaves the photo on its legacy name, where the
- * legacy fallback still serves it. Running it again finishes a half-migrated install and
- * changes nothing on a migrated one.
+ * Moves recoverable Person and Family photos to their records' GUID names and reports
+ * orphaned or conflicting legacy files in the app log.
  *
  * Reads ids and GUIDs with plain SQL so it runs inside a database upgrade, before the ORM
  * classes match the schema.
@@ -49,7 +44,7 @@ class PhotoGuidMigrationService
     }
 
     /**
-     * Rename every legacy-named photo and log a summary.
+     * Migrate recoverable legacy photos and log a summary.
      *
      * @return array{migrated: int, alreadyMigrated: int, skipped: int, failed: int, orphaned: int}
      */
@@ -60,8 +55,7 @@ class PhotoGuidMigrationService
 
         foreach (self::TABLES as $type => $columns) {
             $directory = SystemURLs::getImagesRoot() . '/' . $type;
-            $stems = self::photoStems($directory);
-            $recordIds = [];
+            $extensionsByStem = self::photoExtensionsByStem($directory);
 
             $records = $connection->query(
                 "SELECT `{$columns['id']}` AS id, `{$columns['guid']}` AS guid FROM `{$columns['table']}`"
@@ -69,12 +63,11 @@ class PhotoGuidMigrationService
             while (($record = $records->fetch(\PDO::FETCH_ASSOC)) !== false) {
                 $id = (int) $record['id'];
                 $guid = is_string($record['guid']) ? $record['guid'] : null;
-                $recordIds[$id] = true;
+                $legacyExtensions = $extensionsByStem[$id] ?? [];
+                unset($extensionsByStem[$id]);
 
-                $hasLegacyFile = isset($stems[(string) $id]);
-                $hasGuidFile = $guid !== null && isset($stems[$guid]);
-                if (!$hasLegacyFile && !$hasGuidFile) {
-                    // No photo file under either name: nothing to move.
+                $hasGuidFile = $guid !== null && isset($extensionsByStem[$guid]);
+                if ($legacyExtensions === [] && !$hasGuidFile) {
                     $summary['skipped']++;
                     $logger->debug('Photo GUID migration skipped a record with no photo file', ['type' => $type, 'id' => $id]);
                     continue;
@@ -85,33 +78,47 @@ class PhotoGuidMigrationService
                     continue;
                 }
 
-                $outcome = (new Photo($type, $id, $guid))->adoptGuidName();
-                switch ($outcome) {
-                    case Photo::RENAME_MIGRATED:
-                        $summary['migrated']++;
-                        $logger->debug('Photo GUID migration renamed a photo', ['type' => $type, 'id' => $id]);
-                        break;
-                    case Photo::RENAME_ALREADY_MIGRATED:
-                        $summary['alreadyMigrated']++;
-                        break;
-                    case Photo::RENAME_FAILED:
-                        $summary['failed']++;
-                        $logger->warning('Photo GUID migration could not rename a photo; it stays on its legacy name', ['type' => $type, 'id' => $id]);
-                        break;
-                    default:
-                        // The file disappeared between the directory scan and the rename.
-                        $summary['skipped']++;
-                        $logger->info('Photo GUID migration skipped a photo whose file is missing', ['type' => $type, 'id' => $id, 'reason' => $outcome]);
-                        break;
+                if ($legacyExtensions === []) {
+                    $summary['alreadyMigrated']++;
+                    continue;
+                }
+
+                // The lowercase name takes precedence if two extensions normalize to the same name.
+                usort($legacyExtensions, static fn (string $a, string $b): int =>
+                    (strtolower($a) !== $a) <=> (strtolower($b) !== $b));
+                $photo = new Photo($type, $id, $guid);
+                foreach ($legacyExtensions as $extension) {
+                    $context = ['file' => "Images/$type/$id.$extension"];
+                    switch ($photo->adoptLegacyFile($extension)) {
+                        case Photo::RENAME_MIGRATED:
+                            $summary['migrated']++;
+                            $logger->debug('Photo GUID migration renamed a photo', $context);
+                            break;
+                        case Photo::RENAME_ALREADY_MIGRATED:
+                            $summary['alreadyMigrated']++;
+                            break;
+                        case Photo::RENAME_FAILED:
+                            $summary['failed']++;
+                            $logger->warning('Photo GUID migration could not verify or move a photo; left in place', $context);
+                            break;
+                        default:
+                            $summary['skipped']++;
+                            $logger->info('Photo GUID migration skipped a photo whose file is missing', $context);
+                            break;
+                    }
                 }
             }
             $records->close();
 
-            foreach (array_keys($stems) as $stem) {
-                if (ctype_digit((string) $stem) && !isset($recordIds[(int) $stem])) {
-                    // A legacy-named file with no record has no GUID to move to; leave it in place.
+            foreach ($extensionsByStem as $stem => $extensions) {
+                if (!ctype_digit((string) $stem)) {
+                    continue;
+                }
+                foreach ($extensions as $extension) {
                     $summary['orphaned']++;
-                    $logger->warning('Photo GUID migration found a legacy photo with no matching record; left in place', ['type' => $type, 'id' => (int) $stem]);
+                    $logger->warning('Photo GUID migration found a legacy photo with no matching record; left in place', [
+                        'file' => "Images/$type/$stem.$extension",
+                    ]);
                 }
             }
         }
@@ -136,28 +143,25 @@ class PhotoGuidMigrationService
             }
             self::run($connection);
         } catch (\Throwable $e) {
-            // Photos left on legacy names still display through the legacy fallback.
             $logger->warning('Photo GUID migration after restore failed: ' . $e->getMessage(), ['exception' => $e]);
         }
     }
 
     /**
-     * File name stems (the part before the extension) of the photos in one folder.
-     *
-     * @return array<string, true>
+     * @return array<int|string, list<string>>
      */
-    private static function photoStems(string $directory): array
+    private static function photoExtensionsByStem(string $directory): array
     {
-        $stems = [];
+        $extensionsByStem = [];
         $entries = is_dir($directory) ? scandir($directory) : false;
         foreach ($entries ?: [] as $entry) {
-            $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
-            if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true) || !is_file($directory . '/' . $entry)) {
+            $extension = pathinfo($entry, PATHINFO_EXTENSION);
+            if (!ImageSupportUtils::isAllowedExtension($extension) || !is_file($directory . '/' . $entry)) {
                 continue;
             }
-            $stems[pathinfo($entry, PATHINFO_FILENAME)] = true;
+            $extensionsByStem[pathinfo($entry, PATHINFO_FILENAME)][] = $extension;
         }
 
-        return $stems;
+        return $extensionsByStem;
     }
 }

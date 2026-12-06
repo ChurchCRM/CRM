@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Uingizaji mwingine unaendelea. Tafadhali jaribu tena.",
   "ChurchCRM is getting ready": "ChurchCRM inajiandaa",
   "No history for this pledge or payment": "Hakuna historia ya ahadi hii au malipo haya",
-  "This takes a moment. This page will continue on its own.": "Hii inachukua muda mfupi. Ukurasa huu utaendelea wenyewe."
+  "This takes a moment. This page will continue on its own.": "Hii inachukua muda mfupi. Ukurasa huu utaendelea wenyewe.",
+  "%1$s must be text of at most %2$d characters.": "%1$s lazima iwe maandishi yenye herufi zisizozidi %2$d.",
+  "%s must be true or false.": "%s lazima iwe kweli au si kweli.",
+  "Choose a valid time zone.": "Chagua saa za eneo sahihi.",
+  "Enter a place name.": "Ingiza jina la mahali.",
+  "Help us choose what's next": "Tusaidie kuchagua kinachofuata",
+  "See the work": "Tazama kazi",
+  "Selected for build": "Imechaguliwa kujengwa",
+  "Send the place fields as an object.": "Tuma sehemu za mahali kama objekti.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Inatumiwa na rekodi %d. Ilemaze badala yake, au igawe upya rekodi hizo kwanza.",
+  "User must have Manage places permission": "Mtumiaji lazima awe na ruhusa ya Kusimamia Mahali",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Tunachojenga huja kwanza. Mawazo ambayo bado yanahitaji kura yapo chini yake."
 }

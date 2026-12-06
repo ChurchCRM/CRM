@@ -201,18 +201,11 @@ class UpgradeService
             }
 
             // Mark session to avoid immediate redirect loop while bootstrapper re-reads DB version.
-            // Also clear update-notification session variables so the notification disappears
-            // immediately after upgrade without requiring the user to log out and back in.
             if (session_status() !== PHP_SESSION_ACTIVE) {
                 @session_start();
             }
             try {
                 $_SESSION['dbUpgradeJustRan'] = true;
-                $_SESSION['systemUpdateAvailable'] = false;
-                $_SESSION['systemUpdateVersion'] = null;
-                $_SESSION['systemLatestVersion'] = null;
-                unset($_SESSION['ChurchCRMReleases']);
-                unset($_SESSION['ChurchCRMAllStableReleases']);
             } catch (\Exception $e) {
                 // ignore session write failures - not critical
             }
