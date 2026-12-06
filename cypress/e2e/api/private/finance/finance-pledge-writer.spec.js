@@ -91,6 +91,21 @@ describe("Office pledge entry through PledgeWriter", () => {
         });
     });
 
+    it("gives a new allocation its own row when the saved allocation to that fund is removed", () => {
+        record(pledge(split(["1", 120]))).then((key) => {
+            history(key).then(([create]) => {
+                const savedId = create.after[0].id;
+                const replacement = JSON.stringify([{ Id: 0, FundID: "1", Amount: 90, NonDeductible: 0, Comment: "New" }]);
+                cy.makePrivateAdminAPICall("PUT", `/api/payments/${encodeURIComponent(key)}`, pledge(replacement), 200);
+                history(key).then(([, update]) => {
+                    expect(update.after).to.have.length(1);
+                    expect(update.after[0].id).to.be.a("number").and.not.equal(savedId);
+                    expect(update.after[0].comment).to.equal("New");
+                });
+            });
+        });
+    });
+
     it("refuses a row id that is not a row of that fund in the pledge", () => {
         record(pledge(split(["1", 120], ["2", 60]))).then((key) => {
             history(key).then(([create]) => {

@@ -12,6 +12,7 @@ final class PledgeGroupInput
 {
     /**
      * @param array<int, array{fundId: int, amount: float, nonDeductible: float, comment: string, installmentAmount: ?float, rowId?: ?int}> $funds
+     *        rowId is the saved row an allocation edits, 0 for a new allocation, null when the client sends no ids
      * @param ?string $firstInstallment set with $lastInstallment when the amounts were entered per installment
      */
     public function __construct(
@@ -38,6 +39,7 @@ final class PledgeGroupInput
     public static function fromPayload(object $payment): self
     {
         $funds = [];
+        $installmentBasis = ($payment->amountBasis ?? 'total') === 'installment';
         foreach ($payment->FundSplit ?? [] as $fund) {
             if ((float) ($fund->Amount ?? 0) <= 0) {
                 continue;
@@ -47,8 +49,8 @@ final class PledgeGroupInput
                 'amount'        => (float) $fund->Amount,
                 'nonDeductible' => (float) ($fund->NonDeductible ?? 0),
                 'comment'       => (string) ($fund->Comment ?? ''),
-                'installmentAmount' => isset($fund->InstallmentAmount) ? (float) $fund->InstallmentAmount : null,
-                'rowId'         => (int) ($fund->Id ?? 0) > 0 ? (int) $fund->Id : null,
+                'installmentAmount' => $installmentBasis && isset($fund->InstallmentAmount) ? (float) $fund->InstallmentAmount : null,
+                'rowId'         => property_exists($fund, 'Id') ? max(0, (int) $fund->Id) : null,
             ];
         }
 
@@ -64,8 +66,8 @@ final class PledgeGroupInput
             scanString: empty($payment->tScanString) ? null : (string) $payment->tScanString,
             autId: empty($payment->iAutID) ? null : (int) $payment->iAutID,
             depositId: empty($payment->DepositID) ? null : (int) $payment->DepositID,
-            firstInstallment: ($payment->amountBasis ?? 'total') === 'installment' ? (string) $payment->firstInstallment : null,
-            lastInstallment: ($payment->amountBasis ?? 'total') === 'installment' ? (string) $payment->lastInstallment : null,
+            firstInstallment: $installmentBasis ? (string) $payment->firstInstallment : null,
+            lastInstallment: $installmentBasis ? (string) $payment->lastInstallment : null,
         );
     }
 }

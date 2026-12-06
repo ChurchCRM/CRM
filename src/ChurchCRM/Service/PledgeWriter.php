@@ -94,9 +94,10 @@ final class PledgeWriter
         });
 
         if (!$historical) {
-            $this->dispatch($callerTransaction, function () use ($rows, $input, $groupKey): void {
+            $isPayment = $input->type === Pledge::TYPE_PAYMENT;
+            $this->dispatch($callerTransaction, function () use ($rows, $isPayment, $groupKey): void {
                 $this->announce($rows);
-                if ($input->type === Pledge::TYPE_PAYMENT) {
+                if ($isPayment) {
                     HookManager::doAction(Hooks::GIFT_RECORDED, $groupKey, $rows);
                 }
             });
@@ -147,6 +148,10 @@ final class PledgeWriter
             $withoutId = [];
             foreach ($input->funds as $fund) {
                 $rowId = $fund['rowId'] ?? null;
+                if ($rowId === 0) {
+                    $added[] = $this->insertRow($input, $fund, $groupKey, $con);
+                    continue;
+                }
                 if ($rowId === null) {
                     $withoutId[] = $fund;
                     continue;
