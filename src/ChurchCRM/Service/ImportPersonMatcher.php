@@ -2,7 +2,10 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 
 final class ImportPersonMatcher
@@ -50,6 +53,64 @@ final class ImportPersonMatcher
         }
         ksort($matches);
         return $matches;
+    }
+
+    /**
+     * @param array<string, list<int>> $peopleBySourceFamily
+     * @return array<string, Family>
+     */
+    public static function familiesForReusedPeople(array $peopleBySourceFamily, ConnectionInterface $connection): array
+    {
+        if ($peopleBySourceFamily === []) {
+            return [];
+        }
+
+        $personIds = array_unique(array_merge(...array_values($peopleBySourceFamily)));
+        $familyByPerson = [];
+        foreach (PersonQuery::create()
+            ->filterById($personIds)
+            ->filterByDateDeceased(null, Criteria::ISNULL)
+            ->select(['Id', 'FamId'])
+            ->lockForUpdate()
+            ->find($connection) as $person) {
+            if ($person['FamId'] > 0) {
+                $familyByPerson[$person['Id']] = (int) $person['FamId'];
+            }
+        }
+        if ($familyByPerson === []) {
+            return [];
+        }
+
+        $families = FamilyQuery::create()
+            ->filterById(array_unique($familyByPerson))
+            ->filterByDateDeactivated(null, Criteria::ISNULL)
+            ->lockForUpdate()
+            ->find($connection);
+        $activeFamilies = [];
+        foreach ($families as $family) {
+            $activeFamilies[$family->getId()] = $family;
+        }
+
+        $familyIdsBySource = [];
+        $sourcesByFamilyId = [];
+        foreach ($peopleBySourceFamily as $key => $ids) {
+            foreach ($ids as $id) {
+                $familyId = $familyByPerson[$id] ?? 0;
+                if (isset($activeFamilies[$familyId])) {
+                    $familyIdsBySource[$key][$familyId] = true;
+                    $sourcesByFamilyId[$familyId][$key] = true;
+                }
+            }
+        }
+
+        $matchedFamilies = [];
+        foreach ($familyIdsBySource as $key => $familyIds) {
+            $familyId = array_key_first($familyIds);
+            if (count($familyIds) === 1 && count($sourcesByFamilyId[$familyId]) === 1) {
+                $matchedFamilies[$key] = $activeFamilies[$familyId];
+            }
+        }
+        return $matchedFamilies;
     }
 
     private static function contactKeys(array $values): array

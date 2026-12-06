@@ -32,7 +32,8 @@ describe("Review likely duplicates in a people import", () => {
         });
     });
 
-    it("waits for decisions, reuses an email match, keeps a phone match, and updates an External ID match", () => {
+    it("keeps a reused person's details and adds a new member to their family", () => {
+        let originalFamilyId;
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
@@ -43,7 +44,7 @@ describe("Review likely duplicates in a people import", () => {
         });
 
         upload([
-            `Robin,${surname},,robin@example.com,,old,Townsville`,
+            `Robin,${surname},,robin@example.com,212-555-0101,old,Townsville`,
             `Morgan,${surname},,,(212) 555-0100,old,Townsville`,
             `Jamie,${surname},${externalId},,,old,Townsville`,
         ]);
@@ -51,18 +52,25 @@ describe("Review likely duplicates in a people import", () => {
         cy.wait("@preview").its("response.statusCode").should("eq", 200);
         cy.wait("@execute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should("have.text", "3");
+        cy.request(`/api/persons/search/${surname}`).its("body").then((people) => {
+            const robin = people.find(({ text }) => text.includes("Robin"));
+            cy.request(`/api/person/${robin.objid}`).its("body.FamId").then((familyId) => {
+                expect(familyId).to.be.greaterThan(0);
+                originalFamilyId = familyId;
+            });
+        });
         cy.get("#restart-import-summary").click();
 
         upload([
-            `Robin,${surname},,ROBIN@example.com,,new,Springfield`,
+            `Avery,${surname},,robin@example.com,,reused,Springfield`,
+            `Robin,${surname},,ROBIN@example.com,212-555-0199,reused,Springfield`,
             `Morgan,${surname},,,212-555-0100,new,Springfield`,
             `James,${surname},${externalId},,,,Springfield`,
-            `Avery,${surname},,robin@example.com,,new,Springfield`,
         ]);
         cy.get("#execute-import").click();
         cy.wait("@preview").then(({ request, response }) => {
             expect(response.statusCode).to.eq(200);
-            expect(response.body.duplicates.map(({ line }) => line)).to.deep.eq([2, 3, 4]);
+            expect(response.body.duplicates.map(({ line }) => line)).to.deep.eq([3, 4, 5]);
             cy.request({
                 method: "POST",
                 url: "/admin/api/import/csv/execute",
@@ -72,13 +80,14 @@ describe("Review likely duplicates in a people import", () => {
             }).its("status").should("eq", 400);
         });
         cy.get("#duplicate-review-rows tr").should("have.length", 3);
+        cy.get("#duplicate-review").should("contain.text", "Use existing record keeps the person’s details unchanged.");
         cy.get("#execute-group-import").should("be.disabled");
         checkImportLayout("#group-preview-card", "#duplicate-review", "#accept-duplicate-recommendations");
         cy.request(`/api/persons/search/${surname}`).its("body").should("have.length", 3);
 
         cy.get("#accept-duplicate-recommendations").click();
-        cy.get('#duplicate-review-rows select[data-line="2"]').find(":selected").should("contain.text", "Use existing record");
-        cy.get('#duplicate-review-rows select[data-line="3"]').select("Keep Both");
+        cy.get('#duplicate-review-rows select[data-line="3"]').find(":selected").should("contain.text", "Use existing record");
+        cy.get('#duplicate-review-rows select[data-line="4"]').select("Keep Both");
         cy.get("#execute-group-import").click();
         cy.wait("@execute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should("have.text", "2");
@@ -95,8 +104,14 @@ describe("Review likely duplicates in a people import", () => {
             expect(people.some(({ text }) => text.includes("Jamie"))).to.eq(false);
         }).then((people) => {
             const robin = people.find(({ text }) => text.includes("Robin"));
+            const avery = people.find(({ text }) => text.includes("Avery"));
             const james = people.find(({ text }) => text.includes("James"));
-            cy.request(`/api/person/${robin.objid}`).its("body.City").should("eq", "Townsville");
+            cy.request(`/api/person/${robin.objid}`).its("body").should("include", {
+                City: "Townsville",
+                CellPhone: "212-555-0101",
+                FamId: originalFamilyId,
+            });
+            cy.request(`/api/person/${avery.objid}`).its("body.FamId").should("eq", originalFamilyId);
             cy.request(`/api/person/${james.objid}`).its("body").should("include", {
                 ExternalId: externalId,
                 City: "Springfield",
