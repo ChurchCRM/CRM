@@ -291,6 +291,7 @@ describe("Canadian reviewed receipts", () => {
     it("refuses a receipt when a payment memo changed after the review", () => {
         const memo = (comment) => [{ FundID: "1", Amount: 10, NonDeductible: 0, Comment: comment }];
         addPayment({ Date: "2025-02-01" }, memo("Before review")).then((key) => {
+            cy.freshAdminFormLogin({ enabled: true });
             cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
                 const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
                 reviewSnapshots(token).then((stale) => {
