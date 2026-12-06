@@ -186,6 +186,27 @@ export const dbTasks = {
       return response.text();
     }));
   },
+  /**
+   * Sends every edit while another connection holds the group's rows, then lets go,
+   * so the edits contend for the group instead of running one after the other.
+   */
+  async 'pledgeGroup:concurrentEdits'({ groupKey, url, apiKey, bodies }: { groupKey: string; url: string; apiKey: string; bodies: object[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey = ? FOR UPDATE', [groupKey]);
+      const responses = bodies.map((body) => fetch(url, {
+        method: 'PUT',
+        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then((response) => response.status));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await connection.query('COMMIT');
+      return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
+  },
   async 'db:query'({ sql, params, spec = null, fixture = null }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null }) {
     refuseUnlisted({ spec, fixture, sql });
     const connection = await openDbConnection(false);
