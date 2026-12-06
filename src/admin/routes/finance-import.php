@@ -91,6 +91,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                     case 4:
                         $families = $service->families();
                         $details = $service->matchFamilies($draft['records'], $families);
+                        $draft['familyChoices'] = financeImportChoices($body, 'family');
                         if ($details !== ($draft['matchDetails'] ?? [])) {
                             foreach ($details as $number => $detail) {
                                 if ($detail !== ($draft['matchDetails'][$number] ?? null)) {
@@ -101,7 +102,6 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                             $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $details);
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
                         }
-                        $draft['familyChoices'] = financeImportChoices($body, 'family');
                         if ($action === 'skip-unmatched') {
                             foreach (array_keys($draft['matches'], null, true) as $number) {
                                 if (empty($draft['familyChoices'][$number])) {
