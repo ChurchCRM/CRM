@@ -342,7 +342,7 @@ class FinancialService
 
     /**
      * The family a payment will be recorded for: the one sent, else the giving
-     * person's, else (on an edit that keeps who gave it) the group's.
+     * person's, else (on an edit that sends no family) the group's.
      */
     private function checkFamilyId(object $payment, ?string $groupKey): ?int
     {
@@ -354,7 +354,7 @@ class FinancialService
 
             return $person === null ? null : PledgeWriter::familyOf($person);
         }
-        if ($groupKey === null || property_exists($payment, 'PersonID')) {
+        if ($groupKey === null || property_exists($payment, 'FamilyID')) {
             return null;
         }
         $familyId = (int) PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId'])->findOne();
@@ -776,22 +776,22 @@ class FinancialService
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return int|null
      */
-    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): ?int
+    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): int
     {
-        $query = PledgeQuery::create()
-            ->filterByPledgeOrPayment('Payment');
-        if ($fyStartDate !== null && $fyEndDate !== null) {
-            $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
-        }
-        return $query
-            ->addAsColumn('FamilyCount', 'COUNT(DISTINCT CASE'
-                . ' WHEN ' . PledgeTableMap::COL_PLG_FAMID . ' IS NOT NULL THEN CONCAT(\'f\', ' . PledgeTableMap::COL_PLG_FAMID . ')'
-                . ' WHEN ' . PledgeTableMap::COL_PLG_PERID . ' IS NOT NULL THEN CONCAT(\'p\', ' . PledgeTableMap::COL_PLG_PERID . ')'
-                . ' END)')
-            ->select(['FamilyCount'])
-            ->findOne();
+        $payments = function () use ($fyStartDate, $fyEndDate): PledgeQuery {
+            $query = PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);
+            if ($fyStartDate !== null && $fyEndDate !== null) {
+                $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
+            }
+
+            return $query;
+        };
+        $families = $payments()->filterByFamId(null, Criteria::ISNOTNULL)->distinct()->select(['FamId'])->find();
+        $peopleWithoutFamily = $payments()->filterByFamId(null, Criteria::ISNULL)->filterByPerId(null, Criteria::ISNOTNULL)
+            ->distinct()->select(['PerId'])->find();
+
+        return count($families) + count($peopleWithoutFamily);
     }
 
     /**

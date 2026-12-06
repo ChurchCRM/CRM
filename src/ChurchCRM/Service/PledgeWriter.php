@@ -85,7 +85,12 @@ final class PledgeWriter
         if ($locked === null) {
             throw new \UnexpectedValueException(gettext('Person not found'));
         }
+        // The family lock taken is the one read before the person lock: a move
+        // in between leaves the new family unlocked, so the write starts over.
         $familyId = (int) $locked['FamId'];
+        if ($familyId !== (int) $person['FamId']) {
+            throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
+        }
 
         return $familyId > 0 ? $familyId : null;
     }
@@ -171,6 +176,10 @@ final class PledgeWriter
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
+            }
+            if (!$input->familyGiven && $input->personId === null) {
+                $recordedFamily = $existing->getFirst()->getFamId();
+                $input->familyId = $recordedFamily === null ? null : (int) $recordedFamily;
             }
             self::requireGiver($input);
             $byId = [];

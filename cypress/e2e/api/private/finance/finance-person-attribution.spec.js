@@ -76,6 +76,14 @@ describe("Gifts credited to a person (#9313)", () => {
         });
     });
 
+    it("keeps the recorded family when an edit clears the person without sending a family", () => {
+        record(payment({ PersonID: 44 })).then(({ groupKey }) => {
+            const { FamilyID, ...withoutFamily } = payment({ PersonID: null });
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${key(groupKey)}`, withoutFamily, 200);
+            group(groupKey).should("include", { personId: null, familyId: 9 });
+        });
+    });
+
     it("refuses a person sent with another family, and an edit that moves a person's gift to another family", () => {
         record(payment({ PersonID: 44, FamilyID: 1 }), 400).its("message").should("eq", "The person giving is not in that family.");
 
