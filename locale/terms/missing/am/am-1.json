@@ -1,7 +1,13 @@
 {
-  "Another database rebuild is already running. Try again shortly.": "",
-  "Another import is running. Please try again.": "",
-  "ChurchCRM is getting ready": "",
-  "No history for this pledge or payment": "",
-  "This takes a moment. This page will continue on its own.": ""
+  "%1$s must be text of at most %2$d characters.": "",
+  "%s must be true or false.": "",
+  "Choose a valid time zone.": "",
+  "Enter a place name.": "",
+  "Help us choose what's next": "",
+  "See the work": "",
+  "Selected for build": "",
+  "Send the place fields as an object.": "",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "",
+  "User must have Manage places permission": "",
+  "What we are building comes first. Ideas that still need a vote are under that.": ""
 }

@@ -55,14 +55,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/', function (Request $request, Response $response, array $args): Response {
-        // Ensure cart session exists
-        if (!isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = [];
-        }
-        // Validate cart contents are numeric (defense in depth)
-        $validCart = array_filter($_SESSION['aPeopleCart'], 'is_numeric');
-        $cart = ['PeopleCart' => array_map('intval', $validCart)];
-        return SlimUtils::renderJSON($response, $cart);
+        return SlimUtils::renderJSON($response, ['PeopleCart' => Cart::getPersonIds()]);
     });
 
     /**
@@ -167,7 +160,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400, $e, $request);
             }
 
-            $totalPeople = count($_SESSION['aPeopleCart'] ?? []);
+            $totalPeople = Cart::countPeople();
 
             $failedPeople = Cart::emptyToGroup(
                 (int) $cartPayload['groupID'],
@@ -295,8 +288,8 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                 Cart::removeFamily((int)$cartPayload['Family']);
                 $sMessage = gettext('Family removed from cart');
             } else {
-                if (!empty($_SESSION['aPeopleCart'])) {
-                    $_SESSION['aPeopleCart'] = [];
+                if (Cart::hasPeople()) {
+                    Cart::emptyAll();
                     $sMessage = gettext('Your cart has been successfully emptied');
                 }
             }

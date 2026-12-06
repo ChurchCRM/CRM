@@ -1,17 +1,37 @@
 {
-  "Another database rebuild is already running. Try again shortly.": [
-    "src/ChurchCRM/Utils/SchemaRebuildLock.php:41"
+  "%1$s must be text of at most %2$d characters.": [
+    "src/ChurchCRM/Service/LocationService.php:161"
   ],
-  "Another import is running. Please try again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:47"
+  "%s must be true or false.": [
+    "src/ChurchCRM/Service/LocationService.php:181"
   ],
-  "ChurchCRM is getting ready": [
-    "src/errors/template.php:324"
+  "Choose a valid time zone.": [
+    "src/ChurchCRM/Service/LocationService.php:174"
   ],
-  "No history for this pledge or payment": [
-    "src/api/routes/finance/finance-payments.php:274"
+  "Enter a place name.": [
+    "src/ChurchCRM/Service/LocationService.php:168"
   ],
-  "This takes a moment. This page will continue on its own.": [
-    "src/errors/template.php:325"
+  "Help us choose what's next": [
+    "src/v2/templates/root/community-feedback.php:41",
+    "src/v2/templates/root/community-feedback.php:55"
+  ],
+  "See the work": [
+    "src/v2/templates/root/community-feedback.php:57"
+  ],
+  "Selected for build": [
+    "src/v2/templates/root/community-feedback.php:24",
+    "src/v2/templates/root/community-feedback.php:56"
+  ],
+  "Send the place fields as an object.": [
+    "src/api/routes/locations.php:173"
+  ],
+  "Used by %d records. Deactivate it instead, or reassign them first.": [
+    "src/ChurchCRM/Service/LocationService.php:94"
+  ],
+  "User must have Manage places permission": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/ManagePlacesRoleAuthMiddleware.php:18"
+  ],
+  "What we are building comes first. Ideas that still need a vote are under that.": [
+    "src/v2/routes/root.php:60"
   ]
 }

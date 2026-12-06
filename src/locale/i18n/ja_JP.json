@@ -7174,5 +7174,10 @@
   "Use the External Family ID, ChurchCRM envelope number, or exact family name.": "外部家族ID、ChurchCRM 封筒番号、または完全一致する家族名を使用してください。",
   "View Groups": "グループを表示",
   "{{name}} (CSV row {{row}})": "{{name}} (CSV 行 {{row}})",
-  "{{name}} (person ID {{id}})": "{{name}} (個人 ID {{id}})"
+  "{{name}} (person ID {{id}})": "{{name}} (個人 ID {{id}})",
+  "Another database rebuild is already running. Try again shortly.": "別のデータベース再構築がすでに実行中です。しばらくしてからもう一度お試しください。",
+  "Another import is running. Please try again.": "別のインポートが実行中です。もう一度お試しください。",
+  "ChurchCRM is getting ready": "ChurchCRM の準備をしています",
+  "No history for this pledge or payment": "この誓約または支払いには履歴がありません",
+  "This takes a moment. This page will continue on its own.": "少々お時間がかかります。このページは自動的に続行します。"
 }
