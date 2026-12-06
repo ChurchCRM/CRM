@@ -83,6 +83,76 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<?php
+$root = SystemURLs::getRootPath();
+$guidance = [
+    gettext('Shape your data') => [
+        ['id' => 'guideProperties', 'title' => gettext('Properties'), 'done' => $hasProperties,
+            'text' => gettext('Simple labels you attach to people, families and groups, then search and report on, such as "hosts a home group" or "needs transportation".'),
+            'buttons' => [[gettext('Open properties'), '/people/properties/p']]],
+        ['id' => 'guideCustomFields', 'title' => gettext('Custom Fields'),
+            'text' => gettext('Your own extra data on people and families, as dates, numbers or dropdowns, for anything ChurchCRM does not track out of the box, such as a background check date.'),
+            'buttons' => [[gettext('Person fields'), '/admin/people/custom-fields'], [gettext('Family Fields'), '/FamilyCustomFieldsEditor.php']]],
+        ['id' => 'guideClassifications', 'title' => gettext('Classifications and family roles'),
+            'text' => gettext('The lists imported and hand-entered people land in. Review the defaults before your data goes in, not after.'),
+            'buttons' => [[gettext('Classifications'), '/admin/system/options?mode=classes'], [gettext('Family Roles'), '/admin/system/options?mode=famroles']]],
+        ['id' => 'guideGroupTypes', 'title' => gettext('Group Types'),
+            'text' => gettext('The structure your groups are created under. Review it alongside classifications.'),
+            'buttons' => [[gettext('Group Types'), '/admin/system/options?mode=grptypes']]],
+        ['id' => 'guideEventTypes', 'title' => gettext('Event Types'),
+            'text' => gettext('The types attendance is recorded against. Set them up before the first Sunday, not during it.'),
+            'buttons' => [[gettext('Event Types'), '/event/types']]],
+    ],
+    gettext('Get ready to run') => array_values(array_filter([
+        $financeEnabled ? ['id' => 'guideFinance', 'title' => gettext('Finance basics'),
+            'text' => gettext('Donation funds and the fiscal year. Skipping this shows up at year-end statements, the worst time to find out.'),
+            'buttons' => [[gettext('Donation Funds'), '/finance/funds'], [gettext('Finance Settings'), '/admin/finance']]] : null,
+        ['id' => 'guideTeam', 'title' => gettext('Your team'),
+            'text' => gettext('Add staff and volunteer accounts with the right roles before go-live, instead of everyone sharing one admin login.'),
+            'buttons' => [[gettext('Users'), '/admin/system/users']]],
+        ['id' => 'guideAdminContact', 'title' => gettext('Your contact details'),
+            'text' => gettext('Keep your own name and email current so system notices and password resets reach you.'),
+            'buttons' => [[gettext('My details'), $adminContactUrl]]],
+        ['id' => 'guidePlugins', 'title' => gettext('Plugins'),
+            'text' => gettext('Turn on optional features such as extra integrations when you need them.'),
+            'buttons' => [[gettext('Plugins'), '/plugins/management']]],
+        ['id' => 'guideLocalization', 'title' => gettext('Localization and formats'),
+            'text' => gettext('Language, date, time and currency formats that match how your church writes them.'),
+            'buttons' => [[gettext('Localization & Formats'), '/admin/system/localization']]],
+        ['id' => 'guideBackup', 'title' => gettext('Make a backup'),
+            'text' => gettext('Make a first backup, download it, and keep a copy off this server.'),
+            'buttons' => [[gettext('Back up'), '/admin/system/backup']]],
+    ])),
+];
+?>
+<div class="container-fluid" id="setupGuidance">
+    <?php foreach ($guidance as $heading => $cards): ?>
+        <h4 class="text-secondary mt-4 mb-3"><?= InputUtils::escapeHTML($heading) ?></h4>
+        <div class="row row-cards">
+            <?php foreach ($cards as $card): ?>
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card h-100" id="<?= InputUtils::escapeAttribute($card['id']) ?>">
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="card-title">
+                                <?= InputUtils::escapeHTML($card['title']) ?>
+                                <?php if (!empty($card['done'])): ?>
+                                    <i class="fa-solid fa-circle-check text-success ms-1" title="<?= InputUtils::escapeAttribute(gettext('Done')) ?>"></i>
+                                <?php endif; ?>
+                            </h3>
+                            <p class="text-secondary"><?= InputUtils::escapeHTML($card['text']) ?></p>
+                            <div class="btn-list mt-auto">
+                                <?php foreach ($card['buttons'] as [$label, $path]): ?>
+                                    <a href="<?= InputUtils::escapeAttribute($root . $path) ?>" class="btn btn-outline-primary"><?= InputUtils::escapeHTML($label) ?></a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endforeach; ?>
+</div>
+
 <script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-setup.min.js') ?>"></script>
 

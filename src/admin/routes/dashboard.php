@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
@@ -52,6 +53,9 @@ $app->get('/setup', function (Request $request, Response $response) {
         'familyCount'         => $familyCount,
         'windowOpen'          => $windowOpen,
         'dashboardUrl'        => $dashboardUrl,
+        'hasProperties'       => PropertyQuery::create()->count() > 0,
+        'financeEnabled'      => SystemConfig::getBooleanValue('bEnabledFinance'),
+        'adminContactUrl'     => '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(),
     ]);
 });
 

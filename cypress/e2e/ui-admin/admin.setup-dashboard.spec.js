@@ -204,4 +204,29 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#notificationCenterMenu").click();
         cy.get('[data-notification-id="demo-mode"]').should("be.visible").find(".js-start-fresh").should("not.exist");
     });
+
+    it("guides a new church through shaping its data and getting ready to run, in demo and non-demo states", () => {
+        const tools = {
+            guideProperties: "/people/properties/p",
+            guideCustomFields: "/admin/people/custom-fields",
+            guideClassifications: "/admin/system/options?mode=classes",
+            guideGroupTypes: "/admin/system/options?mode=grptypes",
+            guideEventTypes: "/event/types",
+            guideTeam: "/admin/system/users",
+            guidePlugins: "/plugins/management",
+            guideLocalization: "/admin/system/localization",
+            guideBackup: "/admin/system/backup",
+        };
+        [undefined, "demo"].forEach((profile) => {
+            cy.setSystemConfig(PROFILE, profile ?? saved[PROFILE]);
+            cy.freshAdminFormLogin();
+            cy.location("pathname").should("match", SETUP);
+            cy.get("#setupGuidance h4").first().should("have.text", "Shape your data");
+            cy.get("#setupGuidance h4").eq(1).should("have.text", "Get ready to run");
+            Object.entries(tools).forEach(([id, path]) => {
+                cy.get(`#${id} a.btn`).first().should("have.attr", "href").and("include", path);
+            });
+            cy.get("#guideCustomFields a.btn").last().should("have.attr", "href").and("include", "/FamilyCustomFieldsEditor.php");
+        });
+    });
 });
