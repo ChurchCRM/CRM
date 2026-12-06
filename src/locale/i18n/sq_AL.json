@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Një import tjetër është në ekzekutim. Ju lutemi provoni përsëri.",
   "ChurchCRM is getting ready": "ChurchCRM po përgatitet",
   "No history for this pledge or payment": "Nuk ka historik për këtë zotim ose pagesë",
-  "This takes a moment. This page will continue on its own.": "Kjo zgjat një moment. Kjo faqe do të vazhdojë vetë."
+  "This takes a moment. This page will continue on its own.": "Kjo zgjat një moment. Kjo faqe do të vazhdojë vetë.",
+  "%1$s must be text of at most %2$d characters.": "%1$s duhet të jetë tekst me më së shumti %2$d karaktere.",
+  "%s must be true or false.": "%s duhet të jetë true ose false.",
+  "Choose a valid time zone.": "Zgjidhni një zonë kohore të vlefshme.",
+  "Enter a place name.": "Futni një emër vendi.",
+  "Help us choose what's next": "Na ndihmoni të zgjedhim çfarë vjen më pas",
+  "See the work": "Shihni punën",
+  "Selected for build": "Të zgjedhura për ndërtim",
+  "Send the place fields as an object.": "Dërgoni fushat e vendit si një objekt.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Përdoret nga %d regjistrime. Çaktivizoni atë në vend të kësaj, ose ricaktoni ato fillimisht.",
+  "User must have Manage places permission": "Përdoruesi duhet të ketë lejen 'Menaxho Vendet'",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Ajo që po ndërtojmë vjen e para. Idetë që kanë ende nevojë për votë janë poshtë saj."
 }

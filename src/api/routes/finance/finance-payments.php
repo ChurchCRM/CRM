@@ -440,7 +440,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=500, description="Database error")
      * )
      */
     $group->post('/pledges', function (Request $request, Response $response, array $args): Response {
@@ -461,6 +462,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
 
             $financialService = new FinancialService();
             $groupPayment = $financialService->submitPledgeOrPayment($payment);
+        } catch (\PDOException | PropelException $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
         } catch (\Exception $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
         } catch (\Throwable $e) {
