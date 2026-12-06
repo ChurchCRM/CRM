@@ -31,6 +31,7 @@ describe("Gifts credited to a person (#9313)", () => {
     const reattribute = (k, body, status = 200) => cy.makePrivateAdminAPICall("PATCH", `/api/payments/${key(k)}/attribution`, body, status);
 
     const createPerson = (lastName, familyId = null) => {
+        cy.setupAdminSession();
         cy.visit("/PersonEditor.php");
         cy.get("#FirstName").type("Giver");
         cy.get("#LastName").type(lastName);
@@ -104,6 +105,41 @@ describe("Gifts credited to a person (#9313)", () => {
             reattribute(groupKey, { personId: 999999 }, 400);
             reattribute("cash|0|0|1|1999-01-01", { personId: 44 }, 404);
             cy.makePrivateNoFinanceAPICall("PATCH", `/api/payments/${key(groupKey)}/attribution`, { personId: 44 }, 403);
+        });
+    });
+
+    it("refuses a change that leaves a pledge credited to no one", () => {
+        record({ ...payment({ iCheckNo: null }), type: "Pledge", iMethod: "CASH", schedule: "Monthly" }).then(({ groupKey }) => {
+            reattribute(groupKey, {}, 400).its("body.message").should("equal", "Choose who made this pledge.");
+            group(groupKey).should("include", { familyId: 9 });
+        });
+    });
+
+    it("refuses a check number the giving person's family already used", () => {
+        const number = String(check++);
+        record(payment({ PersonID: 43, FamilyID: null, iCheckNo: number }));
+        record(payment({ iCheckNo: number }), 400).its("message").should("contain", "already exists");
+        record(payment({ FamilyID: null, PersonID: 44, iCheckNo: number }), 400).its("message").should("contain", "already exists");
+    });
+
+    it("counts each donor family once on the finance dashboard, a person with no family once, and no anonymous gift", () => {
+        const donors = () => {
+            cy.setupAdminSession();
+            cy.visit(`/finance/?fyid=${fyId}`);
+            return cy.contains(".text-body-secondary", "Donor Families").siblings(".fw-medium").invoke("text").then((text) => Number(text.replace(/\D/g, "")));
+        };
+        createPerson(`Counted${Date.now()}`).then((loner) => {
+            record(payment({ FamilyID: 9 }));
+            donors().then((before) => {
+                record(payment({ PersonID: 43 }));
+                record(payment({ PersonID: loner, FamilyID: null }));
+                record(payment({ PersonID: loner, FamilyID: null }));
+                record(payment({ PersonID: null, FamilyID: null, iMethod: "CASH", iCheckNo: null })).then(({ groupKey: anonymous }) => {
+                    donors().should("equal", before + 1);
+                    reattribute(anonymous, { personId: loner });
+                    donors().should("equal", before + 1);
+                });
+            });
         });
     });
 
