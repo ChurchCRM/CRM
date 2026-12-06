@@ -122,7 +122,12 @@ if ($report['params'] !== []) {
                 <tr data-person-id="<?= $personId ?>"<?= !empty($row['BelowThreshold']) ? ' data-below-threshold="true"' : '' ?>>
                     <?php foreach (array_keys($report['columns']) as $column) : ?>
                     <?php if ($column === 'Name') : ?>
-                    <td><a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a></td>
+                    <td>
+                        <a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a>
+                        <?php if (!empty($row['InactiveFamily'])) : ?>
+                        <span class="badge bg-warning-lt text-warning ms-1"><?= gettext('This Family is Inactive') ?></span>
+                        <?php endif; ?>
+                    </td>
                     <?php elseif ($column === 'Percentage' && $row['BelowThreshold']) : ?>
                     <td>
                         <span class="badge bg-danger-lt text-danger" title="<?= InputUtils::escapeAttribute(gettext('Below Threshold')) ?>">
