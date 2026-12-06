@@ -128,6 +128,12 @@ describe("Gifts credited to a person (#9313)", () => {
         record(payment({ PersonID: 43, FamilyID: null, iCheckNo: number }));
         record(payment({ iCheckNo: number }), 400).its("message").should("contain", "already exists");
         record(payment({ FamilyID: null, PersonID: 44, iCheckNo: number }), 400).its("message").should("contain", "already exists");
+        record(payment({ PersonID: 44 })).then(({ groupKey }) => {
+            const { PersonID, ...keepsPerson } = payment({ FamilyID: null, iCheckNo: number });
+            cy.makePrivateAdminAPICall("PUT", `/api/payments/${key(groupKey)}`, keepsPerson, 400)
+                .its("body.message")
+                .should("contain", "already exists");
+        });
     });
 
     it("counts each donor family once on the finance dashboard, a person with no family once, and no anonymous gift", () => {

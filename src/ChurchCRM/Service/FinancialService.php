@@ -342,7 +342,8 @@ class FinancialService
 
     /**
      * The family a payment will be recorded for: the one sent, else the giving
-     * person's, else (on an edit that sends no family) the group's.
+     * person's. An edit keeps the group's family when it sends no family, or
+     * when it keeps the person a row is credited to (PledgeWriter::replace()).
      */
     private function checkFamilyId(object $payment, ?string $groupKey): ?int
     {
@@ -354,12 +355,18 @@ class FinancialService
 
             return $person === null ? null : PledgeWriter::familyOf($person);
         }
-        if ($groupKey === null || property_exists($payment, 'FamilyID')) {
+        if ($groupKey === null) {
             return null;
         }
-        $familyId = (int) PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId'])->findOne();
+        $row = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        if ($row === null) {
+            return null;
+        }
+        $keepsFamily = !property_exists($payment, 'FamilyID')
+            || (!property_exists($payment, 'PersonID') && $row['PerId'] !== null);
+        $familyId = (int) $row['FamId'];
 
-        return $familyId > 0 ? $familyId : null;
+        return $keepsFamily && $familyId > 0 ? $familyId : null;
     }
 
     /**
