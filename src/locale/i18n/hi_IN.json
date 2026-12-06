@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "एक और आयात चल रहा है। कृपया पुनः प्रयास करें।",
   "ChurchCRM is getting ready": "ChurchCRM तैयार हो रहा है",
   "No history for this pledge or payment": "इस प्रतिज्ञा या भुगतान के लिए कोई इतिहास नहीं है",
-  "This takes a moment. This page will continue on its own.": "इसमें एक क्षण लगता है। यह पृष्ठ अपने आप जारी रहेगा।"
+  "This takes a moment. This page will continue on its own.": "इसमें एक क्षण लगता है। यह पृष्ठ अपने आप जारी रहेगा।",
+  "%1$s must be text of at most %2$d characters.": "%1$s अधिकतम %2$d अक्षरों का पाठ होना चाहिए।",
+  "%s must be true or false.": "%s सत्य या असत्य होना चाहिए।",
+  "Choose a valid time zone.": "एक वैध समय क्षेत्र चुनें।",
+  "Enter a place name.": "स्थान का नाम दर्ज करें।",
+  "Help us choose what's next": "आगे क्या होगा यह चुनने में हमारी मदद करें",
+  "See the work": "कार्य देखें",
+  "Selected for build": "निर्माण के लिए चयनित",
+  "Send the place fields as an object.": "स्थान फ़ील्ड को एक ऑब्जेक्ट के रूप में भेजें।",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "%d रिकॉर्ड द्वारा उपयोग किया गया। इसके बजाय इसे निष्क्रिय करें, या पहले उन्हें फिर से सौंपें।",
+  "User must have Manage places permission": "उपयोगकर्ता के पास स्थानों को प्रबंधित करने की अनुमति होनी चाहिए",
+  "What we are building comes first. Ideas that still need a vote are under that.": "हम जो बना रहे हैं वह पहले आता है। जिन विचारों को अभी भी वोट की आवश्यकता है वे उसके नीचे हैं।"
 }

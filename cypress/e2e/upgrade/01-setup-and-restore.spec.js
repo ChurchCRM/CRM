@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { expectMovedToGuidNames, lastMigrationSummary, photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
+
 /**
  * Upgrade Restore Test — ChurchCRM 6.0.0 → current
  *
@@ -56,6 +58,13 @@ describe('Upgrade via Restore', () => {
     // Effective password for all Step 3 verification logins: the forced-change value when
     // the source requires it, otherwise the original restored password (silent migration).
     let verifyPassword = upgradeAdminPass;
+
+    // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
+    let photosBeforeUpgrade;
+    const legacyPhotos = () => [
+        ['Person', 1, 'PnG'],
+        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'JPG']] : []),
+    ];
 
     before(() => {
         cy.rememberTestEnv([
@@ -199,6 +208,13 @@ describe('Upgrade via Restore', () => {
 
             cy.visit('/admin/system/restore');
 
+            // Photos stored under legacy {id}.ext names, as installs before #10195 kept them.
+            // The SQL restore leaves Images alone; the upgrade renames them (#12156).
+            legacyPhotos().forEach(([type, id, extension]) => writeLegacyPhoto(type, id, extension));
+            photoFiles().then((files) => {
+                photosBeforeUpgrade = files;
+            });
+
             // Upload the old SQL file
             cy.get('#restoreFile').selectFile(upgradeSqlFile, { force: true });
             cy.get('#fileInfo').should('be.visible');
@@ -232,6 +248,25 @@ describe('Upgrade via Restore', () => {
     // Step 2.5 only runs for sources that force a password change after migration
     // (ChurchInfo 1.x / MD5). For ChurchCRM 6.x (SHA-256 silent migration) it is skipped.
     // The flag is assigned in before(), so the suite must skip at runtime.
+    // Checked right after the upgrade, before any signed-in page loads a photo (opening a
+    // photo also renames it), so only the upgrade can have moved these files.
+    describe('Step 2.1: Photo file names after the upgrade (#12156)', () => {
+        it('renames every legacy-named photo to its record GUID', () => {
+            const seeded = legacyPhotos().map(([type, id, extension]) => `${type}/${id}.${extension}`);
+            photoFiles().then((files) => expectMovedToGuidNames(photosBeforeUpgrade, files, seeded));
+            lastMigrationSummary().then((summary) => {
+                expect(summary.migrated).to.equal(seeded.length);
+                expect(summary.failed).to.equal(0);
+            });
+        });
+
+        it('no longer serves a photo at its old record-number URL', () => {
+            legacyPhotos().forEach(([type, id, extension]) => {
+                cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('not.eq', 200);
+            });
+        });
+    });
+
     describe('Step 2.5: Complete Forced Password Change (MD5 Migration)', () => {
         before(function () {
             if (!forcesPasswordChange) {
@@ -373,6 +408,15 @@ describe('Upgrade via Restore', () => {
                         .its('body.qualifications')
                         .then((rows) => expect(rows.map((row) => Number(row.personId))).to.deep.equal([7]));
                 });
+            });
+        });
+
+        it('should still show the renamed photos (#12156)', () => {
+            legacyPhotos().forEach(([type, id]) => {
+                const api = type === 'Person' ? 'person' : 'family';
+                cy.request(`/api/${api}/${id}/photo`).its('headers.content-type').should('match', /^image\//);
+                cy.visit(type === 'Person' ? `/people/view/${id}` : `/people/family/${id}`);
+                cy.get('#view-larger-image-btn').should('exist');
             });
         });
 

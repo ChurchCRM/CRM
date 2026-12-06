@@ -93,6 +93,20 @@ final class FinanceImportCsv
         }
     }
 
+    public static function suggestMapping(array $headers, string $type, string $source): array
+    {
+        $profile = ImportSourceProfiles::givingAliases($source);
+        $aliasesByField = [];
+        foreach (self::fields($type) as $key => [, , , $aliases]) {
+            $sourceAliases = $profile[$key] ?? [];
+            $aliasesByField[$key] = $source === ImportSourceProfiles::GENERIC
+                ? [...$aliases, ...$sourceAliases]
+                : [...$sourceAliases, ...$aliases];
+        }
+
+        return ImportSourceProfiles::suggestColumns($headers, $aliasesByField);
+    }
+
     public static function dateOrders(): array
     {
         return [
@@ -203,7 +217,7 @@ final class FinanceImportCsv
             '' => $check > 0 ? 'CHECK' : null,
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
-            'credit card', 'creditcard' => 'CREDITCARD',
+            'card', 'credit card', 'creditcard' => 'CREDITCARD',
             'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
             default => throw new InvalidArgumentException(gettext('Use a supported payment method or leave that column unmapped.')),
         };

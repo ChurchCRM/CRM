@@ -7214,5 +7214,16 @@
   "Another import is running. Please try again.": "Toinen tuonti on käynnissä. Yritä uudelleen.",
   "ChurchCRM is getting ready": "ChurchCRM valmistautuu",
   "No history for this pledge or payment": "Ei historiaa tälle lupaukselle tai maksulle",
-  "This takes a moment. This page will continue on its own.": "Tämä kestää hetken. Tämä sivu jatkaa itsestään."
+  "This takes a moment. This page will continue on its own.": "Tämä kestää hetken. Tämä sivu jatkaa itsestään.",
+  "%1$s must be text of at most %2$d characters.": "%1$s on oltava tekstiä, enintään %2$d merkkiä.",
+  "%s must be true or false.": "%s on oltava tosi tai epätosi.",
+  "Choose a valid time zone.": "Valitse kelvollinen aikavyöhyke.",
+  "Enter a place name.": "Syötä paikan nimi.",
+  "Help us choose what's next": "Auta meitä valitsemaan, mitä tehdään seuraavaksi",
+  "See the work": "Katso työ",
+  "Selected for build": "Valittu rakennettavaksi",
+  "Send the place fields as an object.": "Lähetä paikan kentät objektina.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Sitä käyttää %d tietuetta. Poista se käytöstä sen sijaan tai määritä ne uudelleen ensin.",
+  "User must have Manage places permission": "Käyttäjällä on oltava oikeus hallinnoida paikkoja",
+  "What we are building comes first. Ideas that still need a vote are under that.": "Se, mitä rakennamme, tulee ensin. Ideat, jotka tarvitsevat vielä äänen, ovat sen alla."
 }

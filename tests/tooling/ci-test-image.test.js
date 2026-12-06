@@ -1,0 +1,78 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '../..');
+const script = path.join(root, 'scripts/ci/ci-test-image.sh');
+
+function read(relative) {
+    return fs.readFileSync(path.join(root, relative), 'utf8');
+}
+
+function run(args) {
+    return spawnSync('bash', [script, ...args], { encoding: 'utf8' });
+}
+
+test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', () => {
+    const pinned = run(['php-image', '8.4']);
+    assert.equal(pinned.status, 0, pinned.stderr);
+    assert.match(pinned.stdout, /^php:8\.4\.27-apache-trixie@sha256:[a-f0-9]{64}$/);
+    const fallback = run(['php-image', '8.5']);
+    assert.equal(fallback.status, 0, fallback.stderr);
+    assert.equal(fallback.stdout, '');
+    const rejected = run(['php-image', '8.3']);
+    assert.notEqual(rejected.status, 0);
+});
+
+test('names each image from the Dockerfile, Apache config, and PHP pin', () => {
+    const first = run(['ref', '8.4']);
+    const second = run(['ref', '8.4']);
+    const other = run(['ref', '8.5']);
+    assert.equal(first.status, 0, first.stderr);
+    assert.equal(first.stdout, second.stdout);
+    assert.match(first.stdout, /^ghcr\.io\/churchcrm\/ci-test-image:8\.4-[a-f0-9]{12}$/);
+    assert.match(other.stdout, /^ghcr\.io\/churchcrm\/ci-test-image:8\.5-[a-f0-9]{12}$/);
+    assert.notEqual(first.stdout, other.stdout);
+});
+
+test('the publish workflow pushes both PHP versions and keeps credentials out of the checkout', () => {
+    const workflow = read('.github/workflows/ci-image-publish.yml');
+    assert.match(workflow, /version: \["8\.4", "8\.5"\]/);
+    assert.match(workflow, /persist-credentials: false/);
+    assert.match(workflow, /packages: write/);
+    assert.match(workflow, /ci-test-image\.sh publish "\$PHP_VERSION"/);
+    assert.equal(workflow.includes('pull_request:'), false);
+    const runLine = workflow.split('\n').find((line) => line.includes('run: bash scripts/ci/ci-test-image.sh'));
+    assert.equal(runLine.includes('${{'), false);
+});
+
+test('CI jobs pull the hashed image and build on a miss', () => {
+    const quick = read('.github/workflows/build-test-package.yml');
+    const full = read('.github/workflows/build-test-full.yml');
+    const locale = read('.github/workflows/locale-generate-terms.yml');
+    const capture = read('.github/actions/marketing-capture/action.yml');
+    for (const text of [quick, full, locale, capture]) {
+        assert.equal(text.includes('ci-test-image:latest'), false, text.slice(0, 40));
+        assert.equal(text.includes('${{ github.token }}') && text.includes('docker login'), false);
+    }
+    assert.match(quick, /ci-test-image\.sh ensure "8\.4"/);
+    assert.match(quick, /packages: read/);
+    assert.match(full, /ci-test-image\.sh ensure "\$version"/);
+    assert.match(full, /for version in 8\.4 8\.5/);
+    assert.match(locale, /ci-test-image\.sh pull-compose 8\.5/);
+    assert.match(capture, /ci-test-image\.sh pull-compose 8\.5/);
+    assert.equal(quick.includes('--build-arg PHP_VERSION'), false);
+    assert.equal(full.includes('--build-arg PHP_VERSION'), false);
+});
+
+test('compose start reuses a local image and the build scripts still rebuild', () => {
+    const scripts = JSON.parse(read('package.json')).scripts;
+    for (const name of ['docker:ci:root:start', 'docker:ci:subdir:start', 'docker:ci:new-system:start', 'docker:ci:new-system:subdir:start']) {
+        assert.equal(scripts[name].includes('--build'), false, name);
+    }
+    for (const name of ['docker:ci:root:build', 'docker:ci:subdir:build', 'docker:ci:new-system:build', 'docker:ci:new-system:subdir:build']) {
+        assert.match(scripts[name], / compose .* build$/);
+    }
+});
