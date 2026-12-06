@@ -7284,5 +7284,16 @@
   "Another import is running. Please try again.": "Выполняется другой импорт. Попробуйте ещё раз.",
   "ChurchCRM is getting ready": "ChurchCRM готовится",
   "No history for this pledge or payment": "Нет истории для этого обещания или платежа",
-  "This takes a moment. This page will continue on its own.": "Это займёт немного времени. Эта страница продолжит работу сама."
+  "This takes a moment. This page will continue on its own.": "Это займёт немного времени. Эта страница продолжит работу сама.",
+  "%1$s must be text of at most %2$d characters.": "%1$s должен быть текстом длиной не более %2$d символов.",
+  "%s must be true or false.": "%s должен быть истиной или ложью.",
+  "Choose a valid time zone.": "Выберите действительный часовой пояс.",
+  "Enter a place name.": "Введите название места.",
+  "Help us choose what's next": "Помогите нам выбрать, что дальше",
+  "See the work": "Смотреть работу",
+  "Selected for build": "Выбрано для реализации",
+  "Send the place fields as an object.": "Передавайте поля места объектом.",
+  "Used by %d records. Deactivate it instead, or reassign them first.": "Используется %d записями. Деактивируйте это или сначала переназначьте их.",
+  "User must have Manage places permission": "У пользователя должно быть право на управление местами",
+  "What we are building comes first. Ideas that still need a vote are under that.": "То, что мы строим, идёт первым. Идеи, которым ещё нужно голосование, находятся ниже."
 }
