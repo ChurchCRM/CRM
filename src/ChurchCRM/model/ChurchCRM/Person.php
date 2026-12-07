@@ -14,10 +14,14 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\Service\FinanceAuditService;
+use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\GeoUtils;
@@ -30,6 +34,7 @@ use Propel\Runtime\Map\TableMap;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
+use Propel\Runtime\Propel;
 
 /**
  * Skeleton subclass for representing a row from the 'person_per' table.
@@ -41,8 +46,18 @@ use Symfony\Component\Validator\Mapping\ClassMetadata;
 class Person extends BasePerson implements PhotoInterface
 {
     use GeocodedAddress;
+    use HasRecordGuid;
 
     public const SELF_REGISTER = -1;
+
+    /** Characters (not bytes) person_per.per_ExternalID holds. */
+    public const EXTERNAL_ID_MAX_LENGTH = 50;
+
+    /** Whether an External Person ID fits the column, counting characters so multibyte IDs are not cut short. */
+    public static function externalIdFits(string $externalId): bool
+    {
+        return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
     public const SELF_VERIFY = -2;
     public const SCHEDULED_TASK = -3;
     public const UPGRADE = -4;
@@ -174,6 +189,19 @@ class Person extends BasePerson implements PhotoInterface
 
         return (int) $this->getBirthMonth() === (int) $today->format('n')
             && (int) $this->getBirthDay() === (int) $today->format('j');
+    }
+
+    /** Days from today to the next birthday, or null when none falls within $within days. */
+    public function daysUntilBirthday(int $within, ?\DateTimeInterface $today = null): ?int
+    {
+        $today = \DateTimeImmutable::createFromInterface($today ?? DateTimeUtils::getToday());
+        for ($days = 0; $days <= $within; $days++) {
+            if ($this->isBirthdayToday($today->modify("+$days days"))) {
+                return $days;
+            }
+        }
+
+        return null;
     }
 
     public function getFormattedBirthDate()
@@ -424,28 +452,10 @@ class Person extends BasePerson implements PhotoInterface
      */
     public function getFamilyPhone(int $type): string
     {
-        switch ($type) {
-            case 0:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getHomePhone();
-                }
-                break;
-            case 1:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getWorkPhone();
-                }
-                break;
-            case 2:
-                if ($this->getFamily()) {
-                    return $this->getFamily()
-                    ->getCellPhone();
-                }
-                break;
-        }
-        //if it reaches here, no phone found. return empty phone
-        return '';
+        return match ($type) {
+            0 => $this->getFamily()?->getHomePhone() ?? '',
+            default => '',
+        };
     }
 
     public function hasOwnAddress(): bool
@@ -607,7 +617,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getPhoto(): Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Person', $this->getId());
+            $this->photo = new Photo('Person', $this->getId(), $this->getGuidForPhoto());
         }
 
         return $this->photo;
@@ -878,6 +888,9 @@ class Person extends BasePerson implements PhotoInterface
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
 
+        (new GivingAttributionService(FinanceAuditService::currentActorId()))
+            ->releaseDeletedPerson((int) $this->getId(), $con ?? Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME));
+
         return parent::preDelete($con);
     }
 
@@ -1099,7 +1112,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
         $array['Address'] = $this->getAddress();
         $array['FullName'] = $this->getFullName();
         $array['HasPhoto'] = $this->getPhoto()->hasUploadedPhoto();

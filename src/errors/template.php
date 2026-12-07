@@ -195,8 +195,9 @@ function buildGitHubIssueBody($title, $customSections = '')
  * @param string $rootPath  install root path ('' or '/churchcrm')
  * @param string $title     document title (plain text)
  * @param string $bodyClass extra classes for <body>
+ * @param int    $refreshSeconds reload the page after this many seconds; 0 never
  */
-function renderStandaloneHeader($rootPath, $title, $bodyClass = '')
+function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeconds = 0)
 {
     $skin = $rootPath . '/skin/v2/';
     ?>
@@ -205,6 +206,9 @@ function renderStandaloneHeader($rootPath, $title, $bodyClass = '')
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <?php if ($refreshSeconds > 0) { ?>
+    <meta http-equiv="refresh" content="<?= (int) $refreshSeconds ?>">
+    <?php } ?>
     <title><?= standaloneEscape($title) ?></title>
     <link rel="icon" href="<?= standaloneEscape($rootPath . '/favicon.ico') ?>" type="image/x-icon">
     <script src="<?= standaloneEscape($skin . 'theme.min.js') ?>"></script>
@@ -302,6 +306,37 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                 </div>
             </div>
             <?php renderStandaloneLinks(); ?>
+        </div>
+    </main>
+    <?php
+    renderStandaloneFooter();
+}
+
+/**
+ * The wait page shown while the database is being rebuilt. The church's language
+ * lives in that database, so the text may be in English.
+ *
+ * @param string $rootPath       install root path ('' or '/churchcrm')
+ * @param int    $refreshSeconds seconds between reloads
+ */
+function renderGettingReadyPage($rootPath, $refreshSeconds)
+{
+    $title = function_exists('gettext') ? gettext('ChurchCRM is getting ready') : 'ChurchCRM is getting ready';
+    $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
+
+    renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
+    ?>
+    <main id="main-content" class="page page-center">
+        <div class="container container-tight py-4">
+            <?php renderStandaloneBrand($rootPath); ?>
+            <div class="card card-md" id="getting-ready">
+                <div class="card-status-top bg-primary"></div>
+                <div class="card-body text-center py-4" role="status">
+                    <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
+                    <h1 class="h2"><?= standaloneEscape($title) ?></h1>
+                    <p class="text-secondary mb-0"><?= standaloneEscape($message) ?></p>
+                </div>
+            </div>
         </div>
     </main>
     <?php

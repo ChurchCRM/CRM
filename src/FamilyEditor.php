@@ -67,8 +67,10 @@ $bErrorFlag = false;
 $sNameError = '';
 $sWeddingDateError = '';
 $sSecondAddressError = '';
+$sExternalIdError = '';
 
 $sName = '';
+$sExternalId = '';
 
 $UpdateBirthYear = 0;
 
@@ -84,6 +86,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     }
     //Assign everything locally
     $sName = InputUtils::sanitizeText($_POST['Name']);
+    $sExternalId = InputUtils::sanitizeText($_POST['ExternalID'] ?? '');
     // Strip commas out of address fields because they are problematic when
     // exporting addresses to CSV file
     $sAddress1 = str_replace(',', '', InputUtils::sanitizeText($_POST['Address1']));
@@ -233,6 +236,16 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $bErrorFlag = true;
     }
 
+    // External Family ID is stored as text so "007" and "0" are kept as typed.
+    if (!Family::externalIdFits($sExternalId)) {
+        $sExternalIdError = sprintf(
+            gettext('External ID can be at most %d characters. This one has %d.'),
+            Family::EXTERNAL_ID_MAX_LENGTH,
+            mb_strlen($sExternalId, 'UTF-8')
+        );
+        $bErrorFlag = true;
+    }
+
     // The "this is the mailing address" flag needs an address to send mail to (#9743).
     if ($bSecondIsMailing && strlen(trim($sSecondAddress1)) < 1 && strlen(trim($sSecondCity)) < 1) {
         $sSecondAddressError = '<span class="text-danger">'
@@ -299,7 +312,8 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             ->setEnvelope(AuthenticationManager::getCurrentUser()->isFinanceEnabled() ? $nEnvelope : ($family->getEnvelope() ?? 0))
             ->setWeddingdate($dWeddingDate)
             ->setLatitude($nLatitude)
-            ->setLongitude($nLongitude);
+            ->setLongitude($nLongitude)
+            ->setExternalId($sExternalId !== '' ? $sExternalId : null);
 
         // Capture address-changed flag BEFORE save() clears isColumnModified() flags
         $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
@@ -443,6 +457,7 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $iFamilyID = $family->getId();
         $fam_Envelope = $family->getEnvelope() ?? '';
         $sName = $family->getName();
+        $sExternalId = $family->getExternalId() ?? '';
         $sAddress1 = $family->getAddress1();
         $sAddress2 = $family->getAddress2();
         $sCity = $family->getCity();
@@ -677,7 +692,7 @@ require_once __DIR__ . '/Include/Header.php';
                     <input id="StateTextbox" type="text" class="form-control" name="StateTextbox" value="<?= InputUtils::escapeAttribute($sState) ?>" maxlength="30">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-2">
-                    <label for="Zip"><?= gettext('Zip') ?>:</label>
+                    <label for="Zip"><?= gettext('ZIP Code') ?>:</label>
                     <input type="text" id="Zip" name="Zip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>" <?php
                     echo 'value="' . InputUtils::escapeAttribute($sZip) . '" '; ?> maxlength="10">
                 </div>
@@ -767,7 +782,7 @@ require_once __DIR__ . '/Include/Header.php';
                         <input id="SecondStateTextbox" type="text" class="form-control" name="SecondStateTextbox" value="<?= $sSecondStateAttr ?>" maxlength="30">
                     </div>
                     <div class="mb-3 col-12 col-sm-6 col-md-2">
-                        <label for="SecondZip"><?= gettext('Zip') ?>:</label>
+                        <label for="SecondZip"><?= gettext('ZIP Code') ?>:</label>
                         <input type="text" id="SecondZip" name="SecondZip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>" <?php
                         echo 'value="' . $sSecondZipAttr . '" '; ?> maxlength="10">
                     </div>
@@ -934,14 +949,14 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Gender<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aGenders[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Select Gender') ?></option>
+                                                        <option value="0" <?= $aGenders[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="1" <?= $aGenders[$iCount] === 1 ? 'selected' : '' ?>><?= gettext('Male') ?></option>
                                                         <option value="2" <?= $aGenders[$iCount] === 2 ? 'selected' : '' ?>><?= gettext('Female') ?></option>
                                                     </select>
                                                 </td>
                                                 <td>
                                                     <select name="Role<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aRoles[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Select Role') ?></option>
+                                                        <option value="0" <?= $aRoles[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <?php
                                                         //Build the role select box
                                                         for ($c = 1; $c <= $numFamilyRoles; $c++) {
@@ -955,7 +970,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="BirthMonth<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aBirthMonths[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Unknown') ?></option>
+                                                        <option value="0" <?= $aBirthMonths[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="01" <?= $aBirthMonths[$iCount] === 1 ? 'selected' : '' ?>><?= gettext('January') ?></option>
                                                         <option value="02" <?= $aBirthMonths[$iCount] === 2 ? 'selected' : '' ?>><?= gettext('February') ?></option>
                                                         <option value="03" <?= $aBirthMonths[$iCount] === 3 ? 'selected' : '' ?>><?= gettext('March') ?></option>
@@ -972,7 +987,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="BirthDay<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0"><?= gettext('Unk') ?></option>
+                                                        <option value="0">-</option>
                                                         <?php for ($x = 1; $x < 32; $x++) {
                                                             $sDay = $x < 10 ? "0$x" : $x;
                                                             ?>
@@ -993,7 +1008,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Classification<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value="0" <?= $aClassification[$iCount] === 0 ? 'selected' : '' ?>><?= gettext('Unassigned') ?></option>
+                                                        <option value="0" <?= $aClassification[$iCount] === 0 ? 'selected' : '' ?>>-</option>
                                                         <option value="" disabled>-----------------------</option>
                                                         <?php
                                                         foreach (Classification::getAll() as $classification) {
@@ -1008,7 +1023,7 @@ require_once __DIR__ . '/Include/Header.php';
                                                 </td>
                                                 <td>
                                                     <select name="Grade<?= $iCount ?>" class="form-select form-select-sm">
-                                                        <option value=""><?= gettext('Unassigned') ?></option>
+                                                        <option value="">-</option>
                                                         <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
                                                             <option value="<?= (int) $gradeId ?>"<?= ($aGrades[$iCount] ?? null) === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
                                                         <?php } ?>
@@ -1027,6 +1042,22 @@ require_once __DIR__ . '/Include/Header.php';
                                 </div>
                                 <?php } ?>
                             <?php } ?>
+                        </div>
+                    </div>
+
+                    <!-- External ID -->
+                    <div class="card clearfix mt-3" id="external-id-card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-4">
+                                    <label for="ExternalID"><?= gettext('External Family ID') ?>:</label>
+                                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Family::EXTERNAL_ID_MAX_LENGTH ?>">
+                                    <?php if ($sExternalIdError) { ?>
+                                        <span class="text-danger small" id="ExternalIDError"><?= $sExternalIdError ?></span>
+                                    <?php } ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1085,12 +1116,8 @@ require_once __DIR__ . '/Include/Header.php';
     window.CRM.customPhoneFields = <?= InputUtils::jsonEncodeForScript($customPhoneFields ?? []) ?>;
     window.CRM.initialFamilyMemberCount = <?= $iFamilyMemberRows ?>;
     window.CRM.i18n = {
-        selectGender: <?= InputUtils::jsonEncodeForScript(gettext('Select Gender')) ?>,
         male: <?= InputUtils::jsonEncodeForScript(gettext('Male')) ?>,
         female: <?= InputUtils::jsonEncodeForScript(gettext('Female')) ?>,
-        selectRole: <?= InputUtils::jsonEncodeForScript(gettext('Select Role')) ?>,
-        unknown: <?= InputUtils::jsonEncodeForScript(gettext('Unknown')) ?>,
-        unassigned: <?= InputUtils::jsonEncodeForScript(gettext('Unassigned')) ?>,
         months: [
             <?= InputUtils::jsonEncodeForScript(gettext('January')) ?>,
             <?= InputUtils::jsonEncodeForScript(gettext('February')) ?>,

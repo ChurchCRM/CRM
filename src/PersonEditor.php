@@ -124,6 +124,7 @@ $sBirthYearError = '';
 $sFriendDateError = '';
 $sMembershipDateError = '';
 $sDateDeceasedError = '';
+$sExternalIdError = '';
 $aCustomErrors = [];
 
 $fam_Country = '';
@@ -354,9 +355,19 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iFamilyRole = 0;
     }
 
+    // External Person ID is stored as text so "007" and "0" are kept as typed.
+    if (!Person::externalIdFits($sExternalId)) {
+        $sExternalIdError = sprintf(
+            gettext('External ID can be at most %d characters. This one has %d.'),
+            Person::EXTERNAL_ID_MAX_LENGTH,
+            mb_strlen($sExternalId, 'UTF-8')
+        );
+        $bErrorFlag = true;
+    }
+
     //Validate the Last Name. Last name is always required.
     if (strlen($sLastName) < 1) {
-        $sLastNameError = gettext('You must enter a Last Name.');
+        $sLastNameError = gettext('Enter a last name.');
         $bErrorFlag = true;
     }
 
@@ -966,7 +977,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="FamilyRole"><?= gettext('Family Role') ?>:</label>
                     <select name="FamilyRole" id="FamilyRole" class="form-select">
-                        <option value="0"><?= gettext('Unassigned') ?></option>
+                        <option value="0">-</option>
                         <option value="" disabled>-----------------------</option>
                         <?php foreach ($familyRoles as $role) {
                             echo '<option value="' . $role->getOptionId() . '"';
@@ -980,7 +991,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Grade"><?= gettext('Grade') ?>:</label>
                     <select name="Grade" id="Grade" class="form-select">
-                        <option value=""><?= gettext('Unassigned') ?></option>
+                        <option value="">-</option>
                         <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
                             <option value="<?= (int) $gradeId ?>" <?= $iGrade === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
                         <?php } ?>
@@ -1096,7 +1107,7 @@ require_once __DIR__ . '/Include/Header.php';
                     <div class="mb-3 col-12 col-sm-6 col-md-2">
                         <label for="Zip">
                             <?= $bFamilyZip ? '<span class="text-danger">' : '' ?>
-                            <?= gettext('Zip Code') ?>:
+                            <?= gettext('ZIP Code') ?>:
                             <?= $bFamilyZip ? '</span>' : '' ?>
                         </label>
                         <input type="text" name="Zip" id="Zip" class="form-control<?= SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '' ?>"
@@ -1298,7 +1309,7 @@ require_once __DIR__ . '/Include/Header.php';
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Classification"><?= gettext('Classification') ?>:</label>
                     <select id="Classification" name="Classification" class="form-select">
-                        <option value="0"><?= gettext('Unassigned') ?></option>
+                        <option value="0">-</option>
                         <option value="" disabled>-----------------------</option>
                         <?php foreach ($classifications as $classification) {
                             echo '<option value="' . $classification->getOptionId() . '"';
@@ -1309,11 +1320,6 @@ require_once __DIR__ . '/Include/Header.php';
                         }
                         ?>
                     </select>
-                </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
-                    <label for="ExternalID"><?= gettext('External Person ID') ?>:</label>
-                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
-                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="50">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="MembershipDate"><?= gettext('Membership Date') ?>:</label>
@@ -1346,7 +1352,7 @@ require_once __DIR__ . '/Include/Header.php';
                     <div class="form-check mt-2">
                         <input type="checkbox" class="form-check-input" id="IsDeceased" name="IsDeceased"
                             value="1" <?= $bIsDeceased ? 'checked' : '' ?>>
-                        <label class="form-check-label" for="IsDeceased"><?= gettext('This person is deceased') ?></label>
+                        <label class="form-check-label" for="IsDeceased"><?= gettext('This person is deceased.') ?></label>
                     </div>
                     <div class="input-group mt-2" id="DeceasedDateGroup" <?= $bIsDeceased ? '' : 'style="display:none"' ?>>
                         <span class="input-group-text"><i class="fa-solid fa-cross"></i></span>
@@ -1399,6 +1405,22 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
         </div>
     <?php } ?>
+    <!-- External ID -->
+    <div class="card clearfix mt-3" id="external-id-card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <label for="ExternalID"><?= gettext('External ID') ?>:</label>
+                    <input type="text" name="ExternalID" id="ExternalID" class="form-control"
+                        value="<?= InputUtils::escapeAttribute($sExternalId) ?>" maxlength="<?= Person::EXTERNAL_ID_MAX_LENGTH ?>">
+                    <?php if ($sExternalIdError !== '') { ?>
+                        <span class="text-danger small" id="ExternalIDError"><?= InputUtils::escapeHTML($sExternalIdError) ?></span>
+                    <?php } ?>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Form submit buttons -->
     <div class="d-flex gap-2 mt-4">
         <!-- Primary action: Save (green) -->

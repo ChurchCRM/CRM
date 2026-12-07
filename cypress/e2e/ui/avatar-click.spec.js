@@ -68,7 +68,7 @@ describe("Avatar Click Behavior", () => {
      */
     function openLatestPeopleTab() {
       cy.visit("people/dashboard");
-      cy.get("#latest-ppl-tab").click();
+      cy.get('label[for="people-who-ppl"]').click();
       cy.get("#latest-ppl-pane").should("have.class", "show");
       cy.get("#latestPersonDashboardItem tbody tr", { timeout: 15000 })
         .should("have.length.at.least", 1);
@@ -262,7 +262,7 @@ describe("Avatar Click Behavior", () => {
   describe("Lightbox styling", () => {
     it("lightbox has correct overlay and centering CSS", () => {
       cy.visit("people/dashboard");
-      cy.get("#latest-ppl-tab").click();
+      cy.get('label[for="people-who-ppl"]').click();
       cy.get("#latest-ppl-pane").should("have.class", "show");
       cy.get("#latestPersonDashboardItem tbody tr", { timeout: 15000 })
         .should("have.length.at.least", 1);

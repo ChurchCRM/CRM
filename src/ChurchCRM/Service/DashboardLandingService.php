@@ -16,6 +16,7 @@ class DashboardLandingService
 {
     public const SETTING = 'ui.landing';
     public const DEFAULT_KEY = 'people';
+    public const ENTRY_PATH = '/dashboard';
     public const DEFAULT_PATH = '/people/dashboard';
     public const SETUP_PATH = '/admin/setup';
 
@@ -37,6 +38,10 @@ class DashboardLandingService
         if ($user->isFinanceEnabled()) {
             $tabs['finance'] = ['/finance/', gettext('Finance'), 'fa-circle-dollar-to-slot'];
             $tabs['deposits'] = ['/finance/deposit/search', gettext('Deposits'), 'fa-vault'];
+        }
+
+        if ($user->isAdmin()) {
+            $tabs['admin'] = ['/admin/', gettext('Admin'), 'fa-screwdriver-wrench'];
         }
 
         return $tabs;

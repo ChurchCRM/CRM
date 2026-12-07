@@ -8,10 +8,13 @@ intent: How agents commit and push on ChurchCRM.
 ## Must
 
 - Branch from current `master`. `fix/issue-N-short` (or `fix/short`, `ci/short` with no issue) or `feature/short`
+- Never name a branch `external/...`, in any letter case. `External` is a long-lived branch, and a macOS or Windows clone cannot hold both names: every `git fetch` then fails for everyone. The same goes for any `<existing branch>/...` name. For a PR into `External`, use `feature/external-short` or `fix/external-short`
 - Link an open issue when the PR changes user-visible behavior (feature or bug fix). CI, docs, tooling, dependency, and trivial PRs need none; say why in the PR body
 - Imperative subject, under 72 chars, for commits and PR titles. A squash merge makes the PR title the `master` commit subject
 - Branch every PR from `master`, one per independent change. Base a PR on another unmerged PR only when it needs that PR's code; a PR that removes what the others stopped using waits until they merge, then branches from `master`. The last PR of an epic says `Part of #epic`; a maintainer closes the epic
-- Do not set a milestone by hand. On merge, `.github/workflows/pr-milestone-stamp.yml` stamps the PR and every issue it fixes with the `package.json` `version` (7.8.0 → milestone `7.8.0`) and closes those issues if they are still open. When the PR finishes an issue, the body says `Fixes #N` (not `refs`)
+- A PR that needs another unmerged PR's code is a GitHub stack, not a plain PR against its branch: `gh stack link <bottom PR> <next PR>` (`gh extension install github/gh-stack`), arguments bottom to top. A stack is one line of dependent PRs: close or unstack a throwaway slice before adding the next
+- Each slice says `Fixes #N` only for the issue it finishes, and `Part of #N` otherwise. After a stack merges, check that those issues closed and delete the slice branches
+- Do not set a milestone by hand. On merge, `.github/workflows/merge-close-out.yml` stamps the PR and every issue it fixes with the `package.json` `version` (7.8.0 → milestone `7.8.0`) and closes those issues if they are still open. When the PR finishes an issue, the body says `Fixes #N` (not `refs`)
 - A bug uses the GitHub issue type Bug. Do not add a `bug` label. Other issue labels are one of `enhancement`, `question`, `Documentation`, `Epic`, `refactor`, or `cleanup`, plus the area labels that fit (`Feature: ...`, `UI`, `API`, `Security`, `Platform: ...`). `Integration Testing` is Cypress and other automated tests of the app. Playwright work (captures, screenshots, videos, the marketing pipeline) is `Marketing`, never `Integration Testing`. Copy exact names from `gh label list --repo ChurchCRM/CRM`. Never invent a label. Do not use `feature` (use `enhancement`), `volunteer` (use `Feature: Volunteer`), or `translation` (use `Localization`). `Epic` is only for a parent that tracks child issues. Do not add `Stale` by hand. The Monday hygiene workflow asks for a reply after 45 quiet days and closes 14 days later if nobody answers. `Security`, `security-delete-required`, `Epic`, and `good first issue` stay open. `dependencies` is Dependabot only; human dependency work uses `Package Dependencies`
 - `npm run lint` and the matching build before you push, when the session's environment can run them. A check the environment cannot run never blocks a commit (see Sessions without a toolchain)
 - UI change: check the pages in a real browser before you push, in light and dark themes, at desktop, tablet (about 820px), and phone width (browsers stop near 500px), when the session has a browser and the stack. Look for column widths, wrapping, horizontal scroll, and working menus. Fix what is off, then look again
@@ -47,9 +50,9 @@ Approval attaches to the task, not to each git operation. When a maintainer assi
 
 Do not stop to show a diff for a yes before committing, and do not wait for a message that says "push". The PR carries the diff; report after the push with the PR link, the validation results, and anything unresolved.
 
-The checks before a push do not change — lint, build, and the touched specs above. They are gates the agent runs when its environment can, not maintainer taps, and never commit gates (see Sessions without a toolchain).
+The checks before a push do not change — lint, build, and the touched specs above. They are gates the agent runs when its environment can, not maintainer taps. The lint gate also runs at commit time: the pre-commit hook invokes the same `npm run lint` CI runs and blocks a red commit (see `lint-gate.md`). A session whose environment cannot run a check declares it not run instead (see Sessions without a toolchain).
 
-Push discipline, because every push runs the full GitHub CI matrix (about 15-20 billable minutes): commits are free and accumulate locally; a push is not a commit. Push once per finished slice, not per increment. After a push, wait for that CI run to finish, collect every CI failure and every open review thread, fix them in one batch, and make one follow-up push — never a push per fix, and never a new push while the previous run is still going.
+Push discipline, because every push runs the full GitHub CI matrix (about 15-20 billable minutes): a push is not a commit. Push once per finished slice, not per increment. After a push, wait for that CI run to finish, collect every CI failure and every open review thread, fix them in one batch, and make one follow-up push — never a push per fix, and never a new push while the previous run is still going.
 
 Still needs a specific yes, every time:
 
@@ -93,7 +96,7 @@ GitHub-only service, clean-room environment, or multi-runtime matrix.
 - If **no**, it belongs in CI (examples: clean install, Docker integration,
   multiple PHP/database versions, packaging, artifact/release behavior).
 - Expensive exhaustive/regression sweeps that are not appropriate on every
-  developer push belong in the nightly workflow.
+  developer push belong in the full CI workflow.
 - CI may retain a cheap defense-in-depth copy of a local check when bypassed
   hooks or external contributors make that necessary, but the local checkpoint
   remains the primary/earliest enforcement point.

@@ -5,7 +5,7 @@
  *
  * Every route that mutates a calendar must sit behind
  * AddEventsRoleAuthMiddleware (User::canManageEvents() — the bAddEvent
- * permission, plus the Events module being enabled; admin bypasses).
+ * permission with the Events module enabled).
  *
  * DELETE /api/calendars/{id} carried only CalendarMiddleware (an existence
  * check, not an authorization check) from the day the route landed in
@@ -17,7 +17,7 @@
  * Fixtures:
  *   - noperm.user    (id=901) every permission flag 0 — read-only
  *   - john.plainauth (id=900) Notes=1 only — read-only
- *   - Admin          (id=1)   canManageEvents() === true via isAdmin()
+ *   - Admin          (id=1)   Legacy Administrator holds events access
  */
 
 const newCalendarBody = (suffix) => ({
@@ -28,6 +28,7 @@ const newCalendarBody = (suffix) => ({
 
 describe("API Private Calendar Authorization", () => {
     let calendarId = null;
+    let originalEventsSetting;
 
     const createCalendar = () =>
         cy
@@ -56,6 +57,10 @@ describe("API Private Calendar Authorization", () => {
     });
 
     afterEach(() => {
+        if (originalEventsSetting !== undefined) {
+            cy.restoreSystemConfig("bEnabledEvents", originalEventsSetting);
+            originalEventsSetting = undefined;
+        }
         if (calendarId !== null) {
             // 404 is fine — the "admin can delete" case already removed it.
             cy.makePrivateAdminAPICall(
@@ -122,6 +127,16 @@ describe("API Private Calendar Authorization", () => {
                 expect(response.body.Calendars, "calendar removed").to.have.length(0);
             });
             calendarId = null;
+        });
+
+        it("Denies an administrator when Events is disabled and preserves the calendar", () => {
+            const id = calendarId;
+            cy.getSystemConfig("bEnabledEvents").then((value) => {
+                originalEventsSetting = value;
+            });
+            cy.setSystemConfig("bEnabledEvents", "0");
+            cy.makePrivateAdminAPICall("DELETE", `/api/calendars/${id}`, null, 403);
+            expectCalendarExists(id);
         });
     });
 

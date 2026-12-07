@@ -23,6 +23,6 @@ class NoteMiddleware extends AbstractEntityMiddleware
 
     protected function getNotFoundMessage(): string
     {
-        return gettext('Note not found');
+        return gettext('Note not found.');
     }
 }

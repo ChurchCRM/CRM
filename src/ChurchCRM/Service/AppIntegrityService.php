@@ -225,6 +225,17 @@ class AppIntegrityService
 
         return [
             new Prerequisite('PHP ' . $requiredPhp . '+', fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
+            new Prerequisite(
+                'PHP memory_limit',
+                static function (): bool {
+                    $limit = SystemService::getMemoryLimitMb();
+
+                    return $limit === -1.0 || $limit >= 256;
+                },
+                soft: true,
+                warningMessage: sprintf(gettext('PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.'), ini_get('memory_limit')),
+                docsAnchor: 'php-memory-limit',
+            ),
             new Prerequisite('PCRE and UTF-8 Support', fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
             new Prerequisite('Multibyte Encoding', fn (): bool => function_exists('mb_strlen')),
             new Prerequisite('PHP Phar', fn (): bool => class_exists('PharData')),
@@ -244,7 +255,12 @@ class AppIntegrityService
             ),
             new Prerequisite('FileInfo Extension for image manipulation', fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
             new Prerequisite('cURL', fn (): bool => function_exists('curl_init')),
-            new Prerequisite('locale gettext', fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(), true),
+            new Prerequisite(
+                'locale gettext',
+                fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(),
+                soft: true,
+                warningMessage: gettext('Some text will stay in English until the gettext PHP extension is enabled.'),
+            ),
             new Prerequisite('PHP ZipArchive', fn (): bool => class_exists('ZipArchive')),
         ];
     }
@@ -544,6 +560,7 @@ class AppIntegrityService
             '/^composer\.lock$/',
             '/^Include\/Config\.php$/',
             '/^Include\/SystemID\.php$/',
+            '/^Include\/TelemetryMilestones\.php$/',
             '/^propel\/propel\.php$/',
             '/^integrityCheck\.json$/',
             '/^Images\/Person\/thumbnails\//',

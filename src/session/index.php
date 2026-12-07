@@ -39,6 +39,10 @@ require __DIR__ . '/routes/password-reset.php';
 $app->get('[/]', 'sessionLanding');
 $app->map(['GET', 'POST'], '/begin', [StaffSignInPage::class, 'handle']);
 $app->get('/end', 'endSession');
+// Keep existing bookmarks working after moving the Dashboard link.
+$app->get('/dashboard', function (Request $request, Response $response): Response {
+    return $response->withHeader('Location', SystemURLs::getRootPath() . DashboardLandingService::ENTRY_PATH)->withStatus(302);
+});
 $app->get('/two-factor', 'processTwoFactorGet');
 $app->post('/two-factor', 'processTwoFactorPost');
 
@@ -66,7 +70,7 @@ function sessionLandingDoors(): array
         $doors[] = [
             'id' => 'sessionDoorRegister',
             'href' => $root . '/portal/register',
-            'label' => gettext('Register your family to our church'),
+            'label' => gettext('Register your family with our church'),
             'primary' => !$member,
             'icon' => 'fa-user-plus',
         ];

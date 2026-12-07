@@ -99,7 +99,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <label class="form-label fw-medium mb-0"><?= gettext('Fields to Include') ?></label>
                                 <div class="d-flex gap-2">
-                                    <a href="#" id="selectAllFields" class="small"><?= gettext('Select all') ?></a>
+                                    <a href="#" id="selectAllFields" class="small"><?= gettext('Select All') ?></a>
                                     <span class="text-body-secondary small">·</span>
                                     <a href="#" id="clearAllFields" class="small"><?= gettext('Clear all') ?></a>
                                 </div>

@@ -8,14 +8,11 @@
 .admin-spinner-md { width: 2.5rem; height: 2.5rem; }
 .admin-spinner-lg { width: 3rem; height: 3rem; }
 
-.admin-step-badge { font-size: 1rem; padding: 0.5em 0.75em; }
 
 .admin-url-box { font-family: "Courier New", monospace; word-break: break-all; }
 .admin-code-lg { font-size: 1.1em; }
 .admin-code-inherit { font-size: 1em; }
 
-.admin-progress-thin { height: 4px; border-radius: 0; }
-.admin-step-icon-box { width: 1.5rem; text-align: center; flex-shrink: 0; }
 
 .admin-break-code { word-break: break-all; font-size: 0.85rem; }
 
@@ -47,23 +44,7 @@
 .debug-locale-name { font-weight: 500; font-size: 0.95em; }
 .debug-locale-code { font-size: 0.85em; }
 
-.debug-env {
-  margin-bottom: 1rem;
-}
-
-.debug-env .card-header h4[data-bs-toggle="collapse"],
-.debug-grid .card-header h4[data-bs-toggle="collapse"] {
-  display: flex;
-  align-items: center;
-  margin-bottom: 0;
-
-  .fa-chevron-down,
-  .fa-chevron-up {
-    margin-left: auto;
-  }
-}
-
-.debug-env .nav-tabs { flex-wrap: wrap; }
+#debug-environment .nav-tabs { flex-wrap: wrap; }
 
 .debug-kv > tbody > tr > td {
   vertical-align: middle;

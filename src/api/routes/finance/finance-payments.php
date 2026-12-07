@@ -2,13 +2,16 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PledgeCommitmentService;
+use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Exception\PropelException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -48,18 +51,27 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Created pledge or payment record",
      *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
      *     ),
+     *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=500, description="Database error")
      * )
      */
     $group->post('/', function (Request $request, Response $response, array $args): Response {
         $payment = (object) $request->getParsedBody();
+        if (empty($payment->type) || !in_array($payment->type, ['Pledge', 'Payment'], true)) {
+            return SlimUtils::renderErrorJSON($response, gettext("Type must be 'Pledge' or 'Payment'"), [], 400);
+        }
         $financialService = new FinancialService();
+        try {
+            $groupPayment = $financialService->submitPledgeOrPayment($payment);
+        } catch (\PDOException | PropelException $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
+        } catch (\Exception $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
+        }
 
-        return SlimUtils::renderJSON(
-            $response,
-            ['payment' => $financialService->submitPledgeOrPayment($payment)]
-        );
+        return SlimUtils::renderJSON($response, ['payment' => $groupPayment]);
     });
 
     /**
@@ -233,6 +245,40 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
     });
 
     /**
+     * @OA\Get(
+     *     path="/payments/pledges/{groupKey}/history",
+     *     summary="Changes to a pledge or payment group, oldest first (Finance role required)",
+     *     description="Read from the append-only finance audit log. A deleted group keeps its history.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="groupKey", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Response(response=200, description="History entries",
+     *         @OA\JsonContent(@OA\Property(property="history", type="array", @OA\Items(
+     *             @OA\Property(property="date", type="string", format="date-time"),
+     *             @OA\Property(property="actor", type="object",
+     *                 @OA\Property(property="id", type="integer"),
+     *                 @OA\Property(property="name", type="string")
+     *             ),
+     *             @OA\Property(property="action", type="string", example="pledge.update"),
+     *             @OA\Property(property="before", type="array", nullable=true, @OA\Items(type="object")),
+     *             @OA\Property(property="after", type="array", nullable=true, @OA\Items(type="object"))
+     *         )))
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="No history for this group")
+     * )
+     */
+    $group->get('/pledges/{groupKey}/history', function (Request $request, Response $response, array $args): Response {
+        $history = (new FinanceAuditService())->history(FinanceAuditService::ENTITY_PLEDGE_GROUP, (string) $args['groupKey']);
+        if ($history === []) {
+            return SlimUtils::renderErrorJSON($response, gettext('No history for this pledge or payment'), [], 404);
+        }
+
+        return SlimUtils::renderJSON($response, ['history' => $history]);
+    });
+
+    /**
      * @OA\Post(
      *     path="/payments/pledges",
      *     summary="Create a new pledge or multi-fund payment (Finance role required)",
@@ -244,6 +290,7 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *         @OA\JsonContent(
      *             required={"Date","FYID","type","FundSplit","iMethod"},
      *             @OA\Property(property="FamilyID", type="integer", nullable=true, description="Family ID — omit or pass null for anonymous/cash donations with no associated family", example=42),
+     *             @OA\Property(property="PersonID", type="integer", nullable=true, description="Person the gift is credited to; their family is used. Send null to credit the family as a whole (or no one). Omit to keep each row's person on an edit, and to credit only the family on a new gift.", example=12),
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
@@ -267,7 +314,8 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=500, description="Database error")
      * )
      */
     $group->post('/pledges', function (Request $request, Response $response, array $args): Response {
@@ -288,6 +336,8 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
 
             $financialService = new FinancialService();
             $groupPayment = $financialService->submitPledgeOrPayment($payment);
+        } catch (\PDOException | PropelException $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
         } catch (\Exception $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
         } catch (\Throwable $e) {
@@ -323,6 +373,7 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
      *         @OA\JsonContent(
      *             required={"Date","FYID","type","FundSplit","iMethod"},
      *             @OA\Property(property="FamilyID", type="integer", nullable=true, description="Family ID — omit or pass null for anonymous/cash donations with no associated family", example=42),
+     *             @OA\Property(property="PersonID", type="integer", nullable=true, description="Person the gift is credited to; their family is used. Send null to credit the family as a whole (or no one). Omit to keep each row's person on an edit, and to credit only the family on a new gift.", example=12),
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
@@ -394,6 +445,42 @@ $app->group('/payments', function (RouteCollectorProxy $group): void {
             'groupKey' => $paymentObj['GroupKey'] ?? $groupKey,
             'payment'  => $paymentObj,
         ]);
+    });
+
+    /**
+     * @OA\Patch(
+     *     path="/payments/{groupKey}/attribution",
+     *     summary="Change who a pledge or payment group is credited to (Finance role required)",
+     *     description="Every row of the group is re-credited in place and the change is kept in the finance audit log. A personId credits that person and their family; a familyId alone credits the family as a whole; neither is anonymous.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="groupKey", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             @OA\Property(property="personId", type="integer", nullable=true, example=12),
+     *             @OA\Property(property="familyId", type="integer", nullable=true, example=4, description="Must be the person's family when both are sent")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="The group after the change"),
+     *     @OA\Response(response=400, description="Unknown person or family, or they disagree"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="Pledge group not found")
+     * )
+     */
+    $group->patch('/{groupKey}/attribution', function (Request $request, Response $response, array $args): Response {
+        $body = (array) ($request->getParsedBody() ?? []);
+        $personId = empty($body['personId']) ? null : (int) $body['personId'];
+        $familyId = empty($body['familyId']) ? null : (int) $body['familyId'];
+        try {
+            GivingAttributionService::forCurrentUser()->reattribute((string) $args['groupKey'], $personId, $familyId);
+
+            return SlimUtils::renderJSON($response, (new FinancialService())->getPledgesByGroupKey((string) $args['groupKey']));
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
     });
 
     /**

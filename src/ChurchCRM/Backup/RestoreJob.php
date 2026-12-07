@@ -4,8 +4,11 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
+use ChurchCRM\Service\PhotoGuidMigrationService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
@@ -31,8 +34,8 @@ class RestoreJob extends JobBase
     public function __construct()
     {
         LoggerUtils::getAppLogger()->info('Beginning to process incoming archive for restoration');
-        if ($this->isIncomingFileFailed()) {
-            $message = 'The selected file exceeds this servers maximum upload size of: ' . SystemService::getMaxUploadFileSize();
+        if ($this->isIncomingFileFailed() || ($_FILES['restoreFile']['error'] ?? null) === UPLOAD_ERR_INI_SIZE) {
+            $message = 'The selected file exceeds this server\'s maximum upload size of: ' . SystemService::getMaxUploadFileSize();
             LoggerUtils::getAppLogger()->error($message);
 
             throw new \Exception($message, 500);
@@ -246,9 +249,14 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->debug('Decompressing gzipped SQL file: ' . $this->RestoreFile);
         $sqlFile = sys_get_temp_dir() . '/churchcrm_restore_sql_' . bin2hex(random_bytes(8)) . '.sql';
-        file_put_contents($sqlFile, gzdecode(file_get_contents($this->RestoreFile)));
-        $this->restoreSQLBackup($sqlFile);
-        unlink($sqlFile);
+        try {
+            GzipFile::decompress($this->RestoreFile->getPathname(), $sqlFile);
+            $this->restoreSQLBackup($sqlFile);
+        } finally {
+            if (file_exists($sqlFile)) {
+                unlink($sqlFile);
+            }
+        }
     }
 
     private function postRestoreCleanup(): void
@@ -274,6 +282,10 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
+
+        // A backup made before #12156 still names photos {id}.ext. Rename them to their GUID
+        // names now, or, for a database from before the GUID columns, in the upgrade that follows.
+        PhotoGuidMigrationService::runAfterRestore(Propel::getConnection());
     }
 
     /**
@@ -285,6 +297,10 @@ class RestoreJob extends JobBase
      */
     private function getUserFacingError(\Throwable $ex): string
     {
+        if ($ex instanceof GzipException) {
+            return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
+        }
+
         $message = $ex->getMessage();
 
         // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.
@@ -299,6 +315,9 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->info('Executing restore job');
 
+        // Read before the restore replaces the database.
+        $intoFreshInstall = InstallSetupService::needsChurchSetup();
+
         try {
             switch ($this->BackupType) {
                 case BackupType::SQL:
@@ -312,6 +331,9 @@ class RestoreJob extends JobBase
                     break;
             }
             $this->postRestoreCleanup();
+            if ($intoFreshInstall) {
+                TelemetryService::captureStartFreshCompleted();
+            }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {
             LoggerUtils::getAppLogger()->error('Error restoring backup: ' . $ex);

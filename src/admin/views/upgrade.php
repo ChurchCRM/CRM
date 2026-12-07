@@ -166,6 +166,14 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                 </div>
                             <?php endif; ?>
 
+                            <?php foreach ($prerequisiteWarnings as $check): ?>
+                                <div class="alert alert-warning mb-3">
+                                    <i class="fa fa-triangle-exclamation me-1"></i>
+                                    <strong><?= InputUtils::escapeHTML($check->getName()) ?></strong>
+                                    — <?= InputUtils::escapeHTML($check->getWarningMessage() ?? $check->getStatusText()) ?>
+                                </div>
+                            <?php endforeach; ?>
+
                             <?php if (!$hasWarnings): ?>
                                 <div class="alert alert-success mb-3">
                                     <div class="d-flex align-items-center">
@@ -357,7 +365,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                             <button type="button" class="btn w-100" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                         </div>
                         <div class="col">
-                            <button type="button" class="btn btn-warning w-100" id="confirmForceReinstall"><?= gettext('Re-install') ?></button>
+                            <button type="button" class="btn btn-warning w-100" id="confirmForceReinstall"><?= gettext('Reinstall') ?></button>
                         </div>
                     </div>
                 </div>
@@ -385,7 +393,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 $(document).ready(function() {
-    window.CRM.settingsPanel.init({
+    new window.CRM.SettingsPanel().init({
         container: '#upgradeSettingsPanel',
         title: <?= InputUtils::jsonEncodeForScript(gettext('Upgrade Settings')) ?>,
         icon: 'fa-solid fa-sliders',

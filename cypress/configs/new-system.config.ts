@@ -14,6 +14,9 @@ export default defineConfig({
     'db.password': 'changeme',
     'admin.username': 'admin',
     'admin.password': 'changeme',
+    'demo.giving.email': 'nancy.hernandez@demo.churchcrm.io',
+    'demo.volunteer.email': 'richard.scott2@demo.churchcrm.io',
+    'demo.portal.code': '121040',
   },
   pageLoadTimeout: 120000,
   defaultCommandTimeout: 60000,
@@ -24,6 +27,7 @@ export default defineConfig({
     baseUrl: process.env.CYPRESS_BASE_URL || 'http://localhost:8081/',
     specPattern: ['cypress/e2e/new-system/**/*.spec.js'],
     setupNodeEvents(on, config) {
+      process.env.DATABASE_PORT ||= process.env.DATABASE_NEW_SYSTEM_PORT || '3308';
       if (process.env.SPLIT) {
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);

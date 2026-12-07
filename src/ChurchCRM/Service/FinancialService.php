@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\PledgeGroupInput;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\MICRUtils;
 use ChurchCRM\model\ChurchCRM\Deposit;
@@ -13,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
@@ -46,7 +48,7 @@ class FinancialService
         
         // If a specific deposit ID is provided, filter by that deposit
         if (!empty($depID)) {
-            $query->filterByDepositId($depID);
+            $query->filterByDepositPayments((int) $depID);
         } else {
             // Filter by user permissions (only when getting all payments)
             if (!empty(AuthenticationManager::getCurrentUser()->getShowSince())) {
@@ -108,42 +110,6 @@ class FinancialService
         ];
     }
 
-    public function setDeposit(string $depositType, string $depositComment, string $depositDate, $iDepositSlipID = null, $depositClosed = false): void
-    {
-        if ($iDepositSlipID) {
-            $deposit = DepositQuery::create()->findOneById($iDepositSlipID);
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setClosed(intval($depositClosed));
-            $deposit->save();
-            if ($depositClosed) {
-                HookManager::doAction(Hooks::DEPOSIT_CLOSED, $deposit);
-            }
-            if ($depositClosed && ($depositType === 'CreditCard' || $depositType === 'BankDraft')) {
-                // Delete any failed transactions on this deposit slip now that it is closing
-                PledgeQuery::create()
-                    ->filterByDepId((int) $iDepositSlipID)
-                    ->filterByPledgeOrPayment('Payment')
-                    ->filterByAutCleared(0)
-                    ->delete();
-            }
-        } else {
-            $deposit = new Deposit();
-            $deposit
-                ->setDate($depositDate)
-                ->setComment(InputUtils::sanitizeText($depositComment))
-                ->setEnteredby(AuthenticationManager::getCurrentUser()->getId())
-                ->setType($depositType);
-            $deposit->save();
-            $deposit->reload();
-
-            $iDepositSlipID = $deposit->getId();
-        }
-        $_SESSION['iCurrentDeposit'] = $iDepositSlipID;
-    }
-
     public function getDepositTotal($id, $type = null)
     {
         AuthService::requireUserGroupMembership('bFinance');
@@ -202,6 +168,8 @@ class FinancialService
             ->filterByGroupKey($groupKey)
             ->leftJoinWithDonationFund()
             ->leftJoinWithFamily()
+            ->leftJoinWithDonor()
+            ->orderById()
             ->find();
 
         if ($pledges->count() === 0) {
@@ -219,6 +187,8 @@ class FinancialService
                     'groupKey'        => $pledge->getGroupKey(),
                     'familyId'        => (int) $pledge->getFamId(),
                     'familyName'      => $family ? $family->getFamilyString() : '',
+                    'personId'        => $pledge->getPerId() === null ? null : (int) $pledge->getPerId(),
+                    'personName'      => $pledge->getDonor()?->getFullName(),
                     'date'            => $pledge->getDate('Y-m-d'),
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
@@ -237,6 +207,7 @@ class FinancialService
             $total += $amount;
 
             $funds[] = [
+                'id'                   => (int) $pledge->getId(),
                 'fundId'               => (int) $pledge->getFundId(),
                 'fundName'             => $fund ? $fund->getName() : '',
                 'amount'               => $amount,
@@ -270,14 +241,7 @@ class FinancialService
     public function deletePledgeGroup(string $groupKey): void
     {
         AuthService::requireUserGroupMembership('bFinance');
-
-        $count = PledgeQuery::create()
-            ->filterByGroupKey($groupKey)
-            ->delete();
-
-        if ($count === 0) {
-            throw new \InvalidArgumentException('Pledge group not found');
-        }
+        PledgeWriter::forCurrentUser()->delete($groupKey);
     }
 
     public function getViewURI(string $Id): string
@@ -293,6 +257,13 @@ class FinancialService
             if (!checkdate($iMonth, $iDay, $iYear)) {
                 throw new \Exception('Invalid Date');
             }
+        }
+    }
+
+    private function validatePledgeHasNoDeposit(object $payment): void
+    {
+        if (($payment->type ?? null) === Pledge::TYPE_PLEDGE && !empty($payment->DepositID)) {
+            throw new \Exception(gettext('A pledge cannot be added to a deposit.'));
         }
     }
 
@@ -343,7 +314,7 @@ class FinancialService
      * @param ?string $excludeGroupKey when editing an existing pledge/payment, exclude its own
      *                                  rows from the duplicate-check-number lookup
      */
-    public function validateChecks(object $payment, ?string $excludeGroupKey = null): void
+    public function validateChecks(object $payment, ?string $excludeGroupKey = null, bool $historical = false): void
     {
         AuthService::requireUserGroupMembership('bFinance');
         if (empty($payment->type) || $payment->type !== 'Payment') {
@@ -354,123 +325,57 @@ class FinancialService
         // Blank and 0 mean "no check number": churches that do not record numbers enter 0 for every check.
         $hasCheckNumber = ltrim($checkNumber, '0') !== '';
 
-        if ($method === 'CHECK' && !$hasCheckNumber && SystemConfig::getBooleanValue('bRequireCheckNumber')) {
+        if ($method === 'CHECK' && !$hasCheckNumber && !$historical && SystemConfig::getBooleanValue('bRequireCheckNumber')) {
             throw new \Exception(gettext('Must specify non-zero check number'));
         }
         if (!$hasCheckNumber) {
             return;
         }
         if ($method === 'CASH') {
-            throw new \Exception(gettext("Check number not valid for 'CASH' payment"));
+            throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
-        if ($method === 'CHECK' && !empty($payment->FamilyID) && $this->locateFamilyCheck($checkNumber, (string) $payment->FamilyID, $excludeGroupKey)) {
+        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey) : null;
+        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
     }
 
-    public function insertPledgeorPayment(object $payment, ?string $presetGroupKey = null)
-    {
-        AuthService::requireUserGroupMembership('bFinance');
-        // Only set PledgeOrPayment when the record is first created.
-        // Loop through all funds and create a pledge row for every non-zero amount.
-        //
-        // FundSplit may arrive as a JSON string (legacy callers) or as an already-
-        // decoded array (when called via submitPledgeOrPayment after normalisation).
-        $FundSplit = is_string($payment->FundSplit)
-            ? json_decode($payment->FundSplit, false, 512)
-            : $payment->FundSplit;
-
-        $FundSplit = PledgeCommitmentService::allocations($payment, $FundSplit);
-
-        // $presetGroupKey reuses the caller's GroupKey (updatePledgeOrPayment) instead of
-        // generating a new one — the loop below only auto-generates when this is null.
-        $sGroupKey = $presetGroupKey;
-
-        foreach ($FundSplit as $Fund) {
-            if ($Fund->Amount > 0) {  // Only insert a row if this fund has a non-zero amount.
-                if ($sGroupKey === null) {  // GroupKey is shared across all fund rows for one payment.
-                    $iAutID = $payment->iAutID ?? null;
-                    // Normalize to string: null/absent FamilyID becomes '' so generateGroupKey
-                    // (typed string) doesn't receive null and trigger a PHP 8 deprecation.
-                    $famIdStr = (string) ($payment->FamilyID ?? '');
-                    if ($payment->iMethod === 'CHECK') {
-                        $sGroupKey = $this->generateGroupKey($payment->iCheckNo ?? 'check', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'BANKDRAFT') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'draft', $famIdStr, $Fund->FundID, $payment->Date);
-                    } elseif ($payment->iMethod === 'CREDITCARD') {
-                        $sGroupKey = $this->generateGroupKey($iAutID ?? 'credit', $famIdStr, $Fund->FundID, $payment->Date);
-                    } else {
-                        $sGroupKey = $this->generateGroupKey('cash', $famIdStr, $Fund->FundID, $payment->Date);
-                    }
-                }
-
-                $pledge = new Pledge();
-                $pledge
-                    ->setFamId(!empty($payment->FamilyID) ? (int) $payment->FamilyID : null)
-                    ->setFyId($payment->FYID)
-                    ->setDate($payment->Date)
-                    ->setAmount($Fund->Amount)
-                    ->setMethod($payment->iMethod)
-                    ->setComment($Fund->Comment ?? '')
-                    ->setDateLastEdited(date('YmdHis'))
-                    ->setEditedBy(AuthenticationManager::getCurrentUser()->getId())
-                    ->setPledgeOrPayment($payment->type)
-                    ->setFundId($Fund->FundID)
-                    ->setDepId($payment->DepositID)
-                    ->setGroupKey($sGroupKey);
-                if (($payment->amountBasis ?? 'total') === 'installment') {
-                    $pledge->setInstallmentAmount($Fund->InstallmentAmount)
-                        ->setFirstInstallment($payment->firstInstallment)
-                        ->setLastInstallment($payment->lastInstallment);
-                }
-                if (!empty($payment->schedule)) {
-                    $pledge->setSchedule($payment->schedule);
-                }
-                if (!empty($payment->iCheckNo)) {
-                    $pledge->setCheckNo($payment->iCheckNo);
-                }
-                if (!empty($payment->tScanString)) {
-                    $pledge->setScanString($payment->tScanString);
-                }
-                if (!empty($payment->iAutID)) {
-                    $pledge->setAutId($payment->iAutID);
-                }
-                // Always set NonDeductible — the column is NOT NULL with no default.
-                // Using empty() here would skip 0, leaving the property null and
-                // causing a MySQL constraint error on INSERT.
-                $pledge->setNondeductible((float) ($Fund->NonDeductible ?? 0));
-                $pledge->save();
-                HookManager::doAction(Hooks::DONATION_RECEIVED, $pledge);
-                // Do NOT return here — continue to save all fund rows before returning.
-            }
-        }
-
-        return $sGroupKey;
-    }
-
     /**
-     * Returns method|n|family|fund|date with the lowest n that no pledge_plg row uses,
-     * pledge or payment: delete and edit act on every row with the key.
+     * The family a payment will be recorded for: the one sent, else the giving
+     * person's. An edit keeps the group's family when it sends no family, or
+     * when it keeps the person a row is credited to (PledgeWriter::replace()).
      */
-    private function generateGroupKey(string $methodSpecificId, string $famId, string $fundId, string $date): string
+    private function checkFamilyId(object $payment, ?string $groupKey): ?int
     {
-        $uniqueNum = 0;
-        do {
-            $groupKey = implode('|', [$methodSpecificId, $uniqueNum++, $famId, $fundId, $date]);
-        } while (PledgeQuery::create()->filterByGroupKey($groupKey)->exists());
+        if (!empty($payment->FamilyID)) {
+            return (int) $payment->FamilyID;
+        }
+        if (!empty($payment->PersonID)) {
+            $person = PersonQuery::create()->findPk((int) $payment->PersonID);
 
-        return $groupKey;
+            return $person === null ? null : PledgeWriter::familyOf($person);
+        }
+        if ($groupKey === null) {
+            return null;
+        }
+        $row = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        if ($row === null) {
+            return null;
+        }
+        $keepsFamily = !property_exists($payment, 'FamilyID')
+            || (!property_exists($payment, 'PersonID') && $row['PerId'] !== null);
+        $familyId = (int) $row['FamId'];
+
+        return $keepsFamily && $familyId > 0 ? $familyId : null;
     }
 
     /**
      * Normalise $payment->FundSplit to an array of stdClass objects.
      *
      * The legacy API and the new MVC editor both send FundSplit as a
-     * JSON-encoded string.  validateFund() needs an array (it calls count()
-     * and arrow-accesses ->FundID / ->Amount), while insertPledgeorPayment()
-     * historically json_decoded the string itself.  Normalising once here
-     * lets both methods share a single, already-decoded representation and
-     * avoids a PHP 8 TypeError from count()-on-string.
+     * JSON-encoded string.  validateFund() and PledgeGroupInput::fromPayload()
+     * need an array; normalising once here avoids a PHP 8 TypeError from
+     * count()-on-string.
      *
      * Accepts: JSON string  →  decoded to array of stdClass
      *          array        →  used as-is (future callers passing native arrays)
@@ -490,93 +395,73 @@ class FinancialService
 
     public function submitPledgeOrPayment(object $payment): string
     {
+        return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
+    }
+
+    public function recordPledgeOrPayment(object $payment, bool $historical = false): string
+    {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
-        $this->validateChecks($payment);
+        $this->validateChecks($payment, historical: $historical);
         $this->validateDate($payment);
-        $groupKey = $this->insertPledgeorPayment($payment);
+        $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
+        $input = PledgeGroupInput::fromPayload($payment);
+        // An imported pledge keeps its period without per-installment amounts.
+        if ($historical && $input->type === Pledge::TYPE_PLEDGE && $input->firstInstallment === null) {
+            $input->firstInstallment = empty($payment->firstInstallment) ? null : (string) $payment->firstInstallment;
+            $input->lastInstallment = empty($payment->lastInstallment) ? null : (string) $payment->lastInstallment;
+        }
 
-        return $this->getPledgeorPayment($groupKey);
+        return PledgeWriter::forCurrentUser()->create($input, historical: $historical);
     }
 
     /**
-     * Update an existing pledge/payment group in place.
-     *
-     * GroupKey is a plain string column, not the table's primary key (plg_plgID is),
-     * so replaying insertPledgeorPayment() against an existing GroupKey would create
-     * duplicate rows rather than updating them. Instead, replace the group's rows
-     * atomically: delete the existing rows for $groupKey, then re-insert the submitted
-     * fund rows under that same GroupKey.
+     * Update an existing pledge/payment group in place (PledgeWriter::replace()).
      *
      * @throws \InvalidArgumentException when the group key does not exist
+     * @throws \DomainException when the group is on a closed deposit
      */
     public function updatePledgeOrPayment(object $payment, string $groupKey): string
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
+        $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
         $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $con->beginTransaction();
-        try {
-            // Existence check is inside the transaction so the check, denomination
-            // cleanup, and pledge delete are all atomic — avoids a TOCTOU race.
-            $existingCount = PledgeQuery::create()->filterByGroupKey($groupKey)->count($con);
-            if ($existingCount === 0) {
-                // No explicit rollBack() here — the catch (\Throwable) block below
-                // handles rollback for every exception thrown inside this try{},
-                // including \InvalidArgumentException.  Calling rollBack() here first
-                // and then rethrowing would close the transaction before catch fires,
-                // causing a second rollBack() on an inactive transaction (PDOException).
-                throw new \InvalidArgumentException('Pledge group not found');
+        $writer = PledgeWriter::forCurrentUser();
+        $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
+            $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
+            foreach ($rows as $row) {
+                if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
+                    throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
+                }
             }
-            if (!isset($payment->amountBasis) && PledgeQuery::create()->filterByGroupKey($groupKey)->filterByInstallmentAmount(null, Criteria::ISNOTNULL)->exists($con)) {
-                throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
+            $payment->FundSplit = PledgeCommitmentService::allocations($payment, $payment->FundSplit);
+            $input = PledgeGroupInput::fromPayload($payment);
+            // A pledge with a period but no per-installment amounts (an imported one) keeps its period.
+            $existing = $rows->getFirst();
+            if ($existing !== null && $input->firstInstallment === null && $input->type === Pledge::TYPE_PLEDGE
+                && $existing->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $existing->getInstallmentAmount() === null) {
+                $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');
+                $input->lastInstallment = $existing->getLastInstallment('Y-m-d');
             }
-            PledgeCommitmentService::allocations($payment, $payment->FundSplit);
-            // Guard: refuse edits when any row of the group is in a closed deposit.
-            // This check runs inside the transaction so it is safe against concurrent
-            // deposit-close operations (no TOCTOU gap).
-            $inClosedDeposit = PledgeQuery::create()
-                ->filterByGroupKey($groupKey)
-                ->useDepositQuery()
-                    ->filterByClosed(true)
-                ->endUse()
-                ->exists($con);
-            if ($inClosedDeposit) {
-                throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
-            }
-            // Remove orphaned denomination rows. pledge_denominations_pdem has no FK
-            // constraint and no Propel model, so we use a parameterized statement on
-            // the same connection to keep the deletion within this transaction.
-            // The table is an optional legacy feature and may not exist in all
-            // installations (it is absent from the default Install.sql), so we
-            // swallow any PDOException here rather than aborting the whole update.
+            $writer->replace($groupKey, $input);
+            // pledge_denominations_pdem has no Propel model, and installs without the legacy table skip the cleanup.
             try {
-                $stmt = $con->prepare(
-                    'DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey'
-                );
-                $stmt->execute([':groupKey' => $groupKey]);
+                $con->prepare('DELETE FROM pledge_denominations_pdem WHERE pdem_plg_GroupKey = :groupKey')
+                    ->execute([':groupKey' => $groupKey]);
             } catch (\PDOException $e) {
-                // Only suppress SQLSTATE 42S02 / MySQL error 1146 (table does not exist).
-                // All other PDO errors (deadlock, timeout, disk-full, permission denied, …)
-                // must propagate so the outer \Throwable catch can roll back the transaction.
-                $sqlState = $e->getCode();
-                $mysqlCode = $e->errorInfo[1] ?? null;
-                if ($sqlState !== '42S02' || $mysqlCode !== 1146) {
+                if ($e->getCode() !== '42S02') {
                     throw $e;
                 }
             }
-            PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
-            $this->insertPledgeorPayment($payment, $groupKey);
-            $con->commit();
-        } catch (\Throwable $e) {
-            $con->rollBack();
-            throw $e;
-        }
+        });
+        $writer->releaseHooks();
 
         return $this->getPledgeorPayment($groupKey);
     }
@@ -585,7 +470,7 @@ class FinancialService
     {
         AuthService::requireUserGroupMembership('bFinance');
         $total = 0;
-        $pledges = PledgeQuery::create()->filterByGroupKey($GroupKey)->find();
+        $pledges = PledgeQuery::create()->filterByGroupKey($GroupKey)->orderById()->find();
         $payment = new \stdClass();
         $payment->funds = [];
         foreach ($pledges as $row) {
@@ -595,6 +480,7 @@ class FinancialService
             $payment->FYID = $row->getFyId();
             $payment->iMethod = $row->getMethod();
             $fund = [];
+            $fund['Id'] = $row->getId();
             $fund['FundID'] = $row->getFundId();
             $fund['Amount'] = $row->getAmount();
             $fund['amount_formatted'] = CurrencyFormatter::format($row->getAmount());
@@ -892,23 +778,27 @@ class FinancialService
     }
 
     /**
-     * Get count of unique donor families for a fiscal year (or all time when dates are null).
+     * Count of donors for a fiscal year (or all time when dates are null): each
+     * family once, plus each person who gave with no family. Anonymous gifts are not counted.
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return int|null
      */
-    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): ?int
+    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): int
     {
-        $query = PledgeQuery::create()
-            ->filterByPledgeOrPayment('Payment');
-        if ($fyStartDate !== null && $fyEndDate !== null) {
-            $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
-        }
-        return $query
-            ->addAsColumn('FamilyCount', 'COUNT(DISTINCT ' . PledgeTableMap::COL_PLG_FAMID . ')')
-            ->select(['FamilyCount'])
-            ->findOne();
+        $payments = function () use ($fyStartDate, $fyEndDate): PledgeQuery {
+            $query = PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);
+            if ($fyStartDate !== null && $fyEndDate !== null) {
+                $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
+            }
+
+            return $query;
+        };
+        $families = $payments()->filterByFamId(null, Criteria::ISNOTNULL)->distinct()->select(['FamId'])->find();
+        $peopleWithoutFamily = $payments()->filterByFamId(null, Criteria::ISNULL)->filterByPerId(null, Criteria::ISNOTNULL)
+            ->distinct()->select(['PerId'])->find();
+
+        return count($families) + count($peopleWithoutFamily);
     }
 
     /**
@@ -919,8 +809,8 @@ class FinancialService
      */
     public function getCurrentDeposit(): ?Deposit
     {
-        $currentDepositId = $_SESSION['iCurrentDeposit'] ?? null;
-        $deposit = $currentDepositId ? DepositQuery::create()->findOneById((int) $currentDepositId) : null;
+        $currentDepositId = FinanceSessionService::selectedDepositId();
+        $deposit = $currentDepositId ? DepositQuery::create()->findOneById($currentDepositId) : null;
         if ($deposit !== null && !$deposit->getClosed()) {
             return $deposit;
         }

@@ -29,7 +29,9 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
-$_SESSION['RemotePluginRegistry'] = [];
+$_SESSION = [];
+$registryCache = new \ReflectionProperty(ApprovedPluginRegistry::class, 'cache');
+$registryCache->setValue(null, []);
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
 Assert::same('default', TelemetryService::getLevel());
@@ -91,7 +93,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
         foreach ($GLOBALS['lifecyclePayloads'] as $payload) {
             Assert::same('church-guid', $payload['distinct_id']);
             $properties = $payload['properties'];
-            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
+            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
             if ($payload['event'] !== 'upgrade_failed') {
                 array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
             }
@@ -204,6 +206,22 @@ Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_e
 Assert::same('8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['database_version']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePayloads'][0]['properties']['php_version']);
 
+$configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+Assert::same([], $GLOBALS['lifecyclePayloads']);
+
+$filesystemCheck = 'Images directory is writeable - Family';
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(
     'Failed [url] on [host] in [path]/Include/x.php from [ip]',
@@ -285,8 +303,7 @@ foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) 
 }
 $pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 
 $GLOBALS['lifecyclePayloads'] = [];
 $event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
@@ -315,8 +332,7 @@ for ($index = 0; $index < 101; $index++) {
     $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
 }
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 $properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
 Assert::count(100, $properties['plugins_installed']);
 Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));

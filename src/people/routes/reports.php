@@ -1,12 +1,19 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\Service\ClassificationService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
+use ChurchCRM\Service\FamilyStatusReportService;
 use ChurchCRM\Service\PeopleReportService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
@@ -25,19 +32,19 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
     $group->get('/letters-and-labels', 'getLettersAndLabels');
+    $group->get('/directory', 'getPeopleDirectory');
+    $group->get('/status-mismatches', 'getStatusMismatches')->add(EditRecordsRoleAuthMiddleware::class);
     $group->get('/{slug:[a-z-]+}', 'getPeopleReport');
     $group->get('/{slug:[a-z-]+}/csv', 'getPeopleReportCsv');
     $group->post('/directory', 'postPeopleDirectory');
 })->add(StaffRoleAuthMiddleware::class);
 
-/**
- * @return array<int, array{href: string, title: string, description: string}>
- */
-function peopleReportLinks(): array
+function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
 {
-    return [
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $links = [
         [
-            'href' => '/DirectoryReports.php',
+            'href' => '/people/reports/directory',
             'title' => gettext('People Directory'),
             'description' => gettext('Printable directory of all people, grouped by family'),
         ],
@@ -47,11 +54,39 @@ function peopleReportLinks(): array
             'description' => gettext('Generate letters and mailing labels'),
         ],
     ];
-}
 
-function getPeopleReportsIndex(Request $request, Response $response, array $args): Response
-{
-    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $user = AuthenticationManager::getCurrentUser();
+    $cleanupLinks = [];
+    if ($user->isEditRecordsEnabled()) {
+        $cleanupLinks[] = [
+            'href' => '/people/reports/status-mismatches',
+            'title' => gettext('Status Mismatches'),
+            'description' => gettext('Families and people whose active status disagrees'),
+        ];
+    }
+    if ($user->isEmailEnabled()) {
+        $cleanupLinks[] = [
+            'href' => '/people/email/duplicate',
+            'title' => gettext('Duplicate Emails'),
+            'description' => gettext("A shared email address can't be used to sign in to the member portal"),
+        ];
+        $cleanupLinks[] = [
+            'href' => '/people/email/missing',
+            'title' => gettext('People Without Emails'),
+            'description' => gettext('People with no personal or work email on record'),
+        ];
+    }
+
+    foreach ((new PeopleReportService())->getReports() as $slug => $report) {
+        $links[] = [
+            'id' => 'report-' . $slug,
+            'href' => '/people/reports/' . $slug,
+            'title' => $report['name'],
+            'description' => $report['description'],
+        ];
+    }
+    $collator = new Collator((string) Bootstrapper::getCurrentLocale()->getLocale());
+    usort($links, static fn (array $left, array $right): int => $collator->compare($left['title'], $right['title']));
 
     return $renderer->render($response, 'reports-index.php', [
         'sRootPath' => SystemURLs::getRootPath(),
@@ -60,8 +95,26 @@ function getPeopleReportsIndex(Request $request, Response $response, array $args
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('People Reports')],
         ]),
-        'reports' => (new PeopleReportService())->getReports(),
-        'links' => peopleReportLinks(),
+        'links' => $links,
+        'cleanupLinks' => $cleanupLinks,
+    ]);
+}
+
+function getStatusMismatches(Request $request, Response $response): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $report = new FamilyStatusReportService();
+
+    return $renderer->render($response, 'status-mismatches.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Status Mismatches'),
+        'sPageSubtitle' => gettext('Families and people whose active status disagrees'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People Reports'), '/people/reports'],
+            [gettext('Status Mismatches')],
+        ]),
+        'families' => $report->getActiveFamiliesWithoutActivePeople(),
+        'people' => $report->getActivePeopleInInactiveFamilies(),
     ]);
 }
 
@@ -84,8 +137,88 @@ function getLettersAndLabels(Request $request, Response $response): Response
 }
 
 /**
- * The church directory PDF. The options form is DirectoryReports.php; the group's staff
- * middleware keeps self-service accounts out.
+ * Directory options, prefilled with this user's last-used choices. `cartdir` limits the
+ * directory to the people in the cart.
+ */
+function getPeopleDirectory(Request $request, Response $response): Response
+{
+    $query = $request->getQueryParams();
+    $cartDirectory = array_key_exists('cartdir', $query);
+    $currentUser = AuthenticationManager::getCurrentUser();
+    $directoryPrefs = new DirectoryReportPreferences();
+    if (isset($query['resetDirectoryOptions'])) {
+        $directoryPrefs->clear($currentUser);
+
+        return $response->withStatus(302)->withHeader('Location', SystemURLs::getRootPath() . '/people/reports/directory' . ($cartDirectory ? '?cartdir=M' : ''));
+    }
+
+    $classifications = ListOptionQuery::create()->filterById(1)->orderByOptionSequence()->find();
+    $familyRoles = ListOptionQuery::create()->filterById(2)->orderByOptionSequence()->find();
+    $groups = GroupQuery::create()->orderByName()->find();
+    // Only the person custom fields this user may see are offered.
+    $customFields = (new CustomFieldService())->getVisiblePersonFields();
+
+    $savedOptions = $directoryPrefs->load($currentUser);
+    $aDefaultClasses = $savedOptions !== null
+        ? $savedOptions['classifications']
+        : (new ClassificationService())->getDirectoryIds();
+    $aSelectedGroups = $savedOptions['groups'] ?? [];
+    $bExcludeInactiveChecked = $savedOptions !== null ? $savedOptions['excludeInactive'] : true;
+    $aDirRoleHead = $savedOptions !== null
+        ? $savedOptions['headRoles']
+        : explode(',', SystemConfig::getValue('sDirRoleHead'));
+    $aDirRoleSpouse = $savedOptions !== null
+        ? $savedOptions['spouseRoles']
+        : explode(',', SystemConfig::getValue('sDirRoleSpouse'));
+    $aDirRoleChild = explode(',', SystemConfig::getValue('sDirRoleChild'));
+    $savedShow = $savedOptions['show'] ?? null;
+    $savedCustomOrders = $savedOptions !== null ? $savedOptions['customFieldOrders'] : null;
+
+    $showFieldMap = [
+        'bDirAddress' => 'address',
+        'bDirMailingAddress' => 'mailing',
+        'bDirWedding' => 'wedding',
+        'bDirBirthday' => 'birthday',
+        'bDirFamilyPhone' => 'familyPhone',
+        'bDirFamilyWork' => 'familyWork',
+        'bDirFamilyCell' => 'familyCell',
+        'bDirPersonalPhone' => 'personalPhone',
+        'bDirPersonalWork' => 'personalWork',
+        'bDirPersonalCell' => 'personalCell',
+        'bDirPersonalEmail' => 'personalEmail',
+        'bDirPersonalWorkEmail' => 'personalWorkEmail',
+        'bDirPhoto' => 'photo',
+    ];
+
+    return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'reports/directory.php', [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Directory Reports'),
+        'sPageSubtitle' => gettext('Generate directory listings and printed materials'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People Reports'), '/people/reports'],
+            [gettext('Directory Reports')],
+        ]),
+        'cartDirectory' => $cartDirectory,
+        'classifications' => $classifications,
+        'familyRoles' => $familyRoles,
+        'groups' => $groups,
+        'customFields' => $customFields,
+        'savedOptions' => $savedOptions,
+        'aDefaultClasses' => $aDefaultClasses,
+        'aSelectedGroups' => $aSelectedGroups,
+        'bExcludeInactiveChecked' => $bExcludeInactiveChecked,
+        'aDirRoleHead' => $aDirRoleHead,
+        'aDirRoleSpouse' => $aDirRoleSpouse,
+        'aDirRoleChild' => $aDirRoleChild,
+        'savedShow' => $savedShow,
+        'savedCustomOrders' => $savedCustomOrders,
+        'showFieldMap' => $showFieldMap,
+    ]);
+}
+
+/**
+ * The church directory PDF from the options form; the group's staff middleware keeps
+ * self-service accounts out.
  */
 function postPeopleDirectory(Request $request, Response $response): Response
 {

@@ -186,6 +186,9 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <?php if (!SystemConfig::getBooleanValue("bHideFamilyNewsletter")) { ?>
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
+                    <?php if ((string) $family->getExternalId() !== '') { ?>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
                     <?php } ?>
@@ -452,10 +455,10 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                                             <a href="<?= $person->getViewURI() ?>"><?= InputUtils::escapeHTML($person->getTitle()) ?> <?= InputUtils::escapeHTML($person->getFullName()) ?></a>
                                             <?php renderMemberStatus($person); ?>
                                         </div>
-                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
+                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
                                     </td>
                                     <td class="text-center d-none d-md-table-cell">
-                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?></span>
+                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?></span>
                                     </td>
                                     <td class="d-none d-md-table-cell"><?= $person->getFormattedBirthDate() ?></td>
                                     <td class="member-email-cell"><?php renderMemberEmail($person, $canSendEmail, $portalStatuses); ?></td>
@@ -661,7 +664,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
         <?php
         $recordPerson = static function (?int $personId): string {
             if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self Registration'); }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
             $editor = PersonQuery::create()->findPk($personId);
 
             return $editor !== null ? $editor->getFullName() : '';
@@ -785,7 +788,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
                 <?php } ?>
                 <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Deactivated') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
                 <?php } ?>
             </div>
         </div>
@@ -991,7 +994,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
 
             <div class="modal-body">
-                <p><?= gettext("You are about to delete the profile photo, this procedure is irreversible.") ?></p>
+                <p><?= gettext("You are about to delete the profile photo. This cannot be undone.") ?></p>
 
                 <p><?= gettext("Do you want to proceed?") ?></p>
             </div>

@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { pdfDrawing, pdfText } from "../../../support/pdf-text";
+import { pdfDrawing, pdfFillCount, pdfText } from "../../../support/pdf-text";
 import { buildBlankPng } from "../../../support/synthetic-png";
 
 const ANGELS_CLASS_GROUP_ID = 1;
@@ -54,6 +54,43 @@ describe("Sunday School class attendance sheet", () => {
     });
 });
 
+
+describe("Attendance month headings follow the church's language", () => {
+    const CLOSED_SHADE = "0.784 0.784 0.784";
+    const range = "FirstSunday=2027-01-03&LastSunday=2027-05-30";
+    const post = (url, value) => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200);
+    const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
+    const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
+    const sheet = (noSchool) => cy.request({
+        url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${noSchool}`), encoding: "binary",
+    });
+
+    before(() => cy.rememberTestEnv(["admin.api.key"]));
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        setChurchLocale("en_US");
+        setUserLocale("en_US");
+    });
+
+    [
+        { church: "fr_FR", staff: "es_ES", months: ["Jan", "Fév", "Mar", "Avr", "Mai"] },
+        { church: "en_US", staff: "fr_FR", months: ["Jan", "Feb", "Mar", "Apr", "May"] },
+    ].forEach(({ church, staff, months }) => {
+        it(`${church} church, ${staff} staff: ${church} months and shaded no-school Sundays`, () => {
+            setChurchLocale(church);
+            setUserLocale(staff);
+            sheet("").then((response) => pdfFillCount(response.body, CLOSED_SHADE)).should("eq", 0);
+            sheet("&NoSchool1=2027-02-07&NoSchool2=2027-04-04").then((response) =>
+                Promise.all([pdfText(response.body), pdfFillCount(response.body, CLOSED_SHADE)]).then(([lines, shaded]) => {
+                    expect(lines.join("|")).to.include(months.join("|"));
+                    // Each closed Sunday shades its heading, every row and the totals cell.
+                    expect(shaded).to.be.greaterThan(3);
+                    expect(shaded % 2).to.eq(0);
+                }),
+            );
+        });
+    });
+});
 
 describe("Attendance portraits and configured initials", () => {
     const people = [];
@@ -119,5 +156,56 @@ describe("Attendance portraits and configured initials", () => {
             expect(lines).not.to.include("XY").and.not.to.include("XE");
             expect(lines.join(" ")).to.include(`Xenia Yarrow${marker}`);
         });
+    });
+});
+
+describe("Attendance sheet dates are remembered per user", () => {
+    const SETTING = "/api/user/1/setting/sundayschool.attendance";
+    const saved = (name) => cy.request(`${SETTING}.${name}`).its("body.value");
+    const submit = (fields) => cy.request({
+        method: "POST",
+        url: "/groups/sundayschool/reports",
+        form: true,
+        followRedirect: false,
+        body: { "GroupID[]": ANGELS_CLASS_GROUP_ID, ExtraStudents: 0, ExtraTeachers: 0, ...fields },
+    });
+    const names = ["firstSunday", "lastSunday", ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `noSchool${i}`)];
+
+    beforeEach(() => cy.setupAdminSession());
+
+    after(() => {
+        cy.setupAdminSession();
+        names.forEach((name) => cy.request("POST", `${SETTING}.${name}`, { value: "" }));
+    });
+
+    it("saves the dates and fills the form with them next time", () => {
+        submit({ FirstSunday: "2026-09-06", LastSunday: "2026-12-27", NoSchool1: "2026-11-29" })
+            .its("headers.location").should("include", "FirstSunday=2026-09-06");
+        saved("firstSunday").should("eq", "2026-09-06");
+        saved("lastSunday").should("eq", "2026-12-27");
+        saved("noSchool1").should("eq", "2026-11-29");
+        saved("noSchool2").should("eq", "");
+
+        cy.visit("/groups/sundayschool/reports");
+        cy.get("#FirstSunday").invoke("val").should("not.be.empty");
+        cy.get("#LastSunday").invoke("val").should("not.be.empty");
+        cy.get('input[name="NoSchool1"]').invoke("val").should("not.be.empty");
+        cy.get('input[name="NoSchool2"]').should("have.value", "");
+    });
+
+    it("keeps a saved date when the typed one does not parse and clears it when blank", () => {
+        submit({ FirstSunday: "2026-09-06", LastSunday: "2026-12-27", NoSchool1: "2026-11-29" });
+        submit({ FirstSunday: "not a date", LastSunday: "2026-12-27", NoSchool1: "" });
+        saved("firstSunday").should("eq", "2026-09-06");
+        saved("noSchool1").should("eq", "");
+    });
+
+    it("the settings API accepts only ISO dates for these keys", () => {
+        cy.request({ method: "POST", url: `${SETTING}.noSchool3`, body: { value: "11/29/2026" }, failOnStatusCode: false })
+            .its("status").should("eq", 400);
+        cy.request("POST", `${SETTING}.noSchool3`, { value: "2026-11-29" }).its("body.value").should("eq", "2026-11-29");
+        cy.request({ method: "POST", url: `${SETTING}.noSchool3`, body: { value: "2026-02-30" }, failOnStatusCode: false })
+            .its("status").should("eq", 400);
+        saved("noSchool3").should("eq", "2026-11-29");
     });
 });

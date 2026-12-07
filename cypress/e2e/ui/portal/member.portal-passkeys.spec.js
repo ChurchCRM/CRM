@@ -137,7 +137,7 @@ describe("Member Portal passkeys", () => {
 
     before(function () {
         // A passkey works only on the site's own host name (PasskeySite::requestProblem); a run
-        // that browses the site by IP address, as the nightly subdirectory job does, cannot use one.
+        // that browses the site by IP address, as the full CI subdirectory job does, cannot use one.
         if (new URL(Cypress.config("baseUrl")).hostname !== "localhost") {
             this.skip();
         }

@@ -65,7 +65,7 @@ CREATE TABLE `donationfund_fun` (
 --
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`) VALUES
-  (1, 'true', 'Pledges', 'Pledge income for the operating budget', 1);
+  (1, 'true', 'General Fund', 'General income for the operating budget', 1);
 
 -- --------------------------------------------------------
 
@@ -308,7 +308,15 @@ CREATE TABLE `family_fam` (
   `fam_GeocodeTriedAt` timestamp NULL default NULL,
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
-  PRIMARY KEY  (`fam_ID`)
+  `fam_ExternalID` varchar(50) default NULL,
+  `fam_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
+    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
+  PRIMARY KEY  (`fam_ID`),
+  UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
+  INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -586,7 +594,13 @@ CREATE TABLE `person_per` (
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
+  `per_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
+    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
+    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
   PRIMARY KEY  (`per_ID`),
+  UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
@@ -610,6 +624,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) default NULL,
+  `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
   `plg_amount` decimal(8,2) default NULL,
@@ -637,6 +652,7 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
+  INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
@@ -799,16 +815,6 @@ CREATE TABLE `user_usr` (
   `usr_currentDeposit` mediumint(9) NOT NULL default '0',
   `usr_UserName` varchar(50) default NULL,
   `usr_apiKey` VARCHAR(255) default NULL,
-  `usr_CalStart` date default NULL,
-  `usr_CalEnd` date default NULL,
-  `usr_CalNoSchool1` date default NULL,
-  `usr_CalNoSchool2` date default NULL,
-  `usr_CalNoSchool3` date default NULL,
-  `usr_CalNoSchool4` date default NULL,
-  `usr_CalNoSchool5` date default NULL,
-  `usr_CalNoSchool6` date default NULL,
-  `usr_CalNoSchool7` date default NULL,
-  `usr_CalNoSchool8` date default NULL,
   `usr_SearchFamily` tinyint(3) default NULL,
   `usr_TwoFactorAuthSecret` VARCHAR(255) NULL,
   `usr_TwoFactorAuthLastKeyTimestamp` INT NULL,
@@ -833,10 +839,9 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
                         `usr_ManageGroups`, `usr_Finance`, `usr_Notes`, `usr_Admin`, `usr_IsOwner`,
                         `usr_SearchLimit`, `usr_Style`, `usr_showPledges`,
                         `usr_showPayments`, `usr_showSince`, `usr_defaultFY`, `usr_currentDeposit`, `usr_UserName`,
-                        `usr_CalStart`, `usr_CalEnd`, `usr_CalNoSchool1`, `usr_CalNoSchool2`, `usr_CalNoSchool3`, `usr_CalNoSchool4`,
-                        `usr_CalNoSchool5`, `usr_CalNoSchool6`, `usr_CalNoSchool7`, `usr_CalNoSchool8`, `usr_SearchFamily`)
+                        `usr_SearchFamily`)
 VALUES
-  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0);
+  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', 0);
 
 --
 -- Table structure for table `user_settings`
@@ -983,14 +988,16 @@ CREATE TABLE `locations` (
   `location_id` INT NOT NULL AUTO_INCREMENT,
   `location_typeId` INT NOT NULL,
   `location_name` VARCHAR(256) NOT NULL,
-  `location_address` VARCHAR(45) NOT NULL,
-  `location_city` VARCHAR(45) NOT NULL,
+  `location_address` VARCHAR(255) NOT NULL,
+  `location_city` VARCHAR(255) NOT NULL,
   `location_state` VARCHAR(45) NOT NULL,
   `location_zip` VARCHAR(45) NOT NULL,
   `location_country` VARCHAR(45) NOT NULL,
   `location_phone` VARCHAR(45) NULL,
-  `location_email` VARCHAR(45) NULL,
+  `location_email` VARCHAR(255) NULL,
   `location_timzezone` VARCHAR(45) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `show_address` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`location_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1439,6 +1446,26 @@ CREATE TABLE `volunteer_calendar_vcal` (
       REFERENCES `volunteer_ministry_vmin` (`vmin_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `finance_import_receipt_fir` (
+  `fir_id` varchar(32) NOT NULL,
+  `fir_user_id` mediumint(9) unsigned NOT NULL,
+  `fir_created_at` datetime NOT NULL,
+  `fir_summary` mediumtext NOT NULL,
+  PRIMARY KEY (`fir_id`),
+  KEY `idx_fir_user_created` (`fir_user_id`, `fir_created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `report_preset_rpp` (
+  `rpp_ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `rpp_per_ID` mediumint(9) unsigned NOT NULL,
+  `rpp_report` varchar(64) NOT NULL,
+  `rpp_name` varchar(100) NOT NULL,
+  `rpp_options` mediumtext NOT NULL,
+  PRIMARY KEY (`rpp_ID`),
+  UNIQUE KEY `uq_rpp_user_report_name` (`rpp_per_ID`, `rpp_report`, `rpp_name`),
+  CONSTRAINT `fk_report_preset_user` FOREIGN KEY (`rpp_per_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `email_log_eml` (
   `eml_ID`        int(10) unsigned      NOT NULL AUTO_INCREMENT,
   `eml_per_ID`    mediumint(9) unsigned DEFAULT NULL,
@@ -1683,6 +1710,20 @@ CREATE TABLE `role_audit_rau` (
   `rau_Detail`         text                           DEFAULT NULL,
   `rau_Time`           datetime              NOT NULL,
   PRIMARY KEY (`rau_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `finance_audit_faud` (
+  `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `faud_Date`       datetime            NOT NULL,
+  `faud_ActorPerId` int(11)             NOT NULL,
+  `faud_Action`     varchar(40)         NOT NULL,
+  `faud_EntityType` varchar(20)         NOT NULL,
+  `faud_EntityId`   varchar(64)         NOT NULL,
+  `faud_Before`     longtext            DEFAULT NULL,
+  `faud_After`      longtext            DEFAULT NULL,
+  PRIMARY KEY (`faud_ID`),
+  KEY `idx_faud_Entity` (`faud_EntityType`, `faud_EntityId`),
+  KEY `idx_faud_Date`   (`faud_Date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 update version_ver set ver_update_end = now();

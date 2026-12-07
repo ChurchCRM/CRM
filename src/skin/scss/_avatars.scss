@@ -21,6 +21,13 @@
   aspect-ratio: 1 / 1;
 }
 
+// A light fill behind a round image shows through its anti-aliased edge as a broken white ring.
+img.avatar,
+.avatar img,
+.avatar:has(> img) {
+  background-color: transparent;
+}
+
 .avatar:not(img) {
   display: inline-flex;
   align-items: center;

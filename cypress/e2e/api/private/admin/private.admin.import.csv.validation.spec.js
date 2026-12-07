@@ -44,4 +44,38 @@ describe("Admin API CSV Import Validation", () => {
             });
         });
     });
+
+    describe("POST /admin/api/import/csv/preview-groups", () => {
+        it("rejects an upload token from outside this session", () => {
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/admin/api/import/csv/preview-groups",
+                { token: "a".repeat(32), mapping: { Group: "Group" } },
+                400,
+            ).its("body.success").should("eq", false);
+        });
+
+        it("requires an authenticated administrator", () => {
+            cy.clearCookies();
+            cy.apiRequest({ method: "POST", url: "/admin/api/import/csv/preview-groups", body: {}, failOnStatusCode: false })
+                .its("status").should("eq", 401);
+        });
+    });
+
+    for (const action of ["upload", "preview", "execute"]) {
+        it(`requires sign-in for roster ${action}`, () => {
+            cy.clearCookies();
+            cy.apiRequest({
+                method: "POST",
+                url: `/admin/api/import/roster/${action}`,
+                body: {},
+                failOnStatusCode: false,
+            }).its("status").should("eq", 401);
+        });
+    }
+
+    it("rejects roster execution without a session upload", () => {
+        cy.makePrivateAdminAPICall("POST", "/admin/api/import/roster/execute", { token: "a".repeat(32) }, 400)
+            .its("body.success").should("eq", false);
+    });
 });

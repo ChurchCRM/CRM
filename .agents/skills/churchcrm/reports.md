@@ -1,6 +1,6 @@
 ---
 title: "Reports"
-intent: "Build a PDF or CSV report with MpdfRenderer, a data service, and a Twig template"
+intent: "Place reports in their owning module and build PDF or CSV output"
 tags: ["reports","pdf","mpdf","finance","twig"]
 prereqs: ["[[service-layer]]","[[currency-localization]]","[[i18n-localization]]"]
 complexity: "intermediate"
@@ -8,9 +8,17 @@ complexity: "intermediate"
 
 # Reports
 
-A report is a service that builds the data, a Twig template under `src/templates/reports/`, and a thin route that calls `MpdfRenderer`.
+## Placement
 
-## Shape
+List reports on the owning module’s Reports page. Add People and Family reports, including record-cleanup reports, to People Reports (`/people/reports`) and register their pages under `/people/reports/<report-slug>`. Match each report link’s visibility to the route permission and sort the catalog by the displayed title in the church’s locale. Dashboard navigation points to the Reports index.
+
+## Saved presets
+
+An options page includes `Include/ReportPresets.php` with its report type and form id, and `ReportPresetService::fields()` lists that form's field names and types. A preset stores only those fields; loading fills the form, so the report runs through its own route. Add a field to both when the form gains one. Finance types are also listed in `FINANCE_REPORTS`.
+
+## PDF shape
+
+A PDF report uses a service that builds the data, a Twig template under `src/templates/reports/`, and a thin route that calls `MpdfRenderer`.
 
 1. The service owns the query, filters, and the array the template prints. Read an existing one (`EnvelopeReportService`, `GivingStatementService`) and copy that shape.
 2. The route validates input, calls the service, and streams the PDF.

@@ -1,8 +1,11 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 
@@ -17,6 +20,44 @@ foreach ($thisClassChildren as $child) {
     elseif ($child['kidGender'] === 2) { $femaleCount++; }
 }
 $teacherCount = count($rsTeachers);
+
+// Everyone in the class with a birthday, by month and then day.
+$today            = DateTimeUtils::getToday();
+$currentMonth     = (int) $today->format('n');
+$birthdaysByMonth = array_fill(1, 12, []);
+foreach ($rsTeachers as $teacher) {
+    if ($teacher->getBirthMonth() && $teacher->getBirthDay()) {
+        $birthdaysByMonth[(int) $teacher->getBirthMonth()][] = ['id' => (int) $teacher->getId(), 'day' => (int) $teacher->getBirthDay(), 'name' => $teacher->getFullName()];
+    }
+}
+foreach ($thisClassChildren as $child) {
+    if (!$child['deceased'] && $child['birthMonth'] && $child['birthDay']) {
+        $birthdaysByMonth[(int) $child['birthMonth']][] = ['id' => (int) $child['kidId'], 'day' => (int) $child['birthDay'], 'name' => $child['firstName'] . ' ' . $child['LastName']];
+    }
+}
+$monthNames = [1 => gettext('Jan'), gettext('Feb'), gettext('Mar'), gettext('Apr'), gettext('May'), gettext('June'),
+    gettext('July'), gettext('Aug'), gettext('Sept'), gettext('Oct'), gettext('Nov'), gettext('Dec')];
+
+// 2000 is a leap year, so 29 February stays in February.
+$formatDayOfMonth = static fn (int $month, int $day): string => (clone $today)
+    ->setDate(2000, $month, $day)
+    ->format(SystemConfig::getValue('sDateFormatNoYear'));
+
+// The cake next to a name marks a birthday within a week.
+$birthdayBadge = static function (?int $days) use ($today): string {
+    if ($days === null) {
+        return '';
+    }
+    $label = match ($days) {
+        0 => gettext('Today'),
+        1 => gettext('Tomorrow'),
+        default => (clone $today)->modify("+$days days")->format(SystemConfig::getValue('sDateFormatNoYear')),
+    };
+
+    $label = InputUtils::escapeAttribute($label);
+
+    return '<span class="text-warning ss-birthday" role="img" title="' . $label . '" aria-label="' . $label . '"><i class="fa-solid fa-cake-candles"></i></span>';
+};
 
 $rosterColumns = [
     'grade'  => gettext('Grade'),
@@ -214,7 +255,7 @@ if ($bCanManageGroups) {
     </div>
 
 <div class="row">
-    <!-- LEFT COLUMN: Actions, Teachers, Students, Birthday Chart -->
+    <!-- LEFT COLUMN: Actions, Teachers, Students -->
     <div class="col-lg-8">
 
         <!-- Teachers Card -->
@@ -224,27 +265,28 @@ if ($bCanManageGroups) {
                 <h5 class="card-title mb-0"><i class="fa-solid fa-person-chalkboard me-2"></i><?= gettext('Teachers') ?></h5>
                 <span class="badge bg-success-lt text-success ms-2"><?= $teacherCount ?></span>
             </div>
-            <div class="list-group list-group-flush">
+            <div class="card-body py-2">
+                <div class="row g-2">
                 <?php foreach ($rsTeachers as $teacher):
                     $phone = $teacher->getCellPhone() ?: $teacher->getHomePhone();
                 ?>
-                <div class="list-group-item p-3 ss-member" data-person-id="<?= $teacher->getId() ?>" data-role="Teacher">
-                    <div class="row align-items-center">
+                <div class="col-md-6 ss-member" data-person-id="<?= $teacher->getId() ?>" data-role="Teacher">
+                    <div class="row g-2 align-items-center flex-nowrap">
                         <div class="col-auto">
                             <a href="<?= $teacher->getViewURI() ?>">
-                                <span class="avatar avatar-md">
+                                <span class="avatar avatar-sm">
                                     <img data-image-entity-type="person" data-image-entity-id="<?= $teacher->getId() ?>"
                                          alt="<?= InputUtils::escapeAttribute($teacher->getFirstName() . ' ' . $teacher->getLastName()) ?>" />
                                 </span>
                             </a>
                         </div>
-                        <div class="col">
+                        <div class="col text-truncate">
                             <a href="<?= $teacher->getViewURI() ?>">
                                 <strong><?= InputUtils::escapeHTML($teacher->getFirstName() . ' ' . $teacher->getLastName()) ?></strong>
                             </a>
-                            <div class="text-body-secondary small"><?= gettext('Teacher') ?></div>
+                            <span class="ms-2"><?= $birthdayBadge($teacher->daysUntilBirthday(7)) ?></span>
                         </div>
-                        <div class="col-auto d-flex gap-2">
+                        <div class="col-auto d-flex gap-1">
                             <?php if ($teacher->getEmail() && $canEmail): ?>
                             <button type="button" class="btn btn-sm btn-ghost-primary"
                                     data-email-composer
@@ -269,6 +311,7 @@ if ($bCanManageGroups) {
                     </div>
                 </div>
                 <?php endforeach; ?>
+                </div>
             </div>
         </div>
         <?php endif; ?>
@@ -293,10 +336,6 @@ if ($bCanManageGroups) {
                 </div>
             </div>
             <div class="card-body">
-                <div class="birthday-filter d-none alert alert-info mb-3">
-                    <?= gettext('Showing students with birthdays in') ?> <span class="month"></span>
-                    <i class="fa-solid fa-xmark float-end birthday-filter-clear cursor-pointer" title="<?= gettext('Clear Filter') ?>"></i>
-                </div>
                 <div class="overflow-visible">
                     <table id="sundayschool" class="table table-hover data-table w-100">
                         <thead>
@@ -312,7 +351,7 @@ if ($bCanManageGroups) {
                             <?php foreach ($thisClassChildren as $child):
                                 $hideAge = $child['hideAge'];
                                 $age     = MiscUtils::formatAge($child['birthMonth'], $child['birthDay'], $child['birthYear']);
-                                $inCart  = isset($_SESSION['aPeopleCart']) && in_array($child['kidId'], $_SESSION['aPeopleCart'], false);
+                                $inCart  = Cart::hasPerson($child['kidId']);
                             ?>
                             <tr class="ss-member" data-person-id="<?= (int) $child['kidId'] ?>" data-role="Student">
                                 <td>
@@ -323,9 +362,12 @@ if ($bCanManageGroups) {
                                                      alt="<?= InputUtils::escapeAttribute($child['firstName'] . ' ' . $child['LastName']) ?>" />
                                             </span>
                                         </a>
-                                        <a href="<?= Person::getViewURIForId($child['kidId']) ?>">
-                                            <strong><?= InputUtils::escapeHTML($child['LastName'] . ', ' . $child['firstName']) ?></strong>
-                                        </a>
+                                        <div>
+                                            <a href="<?= Person::getViewURIForId($child['kidId']) ?>">
+                                                <strong><?= InputUtils::escapeHTML($child['LastName'] . ', ' . $child['firstName']) ?></strong>
+                                            </a>
+                                            <?= $birthdayBadge($child['birthdayIn']) ?>
+                                        </div>
                                     </div>
                                 </td>
                                 <td><?= InputUtils::escapeHTML($child['grade'] ?? '') ?></td>
@@ -484,23 +526,50 @@ if ($bCanManageGroups) {
             </div>
         </div>
 
-        <!-- Birthday Chart Card -->
-        <div class="card mb-3">
-            <div class="card-header">
-                <h5 class="card-title mb-0"><i class="fa-solid fa-chart-bar me-2"></i><?= gettext('Birthdays by Month') ?></h5>
-            </div>
-            <div class="card-body">
-                <div class="user-select-none">
-                    <div id="bar-chart"
-                        data-chart="<?= InputUtils::escapeAttribute($birthDayMonthChartJSON) ?>"
-                        data-chart-label="<?= InputUtils::escapeAttribute(gettext('Birthdays by Month')) ?>"></div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- RIGHT COLUMN: About, Properties -->
     <div class="col-lg-4">
+
+        <!-- Birthdays Card -->
+        <div class="card mb-3" id="ss-birthdays">
+            <div class="card-header">
+                <h3 class="card-title m-0"><i class="fa-solid fa-cake-candles me-2"></i><?= gettext('Birthdays') ?></h3>
+            </div>
+            <div class="card-body p-2">
+                <div class="row row-cols-6 g-1" role="tablist">
+                    <?php foreach ($monthNames as $month => $monthName): ?>
+                    <div class="col" role="presentation">
+                        <button type="button" class="nav-link btn btn-sm btn-ghost-secondary flex-column w-100 px-0<?= $month === $currentMonth ? ' active' : '' ?>"
+                                data-bs-toggle="tab" data-bs-target="#ss-birthdays-<?= $month ?>" role="tab" aria-selected="<?= $month === $currentMonth ? 'true' : 'false' ?>">
+                            <span><?= InputUtils::escapeHTML($monthName) ?></span>
+                            <span class="fw-bold"><?= count($birthdaysByMonth[$month]) ?></span>
+                        </button>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="tab-content border-top">
+                <?php foreach ($birthdaysByMonth as $month => $birthdays):
+                    usort($birthdays, static fn (array $a, array $b): int => $a['day'] <=> $b['day']);
+                ?>
+                <div class="tab-pane<?= $month === $currentMonth ? ' active show' : '' ?>" id="ss-birthdays-<?= $month ?>" role="tabpanel">
+                    <?php if (empty($birthdays)): ?>
+                    <div class="card-body text-body-secondary"><?= gettext('No Birthdays') ?></div>
+                    <?php else: ?>
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($birthdays as $birthday): ?>
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between gap-2" href="<?= Person::getViewURIForId($birthday['id']) ?>">
+                            <span><?= InputUtils::escapeHTML($birthday['name']) ?></span>
+                            <span class="text-body-secondary text-nowrap"><?= InputUtils::escapeHTML($formatDayOfMonth($month, $birthday['day'])) ?></span>
+                        </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
 
         <!-- About Card -->
         <div class="card mb-3">

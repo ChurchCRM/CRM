@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Authentication\AuthenticationProviders;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\AuthenticationResult;
 use ChurchCRM\Authentication\Requests\AuthenticationRequest;
@@ -12,6 +13,10 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\FinanceSessionService;
+use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Endroid\QrCode\QrCode;
@@ -97,8 +102,9 @@ class LocalAuthentication implements IAuthenticationProvider
     public function endSession(): void
     {
         $user = $this->getCurrentUser();
-        if ($user instanceof User && isset($_SESSION['iCurrentDeposit'])) {
-            $user->setCurrentDeposit($_SESSION['iCurrentDeposit']);
+        $depositId = FinanceSessionService::selectedDepositId();
+        if ($user instanceof User && $depositId !== null) {
+            $user->setCurrentDeposit($depositId);
             $user->save();
         }
         $this->setCurrentUser(null);
@@ -124,15 +130,19 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');
 
-        // Create the Cart
-        $_SESSION['aPeopleCart'] = [];
+        if ($this->currentUser->getSetting(UserSetting::UI_LOCALE) === null) {
+            $locale = LocaleService::preferredLocale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+            if ($locale !== null) {
+                UserService::saveLocale($this->currentUser->getId(), $locale, onlyIfUnset: true);
+            }
+        }
+
+        Cart::emptyAll();
 
         // Initialize session variables (global message will be set only when needed)
         $this->tLastOperationTimestamp = time();
 
-        // Pledge and payment preferences
-        //$_SESSION['idefaultFY'] = CurrentFY(); // Improve the chance of getting the correct fiscal year assigned to new transactions
-        $_SESSION['iCurrentDeposit'] = $this->currentUser->getCurrentDeposit();
+        FinanceSessionService::selectDeposit($this->currentUser->getCurrentDeposit());
     }
 
     public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult

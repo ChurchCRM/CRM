@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\DepositService;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\view\PageHeader;
@@ -123,13 +124,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
                 ->withStatus(302);
         }
 
-        // The payment editor reads this to preselect the method for a new payment.
-        $defaultMethods = ['Bank' => 'CHECK', 'CreditCard' => 'CREDITCARD', 'BankDraft' => 'BANKDRAFT'];
-        if (isset($defaultMethods[$deposit->getType()])) {
-            $_SESSION['idefaultPaymentMethod'] = $defaultMethods[$deposit->getType()];
-        }
-
-        $_SESSION['iCurrentDeposit'] = $depositId;
+        FinanceSessionService::selectDeposit($depositId);
         $currentUser = AuthenticationManager::getCurrentUser();
         $currentUser->setCurrentDeposit($depositId);
         $currentUser->save();

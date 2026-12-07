@@ -13,12 +13,17 @@ All workflows, branches and the rules they follow: [github-actions.md](github-ac
 **Terms flow** manages strings. No translation happens in it.
 
 ```
-code PRs ─merge─► master ─► Locale: extract terms ─────────────────────► terms PR ─merge─► master
-                            wait 15 min (each merge restarts it),         (person)
-                            npm run locale:build (extract, prune, queue)
+code PRs ─merge─► master
+                    │  scheduler outside Actions
+                    │  ~15 min; each relevant merge restarts it
+                    ▼
+              Locale: extract terms ──────────► terms PR ─merge─► master
+              workflow_dispatch                  (person)
+              npm run locale:build
+              (extract, prune, queue)
 ```
 
-The one pause is at the start: a burst of code merges becomes one terms PR. Skip the pause with a manual run of `Locale: extract terms` (it cancels a running wait), or `npm run locale:release -- --go` before a release.
+The one pause is before the workflow starts: a burst of code merges becomes one terms PR. Extract now with a manual run of `Locale: extract terms`, or `npm run locale:release -- --go` before a release.
 
 The terms PR carries `locale/messages.po`, the refreshed queue `locale/terms/missing/` (every term still to translate), and, when strings were removed, the locale files without them (`--prune` drops their translations from the JSON). Review and merge it first; translating starts from the queue on `master`.
 
@@ -57,13 +62,13 @@ Done for a release when `npm run locale:missing` reports nothing to translate on
 
 ### Why it does not loop
 
-`Locale: extract terms` ignores `src/locale/i18n/**`, so merging a terms PR or a translate PR never starts another extraction. The generated `.po`/`.mo` are never committed, so no workflow rebuilds them on `master`.
+The scheduler treats a commit as relevant only when it touches `src/**` outside `src/locale/i18n/**`, so merging a terms PR or a translate PR never starts another extraction. The generated `.po`/`.mo` are never committed, so no workflow rebuilds them on `master`.
 
 ### Rules for translation agents
 
 - Start every session on a new `locale/translate/**` branch (`node locale/scripts/locale-branch-manager.js --init`). `--init` runs the run's one preflight (dependencies installed, git identity set) and fails before anything is created when the checkout is not ready; the same preflight runs once at `--commit-and-push`.
 - Run `npm run locale:missing` first. The queue is checked in, so this only refreshes it to match the checkout.
-- Commit the whole run in one pass, the same for 1 term or 1,000: `node locale/scripts/locale-branch-manager.js --commit-and-push --terms <total>` applies every locale's filled batches to the JSON (`locale:apply`) and makes a single commit and push of the JSON, `locale/terms/english-ok.json`, `locale/terms/context.json` and the queue folders (the applied terms leave them). `--locale <code[,code...]> --language "<name>"` scopes the same flow to one locale or family for a deliberately partial run.
+- Commit the whole run in one pass, the same for 1 term or 1,000: `node locale/scripts/locale-branch-manager.js --commit-and-push --terms <total>` applies every locale's filled batches to the JSON (`locale:apply`) and makes a single commit and push of the JSON, `locale/terms/context.json` and the queue folders (the applied terms leave them). `--locale <code[,code...]> --language "<name>"` scopes the same flow to one locale or family for a deliberately partial run.
 - Fill every key a plural entry has; never add, remove or `|`-join forms.
 
 ## Rewording a string
@@ -78,15 +83,15 @@ Translations are keyed by the English msgid, so rewording one drops its translat
 
 | Workflow | Trigger | Does | Needs |
 |---|---|---|---|
-| `locale-generate-terms.yml` | push to `master` touching `src/**` except `src/locale/i18n/**` and `src/locale/textdomain/**` (after the wait), manual (no wait) | runs `npm run locale:build`, writes the terms report (`locale-terms-diff.js`: PR body, run summary, `locale-terms-report` artifact), opens or updates the terms PR | repo variable `LOCALE_TERMS_WAIT_MINUTES` (optional, default 15) |
+| `locale-generate-terms.yml` | `workflow_dispatch`: the scheduler, about 15 minutes after the last relevant merge, or a person (run now). Relevant means a commit touching `src/**` outside `src/locale/i18n/**` | runs `npm run locale:build`, writes the terms report (`locale-terms-diff.js`: PR body, run summary, `locale-terms-report` artifact), opens or updates the terms PR | `force` input (optional): open or update the terms PR even when the change check finds nothing meaningful |
 | `locale-check.yml` | pull request touching the locale files | merge gate for locale PRs: `npm run locale:test`, queue in sync (`locale:missing` leaves no diff), and a compile pass (`locale:compile`) proving the JSON builds to `.po`/`.mo` | — |
 | `locale-terms-guard.yml` | pull request touching `src/**` or `webpack/**` | the terms review at code-review time: `locale-terms-guard.js` checks the literals the PR adds against the base catalog and fails on flags (see below) | the `locale-terms-ok` label for intentional variants |
 
 ## Merge bursts
 
-`Locale: extract terms` waits 15 minutes (repo variable `LOCALE_TERMS_WAIT_MINUTES`, 0 to 120) before it extracts, and every newer push to `master` touching `src/**` cancels that wait and starts it again. A burst of code merges therefore produces one extraction and one terms PR; a later burst updates the same PR while it is open. The extraction checks out the newest `master` after the wait, not the commit that started it.
+A scheduler outside Actions dispatches `Locale: extract terms` once, about 15 minutes after the last merge to `master` that touches `src/**` outside `src/locale/i18n/**`. A newer relevant merge restarts that window. A burst of code merges therefore produces one extraction and one terms PR; a later burst updates the same PR while it is open. The extraction checks out current `master`.
 
-To skip the pause (a release, or you know every PR is in): run `Locale: extract terms` by hand, or `npm run locale:release -- --go`. The manual run cancels the running wait.
+To extract now (a release, or you know every PR is in): run `Locale: extract terms` by hand, or `npm run locale:release -- --go`. Set `force` when the terms PR should open or update even though the change check finds nothing meaningful.
 
 ## Reviewing a terms PR
 

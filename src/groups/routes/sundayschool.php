@@ -9,9 +9,9 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
+use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
-use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\ClassAttendanceService;
 use ChurchCRM\Service\ClassListService;
@@ -27,6 +27,7 @@ use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -53,7 +54,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
     $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds) {
-        $pdf = (new MpdfRenderer())->renderToString('class-list', [
+        $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         ]);
@@ -83,23 +84,26 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         }
 
         $withPictures = InputUtils::filterInt($query['pictures'] ?? '') === 1;
-        $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
         $fiscalYearId = InputUtils::filterInt($query['FYID'] ?? '') ?: FiscalYearUtils::getCurrentFiscalYearId();
 
-        $pdf = (new MpdfRenderer())->renderToString('class-attendance', [
-            'classes' => ClassAttendanceService::classes(
-                $groupIds,
-                InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
-                $withPictures,
-                InputUtils::filterInt($query['ExtraStudents'] ?? ''),
-                InputUtils::filterInt($query['ExtraTeachers'] ?? '')
-            ),
-            'sundays' => $sundays,
-            'months' => ClassAttendanceService::months($sundays),
-            'widths' => ClassAttendanceService::columnWidths(count($sundays), $withPictures),
-            'with_pictures' => $withPictures,
-            'fiscal_year' => FinancialService::formatFiscalYear($fiscalYearId),
-        ], true);
+        $pdf = (new MpdfRenderer())->renderToString('class-attendance', function () use ($query, $groupIds, $first, $last, $noSchool, $withPictures, $fiscalYearId): array {
+            $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
+
+            return [
+                'classes' => ClassAttendanceService::classes(
+                    $groupIds,
+                    InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
+                    $withPictures,
+                    InputUtils::filterInt($query['ExtraStudents'] ?? ''),
+                    InputUtils::filterInt($query['ExtraTeachers'] ?? '')
+                ),
+                'sundays' => $sundays,
+                'months' => ClassAttendanceService::months($sundays),
+                'widths' => ClassAttendanceService::columnWidths(count($sundays), $withPictures),
+                'with_pictures' => $withPictures,
+                'fiscal_year' => FinancialService::formatFiscalYear($fiscalYearId),
+            ];
+        }, true);
 
         $fileLabel = 'ClassAttendance ' . date(SystemConfig::getValue('sDateFilenameFormat'));
         return PdfResponse::create($response, $pdf, $fileLabel);
@@ -140,7 +144,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         $pageArgs = [
             'sRootPath'          => SystemURLs::getRootPath(),
             'sPageTitle'         => gettext('Sunday School Dashboard'),
-            'sPageSubtitle'      => gettext('Manage Sunday school classes, teachers, and student attendance'),
+            'sPageSubtitle'      => gettext('Manage Sunday School classes, teachers, and student attendance'),
             'aBreadcrumbs'       => PageHeader::breadcrumbs([
                 [gettext('Groups'), '/groups/dashboard'],
                 [gettext('Sunday School')],
@@ -255,19 +259,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             }
         }
 
-        $birthDayMonthChartArray = [];
-        $rsTeachers              = [];
-        $thisClassChildren       = [];
-
-        try {
-            foreach ($sundaySchoolService->getKidsBirthdayMonth($iGroupId) as $birthDayMonth => $kidsCount) {
-                $birthDayMonthChartArray[] = [gettext($birthDayMonth), $kidsCount];
-            }
-        } catch (Throwable $e) {
-            LoggerUtils::getAppLogger()->error('SundaySchool ClassView: Error getting birthday months', ['exception' => $e->getMessage()]);
-        }
-
-        $birthDayMonthChartJSON = json_encode($birthDayMonthChartArray);
+        $rsTeachers        = [];
+        $thisClassChildren = [];
 
         try {
             $rsTeachers = $sundaySchoolService->getClassByRole($iGroupId, 'Teacher');
@@ -314,7 +307,6 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             'todayEvent'             => $todayEvent,
             'todayEventAttendance'   => $todayEventAttendance,
             'kioskEventSet'          => $kioskEventSet,
-            'birthDayMonthChartJSON' => $birthDayMonthChartJSON,
             'rsTeachers'             => $rsTeachers,
             'thisClassChildren'      => $thisClassChildren,
             'aHiddenColumns'         => $aHiddenColumns,
@@ -329,20 +321,21 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     // Sunday School Reports
     $group->get('/reports', function (Request $request, Response $response) {
         $currentUser = AuthenticationManager::getCurrentUser();
-        $userRecord = UserQuery::create()->findPk($currentUser->getId());
 
         $groups = GroupQuery::create()
             ->orderByName(Criteria::ASC)
             ->filterByType(4)
             ->find();
 
+        $savedDate = static fn (string $name): string => DateTimeUtils::formatForDatePicker(
+            DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR)
+        );
         $calDates = [
-            'firstSunday' => $userRecord->getCalStart()?->format(DateTimeUtils::datePickerFormat()) ?? '',
-            'lastSunday'  => $userRecord->getCalEnd()?->format(DateTimeUtils::datePickerFormat()) ?? '',
+            'firstSunday' => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY),
+            'lastSunday'  => $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY),
         ];
         for ($i = 1; $i <= 8; $i++) {
-            $getter = 'getCalNoSchool' . $i;
-            $calDates['noSchool' . $i] = $userRecord->$getter()?->format(DateTimeUtils::datePickerFormat()) ?? '';
+            $calDates['noSchool' . $i] = $savedDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i);
         }
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -367,32 +360,34 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     $group->post('/reports', function (Request $request, Response $response) {
         $post = $request->getParsedBody();
         $currentUser = AuthenticationManager::getCurrentUser();
-        $userRecord = UserQuery::create()->findPk($currentUser->getId());
 
         $iFYID = FiscalYearUtils::getCurrentFiscalYearId();
 
         // A non-blank value that does not parse keeps the saved date; only a blank field clears it.
-        $dateOrKeep = static function (string $raw, ?string $current): ?string {
+        $saveDate = static function (string $name, string $raw) use ($currentUser): string {
             $raw = trim($raw);
-            if ($raw === '') {
-                return null;
+            $date = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate($raw), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR);
+            if ($raw !== '' && $date === '') {
+                return DateTimeUtils::parseIsoDate($currentUser->getSettingValue($name), UserSetting::SUNDAYSCHOOL_ATTENDANCE_MIN_YEAR);
             }
+            $currentUser->setSetting($name, $date);
 
-            return DateTimeUtils::normalizeDate($raw) ?: $current;
+            return $date;
         };
 
-        $dFirstSunday = $dateOrKeep((string) ($post['FirstSunday'] ?? ''), $userRecord->getCalStart('Y-m-d'));
-        $dLastSunday = $dateOrKeep((string) ($post['LastSunday'] ?? ''), $userRecord->getCalEnd('Y-m-d'));
-
-        // Save calendar settings to user record
-        $userRecord->setCalStart($dFirstSunday);
-        $userRecord->setCalEnd($dLastSunday);
-        for ($i = 1; $i <= 8; $i++) {
-            $getter = 'getCalNoSchool' . $i;
-            $setter = 'setCalNoSchool' . $i;
-            $userRecord->$setter($dateOrKeep((string) ($post['NoSchool' . $i] ?? ''), $userRecord->$getter('Y-m-d')));
+        $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $dFirstSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_FIRST_SUNDAY, (string) ($post['FirstSunday'] ?? ''));
+            $dLastSunday = $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_LAST_SUNDAY, (string) ($post['LastSunday'] ?? ''));
+            for ($i = 1; $i <= 8; $i++) {
+                $saveDate(UserSetting::SUNDAYSCHOOL_ATTENDANCE_NO_SCHOOL . $i, (string) ($post['NoSchool' . $i] ?? ''));
+            }
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
         }
-        $userRecord->save();
 
         // Build group ID list
         $groupIds = [];

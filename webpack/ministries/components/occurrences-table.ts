@@ -325,7 +325,8 @@ export function createOccurrencesTable(options: OccurrencesTableOptions): Occurr
     select.textContent = "";
     const placeholder = document.createElement("option");
     placeholder.value = "";
-    placeholder.textContent = rows.length === 0 ? i18next.t("No upcoming event matches") : i18next.t("Choose an event");
+    placeholder.textContent =
+      rows.length === 0 ? i18next.t("No upcoming event matches") : i18next.t("Choose an event...");
     select.append(placeholder);
     for (const event of rows) {
       const option = document.createElement("option");

@@ -9,11 +9,12 @@ use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 $app->group('/', function (RouteCollectorProxy $group): void {
-    $getHandler = function (Request $request, Response $response, array $args): Response {
+    $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
         
@@ -29,39 +30,59 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
+            $formValues = (array) $request->getParsedBody();
+            $view['formValues'] = $formValues;
             $view['locales'] = LocaleService::getSupportedLocales();
-            $view['selectedLocale'] = LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales']);
+            $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
+            $view['selectedLocale'] = is_supported_setup_locale($requestedLocale)
+                ? $requestedLocale
+                : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
+                    ?? LocaleService::DEFAULT_LOCALE);
+            $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
         }
 
-        return $renderer->render($response, $renderPage, $view)->withAddedHeader('Vary', 'Accept-Language');
+        $response = $response->withAddedHeader('Vary', 'Accept-Language');
+        if ($request->getMethod() === 'POST') {
+            $response = $response->withHeader('Cache-Control', 'no-store');
+        }
+
+        return $renderer->render($response, $renderPage, $view);
     };
 
-    $group->get('', $getHandler);
-    $group->get('/', $getHandler);
+    $group->get('', $renderHandler);
+    $group->get('/', $renderHandler);
+    $group->post('Language', $renderHandler);
+
+    $activateCheckLocale = function (Request $request, RequestHandler $handler): Response {
+        $locale = $request->getQueryParams()['locale'] ?? null;
+        activate_setup_locale(is_supported_setup_locale($locale) ? $locale : LocaleService::DEFAULT_LOCALE);
+
+        return $handler->handle($request);
+    };
 
     $group->get('SystemIntegrityCheck', function (Request $request, Response $response, array $args): Response {
         $integrityStatus = AppIntegrityService::verifyApplicationIntegrity();
 
         return SlimUtils::renderJSON($response, $integrityStatus);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemPrerequisiteCheck', function (Request $request, Response $response, array $args): Response {
         $required = AppIntegrityService::getApplicationPrerequisites();
 
         return SlimUtils::renderJSON($response, $required);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemFilesystemCheck', function (Request $request, Response $response, array $args): Response {
         $filesystem = AppIntegrityService::getFilesystemPrerequisites();
 
         return SlimUtils::renderJSON($response, $filesystem);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
         $localeInfo = LocaleService::getLocaleSetupInfo();
 
         return SlimUtils::renderJSON($response, $localeInfo);
-    });
+    })->add($activateCheckLocale);
 
     $postHandler = function (Request $request, Response $response, array $args): Response {
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
@@ -72,6 +93,9 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         $setupData = (array) $request->getParsedBody();
+        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
+        $localeIsSupported = is_supported_setup_locale($locale);
+        activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
         // One plain sentence per field the installer has to fix.
         $checks = [
@@ -83,9 +107,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
         ];
-        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
-        $supportedLocales = array_column(LocaleService::getSupportedLocales(), 'locale');
-        $checks['LOCALE'] = [fn ($value): bool => in_array($value, $supportedLocales, true), gettext('Select a language.')];
+        $checks['LOCALE'] = [fn ($value): bool => is_supported_setup_locale($value), gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
 
         $errors = [];
@@ -171,6 +193,15 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
         }
 
+        $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
+        if (is_array($failedChecks) && $failedChecks !== []) {
+            try {
+                TelemetryService::captureSetupChecksBypassed($failedChecks);
+            } catch (\Throwable) {
+                // Setup can finish even if telemetry is unavailable.
+            }
+        }
+
         return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
     };
 
@@ -178,7 +209,34 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     $group->post('/', $postHandler);
 });
 
+function is_supported_setup_locale(mixed $locale): bool
+{
+    return in_array($locale, array_column(LocaleService::getSupportedLocales(), 'locale'), true);
+}
 
+function activate_setup_locale(string $locale): string
+{
+    if (!function_exists('bindtextdomain') || !defined('LC_MESSAGES')) {
+        return LocaleService::DEFAULT_LOCALE;
+    }
+
+    $messagesLocale = setlocale(LC_MESSAGES, $locale . '.UTF-8', $locale . '.utf8', $locale);
+    if ($messagesLocale === false) {
+        setlocale(LC_MESSAGES, 'C');
+        $messagesLocale = 'C';
+        $locale = LocaleService::DEFAULT_LOCALE;
+    }
+
+    // Gettext on some hosts reads the environment before the locale set by PHP.
+    putenv('LC_ALL');
+    putenv('LC_MESSAGES=' . $messagesLocale);
+    putenv('LANGUAGE=' . $locale);
+    bindtextdomain('messages', dirname(__DIR__, 2) . '/locale/textdomain');
+    bind_textdomain_codeset('messages', 'UTF-8');
+    textdomain('messages');
+
+    return $locale;
+}
 
 // Config.php.example puts every value in a single-quoted PHP string; strtr() also stops a value containing another placeholder from being re-substituted
 function escape_php_single_quoted($value)

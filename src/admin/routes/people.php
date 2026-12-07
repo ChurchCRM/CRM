@@ -17,7 +17,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
 
     $sectionDefinitions = [
         'peopleNewMembers' => [gettext('New Members & Greeting'), 'fa-solid fa-user-plus', [
-            'bEnableSelfRegistration', 'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
+            'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
             'sDefaultCountry', 'sDefaultState', 'sDefaultCity', 'sDefaultZip',
         ]],
         'peoplePeople' => [gettext('People'), 'fa-solid fa-user', [
@@ -42,15 +42,14 @@ $app->get('/people', function (Request $request, Response $response): Response {
 
     // Short labels; the legacy sentence stays as the help text.
     $labels = [
-        'bEnableSelfRegistration'              => gettext('Self-Registration'),
         'iPersonNameStyle'                     => gettext('Name Format'),
         'iPersonInitialStyle'                  => gettext('Initials Format'),
         'bHidePersonAddress'                   => gettext('Hide Address Without Family'),
         'bHideFriendDate'                      => gettext('Hide Friend Date'),
         'bHideWeddingDate'                     => gettext('Hide Wedding Date'),
-        'bForceUppercaseZip'                   => gettext('Uppercase Zip/Postcodes'),
+        'bForceUppercaseZip'                   => gettext('Uppercase ZIP/Postal Codes'),
         'bHideDeceasedFromDirectory'           => gettext('Hide Deceased from Directory'),
-        'sDirRoleHead'                         => gettext('Head of House Role'),
+        'sDirRoleHead'                         => gettext('Head of Household Role'),
         'sDirRoleSpouse'                       => gettext('Spouse Role'),
         'sDirRoleChild'                        => gettext('Child Role'),
         'bHideFamilyNewsletter'                => gettext('Hide Newsletter Subscriptions'),
@@ -61,7 +60,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sDefaultCountry'                      => gettext('Default Country'),
         'sDefaultState'                        => gettext('Default State'),
         'sDefaultCity'                         => gettext('Default City'),
-        'sDefaultZip'                          => gettext('Default Zip'),
+        'sDefaultZip'                          => gettext('Default ZIP Code'),
         'iMapZoom'                             => gettext('Default Map View'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
         'sGeocoderProviders'                   => gettext('Geocoding services'),
@@ -156,11 +155,11 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'listLinks'     => array_values(array_filter([
             [gettext('Person Classifications'), '/admin/system/options?mode=classes', 'fa-tags'],
             [gettext('Person Properties'), '/people/properties/p', 'fa-person-half-dress'],
-            [gettext('Person Custom Fields'), '/PersonCustomFieldsEditor.php', 'fa-sliders'],
+            [gettext('Person Custom Fields'), '/admin/people/custom-fields', 'fa-sliders'],
             [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'],
             [gettext('Family Roles'), '/admin/system/options?mode=famroles', 'fa-people-roof'],
             [gettext('Family Properties'), '/people/properties/f', 'fa-people-roof'],
-            [gettext('Family Custom Fields'), '/FamilyCustomFieldsEditor.php', 'fa-sliders'],
+            [gettext('Family Custom Fields'), '/admin/people/family-custom-fields', 'fa-sliders'],
         ])),
     ];
 

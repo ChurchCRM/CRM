@@ -1,0 +1,14 @@
+{
+  "people": {
+    "FirstName": ["Preferred First Name"],
+    "Email": ["Personal Email"]
+  },
+  "family": {
+    "Address1": ["Street Address 1"],
+    "Address2": ["Street Address 2"]
+  },
+  "giving": {
+    "date": ["Gift Date"],
+    "amount": ["Gift Amount"]
+  }
+}

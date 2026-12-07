@@ -20,8 +20,7 @@ use Slim\Views\PhpRenderer;
 // MvcAppFactory::create(), and AdminRoleAuthMiddleware gates the whole app, so
 // this page is administrators-only without any check of its own.
 //
-// Design: .agents/skills/churchcrm/member-portal-design.md §4 (decision P9) —
-// the portal's settings live here rather than on the frozen System Settings
+// The portal's settings live here rather than on the frozen System Settings
 // page, together with theme validation and the portal statistics.
 $memberPortalHandler = function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -76,6 +75,7 @@ $memberPortalHandler = function (Request $request, Response $response): Response
         // The Sign-in tab (member sign-in design §11.1).
         'signIn' => [
             'values' => $signInSettings->values(),
+            'webRootChoices' => SystemConfig::getChoices('sWebRootLanding'),
             'tooltips' => $signInTooltips,
             'emailProblem' => $signInSettings->emailProblem(),
             'passkeyProblem' => $signInSettings->passkeyProblem(),

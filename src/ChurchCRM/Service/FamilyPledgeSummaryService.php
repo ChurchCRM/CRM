@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -23,8 +24,7 @@ class FamilyPledgeSummaryService
         // Get all pledges for the fiscal year (only actual pledges, not payments)
         $pledgesQuery = PledgeQuery::create()
             ->filterByPledgeOrPayment('Pledge')
-            ->filterByAmount(0, Criteria::GREATER_THAN)
-            ->joinWith('Pledge.Family')
+            ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
             ->joinWith('Pledge.DonationFund', Criteria::LEFT_JOIN)
             ->orderByFamId();
         if ($fyid > 0) {
@@ -35,8 +35,7 @@ class FamilyPledgeSummaryService
         // Get all payments for the fiscal year to compare with pledges
         $paymentsQuery = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
-            ->filterByAmount(0, Criteria::GREATER_THAN)
-            ->joinWith('Pledge.Family')
+            ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
             ->joinWith('Pledge.DonationFund', Criteria::LEFT_JOIN)
             ->orderByFamId();
         if ($fyid > 0) {
@@ -55,7 +54,7 @@ class FamilyPledgeSummaryService
         // Organize payments by family and fund for lookup
         $familyPayments = [];
         foreach ($payments as $payment) {
-            $famId = $payment->getFamId();
+            $famId = (int) $payment->getFamId();
             $rawFundId = $payment->getFundId();
             
             $fund = $payment->getDonationFund();
@@ -77,14 +76,7 @@ class FamilyPledgeSummaryService
 
             // Save family/fund metadata so we can backfill payment-only rows later
             if (!isset($familyInfo[$famId])) {
-                $payFamily = $payment->getFamily();
-                if ($payFamily) {
-                    $familyInfo[$famId] = [
-                        'family_id' => $famId,
-                        'family_name' => $payFamily->getName(),
-                        'envelope' => $payFamily->getEnvelope(),
-                    ];
-                }
+                $familyInfo[$famId] = $this->familyRow($payment->getFamily());
             }
             if (!isset($fundInfo[$fundId])) {
                 $fundInfo[$fundId] = $fundName;
@@ -101,8 +93,7 @@ class FamilyPledgeSummaryService
         $familiesPledges = [];
         
         foreach ($pledges as $pledge) {
-            $family = $pledge->getFamily();
-            $famId = $family->getId();
+            $famId = (int) $pledge->getFamId();
             $rawFundId = $pledge->getFundId();
             
             // Try to get the fund - use direct query if join didn't work
@@ -123,12 +114,7 @@ class FamilyPledgeSummaryService
             
             // Initialize family array if not exists
             if (!isset($familiesPledges[$famId])) {
-                $familiesPledges[$famId] = [
-                    'family_id' => $famId,
-                    'family_name' => $family->getName(),
-                    'envelope' => $family->getEnvelope(),
-                    'pledges' => [],
-                ];
+                $familiesPledges[$famId] = $this->familyRow($pledge->getFamily()) + ['pledges' => []];
             }
             
             // Aggregate pledges by fund (sum amounts for same family-fund combination)
@@ -169,16 +155,7 @@ class FamilyPledgeSummaryService
 
                 // Ensure the family container exists (payment-only family has no pledge row)
                 if (!isset($familiesPledges[$famId])) {
-                    if (!isset($familyInfo[$famId])) {
-                        continue; // No metadata available — cannot reconstruct; skip
-                    }
-                    $info = $familyInfo[$famId];
-                    $familiesPledges[$famId] = [
-                        'family_id' => $info['family_id'],
-                        'family_name' => $info['family_name'],
-                        'envelope' => $info['envelope'],
-                        'pledges' => [],
-                    ];
+                    $familiesPledges[$famId] = $familyInfo[$famId] + ['pledges' => []];
                 }
 
                 $familiesPledges[$famId]['pledges'][$fundId] = [
@@ -293,6 +270,20 @@ class FamilyPledgeSummaryService
             'total_payments' => $totalPaymentsAmount,
             'overall_totals' => $overallTotals,
         ];
+    }
+
+    /**
+     * Rows with no family are anonymous gifts; they share one "Anonymous" line.
+     *
+     * @return array{family_id: ?int, family_name: string, envelope: mixed}
+     */
+    private function familyRow(?Family $family): array
+    {
+        if ($family === null) {
+            return ['family_id' => null, 'family_name' => gettext('Anonymous'), 'envelope' => null];
+        }
+
+        return ['family_id' => (int) $family->getId(), 'family_name' => $family->getName(), 'envelope' => $family->getEnvelope()];
     }
 
     /**

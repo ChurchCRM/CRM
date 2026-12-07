@@ -16,6 +16,7 @@ use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\PersonDeletionService;
+use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -509,7 +510,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->count($con);
                 if ($financeCount > 0) {
                     throw new PersonDeletionBlockedException(
-                        gettext('Cannot delete a family that has pledges or payments. Deactivate the family instead to preserve financial history. Move the finance records only if appropriate.')
+                        gettext('Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate.')
                     );
                 }
 
@@ -566,8 +567,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             // A family cascade may be blocked by an individual member.
             // Recommend the family-level alternative as well as that member's reason.
             $message = $exception->getMessage();
-            if (!str_contains($message, gettext('Deactivate the family instead'))) {
-                $message .= ' ' . gettext('Deactivate the family instead of deleting it.');
+            if (!str_contains($message, gettext('Set the family inactive instead'))) {
+                $message .= ' ' . gettext('Set the family inactive instead of deleting it.');
             }
             return SlimUtils::renderErrorJSON($response, $message, [], 403, $exception, $request);
         }
@@ -618,20 +619,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             throw new HttpNotFoundException($request, gettext('Target family not found'));
         }
 
-        // Move all pledges/payments to the target family
-        $pledges = \ChurchCRM\model\ChurchCRM\PledgeQuery::create()
-            ->filterByFamId($family->getId())
-            ->find();
-        foreach ($pledges as $pledge) {
-            $pledge->setFamId($targetFamilyId);
-            $pledge->setDateLastEdited(date('Y-m-d'));
-            $pledge->setEditedBy(AuthenticationManager::getCurrentUser()->getId());
-            $pledge->save();
-        }
+        $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
 
         return SlimUtils::renderJSON($response, [
             'success' => true,
-            'movedCount' => $pledges->count(),
+            'movedCount' => $movedCount,
         ]);
     });
 })->add(FamilyMiddleware::class);

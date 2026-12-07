@@ -13,6 +13,7 @@ use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -38,7 +39,7 @@ PluginManager::init($pluginsPath);
 $currentUser = AuthenticationManager::getCurrentUser();
 // Until the church has a name, an administrator sees only the Setup Dashboard: no sidebar, a minimal top bar.
 $setupMode = $currentUser->isAdmin() && InstallSetupService::needsChurchSetup();
-$homeUrl = $setupMode ? SystemURLs::getRootPath() . DashboardLandingService::SETUP_PATH : DashboardLandingService::urlFor($currentUser);
+$homeUrl = SystemURLs::getRootPath() . ($setupMode ? DashboardLandingService::SETUP_PATH : DashboardLandingService::ENTRY_PATH);
 // Hydrate the notification registry before the top nav renders: the
 // notification center drops down from it. Remote announcements join on
 // every page except in setup mode — the church has not used the system yet.
@@ -160,7 +161,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               },
           ],
           'plugins' => $pluginsClientConfig ?: new stdClass(),
-          'bEnableGravatarPhotos' => $pluginsClientConfig['gravatar']['enabled'] ?? false,
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
@@ -253,8 +253,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
         <!-- System Update Notification -->
         <?php
-        $showUpdateMenu = isset($_SESSION['systemUpdateAvailable']) && $_SESSION['systemUpdateAvailable'] === true;
-        $updateVersion  = $_SESSION['systemUpdateVersion'] ?? null;
+        $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
+        $showUpdateMenu = $updateVersion !== null;
         ?>
         <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem">
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
@@ -462,7 +462,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                     <a href="<?= SystemURLs::getRootPath() ?>/admin/system/debug#telemetry" class="small"><?= gettext("See what's shared") ?></a>
                   </div>
                 </div>
-                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No thanks') ?>" title="<?= gettext('No thanks') ?>"></button>
+                <button type="button" class="btn-close js-telemetry-decline" aria-label="<?= gettext('No, thanks') ?>" title="<?= gettext('No, thanks') ?>"></button>
               </div>
             </div>
             <script src="<?= SystemURLs::assetVersioned('/skin/v2/telemetry-consent.min.js') ?>"></script>

@@ -21,6 +21,7 @@ Assert::same('all', BuiltinRoles::SCOPE_ALL);
 Assert::same('my-ministries', BuiltinRoles::SCOPE_MY_MINISTRIES);
 
 $catalog = [
+    ['directory.read', null, 'ordinary'],
     ['people.create', null, 'ordinary'],
     ['families.create', null, 'ordinary'],
     ['cart.to-family', null, 'ordinary'],
@@ -39,11 +40,14 @@ $catalog = [
     ['finance.pledges.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.reports.read', 'bEnabledFinance', 'sensitive'],
     ['fundraisers.manage', 'bEnabledFundraiser', 'ordinary'],
+    ['ministries.access', 'sVolunteerVersion', 'ordinary'],
     ['ministries.manage', 'sVolunteerVersion', 'ordinary'],
     ['notes.read', null, 'ordinary'],
     ['notes.create', null, 'ordinary'],
+    ['events.read', 'bEnabledEvents', 'ordinary'],
     ['events.create', 'bEnabledEvents', 'ordinary'],
     ['calendars.manage', 'bEnabledEvents', 'ordinary'],
+    ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
     ['roles.assign', null, 'ordinary'],
@@ -75,8 +79,8 @@ $v1 = [
     'isManageGroupsEnabled' => ['groups.manage', ['groups.manage', 'groups.properties.manage', 'sundayschool.manage']],
     'isFinanceEnabled' => ['finance', ['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read']],
     'isManageFundraisersEnabled' => ['fundraisers.manage', ['fundraisers.manage']],
-    'isManageMinistriesEnabled' => ['ministries.manage-all', ['ministries.manage']],
-    'isManageMyMinistriesEnabled' => ['ministries.manage-mine', ['ministries.manage']],
+    'isManageMinistriesEnabled' => ['ministries.manage-all', ['ministries.access', 'ministries.manage']],
+    'isManageMyMinistriesEnabled' => ['ministries.manage-mine', ['ministries.access', 'ministries.manage']],
     'isNotesEnabled' => ['notes', ['notes.read', 'notes.create']],
     'isAddEventEnabled' => ['events.add', ['events.create', 'calendars.manage']],
     'isEmailEnabled' => ['email', ['email.mailto']],
@@ -91,7 +95,10 @@ foreach ($v1 as $predicate => [$role, $permissions]) {
 }
 
 Assert::same(
-    [['permission' => 'ministries.manage', 'scope' => 'my-ministries']],
+    [
+        ['permission' => 'ministries.access', 'scope' => 'all'],
+        ['permission' => 'ministries.manage', 'scope' => 'my-ministries'],
+    ],
     BuiltinRoles::grants('ministries.manage-mine'),
 );
 

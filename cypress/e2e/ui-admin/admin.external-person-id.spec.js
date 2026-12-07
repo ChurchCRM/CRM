@@ -3,9 +3,10 @@
 describe("An administrator records the church's own member numbers", () => {
     const lastName = `ExtIdSpec${Date.now()}`;
     let customFieldId;
+    let importFamilyId;
 
-    const peopleByFirstName = () =>
-        cy.request(`/api/persons/search/${lastName}`).then(({ body }) => {
+    const peopleByFirstName = (surname = lastName) =>
+        cy.request(`/api/persons/search/${surname}`).then(({ body }) => {
             const people = {};
             body.forEach(({ objid }) => {
                 cy.request(`/api/person/${objid}`).then(({ body: person }) => {
@@ -16,7 +17,7 @@ describe("An administrator records the church's own member numbers", () => {
         });
 
     const uploadCsv = (fileName, csv) => {
-        cy.visit("admin/import/csv");
+        cy.visit("/admin/import/people");
         // A submit before the page binds its handler posts the form natively.
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -34,6 +35,9 @@ describe("An administrator records the church's own member numbers", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
             cy.cleanupPeople(body.map((hit) => hit.objid));
         });
+        if (importFamilyId) {
+            cy.cleanupFamilies([importFamilyId]);
+        }
         if (customFieldId) {
             cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/person/${customFieldId}`, null, 200);
         }
@@ -65,16 +69,183 @@ describe("An administrator records the church's own member numbers", () => {
         });
     });
 
+    it("rejects an External Person ID over 50 characters in the editor without saving", () => {
+        const fifty = "A".repeat(50);
+        const multibyteFifty = "名".repeat(50);
+
+        // Types past the input's maxlength so the server check is what stops it.
+        const enterExternalId = (value) => {
+            cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", value);
+        };
+        const saveAndReturnTo = (personId) => {
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.get("#person-profile-header").should("be.visible");
+            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+        };
+        const storedExternalId = (personId) => cy.request(`/api/person/${personId}`).its("body.ExternalId");
+
+        cy.visit("PersonEditor.php");
+        cy.get("#FirstName").type("Limit");
+        cy.get("#LastName").type(lastName);
+        cy.get("#ExternalID").type("007");
+        cy.get('button[name="PersonSubmit"]').click();
+        cy.get("#personExternalId").should("contain.text", "007");
+
+        peopleByFirstName().then((people) => {
+            const personId = people.Limit.Id;
+            storedExternalId(personId).should("eq", "007");
+
+            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.get("#FirstName").clear().type("Renamed");
+            enterExternalId(`${fifty}B`);
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.get(".alert-danger").should("contain.text", "Changes not saved");
+            cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
+            cy.get("#ExternalID").should("have.value", `${fifty}B`);
+            cy.get("#FirstName").should("have.value", "Renamed");
+            cy.request(`/api/person/${personId}`).then(({ body }) => {
+                expect(body.FirstName).to.eq("Limit");
+                expect(body.ExternalId).to.eq("007");
+            });
+
+            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            enterExternalId(fifty);
+            saveAndReturnTo(personId);
+            storedExternalId(personId).should("eq", fifty);
+
+            enterExternalId("0");
+            saveAndReturnTo(personId);
+            storedExternalId(personId).should("eq", "0");
+            cy.get("#ExternalID").should("have.value", "0");
+
+            enterExternalId(multibyteFifty);
+            saveAndReturnTo(personId);
+            storedExternalId(personId).should("eq", multibyteFifty);
+
+            enterExternalId(`${multibyteFifty}名`);
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
+            storedExternalId(personId).should("eq", multibyteFifty);
+        });
+    });
+
+    it("names the effective ID column of a short CSV row and rejects the whole file", () => {
+        const multibyteFifty = "番".repeat(50);
+        const tooLong = `${multibyteFifty}番`;
+        const rows = (thirdRowId) =>
+            [
+                "FirstName,LastName,Member Code,Given Name,Replacement Code",
+                `EarlierName,${lastName},${tooLong},BatchZeros,007`,
+                `BatchLong,${lastName},${thirdRowId}`,
+                `BatchZero,${lastName},0`,
+                `SkippedBlankName,${lastName},${tooLong},`,
+            ].join("\n");
+        const mapIdColumns = () => {
+            cy.get('.mapping-select[data-header="Member Code"]').select("ExternalPersonID");
+            cy.get('.mapping-select[data-header="Replacement Code"]').select("ExternalPersonID");
+            cy.get('.mapping-select[data-header="Given Name"]').should("have.value", "FirstName");
+        };
+
+        cy.visit("PersonEditor.php");
+        cy.get("#FirstName").type("Existing");
+        cy.get("#LastName").type(lastName);
+        cy.get("#ExternalID").type("0042");
+        cy.get('button[name="PersonSubmit"]').click();
+        cy.get("#personExternalId").should("contain.text", "0042");
+
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        uploadCsv("over-limit.csv", `${rows(tooLong)}\n`);
+        mapIdColumns();
+        cy.get("#execute-import").click();
+
+        cy.wait("@execute").then(({ response }) => {
+            expect(response.statusCode).to.eq(400);
+            expect(response.body.rowErrors).to.have.length(1);
+            expect(response.body.rowErrors[0]).to.include({ row: 3, column: "Member Code", field: "ExternalPersonID" });
+        });
+        cy.get('#crm-toasts .toast[data-type="danger"]')
+            .should("contain.text", "Nothing was imported")
+            .and("contain.text", 'Row 3, column "Member Code" (External Person ID): 51 characters, the limit is 50.');
+        cy.get("#upload-card").should("be.visible");
+        cy.get("#summary-card").should("not.be.visible");
+
+        peopleByFirstName().then((people) => {
+            expect(Object.keys(people).filter((name) => /^(Batch|EarlierName|SkippedBlankName)/.test(name))).to.be.empty;
+            expect(people.Existing.ExternalId).to.eq("0042");
+        });
+
+        uploadCsv("corrected.csv", `${rows(multibyteFifty)}\n`);
+        mapIdColumns();
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "3");
+
+        peopleByFirstName().then((people) => {
+            expect(people.BatchZeros.ExternalId).to.eq("007");
+            expect(people.BatchLong.ExternalId).to.eq(multibyteFifty);
+            expect(people.BatchZero.ExternalId).to.eq("0");
+            expect(people.Existing.ExternalId).to.eq("0042");
+        });
+    });
+
     it("auto-maps the template column", () => {
         uploadCsv("external-ids-header.csv", "FirstName,LastName,ExternalPersonID\n");
         cy.get('.mapping-select[data-header="ExternalPersonID"]').should("have.value", "ExternalPersonID");
     });
 
+    it("updates the same people and keeps their household when a CSV is imported again", () => {
+        const headers = "FirstName,LastName,ExternalPersonID,FamilyID,Email";
+        const householdName = `${lastName}House`;
+        const primaryId = `000${householdName}-1`;
+        const secondaryId = `000${householdName}-2`;
+        const originalEmail = "csv-reimport@example.com";
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("household.csv", [
+            headers,
+            `Original,${householdName},${primaryId},household,${originalEmail}`,
+            `Sibling,${householdName},${secondaryId},household,`,
+        ].join("\n"));
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "2");
+        cy.get("#summary-families").should("have.text", "1");
+
+        peopleByFirstName(householdName).then(({ Original, Sibling }) => {
+            importFamilyId = Original.FamId;
+            expect(importFamilyId).to.be.greaterThan(0);
+            expect(Sibling.FamId).to.eq(importFamilyId);
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("revised-household.csv", [
+                headers,
+                `Renamed,${householdName},${primaryId},household,`,
+                `Sibling,${householdName},${secondaryId},household,`,
+            ].join("\n"));
+            cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 2);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
+            cy.wait("@execute").its("response.statusCode").should("eq", 200);
+            cy.get("#summary-imported").should("have.text", "0");
+            cy.get("#summary-updated").should("have.text", "2");
+            cy.get("#summary-families").should("have.text", "0");
+            cy.request(`/api/persons/search/${householdName}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.have.members([Original.Id, Sibling.Id]);
+            });
+            cy.request(`/api/person/${Original.Id}`).its("body").should("include", {
+                FirstName: "Renamed",
+                FamId: importFamilyId,
+                Email: originalEmail,
+            });
+            cy.request(`/api/person/${Sibling.Id}`).its("body.FamId").should("eq", importFamilyId);
+        });
+    });
+
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
-        cy.visit("/PersonCustomFieldsEditor.php");
+        cy.visit("/admin/people/custom-fields");
         cy.get("#newFieldType").select("1");
         cy.get("#newFieldName").type("ExternalPersonID");
-        cy.get('button[name="AddField"]').click();
+        cy.get('button[name="addField"]').click();
         cy.get('input[value="ExternalPersonID"]')
             .closest("tr")
             .find(".js-delete-field")
