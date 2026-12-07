@@ -634,8 +634,9 @@ final class PortalPledgeService
         $lineOf = $this->progressLines(array_merge(...array_values($groups)), $current);
 
         $cards = [];
+        $totals = [];
         foreach ($groups as $groupKey => $rows) {
-            $card = $this->buildCard((string) $groupKey, $rows, $lineOf);
+            $card = $this->buildCard((string) $groupKey, $rows, $lineOf, $totals);
             if ($card !== null) {
                 $cards[(string) $groupKey] = $card;
             }
@@ -653,8 +654,9 @@ final class PortalPledgeService
      *
      * @param Pledge[] $rows every row of the group
      * @param array<int, array<string, mixed>> $lineOf progress lines by pledge id
+     * @param array<string, array{float, float}> $totals visible pledged and given by progress key, shared across the cards built together
      */
-    private function buildCard(string $groupKey, array $rows, array $lineOf): ?array
+    private function buildCard(string $groupKey, array $rows, array $lineOf, array &$totals): ?array
     {
         $visible = array_values(array_filter($rows, fn (Pledge $row): bool => $row->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $this->scope->canSee($row)));
         if ($visible === []) {
@@ -678,8 +680,7 @@ final class PortalPledgeService
 
                 continue;
             }
-            $pledged = $this->visibleTotal($line['pledges']);
-            $given = $this->visibleTotal($line['payments']);
+            [$pledged, $given] = $totals[(string) $line['key']] ??= [$this->visibleTotal($line['pledges']), $this->visibleTotal($line['payments'])];
             $lines[] = [
                 'fundId'        => (int) $row->getFundId(),
                 'fundName'      => (string) ($row->getDonationFund()?->getName() ?? ''),
