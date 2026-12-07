@@ -151,15 +151,19 @@ try {
     Assert::same('30.00', $row($own['id'])['plg_amount']);
     $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 0 WHERE plg_plgID = {$own['id']}");
 
-    // Ending keeps the pledge's fiscal year and a fund the office has since closed.
+    // An edit keeps the pledge's fiscal year and a fund the office has since closed; a one-time pledge has nothing to end.
     $nextFy = $fyId + 1;
     $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Description, fun_Order) VALUES (3, 'false', 'Missions', '', 3)");
     $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
         VALUES (20, 102, $nextFy, '{$month(1)}', 40, 'Once', 'Pledge', 3, 0, 'office-next')");
     $officeNext = (int) $db->query("SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey = 'office-next'")->fetchColumn();
-    Assert::same(40.0, $portal(102)->end($officeNext, $month(1))['pledged']);
+    $once = static fn (int $fund, float $amount, string $start): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $start, 'end' => null, 'funds' => [['fund' => $fund, 'amount' => $amount]]];
+    Assert::same(45.0, $portal(102)->update($officeNext, $once(3, 45.0, $month(1)))['pledged']);
     Assert::same((string) $nextFy, (string) $row($officeNext)['plg_FYID']);
     Assert::same('3', (string) $row($officeNext)['plg_fundID']);
+    Assert::same(409, $refusal(fn () => $portal(102)->end($officeNext, $month(1)))->getStatus());
+    Assert::same(400, $refusal(fn () => $portal(102)->update($officeNext, $once(3, 45.0, $month(2))))->getStatus());
+    Assert::same('45.00', $row($officeNext)['plg_amount']);
 
     // A pledge with gifts toward it is ended, not deleted; one without is deleted.
     Assert::same(409, $refusal(fn () => $portal(102)->delete($own['id']))->getStatus());
@@ -197,10 +201,13 @@ try {
     Assert::same(30.0, $dup['given']);
     Assert::false($dup['canEdit']);
 
-    // A pledge with a row the office turned into a payment goes to the office.
+    // A pledge with a row the office turned into a payment counts only its pledge and goes to the office.
     $insert("(20, 102, $nextFy, '$nextYear', 12, 'Once', 'Pledge', 1, 0, 'mixed'), (20, 102, $nextFy, '$nextYear', 5, 'Once', 'Payment', 2, 0, 'mixed')");
-    Assert::same(409, $refusal(fn () => $portal(102)->end($firstOf('mixed'), $nextYear))->getStatus());
-    Assert::same('Pledge', $row($firstOf('mixed'))['plg_PledgeOrPayment']);
+    $mixed = $cardFor($portal(102)->cards(), $firstOf('mixed'));
+    Assert::same(12.0, $mixed['pledged']);
+    Assert::false($mixed['canEdit']);
+    Assert::same(403, $refusal(fn () => $portal(102)->update($firstOf('mixed'), $once(1, 12.0, $nextYear)))->getStatus());
+    Assert::same('1', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = 'mixed' AND plg_PledgeOrPayment = 'Payment'")->fetchColumn());
     $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'mixed'");
 
     // The checks under the locks see what another request committed after this transaction's first read.
@@ -218,12 +225,32 @@ try {
     $con->rollBack();
     Assert::same('5.00', $row($spare['id'])['plg_amount']);
 
-    // A card shows only the rows its viewer may see.
-    $insert("(10, NULL, $nextFy, '$nextYear', 40, 'Once', 'Pledge', 1, 0, 'office-mix'), (20, 201, $nextFy, '$nextYear', 50, 'Once', 'Pledge', 2, 0, 'office-mix')");
+    // A group the office split between owners shows each viewer their own row and line, and nobody can change it.
+    $insert("(10, NULL, $nextFy, '$nextYear', 40, 'Once', 'Pledge', 2, 0, 'office-mix'), (20, 201, $nextFy, '$nextYear', 50, 'Once', 'Pledge', 2, 0, 'office-mix')");
     $annMix = $cardFor($portal(101)->cards(), $firstOf('office-mix'));
-    Assert::same([1], array_column($annMix['lines'], 'fundId'));
+    Assert::same([2], array_column($annMix['lines'], 'fundId'));
     Assert::same(40.0, $annMix['pledged']);
     Assert::same('Smith', $annMix['ownerName']);
+    Assert::false($annMix['canEdit']);
+    $calRow = (int) $db->query("SELECT MAX(plg_plgID) FROM pledge_plg WHERE plg_GroupKey = 'office-mix'")->fetchColumn();
+    $calMix = $cardFor($portal(201)->cards(), $calRow);
+    Assert::same(50.0, $calMix['pledged']);
+    Assert::false($calMix['canEdit']);
+    Assert::same(403, $refusal(fn () => $portal(101)->update($firstOf('office-mix'), ['owner' => PortalPledgeService::OWNER_HOUSEHOLD] + $once(2, 40.0, $nextYear)))->getStatus());
+    Assert::same('2', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = 'office-mix'")->fetchColumn());
+
+    // A schedule this page cannot count stays with the office, even with an amount per gift.
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_installment_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 201, $nextFy, '$nextYear', 120, 10, 'Other', 'Pledge', 3, 0, 'office-other')");
+    Assert::false($cardFor($portal(201)->cards(), $firstOf('office-other'))['canEdit']);
+
+    // An edit keeps every fund that gifts count toward.
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey IN ('{$groupOf($spare['id'])}', 'mixed')");
+    $both = static fn (array $funds): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Monthly', 'start' => $nextYear, 'end' => null, 'funds' => $funds];
+    $twoFunds = $portal(102)->create($both([['fund' => 1, 'amount' => 10.0], ['fund' => 2, 'amount' => 10.0]]));
+    Assert::same(409, $refusal(fn () => $portal(102)->update($twoFunds['id'], $both([['fund' => 1, 'amount' => 10.0]])))->getStatus());
+    Assert::same('2', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = '{$groupOf($twoFunds['id'])}'")->fetchColumn());
+    Assert::same([2], array_column($portal(102)->update($twoFunds['id'], $both([['fund' => 2, 'amount' => 10.0]]))['lines'], 'fundId'));
 } finally {
     if (isset($con) && $con->inTransaction()) {
         $con->rollBack();
