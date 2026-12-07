@@ -1,7 +1,5 @@
 /// <reference types="cypress" />
 
-import { inOwnCookieJar } from "../../../support/cookie-jar";
-
 // Seed: Rhonda Diaz (44) is in the Diaz family (9).
 describe("Treasurer records who in a family gave", () => {
     const createdKeys = [];
@@ -150,8 +148,19 @@ describe("Treasurer records who in a family gave", () => {
                     cy.get("#familyId").select("1", { force: true });
                     cy.get("button[name='PersonSubmit']").click();
 
-                    inOwnCookieJar(() =>
-                        cy.makePrivateAdminAPICall("POST", `/api/payments/person/${personId}/family-change`, { fromFamilyId: 9, toFamilyId: 2 }, 409),
+                    // The browser session with its CSRF token: swapping cookie jars while the
+                    // person page still loads lets a late response replace the restored session.
+                    cy.sessionCsrfToken().then((csrfToken) =>
+                        cy
+                            .request({
+                                method: "POST",
+                                url: `/api/payments/person/${personId}/family-change`,
+                                body: { fromFamilyId: 9, toFamilyId: 2 },
+                                headers: { "X-CSRF-Token": csrfToken },
+                                failOnStatusCode: false,
+                            })
+                            .its("status")
+                            .should("eq", 409),
                     );
                     groupOf(key).should("include", { personId, familyId: 9 });
                     cy.request({
