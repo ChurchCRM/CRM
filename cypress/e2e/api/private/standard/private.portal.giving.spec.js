@@ -91,9 +91,11 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
     });
 
     it("lets the head of household pledge for the household to several funds, once per fund and year", () => {
+        let fyLabel;
         portalLogin(HOH);
         cy.request(API).its("body").should("deep.include", { canPledgeForHousehold: true });
         send("POST", API, pledge({ owner: "household", funds: [line(fundA.id, 50), line(fundB.id, 10)] }), 201).then(({ pledge: card }) => {
+            fyLabel = card.fyLabel;
             expect(card).to.include({ owner: "household", schedule: "Monthly", start: today, given: 0, canEdit: true });
             expect(card.lines.map((l) => [l.fundName, l.amountPerGift])).to.deep.equal([
                 [fundA.name, 50],
@@ -104,7 +106,9 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
         });
         send("POST", API, pledge({ owner: "household", funds: [line(fundB.id, 20)] }), 409)
             .its("message")
-            .should("eq", `You already have a pledge for ${fundB.name} this year. Edit that pledge instead.`);
+            .then((message) => {
+                expect(message).to.eq(`You already have a pledge for ${fundB.name} in the fiscal year ${fyLabel}. Edit that pledge instead.`);
+            });
         send("POST", API, pledge({ funds: [line(fundA.id, 5), line(fundA.id, 6)] }), 400).its("message").should("eq", "Choose each fund once.");
     });
 
