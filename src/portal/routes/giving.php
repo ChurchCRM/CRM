@@ -123,7 +123,7 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $family = $actor->getFamily();
     $isHousehold = PortalSelfService::isAdultOf($family, $actor);
-    $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $family->getId(), 'DateStart' => $period['startDate'], 'DateEnd' => $period['endDate']]);
+    $criteria = ['dateStart' => $period['startDate'], 'dateEnd' => $period['endDate']] + GivingStatementService::criteriaFromQuery(['familyId' => $family->getId()]);
 
     // A pledge row has no donor. Only a household adult receives the family's gifts.
     $statements = $isHousehold

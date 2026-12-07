@@ -99,12 +99,11 @@ final class PortalGivingHistoryService
     public function statement(int $year): ?array
     {
         $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
-        $criteria = GivingStatementService::criteriaFromQuery([
-            'familyId'  => $this->scope->familyId ?? 0,
-            'DateStart' => $period['startDate'],
-            'DateEnd'   => $period['endDate'],
-        ]);
-        $criteria['personId'] = $this->scope->personId;
+        $criteria = [
+            'dateStart' => $period['startDate'],
+            'dateEnd'   => $period['endDate'],
+            'personId'  => $this->scope->personId,
+        ] + GivingStatementService::criteriaFromQuery(['familyId' => $this->scope->familyId ?? 0]);
         $own = 'person-' . $this->scope->personId;
         $keys = [$own];
         if ($this->receivesHouseholdStatement()) {
