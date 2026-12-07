@@ -557,9 +557,9 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // Hosted installs are reachable before anyone signs in, so the well-known default password must not be live.
+            // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && $adminPassword !== '') {
+            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 $admin->setNeedPasswordChange(false);

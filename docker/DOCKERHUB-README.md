@@ -33,7 +33,7 @@ Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/insta
 - Hosting platforms can skip the setup wizard: set `CHURCHCRM_DB_HOST`, `CHURCHCRM_DB_NAME`, `CHURCHCRM_DB_USER`, `CHURCHCRM_DB_PASSWORD` and `CHURCHCRM_URL` (optional `CHURCHCRM_DB_PORT`), and the Apache image writes `Include/Config.php` from them on every start, for an install at the site root.
 - `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
 - The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
-- `CHURCHCRM_ADMIN_PASSWORD`, when set before the first start, becomes the password of the `Admin` account the installer creates, replacing the default `changeme`.
+- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the default `changeme` that the setup and reset screens show.
 
 ## Links
 
