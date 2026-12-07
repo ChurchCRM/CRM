@@ -1,283 +1,206 @@
 {
-  "A family ID from another system matches only when it is stored as the External Family ID.": [
-    "src/admin/views/finance-import.php:156"
+  "{{given}} of {{pledged}} given": [
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:11",
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:18",
+    "src/ChurchCRM/Dashboard/EventsMenuItems.php:35"
   ],
-  "A one-time pledge has no later gifts to end. Change or delete it instead.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:194"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": [
+    "webpack/portal/portal-giving.ts:194"
   ],
-  "A short walk through the menu.": [
-    "src/Include/themes/default/templates/profile/index.html.twig:99",
-    "src/account/views/account.php:223"
+  "%1$s pledged, %2$s given": [
+    "src/ChurchCRM/Portal/PortalPledgeService.php:702",
+    "src/ChurchCRM/Portal/PortalPledgeService.php:707",
+    "src/ChurchCRM/Service/GivingByPersonService.php:13"
   ],
-  "Also Matches": [
-    "src/admin/views/finance-import.php:218"
+  "%1$s: %2$s removed": [
+    "src/ChurchCRM/Authentication/AuthenticationProviders/LocalAuthentication.php:119",
+    "src/ChurchCRM/Backup/RestoreJob.php:200",
+    "src/ChurchCRM/Backup/RestoreJob.php:203"
   ],
-  "Birthdays, anniversaries and church events on one calendar.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:96"
+  "%s household": [
+    "src/ChurchCRM/Portal/Auth/DemoMemberSignIn.php:65",
+    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:24",
+    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:32"
   ],
-  "Both": [
-    "src/ChurchCRM/Portal/PortalAccountPages.php:122",
-    "src/ChurchCRM/Portal/PortalSelfService.php:88",
-    "src/ChurchCRM/Portal/PortalTwig.php:54"
+  "Add a pledge": [
+    "src/Include/themes/default/templates/giving/index.html.twig:25",
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:9",
+    "src/api/routes/portal/portal-giving.php:71"
   ],
-  "Bring your data over": [
-    "src/ChurchCRM/Portal/PortalExtension.php:262",
-    "src/Include/partials/first-walk.php:65"
+  "Add another fund": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:29"
   ],
-  "Choose a family the person has left.": [
-    "src/api/routes/finance/finance-payments.php:284"
+  "Amount per gift": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:20",
+    "src/api/routes/portal/portal-giving.php:77"
   ],
-  "Choose a fund the church offers.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:313",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:499"
+  "Contact the church office to make a pledge.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:30"
   ],
-  "Choose each fund once.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:308"
+  "Delete this pledge?": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:94"
   ],
-  "Choose how often you will give.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:267"
+  "End": [
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:165",
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:181",
+    "src/ChurchCRM/Authentication/AuthenticationManager.php:387"
   ],
-  "Choose who the pledge is from.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:147"
+  "End date (optional)": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:53"
   ],
-  "Church events and when they happen.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:136"
+  "End pledge": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:83"
   ],
-  "Classes, their teachers and students, and class attendance.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:99"
+  "End this pledge": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:73"
   ],
-  "Contact the church office to change this pledge": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:293",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:346",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:442"
+  "Funds and amount per gift": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:11"
   ],
-  "Email and text messages to the people in your church.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:100"
+  "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports.": [
+    "src/finance/views/reports/giving-by-person.php:46"
   ],
-  "Enter an amount per gift between 0.01 and 999,999.99.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:302"
-  ],
-  "Enter the start date as YYYY-MM-DD.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:271"
-  ],
-  "Every person and family, with their contact details, notes and history in one place.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:97"
-  ],
-  "Finish": [
-    "src/ChurchCRM/Backup/BackupJob.php:121",
-    "src/ChurchCRM/Backup/BackupJob.php:168",
-    "src/ChurchCRM/Backup/RestoreJob.php:133"
-  ],
-  "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.": [
-    "src/admin/views/csv-import.php:328"
-  ],
-  "Fundraisers, their donated items, buyers and statements.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:104"
-  ],
-  "Gifts and pledges from this year are still with the {{family}} family: {{total}}": [
-    "webpack/people/person-giving-card.js:28"
-  ],
-  "Gifts have been given toward a fund you removed. Keep that fund on the pledge.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:170"
-  ],
-  "Gifts have been given toward this pledge. End it instead.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:220"
-  ],
-  "Gifts moved": [
-    "webpack/people/person-giving-card.js:45"
-  ],
-  "Given by": [
+  "Given": [
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
-    "src/ChurchCRM/Service/PortalPermissionsService.php:244"
+    "src/ChurchCRM/Portal/PortalPledgeService.php:364"
   ],
-  "Giving, pledges, deposits and statements.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:103"
+  "Given by changed": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:49"
   ],
-  "Help us choose what's next": [
-    "src/v2/templates/root/community-feedback.php:41",
-    "src/v2/templates/root/community-feedback.php:55"
+  "Given toward this pledge": [
+    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:60"
   ],
-  "Household": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:45",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:711",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:713"
+  "Giver deleted": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:52"
   ],
-  "Household YTD Paid": [
-    "src/people/views/person-view.php:829"
+  "Giving": [
+    "src/ChurchCRM/Config/Menu/Menu.php:458",
+    "src/ChurchCRM/Emails/GivingStatementEmail.php:8",
+    "src/ChurchCRM/Emails/GivingStatementEmail.php:16"
   ],
-  "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own.": [
-    "src/finance/routes/statements.php:41"
+  "Giving by Person": [
+    "src/ChurchCRM/Service/GivingByPersonService.php:13",
+    "src/finance/routes/giving-by-person.php:18",
+    "src/finance/routes/giving-by-person.php:22"
   ],
-  "Matched By": [
-    "src/admin/views/finance-import.php:218",
-    "src/admin/views/finance-import.php:248"
+  "Giving is not available in the Member Portal.": [
+    "src/api/routes/portal/portal-giving.php:193"
   ],
-  "Ministry teams, volunteer positions and serving schedules.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:102"
+  "Hide gifts": [
+    "webpack/portal/portal-giving.ts:382"
   ],
-  "More from your church.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:147"
+  "History": [
+    "src/ChurchCRM/Portal/PortalNav.php:16",
+    "src/ChurchCRM/Service/AttendanceService.php:154",
+    "src/ChurchCRM/Service/DemoDataService.php:1565"
   ],
-  "Move them to {{family}}": [
-    "webpack/ministries/ministry.ts:601",
-    "webpack/people/person-giving-card.js:35"
+  "Moved to the giver's new family": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:51"
   ],
-  "No giver chosen: this gift will be anonymous.": [
-    "src/finance/views/pledges/editor.php:108"
+  "Moved with a family merge": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:50"
   ],
-  "Only the head of household can pledge for the household.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:150",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:448"
+  "My Pledges": [
+    "src/Include/themes/default/templates/giving/index.html.twig:19",
+    "src/portal/routes/giving.php:82"
   ],
-  "Only the person who made this pledge can change it.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:439",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:714"
+  "No family": [
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:326",
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:343",
+    "src/ChurchCRM/Service/FundContributorsService.php:268"
   ],
-  "Pages added by a plugin on this system.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:116"
+  "No gifts recorded toward this pledge yet.": [
+    "webpack/portal/portal-giving.ts:367"
   ],
-  "People and families in the church directory.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:139"
+  "No pledges yet.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:39"
   ],
-  "Pledge not found": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:432",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:454",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:509"
+  "Nothing has been given toward it yet. This cannot be undone.": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:95"
   ],
-  "Quick tour": [
-    "src/Include/Header.php:347",
-    "src/Include/partials/first-walk.php:40"
+  "Nothing is credited to a person in this fiscal year.": [
+    "src/finance/views/reports/giving-by-person.php:54"
   ],
-  "Read the user guide": [
-    "src/Include/partials/first-walk.php:71"
+  "Our household": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:37"
   ],
-  "Reopen this tour any time from the Help menu.": [
-    "src/Include/partials/first-walk.php:72"
+  "Per gift": [
+    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:42"
   ],
-  "Search by family or person name": [
-    "src/finance/views/pledges/editor.php:51"
+  "Pledge again for %s": [
+    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:92"
   ],
-  "Search by family, person or envelope #": [
-    "src/finance/views/pledges/editor.php:51"
+  "Pledge as": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:143",
+    "src/ChurchCRM/model/ChurchCRM/Pledge.php:5",
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:35"
   ],
-  "See the work": [
-    "src/v2/templates/root/community-feedback.php:57"
+  "Pledge deleted": [
+    "webpack/portal/portal-giving.ts:321"
   ],
-  "Selected for build": [
-    "src/v2/templates/root/community-feedback.php:24",
-    "src/v2/templates/root/community-feedback.php:56"
+  "Pledge ended": [
+    "webpack/portal/portal-giving.ts:291"
   ],
-  "Services and events, attendance and check-in.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:101"
+  "Pledge for the household": [
+    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:53"
   ],
-  "Settings, users, imports and the tools that run the system.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:106"
+  "Pledge saved": [
+    "webpack/portal/portal-giving.ts:219"
   ],
-  "Show Given by in pledge and payment entry": [
-    "src/admin/routes/finance.php:63"
+  "Pledges cannot be changed while you are signed in as another person.": [
+    "src/api/routes/portal/portal-giving.php:196"
   ],
-  "Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family.": [
-    "src/ChurchCRM/dto/SystemConfig.php:176"
+  "Pledges this year": [
+    "src/people/views/person-view.php:838"
   ],
-  "Show me": [
-    "src/ChurchCRM/Portal/PortalExtension.php:253",
-    "src/Include/partials/first-walk.php:54",
-    "src/Include/themes/default/templates/partials/first-walk.html.twig:26"
+  "Pledges you make are also visible to your head of household.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:33"
   ],
-  "Show the tour again": [
-    "src/Include/themes/default/templates/profile/index.html.twig:102",
-    "src/account/views/account.php:227"
+  "Record my pledges": [
+    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:52"
   ],
-  "Skip tour": [
-    "src/Include/partials/first-walk.php:75"
+  "Recorded": [
+    "src/ChurchCRM/Service/DemoGivingService.php:154",
+    "src/ChurchCRM/Service/DemoGivingService.php:178",
+    "src/ChurchCRM/Service/PersonDeletionService.php:102"
   ],
-  "Small groups, classes and teams: who is in them and who leads them.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:98"
+  "See the pledges and gifts recorded to the whole family, and pledge for it.": [
+    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:53"
   ],
-  "Start your own install": [
-    "src/ChurchCRM/Portal/PortalExtension.php:261",
-    "src/Include/partials/first-walk.php:64"
+  "See their pledges and the gifts toward them, and record, change or end a pledge.": [
+    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:52"
   ],
-  "Statements go to": [
-    "src/finance/routes/statements.php:28"
+  "Show gifts": [
+    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:87",
+    "webpack/portal/portal-giving.ts:358"
   ],
-  "Teacher Rows Skipped": [
-    "src/admin/views/csv-import.php:189",
-    "src/admin/views/csv-import.php:368"
+  "Show giving": [
+    "src/ChurchCRM/Service/PortalGrantService.php:393",
+    "webpack/admin-member-portal.ts:328"
   ],
-  "The end date must be on or after the start date and no later than the fiscal year's end.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:286"
+  "Show pledges on the Giving page, where members record and follow them. Needs the Finance module.": [
+    "webpack/admin-member-portal.ts:329"
   ],
-  "The giving history of your family.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:140"
+  "Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.": [
+    "src/ChurchCRM/dto/SystemConfig.php:251"
   ],
-  "The lists and summaries you print and share.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:105"
+  "Something went wrong. Please try again.": [
+    "webpack/portal/portal-giving.ts:100"
   ],
-  "The members of your family and their contact details.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:141"
+  "What each person pledged and gave, by fund, for a fiscal year.": [
+    "src/finance/routes/giving-by-person.php:19"
   ],
-  "The start date must be in the pledge's fiscal year.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:276"
+  "What each person pledged and gave, by fund: top contributors and pledge progress per person.": [
+    "src/finance/views/reports.php:42"
   ],
-  "The start date must be in this fiscal year or the next.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:279"
+  "What you have given stays. The pledge shrinks to the gifts scheduled up to the end date.": [
+    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:74"
   ],
-  "The teachers of these classes are managed in Ministries. These rows add no membership.": [
-    "src/admin/views/csv-import.php:190",
-    "src/admin/views/csv-import.php:369"
+  "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": [
+    "src/ChurchCRM/Portal/PortalPledgeService.php:482"
   ],
-  "The teams you lead, their members and schedules.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:138"
-  ],
-  "The welcome tour belongs to a member sign-in.": [
-    "src/api/routes/portal/portal-me.php:502"
-  ],
-  "The year's total cannot be more than 999,999.99.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:305"
-  ],
-  "These values are the External Family ID of one family and the envelope number or name of another. Check that each gift goes to the intended family.": [
-    "src/admin/views/finance-import.php:214"
-  ],
-  "This fiscal year has ended.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:718"
-  ],
-  "Welcome to your church account": [
-    "src/Include/themes/default/templates/partials/first-walk.html.twig:16"
-  ],
-  "Welcome tour": [
-    "src/ChurchCRM/Service/FirstWalkService.php:49",
-    "src/Include/themes/default/templates/profile/index.html.twig:97",
-    "src/account/views/account.php:219"
-  ],
-  "What we are building comes first. Ideas that still need a vote are under that.": [
-    "src/v2/routes/root.php:60"
-  ],
-  "When you are serving, and where help is needed.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:137"
-  ],
-  "Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.": [
-    "src/ChurchCRM/dto/SystemConfig.php:200"
-  ],
-  "You already have a pledge for %s this year. Edit that pledge instead.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:481"
-  ],
-  "Your church at a glance: counts, upcoming events and recent activity.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:95"
-  ],
-  "Your own name, contact details and photo.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:142"
-  ],
-  "Your pledges just changed. Reload the page and try again.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:395"
-  ],
-  "Your progress was not saved. Try again.": [
-    "src/Include/Header.php:345",
-    "src/Include/partials/first-walk.php:38",
-    "src/Include/themes/default/templates/partials/first-walk.html.twig:10"
-  ],
-  "Your starting page, with what is coming up for you.": [
-    "src/ChurchCRM/Service/FirstWalkService.php:135"
+  "Your pledges: what you plan to give, and what you have given toward it.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:20"
   ]
 }
