@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { absoluteUrl, stripBasePath } from "../../../support/urls";
 
 // Members sign in by emailed code. In the Campbell family (1) Alice (901) is head of
 // household and Darren (4) is another relative. The gifts use a fund the spec creates.
@@ -15,7 +16,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         cy.clearCookies();
         cy.signInAsMember(personId);
     };
-    const recordPayment = (giver, amount) =>
+    const recordPayment = (giver, amount, date = today) =>
         cy
             .makePrivateAdminAPICall(
                 "POST",
@@ -23,13 +24,27 @@ describe("Member follows their giving history in the Member Portal", () => {
                 {
                     type: "Payment",
                     iMethod: "CASH",
-                    Date: today,
+                    Date: date,
                     FundSplit: JSON.stringify([{ FundID: String(fund.id), Amount: amount, NonDeductible: 0, Comment: "" }]),
                     ...giver,
                 },
                 200,
             )
             .then(({ body }) => createdKeys.push(body.groupKey));
+    const moveToFamily = (personId, familyId) => {
+        cy.setupAdminSession();
+        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.get("#familyId").select(String(familyId), { force: true });
+        cy.get("button[name='PersonSubmit']").click();
+        cy.location("pathname").should("include", `/people/view/${personId}`);
+    };
+    const statementText = () =>
+        cy
+            .get('[data-cy="history-statement"]')
+            .should("have.attr", "href")
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
+            .then((response) => pdfText(response.body))
+            .then((lines) => lines.join(" "));
     const historyRows = () => cy.get('[data-cy="giving-history"] tbody tr').filter(`:contains("${fund.name}")`);
 
     before(() => {
@@ -48,6 +63,7 @@ describe("Member follows their giving history in the Member Portal", () => {
     });
 
     after(() => {
+        moveToFamily(4, 1);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
@@ -80,7 +96,7 @@ describe("Member follows their giving history in the Member Portal", () => {
             .should("have.attr", "href")
             .then((href) => {
                 expect(href).to.match(/\/portal\/giving\/\d{4}\/statement$/);
-                cy.request({ url: href, encoding: "binary" }).then((response) => {
+                cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }).then((response) => {
                     expect(response.headers["content-type"]).to.include("application/pdf");
                 });
             });
@@ -95,12 +111,38 @@ describe("Member follows their giving history in the Member Portal", () => {
         cy.get('[data-cy="history-statement"]').should("not.exist");
         cy.get('[data-cy="household-statement"]')
             .should("have.attr", "href")
-            .then((href) => cy.request({ url: href, encoding: "binary" }))
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
             .then((response) => pdfText(response.body))
             .then((lines) => {
                 expect(lines, "household statement").to.include("Giving Statement");
                 expect(lines.join(" ")).to.contain("40.00").and.contain("12.00");
             });
+    });
+
+    it("downloads the statement for a later fiscal year that has a gift", () => {
+        const later = new Date(`${today}T12:00:00`);
+        later.setFullYear(later.getFullYear() + 1);
+        recordPayment({ PersonID: 4 }, 7, later.toISOString().slice(0, 10));
+        loginAs(4);
+        cy.visit("/portal/giving");
+        cy.get("#history-year option")
+            .first()
+            .invoke("val")
+            .then((year) => {
+                cy.visit(`/portal/giving?year=${year}`);
+                historyRows().should("have.length", 1).and("contain", "7.00");
+                statementText().should("contain", "7.00").and("not.contain", "12.00");
+            });
+    });
+
+    it("keeps a gift on the member's own statement after they move to another family", () => {
+        recordPayment({ PersonID: 4 }, 9);
+        moveToFamily(4, 9);
+        loginAs(4);
+        cy.visit("/portal/giving");
+        historyRows().filter(':contains("9.00")').should("have.length", 1);
+        statementText().should("contain", "9.00").and("contain", "12.00");
+        moveToFamily(4, 1);
     });
 
     it("has no history while Giving is off", () => {

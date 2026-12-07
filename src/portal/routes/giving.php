@@ -222,8 +222,11 @@ $group->get('/giving/pledges', function (Request $request, Response $response) u
 
 // GET /portal/giving/{year}/statement — the member's statement for the year as a PDF,
 // or a giving summary of their own gifts when sGivingStatementMode gives them none.
-$group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Response $response, array $args) use ($portalGivingActor): Response {
+$group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Response $response, array $args) use ($portalGivingActor, $portalGivingTabs): Response {
     $actor = $portalGivingActor($request);
+    if (!$portalGivingTabs($actor)) {
+        throw new HttpNotFoundException($request);
+    }
     $year = (int) $args['year'];
     $found = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
     if ($found === null) {

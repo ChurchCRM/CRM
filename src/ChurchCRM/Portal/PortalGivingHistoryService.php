@@ -98,11 +98,18 @@ final class PortalGivingHistoryService
      */
     public function statement(int $year): ?array
     {
-        $criteria = GivingStatementService::criteriaFromQuery(
-            $this->scope->familyId !== null ? ['familyId' => $this->scope->familyId, 'year' => $year] : ['year' => $year]
-        );
+        $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+        $criteria = GivingStatementService::criteriaFromQuery([
+            'familyId'  => $this->scope->familyId ?? 0,
+            'DateStart' => $period['startDate'],
+            'DateEnd'   => $period['endDate'],
+        ]);
+        $criteria['personId'] = $this->scope->personId;
         $own = 'person-' . $this->scope->personId;
-        $keys = $this->scope->household ? ['family-' . $this->scope->familyId, $own] : [$own];
+        $keys = [$own];
+        if ($this->receivesHouseholdStatement()) {
+            $keys[] = 'family-' . $this->scope->familyId;
+        }
 
         $groups = GivingStatementService::paymentsByStatement($criteria);
         foreach ($keys as $key) {
@@ -116,6 +123,20 @@ final class PortalGivingHistoryService
         return isset($groups[$own])
             ? ['groups' => [$own => $groups[$own]], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']]
             : null;
+    }
+
+    /**
+     * The household statement is mailed to the family under household statements, and to
+     * its head of household otherwise.
+     */
+    private function receivesHouseholdStatement(): bool
+    {
+        if (!$this->scope->household) {
+            return false;
+        }
+
+        return GivingStatementService::mode() === GivingStatementService::MODE_HOUSEHOLD
+            || GivingScope::isHeadOfHousehold($this->actor, $this->actor->getFamily());
     }
 
     private function payments(): PledgeQuery

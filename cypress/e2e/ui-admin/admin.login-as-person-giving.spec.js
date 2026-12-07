@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl, stripBasePath } from "../../support/urls";
+
 // Giving during Login as Person (RFC 0004 T21): an administrator with Finance sees the
 // member's pledges, and pledges never change, even where Login as Person may change
 // other things.
@@ -88,9 +90,10 @@ describe("Login as Person: giving", () => {
         cy.get("#login-as-person-banner").should("be.visible");
         cy.get(".portal-tabs").should("not.exist");
         cy.get('[data-cy="giving-history"]').should("not.exist");
+        cy.request({ url: `/portal/giving/${new Date().getFullYear()}/statement`, failOnStatusCode: false }).its("status").should("be.oneOf", [403, 404]);
         cy.get('[data-cy="household-statement"]')
             .should("have.attr", "href")
-            .then((href) => cy.request({ url: href, encoding: "binary" }))
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
             .its("headers.content-type")
             .should("contain", "application/pdf");
 
