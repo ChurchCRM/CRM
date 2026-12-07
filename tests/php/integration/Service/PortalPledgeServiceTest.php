@@ -73,11 +73,25 @@ try {
     Assert::true($ann->household);
     Assert::false($bob->household);
 
-    // One pledge per owner, fund and year.
+    // One pledge per owner, fund and year; the refusal names the fiscal year it is for.
+    $secondPledge = static fn (int $fyId): string => sprintf(
+        'You already have a pledge for General Fund in the fiscal year %s. Edit that pledge instead.',
+        PortalPledgeService::fiscalYear($fyId)['label']
+    );
     $card = $portal(102)->create($monthly(1, 10.0, $month(5)));
     Assert::same(60.0, $card['pledged']);
-    Assert::same(409, $refusal(fn () => $portal(102)->create($monthly(1, 15.0, null)))->getStatus());
+    $second = $refusal(fn () => $portal(102)->create($monthly(1, 15.0, null)));
+    Assert::same(409, $second->getStatus());
+    Assert::same($secondPledge(FiscalYearUtils::getCurrentFiscalYearId()), $second->getMessage());
     Assert::same(1, PledgeQuery::create()->filterByPerId(102)->filterByFundId(1)->count());
+    $nextYearFy = FiscalYearUtils::getCurrentFiscalYearId() + 1;
+    $nextYearStart = FiscalYearUtils::getFiscalYearDatesById($nextYearFy)['startDate'];
+    $nextYearOnce = static fn (float $amount): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $nextYearStart, 'end' => null, 'funds' => [['fund' => 1, 'amount' => $amount]]];
+    $nextYearCard = $portal(102)->create($nextYearOnce(12.0));
+    $secondNextYear = $refusal(fn () => $portal(102)->create($nextYearOnce(14.0)));
+    Assert::same(409, $secondNextYear->getStatus());
+    Assert::same($secondPledge($nextYearFy), $secondNextYear->getMessage());
+    $portal(102)->delete($nextYearCard['id']);
     Assert::true($ann->canSee(PledgeQuery::create()->findPk($card['id'])));
     Assert::false(GivingScope::forPerson($person(201))->canSee(PledgeQuery::create()->findPk($card['id'])));
     Assert::true($bob->canSee(PledgeQuery::create()->findPk($card['id'])));
