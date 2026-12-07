@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:49+0000\n"
+"POT-Creation-Date: 2026-12-07 01:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -932,6 +932,9 @@ msgid "About WebDAV Backups"
 msgstr ""
 
 msgid "Accept"
+msgstr ""
+
+msgid "Accept All Recommendations"
 msgstr ""
 
 msgid "Accepted"
@@ -3553,6 +3556,9 @@ msgstr ""
 msgid "Choose a volunteer first"
 msgstr ""
 
+msgid "Choose an action for row {{row}}"
+msgstr ""
+
 msgid "Choose an event type"
 msgstr ""
 
@@ -5721,6 +5727,9 @@ msgid "Duplicate envelope number"
 msgstr ""
 
 msgid "Duplicate to merge and remove"
+msgstr ""
+
+msgid "Duplicates Found"
 msgstr ""
 
 msgid "Duration"
@@ -9796,6 +9805,9 @@ msgstr ""
 msgid "Kebab-case. Must match the top-level directory name inside the zip and the ID in plugin.json."
 msgstr ""
 
+msgid "Keep Both"
+msgstr ""
+
 msgid "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system."
 msgstr ""
 
@@ -9822,6 +9834,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Kenya"
+msgstr ""
+
+msgid "Kept Both"
 msgstr ""
 
 msgid "Kept record"
@@ -15202,6 +15217,9 @@ msgstr ""
 msgid "Review the plugin files on disk before enabling. Unverified plugins run with the same permissions as approved plugins."
 msgstr ""
 
+msgid "Review the possible duplicates before importing."
+msgstr ""
+
 msgid "Review the request on the volunteer dashboard and approve or reject it."
 msgstr ""
 
@@ -15892,6 +15910,9 @@ msgid "Select a valid deposit."
 msgstr ""
 
 msgid "Select a valid group type."
+msgstr ""
+
+msgid "Select an Action"
 msgstr ""
 
 msgid "Select an event type…"
@@ -18551,6 +18572,9 @@ msgstr ""
 msgid "These links appear in the \"Links\" menu in the navigation sidebar when this plugin is enabled."
 msgstr ""
 
+msgid "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record."
+msgstr ""
+
 msgid "These ministries would like more people. Tell them you are interested and someone will be in touch."
 msgstr ""
 
@@ -19886,6 +19910,9 @@ msgstr ""
 msgid "Update Envelopes"
 msgstr ""
 
+msgid "Update Existing Record"
+msgstr ""
+
 msgid "Update Family Records"
 msgstr ""
 
@@ -20063,6 +20090,9 @@ msgstr ""
 msgid "Use dates within the selected fiscal year. Monthly and quarterly gifts use the first installment day, or the last day of shorter months."
 msgstr ""
 
+msgid "Use existing record (person ID {{id}})"
+msgstr ""
+
 msgid "Use external tools (GPG, 7-Zip) to encrypt backups before storing off-site."
 msgstr ""
 
@@ -20117,6 +20147,9 @@ msgid "Use this key to authenticate API requests. Regenerating will invalidate t
 msgstr ""
 
 msgid "Use your church bylaws to choose the filters, then have authorized church leadership review the list. Matching these filters does not establish voting eligibility. This report does not record eligibility or conduct an election."
+msgstr ""
+
+msgid "Used Existing Record"
 msgstr ""
 
 msgid "Used as the default start time when creating events of this type."
@@ -22156,6 +22189,9 @@ msgid "yr"
 msgstr ""
 
 msgid "yrs"
+msgstr ""
+
+msgid "{{action}} (recommended)"
 msgstr ""
 
 msgid "{{added}} added, {{alreadyMembers}} were already volunteers here"

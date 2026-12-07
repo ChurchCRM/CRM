@@ -1,6 +1,13 @@
 {
+  "{{action}} (recommended)": [
+    "src/plugins/core/external-backup/help.json:26",
+    "webpack/csv-import.js:259"
+  ],
   "A fund allocation does not belong to this payment.": [
     "src/ChurchCRM/Service/PledgeWriter.php:202"
+  ],
+  "Accept All Recommendations": [
+    "src/admin/views/csv-import.php:310"
   ],
   "Ask us for help getting your files on Discord.": [
     "src/admin/views/import-source-guide.php:62"
@@ -12,12 +19,15 @@
     "webpack/common/fc-strict-month.ts:90"
   ],
   "Check the Column Matches": [
-    "src/admin/views/csv-import.php:196",
+    "src/admin/views/csv-import.php:208",
     "src/admin/views/finance-import.php:23"
   ],
   "Check where each column will go in ChurchCRM. You can change any match for this import.": [
-    "src/admin/views/csv-import.php:201",
+    "src/admin/views/csv-import.php:213",
     "src/admin/views/finance-import.php:128"
+  ],
+  "Choose an action for row {{row}}": [
+    "webpack/csv-import.js:246"
   ],
   "Choose who made this pledge.": [
     "src/ChurchCRM/Service/GivingAttributionService.php:59",
@@ -25,6 +35,9 @@
   ],
   "Delete Preset": [
     "webpack/report-presets.ts:208"
+  ],
+  "Duplicates Found": [
+    "src/admin/views/csv-import.php:164"
   ],
   "Each amount must be between %s and %s.": [
     "src/ChurchCRM/Service/PledgeWriter.php:300"
@@ -73,6 +86,12 @@
   "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system.": [
     "src/admin/views/import-source-guide.php:55"
   ],
+  "Keep Both": [
+    "webpack/csv-import.js:257"
+  ],
+  "Kept Both": [
+    "src/admin/views/csv-import.php:168"
+  ],
   "Load": [
     "src/ChurchCRM/Config/ConfigLoader.php:8",
     "src/ChurchCRM/Config/ConfigLoader.php:16",
@@ -120,6 +139,11 @@
   "Preset saved": [
     "webpack/report-presets.ts:197"
   ],
+  "Review the possible duplicates before importing.": [
+    "src/admin/routes/api/import.php:535",
+    "src/admin/routes/api/import.php:545",
+    "src/admin/routes/api/import.php:1140"
+  ],
   "Save Preset": [
     "src/Include/ReportPresets.php:32"
   ],
@@ -135,6 +159,9 @@
   "Select a preset": [
     "src/Include/ReportPresets.php:22"
   ],
+  "Select an Action": [
+    "webpack/csv-import.js:247"
+  ],
   "Spreadsheet or Other System": [
     "src/ChurchCRM/Service/ImportSourceProfiles.php:24"
   ],
@@ -144,6 +171,9 @@
   ],
   "There are no report options to save.": [
     "src/ChurchCRM/Service/ReportPresetService.php:110"
+  ],
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": [
+    "src/admin/views/csv-import.php:309"
   ],
   "This gift is credited to a person. Change who gave it to move it to another family.": [
     "src/ChurchCRM/Service/PledgeWriter.php:354"
@@ -162,6 +192,15 @@
   ],
   "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files.": [
     "src/admin/views/restore.php:63"
+  ],
+  "Update Existing Record": [
+    "webpack/csv-import.js:254"
+  ],
+  "Use existing record (person ID {{id}})": [
+    "webpack/csv-import.js:254"
+  ],
+  "Used Existing Record": [
+    "src/admin/views/csv-import.php:166"
   ],
   "Where Is Your Data Now?": [
     "src/admin/views/import-source-select.php:10"
