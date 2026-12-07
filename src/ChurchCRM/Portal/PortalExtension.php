@@ -9,6 +9,8 @@ use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FirstWalkService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -174,11 +176,12 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     public function getGlobals(): array
     {
         $localeInfo = Bootstrapper::getCurrentLocale();
+        $nav = PortalNav::build($this->activeNavId);
 
         return [
             'church' => $this->getChurch(),
             'member' => $this->getMember(),
-            'nav' => PortalNav::build($this->activeNavId),
+            'nav' => $nav,
             'flash' => $this->takeFlash(),
             'portal' => [
                 'rootPath' => SystemURLs::getRootPath(),
@@ -200,6 +203,10 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
                 // member's own device (member sign-in design §6.3). Reading it
                 // spends it, as `flash` does.
                 'passkeyOffer' => PasskeyService::takeOffer(),
+                // The welcome tour while it runs ({steps, current, total, exits}),
+                // else null; and whether this session may start it again.
+                'firstWalk' => $this->getFirstWalk($nav),
+                'canRestartFirstWalk' => $this->isMemberSession(),
                 // Whether the active theme (or the default it falls back to)
                 // carries these optional files, so the layout can skip a <link>
                 // or <script> that would only 404. Extra fields on an existing
@@ -226,6 +233,38 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
                 ),
             ],
         ];
+    }
+
+    private function isMemberSession(): bool
+    {
+        return PortalContext::principal()?->method->appliesMemberRule() === true;
+    }
+
+    /**
+     * @param list<array{id: string, label: string, url: string, icon: string}> $nav
+     *
+     * @return array{steps: list<array<string, string>>, current: int, total: int, exits: list<array{label: string, url: string}>|null}|null
+     */
+    private function getFirstWalk(array $nav): ?array
+    {
+        if (!$this->isMemberSession()) {
+            return null;
+        }
+        // The template builds each link with url(), so only a page of this install gets "Show me".
+        $root = SystemURLs::getRootPath();
+        $steps = array_map(
+            static fn (array $step): array => $step + ['path' => str_starts_with($step['url'], $root . '/') ? substr($step['url'], strlen($root)) : ''],
+            FirstWalkService::portalSteps($nav)
+        );
+        // A demo install ends on the two ways to a real one.
+        $exits = InstallSetupService::isDemoDataLoaded() ? [
+            ['label' => gettext('Start your own install'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/installation', 'first_walk')],
+            ['label' => gettext('Bring your data over'), 'url' => SystemURLs::attributed('https://docs.churchcrm.io/user-guide/data-import', 'first_walk')],
+        ] : null;
+        $total = count($steps) + ($exits === null ? 0 : 1);
+        $current = FirstWalkService::currentStep(FirstWalkService::stateForPerson(PortalContext::principal()->personId), $total);
+
+        return $current === null ? null : ['steps' => $steps, 'current' => $current, 'total' => $total, 'exits' => $exits];
     }
 
     /**

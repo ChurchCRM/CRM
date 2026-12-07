@@ -235,6 +235,10 @@ describe("API Private Deposit Operations", () => {
     });
 
     describe("Deposit Operations", () => {
+        before(() => {
+            cy.setSystemConfig('bEnableDepositPostedNotification', "false");
+        });
+
         [
             { depositType: "CreditCard", method: "CREDITCARD" },
             { depositType: "BankDraft", method: "BANKDRAFT" },

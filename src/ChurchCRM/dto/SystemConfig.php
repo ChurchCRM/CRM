@@ -173,6 +173,7 @@ class   SystemConfig
             'sTimeZone'                            => new ConfigItem('sTimeZone', 'choice', 'America/New_York', gettext('Time zone'), 'https://www.php.net/manual/en/timezones.php', json_encode(['Choices' => timezone_identifiers_list()])),
             'bForceUppercaseZip'                   => new ConfigItem('bForceUppercaseZip', 'boolean', '0', gettext('Save ZIP/postal codes in uppercase.')),
             'bEnableNonDeductible'                 => new ConfigItem('bEnableNonDeductible', 'boolean', '0', gettext('Allow recording of non-tax-deductible payments in the finance module')),
+            'bFinanceShowGivenBy'                  => new ConfigItem('bFinanceShowGivenBy', 'boolean', '1', gettext('Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family.')),
             'bEnableSelfRegistration'              => new ConfigItem('bEnableSelfRegistration', 'boolean', '0', gettext('Allow visitors to create their own family record via the self-registration page')),
             'sPhoneFormat'                         => new ConfigItem('sPhoneFormat', 'text', '(999) 999-9999'),
             'sPhoneFormatWithExt'                  => new ConfigItem('sPhoneFormatWithExt', 'text', '(999) 999-9999 x99999'),
@@ -196,6 +197,7 @@ class   SystemConfig
             'sChurchPhone'                         => new ConfigItem('sChurchPhone', 'text', '', ''),
             'sChurchEmail'                         => new ConfigItem('sChurchEmail', 'text', '', ''),
             
+            'sGivingStatementMode'                 => new ConfigItem('sGivingStatementMode', 'choice', 'household', gettext('Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.'), '', json_encode(['Choices' => [gettext('Household') . ':household', gettext('Individual') . ':individual', gettext('Both') . ':both']])),
             'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', 'This letter shows our record of your payments for', gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
             'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', 'Thank you for your help in making a difference. We greatly appreciate your gift!', gettext('Thank-you paragraph of the giving statement.'), '', '', false),
             'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
@@ -316,6 +318,7 @@ class   SystemConfig
             'sLastVolunteerTopUpResult'            => new ConfigItem('sLastVolunteerTopUpResult', 'text', '', gettext('Internal: when the volunteer schedules were last topped up and how many occurrences that created. Do not edit manually.')),
             'bEnabledEmail'                        => new ConfigItem('bEnabledEmail', 'boolean', '1', gettext('Enable email sending from ChurchCRM. Required for password reset, notifications, and email links.')),
             'bEnableBirthdayEmails'                => new ConfigItem('bEnableBirthdayEmails', 'boolean', '0', gettext('Automatically send a birthday greeting email to people on their birthday')),
+            'bEnableDepositPostedNotification'     => new ConfigItem('bEnableDepositPostedNotification', 'boolean', '0', gettext('Send an email to the Copy Church Email address when a deposit is closed')),
             'sLastBirthdayEmailRunDate'            => new ConfigItem('sLastBirthdayEmailRunDate', 'text', '', gettext('Internal: last date birthday emails were sent (YYYY-MM-DD). Do not edit manually.')),
             // School grades (#10189). The promotion date's home is Admin → People Settings.
             'iGradePromotionMonth'                 => new ConfigItem('iGradePromotionMonth', 'choice', '0', gettext('The month in which everyone with a grade moves up one grade. Off turns automatic promotion off.'), '', json_encode(self::getGradePromotionMonthChoices())),

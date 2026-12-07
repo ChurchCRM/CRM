@@ -75,6 +75,7 @@ describe("Admin finance CSV import", () => {
         deleteRecords(2, "Rollback Gift");
         deleteRecords(3, "Rollback Gift");
         deleteRecords(2, envelopeFallbackGift);
+        deleteRecords(2, "Overlap changed");
         for (const familyId of externalIdFamilies) {
             deleteRecords(familyId, externalIdGift);
         }
@@ -102,7 +103,9 @@ describe("Admin finance CSV import", () => {
         cy.get('#finance-family-options option[value="4"]').should("have.text", "Ray (Inactive)");
         cy.contains("summary", "Review automatic matches").click();
         cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart").and("not.contain.text", "Inactive");
-        cy.get("#finance-matched tbody tr").eq(1).find("td").last().should("contain.text", "Ray").and("contain.text", "Inactive");
+        cy.get("#finance-matched tbody tr").eq(1).find("td").eq(1).should("contain.text", "Ray").and("contain.text", "Inactive");
+        cy.get("#finance-matched tbody tr").eq(0).find("td").last().should("have.text", "Envelope Number");
+        cy.get("#finance-matched tbody tr").eq(1).find("td").last().should("have.text", "Family Name");
         submit("skip-unmatched");
         cy.get("#finance-fund-1").select("create");
         submit();
@@ -242,9 +245,15 @@ describe("Admin finance CSV import", () => {
 
                 cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
                 cy.get("#finance-unmatched").should("contain.text", caseSensitiveId.toLowerCase());
+                cy.get("#finance-overlaps tbody tr")
+                    .should("have.length", 1)
+                    .and("contain.text", "External ID Giving Family")
+                    .and("contain.text", "External Family ID")
+                    .and("contain.text", `Hart (2): Envelope Number`)
+                    .and("contain.text", `${externalId} (${nameFamily}): Family Name`);
+                cy.get('#finance-overlaps input[name="family[2]"]').should("have.value", String(externalIdFamily));
                 cy.contains("summary", "Review automatic matches").click();
-                cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "External ID Giving Family");
-                cy.get("#finance-matched tbody tr").eq(1).should("contain.text", "Hart");
+                cy.get("#finance-matched tbody tr").should("have.length", 1).and("contain.text", "Hart").and("contain.text", "Envelope Number");
                 submit("skip-unmatched");
                 submit();
                 submit("commit");
@@ -257,5 +266,94 @@ describe("Admin finance CSV import", () => {
                 readRecords(nameFamily, externalIdGift).should("be.empty");
             });
         });
+    });
+
+    it("lets the treasurer change or skip an overlapping match", () => {
+        const changed = "Overlap changed";
+        const skipped = "Overlap skipped";
+        createFamily("Overlap External Family", "9600").then((externalIdFamily) => {
+            cy.visit(path);
+            cy.get('input[name="mode"][value="Payment"]').check();
+            submit();
+            cy.get("#finance-import-file").selectFile({
+                contents: Cypress.Buffer.from([
+                    "External Family ID,Date,Amount,Fund,Note",
+                    `9600,2022-08-01,11,General Fund,${changed}`,
+                    `9600,2022-08-02,12,General Fund,${skipped}`,
+                ].join("\n")),
+                fileName: "finance-export.csv",
+                mimeType: "text/csv",
+            }, { force: true });
+            submit();
+            cy.get("#finance-help-family").should("contain.text", "only when it is stored as the External Family ID");
+            submit();
+
+            cy.get("#finance-overlaps tbody tr").should("have.length", 2);
+            cy.get('input[name="family[2]"]').clear().type("2");
+            cy.get('input[name="family[3]"]').clear().type("skip");
+            submit();
+            cy.get("#finance-fund-0").select("1");
+            submit();
+            count("imported", 1);
+            count("skipped", 1);
+            submit("commit");
+            count("imported", 1);
+
+            readRecords(2, changed).should("have.length", 1);
+            readRecords(externalIdFamily, changed).should("be.empty");
+            readRecords(externalIdFamily, skipped).should("be.empty");
+            readRecords(2, skipped).should("be.empty");
+        });
+    });
+
+    it("keeps a value shared by two External Family IDs in review", () => {
+        const sharedId = `Shared-${Date.now()}`;
+        createFamily("Shared ID Family One", sharedId);
+        createFamily("Shared ID Family Two", sharedId).then(() => {
+            cy.visit(path);
+            upload(["External Family ID,Date,Amount,Fund", `${sharedId},2022-08-03,13,General Fund`].join("\n"));
+            submit();
+
+            cy.get("#finance-family-counts").should("have.text", "0 matched, 1 to review");
+            cy.get("#finance-unmatched").should("contain.text", sharedId);
+            cy.get("#finance-matched").should("not.exist");
+            submit();
+            cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
+            submit("cancel");
+        });
+    });
+
+    it("keeps an explicit skip when the overlapping envelope changes", () => {
+        cy.setFamilyEnvelope(2, 9601);
+        cy.setupAdminSession();
+        createFamily("Refresh External Family", "9601");
+        cy.visit(path);
+        upload([
+            "External Family ID,Date,Amount,Fund",
+            "9601,2022-08-04,13,General Fund",
+        ].join("\n"));
+        submit();
+        cy.get('#finance-overlaps input[name="family[2]"]').clear().type("skip");
+
+        cy.request("/finance/envelopes").then(({ body }) => {
+            cy.request({
+                method: "POST",
+                url: "/finance/envelopes",
+                form: true,
+                body: {
+                    csrf_token: body.match(/name="csrf_token" value="([^"]+)"/)[1],
+                    action: "save",
+                    "envelopes[2]": "0",
+                },
+            });
+        });
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "Family matches changed");
+        cy.get('#finance-unmatched input[name="family[2]"]').should("have.value", "skip");
+        submit();
+        submit();
+        count("imported", 0);
+        count("skipped", 1);
+        submit("cancel");
     });
 });

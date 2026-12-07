@@ -31,36 +31,65 @@ window.CRM.onLocalesReady(() => {
     }
   }
 
-  // ---- Family TomSelect ----
+  // ---- Giver: a family (the whole household), a person (their family follows), or no one ----
+  const SHOW_GIVEN_BY = window.CRM.pledgeEditor.showGivenBy;
+  const familyIdEl = document.getElementById("FamilyID");
+  const anonymousNoteEl = document.getElementById("anonymousGiverNote");
+  let personId = null;
+
+  function setGiver(value) {
+    const [type, id] = String(value || "").split(":");
+    const numericId = parseInt(id, 10) || null;
+    familyIdEl.value = type === "family" && numericId ? String(numericId) : "";
+    personId = type === "person" ? numericId : null;
+    anonymousNoteEl?.classList.toggle("d-none", Boolean(numericId));
+  }
+
   const familyNameEl = document.getElementById("FamilyName");
   let latestQuery = "";
   if (familyNameEl && !familyNameEl.tomselect) {
+    if (familyNameEl.value.startsWith("person:")) setGiver(familyNameEl.value);
+
     new TomSelect(familyNameEl, {
       valueField: "id",
       labelField: "text",
       searchField: [],
+      optgroupField: "type",
+      optgroups: [
+        { value: "family", label: i18next.t("Families") },
+        { value: "person", label: i18next.t("People") },
+      ],
       load: function (query, callback) {
         this.clearOptions();
         latestQuery = query;
         if (query.length < 2 && !/^\d+$/.test(query)) return callback();
-        fetch(ROOT + "/api/families/search/" + encodeURIComponent(query))
+        fetch(`${ROOT}/api/payments/givers/search/${encodeURIComponent(query)}`)
           .then((res) => res.json())
           .then((data) => {
             if (query !== latestQuery) return callback();
-            var families = data && data.Families ? data.Families : [];
-            callback(families.map((obj) => ({ id: String(obj.Id), text: obj.displayName })));
+            callback(
+              (data.givers || []).map((giver) => ({
+                id: giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`,
+                type: giver.type,
+                text: giver.text,
+              })),
+            );
           })
           .catch(() => {
             callback();
           });
       },
-      onChange: (value) => {
-        document.getElementById("FamilyID").value = value;
-      },
+      onChange: setGiver,
     });
     if (!GROUP_KEY && !familyNameEl.value) {
       familyNameEl.tomselect.focus();
     }
+  }
+
+  function givenBy() {
+    if (SHOW_GIVEN_BY && personId) return { FamilyID: null, PersonID: personId };
+    const familyId = parseInt(familyIdEl.value, 10) || null;
+    return SHOW_GIVEN_BY ? { FamilyID: familyId, PersonID: null } : { FamilyID: familyId };
   }
 
   const basisEl = document.getElementById("AmountBasis");
@@ -245,7 +274,6 @@ window.CRM.onLocalesReady(() => {
 
   // ---- Collect form data for API submission ----
   function collectPayload() {
-    const familyId = parseInt(document.getElementById("FamilyID").value, 10);
     const date = document.getElementById("Date").value;
     const fyid = parseInt(fyEl ? fyEl.value : "0", 10);
     const methodEl2 = document.getElementById("Method");
@@ -301,12 +329,9 @@ window.CRM.onLocalesReady(() => {
       }
       if (amount > 0) hasAmount = true;
 
-      fundSplit.push({
-        FundID: fundId,
-        Amount: amount,
-        NonDeductible: nd,
-        Comment: comment,
-      });
+      // A row keeps its saved id only while it still points at the fund it was saved with; 0 asks for a new row.
+      const id = row.dataset.rowId && row.dataset.fundId === fundId ? Number(row.dataset.rowId) : 0;
+      fundSplit.push({ Id: id, FundID: fundId, Amount: amount, NonDeductible: nd, Comment: comment });
     });
 
     if (validationError) {
@@ -321,8 +346,18 @@ window.CRM.onLocalesReady(() => {
       return null;
     }
 
+    const giver = givenBy();
+    if (PLEDGE_TYPE === "Pledge" && !giver.FamilyID && !giver.PersonID) {
+      window.CRM.notify(window.CRM.escapeHtml(i18next.t("Choose who made this pledge.")), {
+        type: "danger",
+        delay: 4000,
+      });
+      familyNameEl?.tomselect?.focus();
+      return null;
+    }
+
     return {
-      FamilyID: familyId || null,
+      ...giver,
       Date: date,
       FYID: fyid,
       type: PLEDGE_TYPE,

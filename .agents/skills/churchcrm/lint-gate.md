@@ -1,0 +1,36 @@
+---
+title: Lint Gate
+intent: The one lint suite CI runs, what it guards, and the couplings that make an edit fail it. Load this before pushing, and whenever a lint check fails.
+---
+
+# Lint Gate
+
+## The one command
+
+```bash
+npm run lint
+```
+
+That is the whole gate. It is the exact command the build job's **Lint and fast regression tests** step runs in `.github/workflows/build-test-package.yml`, and the pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` via the `prepare` script) invokes the same command on every commit and blocks a red one. The pre-push hook runs it again as a backstop.
+
+One definition, invoked from every place: a local green is a CI lint green by construction. Never run a hand-picked subset of the checks and call it the gate — a subset drifts from CI, and what it misses returns as a red CI run on the PR. Before any push, run the full suite yourself and state the result in the PR body; a red suite is fixed before the push, never pushed for CI to discover.
+
+The suite needs its toolchain once: `npm ci`, `npm run build:php`, `npm run test:php:install`. Without `node_modules` the hook prints the enable step and skips — a session with no toolchain is not a red suite (see `git-workflow.md`).
+
+## What it guards
+
+`scripts/lint/lint.js` runs every check in parallel and prints only the failures: the Composer lock pair, the PHP unit regression tests, Biome lint and format, the TypeScript typecheck, the tooling script tests (`tests/tooling/`), locale sync and the locale script tests, and the convention validators — icons, namespace and use-statement case, ORM base classes, native dialogs, date input, custom-field access, subdir-safe URLs, Cypress conventions and spec coverage, seed-data-only, pinned Actions, upgrade and schema guards, and the PR gates.
+
+## The coupling map
+
+Most lint failures are couplings: an edit in one place is only half a change. The other half:
+
+- **Edit a workflow under `.github/workflows/`** → the tooling tests read the workflows as fixtures (test summary, supported databases, full-suite-needed, shard specs). The supported-databases sync derives `supported-databases.json` from the version strings in `build-test-full.yml`; change a version there and the sync script's expectations move in the same PR.
+- **Edit a script under `scripts/ci/` or `scripts/lint/`** → its unit tests in `tests/tooling/` move with it, in the same PR. Example: `scripts/ci/test-run-summary.js` ↔ `tests/tooling/test-run-summary.test.js`.
+- **Edit `composer.json` (`src/` or `tests/php`)** → regenerate the matching `composer.lock` (`composer update --lock --no-install --working-dir=<dir>`) and stage both files together; the lock-pair check compares them.
+- **Change a route, a page, or any behavior** → the spec-coverage check wants a Cypress spec that exercises it (see `cypress-testing.md`). Remove or rename an element id and the PR gates check fails while a `playwright/` capture still selects it; update the capture in the same PR.
+- **Change `orm/schema.xml` or `src/mysql/install/Install.sql`** → the schema and upgrade guards want the registered upgrade script in the same change (see `db-schema-migration.md`).
+
+## When it fails
+
+A failing check prints its full output and usually names its own fix, often the exact command. Fix it and re-run the whole suite; do not commit around it. The emergency bypass is `git commit --no-verify`, justified in the PR description — expect CI to run the same suite and fail the same way.

@@ -29,11 +29,7 @@ use ChurchCRM\Service\SystemService;
 class ImageSupportUtils
 {
     /**
-     * Allowed file extensions (lowercase) for uploaded photos.
-     * These are the formats that Photo.php can actually process and store.
-     *
-     * Note: new uploads are always saved as PNG (see Photo.php:256),
-     * but we accept multiple formats from users for convenience.
+     * Allowed file extensions (lowercase) for uploaded and restored images.
      */
     public const ALLOWED_EXTENSIONS = ['png', 'jpeg', 'jpg', 'gif', 'webp'];
 
