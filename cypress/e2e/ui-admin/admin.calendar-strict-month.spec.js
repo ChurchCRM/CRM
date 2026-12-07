@@ -118,7 +118,11 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
-    it("prepares adjacent events for printing after closing an early preview", () => {
+    // The printGridEvents intercept holds its feed request until this test releases it,
+    // and a held intercept callback times out after defaultCommandTimeout, so give it
+    // room and keep the other assertions on the usual 5s (same pattern as the held
+    // config GETs in settings-panel.save.spec.js).
+    it("prepares adjacent events for printing after closing an early preview", { defaultCommandTimeout: 30000 }, () => {
         setStrict(true, false);
 
         let releaseFeed;
