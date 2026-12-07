@@ -49,6 +49,10 @@ describe("School grades", () => {
     });
 
     after(() => {
+        // Promote Now moves every graded person, seeded students included (#12101):
+        // restore the seeded grades even when the test above fails before its own
+        // restore call, so the suite never leaves promoted seed data behind.
+        restoreSeededGrades();
         cy.makePrivateAdminAPICall("GET", "/admin/api/grades/presets/us/preview", null, 200).then((resp) =>
             cy.makePrivateAdminAPICall("POST", "/admin/api/grades/presets/us", { expectedState: resp.body.state }, 200),
         );
