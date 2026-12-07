@@ -342,6 +342,8 @@ class Person extends BasePerson implements PhotoInterface
 
     public function postUpdate(?ConnectionInterface $con = null): void
     {
+        $this->assignMissingGuid($con);
+
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
             $this->createTimeLineNote('edit');
         }
@@ -615,7 +617,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getPhoto(): Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Person', $this->getId(), $this->getGuidForPhoto());
+            $this->photo = $this->newPhoto('Person');
         }
 
         return $this->photo;
