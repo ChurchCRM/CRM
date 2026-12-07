@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "La persona que da no pertenece a esa familia.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Esta donación está acreditada a una persona. Cambie quién la dio para moverla a otra familia.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Esta persona tiene donaciones registradas sin familia. Acredítelas a otra persona antes de eliminar a la persona.",
-  "This person just moved to another family. Try again.": "Esta persona acaba de pasar a otra familia. Inténtelo de nuevo."
+  "This person just moved to another family. Try again.": "Esta persona acaba de pasar a otra familia. Inténtelo de nuevo.",
+  "Accept All Recommendations": "Aceptar todas las recomendaciones",
+  "Choose an action for row {{row}}": "Elija una acción para la fila {{row}}",
+  "Duplicates Found": "Duplicados encontrados",
+  "Keep Both": "Conservar ambos",
+  "Kept Both": "Ambos conservados",
+  "Review the possible duplicates before importing.": "Revise los posibles duplicados antes de importar.",
+  "Select an Action": "Seleccione una acción",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Parece que son la misma persona. Elija qué hacer con cada fila. Para un ID de persona externa coincidente, actualice el registro existente o conserve ambos con el ID en el registro existente.",
+  "Update Existing Record": "Actualizar el registro existente",
+  "Use existing record (person ID {{id}})": "Usar el registro existente (ID de persona {{id}})",
+  "Used Existing Record": "Registro existente utilizado",
+  "{{action}} (recommended)": "{{action}} (recomendado)"
 }

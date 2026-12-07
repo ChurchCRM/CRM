@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "บุคคลที่ให้ไม่ได้อยู่ในครอบครัวนั้น",
   "This gift is credited to a person. Change who gave it to move it to another family.": "ของขวัญนี้ถูกบันทึกเครดิตให้แก่บุคคลหนึ่ง โปรดเปลี่ยนผู้ให้เพื่อย้ายไปยังครอบครัวอื่น",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "บุคคลนี้มีของขวัญที่บันทึกไว้โดยไม่มีครอบครัว โปรดบันทึกเครดิตให้แก่ผู้อื่นก่อนลบบุคคลนี้",
-  "This person just moved to another family. Try again.": "บุคคลนี้เพิ่งย้ายไปยังครอบครัวอื่น โปรดลองอีกครั้ง"
+  "This person just moved to another family. Try again.": "บุคคลนี้เพิ่งย้ายไปยังครอบครัวอื่น โปรดลองอีกครั้ง",
+  "Accept All Recommendations": "ยอมรับคำแนะนำทั้งหมด",
+  "Choose an action for row {{row}}": "เลือกการดำเนินการสำหรับแถว {{row}}",
+  "Duplicates Found": "พบรายการซ้ำ",
+  "Keep Both": "เก็บทั้งสองรายการ",
+  "Kept Both": "เก็บทั้งสองรายการแล้ว",
+  "Review the possible duplicates before importing.": "ตรวจสอบรายการที่อาจซ้ำก่อนนำเข้า",
+  "Select an Action": "เลือกการดำเนินการ",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "รายการเหล่านี้ดูเหมือนเป็นบุคคลเดียวกัน เลือกสิ่งที่จะทำสำหรับแต่ละแถว สำหรับรหัสบุคคลภายนอกที่ตรงกัน ให้อัปเดตระเบียนที่มีอยู่ หรือเก็บทั้งสองรายการโดยให้รหัสอยู่บนระเบียนที่มีอยู่",
+  "Update Existing Record": "อัปเดตระเบียนที่มีอยู่",
+  "Use existing record (person ID {{id}})": "ใช้ระเบียนที่มีอยู่ (รหัสบุคคล {{id}})",
+  "Used Existing Record": "ใช้ระเบียนที่มีอยู่แล้ว",
+  "{{action}} (recommended)": "{{action}} (แนะนำ)"
 }

@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "देने वाला व्यक्ति उस परिवार में नहीं है।",
   "This gift is credited to a person. Change who gave it to move it to another family.": "यह उपहार एक व्यक्ति के नाम दर्ज है। इसे दूसरे परिवार में ले जाने के लिए देने वाले को बदलें।",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "इस व्यक्ति के उपहार बिना किसी परिवार के दर्ज हैं। व्यक्ति को हटाने से पहले उन्हें किसी अन्य व्यक्ति के नाम दर्ज करें।",
-  "This person just moved to another family. Try again.": "यह व्यक्ति अभी-अभी दूसरे परिवार में चला गया है। फिर से प्रयास करें।"
+  "This person just moved to another family. Try again.": "यह व्यक्ति अभी-अभी दूसरे परिवार में चला गया है। फिर से प्रयास करें।",
+  "Accept All Recommendations": "सभी अनुशंसाएँ स्वीकार करें",
+  "Choose an action for row {{row}}": "पंक्ति {{row}} के लिए कोई कार्रवाई चुनें",
+  "Duplicates Found": "डुप्लिकेट मिले",
+  "Keep Both": "दोनों रखें",
+  "Kept Both": "दोनों रखे गए",
+  "Review the possible duplicates before importing.": "आयात करने से पहले संभावित डुप्लिकेट की समीक्षा करें।",
+  "Select an Action": "कोई कार्रवाई चुनें",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "ये एक ही व्यक्ति लगते हैं। प्रत्येक पंक्ति के लिए चुनें कि क्या करना है। मेल खाते बाहरी व्यक्ति ID के लिए, मौजूदा रिकॉर्ड अपडेट करें या ID को मौजूदा रिकॉर्ड पर रखते हुए दोनों रखें।",
+  "Update Existing Record": "मौजूदा रिकॉर्ड अपडेट करें",
+  "Use existing record (person ID {{id}})": "मौजूदा रिकॉर्ड का उपयोग करें (व्यक्ति ID {{id}})",
+  "Used Existing Record": "मौजूदा रिकॉर्ड का उपयोग किया गया",
+  "{{action}} (recommended)": "{{action}} (अनुशंसित)"
 }

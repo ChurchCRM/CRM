@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Το πρόσωπο που δίνει δεν ανήκει σε αυτή την οικογένεια.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Αυτό το δώρο πιστώνεται σε ένα πρόσωπο. Αλλάξτε το πρόσωπο που το έδωσε για να το μετακινήσετε σε άλλη οικογένεια.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Αυτό το πρόσωπο έχει καταγεγραμμένα δώρα χωρίς οικογένεια. Πιστώστε τα σε κάποιο άλλο πρόσωπο πριν διαγράψετε το πρόσωπο.",
-  "This person just moved to another family. Try again.": "Αυτό το πρόσωπο μόλις μετακινήθηκε σε άλλη οικογένεια. Δοκιμάστε ξανά."
+  "This person just moved to another family. Try again.": "Αυτό το πρόσωπο μόλις μετακινήθηκε σε άλλη οικογένεια. Δοκιμάστε ξανά.",
+  "Accept All Recommendations": "Αποδοχή όλων των προτάσεων",
+  "Choose an action for row {{row}}": "Επιλέξτε μια ενέργεια για τη γραμμή {{row}}",
+  "Duplicates Found": "Βρέθηκαν διπλότυπα",
+  "Keep Both": "Διατήρηση και των δύο",
+  "Kept Both": "Διατηρήθηκαν και τα δύο",
+  "Review the possible duplicates before importing.": "Ελέγξτε τα πιθανά διπλότυπα πριν από την εισαγωγή.",
+  "Select an Action": "Επιλέξτε μια ενέργεια",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Φαίνεται να πρόκειται για το ίδιο άτομο. Επιλέξτε τι θα γίνει για κάθε γραμμή. Για ένα αντίστοιχο εξωτερικό αναγνωριστικό ατόμου, ενημερώστε την υπάρχουσα εγγραφή ή διατηρήστε και τις δύο με το αναγνωριστικό στην υπάρχουσα εγγραφή.",
+  "Update Existing Record": "Ενημέρωση υπάρχουσας εγγραφής",
+  "Use existing record (person ID {{id}})": "Χρήση υπάρχουσας εγγραφής (αναγνωριστικό ατόμου {{id}})",
+  "Used Existing Record": "Χρησιμοποιήθηκε η υπάρχουσα εγγραφή",
+  "{{action}} (recommended)": "{{action}} (προτείνεται)"
 }

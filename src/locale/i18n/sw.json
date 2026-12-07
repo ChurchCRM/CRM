@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Mtu anayetoa hayumo katika familia hiyo.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Zawadi hii imeandikwa kwa mtu mmoja. Badilisha aliyeitoa ili kuihamisha hadi familia nyingine.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Mtu huyu ana zawadi zilizorekodiwa bila familia. Ziandike kwa mtu mwingine kabla ya kumfuta mtu huyu.",
-  "This person just moved to another family. Try again.": "Mtu huyu amehama hivi karibuni hadi familia nyingine. Jaribu tena."
+  "This person just moved to another family. Try again.": "Mtu huyu amehama hivi karibuni hadi familia nyingine. Jaribu tena.",
+  "Accept All Recommendations": "Kubali mapendekezo yote",
+  "Choose an action for row {{row}}": "Chagua kitendo kwa safu {{row}}",
+  "Duplicates Found": "Nakala zimepatikana",
+  "Keep Both": "Weka zote mbili",
+  "Kept Both": "Zote mbili zimewekwa",
+  "Review the possible duplicates before importing.": "Kagua nakala zinazowezekana kabla ya kuingiza.",
+  "Select an Action": "Chagua kitendo",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Hawa wanaonekana kuwa mtu mmoja. Chagua la kufanya kwa kila safu. Kwa Kitambulisho cha Mtu wa Nje kinacholingana, sasisha rekodi iliyopo au weka zote mbili huku kitambulisho kikiwa kwenye rekodi iliyopo.",
+  "Update Existing Record": "Sasisha rekodi iliyopo",
+  "Use existing record (person ID {{id}})": "Tumia rekodi iliyopo (kitambulisho cha mtu {{id}})",
+  "Used Existing Record": "Rekodi iliyopo imetumika",
+  "{{action}} (recommended)": "{{action}} (inapendekezwa)"
 }

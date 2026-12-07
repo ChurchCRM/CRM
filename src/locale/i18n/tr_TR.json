@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Veren kişi o ailede değil.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Bu hediye bir kişiye kaydedilmiştir. Başka bir aileye taşımak için veren kişiyi değiştirin.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Bu kişinin ailesi olmadan kaydedilmiş hediyeleri var. Kişiyi silmeden önce bunları başka birine kaydedin.",
-  "This person just moved to another family. Try again.": "Bu kişi az önce başka bir aileye taşındı. Tekrar deneyin."
+  "This person just moved to another family. Try again.": "Bu kişi az önce başka bir aileye taşındı. Tekrar deneyin.",
+  "Accept All Recommendations": "Tüm Önerileri Kabul Et",
+  "Choose an action for row {{row}}": "{{row}} satırı için bir eylem seçin",
+  "Duplicates Found": "Yinelenenler Bulundu",
+  "Keep Both": "İkisini de Tut",
+  "Kept Both": "İkisi de Tutuldu",
+  "Review the possible duplicates before importing.": "İçe aktarmadan önce olası yinelenenleri inceleyin.",
+  "Select an Action": "Bir Eylem Seçin",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Bunlar aynı kişi gibi görünüyor. Her satır için ne yapılacağını seçin. Eşleşen bir Harici Kişi Kimliği için mevcut kaydı güncelleyin veya kimliği mevcut kayıtta bırakarak ikisini de tutun.",
+  "Update Existing Record": "Mevcut Kaydı Güncelle",
+  "Use existing record (person ID {{id}})": "Mevcut kaydı kullan (kişi kimliği {{id}})",
+  "Used Existing Record": "Mevcut Kayıt Kullanıldı",
+  "{{action}} (recommended)": "{{action}} (önerilen)"
 }

@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "헌금한 사람은 그 가족에 속하지 않습니다.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "이 헌금은 한 개인에게 귀속되어 있습니다. 헌금한 사람을 변경하면 다른 가족으로 옮길 수 있습니다.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "이 개인에게는 가족 없이 기록된 헌금이 있습니다. 이 개인을 삭제하기 전에 그 헌금을 다른 사람에게 귀속시켜 주세요.",
-  "This person just moved to another family. Try again.": "이 개인은 방금 다른 가족으로 이동했습니다. 다시 시도해 주세요."
+  "This person just moved to another family. Try again.": "이 개인은 방금 다른 가족으로 이동했습니다. 다시 시도해 주세요.",
+  "Accept All Recommendations": "모든 권장 사항 수락",
+  "Choose an action for row {{row}}": "{{row}} 행에 대한 작업을 선택하세요",
+  "Duplicates Found": "중복 항목이 발견되었습니다",
+  "Keep Both": "둘 다 유지",
+  "Kept Both": "둘 다 유지됨",
+  "Review the possible duplicates before importing.": "가져오기 전에 중복 가능성이 있는 항목을 검토하세요.",
+  "Select an Action": "작업 선택",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "같은 사람인 것 같습니다. 각 행마다 수행할 작업을 선택하세요. 일치하는 외부인 ID가 있는 경우 기존 레코드를 업데이트하거나 ID를 기존 레코드에 남긴 채 둘 다 유지하세요.",
+  "Update Existing Record": "기존 레코드 업데이트",
+  "Use existing record (person ID {{id}})": "기존 레코드 사용(사용자 ID {{id}})",
+  "Used Existing Record": "기존 레코드를 사용함",
+  "{{action}} (recommended)": "{{action}} (권장)"
 }
