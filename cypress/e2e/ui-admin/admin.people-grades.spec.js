@@ -7,7 +7,12 @@ describe("School grades", () => {
     const saved = {};
     const people = {};
 
+    // Seeded Sunday School students (#12101): per_grd_ID in cypress/data/seed.sql is
+    // the age on 1 Sept 2026, the school-year start; option ID = age (US names, list 6).
+    const SEEDED_GRADES = { 5: 12, 8: 9, 9: 11, 10: 12, 11: 12, 12: 13, 13: 16, 30: 14, 80: 16, 82: 12 };
+
     const gradeOf = (key) => cy.request(`/api/person/${people[key]}`).its("body.GradeId");
+    const seededGradeOf = (personId) => cy.request(`/api/person/${personId}`).its("body.GradeId");
     const reportRows = () => cy.get("#reportResults tbody tr").filter((_, row) => row.innerText.includes("Gradeling"));
     const editGrade = (level) => {
         cy.get("#Grade").select(String(level));
@@ -17,6 +22,11 @@ describe("School grades", () => {
     const setGrades = (levels) =>
         Object.entries(levels).forEach(([key, level]) => {
             cy.visit(`/PersonEditor.php?PersonID=${people[key]}`);
+            editGrade(level);
+        });
+    const restoreSeededGrades = () =>
+        Object.entries(SEEDED_GRADES).forEach(([personId, level]) => {
+            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
             editGrade(level);
         });
 
@@ -62,6 +72,14 @@ describe("School grades", () => {
         cy.get("#peopleGrades input[name='iGradePromotionDay']").should("exist");
     });
 
+    it("the Sunday School class roster shows the seeded students' grades", () => {
+        cy.visit("/groups/sundayschool/class/1");
+        cy.get("#sundayschool thead th").eq(1).should("contain", "Grade");
+        cy.get("#sundayschool tr[data-person-id='5'] td").eq(1).should("have.text", "7th");
+        cy.get("#sundayschool tr[data-person-id='8'] td").eq(1).should("have.text", "4th");
+        cy.get("#sundayschool tr[data-person-id='9'] td").eq(1).should("have.text", "6th");
+    });
+
     it("Promote Now asks first, then moves everyone up one grade", () => {
         setGrades({ kinder: 5 });
         cy.visit("/admin/people");
@@ -75,6 +93,12 @@ describe("School grades", () => {
         cy.get(".bootbox").should("be.visible").and("contain", "Grades were already promoted this year");
         cy.get(".bootbox .btn-secondary").click();
         gradeOf("kinder").should("eq", 6);
+
+        // Promote Now moves every graded person, seeded students included (#12101):
+        // put the seeded grades back so the class roster still shows them.
+        restoreSeededGrades();
+        seededGradeOf(5).should("eq", 12);
+        seededGradeOf(8).should("eq", 9);
     });
 
     it("refuses a grade change from the browser without the page's CSRF token", () => {
