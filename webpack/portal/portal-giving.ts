@@ -228,9 +228,17 @@ function initPledgeForm(): (card: PledgeCard | null, nextYear?: FiscalYear) => v
     form.querySelector('[data-field-for="owner"]')?.toggleAttribute("hidden", editing !== null);
     lines.replaceChildren();
     if (card) {
-      for (const line of card.lines) {
+      const offered = new Set(
+        Array.from(
+          (lineTemplate.content.querySelector("select") as HTMLSelectElement).options,
+          (option) => option.value,
+        ),
+      );
+      const carried = editing ? card.lines : card.lines.filter((line) => offered.has(String(line.fundId)));
+      for (const line of carried) {
         addLine(line.fundId, line.amountPerGift, line.fundName);
       }
+      if (carried.length === 0) addLine();
       for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="owner"]')) {
         radio.checked = radio.value === (card.owner === "household" ? "household" : "me");
       }

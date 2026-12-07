@@ -4,6 +4,7 @@
 // is head of household of family 1. Every active fund is offered; the pledges use two funds the spec creates.
 describe("Member records and follows a pledge in the Member Portal", () => {
     let savedShowGiving;
+    let savedFyMonth;
     const stamp = Date.now();
     const fundA = { name: `Pledge UI A ${stamp}` };
     const fundB = { name: `Pledge UI B ${stamp}` };
@@ -24,6 +25,9 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.getSystemConfig("bPortalShowGiving").then((value) => {
             savedShowGiving = value;
         });
+        cy.getSystemConfig("iFYMonth").then((value) => {
+            savedFyMonth = value;
+        });
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
     });
 
@@ -34,6 +38,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
                 .forEach((row) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(row.GroupKey)}`, null, [200, 404]));
         });
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+        cy.restoreSystemConfig("iFYMonth", savedFyMonth);
         cy.then(() => [fundA, fundB].forEach((fund) => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404])));
     });
 
@@ -138,7 +143,9 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         card().should("not.exist");
     });
 
-    it("edits a pledge whose fund has closed, and names how each gift was paid", () => {
+    it("edits a pledge whose fund has closed, leaves it out of Pledge again, and names how each gift was paid", () => {
+        const nextMonth = (new Date().getMonth() + 1) % 12 + 1;
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iFYMonth", { value: String(nextMonth) }, 200);
         loginAs(100);
         cy.visit("/portal/giving/pledges");
         cy.get("#portal-pledge-add").click();
@@ -174,6 +181,9 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         fillAmount(25);
         cy.get("#portal-pledge-save").click();
         card().find('[data-cy="pledge-lines"]').should("contain", "25.00");
+
+        card().find('[data-pledge-action="again"]').click();
+        cy.get('#portal-pledge-lines select[name="fund"]').should("have.length", 1).find(`option:contains("${fundA.name}")`).should("not.exist");
 
         cy.makePrivateAdminAPICall("PUT", `/finance/api/funds/${fundA.id}`, { name: fundA.name, active: true }, 200);
     });
