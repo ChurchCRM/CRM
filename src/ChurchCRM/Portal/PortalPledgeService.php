@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\GivingScope;
 use ChurchCRM\Service\PledgeCommitmentService;
@@ -15,6 +16,8 @@ use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * A member's pledges in the Member Portal (RFC 0004 §2.1, D13–D21).
@@ -114,9 +117,11 @@ final class PortalPledgeService
             throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
         }
         $plan = $this->plan($input);
-        $this->refuseSecondPledge($owner, $plan, null);
+        $groupKey = $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($owner, $plan): string {
+            $this->refuseSecondPledge($owner, $plan, null, $con);
 
-        $groupKey = $this->writer()->create($this->writeInput($owner, $plan));
+            return $writer->create($this->writeInput($owner, $plan));
+        });
 
         return $this->card($groupKey);
     }
@@ -126,23 +131,34 @@ final class PortalPledgeService
         $groupKey = $this->ownedGroup($pledgeId);
         $owner = $this->ownerOf($groupKey);
         $plan = $this->plan($input);
-        $this->refuseSecondPledge($owner, $plan, $groupKey);
-
-        $this->writer()->replace($groupKey, $this->writeInput($owner, $plan));
+        $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($owner, $plan, $groupKey): void {
+            $this->refuseSecondPledge($owner, $plan, $groupKey, $con);
+            $saved = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
+            $writer->replace($groupKey, $this->writeInput($owner, $plan, iterator_to_array($saved)));
+        });
 
         return $this->card($groupKey);
     }
 
+    /**
+     * Moves the last gift date back to the cutoff, today when none is given. A
+     * cutoff past the current last gift date keeps that date: ending never adds gifts.
+     */
     public function end(int $pledgeId, ?string $date): array
     {
         $groupKey = $this->ownedGroup($pledgeId);
         $card = $this->card($groupKey);
+        $cutoff = $date === null || $date === '' ? DateTimeUtils::getTodayDate() : $date;
+        $last = $card['end'] ?? $card['yearEnd'];
+        if (DateTimeUtils::parseIsoDate($cutoff) > $last) {
+            $cutoff = $last;
+        }
 
         return $this->update($pledgeId, [
             'funds'    => array_map(static fn (array $line): array => ['fund' => $line['fundId'], 'amount' => $line['amountPerGift']], $card['lines']),
             'schedule' => $card['schedule'],
             'start'    => $card['start'],
-            'end'      => $date ?? DateTimeUtils::getTodayDate(),
+            'end'      => $cutoff,
         ]);
     }
 
@@ -152,7 +168,7 @@ final class PortalPledgeService
         if ($this->card($groupKey)['given'] > 0) {
             throw new PortalSelfServiceException(gettext('Gifts have been given toward this pledge. End it instead.'), [], 409);
         }
-        $this->writer()->delete($groupKey);
+        (new PledgeWriter((int) $this->actor->getId()))->delete($groupKey);
     }
 
     /**
@@ -237,34 +253,72 @@ final class PortalPledgeService
         ];
     }
 
-    private function writeInput(string $owner, array $plan): PledgeGroupInput
+    /**
+     * A new pledge is credited to the member or their household as it is today. A
+     * changed pledge keeps the person and family it is recorded to (I5) and each
+     * fund keeps the non-deductible amount and comment the office entered.
+     *
+     * @param ?Pledge[] $saved the rows of the pledge being changed
+     */
+    private function writeInput(string $owner, array $plan, ?array $saved = null): PledgeGroupInput
     {
         $recurring = $plan['last'] !== null;
+        $savedByFund = [];
+        foreach ($saved ?? [] as $row) {
+            $savedByFund[(int) $row->getFundId()] ??= $row;
+        }
 
         return new PledgeGroupInput(
             type: Pledge::TYPE_PLEDGE,
-            familyId: PledgeWriter::familyOf($this->actor),
+            familyId: $saved === null ? PledgeWriter::familyOf($this->actor) : null,
             date: $plan['start'],
             funds: array_map(static fn (array $line): array => [
                 'fundId'            => $line['fundId'],
                 'amount'            => round($line['amount'] * $plan['gifts'], 2),
-                'nonDeductible'     => 0.0,
-                'comment'           => '',
+                'nonDeductible'     => (float) (isset($savedByFund[$line['fundId']]) ? $savedByFund[$line['fundId']]->getNondeductible() : 0.0),
+                'comment'           => (string) (isset($savedByFund[$line['fundId']]) ? $savedByFund[$line['fundId']]->getComment() : ''),
                 'installmentAmount' => $recurring ? $line['amount'] : null,
             ], $plan['funds']),
             fyId: $plan['fyId'],
             schedule: $plan['schedule'],
-            personId: $owner === self::OWNER_ME ? (int) $this->actor->getId() : null,
-            personGiven: true,
+            personId: $saved === null && $owner === self::OWNER_ME ? (int) $this->actor->getId() : null,
+            personGiven: $saved === null,
+            familyGiven: $saved === null,
             firstInstallment: $recurring ? $plan['start'] : null,
             lastInstallment: $plan['last'],
         );
     }
 
     /**
+     * Runs a write with the member and their family locked, so two requests for
+     * the same owner check for an existing pledge one after the other.
+     *
+     * @template T
+     *
+     * @param \Closure(PledgeWriter, ConnectionInterface): T $write
+     *
+     * @return T
+     */
+    private function write(\Closure $write): mixed
+    {
+        $writer = new PledgeWriter((int) $this->actor->getId());
+        $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $result = $con->transaction(function () use ($write, $writer, $con): mixed {
+            if (PledgeWriter::lockDonor((int) $this->actor->getId(), $con) !== $this->scope->familyId) {
+                throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
+            }
+
+            return $write($writer, $con);
+        });
+        $writer->releaseHooks();
+
+        return $result;
+    }
+
+    /**
      * One pledge per owner, fund and fiscal year (D13): the page offers Edit instead.
      */
-    private function refuseSecondPledge(string $owner, array $plan, ?string $exceptGroupKey): void
+    private function refuseSecondPledge(string $owner, array $plan, ?string $exceptGroupKey, ConnectionInterface $con): void
     {
         $query = PledgeQuery::create()
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
@@ -278,7 +332,7 @@ final class PortalPledgeService
         if ($exceptGroupKey !== null) {
             $query->filterByGroupKey($exceptGroupKey, Criteria::NOT_EQUAL);
         }
-        $existing = $query->findOne();
+        $existing = $query->lockForUpdate()->findOne($con);
         if ($existing !== null) {
             throw new PortalSelfServiceException(
                 sprintf(gettext('You already have a pledge for %s this year. Edit that pledge instead.'), (string) $existing->getDonationFund()?->getName()),
@@ -286,11 +340,6 @@ final class PortalPledgeService
                 409
             );
         }
-    }
-
-    private function writer(): PledgeWriter
-    {
-        return new PledgeWriter((int) $this->actor->getId());
     }
 
     private function activeFund(mixed $fundId): DonationFund
