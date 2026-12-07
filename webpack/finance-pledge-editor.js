@@ -87,7 +87,7 @@ window.CRM.onLocalesReady(() => {
   }
 
   function givenBy() {
-    if (SHOW_GIVEN_BY && personId) return { FamilyID: null, PersonID: personId };
+    if (personId) return { FamilyID: null, PersonID: personId };
     const familyId = parseInt(familyIdEl.value, 10) || null;
     return SHOW_GIVEN_BY ? { FamilyID: familyId, PersonID: null } : { FamilyID: familyId };
   }

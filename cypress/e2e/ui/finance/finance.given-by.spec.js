@@ -4,6 +4,7 @@
 describe("Treasurer records who in a family gave", () => {
     const createdKeys = [];
     const createdPeople = [];
+    let showGivenBy;
 
     const groupOf = (key) => cy.request(`/api/payments/pledges/${encodeURIComponent(key)}`).its("body");
 
@@ -27,12 +28,16 @@ describe("Treasurer records who in a family gave", () => {
 
     before(() => {
         cy.useChurchTimeZone();
+        cy.getSystemConfig("bFinanceShowGivenBy").then((value) => {
+            showGivenBy = value;
+        });
     });
 
     beforeEach(() => cy.setupAdminSession());
 
     after(() => {
         cy.useHostTimeZone();
+        cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.cleanupPeople(createdPeople));
     });
@@ -67,6 +72,24 @@ describe("Treasurer records who in a family gave", () => {
         cy.visit("/finance/pledge/new?type=Payment");
         cy.get("#anonymousGiverNote").should("be.visible");
         enterCashPayment(18).then((key) => groupOf(key).should("include", { personId: null, familyId: 0 }));
+    });
+
+    it("keeps a gift with the person it is credited to while Show Given by is off, and says so", () => {
+        cy.visit("/finance/pledge/new?type=Payment&personId=44");
+        enterCashPayment(24).then((key) => {
+            cy.setSystemConfig("bFinanceShowGivenBy", "0");
+            cy.visit(`/finance/pledge/${encodeURIComponent(key)}/edit`);
+            cy.get("#FamilyName").should("be.disabled");
+            cy.get("#FamilyName-ts-control").closest(".ts-wrapper").should("contain", "Rhonda Diaz");
+            cy.get("#lockedGiverNote").should("be.visible");
+            cy.get("#anonymousGiverNote").should("not.exist");
+            cy.get(".fund-row").first().find(".fund-amount").clear().type("25");
+            cy.intercept("PUT", "**/api/payments/*").as("update");
+            cy.get("#savePledgeBtn").click();
+            cy.wait("@update").its("response.statusCode").should("eq", 200);
+            groupOf(key).should("include", { personId: 44, familyId: 9 });
+            cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
+        });
     });
 
     it("refuses a pledge with no giver, in the form and the API", () => {
