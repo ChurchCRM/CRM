@@ -382,6 +382,26 @@ describe('Upgrade via Restore', () => {
             });
         });
 
+        it('repairs ChurchInfo zero dates and opens the People pages', function () {
+            if (!upgradeSqlFile.includes('churchinfo-1.3.1')) {
+                this.skip();
+            }
+
+            cy.request('/api/events/1').its('body').should('include', {
+                Title: 'Legacy service with zero dates',
+                Start: null,
+                End: null,
+            });
+            cy.request('/api/events/2').its('body.Title').should('eq', 'Legacy service with valid dates');
+
+            cy.visit('/people/dashboard');
+            cy.title().should('include', 'Welcome to');
+            cy.visit('/people/list');
+            cy.get('#members').should('be.visible');
+            cy.visit('/people/map');
+            cy.title().should('include', 'Congregation Map');
+        });
+
         it('should have a working families API', () => {
             cy.request({
                 method: 'GET',

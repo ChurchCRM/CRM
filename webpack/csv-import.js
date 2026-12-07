@@ -224,6 +224,19 @@ $(document).ready(() => {
     $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
   }
 
+  function showBlockedTeachers(selector, blockedTeachers = []) {
+    const $rows = $(`${selector} tbody`).empty();
+    for (const { line, name, group, ministryName, teamName } of blockedTeachers) {
+      const $row = $("<tr>");
+      for (const text of [line, name, group, ministryName, teamName]) {
+        $row.append($("<td>").addClass("text-break").text(text));
+      }
+      $rows.append($row);
+    }
+    $(selector).toggleClass("d-none", blockedTeachers.length === 0);
+  }
+
+
   function updateDuplicateReview() {
     const incomplete = $("#duplicate-review-rows select")
       .toArray()
@@ -277,6 +290,7 @@ $(document).ready(() => {
   function showGroupPreview(data) {
     const newGroups = data.newGroups ?? [];
     const unresolved = data.unresolved ?? [];
+    showBlockedTeachers("#preview-blocked-teachers", data.blockedTeachers);
     const $names = $("#preview-group-names").empty();
     for (const name of newGroups) {
       $names.append($("<li>").text(name));
@@ -389,6 +403,7 @@ $(document).ready(() => {
         $("#summary-groups-created").text(data.groupsCreated);
         $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
         $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
+        showBlockedTeachers("#summary-blocked-teachers", data.blockedTeachers);
         $("#duplicate-summary").toggleClass("d-none", data.duplicatesFound === undefined);
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);

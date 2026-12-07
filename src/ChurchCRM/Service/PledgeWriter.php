@@ -158,6 +158,10 @@ final class PledgeWriter
         /** @var Pledge[] $added */
         $added = [];
         $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
+            $sentFamily = $input->familyId;
+            if ($input->personGiven && $input->personId !== null) {
+                $input->familyId = null;
+            }
             $this->resolveDonor($input, $con);
             $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($existing->count() === 0) {
@@ -176,6 +180,8 @@ final class PledgeWriter
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
+            } elseif ($input->personId !== null) {
+                $this->keepRecordedFamily($input, $sentFamily, $existing->getFirst());
             }
             if (!$input->familyGiven && $input->personId === null) {
                 $recordedFamily = $existing->getFirst()->getFamId();
@@ -257,6 +263,7 @@ final class PledgeWriter
     {
         $con = $this->connection();
         $con->transaction(function () use ($groupKey, $con): void {
+            PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->find($con);
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
                 throw new \InvalidArgumentException('Pledge group not found');
@@ -342,6 +349,22 @@ final class PledgeWriter
      *
      * @throws \UnexpectedValueException when the edit moves a person's gift to another family
      */
+    /**
+     * An edit that names the person a group is already credited to keeps the
+     * family the gift was recorded in, even after the person moved: only the
+     * family-change move takes this year's gifts to the new family.
+     */
+    private function keepRecordedFamily(PledgeGroupInput $input, ?int $sentFamily, Pledge $current): void
+    {
+        $recordedFamily = $current->getFamId() === null ? null : (int) $current->getFamId();
+        $sameGiver = $current->getPerId() !== null && (int) $current->getPerId() === $input->personId;
+        if ($sameGiver && ($sentFamily === null || $sentFamily === $recordedFamily)) {
+            $input->familyId = $recordedFamily;
+        } elseif ($sentFamily !== null && $sentFamily !== $input->familyId) {
+            throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
+        }
+    }
+
     private function keepDonor(PledgeGroupInput $input, Pledge $current): void
     {
         $input->personId = $current->getPerId() === null ? null : (int) $current->getPerId();

@@ -98,7 +98,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByFamily($criteria))
+            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
             : null;
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -145,7 +145,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         return SlimUtils::renderJSON($response, GivingStatementService::summary(
-            GivingStatementService::paymentsByFamily(GivingStatementService::criteriaFromQuery($input))
+            GivingStatementService::paymentsByStatement(GivingStatementService::criteriaFromQuery($input))
         ));
     });
 
@@ -174,12 +174,17 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             }
         }
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $csv = ($input['output'] ?? 'pdf') === 'csv';
+        // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
+        if ($csv && ($anonymous = GivingStatementService::anonymousPayments($criteria)) !== []) {
+            $groups['anonymous'] = $anonymous;
+        }
         if ($groups === []) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
-        if (($input['output'] ?? 'pdf') === 'csv') {
+        if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups);
             CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
 
@@ -216,7 +221,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $familyId, 'year' => $year]);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD);
         if ($groups === []) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=NoData');
         }

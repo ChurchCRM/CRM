@@ -5,6 +5,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -176,6 +177,26 @@ if ($person->isMale()) {
             <button type="button" class="btn btn-ghost-info" id="editWhyCame" data-open-why-came="<?= (int) $iPersonID ?>">
                 <i class="fa-solid fa-circle-question me-1"></i><?= gettext("Why Came") ?>
             </button>
+            <?php } ?>
+            <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
+            <?php $canRecordGift = SystemConfig::getBooleanValue('bFinanceShowGivenBy') || $fam_ID !== ''; ?>
+            <div class="dropdown">
+                <button class="btn btn-ghost-warning dropdown-toggle" id="person-finance-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                    <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Finance") ?>
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="#giving" data-open-tab="giving"><i class="fa-solid fa-list me-2"></i><?= gettext('View Giving History') ?></a>
+                    <?php if ($canRecordGift) { ?>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
+                        <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
+                    </a>
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                        <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
+                    </a>
+                    <?php } ?>
+                </div>
+            </div>
             <?php } ?>
             <div class="dropdown ms-auto">
                 <button class="btn btn-ghost-secondary dropdown-toggle" id="person-actions-dropdown" aria-label="<?= gettext('Actions') ?>" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
@@ -523,7 +544,7 @@ if ($person->isMale()) {
                             <i class="fa-solid fa-calendar-check me-1"></i><?= gettext('Attendance') ?>
                         </a>
                     </li>
-                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled() && !empty($fam_ID)) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <li class="nav-item">
                         <a class="nav-link" id="nav-item-giving" href="#giving" data-bs-toggle="tab">
                             <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Giving History") ?>
@@ -787,11 +808,12 @@ if ($person->isMale()) {
                     </div>
                     <?php endif; ?>
 
-                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled() && !empty($fam_ID)) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <div class="tab-pane" id="giving">
-        <div id="giving-history-card">
+        <div id="giving-history-card" data-person-id="<?= (int) $iPersonID ?>" data-family-id="<?= (int) $fam_ID ?>" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
             <span id="person-ytd-total-badge" class="badge bg-green-lt text-green mb-2 d-none"></span>
             <div>
+                <div id="person-family-change"></div>
                 <div id="giving-history-loading" class="text-muted">
                     <i class="fa-solid fa-spinner fa-spin me-1"></i> <?= gettext("Loading...") ?>
                 </div>
@@ -799,16 +821,24 @@ if ($person->isMale()) {
                     <ul class="list-unstyled mb-3">
                         <li class="mb-2">
                             <i class="fa-solid fa-calendar-check me-2 text-muted icon-fixed-width"></i>
-                            <strong><?= gettext("YTD Paid") ?>:</strong> <span id="person-giving-ytd" class="text-success fw-bold">$0.00</span>
+                            <strong><?= gettext("YTD Paid") ?>:</strong> <span id="person-giving-ytd" class="text-success fw-bold">—</span>
                         </li>
+                        <?php if (!empty($fam_ID)) : ?>
+                        <li class="mb-2">
+                            <i class="fa-solid fa-people-roof me-2 text-muted icon-fixed-width"></i>
+                            <strong><?= gettext("Household YTD Paid") ?>:</strong> <span id="household-giving-ytd">—</span>
+                        </li>
+                        <?php endif; ?>
                         <li class="mb-2" id="person-last-gift-row">
                             <i class="fa-solid fa-hand-holding-dollar me-2 text-muted icon-fixed-width"></i>
                             <strong><?= gettext("Last Gift") ?>:</strong> <span id="person-last-gift">—</span>
                         </li>
                     </ul>
+                    <?php if (!empty($fam_ID)) : ?>
                     <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= (int)$fam_ID ?>#giving-history" class="btn btn-sm btn-outline-primary">
                         <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext("View Full Family Giving") ?>
                     </a>
+                    <?php endif; ?>
                 </div>
                 <div id="giving-history-empty" class="d-none text-muted">
                     <i class="fa-solid fa-circle-info me-1"></i> <?= gettext("No giving history found.") ?>
