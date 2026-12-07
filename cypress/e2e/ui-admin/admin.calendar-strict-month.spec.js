@@ -141,7 +141,6 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
             releaseFeed = resolve;
         });
         const calendarFeed = { method: "GET", pathname: "**/api/calendars/1/fullcalendar" };
-        cy.intercept({ ...calendarFeed, query: { start: `${MONTH}-01*` } }).as("monthEvents");
         cy.intercept({
             ...calendarFeed,
             query: { start: `${LEADING_DAY.slice(0, 7)}-*` },
@@ -150,9 +149,8 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         openMonthView((win) => {
             win.dispatchEvent(new win.Event("beforeprint"));
         });
-        cy.wait("@monthEvents").its("response.statusCode").should("eq", 200);
-        cy.window().its("CRM.isCalendarLoading").should("eq", false);
-        // Let both the month change and the feed completion attempt their preload during print.
+        // FullCalendar may drop the month-only request for the wider print range, so
+        // the test waits on the print preview, not on a particular feed request.
         cy.window().then((win) => new Cypress.Promise((resolve) => win.setTimeout(resolve, 0)));
         cy.get(PRINT_STATUS).should("contain.text", PREPARING);
         day("#calendar", TRAILING_DAY).should("exist");
