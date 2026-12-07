@@ -86,7 +86,11 @@ describe("Treasurer records who in a family gave", () => {
             cy.get(".fund-row").first().find(".fund-amount").clear().type("25");
             cy.intercept("PUT", "**/api/payments/*").as("update");
             cy.get("#savePledgeBtn").click();
-            cy.wait("@update").its("response.statusCode").should("eq", 200);
+            cy.wait("@update").then(({ request, response }) => {
+                expect(response.statusCode).to.eq(200);
+                const sent = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
+                expect(sent).not.to.have.property("PersonID");
+            });
             groupOf(key).should("include", { personId: 44, familyId: 9 });
             cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
         });
