@@ -7407,5 +7407,17 @@
   "The person giving is not in that family.": "الشخص الذي يعطي ليس في تلك الأسرة.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "هذه الهدية مسجلة باسم شخص. غيّر من أعطاها لنقلها إلى أسرة أخرى.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "هذا الشخص لديه هدايا مسجلة بدون أسرة. سجّلها باسم شخص آخر قبل حذف الشخص.",
-  "This person just moved to another family. Try again.": "هذا الشخص انتقل للتو إلى أسرة أخرى. حاول مرة أخرى."
+  "This person just moved to another family. Try again.": "هذا الشخص انتقل للتو إلى أسرة أخرى. حاول مرة أخرى.",
+  "Accept All Recommendations": "قبول جميع التوصيات",
+  "Choose an action for row {{row}}": "اختر إجراءً للصف {{row}}",
+  "Duplicates Found": "تم العثور على عناصر مكررة",
+  "Keep Both": "الاحتفاظ بكليهما",
+  "Kept Both": "تم الاحتفاظ بكليهما",
+  "Review the possible duplicates before importing.": "راجع العناصر المكررة المحتملة قبل الاستيراد.",
+  "Select an Action": "اختر إجراءً",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "يبدو أن هؤلاء هم الشخص نفسه. اختر ما تريد فعله لكل صف. بالنسبة لمعرّف شخص خارجي مطابق، حدّث السجل الموجود أو احتفظ بكليهما مع بقاء المعرّف على السجل الموجود.",
+  "Update Existing Record": "تحديث السجل الموجود",
+  "Use existing record (person ID {{id}})": "استخدام السجل الموجود (معرّف الشخص {{id}})",
+  "Used Existing Record": "تم استخدام السجل الموجود",
+  "{{action}} (recommended)": "{{action}} (موصى به)"
 }

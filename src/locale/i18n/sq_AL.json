@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Personi që jep nuk është në atë familje.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Kjo dhuratë i është kredituar një personi. Ndryshoni se kush e dha për ta zhvendosur në një familje tjetër.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Ky person ka dhurata të regjistruara pa familje. Kreditojini ato dikujt tjetër përpara se të fshini personin.",
-  "This person just moved to another family. Try again.": "Ky person sapo u zhvendos në një familje tjetër. Provoni përsëri."
+  "This person just moved to another family. Try again.": "Ky person sapo u zhvendos në një familje tjetër. Provoni përsëri.",
+  "Accept All Recommendations": "Prano të gjitha rekomandimet",
+  "Choose an action for row {{row}}": "Zgjidh një veprim për rreshtin {{row}}",
+  "Duplicates Found": "U gjetën dublikatë",
+  "Keep Both": "Mbaj të dyja",
+  "Kept Both": "Të dyja u mbajtën",
+  "Review the possible duplicates before importing.": "Shqyrto dublikatat e mundshme përpara importimit.",
+  "Select an Action": "Zgjidh një veprim",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Këta duken se janë i njëjti person. Zgjidh çfarë të bësh për çdo rresht. Për një ID të jashtme personi që përputhet, përditëso rekordin ekzistues ose mbaj të dyja me ID-në te rekordi ekzistues.",
+  "Update Existing Record": "Përditëso rekordin ekzistues",
+  "Use existing record (person ID {{id}})": "Përdor rekordin ekzistues (ID e personit {{id}})",
+  "Used Existing Record": "U përdor rekordi ekzistues",
+  "{{action}} (recommended)": "{{action}} (rekomanduar)"
 }

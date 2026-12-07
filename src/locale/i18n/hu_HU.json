@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Az adományozó személy nem tartozik abba a családba.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Ez az adomány egy személyhez van jóváírva. Módosítsa, ki adta, hogy másik családhoz kerüljön.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Ennek a személynek család nélkül rögzített adományai vannak. A személy törlése előtt írja jóvá azokat valaki másnak.",
-  "This person just moved to another family. Try again.": "Ez a személy éppen most került át egy másik családba. Próbálja újra."
+  "This person just moved to another family. Try again.": "Ez a személy éppen most került át egy másik családba. Próbálja újra.",
+  "Accept All Recommendations": "Összes javaslat elfogadása",
+  "Choose an action for row {{row}}": "Válasszon műveletet a(z) {{row}} sorhoz",
+  "Duplicates Found": "Talált duplikátumok",
+  "Keep Both": "Mindkettő megtartása",
+  "Kept Both": "Mindkettő megtartva",
+  "Review the possible duplicates before importing.": "Importálás előtt tekintse át a lehetséges duplikátumokat.",
+  "Select an Action": "Válasszon műveletet",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Úgy tűnik, ugyanarról a személyről van szó. Válassza ki minden sorhoz, mi történjen. Egyező külső személyazonosító esetén frissítse a meglévő rekordot, vagy tartsa meg mindkettőt úgy, hogy az azonosító a meglévő rekordon marad.",
+  "Update Existing Record": "Meglévő rekord frissítése",
+  "Use existing record (person ID {{id}})": "Meglévő rekord használata (személy azonosítója: {{id}})",
+  "Used Existing Record": "Meglévő rekord használva",
+  "{{action}} (recommended)": "{{action}} (ajánlott)"
 }

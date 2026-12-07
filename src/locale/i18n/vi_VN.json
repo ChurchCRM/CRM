@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "Người tặng không thuộc gia đình đó.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Món quà tặng này được ghi nhận cho một người. Hãy thay đổi người đã tặng để chuyển nó sang gia đình khác.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Người này có các món quà tặng đã được ghi nhận mà không có gia đình. Hãy ghi nhận chúng cho người khác trước khi xóa người này.",
-  "This person just moved to another family. Try again.": "Người này vừa chuyển sang gia đình khác. Vui lòng thử lại."
+  "This person just moved to another family. Try again.": "Người này vừa chuyển sang gia đình khác. Vui lòng thử lại.",
+  "Accept All Recommendations": "Chấp nhận tất cả đề xuất",
+  "Choose an action for row {{row}}": "Chọn một hành động cho hàng {{row}}",
+  "Duplicates Found": "Đã tìm thấy các mục trùng lặp",
+  "Keep Both": "Giữ cả hai",
+  "Kept Both": "Đã giữ cả hai",
+  "Review the possible duplicates before importing.": "Xem lại các mục có thể trùng lặp trước khi nhập.",
+  "Select an Action": "Chọn một hành động",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Những mục này có vẻ là cùng một người. Chọn việc cần làm cho mỗi hàng. Đối với ID người bên ngoài khớp, hãy cập nhật bản ghi hiện có hoặc giữ cả hai với ID trên bản ghi hiện có.",
+  "Update Existing Record": "Cập nhật bản ghi hiện có",
+  "Use existing record (person ID {{id}})": "Sử dụng bản ghi hiện có (ID người {{id}})",
+  "Used Existing Record": "Đã sử dụng bản ghi hiện có",
+  "{{action}} (recommended)": "{{action}} (được đề xuất)"
 }

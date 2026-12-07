@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "സംഭാവന നൽകുന്ന വ്യക്തി ആ കുടുംബത്തിൽ ഇല്ല.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "ഈ സംഭാവന ഒരു വ്യക്തിയുടെ പേരിലാണ് ക്രെഡിറ്റ് ചെയ്തിരിക്കുന്നത്. ഇത് മറ്റൊരു കുടുംബത്തിലേക്ക് മാറ്റാൻ ആരാണ് നൽകിയതെന്ന് മാറ്റുക.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "ഈ വ്യക്തിക്ക് കുടുംബമില്ലാതെ രേഖപ്പെടുത്തിയ സംഭാവനകളുണ്ട്. വ്യക്തിയെ ഇല്ലാതാക്കുന്നതിന് മുമ്പ് അവ മറ്റൊരാളുടെ പേരിൽ ക്രെഡിറ്റ് ചെയ്യുക.",
-  "This person just moved to another family. Try again.": "ഈ വ്യക്തി ഇപ്പോൾ മറ്റൊരു കുടുംബത്തിലേക്ക് മാറിയിരിക്കുന്നു. വീണ്ടും ശ്രമിക്കുക."
+  "This person just moved to another family. Try again.": "ഈ വ്യക്തി ഇപ്പോൾ മറ്റൊരു കുടുംബത്തിലേക്ക് മാറിയിരിക്കുന്നു. വീണ്ടും ശ്രമിക്കുക.",
+  "Accept All Recommendations": "എല്ലാ ശുപാർശകളും സ്വീകരിക്കുക",
+  "Choose an action for row {{row}}": "{{row}} വരിക്കായി ഒരു പ്രവർത്തനം തിരഞ്ഞെടുക്കുക",
+  "Duplicates Found": "തനിപ്പകർപ്പുകൾ കണ്ടെത്തി",
+  "Keep Both": "രണ്ടും സൂക്ഷിക്കുക",
+  "Kept Both": "രണ്ടും സൂക്ഷിച്ചു",
+  "Review the possible duplicates before importing.": "ഇമ്പോർട്ട് ചെയ്യുന്നതിന് മുമ്പ് സാധ്യമായ തനിപ്പകർപ്പുകൾ അവലോകനം ചെയ്യുക.",
+  "Select an Action": "ഒരു പ്രവർത്തനം തിരഞ്ഞെടുക്കുക",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "ഇവ ഒരേ വ്യക്തിയാണെന്ന് തോന്നുന്നു. ഓരോ വരിക്കും എന്തുചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക. പൊരുത്തപ്പെടുന്ന ബാഹ്യ വ്യക്തി ID-ക്ക്, നിലവിലുള്ള റെക്കോർഡ് അപ്‌ഡേറ്റ് ചെയ്യുക അല്ലെങ്കിൽ ID നിലവിലുള്ള റെക്കോർഡിൽ തന്നെ വെച്ച് രണ്ടും സൂക്ഷിക്കുക.",
+  "Update Existing Record": "നിലവിലുള്ള റെക്കോർഡ് അപ്‌ഡേറ്റ് ചെയ്യുക",
+  "Use existing record (person ID {{id}})": "നിലവിലുള്ള റെക്കോർഡ് ഉപയോഗിക്കുക (വ്യക്തി ID {{id}})",
+  "Used Existing Record": "നിലവിലുള്ള റെക്കോർഡ് ഉപയോഗിച്ചു",
+  "{{action}} (recommended)": "{{action}} (ശുപാർശ ചെയ്യുന്നത്)"
 }

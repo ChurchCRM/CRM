@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Lahjan antava henkilö ei kuulu siihen perheeseen.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Tämä lahja on kohdistettu henkilölle. Vaihda, kuka sen antoi, siirtääksesi sen toiseen perheeseen.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Tällä henkilöllä on kirjattuja lahjoja ilman perhettä. Kohdista ne jollekin toiselle ennen henkilön poistamista.",
-  "This person just moved to another family. Try again.": "Tämä henkilö siirtyi juuri toiseen perheeseen. Yritä uudelleen."
+  "This person just moved to another family. Try again.": "Tämä henkilö siirtyi juuri toiseen perheeseen. Yritä uudelleen.",
+  "Accept All Recommendations": "Hyväksy kaikki suositukset",
+  "Choose an action for row {{row}}": "Valitse toiminto riville {{row}}",
+  "Duplicates Found": "Kaksoiskappaleita löytyi",
+  "Keep Both": "Säilytä molemmat",
+  "Kept Both": "Molemmat säilytetty",
+  "Review the possible duplicates before importing.": "Tarkista mahdolliset kaksoiskappaleet ennen tuontia.",
+  "Select an Action": "Valitse toiminto",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Nämä näyttävät olevan sama henkilö. Valitse jokaiselle riville, mitä tehdä. Jos ulkoinen henkilötunnus täsmää, päivitä olemassa oleva tietue tai säilytä molemmat niin, että tunnus jää olemassa olevaan tietueeseen.",
+  "Update Existing Record": "Päivitä olemassa oleva tietue",
+  "Use existing record (person ID {{id}})": "Käytä olemassa olevaa tietuetta (henkilön tunnus {{id}})",
+  "Used Existing Record": "Käytettiin olemassa olevaa tietuetta",
+  "{{action}} (recommended)": "{{action}} (suositeltu)"
 }

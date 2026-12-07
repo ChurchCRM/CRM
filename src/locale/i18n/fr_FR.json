@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "La personne qui donne ne fait pas partie de cette famille.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Ce don est crédité à une personne. Changez la personne qui l'a donné pour le transférer à une autre famille.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Cette personne a des dons enregistrés sans famille. Créditez-les à quelqu'un d'autre avant de supprimer la personne.",
-  "This person just moved to another family. Try again.": "Cette personne vient de passer à une autre famille. Réessayez."
+  "This person just moved to another family. Try again.": "Cette personne vient de passer à une autre famille. Réessayez.",
+  "Accept All Recommendations": "Accepter toutes les recommandations",
+  "Choose an action for row {{row}}": "Choisissez une action pour la ligne {{row}}",
+  "Duplicates Found": "Doublons trouvés",
+  "Keep Both": "Conserver les deux",
+  "Kept Both": "Les deux conservés",
+  "Review the possible duplicates before importing.": "Vérifiez les doublons possibles avant l'importation.",
+  "Select an Action": "Sélectionnez une action",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Il semble s'agir de la même personne. Choisissez quoi faire pour chaque ligne. Pour un identifiant de personne externe correspondant, mettez à jour l'enregistrement existant ou conservez les deux avec l'identifiant sur l'enregistrement existant.",
+  "Update Existing Record": "Mettre à jour l'enregistrement existant",
+  "Use existing record (person ID {{id}})": "Utiliser l'enregistrement existant (identifiant de la personne {{id}})",
+  "Used Existing Record": "Enregistrement existant utilisé",
+  "{{action}} (recommended)": "{{action}} (recommandé)"
 }

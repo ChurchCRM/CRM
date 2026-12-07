@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "献金した人はその家族に属していません。",
   "This gift is credited to a person. Change who gave it to move it to another family.": "この献金は個人に紐付けられています。献金者を変更すると、別の家族へ移すことができます。",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "この個人には、家族のない献金が記録されています。この個人を削除する前に、それらを他の人に紐付けてください。",
-  "This person just moved to another family. Try again.": "この個人は別の家族に移動したばかりです。もう一度お試しください。"
+  "This person just moved to another family. Try again.": "この個人は別の家族に移動したばかりです。もう一度お試しください。",
+  "Accept All Recommendations": "すべての推奨事項を受け入れる",
+  "Choose an action for row {{row}}": "行 {{row}} のアクションを選択してください",
+  "Duplicates Found": "重複が見つかりました",
+  "Keep Both": "両方を保持",
+  "Kept Both": "両方を保持しました",
+  "Review the possible duplicates before importing.": "インポートする前に、重複の可能性がある項目を確認してください。",
+  "Select an Action": "アクションを選択",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "同じ人物のようです。各行についてどうするかを選択してください。外部の人物IDが一致する場合は、既存のレコードを更新するか、IDを既存のレコードに残して両方を保持してください。",
+  "Update Existing Record": "既存のレコードを更新",
+  "Use existing record (person ID {{id}})": "既存のレコードを使用（人物ID {{id}}）",
+  "Used Existing Record": "既存のレコードを使用しました",
+  "{{action}} (recommended)": "{{action}}（推奨）"
 }

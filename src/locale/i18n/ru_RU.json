@@ -7337,5 +7337,17 @@
   "The person giving is not in that family.": "Человек, который делает пожертвование, не состоит в этой семье.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Это пожертвование зачислено на человека. Измените того, кто его сделал, чтобы перенести его в другую семью.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "У этого человека записаны пожертвования без семьи. Зачислите их кому-нибудь другому, прежде чем удалять этого человека.",
-  "This person just moved to another family. Try again.": "Этот человек только что перешёл в другую семью. Попробуйте ещё раз."
+  "This person just moved to another family. Try again.": "Этот человек только что перешёл в другую семью. Попробуйте ещё раз.",
+  "Accept All Recommendations": "Принять все рекомендации",
+  "Choose an action for row {{row}}": "Выберите действие для строки {{row}}",
+  "Duplicates Found": "Найдены дубликаты",
+  "Keep Both": "Сохранить оба",
+  "Kept Both": "Оба сохранены",
+  "Review the possible duplicates before importing.": "Перед импортом проверьте возможные дубликаты.",
+  "Select an Action": "Выберите действие",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Похоже, это один и тот же человек. Выберите, что делать с каждой строкой. При совпадении внешнего ID человека обновите существующую запись или сохраните обе, оставив ID у существующей записи.",
+  "Update Existing Record": "Обновить существующую запись",
+  "Use existing record (person ID {{id}})": "Использовать существующую запись (ID человека {{id}})",
+  "Used Existing Record": "Использована существующая запись",
+  "{{action}} (recommended)": "{{action}} (рекомендуется)"
 }
