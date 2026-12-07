@@ -47,7 +47,7 @@
         },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
-            "reason": "Sets up stored event and event-type references to a place and an events-only account for the Places API spec; the event type editor has no usual-place surface yet."
+            "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
         },
         "cypress/support/member-sign-in.js": {
             "kind": "fixture",

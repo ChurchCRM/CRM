@@ -702,11 +702,14 @@ function initializeCalendar() {
     eventDidMount: (info) => {
       const pins = info.event.extendedProps.pinnedCalendars;
       const names = Array.isArray(pins) ? pins.map((pin) => pin.name).filter(Boolean) : [];
-      if (info.event.title && names.length > 1) {
-        info.el.setAttribute("title", `${info.event.title} (${names.join(", ")})`);
-      } else if (info.event.title) {
-        info.el.setAttribute("title", info.event.title);
+      const location = info.event.extendedProps.location || "";
+      const label = [info.event.title, location].filter(Boolean).join(" · ");
+      if (label && names.length > 1) {
+        info.el.setAttribute("title", `${label} (${names.join(", ")})`);
+      } else if (label) {
+        info.el.setAttribute("title", label);
       }
+      showEventLocation(info, location);
     },
     eventsSet: () => {
       // After this render, so setProp/setExtendedProp are not called mid-render.
@@ -931,6 +934,19 @@ function collapsePinnedCalendarEvents() {
       }
     }
   }
+}
+
+// Day and list views have room for the location under the title; month and week do not.
+function showEventLocation(info, location) {
+  if (!location || !/^(timeGridDay|list)/.test(info.view.type)) return;
+  const title = info.el.querySelector(".fc-list-event-title, .fc-event-title");
+  if (!title) return;
+  const line = document.createElement("div");
+  line.className = "crm-cal-event-location small";
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-location-dot me-1";
+  line.append(icon, location);
+  title.appendChild(line);
 }
 
 function pinnedEventContent(info) {

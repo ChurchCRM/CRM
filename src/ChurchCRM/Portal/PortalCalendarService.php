@@ -498,7 +498,7 @@ class PortalCalendarService
         $extendedProps['calendarType'] = $sourceType;
         $extendedProps['calendarId'] = $sourceId;
         $extendedProps['calendarName'] = $sourceName;
-        $extendedProps['location'] = self::locationName($event);
+        $extendedProps['location'] = $event->getPlaceLabel();
 
         $shaped['id'] = $sourceType . '-' . $sourceId . '-' . $event->getId();
         $shaped['title'] = self::displayTitle($event, $sourceType, $sourceId);
@@ -580,24 +580,5 @@ class PortalCalendarService
         $lastName = trim($lastName);
 
         return $lastName === '' ? '' : mb_substr($lastName, 0, 1) . '.';
-    }
-
-    /**
-     * The event's location name, or '' when it has none. Most events carry
-     * `location_id = 0`, which is not a row.
-     */
-    private static function locationName(Event $event): string
-    {
-        if ((int) $event->getLocationId() === 0) {
-            return '';
-        }
-
-        try {
-            $location = $event->getLocation();
-        } catch (Throwable $e) {
-            return '';
-        }
-
-        return $location === null ? '' : (string) $location->getLocationName();
     }
 }

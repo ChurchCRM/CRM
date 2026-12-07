@@ -1430,10 +1430,9 @@ class VolunteerNotificationService
             return null;
         }
 
-        $event = EventQuery::create()->findPk((int) $eventId);
-        $location = $event?->getLocation();
+        $label = EventQuery::create()->findPk((int) $eventId)?->getPlaceLabel() ?? '';
 
-        return $location === null ? null : (string) $location->getName();
+        return $label === '' ? null : $label;
     }
 
     /** One `BaseEmail` subclass per outbox type (Appendix C). */

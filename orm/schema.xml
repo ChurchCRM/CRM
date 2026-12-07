@@ -529,7 +529,6 @@
         <column name="inactive" phpName="InActive" type="INTEGER" size="1" required="true" defaultValue="0"/>
         <column name="location_id" phpName="LocationId" type="INTEGER" required="true" defaultValue="0"/>
         <column name="event_room" phpName="Room" type="VARCHAR" size="100" description="Room inside the place, copied from the event type's usual room for that place"/>
-        <column name="event_series_id" phpName="SeriesId" type="CHAR" size="36" description="Shared by the events one repeat created, so a place or room change can apply to this and the following events"/>
         <column name="primary_contact_person_id" phpName="PrimaryContactPersonId" type="INTEGER" required="true" defaultValue="0"/>
         <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" required="true" defaultValue="0"/>
         <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
@@ -565,9 +564,6 @@
         </index>
         <index name="event_ministry_idx">
             <index-column name="event_ministry_id"/>
-        </index>
-        <index name="event_series_idx">
-            <index-column name="event_series_id"/>
         </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
@@ -1007,24 +1003,6 @@
         <column name="is_active" type="BOOLEAN" required="true" defaultValue="true"/>
         <column name="show_address" type="BOOLEAN" required="true" defaultValue="true"/>
 
-        <vendor type="mysql">
-            <parameter name="Engine" value="InnoDB"/>
-        </vendor>
-    </table>
-
-    <table name="event_type_location_etl" idMethod="native" phpName="EventTypeLocation" description="The usual places of an event type, each with its usual room">
-        <column name="etl_type_id" phpName="TypeId" type="INTEGER" primaryKey="true" required="true"/>
-        <column name="etl_location_id" phpName="LocationId" type="INTEGER" primaryKey="true" required="true"/>
-        <column name="etl_room" phpName="Room" type="VARCHAR" size="100"/>
-        <foreign-key foreignTable="event_types" name="fk_etl_type" phpName="EventType" refPhpName="EventTypeLocation" onDelete="cascade">
-            <reference local="etl_type_id" foreign="type_id"/>
-        </foreign-key>
-        <foreign-key foreignTable="locations" name="fk_etl_location" phpName="Location" refPhpName="EventTypeLocation" onDelete="restrict">
-            <reference local="etl_location_id" foreign="location_id"/>
-        </foreign-key>
-        <index name="etl_location_idx">
-            <index-column name="etl_location_id"/>
-        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

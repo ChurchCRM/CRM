@@ -3,7 +3,7 @@
 > **BLUF**
 > When someone creates an event, they pick a place from the shared list in [RFC 0006](0006-places.md). Worship at North can start in the Sanctuary while the potluck at North starts in the Hall. Members see the place name. The street address follows the flag on that place. A link stays inside ChurchCRM. This RFC starts after the place list exists. It does not build that list.
 
-**Status:** Proposed, open for review; no release commitment
+**Status:** Accepted (Dec 7, 2026). The 80/20 slice in §6 ships first, in 7.9.0
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-10-23
 **Owner:** George Dawoud
@@ -52,22 +52,20 @@ The place name is already shown in four places: portal teams (`src/portal/routes
 
 One migration, `src/mysql/upgrade/7.9.0-event-places.sql`, with the same change in `Install.sql` and `orm/schema.xml`.
 
-| Where | What | Serves |
-|---|---|---|
-| `events_event.location_id` | Unchanged. `0` is no place (D5). | D2, D5 |
-| `events_event.event_room` | `VARCHAR(100) NULL`, phpName `Room`. Text copied onto the event. | D1, D2, D3 |
-| `events_event.event_url` | Unchanged. The event's link, already validated as `http(s)://` by the event API. | D5 |
-| `events_event.event_series_id` | `CHAR(36) NULL`, indexed, phpName `SeriesId`. A UUID shared by the rows one repeat created. | D6 |
-| `event_type_location_etl` | `etl_type_id`, `etl_location_id`, `etl_room`. Primary key is the pair. Deleting a type deletes its rows. A place with rows here cannot be deleted. | D1, D3 |
+| Where | What |
+|---|---|
+| `events_event.location_id` | Unchanged. `0` is no place (D5). |
+| `events_event.event_room` | `VARCHAR(100) NULL`, phpName `Room`. |
+| `events_event.event_url` | Unchanged. The event's `http(s)://` link (D5). |
 
-`LocationService` counts `event_type_location_etl` rows in `UseCount`, so [RFC 0006](0006-places.md) D5 blocks deleting a place that a type still uses. `Room` and `SeriesId` stay read-only in the event API until the editors PR validates them.
+`Event::getPlaceLabel()` is the name and room that signed-in screens show. `Event::getFeedLocation()` is the text for a feed anyone with a token can read: the name, room and address, or "Contact the leader for more info" when the place hides its address (D4). The usual places on a type (D1 to D3) and the series id (D6) add their own data in the PR that builds them.
 
 ### How #11446 maps here
 
-- **Room, link and address together:** a place carries the address, `event_room` the room, `event_url` the link. Any combination saves, so a hybrid event has all three.
-- **Free-form entry:** quick-add (D7) saves a new place from the editor. A placeholder such as "TBD" or "See leader" is a place like any other.
-- **Required:** the data allows no place (D5). A church that wants every event placed uses a placeholder place; a "required" switch is not part of this RFC.
-- **Day view and API:** the calendar feed and event JSON carry the place name and the room (PR 2). Month and week views keep the title only.
+- **Room, link and address together:** a place carries the address, `event_room` the room, and `event_url` the link. Any combination saves, so a hybrid event can have all three.
+- **Free-form entry:** a placeholder such as "TBD" or "See leader" is a place like any other. Quick-add (D7) comes later.
+- **Required:** the data allows no place (D5). A church that wants every event placed uses a placeholder place.
+- **Day view and API:** day and list views show the place and the room under the title. Event JSON carries `LocationId`, `Room`, `URL`, `PlaceName` and `PlaceLabel`, and public feeds carry the feed location. Month and week views keep the title only.
 
 ## 5. Surface
 
@@ -80,12 +78,9 @@ One migration, `src/mysql/upgrade/7.9.0-event-places.sql`, with the same change 
 
 ## 6. Delivery
 
-Two PRs, after [RFC 0006](0006-places.md) is merged. Each is usable on its own.
+**1. 80/20 slice (#12884).** This covers what most churches need first: `event_room`, a place, room and link on the event editor and the calendar modal, and a place and room on the repeat editor. `GET /api/events/places` lists active places by id and name only. Places and rooms show in day and list views, event JSON, the member portal, volunteer emails, and the public JSON, FullCalendar and iCal feeds, following D4 for addresses. Tests: `private.calendar.event-place.spec.js` and `event-place.spec.js`.
 
-| PR | Contents | Tests |
-|---|---|---|
-| 1. Editors | §4 data (merged first, on its own), usual place and room on the type (D1 to D3), both pickers, quick-add (D7), series id and the this-or-following prompt (D6), dashboard badge, event page card, filter | Cypress specs in `event-editor.spec.js`, `repeat-event-editor.spec.js`, and a dashboard filter spec |
-| 2. Members | Portal, both feeds, and volunteer email follow D4 and D5. `VolunteerNotificationService` calls `getLocationName()`. | Cypress feed spec |
+**2. The rest, when churches ask for it.** This covers usual places and rooms on the type (D1 to D3), quick-add (D7), the series id and the this-or-following prompt (D6), the dashboard badge, the event page card with directions, the `?location=` filter, and the volunteer-only address exception in D4.
 
 UI follows `frontend-development.md` and attaches screenshots. Strings use `gettext()` / `i18next.t()`. The docs tracking issue is the one opened for the event screens.
 
@@ -96,9 +91,9 @@ Close these when this RFC is accepted. They stay open until then. #8575 to #8579
 | Issue | Outcome |
 |---|---|
 | #5238 epic | Closed when this RFC and RFC 0006 are both accepted |
-| #8580 picker | Closed. §5. PR 1 |
-| #8581 dashboard badge and event card | Closed. §5. PR 1 |
-| #8582 filter | Closed. §5. PR 1 |
+| #8580 picker | Closed by slice 1 |
+| #8581 dashboard badge and event card | Slice 2 |
+| #8582 filter | Slice 2 |
 | #8583 menu, i18n, release notes | The Places menu is RFC 0006. The event-screen strings and release note are this RFC |
 
 File the two implementation issues when this RFC is accepted.

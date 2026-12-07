@@ -2,7 +2,6 @@ import {
     clearPlaceEventReferences,
     LAST_PLACE_EVENT_START,
     linkPlaceToEvents,
-    linkPlaceToEventType,
     PLACE_PREFIX,
     setPlacesTestEventPermission,
 } from "../../../../support/places-fixtures";
@@ -70,10 +69,9 @@ describe("Places API", () => {
         createPlace("Zulu").then(({ Id }) => {
             createPlace("Bravo");
             createPlace("Alpha");
-            linkPlaceToEventType(Id);
             linkPlaceToEvents(Id).then((eventId) => {
                 const path = `/${Id}`;
-                const usage = { Id, UseCount: 3, LastUsedAt: LAST_PLACE_EVENT_START };
+                const usage = { Id, UseCount: 2, LastUsedAt: LAST_PLACE_EVENT_START };
                 placeApi("GET").then(({ Locations }) => {
                     const fixtures = Locations.filter(({ Name }) => Name.startsWith(PLACE_PREFIX));
                     expect(fixtures.map(({ Name }) => Name)).to.deep.eq(
@@ -82,7 +80,7 @@ describe("Places API", () => {
                     expect(fixtures[0]).to.include(usage);
                 });
                 placeApi("DELETE", `${path}?force=1`, null, 409)
-                    .its("message").should("eq", "Used by 3 records. Deactivate it instead, or reassign them first.");
+                    .its("message").should("eq", "Used by 2 records. Deactivate it instead, or reassign them first.");
                 placeApi("GET", path).should("include", { ...usage, IsActive: true });
                 placeApi("PUT", path, { IsActive: false, ShowAddress: false }).should("include", usage);
                 placeApi("GET", "?active=1").then(({ Locations }) => {

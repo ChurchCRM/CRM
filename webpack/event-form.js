@@ -254,6 +254,52 @@ function loadVolunteerMinistries(event, onLoaded = null) {
     });
 }
 
+function renderPlaceFields(event) {
+  const placeId = Number(event.LocationId || 0);
+  const currentOption =
+    placeId > 0
+      ? `<option value="${placeId}" selected>${escapeHtml(event.PlaceName || t("Current place"))}</option>`
+      : "";
+  return `
+    <div class="row g-3 mb-3">
+      <div class="col-md-5">
+        <label class="form-label" for="eventPlaceSelect">${t("Location")}</label>
+        <select id="eventPlaceSelect" class="form-select">
+          <option value="0">${t("No location")}</option>
+          ${currentOption}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="eventRoomInput">${t("Room")}</label>
+        <input id="eventRoomInput" class="form-control" maxlength="100" value="${escapeAttribute(event.Room || "")}"
+          placeholder="${t("e.g. Fellowship Hall")}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="eventUrlInput">${t("Link")}</label>
+        <input id="eventUrlInput" type="url" class="form-control" value="${escapeAttribute(event.URL || "")}"
+          placeholder="https://">
+      </div>
+    </div>`;
+}
+
+function loadEventPlaces(event) {
+  const select = document.getElementById("eventPlaceSelect");
+  if (!select) return;
+  fetch(`${window.CRM?.root ?? ""}/api/events/places`, { credentials: "include" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      const current = Number(event.LocationId || 0);
+      for (const place of data?.Places ?? []) {
+        if (Number(place.Id) === current) continue;
+        const option = document.createElement("option");
+        option.value = String(place.Id);
+        option.textContent = place.Name;
+        select.appendChild(option);
+      }
+    })
+    .catch(() => {});
+}
+
 function renderAdvancedSection(event, groups) {
   const inactive = Number(event.InActive || 0) === 1;
   const linkedGroupId = Number(event.LinkedGroupId || 0);
@@ -437,6 +483,7 @@ function renderEditorFields(event, calendars, eventTypes, groups, allDay) {
       </div>
     </div>
     ${tzNoticeMarkup}
+    ${renderPlaceFields(event)}
 
     <div class="mb-3">
       <label class="form-label" for="quill-Desc">${t("Description")}</label>
@@ -497,6 +544,15 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
   } else if (pinnedCals.length === 0 && calendars.length > 0) {
     metaRows += `<dt class="col-sm-3 text-muted">${t("Calendars")}</dt>
       <dd class="col-sm-9"><span class="text-muted small"><i class="fa-solid fa-circle-info me-1"></i>${t("Not pinned to any calendar")}</span></dd>`;
+  }
+  const placeLabel = event.PlaceLabel || event.Room || "";
+  const safeUrl = /^https?:\/\//i.test(event.URL || "") ? event.URL : "";
+  if (placeLabel || safeUrl) {
+    const link = safeUrl
+      ? `<a href="${escapeAttribute(safeUrl)}" target="_blank" rel="noopener noreferrer" class="${placeLabel ? "ms-2" : ""}"><i class="fa-solid fa-link me-1"></i>${placeLabel ? t("Link") : t("Online")}</a>`
+      : "";
+    metaRows += `<dt class="col-sm-3 text-muted">${t("Location")}</dt>
+      <dd class="col-sm-9">${placeLabel ? `<i class="fa-solid fa-location-dot me-1 text-muted"></i>${escapeHtml(placeLabel)}` : ""}${link}</dd>`;
   }
   if (matchedGroup) {
     const groupName = matchedGroup.name ?? matchedGroup.Name;
@@ -821,6 +877,22 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
       fireValidity();
     });
   }
+
+  // --- Location ---
+  event.LocationId = Number(event.LocationId || 0);
+  const placeEl = document.getElementById("eventPlaceSelect");
+  placeEl?.addEventListener("change", () => {
+    event.LocationId = Number.parseInt(placeEl.value, 10) || 0;
+  });
+  loadEventPlaces(event);
+  const roomEl = document.getElementById("eventRoomInput");
+  roomEl?.addEventListener("input", () => {
+    event.Room = roomEl.value;
+  });
+  const urlEl = document.getElementById("eventUrlInput");
+  urlEl?.addEventListener("input", () => {
+    event.URL = urlEl.value;
+  });
 
   // --- Quill editors ---
   quillDesc = initializeQuillEditor("#quill-Desc", { placeholder: t("Enter text here...") });

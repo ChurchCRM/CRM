@@ -38,7 +38,8 @@ $app->group('/public/calendar', function (RouteCollectorProxy $group): void {
  *                 @OA\Property(property="Id", type="integer"),
  *                 @OA\Property(property="Title", type="string"),
  *                 @OA\Property(property="Start", type="string", format="date-time"),
- *                 @OA\Property(property="End", type="string", format="date-time")
+ *                 @OA\Property(property="End", type="string", format="date-time"),
+ *                 @OA\Property(property="Location", type="string", description="Place, room and address, or a note to contact the leader when the place hides its address")
  *             )
  *         )
  *     ),
@@ -47,9 +48,15 @@ $app->group('/public/calendar', function (RouteCollectorProxy $group): void {
  */
 function getJSON(Request $request, Response $response): Response
 {
-    $events = $request->getAttribute('events');
+    $rows = [];
+    foreach ($request->getAttribute('events') as $event) {
+        $row = $event->toArray();
+        unset($row['PlaceName'], $row['PlaceLabel'], $row['Room']);
+        $row['Location'] = $event->getFeedLocation();
+        $rows[] = $row;
+    }
 
-    return SlimUtils::renderJSON($response, $events->toArray());
+    return SlimUtils::renderJSON($response, $rows);
 }
 
 /**
@@ -121,5 +128,5 @@ function getPublicCalendarFullCalendarEvents($request, Response $response): Resp
     $calendar = $request->getAttribute('calendar');
     $events = $request->getAttribute('events');
 
-    return SlimUtils::renderJSON($response, EventsObjectCollectionToFullCalendar($events, $calendar));
+    return SlimUtils::renderJSON($response, EventsObjectCollectionToFullCalendar($events, $calendar, true));
 }
