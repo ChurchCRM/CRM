@@ -39,8 +39,17 @@ const assertAdjacentDays = (grid) => {
 
 const openMonthView = (afterNavigation) => {
     cy.visit("/event/calendars");
+    // Settle before navigating: CRM.fullcalendar is assigned when the Calendar
+    // is constructed, but it only renders (and starts its first feed fetch)
+    // after an async locale step. A changeView issued in that window can be
+    // lost, so the target month's feed request never occurs and a following
+    // cy.wait on that feed times out with "No request ever occurred"
+    // (master run 47740676790). Wait until the grid has rendered and the
+    // initial load has settled before changing the view.
     cy.window({ timeout: 20000 }).should((win) => {
         expect(win.CRM.fullcalendar, "calendar").to.exist;
+        expect(win.document.querySelectorAll('#calendar [data-date]').length, "calendar rendered").to.be.greaterThan(0);
+        expect(win.CRM.isCalendarLoading, "calendar load settled").to.eq(false);
     });
     cy.get(".calendarSelectionBox").should("exist");
     cy.window().then((win) => {
@@ -118,7 +127,13 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
-    it("prepares adjacent events for printing after closing an early preview", () => {
+    // This test holds the adjacent-month feed on purpose: the intercept handler's
+    // promise resolves only when the test releases it, after the print-state
+    // assertions. Cypress bounds a handler promise by defaultCommandTimeout
+    // (5s), which a loaded CI runner can exceed while those assertions retry,
+    // so this test raises its own limit; the hold is synchronization, not a wait
+    // on the app.
+    it("prepares adjacent events for printing after closing an early preview", { defaultCommandTimeout: 30000 }, () => {
         setStrict(true, false);
 
         let releaseFeed;
