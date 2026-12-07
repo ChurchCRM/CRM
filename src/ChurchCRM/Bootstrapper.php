@@ -7,6 +7,7 @@ use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\LocaleService;
@@ -556,6 +557,14 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
+            // Hosted installs are reachable before anyone signs in, so the well-known default password must not be live.
+            $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+            if ($adminPassword !== false && $adminPassword !== '') {
+                $admin = UserQuery::create()->findPk(1, $connection);
+                $admin->updatePassword($adminPassword);
+                $admin->setNeedPasswordChange(false);
+                $admin->save($connection);
+            }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
