@@ -119,6 +119,61 @@ try {
     Assert::same(25.0, $householdLine['given']);
     $ownLine = array_values($progress->progress(PledgeQuery::create()->filterByGroupKey(PledgeQuery::create()->findPk($own['id'])->getGroupKey())->find()))[0];
     Assert::same(10.0, $ownLine['given']);
+
+    // Who may change a pledge is checked again under the locks: the office moved it to Cal after Bob loaded it.
+    $groupOf = static fn (int $pledgeId): string => (string) $row($pledgeId)['plg_GroupKey'];
+    Propel::enableInstancePooling();
+    $portal(102)->cards();
+    $db->exec("UPDATE pledge_plg SET plg_PerID = 201, plg_FamID = 20 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
+    Assert::same(403, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
+    Propel::disableInstancePooling();
+    $db->exec("UPDATE pledge_plg SET plg_PerID = 102, plg_FamID = 10 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
+
+    // A head of household made a spouse after the page loaded can no longer change the household pledge.
+    $annAsHead = $portal(101);
+    $db->exec('UPDATE person_per SET per_fmr_ID = 2 WHERE per_ID = 101');
+    Assert::same(403, $refusal(fn () => $annAsHead->update($household['id'], $monthly(2, 40.0, $month(2))))->getStatus());
+    $db->exec('UPDATE person_per SET per_fmr_ID = 1 WHERE per_ID = 101');
+
+    // A change that leaves the total below the office's non-deductible amount goes to the office.
+    $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 25 WHERE plg_plgID = {$own['id']}");
+    Assert::same(409, $refusal(fn () => $portal(102)->end($own['id'], $fy['startDate']))->getStatus());
+    Assert::same('30.00', $row($own['id'])['plg_amount']);
+    $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 0 WHERE plg_plgID = {$own['id']}");
+
+    // Ending keeps the pledge's fiscal year and a fund the office has since closed.
+    $nextFy = $fyId + 1;
+    $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Description, fun_Order) VALUES (3, 'false', 'Missions', '', 3)");
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 102, $nextFy, '{$month(1)}', 40, 'Once', 'Pledge', 3, 0, 'office-next')");
+    $officeNext = (int) $db->query("SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey = 'office-next'")->fetchColumn();
+    Assert::same(40.0, $portal(102)->end($officeNext, $month(1))['pledged']);
+    Assert::same((string) $nextFy, (string) $row($officeNext)['plg_FYID']);
+    Assert::same('3', (string) $row($officeNext)['plg_fundID']);
+
+    // A pledge with gifts toward it is ended, not deleted; one without is deleted.
+    Assert::same(409, $refusal(fn () => $portal(102)->delete($own['id']))->getStatus());
+    $nextYear = FiscalYearUtils::getFiscalYearDatesById($nextFy)['startDate'];
+    $spare = $portal(102)->create(['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $nextYear, 'end' => null, 'funds' => [['fund' => 2, 'amount' => 5.0]]]);
+    $spareGroup = $groupOf($spare['id']);
+    $portal(102)->delete($spare['id']);
+    Assert::same(0, PledgeQuery::create()->filterByGroupKey($spareGroup)->count());
+
+    // A card counts only the pledges and gifts its viewer may see, and a shared line shows once.
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 102, $fyId, '{$fy['startDate']}', 90, 'Pledge', 1, 0, 'office-bob'), (20, 102, $fyId, '{$fy['startDate']}', 7, 'Payment', 1, 0, 'gift-bob-20')");
+    $cardFor = static fn (array $cards, int $pledgeId): ?array => array_values(array_filter($cards, static fn (array $c): bool => $c['id'] === $pledgeId))[0] ?? null;
+    $annView = $cardFor($portal(101)->cards(), $card['id']);
+    Assert::same(75.0, $annView['pledged']);
+    Assert::same(0.0, $annView['given']);
+    Assert::false($annView['canEdit']);
+    Assert::same([], $portal(101)->gifts($card['id']));
+    $bobCards = $portal(102)->cards();
+    Assert::same(165.0, $cardFor($bobCards, $card['id'])['pledged']);
+    Assert::same(7.0, $cardFor($bobCards, $card['id'])['given']);
+    $fundOneLines = array_merge(...array_map(static fn (array $c): array => array_filter($c['lines'], static fn (array $l): bool => $l['fundId'] === 1 && $c['fyId'] === $fyId), $bobCards));
+    Assert::count(1, $fundOneLines);
+    Assert::count(1, $portal(102)->gifts($card['id']));
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
