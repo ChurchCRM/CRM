@@ -112,3 +112,13 @@ test('photo directories without shipped access rules remain private', (t) => {
         assert.equal(fs.readFileSync(path.join(data, kind, '.htaccess'), 'utf8'), 'Require all denied\n');
     }
 });
+
+test('a restored church logo moves to the persistent disk', (t) => {
+    const { app, data, run } = fixture(t);
+    assert.equal(run().status, 0);
+    fs.unlinkSync(path.join(app, 'Images/church-logo.png'));
+    fs.writeFileSync(path.join(app, 'Images/church-logo.png'), 'restored logo');
+    assert.equal(run().status, 0);
+    assert.equal(fs.lstatSync(path.join(app, 'Images/church-logo.png')).isSymbolicLink(), true);
+    assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'restored logo');
+});

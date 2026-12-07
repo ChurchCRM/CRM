@@ -45,9 +45,9 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     done
     logo="$app/Images/church-logo.png"
     if [ ! -L "$logo" ]; then
+        # A backup restore writes the logo back as a regular file; it is the newest copy.
         if [ -e "$logo" ]; then
-            echo 'ChurchCRM: move the existing church logo to the persistent disk first.' >&2
-            exit 1
+            mv -f "$logo" "$data/church-logo.png"
         fi
         ln -s "$data/church-logo.png" "$logo"
     fi
