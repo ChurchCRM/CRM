@@ -365,4 +365,6 @@ Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
 
 @unlink($registryFile);
 \ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+@rmdir($fixtureRoot . '/Include/cache');
+@rmdir($fixtureRoot . '/Include');
 putenv('CHURCHCRM_PLUGIN_FIXTURES');
