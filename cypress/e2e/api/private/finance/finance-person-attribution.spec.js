@@ -199,6 +199,15 @@ describe("Gifts credited to a person (#9313)", () => {
         cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/list", null, 403);
     });
 
+    it("refuses the giver search and the family-change move to a user without Finance", () => {
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/givers/search/Diaz", null, 403);
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/family-change", null, 403);
+        cy.makePrivateNoFinanceAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 1 }, 403);
+        cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
+            .its("body.currentFamily.familyId")
+            .should("eq", 9);
+    });
+
     it("keeps a moved giver's gift in the family it was recorded in when an edit names the same person", () => {
         createPerson(`Moved${Date.now()}`, 9).then((mover) => {
             const number = String(check++);
