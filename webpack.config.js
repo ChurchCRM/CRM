@@ -146,6 +146,8 @@ module.exports = {
     'finance-settings': './webpack/finance-settings',
     'finance-quickbooks': './webpack/finance-quickbooks',
     'finance-report-options': './webpack/finance-report-options',
+    'report-presets': './webpack/report-presets',
+    'people-directory-report': './webpack/people-directory-report',
     'groups-group-view': './webpack/groups/group-view',
     'groups-group-properties-form': './webpack/groups/group-properties-form',
     'groups-sundayschool-dashboard': './webpack/groups-sundayschool-dashboard',
