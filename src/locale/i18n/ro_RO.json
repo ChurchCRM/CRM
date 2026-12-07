@@ -7302,5 +7302,17 @@
   "The person giving is not in that family.": "Persoana care dă nu face parte din acea familie.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Acest dar este creditat unei persoane. Schimbați cine l-a dat pentru a-l muta la altă familie.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Această persoană are daruri înregistrate fără familie. Creditați-le altei persoane înainte de a șterge persoana.",
-  "This person just moved to another family. Try again.": "Această persoană tocmai s-a mutat la altă familie. Încercați din nou."
+  "This person just moved to another family. Try again.": "Această persoană tocmai s-a mutat la altă familie. Încercați din nou.",
+  "Accept All Recommendations": "Acceptă toate recomandările",
+  "Choose an action for row {{row}}": "Alegeți o acțiune pentru rândul {{row}}",
+  "Duplicates Found": "Duplicate găsite",
+  "Keep Both": "Păstrează ambele",
+  "Kept Both": "Ambele păstrate",
+  "Review the possible duplicates before importing.": "Verificați posibilele duplicate înainte de import.",
+  "Select an Action": "Selectați o acțiune",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Acestea par a fi aceeași persoană. Alegeți ce să faceți pentru fiecare rând. Pentru un ID extern de persoană corespunzător, actualizați înregistrarea existentă sau păstrați ambele, cu ID-ul pe înregistrarea existentă.",
+  "Update Existing Record": "Actualizați înregistrarea existentă",
+  "Use existing record (person ID {{id}})": "Folosiți înregistrarea existentă (ID persoană {{id}})",
+  "Used Existing Record": "Înregistrare existentă folosită",
+  "{{action}} (recommended)": "{{action}} (recomandat)"
 }

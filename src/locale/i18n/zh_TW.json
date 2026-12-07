@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "贈與人不在該家庭中。",
   "This gift is credited to a person. Change who gave it to move it to another family.": "這份禮物記在一個人名下。更改贈與人即可將其轉移到另一個家庭。",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "此人有已記錄的禮物，但沒有家庭。在刪除此人之前，請先將這些禮物記到其他人名下。",
-  "This person just moved to another family. Try again.": "此人剛剛轉移到另一個家庭。請重試。"
+  "This person just moved to another family. Try again.": "此人剛剛轉移到另一個家庭。請重試。",
+  "Accept All Recommendations": "接受所有建議",
+  "Choose an action for row {{row}}": "為第 {{row}} 列選擇操作",
+  "Duplicates Found": "發現重複項目",
+  "Keep Both": "兩者都保留",
+  "Kept Both": "已保留兩者",
+  "Review the possible duplicates before importing.": "匯入前請檢查可能重複的項目。",
+  "Select an Action": "選擇操作",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "這些似乎是同一個人。請選擇每一列要執行的操作。對於相符的外部人員 ID，請更新現有記錄，或保留兩者並將 ID 留在現有記錄上。",
+  "Update Existing Record": "更新現有記錄",
+  "Use existing record (person ID {{id}})": "使用現有記錄（人員 ID {{id}}）",
+  "Used Existing Record": "已使用現有記錄",
+  "{{action}} (recommended)": "{{action}}（推薦）"
 }

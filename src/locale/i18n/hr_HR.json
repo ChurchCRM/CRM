@@ -7302,5 +7302,17 @@
   "The person giving is not in that family.": "Osoba koja daje dar ne pripada toj obitelji.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Ovaj dar pripisan je osobi. Promijenite tko ga je dao da biste ga premjestili u drugu obitelj.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Ova osoba ima zabilježene darove bez obitelji. Pripisite ih nekom drugom prije nego što izbrišete ovu osobu.",
-  "This person just moved to another family. Try again.": "Ova osoba upravo se preselila u drugu obitelj. Pokušajte ponovno."
+  "This person just moved to another family. Try again.": "Ova osoba upravo se preselila u drugu obitelj. Pokušajte ponovno.",
+  "Accept All Recommendations": "Prihvati sve preporuke",
+  "Choose an action for row {{row}}": "Odaberite radnju za redak {{row}}",
+  "Duplicates Found": "Pronađeni duplikati",
+  "Keep Both": "Zadrži oboje",
+  "Kept Both": "Oboje zadržano",
+  "Review the possible duplicates before importing.": "Prije uvoza pregledajte moguće duplikate.",
+  "Select an Action": "Odaberite radnju",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Čini se da je riječ o istoj osobi. Odaberite što učiniti za svaki redak. Za odgovarajući vanjski ID osobe ažurirajte postojeći zapis ili zadržite oboje s ID-jem na postojećem zapisu.",
+  "Update Existing Record": "Ažuriraj postojeći zapis",
+  "Use existing record (person ID {{id}})": "Koristi postojeći zapis (ID osobe {{id}})",
+  "Used Existing Record": "Korišten postojeći zapis",
+  "{{action}} (recommended)": "{{action}} (preporučeno)"
 }

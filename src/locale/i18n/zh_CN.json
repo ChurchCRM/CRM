@@ -7232,5 +7232,17 @@
   "The person giving is not in that family.": "赠与人不在该家庭中。",
   "This gift is credited to a person. Change who gave it to move it to another family.": "这份礼物记在一个人名下。更改赠与人即可将其转移到另一个家庭。",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "此人有已记录的礼物，但没有家庭。在删除此人之前，请先将这些礼物记到其他人名下。",
-  "This person just moved to another family. Try again.": "此人刚刚转移到另一个家庭。请重试。"
+  "This person just moved to another family. Try again.": "此人刚刚转移到另一个家庭。请重试。",
+  "Accept All Recommendations": "接受所有建议",
+  "Choose an action for row {{row}}": "为第 {{row}} 行选择操作",
+  "Duplicates Found": "发现重复项",
+  "Keep Both": "两者都保留",
+  "Kept Both": "已保留两者",
+  "Review the possible duplicates before importing.": "导入前请检查可能重复的项。",
+  "Select an Action": "选择操作",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "这些似乎是同一个人。请选择每一行要执行的操作。对于匹配的外部人员 ID，请更新现有记录，或保留两者并将 ID 留在现有记录上。",
+  "Update Existing Record": "更新现有记录",
+  "Use existing record (person ID {{id}})": "使用现有记录（人员 ID {{id}}）",
+  "Used Existing Record": "已使用现有记录",
+  "{{action}} (recommended)": "{{action}}（推荐）"
 }

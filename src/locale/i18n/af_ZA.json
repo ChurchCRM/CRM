@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Die persoon wat gee, is nie in daardie gesin nie.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Hierdie geskenk word aan 'n persoon gekrediteer. Verander wie dit gegee het om dit na 'n ander gesin te skuif.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Hierdie persoon het geskenke aangeteken sonder 'n gesin. Krediteer hulle aan iemand anders voordat jy die persoon uitvee.",
-  "This person just moved to another family. Try again.": "Hierdie persoon het pas na 'n ander gesin geskuif. Probeer weer."
+  "This person just moved to another family. Try again.": "Hierdie persoon het pas na 'n ander gesin geskuif. Probeer weer.",
+  "Accept All Recommendations": "Aanvaar alle aanbevelings",
+  "Choose an action for row {{row}}": "Kies 'n aksie vir ry {{row}}",
+  "Duplicates Found": "Duplikate gevind",
+  "Keep Both": "Behou albei",
+  "Kept Both": "Albei behou",
+  "Review the possible duplicates before importing.": "Hersien die moontlike duplikate voordat jy invoer.",
+  "Select an Action": "Kies 'n aksie",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Dit lyk of dit dieselfde persoon is. Kies wat om vir elke ry te doen. Vir 'n ooreenstemmende Eksterne Persoon-ID, werk die bestaande rekord by of behou albei met die ID op die bestaande rekord.",
+  "Update Existing Record": "Werk bestaande rekord by",
+  "Use existing record (person ID {{id}})": "Gebruik bestaande rekord (persoon-ID {{id}})",
+  "Used Existing Record": "Bestaande rekord gebruik",
+  "{{action}} (recommended)": "{{action}} (aanbeveel)"
 }

@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Personen som ger är inte med i den familjen.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Den här gåvan är krediterad till en person. Ändra vem som gav den för att flytta den till en annan familj.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Den här personen har gåvor registrerade utan någon familj. Kreditera dem till någon annan innan du tar bort personen.",
-  "This person just moved to another family. Try again.": "Den här personen har precis flyttat till en annan familj. Försök igen."
+  "This person just moved to another family. Try again.": "Den här personen har precis flyttat till en annan familj. Försök igen.",
+  "Accept All Recommendations": "Godkänn alla rekommendationer",
+  "Choose an action for row {{row}}": "Välj en åtgärd för rad {{row}}",
+  "Duplicates Found": "Dubbleter hittades",
+  "Keep Both": "Behåll båda",
+  "Kept Both": "Båda behölls",
+  "Review the possible duplicates before importing.": "Granska möjliga dubbletter före import.",
+  "Select an Action": "Välj en åtgärd",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Dessa verkar vara samma person. Välj vad som ska göras för varje rad. För ett matchande externt person-ID, uppdatera den befintliga posten eller behåll båda med ID:t på den befintliga posten.",
+  "Update Existing Record": "Uppdatera befintlig post",
+  "Use existing record (person ID {{id}})": "Använd befintlig post (person-ID {{id}})",
+  "Used Existing Record": "Befintlig post användes",
+  "{{action}} (recommended)": "{{action}} (rekommenderas)"
 }

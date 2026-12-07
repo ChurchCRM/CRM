@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "Ang taong nagbibigay ay wala sa pamilyang iyon.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "Ang handog na ito ay naikredito sa isang tao. Baguhin kung sino ang nagbigay nito upang ilipat ito sa ibang pamilya.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "Ang taong ito ay may mga handog na naitala na walang pamilya. Ikredito ang mga ito sa ibang tao bago burahin ang tao.",
-  "This person just moved to another family. Try again.": "Kakalipat lang ng taong ito sa ibang pamilya. Subukan muli."
+  "This person just moved to another family. Try again.": "Kakalipat lang ng taong ito sa ibang pamilya. Subukan muli.",
+  "Accept All Recommendations": "Tanggapin ang lahat ng rekomendasyon",
+  "Choose an action for row {{row}}": "Pumili ng aksyon para sa row {{row}}",
+  "Duplicates Found": "May nakitang mga duplicate",
+  "Keep Both": "Panatilihin ang pareho",
+  "Kept Both": "Pinanatili ang pareho",
+  "Review the possible duplicates before importing.": "Suriin ang mga posibleng duplicate bago mag-import.",
+  "Select an Action": "Pumili ng aksyon",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "Mukhang iisang tao ang mga ito. Piliin kung ano ang gagawin sa bawat row. Para sa tumutugmang External Person ID, i-update ang umiiral na record o panatilihin ang pareho na nasa umiiral na record ang ID.",
+  "Update Existing Record": "I-update ang umiiral na record",
+  "Use existing record (person ID {{id}})": "Gamitin ang umiiral na record (ID ng tao {{id}})",
+  "Used Existing Record": "Ginamit ang umiiral na record",
+  "{{action}} (recommended)": "{{action}} (inirerekomenda)"
 }

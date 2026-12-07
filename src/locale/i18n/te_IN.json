@@ -7267,5 +7267,17 @@
   "The person giving is not in that family.": "కానుక ఇస్తున్న వ్యక్తి ఆ కుటుంబంలో లేరు.",
   "This gift is credited to a person. Change who gave it to move it to another family.": "ఈ కానుక ఒక వ్యక్తికి జమ చేయబడింది. దీన్ని మరొక కుటుంబానికి మార్చడానికి దీన్ని ఇచ్చిన వ్యక్తిని మార్చండి.",
   "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": "ఈ వ్యక్తికి కుటుంబం లేకుండా నమోదు చేయబడిన కానుకలు ఉన్నాయి. వ్యక్తిని తొలగించే ముందు వాటిని వేరొకరికి జమ చేయండి.",
-  "This person just moved to another family. Try again.": "ఈ వ్యక్తి ఇప్పుడే మరొక కుటుంబానికి మారారు. మళ్లీ ప్రయత్నించండి."
+  "This person just moved to another family. Try again.": "ఈ వ్యక్తి ఇప్పుడే మరొక కుటుంబానికి మారారు. మళ్లీ ప్రయత్నించండి.",
+  "Accept All Recommendations": "అన్ని సిఫార్సులను అంగీకరించండి",
+  "Choose an action for row {{row}}": "వరుస {{row}} కోసం ఒక చర్యను ఎంచుకోండి",
+  "Duplicates Found": "నకిలీలు కనుగొనబడ్డాయి",
+  "Keep Both": "రెండింటినీ ఉంచండి",
+  "Kept Both": "రెండూ ఉంచబడ్డాయి",
+  "Review the possible duplicates before importing.": "దిగుమతి చేయడానికి ముందు సాధ్యమైన నకిలీలను సమీక్షించండి.",
+  "Select an Action": "ఒక చర్యను ఎంచుకోండి",
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": "ఇవి ఒకే వ్యక్తిలా కనిపిస్తున్నాయి. ప్రతి వరుస కోసం ఏమి చేయాలో ఎంచుకోండి. సరిపోలే బాహ్య వ్యక్తి ID కోసం, ఇప్పటికే ఉన్న రికార్డును నవీకరించండి లేదా IDని ఇప్పటికే ఉన్న రికార్డుపైనే ఉంచి రెండింటినీ ఉంచండి.",
+  "Update Existing Record": "ఇప్పటికే ఉన్న రికార్డును నవీకరించండి",
+  "Use existing record (person ID {{id}})": "ఇప్పటికే ఉన్న రికార్డును ఉపయోగించండి (వ్యక్తి ID {{id}})",
+  "Used Existing Record": "ఇప్పటికే ఉన్న రికార్డు ఉపయోగించబడింది",
+  "{{action}} (recommended)": "{{action}} (సిఫార్సు చేయబడింది)"
 }
