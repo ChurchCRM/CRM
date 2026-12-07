@@ -1786,6 +1786,8 @@
         <column name="psi_CalendarSelection" phpName="CalendarSelection" type="LONGVARCHAR"/>
         <column name="psi_Language" phpName="Language" type="VARCHAR" size="20"
                 description="The language the person chose for the Member Portal and its emails; NULL follows the church's sLanguage"/>
+        <column name="psi_FirstWalk" phpName="FirstWalk" type="VARCHAR" size="20"
+                description="Welcome tour: the step number while it runs, then finished or skipped; NULL never started"/>
         <foreign-key foreignTable="person_per" name="PersonSigninPerson" phpName="Person"
                      refPhpName="PersonSignin" onDelete="cascade">
             <reference local="psi_per_ID" foreign="per_ID"/>

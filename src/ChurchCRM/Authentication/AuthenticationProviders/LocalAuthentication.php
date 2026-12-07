@@ -11,6 +11,7 @@ use ChurchCRM\Authentication\Requests\LocalUsernamePasswordRequest;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
@@ -124,8 +125,13 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Set the LastLogin and Increment the LoginCount
         $date = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+        // The login count marks a first sign-in, so it stays at zero until the tour has started.
+        $retryTourAtNextSignIn = (int) $this->currentUser->getLoginCount() === 0
+            && !FirstWalkService::startForNewAccount($this->currentUser);
         $this->currentUser->setLastLogin($date->format('Y-m-d H:i:s'));
-        $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        if (!$retryTourAtNextSignIn) {
+            $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        }
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');

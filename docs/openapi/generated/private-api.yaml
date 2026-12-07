@@ -4011,6 +4011,36 @@ paths:
           description: 'Not an adult of this family'
         '404':
           description: 'The member has no family record'
+  /api/portal/walk:
+    post:
+      tags:
+        - 'Member Portal'
+      summary: "Save the signed-in member's place in the welcome tour"
+      description: 'A step number while the tour runs, then finished or skipped. 0 starts it again. Member sessions only: a staff session and Login as Person are refused.'
+      operationId: savePortalWalk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                value:
+                  type: string
+                  example: skipped
+              type: object
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                properties:
+                  value: { type: string }
+                type: object
+        '400':
+          description: 'Not a step number, finished or skipped'
+        '403':
+          description: 'Not a member session, or a missing CSRF token'
   /api/portal/me/emails:
     get:
       tags:
