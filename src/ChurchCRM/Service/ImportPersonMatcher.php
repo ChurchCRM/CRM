@@ -11,12 +11,59 @@ final class ImportPersonMatcher
     private array $names = [];
     private array $people = [];
 
-    public function __construct(ConnectionInterface $connection)
+    private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
+
+    private array $contacts = [];
+
+    public function __construct(ConnectionInterface $connection, bool $withContacts = false)
     {
-        $people = PersonQuery::create()->select(['Id', 'ExternalId', 'FirstName', 'LastName', 'DateDeceased'])->find($connection);
+        $columns = ['Id', 'ExternalId', 'FirstName', 'LastName', 'DateDeceased'];
+        $people = PersonQuery::create()->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS] : $columns)->find($connection);
         foreach ($people as $person) {
-            $this->remember($person['Id'], (string) $person['ExternalId'], $person['FirstName'] . ' ' . $person['LastName'], $person['DateDeceased'] === null);
+            $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
+            $living = $person['DateDeceased'] === null;
+            $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living);
+            if ($withContacts && $living) {
+                foreach (self::contactKeys($person) as $key => $value) {
+                    $this->contacts[self::nameKey($name)][$key][$person['Id']] = $value;
+                }
+            }
         }
+    }
+
+    public function duplicateCandidates(array $row): array
+    {
+        $externalId = $row['ExternalPersonID'] ?? '';
+        $externalMatch = $externalId === '' ? null : $this->byExternalId($externalId);
+        if ($externalMatch !== null && $this->isLiving($externalMatch)) {
+            return [$externalMatch => $externalId];
+        }
+        if ($externalMatch !== null) {
+            return [];
+        }
+
+        $name = self::nameKey($row['FirstName'] . ' ' . $row['LastName']);
+        $row['CellPhone'] = $row['MobilePhone'] ?? '';
+        $matches = [];
+        foreach (self::contactKeys($row) as $key => $value) {
+            $matches += $this->contacts[$name][$key] ?? [];
+        }
+        ksort($matches);
+        return $matches;
+    }
+
+    private static function contactKeys(array $values): array
+    {
+        $keys = [];
+        foreach (self::CONTACT_FIELDS as $field) {
+            $value = trim((string) ($values[$field] ?? ''));
+            $isEmail = $field === 'Email' || $field === 'WorkEmail';
+            $normalized = $isEmail ? mb_strtolower($value) : preg_replace('/[^0-9]/', '', $value);
+            if ($normalized !== '') {
+                $keys[($isEmail ? 'email:' : 'phone:') . $normalized] = $value;
+            }
+        }
+        return $keys;
     }
 
     // A null match is missing. A zero match is ambiguous and requires a specific person.

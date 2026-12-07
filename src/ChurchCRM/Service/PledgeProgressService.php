@@ -69,13 +69,20 @@ final class PledgeProgressService
             return [];
         }
 
-        $ownPledges = $this->peopleWithOwnPledges(array_keys($families), array_keys($funds), array_keys($years));
+        $payments = $this->candidatePayments(array_keys($families), array_keys($people), array_keys($funds), array_keys($years));
+        $givers = [];
+        foreach ($payments as $payment) {
+            if ($payment->getPerId() !== null) {
+                $givers[(int) $payment->getPerId()] = true;
+            }
+        }
+        $ownPledges = $this->peopleWithOwnPledges(array_keys($givers), array_keys($funds), array_keys($years));
         foreach ($lines as $key => $line) {
             if ($line['personId'] !== null) {
                 $ownPledges[$key] = true;
             }
         }
-        foreach ($this->candidatePayments(array_keys($families), array_keys($people), array_keys($funds), array_keys($years)) as $payment) {
+        foreach ($payments as $payment) {
             $fundId = (int) $payment->getFundId();
             $fyId = (int) $payment->getFyId();
             $personId = $payment->getPerId() === null ? null : (int) $payment->getPerId();
@@ -169,20 +176,22 @@ final class PledgeProgressService
     }
 
     /**
-     * Owner keys of every person with a pledge of their own, whether or not it is reported,
-     * so a household line never counts a payment that belongs to a member's pledge.
+     * Owner keys of every giver with a pledge of their own, whether or not it is reported
+     * and whichever family it is recorded to, so a household line never counts a payment
+     * that belongs to a member's pledge.
+     *
+     * @param int[] $personIds the people the payments are credited to
      *
      * @return array<string, true>
      */
-    private function peopleWithOwnPledges(array $familyIds, array $fundIds, array $fyIds): array
+    private function peopleWithOwnPledges(array $personIds, array $fundIds, array $fyIds): array
     {
-        if ($familyIds === []) {
+        if ($personIds === []) {
             return [];
         }
         $memberPledges = PledgeQuery::create()
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
-            ->filterByFamId($familyIds, Criteria::IN)
-            ->filterByPerId(null, Criteria::ISNOTNULL)
+            ->filterByPerId($personIds, Criteria::IN)
             ->filterByFundId($fundIds, Criteria::IN)
             ->filterByFyId($fyIds, Criteria::IN)
             ->find();

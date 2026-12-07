@@ -1,3 +1,5 @@
+import { visitPeopleImport } from "../../support/people-import";
+
 describe(
     "CSVImport family grouping",
     {
@@ -10,20 +12,21 @@ describe(
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
         });
 
-        // Distinctive last name so after() can find and remove everything this
-        // spec imported (families take their members with them; the unaffiliated
-        // row's person is deleted separately).
-        const LAST_NAME = "GroupTest";
+        // Each test imports the fixture under its own last name: a second import
+        // of the same names and emails stops for duplicate review.
+        const LAST_NAMES = ["GroupTestShared", "GroupTestSeparate", "GroupTestSingle"];
 
         after(() => {
             const personIds = [];
-            cy.makePrivateAdminAPICall("GET", `/api/persons/search/${LAST_NAME}`, null, 200).then(
-                (resp) => {
-                    (resp.body || []).forEach((hit) => {
-                        if (hit.objid) personIds.push(hit.objid);
-                    });
-                },
-            );
+            LAST_NAMES.forEach((lastName) => {
+                cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(
+                    (resp) => {
+                        (resp.body || []).forEach((hit) => {
+                            if (hit.objid) personIds.push(hit.objid);
+                        });
+                    },
+                );
+            });
             cy.then(() => {
                 const familyIds = [];
                 personIds.forEach((personId) => {
@@ -48,10 +51,14 @@ describe(
             });
         });
 
-        function importFixture() {
-            cy.visit("admin/import/people");
-            cy.get("#csvFile").selectFile("cypress/fixtures/family_grouping_import.csv", {
-                force: true,
+        function importFixture(lastName) {
+            visitPeopleImport();
+            cy.fixture("family_grouping_import.csv", "utf8").then((csv) => {
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(csv.replaceAll(",GroupTest,", `,${lastName},`)),
+                    fileName: "family_grouping_import.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
             });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -60,9 +67,9 @@ describe(
             cy.get("#summary-imported").should("not.have.text", "0");
         }
 
-        function personByName(first) {
+        function personByName(first, lastName) {
             return cy
-                .request("GET", `/api/search/${LAST_NAME}`)
+                .request("GET", `/api/search/${lastName}`)
                 .then((response) => {
                     const personsGroup = response.body.find((g) =>
                         g.text.startsWith("Persons"),
@@ -78,9 +85,10 @@ describe(
         }
 
         it("groups rows that share a FamilyID into one family, from the rows' name and address", () => {
-            importFixture();
-            personByName("Alice").then((alice) => {
-                personByName("Bob").then((bob) => {
+            const lastName = LAST_NAMES[0];
+            importFixture(lastName);
+            personByName("Alice", lastName).then((alice) => {
+                personByName("Bob", lastName).then((bob) => {
                     // Shared FamilyID 9001 → one family.
                     expect(alice.FamId).to.eq(bob.FamId);
                     cy.makePrivateAdminAPICall(
@@ -90,7 +98,7 @@ describe(
                         200,
                     ).then((resp) => {
                         // The family's name and address come from its rows.
-                        expect(resp.body.Name).to.contain(LAST_NAME);
+                        expect(resp.body.Name).to.contain(lastName);
                         expect(resp.body.Address1).to.eq("12 Group St");
                     });
                 });
@@ -98,9 +106,10 @@ describe(
         });
 
         it("keeps different FamilyIDs in separate families", () => {
-            importFixture();
-            personByName("Alice").then((alice) => {
-                personByName("Carol").then((carol) => {
+            const lastName = LAST_NAMES[1];
+            importFixture(lastName);
+            personByName("Alice", lastName).then((alice) => {
+                personByName("Carol", lastName).then((carol) => {
                     // FamilyID 9001 vs 9002 → two families.
                     expect(alice.FamId).to.not.eq(carol.FamId);
                 });
@@ -108,9 +117,10 @@ describe(
         });
 
         it("gives a row with no FamilyID its own family", () => {
-            importFixture();
-            personByName("Eve").then((eve) => {
-                personByName("Alice").then((alice) => {
+            const lastName = LAST_NAMES[2];
+            importFixture(lastName);
+            personByName("Eve", lastName).then((eve) => {
+                personByName("Alice", lastName).then((alice) => {
                     // No FamilyID → own family, not folded into 9001.
                     expect(eve.FamId).to.not.eq(alice.FamId);
                     expect(eve.FamId).to.not.be.null;
