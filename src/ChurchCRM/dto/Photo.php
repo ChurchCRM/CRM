@@ -261,7 +261,7 @@ class Photo
             foreach (@scandir($dir) ?: [] as $entry) {
                 if (preg_match('/^(\d+)\.([A-Za-z]+)$/', $entry, $match) === 1
                     && $match[2] !== strtolower($match[2])
-                    && in_array(strtolower($match[2]), ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+                    && ImageSupportUtils::isAllowedExtension($match[2])) {
                     $found[(int) $match[1]] ??= $dir . '/' . $entry;
                 }
             }
@@ -358,7 +358,7 @@ class Photo
 
     public function adoptLegacyFile(string $extension): string
     {
-        if (!in_array(strtolower($extension), ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+        if (!ImageSupportUtils::isAllowedExtension($extension)) {
             return self::RENAME_FAILED;
         }
         $legacy = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.' . $extension;
@@ -537,8 +537,8 @@ class Photo
                     continue;
                 }
                 $stem = pathinfo($entry, PATHINFO_FILENAME);
-                $ext = strtolower((string) pathinfo($entry, PATHINFO_EXTENSION));
-                if (in_array($stem, $stems, true) && in_array($ext, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+                $ext = (string) pathinfo($entry, PATHINFO_EXTENSION);
+                if (in_array($stem, $stems, true) && ImageSupportUtils::isAllowedExtension($ext)) {
                     $candidate = $dir . '/' . $entry;
                     if (is_file($candidate)) {
                         unlink($candidate);
