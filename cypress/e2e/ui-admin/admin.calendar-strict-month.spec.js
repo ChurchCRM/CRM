@@ -52,10 +52,27 @@ const openMonthView = (afterNavigation) => {
         expect(win.CRM.isCalendarLoading, "calendar load settled").to.eq(false);
     });
     cy.get(".calendarSelectionBox").should("exist");
-    cy.window().then((win) => {
-        win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`);
-        afterNavigation?.(win);
+    // Verified navigation: a changeView can still be lost after the initial
+    // settle above if the calendar rebuilds while it is issued, and the loss
+    // is silent — the target month's feed request never occurs, so a
+    // following cy.wait on that feed times out with "No request ever
+    // occurred" (master run 47776993293, in the print-preview test below,
+    // whose beforeprint dispatch must only run once the view is actually on
+    // the target month). Re-issue the changeView inside a retrying assertion
+    // until the calendar reports the target month, and only then run the
+    // after-navigation hook.
+    cy.window({ timeout: 20000 }).should((win) => {
+        const current = win.CRM.fullcalendar.getDate();
+        if (current.getFullYear() !== 2031 || current.getMonth() !== 2) {
+            win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`);
+        }
+        const landed = win.CRM.fullcalendar.getDate();
+        expect(landed.getFullYear(), "calendar on target year").to.eq(2031);
+        expect(landed.getMonth(), "calendar on target month").to.eq(2);
     });
+    if (afterNavigation) {
+        cy.window().then((win) => afterNavigation(win));
+    }
 };
 
 const assertBrowserPrint = (assertPrinted, assertScreen) => {
