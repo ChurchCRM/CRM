@@ -6,7 +6,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
-use Propel\Runtime\Propel;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Ramsey\Uuid\Uuid;
 
 /**
@@ -127,24 +127,19 @@ class Photo
         if ($this->guid !== null) {
             return $this->guid;
         }
-        $columns = match ($this->photoType) {
-            'Person' => ['person_per', 'per_ID', 'per_Guid'],
-            'Family' => ['family_fam', 'fam_ID', 'fam_Guid'],
+        $query = match ($this->photoType) {
+            'Person' => static fn () => PersonQuery::create(),
+            'Family' => static fn () => FamilyQuery::create(),
             default => null,
         };
-        if ($columns === null) {
+        if ($query === null) {
             return null;
         }
-        [$table, $idColumn, $guidColumn] = $columns;
 
         $guid = Uuid::uuid4()->toString();
         try {
-            $statement = Propel::getConnection()->prepare(
-                "UPDATE `$table` SET `$guidColumn` = ? WHERE `$idColumn` = ? AND (`$guidColumn` IS NULL OR `$guidColumn` = '')"
-            );
-            $statement->execute([$guid, $this->id]);
-            $stored = $statement->rowCount() === 1;
-            $statement->closeCursor();
+            $stored = $query()->filterById($this->id)->filterByGuid(null, Criteria::ISNULL)->update(['Guid' => $guid]) === 1
+                || $query()->filterById($this->id)->filterByGuid('')->update(['Guid' => $guid]) === 1;
         } catch (\Throwable $e) {
             return null;
         }

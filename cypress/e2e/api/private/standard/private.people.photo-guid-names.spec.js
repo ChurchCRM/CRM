@@ -82,13 +82,13 @@ describe("API Private Photo - GUID file names", () => {
     });
 
     it("keeps the photo's modified time when it heals, so cached photo URLs stay valid", () => {
+        const legacyModified = 1577934245;
+        remove("person", LEGACY_PERSON);
         writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
-        cy.exec(`touch -d '2020-01-02 03:04:05 UTC' ${PEOPLE_DIR}/${LEGACY_PERSON}.png && stat -c %Y ${PEOPLE_DIR}/${LEGACY_PERSON}.png`).then(({ stdout }) => {
-            const legacyModified = Number(stdout.trim());
-            cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
-                expect(response.body.hasPhoto).to.eq(true);
-                expect(response.body.photoVersion, "photoVersion after the heal").to.eq(legacyModified);
-            });
+        cy.exec(`node -e "require('fs').utimesSync(process.argv[1], ${legacyModified}, ${legacyModified})" ${PEOPLE_DIR}/${LEGACY_PERSON}.png`);
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
+            expect(response.body.hasPhoto).to.eq(true);
+            expect(response.body.photoVersion, "photoVersion after the heal").to.eq(legacyModified);
         });
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
