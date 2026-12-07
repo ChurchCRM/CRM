@@ -7,7 +7,7 @@ import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/forma/theme.css";
 import "fullcalendar/themes/forma/palettes/blue.css";
 import { applyFcLocale } from "./common/fc-locale";
-import { strictMonthOptions, strictWhilePrinting } from "./common/fc-strict-month";
+import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 
 document.addEventListener("DOMContentLoaded", () => {
   // Server-side data is passed via window.CRM.externalCalendarArgs set by calendar.php.
@@ -16,7 +16,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const timeZone = args.timeZone || "local";
 
   function initCalendar() {
-    window.CRM.fullcalendar = new Calendar(document.getElementById("calendar"), {
+    const grid = document.getElementById("calendar");
+    const printSettings = calendarPrintSettings(grid, args);
+    window.CRM.fullcalendar = new Calendar(grid, {
+      ...printSettings.callbacks,
       plugins: [formaTheme],
       ...strictMonthOptions(args.strictMonth),
       headerToolbar: {
@@ -63,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     });
 
-    strictWhilePrinting(() => window.CRM.fullcalendar, args);
+    printSettings.attach(window.CRM.fullcalendar);
 
     applyFcLocale(window.CRM.fullcalendar).then(() => {
       window.CRM.fullcalendar.render();

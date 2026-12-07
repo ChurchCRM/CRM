@@ -385,7 +385,7 @@ Constants live in `src/ChurchCRM/Plugin/Hooks.php`; each has a docblock with its
 
 The `array` payloads are keyed by Propel phpName (`FirstName`, `Email`). The old-data snapshot is taken only when a listener is registered.
 
-Other hooks: `DONATION_RECEIVED`, `DEPOSIT_CLOSED`, `EVENT_CHECKIN`, `EVENT_CHECKOUT`, `SYSTEM_CALENDARS_REGISTER`, `GROUP_MEMBER_ADDED`, `GROUP_MEMBER_REMOVED`, `MENU_BUILDING`, `CRON_RUN`.
+Other hooks: `DONATION_RECEIVED` (per new row), `GIFT_RECORDED` (once per new payment group), `DEPOSIT_CLOSED`, `EVENT_CHECKIN`, `EVENT_CHECKOUT`, `SYSTEM_CALENDARS_REGISTER`, `GROUP_MEMBER_ADDED`, `GROUP_MEMBER_REMOVED`, `MENU_BUILDING`, `CRON_RUN`.
 
 ## Registering Hooks
 

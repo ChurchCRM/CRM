@@ -33,10 +33,13 @@ name: 'CI: build, test and package (full suite)'
 #   • test-locale-root:      full locale sweep (root)
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
-# Stage 2b – Upgrade tests, one job per database engine
-#   • upgrade-mysql:    MySQL 8.4 LTS (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
-#                       plus mysql:lts (newest LTS) and mysql:latest (early warning, may fail) on PHP 8.4 × ChurchInfo 1.3.1
-#   • upgrade-mariadb:  MariaDB 10.11 LTS (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0
+# Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
+#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#                       plus MySQL 9.7 (current), 8.0 (warning tier) and 5.7 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
+#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#                       plus MariaDB 11.8 and 11.4, 10.6 (warning tier) and 10.5 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
+#   • Tier assertion: warning and unsupported tier runs must show the database security-risk warning
+#     on the setup completion screen; fully supported runs must not (CYPRESS_UPGRADE_EXPECT_DB_WARNING).
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -154,6 +157,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      packages: read
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -169,16 +173,16 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    - name: Build Docker images (PHP 8.4 and 8.5)
+    - name: Pull or build CI test images
+      env:
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
       run: |
+        mkdir -p temp
         for version in 8.4 8.5; do
-          echo "Building Docker image for PHP $version..."
-          docker build --target test \
-            --build-arg PHP_VERSION=$version \
-            -t churchcrm/crm:php${version}-test \
-            -f docker/Dockerfile.churchcrm-apache-php8 docker/
-          docker save churchcrm/crm:php${version}-test | gzip > temp/docker-image-${version}.tar.gz
-          echo "Saved: $(du -h temp/docker-image-${version}.tar.gz | cut -f1)"
+          bash scripts/ci/ci-test-image.sh ensure "$version"
+          docker save "churchcrm/crm:php${version}-test" | gzip > "temp/docker-image-${version}.tar.gz"
+          echo "Saved: $(du -h "temp/docker-image-${version}.tar.gz" | cut -f1)"
         done
 
     - name: Upload build artifact
@@ -533,7 +537,6 @@ jobs:
       contents: read
       checks: write
     runs-on: ubuntu-24.04
-    continue-on-error: ${{ matrix.experimental == true }}
     env:
       MYSQL_IMAGE: ${{ matrix.db_image }}
     strategy:
@@ -556,9 +559,11 @@ jobs:
             admin_pass: changeme
             force_password_change: ''
         include:
-          # Newest LTS (floats to the next one), on the oldest schema, to catch breakage before hosts move to it.
+          # Current MySQL, pinned by number (never a floating tag), on the oldest schema,
+          # to catch breakage before hosts move to it. A failure here fails the run, and the
+          # job name states the exact version that failed.
           - php: "8.4"
-            db_image: mysql:lts
+            db_image: mysql:9.7
             schema:
               label: ChurchInfo 1.3.1
               slug: churchinfo-1.3.1
@@ -566,10 +571,23 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
-          # Newest release, any track. Early warning only: a failure here does not fail full CI.
+          # Warning tier: below the supported floor, above the hard minimum. The upgrade must
+          # complete and the database security-risk warning must show (asserted in the spec).
           - php: "8.4"
-            db_image: mysql:latest
-            experimental: true
+            db_image: mysql:8.0
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          # Unsupported tier: below the hard minimum. Smoke level: the same upgrade run must
+          # still complete with the clear warning, never a 500 or a silent half-upgrade.
+          - php: "8.4"
+            db_image: mysql:5.7
+            expect_db_warning: 'true'
             schema:
               label: ChurchInfo 1.3.1
               slug: churchinfo-1.3.1
@@ -628,6 +646,7 @@ jobs:
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
 
     - name: Stop Docker
       if: always()
@@ -636,17 +655,20 @@ jobs:
   upgrade-mariadb:
     needs: [build, upgrade-mysql]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
-    name: MariaDB upgrade / PHP ${{ matrix.php }} / ${{ matrix.schema.label }}
+    name: MariaDB upgrade / ${{ matrix.db_image }} / PHP ${{ matrix.php }} / ${{ matrix.schema.label }}
     timeout-minutes: 40
     permissions:
       contents: read
       checks: write
     runs-on: ubuntu-24.04
+    env:
+      MARIADB_IMAGE: ${{ matrix.db_image }}
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
         php: ["8.4", "8.5"]
+        db_image: ["mariadb:10.11"]
         schema:
           - label: ChurchInfo 1.3.1
             slug: churchinfo-1.3.1
@@ -660,6 +682,50 @@ jobs:
             admin_user: Admin
             admin_pass: changeme
             force_password_change: ''
+        include:
+          # The fleet's most-run MariaDB versions above the floor, on the oldest schema.
+          - php: "8.4"
+            db_image: mariadb:11.8
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          - php: "8.4"
+            db_image: mariadb:11.4
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          # Warning tier: below the supported floor, above the hard minimum. The upgrade must
+          # complete and the database security-risk warning must show (asserted in the spec).
+          - php: "8.4"
+            db_image: mariadb:10.6
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          # Unsupported tier: below the hard minimum. Smoke level: the same upgrade run must
+          # still complete with the clear warning, never a 500 or a silent half-upgrade.
+          - php: "8.4"
+            db_image: mariadb:10.5
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -686,14 +752,14 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (MariaDB)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system up -d
+      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system up -d
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
       with:
         url: http://127.0.0.1:8081/
         expect-status: '302|200'
-        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
         docker-compose-profile: ci-new-system
 
     - name: Run Cypress upgrade test (MariaDB, ${{ matrix.schema.label }})
@@ -705,11 +771,13 @@ jobs:
         php-version: ${{ matrix.php }}
         deployment: mariadb
         docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
         extra-env: |
           CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
 
     - name: Stop Docker
       if: always()

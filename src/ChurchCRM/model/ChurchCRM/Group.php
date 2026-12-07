@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Group as BaseGroup;
@@ -151,32 +152,12 @@ class Group extends BaseGroup
 
     public function checkAgainstCart(): bool
     {
-        $groupMemberships = $this->getPerson2group2roleP2g2rsJoinPerson();
-        $bNoneInCart = true;
-        $bAllInCart = true;
-        //Loop through the recordset
-        foreach ($groupMemberships as $groupMembership) {
-            if (!isset($_SESSION['aPeopleCart'])) {
-                $bAllInCart = false;
-            } elseif (!in_array($groupMembership->getPersonId(), $_SESSION['aPeopleCart'], false)) {
-                // Cart does not exist.  This person is not in cart.
-                $bAllInCart = false;
-            } elseif (in_array($groupMembership->getPersonId(), $_SESSION['aPeopleCart'], false)) {
-                // This person is not in cart.
-                $bNoneInCart = false;
-            } // This person is in the cart
+        $personIds = [];
+        foreach ($this->getPerson2group2roleP2g2rsJoinPerson() as $groupMembership) {
+            $personIds[] = $groupMembership->getPersonId();
         }
 
-        if (!$bAllInCart) {
-            //there is at least one person in this group who is not in the cart.  Return false
-            return false;
-        }
-        if (!$bNoneInCart) {
-            //every member of this group is in the cart.  Return true
-            return true;
-        }
-
-        return false;
+        return Cart::hasAllPeople($personIds);
     }
 
     public static function getViewURIForId(int $id, bool $sundaySchool = false): string

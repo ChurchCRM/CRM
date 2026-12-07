@@ -148,6 +148,12 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
 </div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'giving-statements';
+$presetForm = 'givingReportForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="get" action="<?= InputUtils::escapeAttribute($base) ?>" id="givingReportForm" data-preview-url="<?= InputUtils::escapeAttribute($base . '/preview') ?>">
     <input type="hidden" name="preview" value="1">
     <?php $narrowOpen = $summary === null || $summary['gifts'] === 0; ?>

@@ -47,6 +47,10 @@ window.moment = moment;
   console.log("Setup.js - Processed rootPath:", rootPath);
   console.log("Setup.js - Will use URL:", `${rootPath}/setup/SystemPrerequisiteCheck`);
 
+  const renderedLocale = renderedLanguage.replaceAll("-", "_");
+  // The checks answer in the language the page is rendered in.
+  const checkUrl = (check) => `${rootPath}/setup/${check}?${new URLSearchParams({ locale: renderedLocale })}`;
+
   // Setup state
   const state = {
     prerequisites: {},
@@ -382,7 +386,7 @@ window.moment = moment;
     updateGroupStatus(groupKey);
 
     $.ajax({
-      url: `${rootPath}/setup/SystemIntegrityCheck`,
+      url: checkUrl("SystemIntegrityCheck"),
       method: "GET",
     })
       .done((data) => {
@@ -449,7 +453,7 @@ window.moment = moment;
     });
 
     $.ajax({
-      url: `${rootPath}/setup/SystemPrerequisiteCheck`,
+      url: checkUrl("SystemPrerequisiteCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -473,7 +477,7 @@ window.moment = moment;
 
   function checkFilesystem() {
     $.ajax({
-      url: `${rootPath}/setup/SystemFilesystemCheck`,
+      url: checkUrl("SystemFilesystemCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -497,7 +501,7 @@ window.moment = moment;
 
   function checkLocales() {
     $.ajax({
-      url: `${rootPath}/setup/SystemLocaleCheck`,
+      url: checkUrl("SystemLocaleCheck"),
       method: "GET",
       contentType: "application/json",
     }).always(checkIntegrity);
@@ -672,7 +676,6 @@ window.moment = moment;
       }
     });
 
-    const renderedLocale = renderedLanguage.replaceAll("-", "_");
     if (renderedLocale === "en_US") {
       checkPrerequisites();
     } else {

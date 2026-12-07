@@ -580,6 +580,9 @@ describe('02 - Demo Data Import', () => {
                 .should('contain.text', 'Jason Johnson')
                 .and('contain.text', 'Sold');
             cy.contains('table tbody tr', 'Lake cabin weekend').should('contain.text', 'Unsold');
+            cy.contains('table tbody tr', 'Handmade ornaments')
+                .should('contain.text', 'Sold')
+                .and('not.contain.text', 'Unsold');
 
             cy.contains('a', 'View Buyers').click();
             cy.get('table tbody tr').should('have.length.at.least', 12);

@@ -21,6 +21,7 @@ src/vendor/
 # appearing in an intermediate build layer.
 src/Include/Config.php
 src/Include/SystemID.php
+src/Include/TelemetryMilestones.php
 
 # Application runtime state
 src/logs/

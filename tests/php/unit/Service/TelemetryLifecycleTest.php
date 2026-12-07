@@ -29,7 +29,9 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
-$_SESSION['RemotePluginRegistry'] = [];
+$_SESSION = [];
+$registryCache = new \ReflectionProperty(ApprovedPluginRegistry::class, 'cache');
+$registryCache->setValue(null, []);
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
 Assert::same('default', TelemetryService::getLevel());
@@ -301,8 +303,7 @@ foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) 
 }
 $pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 
 $GLOBALS['lifecyclePayloads'] = [];
 $event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
@@ -331,8 +332,7 @@ for ($index = 0; $index < 101; $index++) {
     $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
 }
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 $properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
 Assert::count(100, $properties['plugins_installed']);
 Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));

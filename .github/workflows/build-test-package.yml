@@ -103,8 +103,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Concurrency budget: one run holds at most 8 of the organization's 20 job slots
-  # (6 Cypress shards, the setup wizard and Semgrep), so two runs fit beside the small automations.
+  # Concurrency budget: one run holds at most 9 of the organization's 20 job slots
+  # (the build and MariaDB integration jobs, 6 Cypress shards, the setup wizard and Semgrep),
+  # so two runs fit beside the small automations.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
@@ -115,6 +116,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      packages: read
     runs-on: ubuntu-24.04
     env:
       CYPRESS_INSTALL_BINARY: '0'
@@ -161,7 +163,8 @@ jobs:
     - name: Lint and fast regression tests
       run: npm run lint
 
-    # Needs a database, so it is not part of `npm run lint`. The only run of this suite: PHP 8.4 and MySQL.
+    # Needs a database, so it is not part of `npm run lint`. This run is PHP 8.4 on MySQL 8.4;
+    # the php-integration-mariadb job below runs the same suite on MariaDB 11.8.
     - name: Database and HTTP regressions
       env:
         PHP_TEST_DISPOSABLE_DB: '1'
@@ -184,18 +187,17 @@ jobs:
     - name: Validate PHP syntax
       run: npm run build:php:validate -- --all
 
-    - name: Build Docker image
-      # Quick CI stays on PHP 8.4 though the Dockerfile default is 8.5: digest-pinned, no drift.
+    # Quick CI stays on PHP 8.4. `ensure` pulls the prebuilt image from GHCR
+    # and only compiles it on a miss (e.g. a Dockerfile change not yet published).
+    - name: Pull or build CI test image
       env:
-        PHP_IMAGE: php:8.4.27-apache-trixie@sha256:a0b75cee7023ba2c127138dcad2ecc6ec7e09435534645e70450f29f24ea2a5a
+        GHCR_USER: ${{ github.actor }}
+        GHCR_TOKEN: ${{ github.token }}
       run: |
-        docker build --target test \
-          --build-arg PHP_VERSION=8.4 \
-          --build-arg PHP_IMAGE="$PHP_IMAGE" \
-          -t churchcrm/crm:php8.4-test \
-          -f docker/Dockerfile.churchcrm-apache-php8 docker/
-        docker save churchcrm/crm:php8.4-test | gzip > temp/docker-image-8.4.tar.gz
-        echo "Saved: $(du -h temp/docker-image-8.4.tar.gz | cut -f1)"
+        mkdir -p temp
+        bash scripts/ci/ci-test-image.sh ensure "8.4"
+        docker save "churchcrm/crm:php8.4-test" | gzip > "temp/docker-image-8.4.tar.gz"
+        echo "Saved: $(du -h "temp/docker-image-8.4.tar.gz" | cut -f1)"
 
     - name: Upload build artifact
       uses: ./.github/actions/upload-artifact
@@ -233,6 +235,59 @@ jobs:
             [ -f "$file" ] && echo "- \`$(basename "$file")\` ($(du -h "$file" | cut -f1))"
           done
         } >> "$GITHUB_STEP_SUMMARY"
+
+  # The MariaDB twin of the build job's database regressions: the same PHP integration
+  # suite on the fleet's most-run database (MariaDB 11.8, pinned). Quick CI's database
+  # coverage is these two pinned engines (#12746); the full tier matrix lives in
+  # build-test-full.yml. Mirrors the php-integration-mariadb job there.
+  php-integration-mariadb:
+    name: PHP 8.4 integration (MariaDB 11.8)
+    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    services:
+      database:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: php-test-password
+          MARIADB_ROOT_HOST: '%'
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mariadb-admin ping -h127.0.0.1 -uroot -pphp-test-password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=${{ job.services.database.ports[3306] }}
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Upload PHP test results
+      if: always()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: php-tests-mariadb-${{ github.run_id }}
+        path: temp/php-tests/*.xml
+        if-no-files-found: ignore
 
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
@@ -390,7 +445,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    needs: [build, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
     # Not always(): a superseded run ends without taking another slot.
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04

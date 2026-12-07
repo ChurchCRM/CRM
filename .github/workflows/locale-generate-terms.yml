@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      packages: read
     steps:
       - name: Checkout master
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +64,12 @@ jobs:
 
       - name: Empty the test data (blank DB from Install.sql)
         run: truncate -s 0 cypress/data/seed.sql
+
+      - name: Pull or build the CI test image
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/ci-test-image.sh pull-compose 8.5
 
       - name: Start CI Docker containers
         run: npm run docker:ci:root:start

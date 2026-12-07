@@ -12,7 +12,7 @@ Registry detail: `plugin-registry.md`.
 ## Registry
 
 Live URL is `CentralServices::PLUGIN_REGISTRY_URL` in `src/ChurchCRM/Remote/CentralServices.php`.
-It points at `approved-plugins.json` on the `External` branch. A failed fetch yields an empty registry for the session (`hosted-remote-config.md`).
+It points at `approved-plugins.json` on the `External` branch. A failed fetch yields an empty registry for 15 minutes (`hosted-remote-config.md`).
 Loader: `src/ChurchCRM/Plugin/ApprovedPluginRegistry.php`.
 
 ## Runtime
