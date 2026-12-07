@@ -96,6 +96,35 @@ describe("Finance audit log: who changed a pledge or payment, and from what", ()
         );
     });
 
+    it("records each payment removed with its deposit", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Audit", depositDate: date }, 200).then(
+            ({ body: deposit }) => {
+                depositIds.push(deposit.Id);
+                [40, 60].forEach((amount) => {
+                    const payment = body("Payment", amount, { DepositID: deposit.Id });
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment, 200).then(({ body: created }) => {
+                        groupKeys.push(created.groupKey);
+                        cy.wrap({ key: created.groupKey, amount }).as(`payment${amount}`);
+                    });
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${deposit.Id}`, null, 200);
+
+                [40, 60].forEach((expected) => {
+                    cy.get(`@payment${expected}`).then(({ key, amount }) => {
+                        cy.makePrivateAdminAPICall("GET", historyUrl(key), null, 200).then(({ body: { history } }) => {
+                            expect(history.map((entry) => entry.action)).to.deep.equal(["payment.create", "payment.delete"]);
+                            const remove = history[1];
+                            expect(remove.before).to.have.length(1);
+                            expect(remove.before[0]).to.include({ type: "Payment", depositId: deposit.Id, amount });
+                            expect(remove.after).to.equal(null);
+                            expect(remove.actor.id).to.equal(1);
+                        });
+                    });
+                });
+            },
+        );
+    });
+
     it("answers 404 for a group with no history and 403 to a user without Finance", () => {
         cy.makePrivateAdminAPICall("GET", historyUrl("cash|0|0|1|1999-01-01"), null, 404);
         cy.makePrivateNoFinanceAPICall("GET", historyUrl("cash|0|0|1|1999-01-01"), null, 403);
