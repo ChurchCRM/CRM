@@ -40,7 +40,7 @@ Core plugin settings are `plugin.{id}.*` rows in `config_cfg` (seeded in `src/my
 
 ## Routes file
 
-When a route file moves, update `plugin.json`'s `routesFile` and the file's `use` imports. Plugin routes inherit `AuthMiddleware`, `ChurchInfoRequiredMiddleware` and `VersionMiddleware` from `src/plugins/index.php`. `PluginManager` is static: use `getPlugin()` and `isPluginActive()`.
+When a route file moves, update `plugin.json`'s `routesFile` and the file's `use` imports. Plugin routes inherit `AuthMiddleware` and `VersionMiddleware` from `src/plugins/index.php`. `PluginManager` is static: use `getPlugin()` and `isPluginActive()`.
 
 ## Integrity checks
 

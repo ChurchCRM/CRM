@@ -96,8 +96,12 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
 
         cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
         cy.get('[data-notification-id="demo-mode"]').should('not.exist');
-        cy.get('#sidebar').should('not.exist');
+        cy.get('#setupState').should('have.attr', 'data-state', 'new');
         cy.get('#setupChoiceDemo #importDemoDataSetup').should('be.visible');
+        cy.get('#setupChoiceDemo #importDemoDataSetup').click();
+        cy.get('#demoImportModal').should('be.visible').and('contain.text', 'PostHog');
+        cy.get('#demoImportCancelBtn').should('be.focused').click();
+        cy.get('#demoImportModal').should('not.be.visible');
 
         cy.request('/admin/api/system/config/sInstallDataProfile').its('body.value').should('eq', 'production');
         cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', '');

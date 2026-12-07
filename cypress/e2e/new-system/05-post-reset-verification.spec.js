@@ -16,7 +16,7 @@
  * - DB has just been reset
  * - admin / changeme credentials are valid again
  * - NeedPasswordChange=true on admin (forced flow)
- * - sChurchName is empty (ChurchInfoRequiredMiddleware will redirect)
+ * - sChurchName is empty (sign-in lands on the Setup Dashboard)
  */
 
 describe('05 - Post-Reset Verification', () => {

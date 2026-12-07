@@ -51,27 +51,21 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         [DAYS, FINISHED, PROFILE, CHURCH, LANGUAGE, EMAIL, MEMBER_SIGN_IN].forEach((key) => cy.restoreSystemConfig(key, saved[key]));
     });
 
-    it("keeps an admin with no church name on the three setup paths, until church information is saved", () => {
+    it("lands an admin with no church name on setup, with the whole app open", () => {
         cy.setSystemConfig(CHURCH, "");
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
-        cy.get("#sidebar").should("not.exist");
-        cy.get("#globalSearch").should("not.exist");
+        cy.get("#sidebar").should("exist");
+        cy.get("#globalSearch").should("exist");
         cy.get("#finishSetup").should("not.exist");
+        cy.get("#stepChurch a.btn-primary").should("be.visible");
 
         cy.visit("/people/dashboard");
-        cy.location("pathname").should("match", SETUP);
-        cy.visit("/PersonEditor.php");
-        cy.location("pathname").should("match", SETUP);
-        cy.visit("/admin/system/restore");
-        cy.location("pathname").should("match", /\/admin\/system\/restore$/);
+        cy.location("pathname").should("match", /\/people\/dashboard$/);
+        cy.visit("/admin/system/localization");
+        cy.location("pathname").should("match", /\/admin\/system\/localization$/);
 
         cy.visit("/admin/setup");
-        cy.get("#importDemoDataSetup").click();
-        cy.get("#demoImportModal").should("be.visible").and("contain.text", "PostHog");
-        cy.get("#demoImportCancelBtn").should("be.focused").click();
-        cy.get("#demoImportModal").should("not.be.visible");
-
         cy.get("#startChurchSetup").click();
         cy.location("pathname").should("match", /\/admin\/system\/church-info$/);
         cy.get("#sChurchName").clear().type(saved[CHURCH]);
@@ -180,7 +174,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get('[data-notification-id="demo-mode"]').should("be.visible").find(".js-start-fresh").should("not.exist");
     });
 
-    it("walks a church through numbered steps, then optional tuning, and hides them in demo mode", () => {
+    it("walks a church through numbered steps, then optional tuning, in demo mode too", () => {
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
         cy.get("#setupSteps .list-group-item").should("have.length", 6);
@@ -193,7 +187,8 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.setSystemConfig(PROFILE, "demo");
         cy.visit("/admin/setup");
         cy.get("#setupState").should("have.attr", "data-state", "demo");
-        cy.get("#setupSteps").should("not.exist");
-        cy.get("#setupGuidance").should("not.exist");
+        cy.get("#setupSteps .list-group-item a.disabled").should("not.exist");
+        cy.get("#stepImportFields a").first().should("have.attr", "href").and("include", "/admin/people/custom-fields");
+        cy.get("#guideGroupTypes a").should("be.visible");
     });
 });

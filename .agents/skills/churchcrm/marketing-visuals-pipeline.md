@@ -111,7 +111,7 @@ The screenshot shot list maps to `playwright/workflows/*.spec.ts` (`playwright/R
   - The "System Update Available" banner is dismissed once after first login through `POST /api/user/{id}/setting/notification.dismissed.system-update-available` in `setup/bootstrap.setup.ts`; the dismissal persists per user for the run
   - The calendar's "Browser time zone differs" warning never appears because `use.timezoneId: 'America/Chicago'` matches the demo `sTimeZone` (`src/admin/demo/config.json`)
   - Demo data includes inactive groups and families, so a first row may be unpresentable; `groups-ministry.spec.ts` walks rows until `window.CRM.groupIsActive === true`
-  - Church info typed in `setup-church-info` is replaced by the demo import's `sChurchName` (`src/admin/demo/config.json`); that step exists to satisfy `ChurchInfoRequiredMiddleware`
+  - Church info typed in `setup-church-info` is replaced by the demo import's `sChurchName` (`src/admin/demo/config.json`); that step records the first-run church information flow
 - **Sandboxed runs** need these hosts allowed: `deb.debian.org` (webserver image `apt-get`), `tile.openstreetmap.org` (map tiles), `download.cypress.io` (else `CYPRESS_INSTALL_BINARY=0 npm ci`). `composer:install` needs PHP `ext-bcmath`. If `playwright install` stalls, set `BROWSER_CHANNEL=chrome` or point `PLAYWRIGHT_BROWSERS_PATH` at a preinstalled Chromium
 
 ## Recorded-workflow tests

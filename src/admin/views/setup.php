@@ -49,14 +49,13 @@ foreach ($steps as $i => $step) {
     }
 }
 
-$renderButtons = function (array $buttons, bool $locked, bool $next = false) use ($root): void {
+$renderButtons = function (array $buttons, bool $next = false) use ($root): void {
     foreach ($buttons as $button) {
         [$label, $path] = $button;
         $idAttribute = $button[2] ?? '';
         ?>
         <a href="<?= InputUtils::escapeAttribute($root . $path) ?>"
-           class="btn <?= $next ? 'btn-primary' : 'btn-outline-primary' ?><?= $locked ? ' disabled' : '' ?>"
-           <?= $locked ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+           class="btn <?= $next ? 'btn-primary' : 'btn-outline-primary' ?>"
            <?= $idAttribute ?>><?= InputUtils::escapeHTML($label) ?></a>
         <?php
     }
@@ -70,7 +69,8 @@ $renderButtons = function (array $buttons, bool $locked, bool $next = false) use
                 <div class="card-status-start bg-warning"></div>
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3"><span class="avatar bg-warning text-white me-3"><i class="fa-solid fa-flask"></i></span><h3 class="card-title mb-0"><?= gettext("You're exploring demo data") ?></h3></div>
-                    <p class="text-secondary"><?= gettext('Everything here is sample data, so click around, add and delete freely.') ?> <?= gettext('When you are ready for your own church, Start Fresh clears the sample data and this page walks you through the setup.') ?></p>
+                    <p class="text-secondary"><?= gettext('Everything here is sample data, so click around, add and delete freely.') ?> <?= gettext('Want to build on it? The steps below work with the demo data too.') ?>
+                        <?php if ($windowOpen): ?><?= gettext('Or Start Fresh to clear it and set up your own church from scratch.') ?><?php endif; ?></p>
                     <div class="btn-list">
                         <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
                         <?php if ($windowOpen): ?>
@@ -128,7 +128,6 @@ $renderButtons = function (array $buttons, bool $locked, bool $next = false) use
         <?php endif; ?>
     </div>
 
-    <?php if ($state !== 'demo'): ?>
         <div class="card mt-4" id="setupSteps">
             <div class="card-header">
                 <span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-list-check"></i></span>
@@ -140,9 +139,8 @@ $renderButtons = function (array $buttons, bool $locked, bool $next = false) use
             <div class="list-group list-group-flush">
                 <?php foreach ($steps as $i => $step):
                     $done = !empty($step['done']);
-                    $locked = $needsChurchSetup && $i > 0;
                     ?>
-                    <div class="list-group-item py-3<?= $locked ? ' text-secondary' : '' ?>" id="<?= InputUtils::escapeAttribute($step['id']) ?>" data-done="<?= $done ? 'true' : 'false' ?>">
+                    <div class="list-group-item py-3" id="<?= InputUtils::escapeAttribute($step['id']) ?>" data-done="<?= $done ? 'true' : 'false' ?>">
                         <div class="row align-items-center g-3">
                             <div class="col-auto">
                                 <?php if ($done): ?>
@@ -156,15 +154,12 @@ $renderButtons = function (array $buttons, bool $locked, bool $next = false) use
                                 <div class="text-secondary"><?= InputUtils::escapeHTML($step['why']) ?></div>
                             </div>
                             <div class="col-12 col-lg-auto">
-                                <div class="btn-list"><?php $renderButtons($step['buttons'], $locked, $i === $nextStep); ?></div>
+                                <div class="btn-list"><?php $renderButtons($step['buttons'], $i === $nextStep); ?></div>
                             </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
-            <?php if ($needsChurchSetup): ?>
-                <div class="card-footer text-secondary"><?= gettext('Start with step 1. The rest open as soon as you save it.') ?></div>
-            <?php endif; ?>
         </div>
 
         <div class="card mt-4" id="setupGuidance">
@@ -184,14 +179,13 @@ $renderButtons = function (array $buttons, bool $locked, bool $next = false) use
                                 <div class="text-secondary"><?= InputUtils::escapeHTML($item['why']) ?></div>
                             </div>
                             <div class="col-12 col-lg-auto">
-                                <div class="btn-list"><?php $renderButtons($item['buttons'], $needsChurchSetup); ?></div>
+                                <div class="btn-list"><?php $renderButtons($item['buttons']); ?></div>
                             </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
         </div>
-    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>

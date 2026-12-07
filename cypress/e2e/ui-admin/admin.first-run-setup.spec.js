@@ -30,7 +30,6 @@ describe("Admin unlocks the dashboard on first run", () => {
         cy.setSystemConfig("sChurchName", "");
         cy.freshAdminFormLogin();
 
-        cy.visit("/admin/");
         cy.location("pathname").should("match", /\/admin\/setup$/);
         cy.contains("h2", /^Set Up Your Data$/).should("be.visible");
         cy.get("#startChurchSetup").click();
