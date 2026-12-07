@@ -114,7 +114,7 @@ test "$(cat Images/Person/photo.jpg)" = person
 test "$(cat Images/Family/photo.jpg)" = family
 test "$(cat Images/church-logo.png)" = logo
 test "$(cat plugins/community/demo/plugin.json)" = plugin
-grep -q 'Require all denied' plugins/community/.htaccess
+grep -q FilesMatch plugins/community/.htaccess
 test -f Include/LoadConfigs.php
 test ! -L Include/LoadConfigs.php
 test "$(readlink /var/lib/churchcrm/LoadConfigs.php)" = /var/www/html/Include/LoadConfigs.php

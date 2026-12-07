@@ -39,10 +39,10 @@ class ChurchLogoService
     public static function getLogoPath(): string
     {
         $path = SystemURLs::getImagesRoot() . '/' . self::LOGO_FILENAME;
-        // A container links the logo to persistent storage; writing to the link itself would replace it with a file the next image discards.
+        // Write through a symlink so the atomic rename keeps the link.
         $target = is_link($path) ? readlink($path) : false;
 
-        return $target === false ? $path : $target;
+        return is_string($target) && str_starts_with($target, '/') ? $target : $path;
     }
 
     /** True when an administrator has uploaded a logo. */
