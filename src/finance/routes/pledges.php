@@ -6,10 +6,12 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\FamilyPledgeSummaryService;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\RedirectUtils;
+use ChurchCRM\view\FinanceHistoryPresenter;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -200,6 +202,9 @@ $app->group('/pledge', function (RouteCollectorProxy $group): void {
                 [$pledge['pledgeOrPayment'] === 'Pledge' ? gettext('Pledge') : gettext('Payment')],
             ]),
             'pledge'        => $pledge,
+            'history'       => (new FinanceHistoryPresenter())->present(
+                (new FinanceAuditService())->history(FinanceAuditService::ENTITY_PLEDGE_GROUP, $groupKey)
+            ),
         ];
 
         return $renderer->render($response, 'pledges/detail.php', $pageArgs);

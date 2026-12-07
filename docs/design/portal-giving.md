@@ -2,7 +2,7 @@
 
 How [RFC 0004](../decisions/0004-portal-giving-pledges.md) (accepted with changes, 2026-10-30) is built: per-person credit for gifts and pledges (epic #9313), the shared finance fixes, giving statements per household or person, and pledges and giving history in the Member Portal. The RFC keeps the use case, goals and decisions; this page is the architecture the maintainer asked for after the decision. Online payments are [RFC 0005](../decisions/0005-online-payments.md) and build on this page.
 
-**Status:** Proposed for maintainer review (#12368). The code lands as one PR per GIV item: the sub-issues of epic #12367 and of #9313.
+**Status:** Accepted. The doc was proposed in #12368 and merged in #12386. The code lands as one PR per GIV item: the sub-issues of epic #12367 and of #9313.
 
 ## 1. Data
 
