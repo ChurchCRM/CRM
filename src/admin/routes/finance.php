@@ -60,6 +60,7 @@ $financeEditors = [
         'bRequireCheckNumber' => gettext('Require check number on check payments'),
         'bEnableNonDeductible' => gettext('Enable non-deductible payments'),
         'bUseDonationEnvelopes' => gettext('Enable use of donation envelopes'),
+        'bFinanceShowGivenBy' => gettext('Show Given by in pledge and payment entry'),
     ]],
 ];
 $textareaKeys = ['sReminder1', 'sReminderNoPledge', 'sReminderNoPayments', 'sZeroGivers', 'sZeroGivers2', 'sZeroGivers3'];

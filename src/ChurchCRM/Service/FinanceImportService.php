@@ -45,8 +45,23 @@ final class FinanceImportService
         foreach ($records as $number => $record) {
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
-            $candidates = $byExternalId[$value] ?? $byEnvelope[$envelope] ?? $byName[$value] ?? [];
-            $matches[$number] = count($candidates) === 1 ? (int) $candidates[0] : null;
+            $found = array_filter([
+                'externalId' => $byExternalId[$value] ?? [],
+                'envelope' => $byEnvelope[$envelope] ?? [],
+                'name' => $byName[$value] ?? [],
+            ]);
+            $via = array_key_first($found);
+            $id = $via !== null && count($found[$via]) === 1 ? (int) $found[$via][0] : null;
+            $overlaps = [];
+            if ($id !== null && $via === 'externalId') {
+                foreach (['envelope', 'name'] as $other) {
+                    $others = array_values(array_diff($found[$other] ?? [], [$id]));
+                    if ($others !== []) {
+                        $overlaps[$other] = $others;
+                    }
+                }
+            }
+            $matches[$number] = ['id' => $id, 'via' => $id === null ? null : $via, 'overlaps' => $overlaps];
         }
 
         return $matches;
@@ -55,19 +70,21 @@ final class FinanceImportService
     public function resolveFamilies(array $matches, array $supplied, array $families): array
     {
         $familyIds = array_fill_keys(array_column($families, 'Id'), true);
-        foreach ($matches as $number => $match) {
-            $selection = $match === null ? ($supplied[$number] ?? '') : $match;
+        $resolved = [];
+        foreach ($matches as $number => ['id' => $match, 'overlaps' => $overlaps]) {
+            $selection = $match === null || $overlaps !== [] ? ($supplied[$number] ?? $match ?? '') : $match;
             if ($selection === 'skip') {
+                $resolved[$number] = null;
                 continue;
             }
             $id = filter_var($selection, FILTER_VALIDATE_INT);
             if ($id === false || !isset($familyIds[$id])) {
                 throw new InvalidArgumentException(sprintf(gettext('Choose an existing family or skip CSV record %d.'), $number));
             }
-            $matches[$number] = $id;
+            $resolved[$number] = $id;
         }
 
-        return $matches;
+        return $resolved;
     }
 
     public function sourceFunds(array $records, array $matches): array

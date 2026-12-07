@@ -313,7 +313,7 @@ CREATE TABLE `family_fam` (
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
   `fam_ExternalID` varchar(50) default NULL,
-  `fam_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+  `fam_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
     SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
     CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
     CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
@@ -606,7 +606,7 @@ CREATE TABLE `person_per` (
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
-  `per_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
+  `per_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
     SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
     CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
     CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
@@ -638,6 +638,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) default NULL,
+  `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
   `plg_amount` decimal(8,2) default NULL,
@@ -666,6 +667,7 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
+  INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`),
   KEY `pledge_plg_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
@@ -1479,6 +1481,17 @@ CREATE TABLE `finance_import_receipt_fir` (
   KEY `idx_fir_user_created` (`fir_user_id`, `fir_created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `report_preset_rpp` (
+  `rpp_ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `rpp_per_ID` mediumint(9) unsigned NOT NULL,
+  `rpp_report` varchar(64) NOT NULL,
+  `rpp_name` varchar(100) NOT NULL,
+  `rpp_options` mediumtext NOT NULL,
+  PRIMARY KEY (`rpp_ID`),
+  UNIQUE KEY `uq_rpp_user_report_name` (`rpp_per_ID`, `rpp_report`, `rpp_name`),
+  CONSTRAINT `fk_report_preset_user` FOREIGN KEY (`rpp_per_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `email_log_eml` (
   `eml_ID`        int(10) unsigned      NOT NULL AUTO_INCREMENT,
   `eml_per_ID`    mediumint(9) unsigned DEFAULT NULL,
@@ -1532,6 +1545,7 @@ CREATE TABLE `person_signin_psi` (
   `psi_CalendarToken`     varchar(64)                    DEFAULT NULL,
   `psi_CalendarSelection` text                           DEFAULT NULL,
   `psi_Language`          varchar(20)                    DEFAULT NULL,
+  `psi_FirstWalk`         varchar(20)                    DEFAULT NULL,
   PRIMARY KEY (`psi_per_ID`),
   UNIQUE KEY `psi_calendar_token_uidx` (`psi_CalendarToken`),
   KEY `psi_last_signin_idx`            (`psi_LastSignIn`),

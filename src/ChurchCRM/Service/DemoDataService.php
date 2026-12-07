@@ -1998,8 +1998,12 @@ class DemoDataService
     private function importDemoPortrait(Family|Person $entity, string $asset): void
     {
         $type = $entity instanceof Family ? 'Family' : 'Person';
+        $photo = $entity->getPhoto();
+        if ($photo->hasUploadedPhoto()) {
+            return;
+        }
         try {
-            $destination = $entity->getPhoto()->getStoragePath('jpg');
+            $destination = $photo->getStoragePath('jpg');
         } catch (\RuntimeException $e) {
             $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
 
