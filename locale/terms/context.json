@@ -2,6 +2,9 @@
   "A family ID from another system matches only when it is stored as the External Family ID.": [
     "src/admin/views/finance-import.php:156"
   ],
+  "A new deposit has been posted.": [
+    "src/ChurchCRM/Emails/notifications/DepositPostedEmail.php:38"
+  ],
   "A one-time pledge has no later gifts to end. Change or delete it instead.": [
     "src/ChurchCRM/Portal/PortalPledgeService.php:194"
   ],
@@ -51,6 +54,9 @@
     "src/ChurchCRM/Portal/PortalPledgeService.php:346",
     "src/ChurchCRM/Portal/PortalPledgeService.php:442"
   ],
+  "Deposit Posted Notification": [
+    "src/admin/views/email.php:87"
+  ],
   "Email and text messages to the people in your church.": [
     "src/ChurchCRM/Service/FirstWalkService.php:100"
   ],
@@ -66,7 +72,7 @@
   "Finish": [
     "src/ChurchCRM/Backup/BackupJob.php:121",
     "src/ChurchCRM/Backup/BackupJob.php:168",
-    "src/ChurchCRM/Backup/RestoreJob.php:133"
+    "src/ChurchCRM/Backup/RestoreJob.php:130"
   ],
   "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.": [
     "src/admin/views/csv-import.php:328"
@@ -109,6 +115,12 @@
   "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own.": [
     "src/finance/routes/statements.php:41"
   ],
+  "Legal (8.5x14)": [
+    "src/people/views/reports/directory.php:159"
+  ],
+  "Letter (8.5x11)": [
+    "src/people/views/reports/directory.php:159"
+  ],
   "Matched By": [
     "src/admin/views/finance-import.php:218",
     "src/admin/views/finance-import.php:248"
@@ -122,6 +134,9 @@
   "Move them to {{family}}": [
     "webpack/ministries/ministry.ts:601",
     "webpack/people/person-giving-card.js:35"
+  ],
+  "New Deposit Posted": [
+    "src/ChurchCRM/Emails/notifications/DepositPostedEmail.php:30"
   ],
   "No giver chosen: this gift will be anonymous.": [
     "src/finance/views/pledges/editor.php:108"
@@ -161,12 +176,18 @@
   "Search by family, person or envelope #": [
     "src/finance/views/pledges/editor.php:51"
   ],
+  "See the deposit at": [
+    "src/ChurchCRM/Emails/notifications/DepositPostedEmail.php:41"
+  ],
   "See the work": [
     "src/v2/templates/root/community-feedback.php:57"
   ],
   "Selected for build": [
     "src/v2/templates/root/community-feedback.php:24",
     "src/v2/templates/root/community-feedback.php:56"
+  ],
+  "Send an email to the Copy Church Email address when a deposit is closed": [
+    "src/ChurchCRM/dto/SystemConfig.php:321"
   ],
   "Services and events, attendance and check-in.": [
     "src/ChurchCRM/Service/FirstWalkService.php:101"
@@ -242,6 +263,9 @@
   ],
   "This fiscal year has ended.": [
     "src/ChurchCRM/Portal/PortalPledgeService.php:718"
+  ],
+  "View Deposit": [
+    "src/ChurchCRM/Emails/notifications/DepositPostedEmail.php:58"
   ],
   "Welcome to your church account": [
     "src/Include/themes/default/templates/partials/first-walk.html.twig:16"
