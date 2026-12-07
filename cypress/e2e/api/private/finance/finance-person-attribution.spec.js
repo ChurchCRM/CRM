@@ -204,6 +204,7 @@ describe("Gifts credited to a person (#9313)", () => {
             const number = String(check++);
             record(payment({ iCheckNo: number }));
             record(payment({ PersonID: mover })).then(({ groupKey }) => {
+                cy.setupAdminSession();
                 cy.visit(`/PersonEditor.php?PersonID=${mover}`);
                 cy.get("#familyId").select("1", { force: true });
                 cy.get("button[name='PersonSubmit']").click();

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../support/cookie-jar";
+
 // Seed: Rhonda Diaz (44) is in the Diaz family (9).
 describe("Treasurer records who in a family gave", () => {
     const createdKeys = [];
@@ -148,7 +150,9 @@ describe("Treasurer records who in a family gave", () => {
                     cy.get("#familyId").select("1", { force: true });
                     cy.get("button[name='PersonSubmit']").click();
 
-                    cy.makePrivateAdminAPICall("POST", `/api/payments/person/${personId}/family-change`, { fromFamilyId: 9, toFamilyId: 2 }, 409);
+                    inOwnCookieJar(() =>
+                        cy.makePrivateAdminAPICall("POST", `/api/payments/person/${personId}/family-change`, { fromFamilyId: 9, toFamilyId: 2 }, 409),
+                    );
                     groupOf(key).should("include", { personId, familyId: 9 });
                     cy.request({
                         method: "POST",

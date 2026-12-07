@@ -431,13 +431,14 @@ class FinancialService
         $this->normalizeFundSplit($payment);
         $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
-        $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
         $writer = PledgeWriter::forCurrentUser();
         $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
+            // Checked under the group lock, so a family-change move cannot land between the check and the save.
+            $this->validateChecks($payment, $groupKey);
             foreach ($rows as $row) {
                 if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
                     throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
