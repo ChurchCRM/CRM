@@ -3,6 +3,7 @@ import { createWriteStream } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
+import { gunzipSync } from 'node:zlib'
 import base from './base.config'
 import { setupCommonNodeEvents } from './_shared'
 
@@ -13,7 +14,8 @@ const restoreTasks = {
     const archivePath = join(dirname(sqlPath), 'photo-restore.tar.gz')
     const photo = await readFile(resolve(__dirname, '../data/images/people/2.png'))
     const archive = archiver('tar', { gzip: true })
-    archive.file(resolve(projectRoot, sqlPath), { name: 'ChurchCRM-Database.sql' })
+    const backup = await readFile(resolve(projectRoot, sqlPath))
+    archive.append(sqlPath.endsWith('.gz') ? gunzipSync(backup) : backup, { name: 'ChurchCRM-Database.sql' })
     archive.glob('**/*', { cwd: join(projectRoot, 'src/Images'), nodir: true }, { prefix: 'Images' })
     archive.append(photo, { name: 'Images/Person/cypress-restore-photo.PNG' })
     archive.append(photo, { name: 'Images/Person/cypress-restore-photo.bin' })
