@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
@@ -167,6 +168,7 @@ class FinancialService
             ->filterByGroupKey($groupKey)
             ->leftJoinWithDonationFund()
             ->leftJoinWithFamily()
+            ->leftJoinWithDonor()
             ->orderById()
             ->find();
 
@@ -185,6 +187,8 @@ class FinancialService
                     'groupKey'        => $pledge->getGroupKey(),
                     'familyId'        => (int) $pledge->getFamId(),
                     'familyName'      => $family ? $family->getFamilyString() : '',
+                    'personId'        => $pledge->getPerId() === null ? null : (int) $pledge->getPerId(),
+                    'personName'      => $pledge->getDonor()?->getFullName(),
                     'date'            => $pledge->getDate('Y-m-d'),
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
@@ -330,9 +334,39 @@ class FinancialService
         if ($method === 'CASH') {
             throw new \UnexpectedValueException(gettext("Check number not valid for 'CASH' payment"));
         }
-        if ($method === 'CHECK' && !$historical && !empty($payment->FamilyID) && $this->locateFamilyCheck($checkNumber, (string) $payment->FamilyID, $excludeGroupKey)) {
+        $familyId = $method === 'CHECK' && !$historical ? $this->checkFamilyId($payment, $excludeGroupKey) : null;
+        if ($familyId !== null && $this->locateFamilyCheck($checkNumber, (string) $familyId, $excludeGroupKey)) {
             throw new \Exception("Check number '" . $checkNumber . "' for selected family already exists.");
         }
+    }
+
+    /**
+     * The family a payment will be recorded for: the one sent, else the giving
+     * person's. An edit keeps the group's family when it sends no family, or
+     * when it keeps the person a row is credited to (PledgeWriter::replace()).
+     */
+    private function checkFamilyId(object $payment, ?string $groupKey): ?int
+    {
+        if (!empty($payment->FamilyID)) {
+            return (int) $payment->FamilyID;
+        }
+        if (!empty($payment->PersonID)) {
+            $person = PersonQuery::create()->findPk((int) $payment->PersonID);
+
+            return $person === null ? null : PledgeWriter::familyOf($person);
+        }
+        if ($groupKey === null) {
+            return null;
+        }
+        $row = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        if ($row === null) {
+            return null;
+        }
+        $keepsFamily = !property_exists($payment, 'FamilyID')
+            || (!property_exists($payment, 'PersonID') && $row['PerId'] !== null);
+        $familyId = (int) $row['FamId'];
+
+        return $keepsFamily && $familyId > 0 ? $familyId : null;
     }
 
     /**
@@ -744,23 +778,27 @@ class FinancialService
     }
 
     /**
-     * Get count of unique donor families for a fiscal year (or all time when dates are null).
+     * Count of donors for a fiscal year (or all time when dates are null): each
+     * family once, plus each person who gave with no family. Anonymous gifts are not counted.
      *
      * @param string|null $fyStartDate Fiscal year start date; null = all time
      * @param string|null $fyEndDate   Fiscal year end date;   null = all time
-     * @return int|null
      */
-    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): ?int
+    public function getYtdDonorFamilyCount(?string $fyStartDate = null, ?string $fyEndDate = null): int
     {
-        $query = PledgeQuery::create()
-            ->filterByPledgeOrPayment('Payment');
-        if ($fyStartDate !== null && $fyEndDate !== null) {
-            $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
-        }
-        return $query
-            ->addAsColumn('FamilyCount', 'COUNT(DISTINCT ' . PledgeTableMap::COL_PLG_FAMID . ')')
-            ->select(['FamilyCount'])
-            ->findOne();
+        $payments = function () use ($fyStartDate, $fyEndDate): PledgeQuery {
+            $query = PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);
+            if ($fyStartDate !== null && $fyEndDate !== null) {
+                $query->filterByDate(['min' => $fyStartDate, 'max' => $fyEndDate]);
+            }
+
+            return $query;
+        };
+        $families = $payments()->filterByFamId(null, Criteria::ISNOTNULL)->distinct()->select(['FamId'])->find();
+        $peopleWithoutFamily = $payments()->filterByFamId(null, Criteria::ISNULL)->filterByPerId(null, Criteria::ISNOTNULL)
+            ->distinct()->select(['PerId'])->find();
+
+        return count($families) + count($peopleWithoutFamily);
     }
 
     /**
