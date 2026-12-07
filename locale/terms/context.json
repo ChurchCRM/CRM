@@ -1,0 +1,69 @@
+{
+  "{{given}} of {{pledged}} given": [
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:11",
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:18",
+    "src/ChurchCRM/Dashboard/EventsMenuItems.php:35"
+  ],
+  "%1$s pledged, %2$s given": [
+    "src/ChurchCRM/Portal/PortalPledgeService.php:698",
+    "src/ChurchCRM/Portal/PortalPledgeService.php:703",
+    "src/ChurchCRM/Service/GivingByPersonService.php:13"
+  ],
+  "%1$s: %2$s removed": [
+    "src/ChurchCRM/Authentication/AuthenticationProviders/LocalAuthentication.php:119",
+    "src/ChurchCRM/Backup/RestoreJob.php:200",
+    "src/ChurchCRM/Backup/RestoreJob.php:203"
+  ],
+  "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports.": [
+    "src/finance/views/reports/giving-by-person.php:46"
+  ],
+  "Given": [
+    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
+    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
+    "src/ChurchCRM/Portal/PortalPledgeService.php:364"
+  ],
+  "Given by changed": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:49"
+  ],
+  "Giver deleted": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:52"
+  ],
+  "Giving by Person": [
+    "src/ChurchCRM/Service/GivingByPersonService.php:13",
+    "src/finance/routes/giving-by-person.php:18",
+    "src/finance/routes/giving-by-person.php:22"
+  ],
+  "History": [
+    "src/ChurchCRM/Portal/PortalNav.php:16",
+    "src/ChurchCRM/Service/AttendanceService.php:154",
+    "src/ChurchCRM/Service/DemoDataService.php:1565"
+  ],
+  "Moved to the giver's new family": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:51"
+  ],
+  "Moved with a family merge": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:50"
+  ],
+  "No family": [
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:326",
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:343",
+    "src/ChurchCRM/Service/FundContributorsService.php:268"
+  ],
+  "Nothing is credited to a person in this fiscal year.": [
+    "src/finance/views/reports/giving-by-person.php:54"
+  ],
+  "Pledges this year": [
+    "src/people/views/person-view.php:838"
+  ],
+  "Recorded": [
+    "src/ChurchCRM/Service/DemoGivingService.php:154",
+    "src/ChurchCRM/Service/DemoGivingService.php:178",
+    "src/ChurchCRM/Service/PersonDeletionService.php:102"
+  ],
+  "What each person pledged and gave, by fund, for a fiscal year.": [
+    "src/finance/routes/giving-by-person.php:19"
+  ],
+  "What each person pledged and gave, by fund: top contributors and pledge progress per person.": [
+    "src/finance/views/reports.php:42"
+  ]
+}

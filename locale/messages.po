@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:16+0000\n"
+"POT-Creation-Date: 2026-12-07 18:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -62,6 +62,10 @@ msgid "%1$s as %2$s"
 msgstr ""
 
 #, php-format
+msgid "%1$s by %2$s"
+msgstr ""
+
+#, php-format
 msgid "%1$s cannot serve and has proposed %2$s as a substitute."
 msgstr ""
 
@@ -98,6 +102,10 @@ msgid "%1$s of the %2$s family"
 msgstr ""
 
 #, php-format
+msgid "%1$s pledged, %2$s given"
+msgstr ""
+
+#, php-format
 msgid "%1$s stays a Sunday School class while its teachers are managed in Ministries → %2$s → %3$s. Unlink it from the team first."
 msgstr ""
 
@@ -122,6 +130,10 @@ msgid "%1$s: %2$d deposit is still open. Close it so every gift is final before 
 msgid_plural "%1$s: %2$d deposits are still open. Close them so every gift is final before statements go out."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s: %2$s removed"
+msgstr ""
 
 #, php-format
 msgid "%1$s: Max is %2$d but %3$d default volunteers are chosen. Remove one or raise Max."
@@ -8381,6 +8393,9 @@ msgstr ""
 msgid "Gift Designation"
 msgstr ""
 
+msgid "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports."
+msgstr ""
+
 msgid "Gifts and pledges from this year are still with the {{family}} family: {{total}}"
 msgstr ""
 
@@ -8420,6 +8435,9 @@ msgstr ""
 msgid "Give the team a name"
 msgstr ""
 
+msgid "Given"
+msgstr ""
+
 msgid "Given by"
 msgstr ""
 
@@ -8431,6 +8449,9 @@ msgstr ""
 msgid "Given by %s"
 msgstr ""
 
+msgid "Given by changed"
+msgstr ""
+
 msgid "Given to"
 msgstr ""
 
@@ -8438,6 +8459,9 @@ msgid "Given to Everyone"
 msgstr ""
 
 msgid "Given, but not in effect"
+msgstr ""
+
+msgid "Giver deleted"
 msgstr ""
 
 msgid "Giving History"
@@ -8453,6 +8477,9 @@ msgid "Giving Statement — Sample Only"
 msgstr ""
 
 msgid "Giving Statements"
+msgstr ""
+
+msgid "Giving by Person"
 msgstr ""
 
 msgid "Giving history and pledges"
@@ -8939,6 +8966,9 @@ msgid "Hindi - India"
 msgstr ""
 
 msgid "Historical envelope changes are unsupported."
+msgstr ""
+
+msgid "History"
 msgstr ""
 
 msgid "Hit Rate"
@@ -11503,8 +11533,14 @@ msgstr ""
 msgid "Moved to a spouse"
 msgstr ""
 
+msgid "Moved to the giver's new family"
+msgstr ""
+
 #, php-format
 msgid "Moved up: %d"
+msgstr ""
+
+msgid "Moved with a family merge"
 msgstr ""
 
 msgid "Moving from another ChurchCRM server? Restore a backup made there. This replaces everything on this install."
@@ -12060,6 +12096,9 @@ msgid "No families found."
 msgstr ""
 
 msgid "No families with an email address were found. Nothing was sent."
+msgstr ""
+
+msgid "No family"
 msgstr ""
 
 #, php-format
@@ -12700,6 +12739,9 @@ msgid "Nothing else moved."
 msgstr ""
 
 msgid "Nothing had changed, so nothing was saved."
+msgstr ""
+
+msgid "Nothing is credited to a person in this fiscal year."
 msgstr ""
 
 msgid "Nothing is on the calendar for this period."
@@ -14181,6 +14223,9 @@ msgstr ""
 msgid "Pledges & Payments"
 msgstr ""
 
+msgid "Pledges this year"
+msgstr ""
+
 msgid "Plugin Development"
 msgstr ""
 
@@ -14782,6 +14827,9 @@ msgid "Record type"
 msgstr ""
 
 msgid "Record: they declined"
+msgstr ""
+
+msgid "Recorded"
 msgstr ""
 
 #, php-format
@@ -21170,6 +21218,12 @@ msgstr ""
 msgid "What does this find?"
 msgstr ""
 
+msgid "What each person pledged and gave, by fund, for a fiscal year."
+msgstr ""
+
+msgid "What each person pledged and gave, by fund: top contributors and pledge progress per person."
+msgstr ""
+
 msgid "What happens next?"
 msgstr ""
 
@@ -22543,6 +22597,9 @@ msgstr ""
 
 msgctxt "other"
 msgid "{{failed}} of {{count}} occurrences could not be deleted"
+msgstr ""
+
+msgid "{{given}} of {{pledged}} given"
 msgstr ""
 
 msgid "{{hours}}h {{mins}}m left"
