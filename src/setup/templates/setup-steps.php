@@ -118,16 +118,16 @@ require_once __DIR__ . '/header.php';
                         <p class="small text-secondary"><?= gettext('This is where people will open ChurchCRM. Change it only if they will use a different address than this page.') ?></p>
                         <div class="mb-3">
                             <label class="form-label required" for="URL"><?= gettext('Web address') ?></label>
-                            <input type="url" name="URL" id="URL" value="<?= $escapeValue($URL) ?>" class="form-control" aria-describedby="URL_HELP" required>
+                            <input type="url" name="URL" id="URL" dir="ltr" value="<?= $escapeValue($URL) ?>" class="form-control" aria-describedby="URL_HELP" required>
                             <div class="invalid-feedback"></div>
-                            <small id="URL_HELP" class="form-text"><?= sprintf(gettext('Starts with %1$s or %2$s and ends with %3$s.'), '<code>http://</code>', '<code>https://</code>', '<code>/</code>') ?></small>
+                            <small id="URL_HELP" class="form-text"><?= sprintf(gettext('Starts with %1$s or %2$s and ends with %3$s.'), '<code dir="ltr">http://</code>', '<code dir="ltr">https://</code>', '<code dir="ltr">/</code>') ?></small>
                         </div>
                         <div class="mb-0">
                             <label class="form-label" for="ROOT_PATH"><?= gettext('Folder') ?></label>
-                            <input type="text" name="ROOT_PATH" id="ROOT_PATH" value="<?= $escapeValue($folder) ?>" class="form-control"
+                            <input type="text" name="ROOT_PATH" id="ROOT_PATH" dir="ltr" value="<?= $escapeValue($folder) ?>" class="form-control"
                                    aria-describedby="ROOT_PATH_HELP" pattern="^(|\/[a-zA-Z0-9_\-\.\/]*)$" maxlength="64">
                             <div class="invalid-feedback"></div>
-                            <small id="ROOT_PATH_HELP" class="form-text"><?= sprintf(gettext('Empty when ChurchCRM is at the top of the site. Otherwise the folder, like %s.'), '<code>/churchcrm</code>') ?></small>
+                            <small id="ROOT_PATH_HELP" class="form-text"><?= sprintf(gettext('Empty when ChurchCRM is at the top of the site. Otherwise the folder, like %s.'), '<code dir="ltr">/churchcrm</code>') ?></small>
                         </div>
                     </div>
                 </div>
@@ -144,14 +144,14 @@ require_once __DIR__ . '/header.php';
                 <div class="row">
                     <div class="col-sm-8 mb-3">
                         <label class="form-label required" for="DB_SERVER_NAME"><?= gettext('Database server address') ?></label>
-                        <input type="text" name="DB_SERVER_NAME" id="DB_SERVER_NAME" value="<?= $escapeValue($formValue('DB_SERVER_NAME')) ?>"
+                        <input type="text" name="DB_SERVER_NAME" id="DB_SERVER_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_SERVER_NAME')) ?>"
                                class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_SERVER_NAME_HELP">
                         <div class="invalid-feedback"></div>
                         <small id="DB_SERVER_NAME_HELP" class="form-text"><?= gettext('The server address from your web host.') ?></small>
                     </div>
                     <div class="col-sm-4 mb-3">
                         <label class="form-label required" for="DB_SERVER_PORT"><?= gettext('Port') ?></label>
-                        <input type="text" name="DB_SERVER_PORT" id="DB_SERVER_PORT" value="<?= $escapeValue($formValue('DB_SERVER_PORT', '3306')) ?>"
+                        <input type="text" name="DB_SERVER_PORT" id="DB_SERVER_PORT" dir="ltr" value="<?= $escapeValue($formValue('DB_SERVER_PORT', '3306')) ?>"
                                class="form-control" pattern="[0-9]+" maxlength="16" inputmode="numeric" required aria-describedby="DB_SERVER_PORT_HELP">
                         <div class="invalid-feedback"></div>
                         <small id="DB_SERVER_PORT_HELP" class="form-text"><?= gettext('Leave 3306 unless you were given a different number.') ?></small>
@@ -159,14 +159,14 @@ require_once __DIR__ . '/header.php';
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_NAME"><?= gettext('Database name') ?></label>
-                    <input type="text" name="DB_NAME" id="DB_NAME" value="<?= $escapeValue($formValue('DB_NAME')) ?>"
+                    <input type="text" name="DB_NAME" id="DB_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_NAME')) ?>"
                            class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_NAME_HELP">
                     <div class="invalid-feedback"></div>
                     <small id="DB_NAME_HELP" class="form-text"><?= gettext('The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.') ?></small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_USER"><?= gettext('Database user') ?></label>
-                    <input type="text" name="DB_USER" id="DB_USER" value="<?= $escapeValue($formValue('DB_USER')) ?>"
+                    <input type="text" name="DB_USER" id="DB_USER" dir="ltr" value="<?= $escapeValue($formValue('DB_USER')) ?>"
                            class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_USER_HELP">
                     <div class="invalid-feedback"></div>
                     <small id="DB_USER_HELP" class="form-text"><?= gettext('The user name for the database. This is not the name you use to sign in to your web host.') ?></small>
@@ -174,7 +174,7 @@ require_once __DIR__ . '/header.php';
                 <div class="mb-3">
                     <label class="form-label required" for="DB_PASSWORD"><?= gettext('Database password') ?></label>
                     <div class="input-group">
-                        <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" value="<?= $escapeValue($formValue('DB_PASSWORD')) ?>"
+                        <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" dir="ltr" value="<?= $escapeValue($formValue('DB_PASSWORD')) ?>"
                                class="form-control" maxlength="255" autocomplete="new-password" aria-describedby="DB_PASSWORD_HELP">
                         <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false" data-hide-label="<?= InputUtils::escapeAttribute(gettext('Hide')) ?>"><?= gettext('Show') ?></button>
                     </div>
