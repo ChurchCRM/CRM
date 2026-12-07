@@ -30,6 +30,7 @@ Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/insta
 
 - The image ships no database — bring MariaDB/MySQL, as the compose stack does.
 - Keep `Include/Config.php` across container replacements (see the comments in `docker/production/compose.yaml`) so a rebuild doesn't send you back to setup.
+- Hosting platforms can skip the setup wizard: set `CHURCHCRM_DB_HOST`, `CHURCHCRM_DB_NAME`, `CHURCHCRM_DB_USER`, `CHURCHCRM_DB_PASSWORD` and `CHURCHCRM_URL` (optional `CHURCHCRM_DB_PORT`), and the Apache image writes `Include/Config.php` from them on every start, for an install at the site root.
 - `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
 - The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
 
