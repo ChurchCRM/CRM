@@ -262,6 +262,9 @@ try {
     Assert::same(50.0, $portal(101)->end($firstOf('office-dated'), $cutoff)['pledged']);
     Assert::same($nextYear, $row($firstOf('office-dated'))['plg_date']);
     Assert::same($firstGift, $row($firstOf('office-dated'))['plg_first_installment']);
+    $toOnce = ['owner' => PortalPledgeService::OWNER_HOUSEHOLD, 'schedule' => 'Once', 'start' => $firstGift, 'end' => null, 'funds' => [['fund' => 3, 'amount' => 50.0]]];
+    Assert::same($firstGift, $portal(101)->update($firstOf('office-dated'), $toOnce)['start']);
+    Assert::same($firstGift, $row($firstOf('office-dated'))['plg_date']);
 
     // An edit keeps every fund that gifts count toward.
     $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey IN ('{$groupOf($spare['id'])}', 'mixed')");

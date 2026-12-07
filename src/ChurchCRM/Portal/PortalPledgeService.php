@@ -327,7 +327,7 @@ final class PortalPledgeService
     /**
      * A new pledge is credited to the member or their household as it is today. A
      * changed pledge keeps the person and family it is recorded to (I5), its recorded
-     * date while its start stays, and each fund keeps the non-deductible amount and
+     * date while it stays recurring from the same start, and each fund keeps the non-deductible amount and
      * comment the office entered.
      *
      * @param ?Pledge[] $saved the rows of the pledge being changed
@@ -350,7 +350,7 @@ final class PortalPledgeService
         return new PledgeGroupInput(
             type: Pledge::TYPE_PLEDGE,
             familyId: $saved === null ? PledgeWriter::familyOf($this->actor) : null,
-            date: $savedStart !== null && $savedStart === $plan['start'] ? (string) $saved[0]->getDate('Y-m-d') : $plan['start'],
+            date: $recurring && $savedStart !== null && $savedStart === $plan['start'] ? (string) $saved[0]->getDate('Y-m-d') : $plan['start'],
             funds: array_map(static fn (array $line): array => [
                 'fundId'            => $line['fundId'],
                 'amount'            => round($line['amount'] * $plan['gifts'], 2),
