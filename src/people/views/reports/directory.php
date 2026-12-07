@@ -1,85 +1,23 @@
 <?php
 
-require_once __DIR__ . '/Include/Config.php';
-require_once __DIR__ . '/Include/PageInit.php';
-
-use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\ListOptionQuery;
-use ChurchCRM\Service\ClassificationService;
-use ChurchCRM\Service\CustomFieldService;
-use ChurchCRM\Service\DirectoryReportPreferences;
+use ChurchCRM\Service\ReportPresetService;
 use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\Utils\RedirectUtils;
-use ChurchCRM\view\PageHeader;
 
-// Last-used Directory Report Options for this user (issue #11465).
-$currentUser = AuthenticationManager::getCurrentUser();
-$directoryPrefs = new DirectoryReportPreferences();
-if (isset($_GET['resetDirectoryOptions'])) {
-    $directoryPrefs->clear($currentUser);
-    RedirectUtils::redirect(array_key_exists('cartdir', $_GET) ? 'DirectoryReports.php?cartdir=M' : 'DirectoryReports.php');
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$resetOptionsHref = $sRootPath . '/people/reports/directory?resetDirectoryOptions=1' . ($cartDirectory ? '&cartdir=M' : '');
+if (!$cartDirectory) {
+    $presetReport = 'directory';
+    $presetForm = 'directoryReportForm';
+    require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
 }
-
-$sPageTitle = gettext('Directory Reports');
-$sPageSubtitle = gettext('Generate directory listings and printed materials');
-$aBreadcrumbs = PageHeader::breadcrumbs([
-    [gettext('People Reports'), '/people/reports'],
-    [gettext('Directory Reports')],
-]);
-require_once __DIR__ . '/Include/Header.php';
-
 ?>
 <div class="card">
   <div class="card-body">
-    <form method="POST" action="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/people/reports/directory') ?>">
-<?php
-
-$classifications = ListOptionQuery::create()->filterById(1)->orderByOptionSequence()->find();
-$familyRoles = ListOptionQuery::create()->filterById(2)->orderByOptionSequence()->find();
-$groups = GroupQuery::create()->orderByName()->find();
-// Only the person custom fields this user may see are offered.
-$customFields = (new CustomFieldService())->getVisiblePersonFields();
-
-$savedOptions = $directoryPrefs->load($currentUser);
-$aDefaultClasses = $savedOptions !== null
-    ? $savedOptions['classifications']
-    : (new ClassificationService())->getDirectoryIds();
-$aSelectedGroups = $savedOptions['groups'] ?? [];
-$bExcludeInactiveChecked = $savedOptions !== null ? $savedOptions['excludeInactive'] : true;
-$aDirRoleHead = $savedOptions !== null
-    ? $savedOptions['headRoles']
-    : explode(',', SystemConfig::getValue('sDirRoleHead'));
-$aDirRoleSpouse = $savedOptions !== null
-    ? $savedOptions['spouseRoles']
-    : explode(',', SystemConfig::getValue('sDirRoleSpouse'));
-$aDirRoleChild = explode(',', SystemConfig::getValue('sDirRoleChild'));
-$savedShow = $savedOptions['show'] ?? null;
-$savedCustomOrders = $savedOptions !== null ? $savedOptions['customFieldOrders'] : null;
-
-$showFieldMap = [
-    'bDirAddress' => 'address',
-    'bDirMailingAddress' => 'mailing',
-    'bDirWedding' => 'wedding',
-    'bDirBirthday' => 'birthday',
-    'bDirFamilyPhone' => 'familyPhone',
-    'bDirFamilyWork' => 'familyWork',
-    'bDirFamilyCell' => 'familyCell',
-    'bDirPersonalPhone' => 'personalPhone',
-    'bDirPersonalWork' => 'personalWork',
-    'bDirPersonalCell' => 'personalCell',
-    'bDirPersonalEmail' => 'personalEmail',
-    'bDirPersonalWorkEmail' => 'personalWorkEmail',
-    'bDirPhoto' => 'photo',
-];
-
-$resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDirectoryOptions=1'
-    . (array_key_exists('cartdir', $_GET) ? '&cartdir=M' : '');
-
-?>
-<?php if (!array_key_exists('cartdir', $_GET)) : ?>
+    <form method="POST" id="directoryReportForm" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/reports/directory') ?>">
+<?php if (!$cartDirectory) : ?>
       <div class="mb-3">
         <div class="form-check">
           <input class="form-check-input" type="checkbox" name="bExcludeInactive" value="1" id="bExcludeInactive"<?= $bExcludeInactiveChecked ? ' checked' : '' ?>>
@@ -180,7 +118,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
               ?>
             <div class="col">
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="<?= $customName ?>" value="1" id="<?= $customName ?>"<?= $customChecked ? ' checked' : '' ?>>
+                <input class="form-check-input" type="checkbox" name="<?= $customName ?>" value="1" id="<?= $customName ?>" data-preset-field="<?= InputUtils::escapeAttribute(ReportPresetService::directoryCustomFieldKey($customField)) ?>"<?= $customChecked ? ' checked' : '' ?>>
                 <label class="form-check-label" for="<?= $customName ?>"><?= InputUtils::escapeHTML($customField->getName()) ?></label>
               </div>
             </div>
@@ -206,10 +144,10 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
         <div class="col-md-4">
           <label class="form-label"><?= gettext('Columns per Page') ?>:</label>
           <div class="d-flex gap-3">
-            <?php foreach ([1 => '1 col', 2 => '2 cols', 3 => '3 cols'] as $val => $label) : ?>
+            <?php foreach ([1, 2, 3] as $val) : ?>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="NumCols" value="<?= $val ?>" id="NumCols<?= $val ?>" <?= $val === 2 ? 'checked' : '' ?>>
-                <label class="form-check-label" for="NumCols<?= $val ?>"><?= $label ?></label>
+                <label class="form-check-label" for="NumCols<?= $val ?>"><?= $val ?></label>
               </div>
             <?php endforeach; ?>
           </div>
@@ -218,10 +156,10 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
         <div class="col-md-4">
           <label class="form-label"><?= gettext('Paper Size') ?>:</label>
           <div class="d-flex gap-3">
-            <?php foreach (['letter' => 'Letter (8.5x11)', 'legal' => 'Legal (8.5x14)', 'a4' => 'A4'] as $val => $label) : ?>
+            <?php foreach (['letter' => gettext('Letter (8.5x11)'), 'legal' => gettext('Legal (8.5x14)'), 'a4' => gettext('A4')] as $val => $label) : ?>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="PageSize" value="<?= $val ?>" id="PageSize<?= $val ?>" <?= $val === 'letter' ? 'checked' : '' ?>>
-                <label class="form-check-label" for="PageSize<?= $val ?>"><?= $label ?></label>
+                <label class="form-check-label" for="PageSize<?= $val ?>"><?= InputUtils::escapeHTML($label) ?></label>
               </div>
             <?php endforeach; ?>
           </div>
@@ -271,7 +209,7 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
         </div>
       </div>
 
-<?php if (array_key_exists('cartdir', $_GET)) {
+<?php if ($cartDirectory) {
     echo '<input type="hidden" name="cartdir" value="M">';
 } ?>
 
@@ -283,26 +221,5 @@ $resetOptionsHref = SystemURLs::getRootPath() . '/DirectoryReports.php?resetDire
     </form>
   </div>
 </div>
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">
-  // "Mailing Address if Different" prints beneath the primary address, so it only
-  // means something while "Primary Address" is on. Keep the two in step: turning
-  // the primary address off disables and clears the sub-option instead of
-  // silently ignoring it when the report is built.
-  (function () {
-    var primary = document.getElementById("bDirAddress");
-    var mailing = document.getElementById("bDirMailingAddress");
-    if (!primary || !mailing) {
-      return;
-    }
-    var sync = function () {
-      mailing.disabled = !primary.checked;
-      if (!primary.checked) {
-        mailing.checked = false;
-      }
-    };
-    primary.addEventListener("change", sync);
-    sync();
-  })();
-</script>
-<?php
-require_once __DIR__ . '/Include/Footer.php';
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/people-directory-report.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

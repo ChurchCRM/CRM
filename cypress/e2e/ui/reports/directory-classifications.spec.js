@@ -49,12 +49,12 @@ describe("Directory report - classification selection (#10248)", () => {
     it("preselects the configured classifications", () => {
         cy.restoreSystemConfig("sDirClassifications", "1,2");
         cy.setupAdminSession();
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.get(SELECT).invoke("val").should("deep.equal", ["1", "2"]);
     });
 
     it("requires at least one classification on the form", () => {
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.get(SELECT).should("have.attr", "required");
     });
 

@@ -16,6 +16,7 @@ $(document).ready(() => {
   const $fileName = $("#fileName");
   const $fileSize = $("#fileSize");
   const $form = $("#csv-import-form");
+  const $source = $("#import-source");
   const mode = $form.data("import-mode");
   const isRoster = mode === "roster";
   const headers = { "X-CSRF-Token": $form.data("csrf") };
@@ -120,7 +121,13 @@ $(document).ready(() => {
       return;
     }
     uppy.cancelAll();
-    uppy.addFile({ name: file.name, type: file.type || "text/csv", data: file });
+    $("#people-import-source-name").text($source.find(":selected").text());
+    uppy.addFile({
+      name: file.name,
+      type: file.type || "text/csv",
+      data: file,
+      meta: isRoster ? {} : { source: $source.val() },
+    });
     setStatus("running");
     uppy.upload();
   });
@@ -151,12 +158,19 @@ $(document).ready(() => {
         .map((select) => [select.dataset.line, select.value]),
     );
 
+    const duplicateDecisions = Object.fromEntries(
+      $("#duplicate-review-rows select")
+        .toArray()
+        .filter((select) => select.value)
+        .map((select) => [select.dataset.line, select.value === "both" ? "both" : Number(select.value)]),
+    );
+
     return $.ajax({
       url: buildAdminAPIUrl(`import/${mode}/${action}`),
       type: "POST",
       contentType: "application/json",
       headers,
-      data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched }),
+      data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
     });
   }
 
@@ -210,16 +224,81 @@ $(document).ready(() => {
     $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
   }
 
+  function showBlockedTeachers(selector, blockedTeachers = []) {
+    const $rows = $(`${selector} tbody`).empty();
+    for (const { line, name, group, ministryName, teamName } of blockedTeachers) {
+      const $row = $("<tr>");
+      for (const text of [line, name, group, ministryName, teamName]) {
+        $row.append($("<td>").addClass("text-break").text(text));
+      }
+      $rows.append($row);
+    }
+    $(selector).toggleClass("d-none", blockedTeachers.length === 0);
+  }
+
+  function updateDuplicateReview() {
+    const incomplete = $("#duplicate-review-rows select")
+      .toArray()
+      .some((select) => !select.value);
+    $("#execute-group-import").prop("disabled", incomplete);
+  }
+
+  function showDuplicateReview(duplicates) {
+    const $rows = $("#duplicate-review-rows").empty();
+    for (const { line, name, exact, candidates } of duplicates) {
+      const $row = $("<tr>");
+      for (const value of [line, name]) {
+        $row.append($("<td>").addClass("text-break").text(value));
+      }
+      const $matches = $("<ul>").addClass("list-unstyled mb-0");
+      const recommendation = candidates.length === 1 ? String(candidates[0].id) : "both";
+      const $select = $('<select class="form-select">')
+        .attr("data-line", line)
+        .attr("data-recommendation", recommendation)
+        .attr("aria-label", i18next.t("Choose an action for row {{row}}", { row: line }))
+        .append($("<option>").val("").text(i18next.t("Select an Action")));
+      const actions = [];
+      for (const { id, name: matchedName, evidence } of candidates) {
+        const person = i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id });
+        $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
+        actions.push([
+          String(id),
+          exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),
+        ]);
+      }
+      actions.push(["both", i18next.t("Keep Both")]);
+      for (const [value, action] of actions) {
+        const label = value === recommendation ? i18next.t("{{action}} (recommended)", { action }) : action;
+        $select.append($("<option>").val(value).text(label));
+      }
+      $row.append($("<td>").append($matches), $("<td>").append($select));
+      $rows.append($row);
+    }
+    $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
+    updateDuplicateReview();
+  }
+
+  $("#duplicate-review-rows").on("change", "select", updateDuplicateReview);
+  $("#accept-duplicate-recommendations").on("click", () => {
+    for (const select of $("#duplicate-review-rows select")) {
+      select.value = select.dataset.recommendation;
+    }
+    updateDuplicateReview();
+  });
+
   function showGroupPreview(data) {
+    const newGroups = data.newGroups ?? [];
+    const unresolved = data.unresolved ?? [];
+    showBlockedTeachers("#preview-blocked-teachers", data.blockedTeachers);
     const $names = $("#preview-group-names").empty();
-    for (const name of data.newGroups) {
+    for (const name of newGroups) {
       $names.append($("<li>").text(name));
     }
-    $("#preview-new-groups").toggleClass("d-none", data.newGroups.length === 0);
-    $("#preview-existing-groups").toggleClass("d-none", data.newGroups.length > 0);
+    $("#preview-new-groups").toggleClass("d-none", newGroups.length === 0);
+    $("#preview-existing-groups").toggleClass("d-none", !data.newGroups || newGroups.length > 0);
     $("#preview-unresolved-groups")
-      .toggleClass("d-none", data.unresolved.length === 0)
-      .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: data.unresolved.join(", ") }));
+      .toggleClass("d-none", unresolved.length === 0)
+      .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: unresolved.join(", ") }));
     if (isRoster) {
       const $rows = $("#preview-roster-groups").empty();
       for (const group of data.groups) {
@@ -239,10 +318,17 @@ $(document).ready(() => {
         );
       $("#edit-roster-matches").toggleClass("d-none", $("#roster-match-rows").children().length === 0);
     } else {
-      showPeopleReview(data);
+      const duplicates = data.duplicates ?? [];
+      const exactLines = new Set(duplicates.filter(({ exact }) => exact).map(({ line }) => line));
+      showPeopleReview({
+        reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
+        ambiguousPeople: data.ambiguousPeople ?? [],
+      });
+      showDuplicateReview(duplicates);
     }
     $("#mapping-card, #roster-match-card").addClass("d-none");
     $("#group-preview-card").removeClass("d-none");
+    if (data.duplicates?.length) $("#duplicate-review-title").trigger("focus");
   }
 
   $("#preview-import, #preview-resolved-roster").on("click", function () {
@@ -262,6 +348,7 @@ $(document).ready(() => {
   });
   $(".edit-import-mapping").on("click", () => {
     clearRosterMatches();
+    $("#duplicate-review-rows").empty();
     $("#group-preview-card, #roster-match-card").addClass("d-none");
     $("#mapping-card").removeClass("d-none");
   });
@@ -281,6 +368,26 @@ $(document).ready(() => {
     }
 
     const $button = $(this).prop("disabled", true);
+    if (this.id === "execute-import") {
+      importRequest("preview-groups")
+        .done((data) => {
+          if (data.duplicates?.length) {
+            showGroupPreview(data);
+            $button.prop("disabled", false);
+          } else {
+            executeImport($button);
+          }
+        })
+        .fail((xhr) => {
+          showImportError(xhr);
+          $button.prop("disabled", false);
+        });
+      return;
+    }
+    executeImport($button);
+  });
+
+  function executeImport($button) {
     importRequest("execute")
       .done((data) => {
         $("#mapping-card, #group-preview-card").addClass("d-none");
@@ -295,6 +402,11 @@ $(document).ready(() => {
         $("#summary-groups-created").text(data.groupsCreated);
         $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
         $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
+        showBlockedTeachers("#summary-blocked-teachers", data.blockedTeachers);
+        $("#duplicate-summary").toggleClass("d-none", data.duplicatesFound === undefined);
+        $("#summary-duplicates-found").text(data.duplicatesFound);
+        $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
+        $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {
@@ -309,12 +421,13 @@ $(document).ready(() => {
         showImportError(xhr);
       })
       .always(() => $button.prop("disabled", false));
-  });
+  }
 
   // --- Start Over ---
   function resetImport() {
     uppy.cancelAll();
     clearRosterMatches();
+    $("#duplicate-review-rows").empty();
     $fileInput.val("");
     $fileInfo.addClass("d-none");
     $dropzone.removeClass("has-file");

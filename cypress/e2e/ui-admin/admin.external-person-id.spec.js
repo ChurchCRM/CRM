@@ -222,6 +222,9 @@ describe("An administrator records the church's own member numbers", () => {
                 `Sibling,${householdName},${secondaryId},household,`,
             ].join("\n"));
             cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 2);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-imported").should("have.text", "0");
             cy.get("#summary-updated").should("have.text", "2");
@@ -239,10 +242,10 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
-        cy.visit("/PersonCustomFieldsEditor.php");
+        cy.visit("/admin/people/custom-fields");
         cy.get("#newFieldType").select("1");
         cy.get("#newFieldName").type("ExternalPersonID");
-        cy.get('button[name="AddField"]').click();
+        cy.get('button[name="addField"]').click();
         cy.get('input[value="ExternalPersonID"]')
             .closest("tr")
             .find(".js-delete-field")

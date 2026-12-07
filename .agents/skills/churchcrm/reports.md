@@ -12,6 +12,10 @@ complexity: "intermediate"
 
 List reports on the owning module’s Reports page. Add People and Family reports, including record-cleanup reports, to People Reports (`/people/reports`) and register their pages under `/people/reports/<report-slug>`. Match each report link’s visibility to the route permission and sort the catalog by the displayed title in the church’s locale. Dashboard navigation points to the Reports index.
 
+## Saved presets
+
+An options page includes `Include/ReportPresets.php` with its report type and form id, and `ReportPresetService::fields()` lists that form's field names and types. A preset stores only those fields; loading fills the form, so the report runs through its own route. Add a field to both when the form gains one. Finance types are also listed in `FINANCE_REPORTS`.
+
 ## PDF shape
 
 A PDF report uses a service that builds the data, a Twig template under `src/templates/reports/`, and a thin route that calls `MpdfRenderer`.

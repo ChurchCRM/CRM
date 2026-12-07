@@ -335,7 +335,7 @@ Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write 
 
 ```php
 if (!preg_match('/^c\d+$/', $sField)) {          // custom field columns: c1, c2, ...
-    RedirectUtils::redirect('PersonCustomFieldsEditor.php');
+    throw new \InvalidArgumentException('Invalid custom field column');
 }
 Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
     ->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');

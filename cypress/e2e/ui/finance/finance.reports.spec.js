@@ -68,8 +68,6 @@ describe("Financial Reports", () => {
     });
 
     it("Individual Deposit Report", () => {
-        cy.visit("FinancialReports.php");
-        cy.contains("Financial Reports");
         cy.visit("/finance/reports/deposits");
         cy.get("#depositAdvancedSettings > summary").click();
         cy.contains("Deposit Reports");
@@ -94,8 +92,6 @@ describe("Financial Reports", () => {
     });
 
     it("Advanced Deposit Report", () => {
-        cy.visit("FinancialReports.php");
-        cy.contains("Financial Reports");
         cy.visit("/finance/reports/deposits");
         cy.get("#depositAdvancedSettings > summary").click();
         cy.contains("Deposit Reports");

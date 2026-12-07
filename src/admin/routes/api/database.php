@@ -18,6 +18,7 @@ use Slim\Routing\RouteCollectorProxy;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
@@ -262,6 +263,8 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                     $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
                 }
 
+                TelemetryService::markStartFreshPending();
+
                 return $droppedCount;
             });
 
@@ -352,7 +355,7 @@ function exportChMeetings(Request $request, Response $response, array $args): Re
             '',
             $anniversary,
             '',
-            $person->getFormattedBirthDate(),
+            $person->getFormattedBirthDate(false),
             $person->getCellPhone(),
             $person->getHomePhone(),
             $person->getEmail(),

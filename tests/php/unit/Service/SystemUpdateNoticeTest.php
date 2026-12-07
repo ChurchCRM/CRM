@@ -3,14 +3,26 @@
 declare(strict_types=1);
 
 use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
+use ChurchCRM\dto\ChurchCRMRelease;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\NotificationService;
+use ChurchCRM\Utils\VersionUtils;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-SystemURLs::init('/crm', [], APP_ROOT);
+SystemURLs::init('', [], APP_ROOT);
+SystemConfig::init([]);
+$installed = VersionUtils::getInstalledVersion();
+
+$documentRoot = sys_get_temp_dir() . '/update-notice-' . bin2hex(random_bytes(4));
+mkdir($documentRoot . '/Include/cache', 0o777, true);
+copy(APP_ROOT . '/composer.json', $documentRoot . '/composer.json');
+SystemURLs::init('/crm', [], $documentRoot);
+$cacheFile = $documentRoot . '/Include/cache/releases.ser';
+$cacheRelease = static fn (string $version) => file_put_contents($cacheFile, serialize([new ChurchCRMRelease(['name' => $version])]));
 
 $user = new class extends User {
     public bool $admin = false;
@@ -48,26 +60,37 @@ $noticeFor = function (array $session) use ($user, $load, $registry): ?array {
     return $notices === [] ? null : $notices[0]->jsonSerialize();
 };
 
-$available = ['systemUpdateAvailable' => true, 'systemUpdateVersion' => '7.9.0'];
+$newer = '999.0.0';
 $support = 'Security updates and support are provided for the latest version only.';
 
-$user->admin = true;
-$admin = $noticeFor($available);
-Assert::same('system-update-available', $admin['id']);
-Assert::same('/crm/admin/system/upgrade', $admin['url']);
-Assert::contains('Version 7.9.0 is available. Please upgrade your installation.', $admin['message']);
-Assert::contains($support, $admin['message']);
+try {
+    Assert::null($noticeFor([]));
 
-$user->admin = false;
-$staff = $noticeFor($available);
-Assert::same('/crm/v2/releases', $staff['url']);
-Assert::contains('Please ask your administrator to upgrade your installation.', $staff['message']);
-Assert::contains($support, $staff['message']);
+    $cacheRelease($installed);
+    Assert::null($noticeFor([]));
 
-Assert::contains('A system update is available.', $noticeFor(['systemUpdateAvailable' => true])['message']);
-Assert::null($noticeFor(['systemUpdateAvailable' => false]));
+    $cacheRelease($newer);
+    $user->admin = true;
+    $admin = $noticeFor([]);
+    Assert::same('system-update-available', $admin['id']);
+    Assert::same('/crm/admin/system/upgrade', $admin['url']);
+    Assert::contains("Version $newer is available. Please upgrade your installation.", $admin['message']);
+    Assert::contains($support, $admin['message']);
 
-Assert::null($noticeFor($available + ['systemUpdateNoticeDismissed' => true]));
+    $user->admin = false;
+    $staff = $noticeFor([]);
+    Assert::same('/crm/v2/releases', $staff['url']);
+    Assert::contains('Please ask your administrator to upgrade your installation.', $staff['message']);
+    Assert::contains($support, $staff['message']);
 
-$user->settings[NotificationService::dismissalSettingKey('system-update-available')] = 'true';
-Assert::notSame(null, $noticeFor($available));
+    Assert::null($noticeFor(['systemUpdateNoticeDismissed' => true]));
+
+    $user->settings[NotificationService::dismissalSettingKey('system-update-available')] = 'true';
+    Assert::notSame(null, $noticeFor([]));
+} finally {
+    @unlink($cacheFile);
+    rmdir($documentRoot . '/Include/cache');
+    rmdir($documentRoot . '/Include');
+    unlink($documentRoot . '/composer.json');
+    rmdir($documentRoot);
+}
