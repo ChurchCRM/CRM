@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Utils;
 
-use ChurchCRM\Bootstrapper;
 use Propel\Runtime\Propel;
 
 /**
@@ -59,11 +58,8 @@ class SchemaRebuildLock
 
     private static function databaseName(): string
     {
-        if (preg_match('/(?:^|;)dbname=([^;]+)/', Bootstrapper::getDSN(), $matches) === 1 && $matches[1] !== '') {
-            return $matches[1];
-        }
-
-        throw new \RuntimeException('Schema rebuild lock: the database name is missing from the connection DSN.');
+        // Asked of the connection: Propel can be configured without Bootstrapper::init().
+        return (string) Propel::getConnection()->query('SELECT DATABASE()')->fetchColumn();
     }
 
     private static function select(string $expression): mixed
