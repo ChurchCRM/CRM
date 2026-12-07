@@ -124,8 +124,13 @@ try {
     $groupOf = static fn (int $pledgeId): string => (string) $row($pledgeId)['plg_GroupKey'];
     Propel::enableInstancePooling();
     $portal(102)->cards();
+    $con = Propel::getConnection();
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
     $db->exec("UPDATE pledge_plg SET plg_PerID = 201, plg_FamID = 20 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
     Assert::same(403, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
+    $con->rollBack();
+    Assert::same(404, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
     Propel::disableInstancePooling();
     $db->exec("UPDATE pledge_plg SET plg_PerID = 102, plg_FamID = 10 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
 
@@ -174,6 +179,49 @@ try {
     $fundOneLines = array_merge(...array_map(static fn (array $c): array => array_filter($c['lines'], static fn (array $l): bool => $l['fundId'] === 1 && $c['fyId'] === $fyId), $bobCards));
     Assert::count(1, $fundOneLines);
     Assert::count(1, $portal(102)->gifts($card['id']));
+
+    $insert = static fn (string $values) => $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey) VALUES $values");
+    $firstOf = static fn (string $groupKey): int => (int) $db->query("SELECT MIN(plg_plgID) FROM pledge_plg WHERE plg_GroupKey = '$groupKey'")->fetchColumn();
+
+    // A fund the office entered twice in one pledge shows one line, counted once, and stays with the office.
+    $insert("(20, 201, $nextFy, '$nextYear', 100, 'Once', 'Pledge', 1, 0, 'office-dup'), (20, 201, $nextFy, '$nextYear', 200, 'Once', 'Pledge', 1, 0, 'office-dup'),
+        (20, 201, $nextFy, '$nextYear', 30, 'Once', 'Payment', 1, 0, 'gift-cal')");
+    $dup = $cardFor($portal(201)->cards(), $firstOf('office-dup'));
+    Assert::count(1, $dup['lines']);
+    Assert::same(300.0, $dup['pledged']);
+    Assert::same(30.0, $dup['given']);
+    Assert::false($dup['canEdit']);
+
+    // A pledge with a row the office turned into a payment goes to the office.
+    $insert("(20, 102, $nextFy, '$nextYear', 12, 'Once', 'Pledge', 1, 0, 'mixed'), (20, 102, $nextFy, '$nextYear', 5, 'Once', 'Payment', 2, 0, 'mixed')");
+    Assert::same(409, $refusal(fn () => $portal(102)->end($firstOf('mixed'), $nextYear))->getStatus());
+    Assert::same('Pledge', $row($firstOf('mixed'))['plg_PledgeOrPayment']);
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'mixed'");
+
+    // The checks under the locks see what another request committed after this transaction's first read.
+    $spare = $portal(102)->create(['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $nextYear, 'end' => null, 'funds' => [['fund' => 2, 'amount' => 5.0]]]);
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
+    $insert("(20, 102, $nextFy, '$nextYear', 8, 'Once', 'Pledge', 2, 0, 'office-sibling')");
+    Assert::same(403, $refusal(fn () => $portal(102)->end($spare['id'], $nextYear))->getStatus());
+    $con->rollBack();
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'office-sibling'");
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
+    $insert("(20, 102, $nextFy, '$nextYear', 3, 'Once', 'Payment', 2, 0, 'late-gift')");
+    Assert::same(409, $refusal(fn () => $portal(102)->delete($spare['id']))->getStatus());
+    $con->rollBack();
+    Assert::same('5.00', $row($spare['id'])['plg_amount']);
+
+    // A card shows only the rows its viewer may see.
+    $insert("(10, NULL, $nextFy, '$nextYear', 40, 'Once', 'Pledge', 1, 0, 'office-mix'), (20, 201, $nextFy, '$nextYear', 50, 'Once', 'Pledge', 2, 0, 'office-mix')");
+    $annMix = $cardFor($portal(101)->cards(), $firstOf('office-mix'));
+    Assert::same([1], array_column($annMix['lines'], 'fundId'));
+    Assert::same(40.0, $annMix['pledged']);
+    Assert::same('Smith', $annMix['ownerName']);
 } finally {
+    if (isset($con) && $con->inTransaction()) {
+        $con->rollBack();
+    }
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }

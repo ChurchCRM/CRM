@@ -100,7 +100,7 @@ final class PortalPledgeService
         foreach ($rows as $row) {
             $groups[(string) $row->getGroupKey()] = true;
         }
-        $cards = array_map(fn (string $groupKey): array => $this->buildCard($groupKey), array_keys($groups));
+        $cards = array_values(array_filter(array_map(fn (string $groupKey): ?array => $this->buildCard($groupKey), array_keys($groups))));
         usort($cards, static function (array $a, array $b) use ($current): int {
             $rank = static fn (int $fy): int => $fy === $current ? 0 : ($fy > $current ? 1 : 2);
 
@@ -195,11 +195,10 @@ final class PortalPledgeService
         $groupKey = $this->ownedGroup($pledgeId);
         $this->write($this->ownerOf($groupKey), $groupKey, function (PledgeWriter $writer, ConnectionInterface $con, array $saved) use ($groupKey): void {
             $given = 0.0;
-            foreach ($this->progress($groupKey) as $line) {
+            foreach ($this->progress($groupKey, true) as $line) {
                 $given += (float) $line['given'];
             }
-            $onlyPledges = array_filter($saved, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE) === [];
-            if ($given > 0 || !$onlyPledges) {
+            if ($given > 0) {
                 throw new PortalSelfServiceException(gettext('Gifts have been given toward this pledge. End it instead.'), [], 409);
             }
             $writer->delete($groupKey);
@@ -381,11 +380,20 @@ final class PortalPledgeService
                 if (!$owned) {
                     throw new PortalSelfServiceException(gettext('Only the person who made this pledge can change it.'), [], 403);
                 }
+                if (array_filter($saved, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE) !== []) {
+                    throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
+                }
             }
             if ($owner === self::OWNER_HOUSEHOLD) {
                 $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
                 if ($member === null || !GivingScope::holdsHeadRole($member)) {
                     throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
+                }
+            }
+            if ($groupKey !== null) {
+                $card = $this->buildCard($groupKey, true);
+                if ($card === null || !$card['canEdit']) {
+                    throw new PortalSelfServiceException((string) ($card['readOnlyReason'] ?? gettext('Pledge not found')), [], $card === null ? 404 : 403);
                 }
             }
 
@@ -470,11 +478,14 @@ final class PortalPledgeService
      * Progress lines for each fund of the group; a line also counts the owner's other
      * pledges for that fund and year, which only the office entered.
      *
+     * @param bool $current read the latest committed rows under shared locks, for a check inside a write
+     *
      * @return array<int, array<string, mixed>> keyed by fund id
      */
-    private function progress(string $groupKey): array
+    private function progress(string $groupKey, bool $current = false): array
     {
-        $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find();
+        $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById();
+        $rows = ($current ? $rows->lockForShare() : $rows)->find();
         $first = $rows->getFirst();
         $siblings = PledgeQuery::create()
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
@@ -484,8 +495,11 @@ final class PortalPledgeService
             ? $siblings->filterByPerId($first->getPerId())
             : $siblings->filterByFamId($first->getFamId())->filterByPerId(null);
 
+        if ($current) {
+            $siblings->lockForShare();
+        }
         $lines = [];
-        foreach ((new PledgeProgressService())->progress($siblings->orderById()->find()) as $line) {
+        foreach ((new PledgeProgressService($current))->progress($siblings->orderById()->find()) as $line) {
             $lines[(int) $line['fundId']] = $line;
         }
 
@@ -494,7 +508,12 @@ final class PortalPledgeService
 
     private function card(string $groupKey): array
     {
-        return self::withoutProgressKeys($this->buildCard($groupKey));
+        $card = $this->buildCard($groupKey);
+        if ($card === null) {
+            throw new PortalSelfServiceException(gettext('Pledge not found'), [], 404);
+        }
+
+        return self::withoutProgressKeys($card);
     }
 
     private static function withoutProgressKeys(array $card): array
@@ -511,15 +530,22 @@ final class PortalPledgeService
     /**
      * A pledge as the member sees it. The progress line is shared with the
      * owner's other pledges for the fund and year, which makes the card read-only;
-     * its totals count only the pledges and gifts this member may see (D3).
+     * It shows only the rows this member may see, and its totals count only the
+     * pledges and gifts this member may see (D3); null when no row is visible.
+     *
+     * @param bool $current read the latest committed rows under shared locks, for a check inside a write
      */
-    private function buildCard(string $groupKey): array
+    private function buildCard(string $groupKey, bool $current = false): ?array
     {
-        $rows = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->leftJoinWithDonationFund()->orderById()->find());
+        $query = $this->scope->filter(PledgeQuery::create())->filterByGroupKey($groupKey)->leftJoinWithDonationFund()->orderById();
+        $rows = iterator_to_array(($current ? $query->lockForShare() : $query)->find());
+        if ($rows === []) {
+            return null;
+        }
         $first = $rows[0];
         $fyId = (int) $first->getFyId();
         $fy = self::fiscalYear($fyId);
-        $progress = $this->progress($groupKey);
+        $progress = $this->progress($groupKey, $current);
         $start = $first->getFirstInstallment('Y-m-d') ?? $first->getDate('Y-m-d');
         // The last installment is the end date the member chose, or the year's end when they chose none.
         $last = $first->getLastInstallment('Y-m-d');
@@ -530,6 +556,11 @@ final class PortalPledgeService
         foreach ($rows as $row) {
             $line = $progress[(int) $row->getFundId()] ?? ['key' => $groupKey . '|' . $row->getFundId(), 'pledges' => [$row], 'payments' => []];
             $sharedLine = $sharedLine || count($line['pledges']) > 1;
+            if (in_array((string) $line['key'], array_column($lines, 'progressKey'), true)) {
+                $sharedLine = true;
+
+                continue;
+            }
             $pledged = $this->visibleTotal($line['pledges']);
             $given = $this->visibleTotal($line['payments']);
             $lines[] = [
