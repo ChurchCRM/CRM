@@ -11,7 +11,7 @@ describe("01c - Welcome tour on an empty install", () => {
         cy.get("input[name=Password]").type("changeme{enter}");
         cy.expectStaffSignedIn({ timeout: 15000 });
 
-        cy.visit("/admin/import/csv");
+        cy.visit("/admin/import/people");
         cy.get("#main-content").should("exist");
         cy.get("#firstWalk").should("not.exist");
 
