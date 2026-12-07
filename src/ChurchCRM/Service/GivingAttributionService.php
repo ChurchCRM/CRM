@@ -113,17 +113,21 @@ final class GivingAttributionService
     }
 
     /**
-     * D11: moves currentYearRowsInFamily() to the person's current family.
+     * D11: moves currentYearRowsInFamily() to the family staff confirmed, which
+     * must still be the person's family once the person is locked.
      *
      * @return int rows moved
+     *
+     * @throws \UnexpectedValueException when the person is no longer in $newFamilyId
      */
-    public function moveCurrentYearToNewFamily(Person $person, int $oldFamilyId): int
+    public function moveCurrentYearToNewFamily(Person $person, int $oldFamilyId, int $newFamilyId): int
     {
-        $newFamilyId = PledgeWriter::familyOf($person);
-
         $con = $this->connection();
 
         return $con->transaction(function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
+            if (PledgeWriter::lockDonor((int) $person->getId(), $con) !== $newFamilyId || $newFamilyId === $oldFamilyId) {
+                throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
+            }
             $rows = $this->currentYearRowsInFamily($person, $oldFamilyId, $con);
             foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
                 $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_CHANGE, (int) $person->getId(), $newFamilyId, $con);
