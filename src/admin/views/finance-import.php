@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -14,11 +15,12 @@ $escape = InputUtils::escapeHTML(...);
 $attr = InputUtils::escapeAttribute(...);
 $draft ??= [];
 $step = isset($summary) ? 7 : $step;
+$importSource = ImportSourceProfiles::resolve($draft['source'] ?? null);
 $types = FinanceImportCsv::types();
 $headings = [
     1 => gettext('What are you bringing over?'),
     2 => gettext('Upload CSV'),
-    3 => gettext('Map columns'),
+    3 => gettext('Check the Column Matches'),
     4 => gettext('Match families'),
     5 => gettext('Map funds'),
     6 => gettext('Preview import'),
@@ -27,13 +29,47 @@ $headings = [
 $revision = $draft['revision'] ?? '';
 ?>
 
-<div class="row justify-content-center">
-    <div class="col-xl-10">
-        <div class="card mb-3">
+<?php if ($step === 1): ?>
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the Finance Import Works') ?></h3>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-primary"><i class="fa-solid fa-upload me-2"></i><?= gettext('1. Upload your export') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-info"><i class="fa-solid fa-table-columns me-2"></i><?= gettext('2. Map and match') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Match each column, family and fund to what you have in ChurchCRM.') ?></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title text-success"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('3. Preview and import') ?></h4>
+                        <p class="text-secondary mb-0"><?= gettext('Check the totals first. Nothing is saved until you commit the import.') ?></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+        <div class="card mb-3 border-top border-warning border-3">
             <div class="card-header">
                 <div>
                     <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
-                    <h2 class="card-title"><?= $headings[$step] ?></h2>
+                    <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= $headings[$step] ?></h3>
                 </div>
             </div>
             <div class="card-body">
@@ -66,9 +102,9 @@ $revision = $draft['revision'] ?? '';
                         </fieldset>
                         <?php break;
                     case 2: ?>
-                        <p><?= gettext('Upload an export with column headings. You will choose which columns to use in the next step.') ?></p>
+                        <?php require __DIR__ . '/import-source-select.php'; ?>
                         <?php if ($draft['mode'] !== 'Pledge'): ?>
-                            <p class="text-secondary"><?= gettext('For SimpleChurchCRM Giving Detail, Date and Amount describe the gift. Category or Campaign can identify the fund. Add a column with ChurchCRM envelope numbers or family names if needed.') ?></p>
+                            <p class="text-secondary"><?= gettext('In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.') ?></p>
                         <?php endif; ?>
                         <?php if ($draft['mode'] !== 'Payment'): ?>
                             <p class="text-secondary"><?= gettext('For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.') ?></p>
@@ -76,15 +112,20 @@ $revision = $draft['revision'] ?? '';
                         <?php if ($draft['mode'] === 'both'): ?>
                             <p class="text-secondary"><?= gettext('If your system exports separate files, import each file on its own or combine the records into one CSV and add a column with Payment or Pledge on each row.') ?></p>
                         <?php endif; ?>
-                        <label for="finance-import-file" class="form-label"><?= gettext('CSV File') ?></label>
-                        <input type="file" id="finance-import-file" name="csv" class="form-control" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                        <div id="dropzone" class="dropzone-area text-center p-5 rounded position-relative">
+                            <input type="file" id="finance-import-file" name="csv" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" aria-label="<?= gettext('CSV File') ?>" accept=".csv,.tsv,text/csv,text/tab-separated-values" <?= isset($draft['csv']) ? '' : 'required' ?>>
+                            <i class="fa-solid fa-file-arrow-up fa-4x text-body-secondary mb-3 d-block"></i>
+                            <p class="mb-1 fw-bold" id="finance-file-name"><?= gettext('Drag and drop your CSV file here') ?></p>
+                            <p class="text-body-secondary mb-0"><?= gettext('or click to browse') ?></p>
+                        </div>
                         <div class="form-text"><?= gettext('Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.') ?></div>
                         <?php if (isset($draft['csv'])): ?>
                             <p class="mt-2"><?= gettext('Choose a file to replace the current upload or continue with it.') ?></p>
                         <?php endif; ?>
                         <?php break;
                     case 3: ?>
-                        <p><?= gettext('Choose the source column for each ChurchCRM field. You can leave optional fields unmapped.') ?></p>
+                        <p><strong id="finance-import-source-name"><?= $escape(ImportSourceProfiles::options()[$importSource]) ?></strong></p>
+                        <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
                         <div class="row mb-3">
                             <label for="finance-date-order" class="col-md-4 col-form-label"><?= gettext('Source Date Order') ?></label>
                             <div class="col-md-8">
@@ -96,20 +137,9 @@ $revision = $draft['revision'] ?? '';
                                 <div class="form-text" id="finance-date-order-help"><?= gettext('Select the date order used in the export. Dates beginning with a four-digit year are always read as year, month, day.') ?></div>
                             </div>
                         </div>
-                        <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required, $aliases]): ?>
-                            <?php
-                            $selected = $draft['mapping'][$key] ?? null;
-                            $selected = is_string($selected) ? $selected : null;
-                            if ($selected === null) {
-                                $headers = array_map(mb_strtolower(...), $draft['csv']['headers']);
-                                foreach ($aliases as $alias) {
-                                    $selected = array_search(mb_strtolower($alias), $headers, true);
-                                    if ($selected !== false) {
-                                        break;
-                                    }
-                                }
-                            }
-                            ?>
+                        <?php $suggested = FinanceImportCsv::suggestMapping($draft['csv']['headers'], $draft['mode'], $importSource); ?>
+                        <?php foreach (FinanceImportCsv::fields($draft['mode']) as $key => [$label, $hint, $required]): ?>
+                            <?php $selected = $draft['mapping'][$key] ?? $suggested[$key] ?? null; ?>
                             <div class="row mb-3">
                                 <label for="finance-map-<?= $key ?>" class="col-md-4 col-form-label <?= $required ? 'required' : '' ?>"><?= $label ?></label>
                                 <div class="col-md-8">
@@ -117,25 +147,48 @@ $revision = $draft['revision'] ?? '';
                                             aria-describedby="finance-help-<?= $key ?>" <?= $required ? 'required' : '' ?>>
                                         <option value=""><?= $required ? gettext('Choose a column') : gettext('Unmapped') ?></option>
                                         <?php foreach ($draft['csv']['headers'] as $index => $header): ?>
-                                            <option value="<?= $index ?>" <?= $selected !== false && (string) $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
+                                            <option value="<?= $index ?>" <?= $selected === $index || $selected === (string) $index ? 'selected' : '' ?>><?= $escape($header) ?> (<?= $index + 1 ?>)</option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <div class="form-text" id="finance-help-<?= $key ?>"><?= $hint ?></div>
+                                    <div class="form-text" id="finance-help-<?= $key ?>">
+                                        <?= $hint ?>
+                                        <?php if ($key === 'family'): ?>
+                                            <?= gettext('A family ID from another system matches only when it is stored as the External Family ID.') ?>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </div>
                         <?php endforeach; ?>
                         <?php break;
                     case 4: ?>
-                        <?php $unmatched = count(array_keys($draft['matches'], null, true)); ?>
-                        <p><?= gettext('ChurchCRM looks for a unique envelope number first, then an exact family name. For each unresolved record, choose an existing family or skip it.') ?></p>
+                        <?php
+                        $unmatched = count(array_keys($draft['matches'], null, true));
+                        $overlapping = array_filter($draft['matchDetails'] ?? [], static fn (array $match): bool => $match['overlaps'] !== []);
+                        $viaLabels = [
+                            'externalId' => gettext('External Family ID'),
+                            'envelope' => gettext('Envelope Number'),
+                            'name' => gettext('Family Name'),
+                        ];
+                        $familyLabel = static function (int $id) use ($families, $escape): string {
+                            $label = $escape($families[$id]['Name'] ?? '');
+                            if (isset($families[$id]['DateDeactivated'])) {
+                                $label .= ' <span class="badge bg-secondary-lt text-secondary ms-1">' . $escape(gettext('Inactive')) . '</span>';
+                            }
+
+                            return $label;
+                        };
+                        ?>
+                        <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
                         <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
-                        <?php if ($unmatched > 0): ?>
+                        <?php if ($unmatched > 0 || $overlapping !== []): ?>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>
-                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?></option>
+                                    <option value="<?= (int) $family['Id'] ?>"><?= $escape($family['Name']) ?><?php if ($family['DateDeactivated'] !== null): ?> (<?= $escape(gettext('Inactive')) ?>)<?php endif; ?></option>
                                 <?php endforeach; ?>
                             </datalist>
                             <p class="text-secondary"><?= gettext('Type a family name to find its ID, or enter the ID directly. Enter “skip” to leave a record out.') ?></p>
+                        <?php endif; ?>
+                        <?php if ($unmatched > 0): ?>
                             <div class="table-responsive mb-3">
                                 <table class="table table-vcenter" id="finance-unmatched">
                                     <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
@@ -156,16 +209,52 @@ $revision = $draft['revision'] ?? '';
                             </div>
                             <button type="submit" name="action" value="skip-unmatched" class="btn btn-outline-secondary mb-3"><?= gettext('Skip unresolved records') ?></button>
                         <?php endif; ?>
-                        <?php if ($unmatched < count($draft['matches'])): ?>
+                        <?php if ($overlapping !== []): ?>
+                            <div class="alert alert-warning" role="alert">
+                                <?= gettext('These values are the External Family ID of one family and the envelope number or name of another. Check that each gift goes to the intended family.') ?>
+                            </div>
+                            <div class="table-responsive mb-3">
+                                <table class="table table-vcenter" id="finance-overlaps">
+                                    <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th><th><?= gettext('Also Matches') ?></th><th><?= gettext('Existing Family') ?></th></tr></thead>
+                                    <tbody>
+                                        <?php foreach ($overlapping as $number => $match): ?>
+                                            <tr>
+                                                <th scope="row" id="finance-family-row-<?= $number ?>"><?= $number ?></th>
+                                                <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                <td><?= $familyLabel($match['id']) ?> (<?= $match['id'] ?>)</td>
+                                                <td><?= $viaLabels[$match['via']] ?></td>
+                                                <td>
+                                                    <?php foreach ($match['overlaps'] as $via => $ids): ?>
+                                                        <?php foreach ($ids as $other): ?>
+                                                            <div><?= $familyLabel((int) $other) ?> (<?= (int) $other ?>): <?= $viaLabels[$via] ?></div>
+                                                        <?php endforeach; ?>
+                                                    <?php endforeach; ?>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control" name="family[<?= $number ?>]" list="finance-family-options"
+                                                           aria-labelledby="finance-family-row-<?= $number ?>" value="<?= $attr($draft['familyChoices'][$number] ?? $match['id']) ?>">
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($unmatched + count($overlapping) < count($draft['matches'])): ?>
                             <details>
                                 <summary><?= gettext('Review automatic matches') ?></summary>
                                 <div class="table-responsive">
                                     <table class="table table-vcenter" id="finance-matched">
-                                        <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th></tr></thead>
+                                        <thead><tr><th><?= gettext('CSV Record') ?></th><th><?= gettext('Family match value') ?></th><th><?= gettext('Matched Family') ?></th><th><?= gettext('Matched By') ?></th></tr></thead>
                                         <tbody>
                                             <?php foreach ($draft['matches'] as $number => $id): ?>
-                                                <?php if ($id === null) { continue; } ?>
-                                                <tr><th scope="row"><?= $number ?></th><td><?= $escape($draft['records'][$number]['family']) ?></td><td><?= $escape($families[$id]['Name'] ?? '') ?></td></tr>
+                                                <?php if ($id === null || isset($overlapping[$number])) { continue; } ?>
+                                                <tr>
+                                                    <th scope="row"><?= $number ?></th>
+                                                    <td><?= $escape($draft['records'][$number]['family']) ?></td>
+                                                    <td><?= $familyLabel($id) ?></td>
+                                                    <td><?= $viaLabels[$draft['matchDetails'][$number]['via'] ?? ''] ?? '' ?></td>
+                                                </tr>
                                             <?php endforeach; ?>
                                         </tbody>
                                     </table>
@@ -354,9 +443,7 @@ $revision = $draft['revision'] ?? '';
                 </div>
             </section>
         <?php endif; ?>
-    </div>
-</div>
-<?php if (in_array($step, [4, 5, 6], true)): ?>
+<?php if (in_array($step, [2, 4, 5, 6], true)): ?>
     <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-import.min.js') ?>"></script>
 <?php endif; ?>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

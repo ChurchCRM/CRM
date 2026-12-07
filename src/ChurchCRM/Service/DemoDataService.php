@@ -62,7 +62,6 @@ use ChurchCRM\Volunteer\Service\VolunteerQualificationService;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\FileSystemUtils;
-use ChurchCRM\dto\SystemURLs;
 use DateTime;
 use DateTimeImmutable;
 use Exception;
@@ -1991,7 +1990,17 @@ class DemoDataService
     private function importDemoPortrait(Family|Person $entity, string $asset): void
     {
         $type = $entity instanceof Family ? 'Family' : 'Person';
-        $destination = SystemURLs::getImagesRoot() . '/' . $type . '/' . $entity->getId() . '.jpg';
+        $photo = $entity->getPhoto();
+        if ($photo->hasUploadedPhoto()) {
+            return;
+        }
+        try {
+            $destination = $photo->getStoragePath('jpg');
+        } catch (\RuntimeException $e) {
+            $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
+
+            return;
+        }
 
         if (!FileSystemUtils::copyFile(self::DATA_PATH . '/images/' . $asset, $destination)) {
             $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);

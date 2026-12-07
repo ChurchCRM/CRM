@@ -36,7 +36,7 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
         <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Email') ?>
       </button>
     <?php } ?>
-    <a href="<?= SystemURLs::getRootPath() ?>/DirectoryReports.php?cartdir=Cart+Directory" class="btn btn-outline-warning" title="<?= gettext('Generate phone directory') ?>">
+    <a href="<?= SystemURLs::getRootPath() ?>/people/reports/directory?cartdir=Cart+Directory" class="btn btn-outline-warning" title="<?= gettext('Generate phone directory') ?>">
       <i class="fa-solid fa-book me-2"></i><?= gettext('Directory') ?>
     </a>
   </div>
@@ -77,8 +77,8 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
               </td>
               <td><?= InputUtils::escapeHTML($Person->getAddress()) ?></td>
               <td><?= InputUtils::escapeHTML($Person->getEmail()) ?></td>
-              <td><?= $Person->getClassificationName() ?></td>
-              <td><?= $Person->getFamilyRoleName() ?></td>
+              <td><?= InputUtils::escapeHTML(gettext($Person->getClassificationName())) ?></td>
+              <td><?= InputUtils::escapeHTML(gettext($Person->getFamilyRoleName())) ?></td>
               <td>
                 <div class="dropdown">
                   <button class="btn btn-sm btn-ghost-secondary" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">

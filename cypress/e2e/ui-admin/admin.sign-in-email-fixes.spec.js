@@ -235,7 +235,7 @@ describe("Email needs attention: Fix shared emails and Confirm selected", () => 
         // Franklin Beck is already on screen in the unfiltered list until
         // then. Wait until every row is an unconfirmed-email row before
         // ticking, or the redraw clears the tick and the count stays 0
-        // (master nightly run 45999512617) — same race as the kind filter
+        // (master full CI run 45999512617) — same race as the kind filter
         // in the Edit Records test above.
         cy.get("#memberListTable tbody tr").should((rows) => {
             expect(rows.length, "rows").to.be.greaterThan(0);

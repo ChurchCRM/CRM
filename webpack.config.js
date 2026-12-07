@@ -97,6 +97,7 @@ module.exports = {
     'photo-uploader': './webpack/photo-uploader-entry',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
+    'setup-rtl': './webpack/setup-rtl',
     'upgrade-wizard': './webpack/upgrade-wizard',
     'locale-loader': './webpack/locale-loader',
     backup: './webpack/backup',
@@ -115,7 +116,6 @@ module.exports = {
     // Admin → Convert Volunteer Opportunities (#10606).
     // Shared note / Why Came modal on the person and family views.
     'note-why-came-modal': './webpack/note-why-came-modal.ts',
-    'get-started': './webpack/get-started',
     'church-info': './webpack/church-info',
     'report-settings': './webpack/report-settings',
     'email-settings': './webpack/email-settings',
@@ -146,6 +146,8 @@ module.exports = {
     'finance-settings': './webpack/finance-settings',
     'finance-quickbooks': './webpack/finance-quickbooks',
     'finance-report-options': './webpack/finance-report-options',
+    'report-presets': './webpack/report-presets',
+    'people-directory-report': './webpack/people-directory-report',
     'groups-group-view': './webpack/groups/group-view',
     'groups-group-properties-form': './webpack/groups/group-properties-form',
     'groups-sundayschool-dashboard': './webpack/groups-sundayschool-dashboard',
@@ -191,6 +193,8 @@ module.exports = {
     'finance-dashboard': './webpack/finance-dashboard',
     'finance-deposit-editor': './webpack/finance-deposit-editor',
     'finance-deposit-search': './webpack/finance-deposit-search',
+    // The feedback page list. The nav badge stays in CRMJSOM.js.
+    'community-feedback': './webpack/community-feedback',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

@@ -93,17 +93,19 @@ class ConfirmReportService
     {
         $families = $this->families($familyId);
 
-        $sheets = [];
-        foreach ($families as $family) {
-            $sheets[] = $this->familySheet($family, $this->livingMembers($family), []);
-        }
-
         $label = 'ConfirmReport-' . date(SystemConfig::getValue('sDateFilenameFormat'));
         if ($familyId !== null && count($families) === 1) {
             $label = 'ConfirmReport-' . $families[0]->getName();
         }
 
-        $bytes = (new MpdfRenderer())->renderToString('confirm-report', $this->document($sheets, 'graphic'));
+        $bytes = (new MpdfRenderer())->renderToString('confirm-report', function () use ($families): array {
+            $sheets = [];
+            foreach ($families as $family) {
+                $sheets[] = $this->familySheet($family, $this->livingMembers($family), []);
+            }
+
+            return $this->document($sheets, 'graphic');
+        });
 
         return ['bytes' => $bytes, 'label' => $label];
     }

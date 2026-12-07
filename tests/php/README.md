@@ -30,8 +30,8 @@ npm run lint
 
 Targets are relative to the selected suite. JUnit files are written to
 `temp/php-tests`. Local lint includes the fast suite; the pre-push checkpoint and
-PR CI run that same lint command. Nightly runs both suites on the supported
-database engines and PHP runtimes.
+PR CI run that same lint command, then the integration suite on PHP 8.4 and
+MySQL. Full CI runs the integration suite on PHP 8.4 and MariaDB.
 
 ## Packages and boundaries
 
@@ -81,6 +81,9 @@ the integration suite. Tests require `integration/bootstrap.php`, which checks
 isolation and database settings before connecting. Missing prerequisites fail
 the requested suite. Upgrade tests create small schemas and SQL/PHP scripts to
 exercise checkpointing, interruption, concurrency and request continuation.
+A data migration test starts from a released schema: `integration/fixtures/Install-X.Y.Z.sql`
+is that release's `src/mysql/install/Install.sql`, unchanged
+(`git show X.Y.Z:src/mysql/install/Install.sql`).
 
 ## Benchmarks
 

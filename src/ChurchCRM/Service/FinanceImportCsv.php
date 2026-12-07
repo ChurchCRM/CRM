@@ -23,7 +23,7 @@ final class FinanceImportCsv
     public static function fields(string $type): array
     {
         return [
-            'family' => [gettext('Family match value'), gettext('Use the ChurchCRM envelope number or the exact family name. A family ID from another system may refer to a different family.'), true, ['Envelope Number', 'Envelope', 'Family Name']],
+            'family' => [gettext('Family match value'), gettext('Use the External Family ID, ChurchCRM envelope number, or exact family name.'), true, ['External Family ID', 'ExternalFamilyID', 'Envelope Number', 'Envelope', 'Family Name']],
             'fund' => [gettext('Fund'), gettext('Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.'), false, ['Category', 'Campaign', 'Fund']],
             ...($type === 'both' ? [
                 'type' => [gettext('Record type'), gettext('Each row must say Payment or Pledge. Use a single CSV with a header row.'), true, ['Type', 'Record Type']],
@@ -91,6 +91,20 @@ final class FinanceImportCsv
         } finally {
             fclose($stream);
         }
+    }
+
+    public static function suggestMapping(array $headers, string $type, string $source): array
+    {
+        $profile = ImportSourceProfiles::givingAliases($source);
+        $aliasesByField = [];
+        foreach (self::fields($type) as $key => [, , , $aliases]) {
+            $sourceAliases = $profile[$key] ?? [];
+            $aliasesByField[$key] = $source === ImportSourceProfiles::GENERIC
+                ? [...$aliases, ...$sourceAliases]
+                : [...$sourceAliases, ...$aliases];
+        }
+
+        return ImportSourceProfiles::suggestColumns($headers, $aliasesByField);
     }
 
     public static function dateOrders(): array
@@ -203,7 +217,7 @@ final class FinanceImportCsv
             '' => $check > 0 ? 'CHECK' : null,
             'check', 'cheque' => 'CHECK',
             'cash' => 'CASH',
-            'credit card', 'creditcard' => 'CREDITCARD',
+            'card', 'credit card', 'creditcard' => 'CREDITCARD',
             'ach', 'bank draft', 'bankdraft', 'bank transfer', 'eft' => 'BANKDRAFT',
             default => throw new InvalidArgumentException(gettext('Use a supported payment method or leave that column unmapped.')),
         };

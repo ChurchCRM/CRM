@@ -98,8 +98,10 @@ function getAdultFamilyMembers(Person $person): array
 
     $today = DateTimeUtils::getToday();
     $members = [];
+    $living = $family->getLivingPeople();
+    Person::loadPhotoGuids($living);
 
-    foreach ($family->getLivingPeople() as $member) {
+    foreach ($living as $member) {
         if ((int) $member->getId() === (int) $person->getId()) {
             continue; // Exclude the person themselves
         }
@@ -135,7 +137,7 @@ function getAdultFamilyMembers(Person $person): array
             }
         }
 
-        $photo = new Photo('Person', $member->getId());
+        $photo = $member->getPhoto();
         $members[] = [
             'Id'        => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
             'FirstName' => $member->getFirstName(),
@@ -369,7 +371,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
          * @param bool      $isGuest         Whether this person is a walk-in guest.
          */
         $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentDay, $currentYear): array {
-            $photo = new Photo('Person', $person->getId());
+            $photo = $person->getPhoto();
 
             $birthMonth = (int) $person->getBirthMonth();
             $birthDay = (int) $person->getBirthDay();
@@ -425,12 +427,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             ];
         };
 
+        Person::loadPhotoGuids($members);
         foreach ($members as $person) {
             $peopleData[] = $buildPersonEntry($person);
         }
 
         // Append walk-in guests (checked in to this event but not in the group)
         $guests = $assignment->getEventGuests();
+        Person::loadPhotoGuids($guests);
         foreach ($guests as $guest) {
             $peopleData[] = $buildPersonEntry($guest, 1, true);
         }
@@ -469,12 +473,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         /** @var array<int, array{Id:int, FirstName:string, LastName:string, hasPhoto:bool}> $checkerData */
         $checkerData = [];
         if ($checkerIds !== []) {
-            foreach (PersonQuery::create()->filterById($checkerIds, Criteria::IN)->find() as $checker) {
+            $checkers = PersonQuery::create()->filterById($checkerIds, Criteria::IN)->find();
+            Person::loadPhotoGuids($checkers);
+            foreach ($checkers as $checker) {
                 $checkerData[(int) $checker->getId()] = [
                     'Id'        => (int) $checker->getId(),
                     'FirstName' => $checker->getFirstName(),
                     'LastName'  => $checker->getLastName(),
-                    'hasPhoto'  => (new Photo('Person', $checker->getId()))->hasUploadedPhoto(),
+                    'hasPhoto'  => $checker->getPhoto()->hasUploadedPhoto(),
                 ];
             }
         }
@@ -657,7 +663,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             || ($birthDay !== 0 && ($birthDay < 1 || $birthDay > 31))
             || ($birthMonth !== 0 && $birthDay !== 0 && !checkdate($birthMonth, $birthDay, $birthYear ?: 2000));
         if ($invalidBirthDate) {
-            return SlimUtils::renderErrorJSON($response, gettext('Invalid birth date.'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid Birth Date.'), [], 400);
         }
 
         $phone = InputUtils::sanitizeText($input['Phone'] ?? '');

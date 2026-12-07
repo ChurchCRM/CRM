@@ -13,21 +13,42 @@ use Propel\Runtime\Propel;
 
 class Cart
 {
-    private static function checkCart(): void
+    private const SESSION_KEY = 'aPeopleCart';
+
+    /**
+     * @return int[]
+     */
+    public static function getPersonIds(): array
     {
-        if (!isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = [];
+        return array_values(array_map('intval', array_filter($_SESSION[self::SESSION_KEY] ?? [], 'is_numeric')));
+    }
+
+    public static function hasPerson($PersonID): bool
+    {
+        return in_array($PersonID, $_SESSION[self::SESSION_KEY] ?? [], false);
+    }
+
+    /**
+     * False for an empty list.
+     */
+    public static function hasAllPeople(array $PersonIDs): bool
+    {
+        foreach ($PersonIDs as $PersonID) {
+            if (!self::hasPerson($PersonID)) {
+                return false;
+            }
         }
+
+        return $PersonIDs !== [];
     }
 
     public static function addPerson($PersonID): bool
     {
-        self::checkCart();
         if (!is_numeric($PersonID)) {
             throw new \Exception(gettext('PersonID for Cart must be numeric'), 400);
         }
-        if (!in_array($PersonID, $_SESSION['aPeopleCart'], false)) {
-            $_SESSION['aPeopleCart'][] = (int)$PersonID;
+        if (!self::hasPerson($PersonID)) {
+            $_SESSION[self::SESSION_KEY][] = (int)$PersonID;
             return true; // Person was added
         }
         return false; // Person already existed
@@ -91,8 +112,8 @@ class Cart
 
     public static function intersectArrayWithPeopleCart($aIDs): void
     {
-        if (isset($_SESSION['aPeopleCart']) && is_array($aIDs)) {
-            $_SESSION['aPeopleCart'] = array_intersect($_SESSION['aPeopleCart'], $aIDs);
+        if (isset($_SESSION[self::SESSION_KEY]) && is_array($aIDs)) {
+            $_SESSION[self::SESSION_KEY] = array_intersect($_SESSION[self::SESSION_KEY], $aIDs);
         }
     }
 
@@ -103,9 +124,9 @@ class Cart
         if (!is_numeric($PersonID)) {
             throw new \Exception(gettext('PersonID for Cart must be numeric'), 400);
         }
-        if (isset($_SESSION['aPeopleCart'])) {
+        if (isset($_SESSION[self::SESSION_KEY])) {
             $aTempArray[] = $PersonID; // the only element in this array is the ID to be removed
-            $_SESSION['aPeopleCart'] = array_values(array_diff($_SESSION['aPeopleCart'], $aTempArray));
+            $_SESSION[self::SESSION_KEY] = array_values(array_diff($_SESSION[self::SESSION_KEY], $aTempArray));
         }
     }
 
@@ -113,8 +134,8 @@ class Cart
     {
         // make sure the cart array exists
         // we can't remove anybody if there is no cart
-        if (isset($_SESSION['aPeopleCart']) && is_array($aIDs)) {
-            $_SESSION['aPeopleCart'] = array_values(array_diff($_SESSION['aPeopleCart'], $aIDs));
+        if (isset($_SESSION[self::SESSION_KEY]) && is_array($aIDs)) {
+            $_SESSION[self::SESSION_KEY] = array_values(array_diff($_SESSION[self::SESSION_KEY], $aIDs));
         }
     }
 
@@ -146,13 +167,12 @@ class Cart
 
     public static function hasPeople(): bool
     {
-        return array_key_exists('aPeopleCart', $_SESSION) && count($_SESSION['aPeopleCart']) !== 0;
+        return self::countPeople() !== 0;
     }
 
     public static function countPeople(): int
     {
-        self::checkCart();
-        return count($_SESSION['aPeopleCart']);
+        return count($_SESSION[self::SESSION_KEY] ?? []);
     }
 
     /**
@@ -160,9 +180,7 @@ class Cart
      */
     public static function getCartIdString(): string
     {
-        self::checkCart();
-
-        return implode(',', array_filter($_SESSION['aPeopleCart']));
+        return implode(',', array_filter(self::getPersonIds()));
     }
 
     public static function countFamilies()
@@ -170,7 +188,7 @@ class Cart
         $persons = PersonQuery::create()
             ->distinct()
             ->select(['Person.FamId'])
-            ->filterById($_SESSION['aPeopleCart'])
+            ->filterById(self::getPersonIds())
             ->orderByFamId()
             ->find();
 
@@ -182,13 +200,13 @@ class Cart
         $groupService = new GroupService();
         $failedPeople = [];
 
-        foreach ($_SESSION['aPeopleCart'] as $element) {
-            if ($groupService->addUserToGroup($GroupID, (int) $element, (int) $RoleID) === false) {
+        foreach (self::getPersonIds() as $element) {
+            if ($groupService->addUserToGroup($GroupID, $element, (int) $RoleID) === false) {
                 $failedPeople[] = $element;
             }
         }
 
-        $_SESSION['aPeopleCart'] = $failedPeople;
+        $_SESSION[self::SESSION_KEY] = $failedPeople;
 
         return $failedPeople;
     }
@@ -210,7 +228,6 @@ class Cart
      */
     public static function emptyToFamily(int $familyId, array $roleByPersonId, ?ConnectionInterface $con = null): int
     {
-        self::checkCart();
         $assigned = 0;
         $ownTransaction = ($con === null);
         if ($ownTransaction) {
@@ -234,7 +251,7 @@ class Cart
             }
             if ($ownTransaction) {
                 $con->commit();
-                $_SESSION['aPeopleCart'] = []; // empty cart server-side (fixes B11)
+                self::emptyAll();
             }
         } catch (\Throwable $e) {
             if ($ownTransaction) {
@@ -248,7 +265,7 @@ class Cart
     public static function getCartPeople()
     {
         return PersonQuery::create()
-            ->filterById($_SESSION['aPeopleCart'])
+            ->filterById(self::getPersonIds())
             ->leftJoinWithFamily()
             ->find();
     }
@@ -277,8 +294,7 @@ class Cart
      */
     public static function getEmailRecipients(): array
     {
-        self::checkCart();
-        $cartIds = array_values(array_filter(array_map('intval', $_SESSION['aPeopleCart']), fn ($id) => $id > 0));
+        $cartIds = array_values(array_filter(self::getPersonIds(), fn ($id) => $id > 0));
         if (empty($cartIds)) {
             return [];
         }
@@ -323,6 +339,6 @@ class Cart
 
     public static function emptyAll(): void
     {
-        Cart::removePersonArray($_SESSION['aPeopleCart']);
+        $_SESSION[self::SESSION_KEY] = [];
     }
 }

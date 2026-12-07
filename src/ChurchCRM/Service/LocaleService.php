@@ -108,6 +108,17 @@ class LocaleService
         return json_decode($localesContent, true, 512) ?? [];
     }
 
+    public static function isRightToLeft(string $locale, array $locales): bool
+    {
+        foreach ($locales as $supported) {
+            if (($supported['locale'] ?? null) === $locale) {
+                return ($supported['isRTL'] ?? false) === true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array<string, array<string, mixed>> $locales Supported locale metadata */
     public static function preferredLocale(string $acceptLanguage, ?array $locales = null): ?string
     {

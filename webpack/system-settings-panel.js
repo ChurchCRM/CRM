@@ -9,7 +9,7 @@
  * (When rendering server-side you may prepend the application's root path.)
  * 3. Add container: <div id="settingsPanel"></div>
  * 4. Initialize (labels/types/choices are provided by the caller, not the component):
- *    window.CRM.settingsPanel.init({
+ *    new window.CRM.SettingsPanel().init({
  *        container: '#settingsPanel',
  *        title: 'Financial Settings',
  *        icon: 'fa-solid fa-sliders',
@@ -888,5 +888,4 @@ import "../src/skin/scss/system-settings-panel.scss";
   // Export to window.CRM namespace
   window.CRM = window.CRM || {};
   window.CRM.SettingsPanel = SettingsPanel;
-  window.CRM.settingsPanel = new SettingsPanel();
 })();

@@ -90,6 +90,11 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
         });
     });
 
+    const readFamilyPhoto = (familyId) =>
+        cy.readEnv("admin.api.key").then((key) =>
+            cy.request({ url: `/api/family/${familyId}/photo`, headers: { "x-api-key": key }, encoding: "binary" }).its("body"),
+        );
+
     after(() => {
         groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean)));
@@ -145,20 +150,14 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
     });
 
     it("moves the members and history into the kept family, takes the picked values, removes the duplicate family and records the merge", () => {
-        cy.readEnv("admin.api.key").then((key) => cy.request({
-            url: `/api/family/${families.winner}/photo`,
-            headers: { "x-api-key": key },
-            encoding: "binary",
-        }).then((response) => {
-            expect(response.status).to.eq(200);
-            cy.wrap(response.body).as("winnerPhoto");
-        }));
+        // The kept family already has a photo stored under its GUID; the picked photo replaces it.
+        readFamilyPhoto(families.duplicate).as("duplicatePhoto");
 
         previewMerge(families.winner, families.duplicate).then((plan) =>
             cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
                 winnerId: families.winner,
                 duplicateId: families.duplicate,
-                picks: { "family:Envelope": "duplicate", "custom:c5": "winner" },
+                picks: { "family:Envelope": "duplicate", "custom:c5": "winner", "family:Photo": "duplicate" },
                 planHash: plan.planHash,
             }, 200),
         ).then(({ body }) => {
@@ -221,14 +220,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             expect(detail.text).to.contain("External Family ID");
         });
 
-        cy.readEnv("admin.api.key").then((key) => cy.get("@winnerPhoto").then((winnerPhoto) => cy.request({
-            url: `/api/family/${families.winner}/photo`,
-            headers: { "x-api-key": key },
-            encoding: "binary",
-        }).then((response) => {
-            expect(response.status).to.eq(200);
-            expect(response.body).to.eq(winnerPhoto);
-        })));
+        cy.get("@duplicatePhoto").then((duplicatePhoto) => readFamilyPhoto(families.winner).should("eq", duplicatePhoto));
 
         cy.makePrivateAdminAPICall("POST", `/admin/api/person/${people.samDuplicate}/sign-in/grants`, {
             capability: "portal.family.edit",

@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\PortalDirectoryService;
@@ -466,7 +467,7 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
                                         </td>
                                         <td class="w-1">
                                             <?php $personId = (int) $recentSignIn['personId']; ?>
-                                            <?php $inCart = isset($_SESSION['aPeopleCart']) && in_array($personId, $_SESSION['aPeopleCart'], false); ?>
+                                            <?php $inCart = Cart::hasPerson($personId); ?>
                                             <div class="dropdown">
                                                 <button class="btn btn-sm btn-ghost-secondary" type="button"
                                                         data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"

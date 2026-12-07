@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery as ChildPledgeQuery;
+use ChurchCRM\Service\FinanceAuditService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -25,7 +26,20 @@ class Deposit extends BaseDeposit
 {
     public function preDelete(?ConnectionInterface $con = null): bool
     {
-        $this->getPayments($con)->delete($con);
+        $payments = PledgeQuery::create()
+            ->filterByDepositPayments($this->getId())
+            ->orderById()
+            ->lockForUpdate()
+            ->find($con);
+        $removedGroups = [];
+        foreach ($payments as $payment) {
+            $removedGroups[(string) $payment->getGroupKey()][] = FinanceAuditService::snapshotRow($payment);
+        }
+        $payments->delete($con);
+        $audit = new FinanceAuditService();
+        foreach ($removedGroups as $groupKey => $before) {
+            $audit->record('payment.delete', FinanceAuditService::ENTITY_PLEDGE_GROUP, (string) $groupKey, $before, null, null, $con);
+        }
         PledgeQuery::create()
             ->filterByDepId($this->getId())
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)

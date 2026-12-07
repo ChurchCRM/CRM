@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { pdfDrawing, pdfText } from "../../../support/pdf-text";
+import { pdfDrawing, pdfFillCount, pdfText } from "../../../support/pdf-text";
 import { buildBlankPng } from "../../../support/synthetic-png";
 
 const ANGELS_CLASS_GROUP_ID = 1;
@@ -54,6 +54,43 @@ describe("Sunday School class attendance sheet", () => {
     });
 });
 
+
+describe("Attendance month headings follow the church's language", () => {
+    const CLOSED_SHADE = "0.784 0.784 0.784";
+    const range = "FirstSunday=2027-01-03&LastSunday=2027-05-30";
+    const post = (url, value) => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200);
+    const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
+    const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
+    const sheet = (noSchool) => cy.request({
+        url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${noSchool}`), encoding: "binary",
+    });
+
+    before(() => cy.rememberTestEnv(["admin.api.key"]));
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        setChurchLocale("en_US");
+        setUserLocale("en_US");
+    });
+
+    [
+        { church: "fr_FR", staff: "es_ES", months: ["Jan", "Fév", "Mar", "Avr", "Mai"] },
+        { church: "en_US", staff: "fr_FR", months: ["Jan", "Feb", "Mar", "Apr", "May"] },
+    ].forEach(({ church, staff, months }) => {
+        it(`${church} church, ${staff} staff: ${church} months and shaded no-school Sundays`, () => {
+            setChurchLocale(church);
+            setUserLocale(staff);
+            sheet("").then((response) => pdfFillCount(response.body, CLOSED_SHADE)).should("eq", 0);
+            sheet("&NoSchool1=2027-02-07&NoSchool2=2027-04-04").then((response) =>
+                Promise.all([pdfText(response.body), pdfFillCount(response.body, CLOSED_SHADE)]).then(([lines, shaded]) => {
+                    expect(lines.join("|")).to.include(months.join("|"));
+                    // Each closed Sunday shades its heading, every row and the totals cell.
+                    expect(shaded).to.be.greaterThan(3);
+                    expect(shaded % 2).to.eq(0);
+                }),
+            );
+        });
+    });
+});
 
 describe("Attendance portraits and configured initials", () => {
     const people = [];

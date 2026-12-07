@@ -2,11 +2,14 @@ describe("Admin finance CSV import", () => {
     const path = "/admin/import/finance";
     const headers = "User ID,Last Name,First Name,Date,Category,Campaign,Source,Batch,Details,Note,Check #,Amount,Tax Deductible,Fee,Family ID";
     const newFund = "Migration Mission Gifts";
+    const externalIdGift = "External ID import";
+    const envelopeFallbackGift = "Envelope fallback import";
+    const externalIdFamilies = [];
     const payments = [
         headers,
-        "200,Hart,Demo,03/15/2022,Pledges,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
-        `201,Lewis,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Lewis`,
-        "202,Unknown,Demo,2023-01-06,Pledges,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
+        "200,Hart,Demo,03/15/2022,General Fund,,In Person,B1,,Envelope import,9152,125.05,Yes,,09600",
+        `201,Ray,Demo,2023-01-06,${newFund},,Online,B1,,Name import,,50.25,No,,Ray`,
+        "202,Unknown,Demo,2023-01-06,General Fund,,Online,B1,,Skipped import,,25,Yes,,Missing Import Family",
     ].join("\n");
 
     function submit(action = "next") {
@@ -21,7 +24,7 @@ describe("Admin finance CSV import", () => {
             contents: Cypress.Buffer.from(csv),
             fileName: "finance-export.csv",
             mimeType: "text/csv",
-        });
+        }, { force: true });
         submit();
     }
 
@@ -43,6 +46,19 @@ describe("Admin finance CSV import", () => {
         });
     }
 
+    function createFamily(name, externalId) {
+        cy.visit("/FamilyEditor.php");
+        cy.get("#FamilyName").type(name);
+        cy.get("#ExternalID").type(externalId);
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.get("#family-profile-header").should("be.visible");
+        return cy.location("pathname").then((pathname) => {
+            const id = Number(pathname.split("/").pop());
+            externalIdFamilies.push(id);
+            return id;
+        });
+    }
+
     before(() => cy.setFamilyEnvelope(2, 9600));
 
     beforeEach(() => {
@@ -53,21 +69,27 @@ describe("Admin finance CSV import", () => {
     after(() => {
         cy.setupAdminSession();
         deleteRecords(2, "Envelope import");
-        deleteRecords(3, "Name import");
+        deleteRecords(4, "Name import");
         deleteRecords(2, "Mixed Pledge");
         deleteRecords(2, "Mixed Gift");
         deleteRecords(2, "Rollback Gift");
         deleteRecords(3, "Rollback Gift");
+        deleteRecords(2, envelopeFallbackGift);
+        deleteRecords(2, "Overlap changed");
+        for (const familyId of externalIdFamilies) {
+            deleteRecords(familyId, externalIdGift);
+        }
         cy.request("/api/donation-funds").then(({ body }) => {
             for (const fund of body.funds.filter((item) => [newFund, "Rollback Fund"].includes(item.name))) {
                 cy.request("DELETE", "/finance/api/funds/" + fund.id);
             }
         });
         cy.setFamilyEnvelope(2, 0);
+        cy.cleanupFamilies(externalIdFamilies);
     });
 
-    it("imports a Giving Detail export, skips an unmatched family, and skips duplicates on re-import", () => {
-        cy.visit("/admin/get-started");
+    it("imports a Giving Detail export for active and inactive families and skips duplicates on re-import", () => {
+        cy.visit("/admin/import");
         cy.get(`a[href$="${path}"]`).should("be.visible").click();
         upload(payments);
         cy.get("#finance-map-family").select("14");
@@ -78,11 +100,14 @@ describe("Admin finance CSV import", () => {
 
         cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
         cy.get("#finance-unmatched").should("contain.text", "Missing Import Family");
+        cy.get('#finance-family-options option[value="4"]').should("have.text", "Ray (Inactive)");
         cy.contains("summary", "Review automatic matches").click();
-        cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart");
-        cy.get("#finance-matched tbody tr").eq(1).should("contain.text", "Lewis");
+        cy.get("#finance-matched tbody tr").eq(0).should("contain.text", "Hart").and("not.contain.text", "Inactive");
+        cy.get("#finance-matched tbody tr").eq(1).find("td").eq(1).should("contain.text", "Ray").and("contain.text", "Inactive");
+        cy.get("#finance-matched tbody tr").eq(0).find("td").last().should("have.text", "Envelope Number");
+        cy.get("#finance-matched tbody tr").eq(1).find("td").last().should("have.text", "Family Name");
         submit("skip-unmatched");
-        cy.get("#finance-fund-0").select("create");
+        cy.get("#finance-fund-1").select("create");
         submit();
 
         count("matched", 2);
@@ -98,10 +123,10 @@ describe("Admin finance CSV import", () => {
 
         readRecords(2, "Envelope import").then((records) => {
             expect(records).to.have.length(1);
-            expect(records[0]).to.include({ Fund: "Pledges", Method: "CHECK", Date: "2022-03-15" });
+            expect(records[0]).to.include({ Fund: "General Fund", Method: "CHECK", Date: "2022-03-15" });
             cy.request("/api/payments/pledges/" + encodeURIComponent(records[0].GroupKey)).its("body").should("include", { depositId: null });
         });
-        readRecords(3, "Name import").then((records) => {
+        readRecords(4, "Name import").then((records) => {
             expect(records).to.have.length(1);
             expect(records[0].Fund).to.eq(newFund);
             expect(Number(records[0].Nondeductible)).to.eq(50.25);
@@ -134,7 +159,7 @@ describe("Admin finance CSV import", () => {
         count("imported", 0);
         count("skipped", 3);
         readRecords(2, "Envelope import").should("have.length", 1);
-        readRecords(3, "Name import").should("have.length", 1);
+        readRecords(4, "Name import").should("have.length", 1);
     });
 
     it("imports a mixed file and keeps pledges as full commitments with their source dates", () => {
@@ -202,5 +227,133 @@ describe("Admin finance CSV import", () => {
             cy.get(`a[href="${summaryPath}"]`).click();
             cy.get('[role="alert"]').should("contain.text", "CSV record 3");
         });
+    });
+
+    it("imports giving by exact External Family ID before envelope number and family name", () => {
+        const externalId = "09600";
+        const caseSensitiveId = `Giving-${Date.now()}`;
+        createFamily("External ID Giving Family", externalId).then((externalIdFamily) => {
+            createFamily(externalId, caseSensitiveId).then((nameFamily) => {
+                cy.visit(path);
+                upload([
+                    "External Family ID,Date,Amount,Fund,Note",
+                    `${externalId},2022-07-01,42.50,General Fund,${externalIdGift}`,
+                    `009600,2022-07-02,12.50,General Fund,${envelopeFallbackGift}`,
+                    `${caseSensitiveId.toLowerCase()},2022-07-03,15.50,General Fund,Case mismatch`,
+                ].join("\n"));
+                submit();
+
+                cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
+                cy.get("#finance-unmatched").should("contain.text", caseSensitiveId.toLowerCase());
+                cy.get("#finance-overlaps tbody tr")
+                    .should("have.length", 1)
+                    .and("contain.text", "External ID Giving Family")
+                    .and("contain.text", "External Family ID")
+                    .and("contain.text", `Hart (2): Envelope Number`)
+                    .and("contain.text", `${externalId} (${nameFamily}): Family Name`);
+                cy.get('#finance-overlaps input[name="family[2]"]').should("have.value", String(externalIdFamily));
+                cy.contains("summary", "Review automatic matches").click();
+                cy.get("#finance-matched tbody tr").should("have.length", 1).and("contain.text", "Hart").and("contain.text", "Envelope Number");
+                submit("skip-unmatched");
+                submit();
+                submit("commit");
+                count("imported", 2);
+                count("skipped", 1);
+
+                readRecords(externalIdFamily, externalIdGift).should("have.length", 1);
+                readRecords(2, envelopeFallbackGift).should("have.length", 1);
+                readRecords(2, externalIdGift).should("be.empty");
+                readRecords(nameFamily, externalIdGift).should("be.empty");
+            });
+        });
+    });
+
+    it("lets the treasurer change or skip an overlapping match", () => {
+        const changed = "Overlap changed";
+        const skipped = "Overlap skipped";
+        createFamily("Overlap External Family", "9600").then((externalIdFamily) => {
+            cy.visit(path);
+            cy.get('input[name="mode"][value="Payment"]').check();
+            submit();
+            cy.get("#finance-import-file").selectFile({
+                contents: Cypress.Buffer.from([
+                    "External Family ID,Date,Amount,Fund,Note",
+                    `9600,2022-08-01,11,General Fund,${changed}`,
+                    `9600,2022-08-02,12,General Fund,${skipped}`,
+                ].join("\n")),
+                fileName: "finance-export.csv",
+                mimeType: "text/csv",
+            }, { force: true });
+            submit();
+            cy.get("#finance-help-family").should("contain.text", "only when it is stored as the External Family ID");
+            submit();
+
+            cy.get("#finance-overlaps tbody tr").should("have.length", 2);
+            cy.get('input[name="family[2]"]').clear().type("2");
+            cy.get('input[name="family[3]"]').clear().type("skip");
+            submit();
+            cy.get("#finance-fund-0").select("1");
+            submit();
+            count("imported", 1);
+            count("skipped", 1);
+            submit("commit");
+            count("imported", 1);
+
+            readRecords(2, changed).should("have.length", 1);
+            readRecords(externalIdFamily, changed).should("be.empty");
+            readRecords(externalIdFamily, skipped).should("be.empty");
+            readRecords(2, skipped).should("be.empty");
+        });
+    });
+
+    it("keeps a value shared by two External Family IDs in review", () => {
+        const sharedId = `Shared-${Date.now()}`;
+        createFamily("Shared ID Family One", sharedId);
+        createFamily("Shared ID Family Two", sharedId).then(() => {
+            cy.visit(path);
+            upload(["External Family ID,Date,Amount,Fund", `${sharedId},2022-08-03,13,General Fund`].join("\n"));
+            submit();
+
+            cy.get("#finance-family-counts").should("have.text", "0 matched, 1 to review");
+            cy.get("#finance-unmatched").should("contain.text", sharedId);
+            cy.get("#finance-matched").should("not.exist");
+            submit();
+            cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
+            submit("cancel");
+        });
+    });
+
+    it("keeps an explicit skip when the overlapping envelope changes", () => {
+        cy.setFamilyEnvelope(2, 9601);
+        cy.setupAdminSession();
+        createFamily("Refresh External Family", "9601");
+        cy.visit(path);
+        upload([
+            "External Family ID,Date,Amount,Fund",
+            "9601,2022-08-04,13,General Fund",
+        ].join("\n"));
+        submit();
+        cy.get('#finance-overlaps input[name="family[2]"]').clear().type("skip");
+
+        cy.request("/finance/envelopes").then(({ body }) => {
+            cy.request({
+                method: "POST",
+                url: "/finance/envelopes",
+                form: true,
+                body: {
+                    csrf_token: body.match(/name="csrf_token" value="([^"]+)"/)[1],
+                    action: "save",
+                    "envelopes[2]": "0",
+                },
+            });
+        });
+        submit();
+        cy.get('[role="alert"]').should("contain.text", "Family matches changed");
+        cy.get('#finance-unmatched input[name="family[2]"]').should("have.value", "skip");
+        submit();
+        submit();
+        count("imported", 0);
+        count("skipped", 1);
+        submit("cancel");
     });
 });

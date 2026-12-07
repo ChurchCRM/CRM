@@ -14,10 +14,12 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
 use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\RequestUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
@@ -41,6 +43,7 @@ class Bootstrapper
     private const DEFAULT_CHARSET = 'utf8mb4';
     private const PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const LOCALHOST_IDENTIFIER = 'localhost';
+    private const REBUILD_RETRY_SECONDS = 5;
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -121,16 +124,26 @@ class Bootstrapper
         SystemURLs::checkAllowedURL($bLockURL, $URL);
         self::initPropel();
 
-        if (self::isDatabaseEmpty()) {
-            try {
-                self::installChurchCRMSchema($installedByWizard ? $setupLocale : null);
-            } catch (\Throwable $e) {
-                TelemetryService::captureInstallFailure($e instanceof SQLImportException ? 'schema_import_failed' : 'other');
-                throw $e;
-            }
+        // Checked before the session starts: the request doing the rebuild may hold this visitor's session.
+        $isDatabaseEmpty = self::isDatabaseEmpty();
+        if (SchemaRebuildLock::isHeld()) {
+            self::gettingReady();
         }
+        $schemaInstalled = $isDatabaseEmpty
+            && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
         self::initSession();
-        
+
+        // A rebuild can start after the check above and take the tables away.
+        try {
+            self::initFromDatabase($installedByWizard, $schemaInstalled);
+        } catch (\Throwable $e) {
+            self::gettingReadyIfRebuilding();
+            throw $e;
+        }
+    }
+
+    private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
+    {
         // Initialize SystemConfig with database values only once during bootstrap
         // Fallback error handlers (connectionFailure, systemFailure) will call init() without parameters.
         // Rows of retired keys stay until the database is current, so the upgrade
@@ -146,7 +159,8 @@ class Bootstrapper
             $softwareVersion = VersionUtils::getInstalledVersion();
 
             if ($dbVersion === '') {
-                // Tables without a version row: another request is still installing the schema.
+                self::gettingReadyIfRebuilding();
+                // Tables without a version row and nobody rebuilding: an install that never finished.
                 self::systemFailure('ChurchCRM is still being installed. Reload this page in a minute.', 'Installation in progress');
             }
 
@@ -226,6 +240,10 @@ class Bootstrapper
         }
 
         TelemetryService::syncLifecycle();
+
+        if ($schemaInstalled) {
+            TelemetryService::captureSchemaInstalled($installedByWizard);
+        }
 
         LoggerUtils::resetAppLoggerLevel();
 
@@ -365,6 +383,17 @@ class Bootstrapper
         }
     }
 
+    public static function churchLocale(): string
+    {
+        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
+    }
+
+    /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
+    public static function inChurchLocale(callable $work): mixed
+    {
+        return self::inLocale(self::churchLocale(), $work);
+    }
+
     /**
      * Configure locale settings with proper error handling
      */
@@ -470,6 +499,54 @@ class Bootstrapper
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
+    /** True when this request installed the schema. */
+    private static function installIntoEmptyDatabase(?string $setupLocale): bool
+    {
+        if (!SchemaRebuildLock::acquire()) {
+            self::gettingReady();
+        }
+        try {
+            // Another request may have finished the install since the first look.
+            if (!self::isDatabaseEmpty()) {
+                return false;
+            }
+            self::installChurchCRMSchema($setupLocale);
+
+            return true;
+        } catch (\Throwable $e) {
+            TelemetryService::captureInstallFailure($e instanceof SQLImportException ? 'schema_import_failed' : 'other');
+            throw $e;
+        } finally {
+            SchemaRebuildLock::release();
+        }
+    }
+
+    private static function gettingReadyIfRebuilding(): void
+    {
+        if (SchemaRebuildLock::isHeld()) {
+            self::gettingReady();
+        }
+    }
+
+    /**
+     * Tells a visitor who arrives mid-rebuild to wait; the page reloads the same address by itself.
+     */
+    private static function gettingReady(): never
+    {
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, 'ChurchCRM is rebuilding its database. Try again shortly.' . PHP_EOL);
+            exit(75);
+        }
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        http_response_code(503);
+        header('Retry-After: ' . self::REBUILD_RETRY_SECONDS);
+        header('Cache-Control: no-store');
+        require_once __DIR__ . '/../errors/template.php';
+        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
+        exit();
+    }
     private static function installChurchCRMSchema(?string $setupLocale): void
     {
         self::$bootStrapLogger->info("Installing ChurchCRM Schema");
@@ -479,12 +556,12 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // The schema's GUID default is only a portable fallback; give the seeded admin a CSPRNG GUID.
-            $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([Uuid::uuid4()->toString()]);
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
                 SystemConfig::setValue('sSetupLocale', $setupLocale, true);
+                // The first sign-in otherwise takes the browser's language over the one just chosen.
+                UserService::saveLocale(1, $setupLocale);
             }
 
             $version->setUpdateEnd(new \DateTime());
@@ -636,7 +713,7 @@ class Bootstrapper
                 $rootPath = standaloneRootPath();
             }
             if (str_starts_with($reportReason ?? '', 'database_')) {
-                $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '">' . gettext('How to fix database connection problems') . '</a>';
+                $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '" target="_blank" rel="noopener noreferrer">' . gettext('How to fix database connection problems') . '</a>';
             }
             $title = gettext($header);
             $content = '<div class="alert alert-danger mb-0" role="alert">' . $message . '</div>';
@@ -652,7 +729,13 @@ class Bootstrapper
 
     public static function isDBCurrent(): bool
     {
-        $dbVersion = VersionUtils::getDBVersion();
+        // Entry points call this after init() too, where a rebuild can still take version_ver away.
+        try {
+            $dbVersion = VersionUtils::getDBVersion();
+        } catch (\Throwable $e) {
+            self::gettingReadyIfRebuilding();
+            throw $e;
+        }
         $installVersion = VersionUtils::getInstalledVersion();
         self::$bootStrapLogger->debug("Checking versions: " . $dbVersion . " == " . $installVersion);
         return $dbVersion == $installVersion;

@@ -12,7 +12,8 @@
     "datePicker": false,
     "momentLocale": "af",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Albanian": {
     "localeCode": "sq",
@@ -27,7 +28,8 @@
     "datePicker": true,
     "momentLocale": "sq",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Amharic - Ethiopia": {
     "localeCode": "am",
@@ -40,7 +42,8 @@
     "fullCalendar": false,
     "datePicker": false,
     "isRTL": false,
-    "scripts": ["Ethiopic"]
+    "scripts": ["Ethiopic"],
+    "pdfFont": "abyssinicasil"
   },
   "Arabic - Egypt": {
     "localeCode": "ar",
@@ -54,7 +57,8 @@
     "datePicker": true,
     "momentLocale": "ar",
     "isRTL": true,
-    "scripts": ["Arabic"]
+    "scripts": ["Arabic"],
+    "pdfFont": "xbriyaz"
   },
   "Chinese - China": {
     "localeCode": "zh-CN",
@@ -68,7 +72,8 @@
     "datePicker": true,
     "momentLocale": "zh-cn",
     "isRTL": false,
-    "scripts": ["Han"]
+    "scripts": ["Han"],
+    "pdfFont": "sun-exta"
   },
   "Chinese - Taiwan": {
     "localeCode": "zh-TW",
@@ -82,7 +87,8 @@
     "datePicker": true,
     "momentLocale": "zh-tw",
     "isRTL": false,
-    "scripts": ["Han"]
+    "scripts": ["Han"],
+    "pdfFont": "sun-exta"
   },
   "Croatian": {
     "localeCode": "hr",
@@ -97,7 +103,8 @@
     "nativeName": "Hrvatski",
     "region": "Europe",
     "momentLocale": "hr",
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Czech": {
     "localeCode": "cs",
@@ -111,7 +118,8 @@
     "datePicker": false,
     "momentLocale": "cs",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Dutch - Netherlands": {
     "localeCode": "nl",
@@ -125,7 +133,8 @@
     "datePicker": true,
     "momentLocale": "nl",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - Australia": {
     "localeCode": "en-au",
@@ -141,7 +150,8 @@
     "momentLocale": "en-au",
     "skip_audit": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - Canada": {
     "localeCode": "en-ca",
@@ -156,7 +166,8 @@
     "momentLocale": "en-ca",
     "skip_audit": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - Great Britain": {
     "localeCode": "en",
@@ -172,7 +183,8 @@
     "momentLocale": "en-gb",
     "skip_audit": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - Jamaica": {
     "localeCode": "en-jm",
@@ -187,7 +199,8 @@
     "momentLocale": "en",
     "skip_audit": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - South Africa": {
     "localeCode": "en-za",
@@ -202,7 +215,8 @@
     "momentLocale": "en",
     "skip_audit": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "English - United States": {
     "localeCode": "en-US",
@@ -218,7 +232,8 @@
     "skip_audit": true,
     "super_base": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Estonian": {
     "localeCode": "et",
@@ -233,7 +248,8 @@
     "datePicker": true,
     "momentLocale": "et",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Filipino - Philippines": {
     "localeCode": "fil",
@@ -248,7 +264,8 @@
     "datePicker": false,
     "momentLocale": "tl-ph",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Finnish": {
     "localeCode": "fi",
@@ -262,7 +279,8 @@
     "datePicker": true,
     "momentLocale": "fi",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "French - France": {
     "localeCode": "fr",
@@ -276,7 +294,8 @@
     "datePicker": true,
     "momentLocale": "fr",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "German - Germany": {
     "localeCode": "de",
@@ -290,7 +309,8 @@
     "datePicker": true,
     "momentLocale": "de",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Greek": {
     "localeCode": "el",
@@ -304,7 +324,8 @@
     "datePicker": true,
     "momentLocale": "el",
     "isRTL": false,
-    "scripts": ["Greek"]
+    "scripts": ["Greek"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Hebrew": {
     "localeCode": "he",
@@ -318,7 +339,8 @@
     "datePicker": true,
     "momentLocale": "he",
     "isRTL": true,
-    "scripts": ["Hebrew"]
+    "scripts": ["Hebrew"],
+    "pdfFont": "taameydavidclm"
   },
   "Hindi - India": {
     "localeCode": "hi",
@@ -332,7 +354,8 @@
     "datePicker": true,
     "momentLocale": "hi",
     "isRTL": false,
-    "scripts": ["Devanagari"]
+    "scripts": ["Devanagari"],
+    "pdfFont": "freeserif"
   },
   "Hungarian": {
     "localeCode": "hu",
@@ -346,7 +369,8 @@
     "datePicker": true,
     "momentLocale": "hu",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Indonesian - Indonesia": {
     "localeCode": "id",
@@ -360,7 +384,8 @@
     "datePicker": true,
     "momentLocale": "id",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Italian - Italy": {
     "localeCode": "it",
@@ -374,7 +399,8 @@
     "datePicker": true,
     "momentLocale": "it",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Japanese": {
     "localeCode": "ja",
@@ -388,7 +414,8 @@
     "datePicker": true,
     "momentLocale": "ja",
     "isRTL": false,
-    "scripts": ["Han", "Hiragana", "Katakana"]
+    "scripts": ["Han", "Hiragana", "Katakana"],
+    "pdfFont": "sun-exta"
   },
   "Korean": {
     "localeCode": "ko",
@@ -403,7 +430,8 @@
     "datePicker": true,
     "momentLocale": "ko",
     "isRTL": false,
-    "scripts": ["Hangul", "Han"]
+    "scripts": ["Hangul", "Han"],
+    "pdfFont": "unbatang"
   },
   "Malayalam - India": {
     "localeCode": "ml",
@@ -416,7 +444,8 @@
     "fullCalendarLocale": "ml",
     "datePicker": false,
     "isRTL": false,
-    "scripts": ["Malayalam"]
+    "scripts": ["Malayalam"],
+    "pdfFont": "freeserif"
   },
   "Norwegian": {
     "localeCode": "nb",
@@ -430,7 +459,8 @@
     "datePicker": false,
     "momentLocale": "nb",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Polish": {
     "localeCode": "pl",
@@ -444,7 +474,8 @@
     "datePicker": true,
     "momentLocale": "pl",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Portuguese - Brazil": {
     "localeCode": "pt-br",
@@ -458,7 +489,8 @@
     "datePicker": true,
     "momentLocale": "pt-br",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Portuguese - Portugal": {
     "localeCode": "pt",
@@ -474,7 +506,8 @@
     "momentLocale": "pt",
     "base": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Romanian - Romania": {
     "localeCode": "ro",
@@ -488,7 +521,8 @@
     "datePicker": true,
     "momentLocale": "ro",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Russian": {
     "localeCode": "ru",
@@ -502,7 +536,8 @@
     "datePicker": true,
     "momentLocale": "ru",
     "isRTL": false,
-    "scripts": ["Cyrillic"]
+    "scripts": ["Cyrillic"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Slovak": {
     "localeCode": "sk",
@@ -514,7 +549,8 @@
     "fullCalendarLocale": "sk",
     "datePicker": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Spanish - Argentina": {
     "localeCode": "es-AR",
@@ -528,7 +564,8 @@
     "datePicker": true,
     "momentLocale": "es",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Spanish - Colombia": {
     "localeCode": "es-CO",
@@ -542,7 +579,8 @@
     "datePicker": true,
     "momentLocale": "es",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Spanish - El Salvador": {
     "localeCode": "es-SV",
@@ -556,7 +594,8 @@
     "datePicker": true,
     "momentLocale": "es",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Spanish - Mexico": {
     "localeCode": "es-MX",
@@ -570,7 +609,8 @@
     "datePicker": true,
     "momentLocale": "es",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Spanish - Spain": {
     "localeCode": "es",
@@ -585,7 +625,8 @@
     "momentLocale": "es",
     "base": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Swahili": {
     "localeCode": "sw",
@@ -598,7 +639,8 @@
     "fullCalendar": false,
     "datePicker": true,
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Swedish": {
     "localeCode": "sv",
@@ -612,7 +654,8 @@
     "datePicker": true,
     "momentLocale": "sv",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Tamil - India": {
     "localeCode": "ta",
@@ -627,7 +670,8 @@
     "datePicker": true,
     "momentLocale": "ta",
     "isRTL": false,
-    "scripts": ["Tamil"]
+    "scripts": ["Tamil"],
+    "pdfFont": "freeserif"
   },
   "Telugu - India": {
     "localeCode": "te",
@@ -640,7 +684,8 @@
     "fullCalendar": false,
     "datePicker": false,
     "isRTL": false,
-    "scripts": ["Telugu"]
+    "scripts": ["Telugu"],
+    "pdfFont": "pothana2000"
   },
   "Thai": {
     "localeCode": "th",
@@ -654,7 +699,8 @@
     "datePicker": true,
     "momentLocale": "th",
     "isRTL": false,
-    "scripts": ["Thai"]
+    "scripts": ["Thai"],
+    "pdfFont": "garuda"
   },
   "Turkish": {
     "localeCode": "tr",
@@ -668,7 +714,8 @@
     "datePicker": true,
     "momentLocale": "tr",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Ukrainian": {
     "localeCode": "uk",
@@ -682,7 +729,8 @@
     "datePicker": true,
     "momentLocale": "uk",
     "isRTL": false,
-    "scripts": ["Cyrillic"]
+    "scripts": ["Cyrillic"],
+    "pdfFont": "dejavusanscondensed"
   },
   "Vietnamese": {
     "localeCode": "vi",
@@ -696,6 +744,7 @@
     "datePicker": true,
     "momentLocale": "vi",
     "isRTL": false,
-    "scripts": ["Latin"]
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
   }
 }

@@ -26,7 +26,6 @@ $app = MvcAppFactory::create('/admin', [
 
 // Register routes
 require __DIR__ . '/routes/dashboard.php';
-require __DIR__ . '/routes/get-started.php';
 require __DIR__ . '/routes/api/demo.php';
 require __DIR__ . '/routes/api/database.php';
 require __DIR__ . '/routes/api/birthday-emails.php';
@@ -61,6 +60,7 @@ require __DIR__ . '/routes/export.php';
 require __DIR__ . '/routes/system.php';
 require __DIR__ . '/routes/settings.php';
 require __DIR__ . '/routes/people.php';
+require __DIR__ . '/routes/people/custom-fields.php';
 require __DIR__ . '/routes/person-merge.php';
 require __DIR__ . '/routes/family-merge.php';
 require __DIR__ . '/routes/finance.php';

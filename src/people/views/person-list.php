@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -51,14 +52,14 @@ $ListItem = ListOptionQuery::create()->select(['OptionId', 'OptionName'])->filte
 $ClassificationList = [];
 $ClassificationList[] = ['id' => 0, 'name' => gettext('Unassigned')];
 foreach ($ListItem as $element) {
-    $ClassificationList[] = ['id' => $element['OptionId'], 'name' => $element['OptionName']];
+    $ClassificationList[] = ['id' => $element['OptionId'], 'name' => gettext($element['OptionName'])];
 }
 // Role list — same {id, name} structure so setValue(OptionId) matches correctly.
 $ListItem = ListOptionQuery::create()->select(['OptionId', 'OptionName'])->filterById(2)->find()->toArray();
 $RoleList = [];
 $RoleList[] = ['id' => 0, 'name' => gettext('Unassigned')];
 foreach ($ListItem as $element) {
-    $RoleList[] = ['id' => $element['OptionId'], 'name' => $element['OptionName']];
+    $RoleList[] = ['id' => $element['OptionId'], 'name' => gettext($element['OptionName'])];
 }
 // Person properties list
 $ListItem = PropertyQuery::create()->filterByProClass("p")->find();
@@ -364,12 +365,12 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         $cellPhone = $person->getCellPhone();
                         $hasPhone = false;
                         if (!empty($homePhone)) {
-                            echo '<i class="fa-solid fa-house text-body-secondary me-1" title="' . gettext('Home') . '"></i>' . InputUtils::escapeHTML($homePhone);
+                            echo '<i class="fa-solid fa-house text-body-secondary me-1" title="' . gettext('Home') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($homePhone) . '</bdi>';
                             $hasPhone = true;
                         }
                         if (!empty($cellPhone)) {
                             if ($hasPhone) echo '<br>';
-                            echo '<i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i>' . InputUtils::escapeHTML($cellPhone);
+                            echo '<i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($cellPhone) . '</bdi>';
                             $hasPhone = true;
                         }
                         if (!$hasPhone) {
@@ -396,6 +397,11 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             }
                         }
                         
+                        // Stock list options are stored in English
+                        if (in_array($column->displayFunction, ['getClassificationName', 'getFamilyRoleName'], true)) {
+                            $columnData = gettext($columnData);
+                        }
+
                         // Make family name clickable to family view
                         if ($column->displayFunction === 'getFamilyName') {
                             $familyLink = '<a href="' . Family::getFamilyViewURIForId((int) $person->getFamId()) . '">' . InputUtils::escapeHTML($columnData) . '</a>';
@@ -438,6 +444,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             // Add role in parentheses
                             $role = $person->getFamilyRoleName();
                             if (!empty($role) && $role !== 'Unassigned') {
+                                $role = gettext($role);
                                 echo ' <span class="text-body-secondary small">(' . InputUtils::escapeHTML($role) . ')</span>';
                             }
                             // Add gender icon
@@ -557,7 +564,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             </a>
                             <?php endif; ?>
                             <div class="dropdown-divider"></div>
-                            <?php $inCart = isset($_SESSION['aPeopleCart']) && in_array($person->getId(), $_SESSION['aPeopleCart'], false); ?>
+                            <?php $inCart = Cart::hasPerson($person->getId()); ?>
                             <button type="button"
                                 class="dropdown-item <?= $inCart ? 'RemoveFromCart text-danger' : 'AddToCart' ?>"
                                 data-cart-id="<?= $person->getId() ?>"

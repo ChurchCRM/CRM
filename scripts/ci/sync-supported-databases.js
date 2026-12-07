@@ -3,7 +3,7 @@
 /**
  * supported-databases.json is the one place the supported MySQL and MariaDB
  * releases are written. This script rewrites the files that cannot read it
- * (compose images, the nightly matrix, the setup page text).
+ * (compose images, the full CI matrix, the setup page text).
  *   node scripts/ci/sync-supported-databases.js          rewrite them
  *   node scripts/ci/sync-supported-databases.js --check  fail when one is out of date
  */
@@ -24,10 +24,15 @@ for (const [name, version] of Object.entries(versions)) {
 
 // Each pattern captures (prefix)(version)(suffix); only the version is replaced.
 const targets = {
-    '.github/workflows/build-test-nightly.yml': [
-        [/(MySQL )([\d.]+)( LTS)/g, 'mysql'],
-        [/(MariaDB )([\d.]+)( LTS)/g, 'mariadb'],
+    '.github/workflows/build-test-package.yml': [[/(image: mysql:)([\d.]+)()/g, 'mysql']],
+    '.github/workflows/build-test-full.yml': [
+        // Anchored to the php-integration service image line: the upgrade lanes'
+        // db_image entries are pinned per tier on purpose and must not be rewritten.
+        [/^([ \t]*image: mariadb:)([\d.]+)()/gm, 'mariadb'],
+        [/(MySQL )([\d.]+)( \(the supported floor\))/g, 'mysql'],
+        [/(MariaDB )([\d.]+)( \(the supported floor\))/g, 'mariadb'],
         [/(db_image: \["mysql:)([\d.]+)(")/g, 'mysql'],
+        [/(db_image: \["mariadb:)([\d.]+)(")/g, 'mariadb'],
     ],
     'docker/README.md': [[/(`mariadb:)([\d.]+)(`)/g, 'mariadb']],
     'docker/docker-compose.yaml': [[/(image: mariadb:)([\d.]+)()/g, 'mariadb']],
