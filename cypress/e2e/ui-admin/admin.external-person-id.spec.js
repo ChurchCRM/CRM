@@ -222,6 +222,9 @@ describe("An administrator records the church's own member numbers", () => {
                 `Sibling,${householdName},${secondaryId},household,`,
             ].join("\n"));
             cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 2);
+            cy.get("#accept-duplicate-recommendations").click();
+            cy.get("#execute-group-import").click();
             cy.wait("@execute").its("response.statusCode").should("eq", 200);
             cy.get("#summary-imported").should("have.text", "0");
             cy.get("#summary-updated").should("have.text", "2");
