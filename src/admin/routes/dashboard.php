@@ -5,7 +5,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
@@ -32,7 +32,7 @@ $app->get('/setup', function (Request $request, Response $response) {
     return $renderer->render($response, 'setup.php', [
         'sRootPath'           => SystemURLs::getRootPath(),
         'sPageTitle'          => gettext('Set Up Your Data'),
-        'sPageSubtitle'       => gettext('Add your church data, restore a backup, or explore with demo data'),
+        'sPageSubtitle'       => gettext('Get ChurchCRM ready for your church'),
         'sPageHeaderButtons'  => $needsChurchSetup ? '' : PageHeader::buttons([
             ['label' => gettext('Admin Dashboard'), 'url' => '/admin/', 'icon' => 'fa-gauge'],
             ...($windowOpen ? [[
@@ -53,7 +53,7 @@ $app->get('/setup', function (Request $request, Response $response) {
         'familyCount'         => $familyCount,
         'windowOpen'          => $windowOpen,
         'dashboardUrl'        => $dashboardUrl,
-        'hasProperties'       => PropertyQuery::create()->count() > 0,
+        'hasTeam'             => UserQuery::create()->count() > 1,
         'financeEnabled'      => SystemConfig::getBooleanValue('bEnabledFinance'),
         'adminContactUrl'     => '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(),
     ]);

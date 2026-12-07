@@ -5,152 +5,193 @@ use ChurchCRM\Utils\InputUtils;
 
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
+$root = SystemURLs::getRootPath();
+$state = $demoLoaded ? 'demo' : ($hasExistingData ? 'data' : 'new');
+
+$steps = [
+    ['id' => 'stepChurch', 'done' => !$needsChurchSetup, 'title' => gettext('Add your church information'),
+        'why' => gettext('Your church name, address and contact details print on reports, giving statements and emails.'),
+        'buttons' => [[gettext('Church Information'), '/admin/system/church-info', 'id="startChurchSetup"']]],
+    ['id' => 'stepLocalization', 'title' => gettext('Check language and formats'),
+        'why' => gettext('Dates, phone numbers and money are shown and read in these formats, including in the file you import.'),
+        'buttons' => [[gettext('Localization & Formats'), '/admin/system/localization']]],
+    ['id' => 'stepImportFields', 'title' => gettext('Get ready to import'),
+        'why' => gettext('Bringing a spreadsheet? If it has extra columns, like a background check date, add a matching field first so that info comes along. No spreadsheet? Skip this.'),
+        'buttons' => [[gettext('Person Custom Fields'), '/admin/people/custom-fields'], [gettext('Family Custom Fields'), '/FamilyCustomFieldsEditor.php'], [gettext('Properties'), '/people/properties/p']]],
+    ['id' => 'setupChoiceImport', 'done' => $hasExistingData, 'title' => gettext('Add your people'),
+        'why' => gettext('Import your member list from a spreadsheet or another system, or add families by hand.'),
+        'buttons' => [[gettext('Import Data'), '/admin/import'], [gettext('Add New Family'), '/FamilyEditor.php']]],
+    ['id' => 'stepTeam', 'done' => $hasTeam, 'title' => gettext('Invite your team'),
+        'why' => gettext('Give each person their own sign-in, so everyone sees only what they need. Add your own email so you can reset your password.'),
+        'buttons' => [[gettext('Users'), '/admin/system/users'], [gettext('Edit my details'), $adminContactUrl]]],
+    ['id' => 'stepBackup', 'title' => gettext('Make a backup'),
+        'why' => gettext('Save a copy of everything you entered somewhere safe, like your computer or a cloud drive.'),
+        'buttons' => [[gettext('Backup'), '/admin/system/backup']]],
+];
+
+$tuning = array_values(array_filter([
+    ['id' => 'guideClassifications', 'title' => gettext('Labels for people and families'),
+        'why' => gettext('Rename or add the labels people are sorted by, such as Member, Visitor or Grandparent.'),
+        'buttons' => [[gettext('Classifications'), '/admin/system/options?mode=classes'], [gettext('Family Roles'), '/admin/system/options?mode=famroles']]],
+    ['id' => 'guideGroupTypes', 'title' => gettext('Group and event types'),
+        'why' => gettext('Sort groups by kind, and choose the kinds of events you take attendance at.'),
+        'buttons' => [[gettext('Group Types'), '/admin/system/options?mode=grptypes'], [gettext('Event Types'), '/event/types']]],
+    $financeEnabled ? ['id' => 'guideFinance', 'title' => gettext('Giving'),
+        'why' => gettext('Add your donation funds before you record the first gift.'),
+        'buttons' => [[gettext('Donation Funds'), '/finance/funds'], [gettext('Finance Settings'), '/admin/finance']]] : null,
+]));
+
+$nextStep = null;
+foreach ($steps as $i => $step) {
+    if (isset($step['done']) && !$step['done']) {
+        $nextStep = $i;
+        break;
+    }
+}
+
+$renderButtons = function (array $buttons, bool $locked, bool $next = false) use ($root): void {
+    foreach ($buttons as $button) {
+        [$label, $path] = $button;
+        $idAttribute = $button[2] ?? '';
+        ?>
+        <a href="<?= InputUtils::escapeAttribute($root . $path) ?>"
+           class="btn <?= $next ? 'btn-primary' : 'btn-outline-primary' ?><?= $locked ? ' disabled' : '' ?>"
+           <?= $locked ? 'aria-disabled="true" tabindex="-1"' : '' ?>
+           <?= $idAttribute ?>><?= InputUtils::escapeHTML($label) ?></a>
+        <?php
+    }
+};
 ?>
 
 <div class="container-fluid">
-    <div class="row row-cards">
-        <div class="col-md-4">
-            <div class="card h-100 <?= $demoLoaded ? 'border-warning' : 'border-success' ?>" id="setupChoiceDemo">
-                <div class="card-body d-flex flex-column">
-                    <?php if ($demoLoaded): ?>
-                        <h3 class="card-title"><?= gettext("You're exploring demo data") ?></h3>
-                        <p class="text-secondary"><?= gettext('Everything here is sample data. When you are ready to use ChurchCRM for your church, start fresh: it erases the demo data and every setting so you can begin with your own.') ?></p>
-                        <div class="btn-list mt-auto">
-                            <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
-                            <?php if ($windowOpen): ?>
-                                <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
-                            <?php endif; ?>
-                        </div>
-                    <?php else: ?>
-                        <h3 class="card-title"><?= gettext('Explore with Demo Data') ?></h3>
-                        <p class="text-secondary"><?= gettext('Load sample families, people, groups, events, volunteer ministries and giving records. The safest way to learn ChurchCRM before committing your real data.') ?></p>
-                        <div class="mt-auto">
-                            <button type="button" id="importDemoDataSetup" class="btn btn-success"
-                                    data-success-url="<?= InputUtils::escapeAttribute($dashboardUrl) ?>"
-                                    data-has-existing-data="<?= $hasExistingData ? 'true' : 'false' ?>"
-                                    data-person-count="<?= (int) $personCount ?>"
-                                    data-family-count="<?= (int) $familyCount ?>">
-                                <?= gettext('Load demo data') ?>
-                            </button>
-                        </div>
-                    <?php endif; ?>
+    <div id="setupState" data-state="<?= $state ?>">
+        <?php if ($state === 'demo'): ?>
+            <div class="card border-warning" id="setupChoiceDemo">
+                <div class="card-status-start bg-warning"></div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3"><span class="avatar bg-warning text-white me-3"><i class="fa-solid fa-flask"></i></span><h3 class="card-title mb-0"><?= gettext("You're exploring demo data") ?></h3></div>
+                    <p class="text-secondary"><?= gettext('Everything here is sample data, so click around, add and delete freely.') ?> <?= gettext('When you are ready for your own church, Start Fresh clears the sample data and this page walks you through the setup.') ?></p>
+                    <div class="btn-list">
+                        <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
+                        <?php if ($windowOpen): ?>
+                            <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <?php if ($demoLoaded || $needsChurchSetup): ?>
-        <div class="col-md-4">
-            <div class="card h-100" id="setupChoiceChurch">
-                <div class="card-body d-flex flex-column">
-                    <h3 class="card-title"><?= gettext('Set Up Your Church') ?></h3>
-                    <?php if ($demoLoaded): ?>
-                        <p class="text-secondary mb-0"><?= gettext('Start fresh first, then set up ChurchCRM with your own church information.') ?></p>
-                    <?php else: ?>
-                        <p class="text-secondary"><?= gettext('Enter your church information, add your people, and invite your team.') ?></p>
-                        <div class="mt-auto">
-                            <a href="<?= SystemURLs::getRootPath() ?>/admin/system/church-info" class="btn btn-primary" id="startChurchSetup"><?= gettext('Start setup') ?></a>
-                        </div>
-                    <?php endif; ?>
+        <?php elseif ($state === 'data'): ?>
+            <div class="card">
+                <div class="card-status-start bg-success"></div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3"><span class="avatar bg-success text-white me-3"><i class="fa-solid fa-database"></i></span><h3 class="card-title mb-0"><?= gettext('Your church data is here') ?></h3></div>
+                    <p class="text-secondary mb-0">
+                        <?= InputUtils::escapeHTML(sprintf(gettext('ChurchCRM already has %1$d people in %2$d families. If you restored a backup, your settings came with it, so many steps below may already be done. Look them over, then finish setup.'), $personCount, $familyCount)) ?>
+                    </p>
                 </div>
             </div>
-        </div>
-
         <?php else: ?>
-        <div class="col-md-4">
-            <div class="card h-100" id="setupChoiceImport">
-                <div class="card-body d-flex flex-column">
-                    <h3 class="card-title"><?= gettext('Add Your Data') ?></h3>
-                    <p class="text-secondary"><?= gettext('Import data from external sources') ?></p>
-                    <div class="mt-auto">
-                        <a href="<?= SystemURLs::getRootPath() ?>/admin/import" class="btn btn-primary"><?= gettext('Import Data') ?></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <div class="col-md-4">
-            <div class="card h-100" id="setupChoiceRestore">
-                <div class="card-body d-flex flex-column">
-                    <h3 class="card-title"><?= gettext('Restore a Backup') ?></h3>
-                    <p class="text-secondary"><?= gettext('Moving from another ChurchCRM server? Restore a backup made there. This replaces everything on this install.') ?></p>
-                    <div class="mt-auto">
-                        <a href="<?= SystemURLs::getRootPath() ?>/admin/system/restore" class="btn btn-outline-secondary"><?= gettext('Restore') ?></a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<?php
-$root = SystemURLs::getRootPath();
-$guidance = [
-    gettext('Shape your data') => [
-        ['id' => 'guideProperties', 'title' => gettext('Properties'), 'done' => $hasProperties,
-            'text' => gettext('Simple labels you attach to people, families and groups, then search and report on, such as "hosts a home group" or "needs transportation".'),
-            'buttons' => [[gettext('Open properties'), '/people/properties/p']]],
-        ['id' => 'guideCustomFields', 'title' => gettext('Custom Fields'),
-            'text' => gettext('Your own extra data on people and families, as dates, numbers or dropdowns, for anything ChurchCRM does not track out of the box, such as a background check date.'),
-            'buttons' => [[gettext('Person fields'), '/admin/people/custom-fields'], [gettext('Family Fields'), '/FamilyCustomFieldsEditor.php']]],
-        ['id' => 'guideClassifications', 'title' => gettext('Classifications and family roles'),
-            'text' => gettext('The lists imported and hand-entered people land in. Review the defaults before your data goes in, not after.'),
-            'buttons' => [[gettext('Classifications'), '/admin/system/options?mode=classes'], [gettext('Family Roles'), '/admin/system/options?mode=famroles']]],
-        ['id' => 'guideGroupTypes', 'title' => gettext('Group Types'),
-            'text' => gettext('The structure your groups are created under. Review it alongside classifications.'),
-            'buttons' => [[gettext('Group Types'), '/admin/system/options?mode=grptypes']]],
-        ['id' => 'guideEventTypes', 'title' => gettext('Event Types'),
-            'text' => gettext('The types attendance is recorded against. Set them up before the first Sunday, not during it.'),
-            'buttons' => [[gettext('Event Types'), '/event/types']]],
-    ],
-    gettext('Get ready to run') => array_values(array_filter([
-        $financeEnabled ? ['id' => 'guideFinance', 'title' => gettext('Finance basics'),
-            'text' => gettext('Donation funds and the fiscal year. Skipping this shows up at year-end statements, the worst time to find out.'),
-            'buttons' => [[gettext('Donation Funds'), '/finance/funds'], [gettext('Finance Settings'), '/admin/finance']]] : null,
-        ['id' => 'guideTeam', 'title' => gettext('Your team'),
-            'text' => gettext('Add staff and volunteer accounts with the right roles before go-live, instead of everyone sharing one admin login.'),
-            'buttons' => [[gettext('Users'), '/admin/system/users']]],
-        ['id' => 'guideAdminContact', 'title' => gettext('Your contact details'),
-            'text' => gettext('Keep your own name and email current so system notices and password resets reach you.'),
-            'buttons' => [[gettext('My details'), $adminContactUrl]]],
-        ['id' => 'guidePlugins', 'title' => gettext('Plugins'),
-            'text' => gettext('Turn on optional features such as extra integrations when you need them.'),
-            'buttons' => [[gettext('Plugins'), '/plugins/management']]],
-        ['id' => 'guideLocalization', 'title' => gettext('Localization and formats'),
-            'text' => gettext('Language, date, time and currency formats that match how your church writes them.'),
-            'buttons' => [[gettext('Localization & Formats'), '/admin/system/localization']]],
-        ['id' => 'guideBackup', 'title' => gettext('Make a backup'),
-            'text' => gettext('Make a first backup, download it, and keep a copy off this server.'),
-            'buttons' => [[gettext('Back up'), '/admin/system/backup']]],
-    ])),
-];
-?>
-<div class="container-fluid" id="setupGuidance">
-    <?php foreach ($guidance as $heading => $cards): ?>
-        <h4 class="text-secondary mt-4 mb-3"><?= InputUtils::escapeHTML($heading) ?></h4>
-        <div class="row row-cards">
-            <?php foreach ($cards as $card): ?>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card h-100" id="<?= InputUtils::escapeAttribute($card['id']) ?>">
+            <h3 class="mb-3"><?= gettext('Welcome to your new ChurchCRM. What would you like to do first?') ?></h3>
+            <div class="row row-cards">
+                <div class="col-md-6">
+                    <div class="card h-100" id="setupChoiceDemo">
                         <div class="card-body d-flex flex-column">
-                            <h3 class="card-title">
-                                <?= InputUtils::escapeHTML($card['title']) ?>
-                                <?php if (!empty($card['done'])): ?>
-                                    <i class="fa-solid fa-circle-check text-success ms-1" title="<?= InputUtils::escapeAttribute(gettext('Done')) ?>"></i>
-                                <?php endif; ?>
-                            </h3>
-                            <p class="text-secondary"><?= InputUtils::escapeHTML($card['text']) ?></p>
-                            <div class="btn-list mt-auto">
-                                <?php foreach ($card['buttons'] as [$label, $path]): ?>
-                                    <a href="<?= InputUtils::escapeAttribute($root . $path) ?>" class="btn btn-outline-primary"><?= InputUtils::escapeHTML($label) ?></a>
-                                <?php endforeach; ?>
+                            <div class="d-flex align-items-center mb-3"><span class="avatar bg-success text-white me-3"><i class="fa-solid fa-flask"></i></span><h3 class="card-title mb-0"><?= gettext('Just trying it out?') ?></h3></div>
+                            <p class="text-secondary"><?= gettext('Load sample families, groups and giving to click around. Clear it with one button when you are done.') ?></p>
+                            <div class="mt-auto">
+                                <button type="button" id="importDemoDataSetup" class="btn btn-success"
+                                        data-success-url="<?= InputUtils::escapeAttribute($dashboardUrl) ?>"
+                                        data-has-existing-data="false"
+                                        data-person-count="<?= (int) $personCount ?>"
+                                        data-family-count="<?= (int) $familyCount ?>">
+                                    <?= gettext('Load demo data') ?>
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
-            <?php endforeach; ?>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center mb-3"><span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-church"></i></span><h3 class="card-title mb-0"><?= gettext('Setting up your church?') ?></h3></div>
+                            <p class="text-secondary"><?= gettext('Work through the steps below. You can change anything later.') ?></p>
+                            <div class="mt-auto">
+                                <a href="#setupSteps" class="btn btn-primary"><?= gettext('See the steps') ?></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-secondary mt-3" id="setupChoiceRestore">
+                <?= gettext('Coming from another ChurchCRM server?') ?>
+                <a href="<?= $root ?>/admin/system/restore"><?= gettext('Restore a Backup') ?></a>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($state !== 'demo'): ?>
+        <div class="card mt-4" id="setupSteps">
+            <div class="card-header">
+                <span class="avatar bg-primary text-white me-3"><i class="fa-solid fa-list-check"></i></span>
+                <div>
+                    <h3 class="card-title"><?= gettext('Get ChurchCRM running') ?></h3>
+                    <div class="card-subtitle"><?= gettext('Take your time. You can come back here anytime from Admin › Set Up Your Data.') ?></div>
+                </div>
+            </div>
+            <div class="list-group list-group-flush">
+                <?php foreach ($steps as $i => $step):
+                    $done = !empty($step['done']);
+                    $locked = $needsChurchSetup && $i > 0;
+                    ?>
+                    <div class="list-group-item py-3<?= $locked ? ' text-secondary' : '' ?>" id="<?= InputUtils::escapeAttribute($step['id']) ?>" data-done="<?= $done ? 'true' : 'false' ?>">
+                        <div class="row align-items-center g-3">
+                            <div class="col-auto">
+                                <?php if ($done): ?>
+                                    <span class="avatar avatar-sm bg-success text-white"><i class="fa-solid fa-check"></i><span class="visually-hidden"><?= gettext('Done') ?></span></span>
+                                <?php else: ?>
+                                    <span class="avatar avatar-sm bg-transparent border border-primary text-primary"><?= $i + 1 ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="col">
+                                <div class="fw-medium"><?= InputUtils::escapeHTML($step['title']) ?></div>
+                                <div class="text-secondary"><?= InputUtils::escapeHTML($step['why']) ?></div>
+                            </div>
+                            <div class="col-12 col-lg-auto">
+                                <div class="btn-list"><?php $renderButtons($step['buttons'], $locked, $i === $nextStep); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <?php if ($needsChurchSetup): ?>
+                <div class="card-footer text-secondary"><?= gettext('Start with step 1. The rest open as soon as you save it.') ?></div>
+            <?php endif; ?>
         </div>
-    <?php endforeach; ?>
+
+        <div class="card mt-4" id="setupGuidance">
+            <div class="card-header">
+                <span class="avatar bg-secondary text-white me-3"><i class="fa-solid fa-sliders"></i></span>
+                <div>
+                    <h3 class="card-title"><?= gettext('Customize as you go') ?> <span class="badge bg-secondary-lt ms-1"><?= gettext('Optional') ?></span></h3>
+                    <div class="card-subtitle"><?= gettext('None of these are needed to start. After a few weeks of use you will know what to change, and each one can change at any time.') ?></div>
+                </div>
+            </div>
+            <div class="list-group list-group-flush">
+                <?php foreach ($tuning as $item): ?>
+                    <div class="list-group-item py-3" id="<?= InputUtils::escapeAttribute($item['id']) ?>">
+                        <div class="row align-items-center g-3">
+                            <div class="col">
+                                <div class="fw-medium"><?= InputUtils::escapeHTML($item['title']) ?></div>
+                                <div class="text-secondary"><?= InputUtils::escapeHTML($item['why']) ?></div>
+                            </div>
+                            <div class="col-12 col-lg-auto">
+                                <div class="btn-list"><?php $renderButtons($item['buttons'], $needsChurchSetup); ?></div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>

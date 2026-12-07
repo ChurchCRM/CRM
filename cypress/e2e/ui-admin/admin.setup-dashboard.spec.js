@@ -81,36 +81,13 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get("#globalSearch").should("exist");
     });
 
-    it("should show an upfront warning (no API call) when the database already has data", () => {
+    it("tells an admin with church data that it is here, without offering demo data", () => {
         cy.freshAdminFormLogin();
         cy.visit("/admin/setup");
+        cy.get("#setupState").should("have.attr", "data-state", "data").and("contain.text", "Your church data is here");
+        cy.get("#importDemoDataSetup").should("not.exist");
+        cy.get("#setupChoiceImport").should("have.attr", "data-done", "true");
         cy.get('#setupChoiceImport a[href$="/admin/import"]').should("be.visible");
-
-        // Intercept the demo load endpoint so we can assert it is NOT hit
-        // by the initial click — the warning should appear first and only
-        // an explicit "Import demo data anyway" click should trigger POST.
-        cy.intercept("POST", "**/api/demo/load").as("demoLoad");
-
-        cy.get("#importDemoDataSetup").click();
-        cy.get("#demoImportModal").should("be.visible");
-
-        // The warning block and the amber "Import demo data anyway" button
-        // should both be present because the DB has data.
-        cy.get("#importDemoDataSetup").should("have.attr", "data-has-existing-data", "true");
-        cy.get("#demoImportWarning").should("be.visible");
-        cy.contains("#demoImportWarning", "Your database already contains data");
-        cy.get("#demoImportConfirmBtn")
-            .should("have.class", "btn-warning")
-            .and("contain", "Import demo data anyway");
-
-        cy.get("#demoImportWarning").should("contain", "people").and("contain", "families");
-
-        // And no API call has fired yet — just opening the overlay must
-        // not trigger /api/demo/load.
-        cy.get("@demoLoad.all").should("have.length", 0);
-
-        cy.get("#demoImportCancelBtn").should("be.focused").click();
-        cy.get("#demoImportModal").should("not.be.visible");
     });
 
     it("links the people and finance practice files from the import page", () => {
@@ -157,8 +134,6 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
     it("lists the next steps once the church is set up, and finishes setup for good", () => {
         cy.freshAdminFormLogin();
         cy.location("pathname").should("match", SETUP);
-        cy.get("#setupChoiceDemo #importDemoDataSetup").should("be.visible");
-        cy.get("#setupChoiceRestore a").should("have.attr", "href").and("match", /\/admin\/system\/restore$/);
 
         cy.get("#finishSetup").click();
         cy.get(".bootbox .btn-primary").click();
@@ -205,28 +180,20 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get('[data-notification-id="demo-mode"]').should("be.visible").find(".js-start-fresh").should("not.exist");
     });
 
-    it("guides a new church through shaping its data and getting ready to run, in demo and non-demo states", () => {
-        const tools = {
-            guideProperties: "/people/properties/p",
-            guideCustomFields: "/admin/people/custom-fields",
-            guideClassifications: "/admin/system/options?mode=classes",
-            guideGroupTypes: "/admin/system/options?mode=grptypes",
-            guideEventTypes: "/event/types",
-            guideTeam: "/admin/system/users",
-            guidePlugins: "/plugins/management",
-            guideLocalization: "/admin/system/localization",
-            guideBackup: "/admin/system/backup",
-        };
-        [undefined, "demo"].forEach((profile) => {
-            cy.setSystemConfig(PROFILE, profile ?? saved[PROFILE]);
-            cy.freshAdminFormLogin();
-            cy.location("pathname").should("match", SETUP);
-            cy.get("#setupGuidance h4").first().should("have.text", "Shape your data");
-            cy.get("#setupGuidance h4").eq(1).should("have.text", "Get ready to run");
-            Object.entries(tools).forEach(([id, path]) => {
-                cy.get(`#${id} a.btn`).first().should("have.attr", "href").and("include", path);
-            });
-            cy.get("#guideCustomFields a.btn").last().should("have.attr", "href").and("include", "/FamilyCustomFieldsEditor.php");
-        });
+    it("walks a church through numbered steps, then optional tuning, and hides them in demo mode", () => {
+        cy.freshAdminFormLogin();
+        cy.location("pathname").should("match", SETUP);
+        cy.get("#setupSteps .list-group-item").should("have.length", 6);
+        cy.get("#stepChurch a").should("have.attr", "href").and("include", "/admin/system/church-info");
+        cy.get("#stepLocalization a").should("have.attr", "href").and("include", "/admin/system/localization");
+        cy.get("#stepBackup a").should("have.attr", "href").and("include", "/admin/system/backup");
+        cy.get("#stepImportFields a").last().should("have.attr", "href").and("include", "/people/properties/p");
+        cy.get("#guideGroupTypes a").last().should("have.attr", "href").and("include", "/event/types");
+
+        cy.setSystemConfig(PROFILE, "demo");
+        cy.visit("/admin/setup");
+        cy.get("#setupState").should("have.attr", "data-state", "demo");
+        cy.get("#setupSteps").should("not.exist");
+        cy.get("#setupGuidance").should("not.exist");
     });
 });
