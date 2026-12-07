@@ -128,6 +128,87 @@ class CustomFieldDefinitionService
         return [];
     }
 
+/**
+     * Adds a family custom field and its value column. A custom drop-down field also gets a
+     * new list with one example option. An unknown type adds nothing.
+     *
+     * @return string|null why the name was refused
+     */
+    public function addFamilyField(string $name, int $typeId, int $fieldSecurity): ?string
+    {
+        $name = InputUtils::sanitizeText($name);
+        if ($name === '') {
+            return gettext('You must enter a name');
+        }
+        if (!isset(CustomFieldService::COLUMN_TYPES[$typeId])) {
+            return null;
+        }
+        if (FamilyCustomMasterQuery::create()->filterByName($name)->count() > 0) {
+            return gettext('That field name already exists.');
+        }
+
+        $customFieldService = new CustomFieldService();
+        ['column' => $column, 'order' => $order] = $customFieldService->getNextFieldColumn(FamilyCustomTableMap::TABLE_NAME);
+        $customFieldService->addFieldColumn(FamilyCustomTableMap::TABLE_NAME, $column, $typeId);
+
+        (new FamilyCustomMaster())
+            ->setOrder($order)
+            ->setField($column)
+            ->setName($name)
+            ->setCustomSpecial($typeId === self::CUSTOM_LIST_TYPE_ID ? $this->createOptionList() : null)
+            ->setFieldSecurity($fieldSecurity)
+            ->setTypeId($typeId)
+            ->save();
+
+        return null;
+    }
+
+    /**
+     * Saves the name, security option and group of the submitted family custom fields.
+     * Nothing is saved when any of them is refused.
+     *
+     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
+     *
+     * @return array<string, array{name?: string, special?: string}> errors keyed by field id
+     */
+    public function saveFamilyFields(array $submitted): array
+    {
+        $changes = [];
+        $errors = [];
+        foreach (FamilyCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            $id = (string) $field->getPrimaryKey();
+            if (!isset($submitted[$id])) {
+                continue;
+            }
+            $values = $submitted[$id];
+            if ((int) $field->getTypeId() !== self::GROUP_MEMBER_TYPE_ID) {
+                unset($values['special']);
+            }
+            $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($values['name'] === '') {
+                $errors[$id]['name'] = gettext('You must enter a name');
+            }
+            if (($values['special'] ?? null) === 0) {
+                $errors[$id]['special'] = gettext('You must select a group.');
+            }
+            $changes[] = [$field, $values];
+        }
+
+        if ($errors !== []) {
+            return $errors;
+        }
+
+        foreach ($changes as [$field, $values]) {
+            $field->setName($values['name'])->setFieldSecurity($values['fieldSecurity']);
+            if (isset($values['special'])) {
+                $field->setCustomSpecial($values['special']);
+            }
+            $field->save();
+        }
+
+        return [];
+    }
+
     /**
      * Swaps a field with the one directly above ('up') or below ('down') it.
      *

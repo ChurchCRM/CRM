@@ -12,6 +12,8 @@ const PREFIX = "STRICTMONTH";
 const CROSSING = `${PREFIX} Retreat`;
 const NEXT_MONTH = `${PREFIX} April Only`;
 const SETTINGS = ["bCalendarStrictMonth", "bCalendarStrictPrint"];
+const PRINT_STATUS = "[data-calendar-print-status]";
+const PREPARING = "Preparing the calendar for printing…";
 
 const day = (grid, isoDay) => cy.get(`${grid} [data-date="${isoDay}"]`);
 
@@ -35,13 +37,16 @@ const assertAdjacentDays = (grid) => {
     cy.get(grid).should("contain", CROSSING).and("contain", NEXT_MONTH);
 };
 
-const openMonthView = () => {
-    cy.visit("event/calendars");
+const openMonthView = (afterNavigation) => {
+    cy.visit("/event/calendars");
     cy.window({ timeout: 20000 }).should((win) => {
         expect(win.CRM.fullcalendar, "calendar").to.exist;
     });
     cy.get(".calendarSelectionBox").should("exist");
-    cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+    cy.window().then((win) => {
+        win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`);
+        afterNavigation?.(win);
+    });
 };
 
 const assertBrowserPrint = (assertPrinted, assertScreen) => {
@@ -113,20 +118,50 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
-    it("shows only the month on screen with the month setting on, and prints the adjacent months", () => {
+    // This test holds the adjacent-month feed on purpose: the intercept handler's
+    // promise resolves only when the test releases it, after the print-state
+    // assertions. Cypress bounds a handler promise by defaultCommandTimeout
+    // (5s), which a loaded CI runner can exceed while those assertions retry,
+    // so this test raises its own limit; the hold is synchronization, not a wait
+    // on the app.
+    it("prepares adjacent events for printing after closing an early preview", { defaultCommandTimeout: 30000 }, () => {
         setStrict(true, false);
 
-        cy.intercept("GET", `**/api/calendars/1/fullcalendar?*start=${LEADING_DAY.slice(0, 7)}*`).as("printGridEvents");
-        openMonthView();
-        assertStrict("#calendar");
-        cy.wait("@printGridEvents");
+        let releaseFeed;
+        const delayedFeed = new Cypress.Promise((resolve) => {
+            releaseFeed = resolve;
+        });
+        const calendarFeed = { method: "GET", pathname: "**/api/calendars/1/fullcalendar" };
+        cy.intercept({ ...calendarFeed, query: { start: `${MONTH}-01*` } }).as("monthEvents");
+        cy.intercept({
+            ...calendarFeed,
+            query: { start: `${LEADING_DAY.slice(0, 7)}-*` },
+        }, (request) => delayedFeed.then(() => request.continue())).as("printGridEvents");
+
+        openMonthView((win) => {
+            win.dispatchEvent(new win.Event("beforeprint"));
+        });
+        cy.wait("@monthEvents").its("response.statusCode").should("eq", 200);
         cy.window().its("CRM.isCalendarLoading").should("eq", false);
-        // The events must already be there: a real print does not wait for a request.
+        // Let both the month change and the feed completion attempt their preload during print.
+        cy.window().then((win) => new Cypress.Promise((resolve) => win.setTimeout(resolve, 0)));
+        cy.get(PRINT_STATUS).should("contain.text", PREPARING);
+        day("#calendar", TRAILING_DAY).should("exist");
+        cy.get("#calendar").should("not.contain", NEXT_MONTH);
+
+        cy.window().then((win) => win.dispatchEvent(new win.Event("afterprint")));
+        day("#calendar", TRAILING_DAY).should("not.exist");
+        cy.get(PRINT_STATUS).should("be.visible").and("contain.text", PREPARING);
+        cy.then(() => releaseFeed());
+        cy.wait("@printGridEvents").its("response.statusCode").should("eq", 200);
+        cy.get(PRINT_STATUS).should("be.visible").and("contain.text", "Calendar ready to print.");
+        assertStrict("#calendar");
+
+        // Check synchronously at beforeprint, when the browser captures the grid.
         cy.window().then((win) => {
             win.dispatchEvent(new win.Event("beforeprint"));
             const grid = win.document.querySelector("#calendar");
-            expect(grid.querySelector(`[data-date="${TRAILING_DAY}"]`)).to.exist;
-            expect(grid.textContent).to.contain(NEXT_MONTH);
+            expect(grid.querySelector(`[data-date="${TRAILING_DAY}"]`).textContent).to.contain(NEXT_MONTH);
             win.dispatchEvent(new win.Event("afterprint"));
         });
         assertStrict("#calendar");

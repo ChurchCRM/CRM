@@ -84,6 +84,7 @@ Row actions: [`table-action-menu.md`](./table-action-menu.md). Settings UI: copy
 |-------|------------|
 | [Cypress Testing](./cypress-testing.md) | Writing and running specs, permission (gate) tests |
 | [CI & Test Infrastructure](./ci-test-infrastructure.md) | PHP/Nette test packages, test stack, red CI, shards, test database and seed, cleanup guard |
+| [Lint Gate](./lint-gate.md) | The one lint suite CI runs, what it guards, and the coupling map for edits that fail it |
 | [Marketing Visual-Media Pipeline](./marketing-visuals-pipeline.md) | Playwright captures |
 
 ## MVC / PHP
