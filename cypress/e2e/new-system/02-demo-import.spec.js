@@ -738,8 +738,11 @@ describe('02 - Demo Data Import', () => {
             cy.visit('/portal/family');
             cy.get('#portal-family-members').should('contain.text', 'Thomas Hernandez');
 
+            // Last fiscal year, the newest one the demo gifts fill (this year's list comes first).
             cy.visit('/portal/giving');
-            cy.get('#year').invoke('val').then((year) => {
+            cy.get('#history-year option').first().invoke('val').then((current) => {
+                const year = Number(current) - 1;
+                cy.get(`#history-year option[value="${year}"]`).should('exist');
                 cy.request({ url: '/portal/giving/statement', qs: { year }, encoding: 'binary' }).then(({ body, headers }) => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);
