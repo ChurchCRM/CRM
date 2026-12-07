@@ -228,9 +228,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </button>
               </div>
             </div>
-            <?php if (empty($firstWalk)): ?>
-            <script src="<?= SystemURLs::assetVersioned('/skin/v2/first-walk.min.js') ?>"></script>
-            <?php endif; ?>
             <?php endif; ?>
           </div>
 

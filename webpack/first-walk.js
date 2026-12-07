@@ -1,7 +1,27 @@
 /**
- * The welcome tour card, in the staff pages and the Member Portal, and the
- * "show the tour again" button on a profile.
+ * The welcome tour: a slide-in panel for staff (opened from the Help menu, and
+ * once per browser session while the tour runs), a card in the Member Portal,
+ * and the "show the tour again" button on a profile.
  */
+
+const CLOSED_KEY = "firstWalkClosed";
+
+function panelInstance() {
+  const el = document.getElementById("firstWalk");
+  return el?.classList.contains("offcanvas") ? window.bootstrap.Offcanvas.getOrCreateInstance(el) : null;
+}
+
+function openPanel() {
+  sessionStorage.removeItem(CLOSED_KEY);
+  panelInstance()?.show();
+}
+
+function autoOpen() {
+  const el = document.getElementById("firstWalk");
+  if (!el?.classList.contains("offcanvas")) return;
+  el.addEventListener("hidden.bs.offcanvas", () => sessionStorage.setItem(CLOSED_KEY, "1"));
+  if (!sessionStorage.getItem(CLOSED_KEY)) panelInstance().show();
+}
 
 let saving = Promise.resolve();
 
@@ -44,11 +64,20 @@ function showStep(panel, step) {
 }
 
 function end(panel, value) {
-  panel.classList.add("d-none");
+  const slideIn = panelInstance();
+  if (slideIn) slideIn.hide();
+  else panel.classList.add("d-none");
   return save(panel, value).then(
-    () => panel.remove(),
+    () => {
+      if (slideIn && panel.classList.contains("show")) {
+        panel.addEventListener("hidden.bs.offcanvas", () => panel.remove(), { once: true });
+      } else {
+        panel.remove();
+      }
+    },
     (error) => {
-      panel.classList.remove("d-none");
+      if (slideIn) slideIn.show();
+      else panel.classList.remove("d-none");
       reportFailure(panel);
       throw error;
     },
@@ -58,6 +87,12 @@ function end(panel, value) {
 document.addEventListener("click", (event) => {
   const restart = event.target.closest(".js-first-walk-restart");
   if (restart) {
+    event.preventDefault();
+    if (restart.hasAttribute("data-first-walk-open") && panelInstance()) {
+      openPanel();
+      return;
+    }
+    sessionStorage.removeItem(CLOSED_KEY);
     save(restart.closest("[data-save-url]"), "0").then(
       () => window.location.assign(restart.dataset.next),
       () => reportFailure(restart.closest("[data-save-url]")),
@@ -68,6 +103,8 @@ document.addEventListener("click", (event) => {
   const panel = event.target.closest("#firstWalk");
   if (!panel) return;
 
+  if (event.target.closest("[data-first-walk-show]")) sessionStorage.setItem(CLOSED_KEY, "1");
+
   const endButton = event.target.closest("[data-first-walk-end]");
   if (event.target.closest("[data-first-walk-next]")) {
     const step = Number(panel.dataset.step) + 1;
@@ -77,3 +114,5 @@ document.addEventListener("click", (event) => {
     end(panel, endButton.dataset.firstWalkEnd).catch(() => {});
   }
 });
+
+document.addEventListener("DOMContentLoaded", autoOpen);
