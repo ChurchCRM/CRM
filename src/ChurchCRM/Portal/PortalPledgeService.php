@@ -142,24 +142,31 @@ final class PortalPledgeService
 
     /**
      * Moves the last gift date back to the cutoff, today when none is given. A
-     * cutoff past the current last gift date keeps that date: ending never adds gifts.
+     * cutoff past the current last gift date keeps that date: ending never adds
+     * gifts. The pledge is read under its row locks, so two Ends at once apply
+     * one after the other.
      */
     public function end(int $pledgeId, ?string $date): array
     {
         $groupKey = $this->ownedGroup($pledgeId);
-        $card = $this->card($groupKey);
+        $owner = $this->ownerOf($groupKey);
         $cutoff = $date === null || $date === '' ? DateTimeUtils::getTodayDate() : $date;
-        $last = $card['end'] ?? $card['yearEnd'];
-        if (DateTimeUtils::parseIsoDate($cutoff) > $last) {
-            $cutoff = $last;
-        }
+        $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($groupKey, $owner, $cutoff): void {
+            $saved = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con));
+            $first = $saved[0];
+            $start = $first->getFirstInstallment('Y-m-d') ?? $first->getDate('Y-m-d');
+            $last = $first->getLastInstallment('Y-m-d') ?? self::fiscalYear((int) $first->getFyId())['endDate'];
+            $gifts = $this->giftCount($first, $start, $last);
+            $plan = $this->plan([
+                'funds'    => array_map(fn (Pledge $row): array => ['fund' => (int) $row->getFundId(), 'amount' => $this->amountPerGift($row, $gifts)], $saved),
+                'schedule' => (string) $first->getSchedule(),
+                'start'    => $start,
+                'end'      => DateTimeUtils::parseIsoDate($cutoff) > $last ? $last : $cutoff,
+            ]);
+            $writer->replace($groupKey, $this->writeInput($owner, $plan, $saved));
+        });
 
-        return $this->update($pledgeId, [
-            'funds'    => array_map(static fn (array $line): array => ['fund' => $line['fundId'], 'amount' => $line['amountPerGift']], $card['lines']),
-            'schedule' => $card['schedule'],
-            'start'    => $card['start'],
-            'end'      => $cutoff,
-        ]);
+        return $this->card($groupKey);
     }
 
     public function delete(int $pledgeId): void
