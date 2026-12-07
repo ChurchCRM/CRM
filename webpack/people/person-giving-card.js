@@ -4,6 +4,7 @@
  * to move this year's gifts from a family the person has left.
  */
 import { confirmAction } from "../common/confirm-action";
+import { escapeHtml } from "../utils/escape-html";
 
 const yearToDate = (rows) =>
   rows
@@ -38,10 +39,13 @@ function renderFamilyChange(card, personId) {
       button.addEventListener("click", () => {
         confirmAction(
           i18next.t("Move gifts"),
-          i18next.t("Move this year's gifts and pledges from the {{from}} family to the {{to}} family?", {
-            from: old.name,
-            to: resp.currentFamily.name,
-          }),
+          escapeHtml(
+            i18next.t("Move this year's gifts and pledges from the {{from}} family to the {{to}} family?", {
+              from: old.name,
+              to: resp.currentFamily.name,
+              interpolation: { escapeValue: false },
+            }),
+          ),
           () => {
             button.disabled = true;
             window.CRM.APIRequest({

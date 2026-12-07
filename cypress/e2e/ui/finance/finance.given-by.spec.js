@@ -130,6 +130,21 @@ describe("Treasurer records who in a family gave", () => {
             });
     });
 
+    it("shows family names as text in the move-gifts confirmation", () => {
+        cy.intercept("GET", "**/api/payments/person/44/family-change", {
+            currentFamily: { familyId: 1, name: "<i>Campbell</i>" },
+            oldFamilies: [{ familyId: 9, name: "<b>Diaz</b>", rows: 2 }],
+        });
+        cy.visit("/people/view/44");
+        cy.get("#nav-item-giving").click();
+        cy.get('[data-cy="family-change"] button').click();
+        cy.get(".bootbox-confirm .bootbox-body")
+            .should("contain", "from the <b>Diaz</b> family to the <i>Campbell</i> family")
+            .and(($body) => expect($body.find("b, i")).to.have.length(0));
+        cy.get(".bootbox-confirm .bootbox-cancel").click();
+        cy.get(".bootbox-confirm").should("not.exist");
+    });
+
     it("offers to move this year's gifts when the giver has moved to another family", () => {
         cy.visit("/PersonEditor.php");
         cy.get("#FirstName").type("Mover");
