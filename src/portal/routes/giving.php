@@ -87,7 +87,7 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     // A pledge row has no donor. Only a household adult receives the family's gifts.
     $statements = $isHousehold
-        ? GivingStatementService::families(GivingStatementService::paymentsByFamily($criteria))
+        ? GivingStatementService::families(GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD))
         : [];
     if ($statements === []) {
         $statements = [GivingStatementService::emptyStatement($family, $isHousehold ? $family->getName() : $actor->getFullName())];

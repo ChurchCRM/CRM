@@ -9,12 +9,52 @@ $discussionsUrl = $sDiscussionsUrl ?? 'https://github.com/ChurchCRM/CRM/discussi
 
 ?>
 
+<div class="row row-cards g-3 mb-3 d-none" id="communityFeedbackHeader">
+    <div class="col-6" id="communityFeedbackSelectedStat">
+        <div class="card card-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-success text-white avatar rounded-circle">
+                            <i class="fa-solid fa-clipboard-check icon"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="h2 mb-0" id="communityFeedbackSelectedCount">0</div>
+                        <div class="text-body-secondary"><?= gettext('Selected for build') ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6" id="communityFeedbackVotingStat">
+        <div class="card card-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <span class="bg-primary text-white avatar rounded-circle">
+                            <i class="fa-solid fa-comments icon"></i>
+                        </span>
+                    </div>
+                    <div class="col">
+                        <div class="h2 mb-0" id="communityFeedbackVotingCount">0</div>
+                        <div class="text-body-secondary"><?= gettext("Help us choose what's next") ?></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-3">
     <div class="col-lg-8">
         <div class="row row-cards g-3" id="communityFeedbackList"
              data-discussions-url="<?= InputUtils::escapeAttribute($discussionsUrl) ?>"
              data-count-label="<?= InputUtils::escapeAttribute(gettext('Ideas waiting for your review')) ?>"
              data-vote-label="<?= InputUtils::escapeAttribute(gettext('Review and vote')) ?>"
+             data-voting-heading="<?= InputUtils::escapeAttribute(gettext("Help us choose what's next")) ?>"
+             data-selected-heading="<?= InputUtils::escapeAttribute(gettext('Selected for build')) ?>"
+             data-see-work="<?= InputUtils::escapeAttribute(gettext('See the work')) ?>"
              data-empty="<?= InputUtils::escapeAttribute(gettext('The list could not be loaded. You can still open the ideas on GitHub.')) ?>"
              data-view-all="<?= InputUtils::escapeAttribute(gettext('View all ideas')) ?>"
              data-still="">
@@ -41,6 +81,8 @@ $discussionsUrl = $sDiscussionsUrl ?? 'https://github.com/ChurchCRM/CRM/discussi
         </div>
     </div>
 </div>
+
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/community-feedback.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

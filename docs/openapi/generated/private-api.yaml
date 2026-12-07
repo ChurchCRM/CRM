@@ -263,12 +263,140 @@ paths:
             application/json:
               schema:
                 properties:
-                  data: { type: array, items: { properties: { FormattedFY: { type: string }, Amount: { type: number }, Amount_formatted: { type: string }, Nondeductible: { type: number }, Nondeductible_formatted: { type: string }, PledgeOrPayment: { type: string }, Date: { type: string, format: date }, Fund: { type: string } }, type: object } }
+                  data: { type: array, items: { properties: { FormattedFY: { type: string }, Amount: { type: number }, Amount_formatted: { type: string }, Nondeductible: { type: number }, Nondeductible_formatted: { type: string }, PledgeOrPayment: { type: string }, Date: { type: string, format: date }, Fund: { type: string }, PersonId: { type: integer, nullable: true }, GivenBy: { description: 'Name of the person the row is credited to; empty for the family as a whole', type: string } }, type: object } }
                 type: object
         '401':
           description: Unauthorized
         '403':
           description: 'Finance role required'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/payments/person/{personId}/list':
+    get:
+      tags:
+        - Finance
+      summary: 'Pledges and payments credited to a person (Finance role required)'
+      description: 'Rows credited to the person, in whatever family they were recorded. Same fyid rules and row shape as /payments/family/{familyId}/list.'
+      parameters:
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: fyid
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Pledge/payment rows credited to the person'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Finance role required'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/payments/givers/search/{query}':
+    get:
+      tags:
+        - Finance
+      summary: 'Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)'
+      parameters:
+        -
+          name: query
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 'Families first, then people'
+          content:
+            application/json:
+              schema:
+                properties:
+                  givers: { type: array, items: { properties: { type: { type: string, enum: [family, person] }, familyId: { type: integer, nullable: true }, personId: { type: integer, nullable: true }, text: { type: string } }, type: object } }
+                type: object
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/payments/person/{personId}/family-change':
+    get:
+      tags:
+        - Finance
+      summary: "This year's gifts credited to a person that are still with a family they left (Finance role required)"
+      description: "D11: payments this calendar year and the person's own pledges this fiscal year, per old family. Empty when the person has no family now."
+      parameters:
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Old families with rows that can move'
+          content:
+            application/json:
+              schema:
+                properties:
+                  currentFamily: { type: object, nullable: true }
+                  oldFamilies: { type: array, items: { properties: { familyId: { type: integer }, name: { type: string }, rows: { type: integer } }, type: object } }
+                type: object
+        '404':
+          description: 'Person not found'
+      security:
+        -
+          ApiKeyAuth: []
+    post:
+      tags:
+        - Finance
+      summary: "Move this year's gifts credited to a person from a family they left to their current family (Finance role required)"
+      description: "D11: payments this calendar year and the person's own pledges this fiscal year. Earlier years stay with the old family. Audited."
+      parameters:
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - fromFamilyId
+                - toFamilyId
+              properties:
+                fromFamilyId:
+                  type: integer
+                toFamilyId:
+                  description: 'The current family staff confirmed'
+                  type: integer
+              type: object
+      responses:
+        '200':
+          description: 'Rows moved'
+          content:
+            application/json:
+              schema:
+                properties:
+                  moved: { type: integer }
+                type: object
+        '400':
+          description: 'The person has no family, or fromFamilyId is their current family'
+        '403':
+          description: 'Missing CSRF token on a session request'
+        '404':
+          description: 'Person not found'
+        '409':
+          description: 'The person is no longer in toFamilyId; nothing moved'
       security:
         -
           ApiKeyAuth: []
@@ -12037,7 +12165,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Per-group counts, new groups, unresolved group rows and unmatched people'
+          description: 'Per-group counts, new groups, unresolved group rows, unmatched people and skipped Teacher rows (blockedTeachers)'
         '400':
           description: 'Invalid upload token, mapping, group type or selected person'
         '401':
@@ -12076,7 +12204,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Group and membership totals and unmatched person row numbers'
+          description: 'Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)'
         '400':
           description: 'Invalid upload, mapping, type or selected person, or the preview is missing or stale'
         '401':
