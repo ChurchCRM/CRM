@@ -163,14 +163,22 @@ describe("Treasurer records who in a family gave", () => {
                             .should("eq", 409),
                     );
                     groupOf(key).should("include", { personId, familyId: 9 });
-                    cy.request({
-                        method: "POST",
-                        url: `/api/payments/person/${personId}/family-change`,
-                        body: { fromFamilyId: 9, toFamilyId: 1 },
-                        failOnStatusCode: false,
-                    })
-                        .its("status")
-                        .should("eq", 403);
+                    // Settle the session before the token-less request, with the same
+                    // page-load guard as the 409 request above: if a late response from
+                    // the still-loading person page replaces the restored session, this
+                    // request fails auth (401) instead of reaching the CSRF check that
+                    // must reject it (403).
+                    cy.sessionCsrfToken().then(() =>
+                        cy
+                            .request({
+                                method: "POST",
+                                url: `/api/payments/person/${personId}/family-change`,
+                                body: { fromFamilyId: 9, toFamilyId: 1 },
+                                failOnStatusCode: false,
+                            })
+                            .its("status")
+                            .should("eq", 403),
+                    );
 
                     cy.intercept("GET", "**/api/payments/person/*/list*").as("personGifts");
                     cy.visit(`/people/view/${personId}`);
