@@ -19,6 +19,7 @@ use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\ActiveQuery\QueryExecutor\QueryExecutionException;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -357,51 +358,76 @@ final class PortalPledgeService
         $actorId = (int) $this->actor->getId();
         $writer = new PledgeWriter($actorId);
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $result = $con->transaction(function () use ($owner, $groupKey, $write, $writer, $con, $actorId): mixed {
-            if (PledgeWriter::lockDonor($actorId, $con) !== $this->scope->familyId) {
-                throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
+        try {
+            $result = $con->transaction(fn (): mixed => $this->lockedWrite($owner, $groupKey, $write, $writer, $con, $actorId));
+        } catch (QueryExecutionException $e) {
+            if (!self::changedSinceRead($e)) {
+                throw $e;
             }
-            // Propel hands back pooled rows without reading them again; rows loaded
-            // before the locks may be stale once another request has committed.
-            PledgeTableMap::clearInstancePool();
-            PersonTableMap::clearInstancePool();
-            FamilyTableMap::clearInstancePool();
-
-            $saved = [];
-            if ($groupKey !== null) {
-                $saved = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con));
-                if ($saved === []) {
-                    throw new PortalSelfServiceException(gettext('Pledge not found'), [], 404);
-                }
-                $owner = $saved[0]->getPerId() === null ? self::OWNER_HOUSEHOLD : self::OWNER_ME;
-                $owned = $owner === self::OWNER_ME
-                    ? (int) $saved[0]->getPerId() === $actorId
-                    : (int) $saved[0]->getFamId() === $this->scope->familyId;
-                if (!$owned) {
-                    throw new PortalSelfServiceException(gettext('Only the person who made this pledge can change it.'), [], 403);
-                }
-                if (array_filter($saved, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE) !== []) {
-                    throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
-                }
-            }
-            if ($owner === self::OWNER_HOUSEHOLD) {
-                $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
-                if ($member === null || !GivingScope::holdsHeadRole($member)) {
-                    throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
-                }
-            }
-            if ($groupKey !== null) {
-                $card = $this->buildCard($groupKey, true);
-                if ($card === null || !$card['canEdit']) {
-                    throw new PortalSelfServiceException((string) ($card['readOnlyReason'] ?? gettext('Pledge not found')), [], $card === null ? 404 : 403);
-                }
-            }
-
-            return $write($writer, $con, $saved, $owner);
-        });
+            throw new PortalSelfServiceException(gettext('Your pledges just changed. Reload the page and try again.'), [], 409);
+        }
         $writer->releaseHooks();
 
         return $result;
+    }
+
+    /**
+     * MariaDB with innodb_snapshot_isolation refuses a locking read of a row another
+     * request changed after this transaction's first read; MySQL returns the new row.
+     */
+    private static function changedSinceRead(\Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && (int) ($cause->errorInfo[1] ?? 0) === 1020) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function lockedWrite(string $owner, ?string $groupKey, \Closure $write, PledgeWriter $writer, ConnectionInterface $con, int $actorId): mixed
+    {
+        if (PledgeWriter::lockDonor($actorId, $con) !== $this->scope->familyId) {
+            throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
+        }
+        // Propel hands back pooled rows without reading them again; rows loaded
+        // before the locks may be stale once another request has committed.
+        PledgeTableMap::clearInstancePool();
+        PersonTableMap::clearInstancePool();
+        FamilyTableMap::clearInstancePool();
+
+        $saved = [];
+        if ($groupKey !== null) {
+            $saved = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con));
+            if ($saved === []) {
+                throw new PortalSelfServiceException(gettext('Pledge not found'), [], 404);
+            }
+            $owner = $saved[0]->getPerId() === null ? self::OWNER_HOUSEHOLD : self::OWNER_ME;
+            $owned = $owner === self::OWNER_ME
+                ? (int) $saved[0]->getPerId() === $actorId
+                : (int) $saved[0]->getFamId() === $this->scope->familyId;
+            if (!$owned) {
+                throw new PortalSelfServiceException(gettext('Only the person who made this pledge can change it.'), [], 403);
+            }
+            if (array_filter($saved, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE) !== []) {
+                throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
+            }
+        }
+        if ($owner === self::OWNER_HOUSEHOLD) {
+            $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
+            if ($member === null || !GivingScope::holdsHeadRole($member)) {
+                throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
+            }
+        }
+        if ($groupKey !== null) {
+            $card = $this->buildCard($groupKey, true);
+            if ($card === null || !$card['canEdit']) {
+                throw new PortalSelfServiceException((string) ($card['readOnlyReason'] ?? gettext('Pledge not found')), [], $card === null ? 404 : 403);
+            }
+        }
+
+        return $write($writer, $con, $saved, $owner);
     }
 
     /**

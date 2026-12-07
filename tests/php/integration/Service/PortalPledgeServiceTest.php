@@ -52,6 +52,11 @@ try {
         return Assert::exception($write, PortalSelfServiceException::class);
     };
 
+    // MariaDB with snapshot isolation refuses a write whose rows changed after its first read (409);
+    // MySQL reads the new rows under the locks and refuses for what it finds there.
+    $snapshotIsolation = strcasecmp((string) ($db->query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'")->fetch(PDO::FETCH_NUM)[1] ?? 'OFF'), 'ON') === 0;
+    $changed = static fn (int $status): int => $snapshotIsolation ? 409 : $status;
+
     $fy = FiscalYearUtils::getFiscalYearDatesById(FiscalYearUtils::getCurrentFiscalYearId());
     $month = static fn (int $months): string => (new DateTimeImmutable($fy['startDate']))->modify("+$months months")->format('Y-m-d');
     $monthly = static fn (int $fund, float $amount, ?string $end): array => [
@@ -128,7 +133,7 @@ try {
     $con->beginTransaction();
     PledgeQuery::create()->count($con);
     $db->exec("UPDATE pledge_plg SET plg_PerID = 201, plg_FamID = 20 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
-    Assert::same(403, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
+    Assert::same($changed(403), $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
     $con->rollBack();
     Assert::same(404, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
     Propel::disableInstancePooling();
@@ -203,7 +208,7 @@ try {
     $con->beginTransaction();
     PledgeQuery::create()->count($con);
     $insert("(20, 102, $nextFy, '$nextYear', 8, 'Once', 'Pledge', 2, 0, 'office-sibling')");
-    Assert::same(403, $refusal(fn () => $portal(102)->end($spare['id'], $nextYear))->getStatus());
+    Assert::same($changed(403), $refusal(fn () => $portal(102)->end($spare['id'], $nextYear))->getStatus());
     $con->rollBack();
     $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'office-sibling'");
     $con->beginTransaction();
