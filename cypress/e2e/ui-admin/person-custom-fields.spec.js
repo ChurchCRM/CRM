@@ -33,6 +33,13 @@ describe("Person Custom Fields", () => {
         });
     });
 
+    it("shows readable permission labels in the Security Option dropdown", () => {
+        cy.get('select[name="newFieldSec"] option[value="1"]').should("have.text", "All Users");
+        cy.get('select[name="newFieldSec"] option[value="2"]').should("have.text", "Administrator");
+        cy.get('select[name="newFieldSec"] option[value="9"]').should("have.text", "Notes");
+        cy.get('select[name="newFieldSec"]').should("not.contain", "bAll").and("not.contain", "bNotes");
+    });
+
     it("loads from People Settings", () => {
         cy.visit("/admin/people");
         cy.get('#memberPortalStatus ~ .row a[href$="/admin/people/custom-fields"]').click();
@@ -101,6 +108,14 @@ describe("Family Custom Fields", () => {
         cy.get("body").should("not.contain", "Fatal error");
         cy.get("body").should("not.contain", "TypeError");
         cy.get("body").should("not.contain", "BadMethodCallException");
+    });
+
+    it("shows readable permission labels in the Security Option dropdown", () => {
+        cy.visit("FamilyCustomFieldsEditor.php");
+        cy.get('select[name="newFieldSec"] option[value="1"]').should("have.text", "All Users");
+        cy.get('select[name="newFieldSec"] option[value="2"]').should("have.text", "Administrator");
+        cy.get('select[name="newFieldSec"] option[value="9"]').should("have.text", "Notes");
+        cy.get('select[name="newFieldSec"]').should("not.contain", "bAll").and("not.contain", "bNotes");
     });
 
     it("should save existing family custom fields without crashing", () => {

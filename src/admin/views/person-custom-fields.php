@@ -6,10 +6,22 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
+$securityLabels = [
+    'bAll' => gettext('All Users'),
+    'bAdmin' => gettext('Administrator'),
+    'bAddRecords' => gettext('Add Records'),
+    'bEditRecords' => gettext('Edit Records'),
+    'bDeleteRecords' => gettext('Delete Records'),
+    'bManageGroups' => gettext('Manage Groups and Roles'),
+    'bFinance' => gettext('Manage Donations and Finance'),
+    'bNotes' => gettext('Notes'),
+    'bAddEvent' => gettext('Manage Events'),
+];
 $defaultSecurity = (int) array_search('bAll', $securityOptions, true);
-$securitySelect = static function (int $selected) use ($securityOptions): void {
+$securitySelect = static function (int $selected) use ($securityOptions, $securityLabels): void {
     foreach ($securityOptions as $optionId => $optionName) {
-        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($optionName) . '</option>';
+        $label = $securityLabels[$optionName] ?? $optionName;
+        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
     }
 };
 ?>
