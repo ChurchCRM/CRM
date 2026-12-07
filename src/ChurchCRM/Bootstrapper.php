@@ -7,6 +7,7 @@ use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\LocaleService;
@@ -556,8 +557,14 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // The schema's GUID default is only a portable fallback; give the seeded admin a CSPRNG GUID.
-            $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([Uuid::uuid4()->toString()]);
+            // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
+            $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+            if ($adminPassword !== false && mb_trim($adminPassword) !== '' && $adminPassword !== 'changeme') {
+                $admin = UserQuery::create()->findPk(1, $connection);
+                $admin->updatePassword($adminPassword);
+                $admin->setNeedPasswordChange(false);
+                $admin->save($connection);
+            }
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);

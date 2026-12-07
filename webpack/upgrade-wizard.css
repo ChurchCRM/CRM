@@ -1,7 +1,6 @@
 .bs-stepper {
   background: transparent;
 }
-
 .bs-stepper .bs-stepper-header {
   padding: 1.5rem 1rem;
   background: var(--tblr-bg-surface-secondary);
@@ -10,12 +9,10 @@
   justify-content: space-between;
   align-items: center;
 }
-
 .bs-stepper .step {
   flex: 1;
   text-align: center;
 }
-
 .bs-stepper .step-trigger {
   padding: 0;
   background: transparent;
@@ -28,11 +25,9 @@
   align-items: center;
   transition: opacity 0.2s;
 }
-
 .bs-stepper .step-trigger:focus {
   box-shadow: none;
 }
-
 .bs-stepper .bs-stepper-circle {
   width: 3rem;
   height: 3rem;
@@ -47,14 +42,37 @@
   margin-bottom: 0.375rem;
   transition: all 0.2s;
 }
-
+.bs-stepper .warning-step .bs-stepper-circle {
+  background: var(--tblr-warning);
+  border-color: var(--tblr-warning);
+  color: #fff;
+}
+.bs-stepper .ok-step .bs-stepper-circle {
+  background: var(--tblr-success);
+  border-color: var(--tblr-success);
+  color: #fff;
+}
 .bs-stepper .step.active .bs-stepper-circle {
   background: var(--tblr-primary);
   border-color: var(--tblr-primary);
   color: #fff;
   box-shadow: 0 0 0 3px rgba(var(--tblr-primary-rgb), 0.15);
 }
-
+.bs-stepper .warning-step.active .bs-stepper-circle {
+  background: var(--tblr-warning);
+  border-color: var(--tblr-warning);
+  box-shadow: 0 0 0 3px rgba(var(--tblr-warning-rgb), 0.2);
+}
+.bs-stepper .ok-step.active .bs-stepper-circle {
+  background: var(--tblr-success);
+  border-color: var(--tblr-success);
+  box-shadow: 0 0 0 3px rgba(var(--tblr-success-rgb), 0.2);
+}
+.bs-stepper .step.completed .bs-stepper-circle {
+  background: var(--tblr-success);
+  border-color: var(--tblr-success);
+  color: #fff;
+}
 .bs-stepper .step .bs-stepper-label {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -62,12 +80,29 @@
   display: block;
   transition: color 0.2s;
 }
-
+.bs-stepper .warning-step .bs-stepper-label {
+  color: var(--tblr-warning);
+  font-weight: 600;
+}
+.bs-stepper .ok-step .bs-stepper-label {
+  color: var(--tblr-success);
+  font-weight: 600;
+}
 .bs-stepper .step.active .bs-stepper-label {
   color: var(--tblr-primary);
   font-weight: 600;
 }
-
+.bs-stepper .warning-step.active .bs-stepper-label {
+  color: var(--tblr-warning);
+  font-weight: 600;
+}
+.bs-stepper .ok-step.active .bs-stepper-label {
+  color: var(--tblr-success);
+  font-weight: 600;
+}
+.bs-stepper .step.completed .bs-stepper-label {
+  color: var(--tblr-success);
+}
 .bs-stepper .line {
   flex: 1;
   background-color: var(--tblr-border-color);
@@ -76,52 +111,6 @@
   margin: 0 0.75rem;
   align-self: flex-start;
   margin-top: 1.5rem;
-}
-
-.bs-stepper .warning-step .bs-stepper-circle {
-  background: var(--tblr-warning);
-  border-color: var(--tblr-warning);
-  color: #fff;
-}
-
-.bs-stepper .warning-step.active .bs-stepper-circle {
-  background: var(--tblr-warning);
-  border-color: var(--tblr-warning);
-  box-shadow: 0 0 0 3px rgba(var(--tblr-warning-rgb), 0.2);
-}
-
-.bs-stepper .warning-step .bs-stepper-label,
-.bs-stepper .warning-step.active .bs-stepper-label {
-  color: var(--tblr-warning);
-  font-weight: 600;
-}
-
-.bs-stepper .ok-step .bs-stepper-circle {
-  background: var(--tblr-success);
-  border-color: var(--tblr-success);
-  color: #fff;
-}
-
-.bs-stepper .ok-step.active .bs-stepper-circle {
-  background: var(--tblr-success);
-  border-color: var(--tblr-success);
-  box-shadow: 0 0 0 3px rgba(var(--tblr-success-rgb), 0.2);
-}
-
-.bs-stepper .ok-step .bs-stepper-label,
-.bs-stepper .ok-step.active .bs-stepper-label {
-  color: var(--tblr-success);
-  font-weight: 600;
-}
-
-.bs-stepper .step.completed .bs-stepper-circle {
-  background: var(--tblr-success);
-  border-color: var(--tblr-success);
-  color: #fff;
-}
-
-.bs-stepper .step.completed .bs-stepper-label {
-  color: var(--tblr-success);
 }
 
 .bs-stepper-content {
