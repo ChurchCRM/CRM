@@ -393,11 +393,21 @@ class Photo
             unlink($this->photoURI);
         }
 
-        // A half-migrated install can hold the photo under both names
-        foreach ($this->getBaseNames() as $photoBase) {
-            foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $ext) {
-                if (is_file($photoBase . '.' . $ext)) {
-                    unlink($photoBase . '.' . $ext);
+        // A half-migrated install can hold the photo under both names, including mixed-case extensions
+        $dir = SystemURLs::getImagesRoot() . '/' . $this->photoType;
+        $stems = $this->guid !== null ? [$this->guid, (string) $this->id] : [(string) $this->id];
+        if (is_dir($dir)) {
+            foreach (scandir($dir) ?: [] as $entry) {
+                if ($entry === '.' || $entry === '..') {
+                    continue;
+                }
+                $stem = pathinfo($entry, PATHINFO_FILENAME);
+                $ext = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
+                if (in_array($stem, $stems, true) && in_array($ext, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+                    $candidate = $dir . '/' . $entry;
+                    if (is_file($candidate)) {
+                        unlink($candidate);
+                    }
                 }
             }
         }

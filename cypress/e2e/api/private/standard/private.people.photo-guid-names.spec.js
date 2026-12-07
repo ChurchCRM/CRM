@@ -97,4 +97,18 @@ describe("API Private Photo - GUID file names", () => {
         cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
         cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/photo`, null, 404);
     });
+
+    it("deletes mixed-case legacy record-number photo files along with the GUID photo", () => {
+        upload("person", LEGACY_PERSON);
+        cy.writeFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.JPG`, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
+        cy.writeFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.Png`, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
+        remove("person", LEGACY_PERSON);
+
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("not.exist");
+        });
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.JPG`, null).should("not.exist");
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.Png`, null).should("not.exist");
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/photo`, null, 404);
+    });
 });
