@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:16+0000\n"
+"POT-Creation-Date: 2026-12-07 20:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -62,6 +62,10 @@ msgid "%1$s as %2$s"
 msgstr ""
 
 #, php-format
+msgid "%1$s by %2$s"
+msgstr ""
+
+#, php-format
 msgid "%1$s cannot serve and has proposed %2$s as a substitute."
 msgstr ""
 
@@ -98,6 +102,10 @@ msgid "%1$s of the %2$s family"
 msgstr ""
 
 #, php-format
+msgid "%1$s pledged, %2$s given"
+msgstr ""
+
+#, php-format
 msgid "%1$s stays a Sunday School class while its teachers are managed in Ministries → %2$s → %3$s. Unlink it from the team first."
 msgstr ""
 
@@ -122,6 +130,10 @@ msgid "%1$s: %2$d deposit is still open. Close it so every gift is final before 
 msgid_plural "%1$s: %2$d deposits are still open. Close them so every gift is final before statements go out."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s: %2$s removed"
+msgstr ""
 
 #, php-format
 msgid "%1$s: Max is %2$d but %3$d default volunteers are chosen. Remove one or raise Max."
@@ -383,6 +395,10 @@ msgstr ""
 
 #, php-format
 msgid "%s has no upcoming meetings on the calendar. A schedule follows events that already exist: add the class's meetings first, with New recurring event on the ministry's Calendar tab."
+msgstr ""
+
+#, php-format
+msgid "%s household"
 msgstr ""
 
 #, php-format
@@ -1239,6 +1255,9 @@ msgstr ""
 msgid "Add a passkey only on your own phone or computer, never on a shared or public one."
 msgstr ""
 
+msgid "Add a pledge"
+msgstr ""
+
 msgid "Add a position first, then come back and say how many of them are needed."
 msgstr ""
 
@@ -1255,6 +1274,9 @@ msgid "Add an extra layer of security to your account"
 msgstr ""
 
 msgid "Add and edit events"
+msgstr ""
+
+msgid "Add another fund"
 msgstr ""
 
 msgid "Add any additional notes about this deposit"
@@ -1792,6 +1814,9 @@ msgid "Amount offset, left"
 msgstr ""
 
 msgid "Amount paid: ________________"
+msgstr ""
+
+msgid "Amount per gift"
 msgstr ""
 
 msgid "Amount per installment"
@@ -4397,6 +4422,9 @@ msgstr ""
 msgid "Contact the church office to change this pledge"
 msgstr ""
 
+msgid "Contact the church office to make a pledge."
+msgstr ""
+
 msgid "Content Security Policy"
 msgstr ""
 
@@ -5328,6 +5356,9 @@ msgid "Delete this paddle number?"
 msgstr ""
 
 msgid "Delete this person?"
+msgstr ""
+
+msgid "Delete this pledge?"
 msgstr ""
 
 msgid "Delete those events"
@@ -6281,16 +6312,28 @@ msgstr ""
 msgid "Encryption to use: SSL (usually port 465) or TLS (usually port 587)"
 msgstr ""
 
+msgid "End"
+msgstr ""
+
 msgid "End Date"
 msgstr ""
 
 msgid "End Time"
 msgstr ""
 
+msgid "End date (optional)"
+msgstr ""
+
 msgid "End date must be on or after the start date"
 msgstr ""
 
 msgid "End every Member Portal session of this person and forget their remembered devices? Their passkeys stay, so they can sign in again."
+msgstr ""
+
+msgid "End pledge"
+msgstr ""
+
+msgid "End this pledge"
 msgstr ""
 
 msgid "End time must be after start time."
@@ -8188,6 +8231,9 @@ msgstr ""
 msgid "Funds Created"
 msgstr ""
 
+msgid "Funds and amount per gift"
+msgstr ""
+
 msgid "Funds in this category will become uncategorized. The funds themselves are not deleted."
 msgstr ""
 
@@ -8381,6 +8427,9 @@ msgstr ""
 msgid "Gift Designation"
 msgstr ""
 
+msgid "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports."
+msgstr ""
+
 msgid "Gifts and pledges from this year are still with the {{family}} family: {{total}}"
 msgstr ""
 
@@ -8420,6 +8469,9 @@ msgstr ""
 msgid "Give the team a name"
 msgstr ""
 
+msgid "Given"
+msgstr ""
+
 msgid "Given by"
 msgstr ""
 
@@ -8431,13 +8483,25 @@ msgstr ""
 msgid "Given by %s"
 msgstr ""
 
+msgid "Given by changed"
+msgstr ""
+
 msgid "Given to"
 msgstr ""
 
 msgid "Given to Everyone"
 msgstr ""
 
+msgid "Given toward this pledge"
+msgstr ""
+
 msgid "Given, but not in effect"
+msgstr ""
+
+msgid "Giver deleted"
+msgstr ""
+
+msgid "Giving"
 msgstr ""
 
 msgid "Giving History"
@@ -8455,7 +8519,13 @@ msgstr ""
 msgid "Giving Statements"
 msgstr ""
 
+msgid "Giving by Person"
+msgstr ""
+
 msgid "Giving history and pledges"
+msgstr ""
+
+msgid "Giving is not available in the Member Portal."
 msgstr ""
 
 msgid "Giving is recorded by family, not individual. Enable this only when your bylaws allow a family payment to satisfy this criterion. This does not prove that each person donated. The window includes the selected fiscal year and ends no later than the review date."
@@ -8916,6 +8986,9 @@ msgstr ""
 msgid "Hide deceased members from the printed directory and CSV exports."
 msgstr ""
 
+msgid "Hide gifts"
+msgstr ""
+
 msgid "Hide newsletter subscriptions in the Family Editor."
 msgstr ""
 
@@ -8939,6 +9012,9 @@ msgid "Hindi - India"
 msgstr ""
 
 msgid "Historical envelope changes are unsupported."
+msgstr ""
+
+msgid "History"
 msgstr ""
 
 msgid "Hit Rate"
@@ -11023,6 +11099,9 @@ msgstr ""
 msgid "Mayotte"
 msgstr ""
 
+msgid "Me"
+msgstr ""
+
 msgid "Meetings of {{name}}"
 msgstr ""
 
@@ -11503,8 +11582,14 @@ msgstr ""
 msgid "Moved to a spouse"
 msgstr ""
 
+msgid "Moved to the giver's new family"
+msgstr ""
+
 #, php-format
 msgid "Moved up: %d"
+msgstr ""
+
+msgid "Moved with a family merge"
 msgstr ""
 
 msgid "Moving from another ChurchCRM server? Restore a backup made there. This replaces everything on this install."
@@ -11560,6 +11645,9 @@ msgid "My Family"
 msgstr ""
 
 msgid "My Giving"
+msgstr ""
+
+msgid "My Pledges"
 msgstr ""
 
 msgid "My Teams"
@@ -12062,6 +12150,9 @@ msgstr ""
 msgid "No families with an email address were found. Nothing was sent."
 msgstr ""
 
+msgid "No family"
+msgstr ""
+
 #, php-format
 msgid "No family matches these filters for %s."
 msgstr ""
@@ -12082,6 +12173,9 @@ msgid "No format"
 msgstr ""
 
 msgid "No funds have been added yet. Use the form above to add the first fund."
+msgstr ""
+
+msgid "No gifts recorded toward this pledge yet."
 msgstr ""
 
 msgid "No giver chosen: this gift will be anonymous."
@@ -12256,6 +12350,9 @@ msgid "No pledges found for the selected fiscal year"
 msgstr ""
 
 msgid "No pledges were found for these fiscal years."
+msgstr ""
+
+msgid "No pledges yet."
 msgstr ""
 
 msgid "No positions yet"
@@ -12700,6 +12797,12 @@ msgid "Nothing else moved."
 msgstr ""
 
 msgid "Nothing had changed, so nothing was saved."
+msgstr ""
+
+msgid "Nothing has been given toward it yet. This cannot be undone."
+msgstr ""
+
+msgid "Nothing is credited to a person in this fiscal year."
 msgstr ""
 
 msgid "Nothing is on the calendar for this period."
@@ -13288,6 +13391,9 @@ msgstr ""
 msgid "Other Settings"
 msgstr ""
 
+msgid "Our household"
+msgstr ""
+
 msgid "Output Method"
 msgstr ""
 
@@ -13708,6 +13814,9 @@ msgid "People with this email: %s"
 msgstr ""
 
 msgid "People with wedding anniversaries in a particular month"
+msgstr ""
+
+msgid "Per gift"
 msgstr ""
 
 msgid "Percentage"
@@ -14157,10 +14266,29 @@ msgstr ""
 msgid "Pledge Summary By Family"
 msgstr ""
 
+#, php-format
+msgid "Pledge again for %s"
+msgstr ""
+
+msgid "Pledge as"
+msgstr ""
+
+msgid "Pledge deleted"
+msgstr ""
+
+msgid "Pledge ended"
+msgstr ""
+
+msgid "Pledge for the household"
+msgstr ""
+
 msgid "Pledge group not found"
 msgstr ""
 
 msgid "Pledge not found"
+msgstr ""
+
+msgid "Pledge saved"
 msgstr ""
 
 msgid "Pledged"
@@ -14179,6 +14307,15 @@ msgid "Pledges"
 msgstr ""
 
 msgid "Pledges & Payments"
+msgstr ""
+
+msgid "Pledges cannot be changed while you are signed in as another person."
+msgstr ""
+
+msgid "Pledges this year"
+msgstr ""
+
+msgid "Pledges you make are also visible to your head of household."
 msgstr ""
 
 msgid "Plugin Development"
@@ -14766,6 +14903,9 @@ msgstr ""
 msgid "Record multiple fundraiser drawing winners at once"
 msgstr ""
 
+msgid "Record my pledges"
+msgstr ""
+
 msgid "Record new pledges and payments"
 msgstr ""
 
@@ -14782,6 +14922,9 @@ msgid "Record type"
 msgstr ""
 
 msgid "Record: they declined"
+msgstr ""
+
+msgid "Recorded"
 msgstr ""
 
 #, php-format
@@ -15976,10 +16119,16 @@ msgstr ""
 msgid "See the people the church lists in its directory, with the details the church chooses to share."
 msgstr ""
 
+msgid "See the pledges and gifts recorded to the whole family, and pledge for it."
+msgstr ""
+
 msgid "See the whole calendar"
 msgstr ""
 
 msgid "See the work"
+msgstr ""
+
+msgid "See their pledges and the gifts toward them, and record, change or end a pledge."
 msgstr ""
 
 msgid "See their volunteer schedule, sign up for open places and ask for a substitute."
@@ -16556,6 +16705,12 @@ msgstr ""
 msgid "Show all"
 msgstr ""
 
+msgid "Show gifts"
+msgstr ""
+
+msgid "Show giving"
+msgstr ""
+
 msgid "Show in Member Portal"
 msgstr ""
 
@@ -16578,6 +16733,12 @@ msgid "Show or hide this member"
 msgstr ""
 
 msgid "Show past events"
+msgstr ""
+
+msgid "Show pledges on the Giving page, where members record and follow them. Needs the Finance module."
+msgstr ""
+
+msgid "Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module."
 msgstr ""
 
 msgid "Show the Directory page in the Member Portal to the classifications chosen below."
@@ -16953,6 +17114,9 @@ msgid "Something needs changing"
 msgstr ""
 
 msgid "Something went wrong"
+msgstr ""
+
+msgid "Something went wrong. Please try again."
 msgstr ""
 
 msgid "Sorry, we are unable to process your request at this point in time."
@@ -21170,6 +21334,12 @@ msgstr ""
 msgid "What does this find?"
 msgstr ""
 
+msgid "What each person pledged and gave, by fund, for a fiscal year."
+msgstr ""
+
+msgid "What each person pledged and gave, by fund: top contributors and pledge progress per person."
+msgstr ""
+
 msgid "What happens next?"
 msgstr ""
 
@@ -21211,6 +21381,9 @@ msgid "What we are building comes first. Ideas that still need a vote are under 
 msgstr ""
 
 msgid "What went wrong? What did you expect to happen?"
+msgstr ""
+
+msgid "What you have given stays. The pledge shrinks to the gifts scheduled up to the end date."
 msgstr ""
 
 msgid "What you want to say"
@@ -21480,7 +21653,7 @@ msgid "You"
 msgstr ""
 
 #, php-format
-msgid "You already have a pledge for %s this year. Edit that pledge instead."
+msgid "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead."
 msgstr ""
 
 msgid "You are about to delete the profile photo. This cannot be undone."
@@ -21859,6 +22032,9 @@ msgid "Your photo has been saved."
 msgstr ""
 
 msgid "Your pledges just changed. Reload the page and try again."
+msgstr ""
+
+msgid "Your pledges: what you plan to give, and what you have given toward it."
 msgstr ""
 
 msgid "Your previous session timed out. Log in again."
@@ -22545,6 +22721,9 @@ msgctxt "other"
 msgid "{{failed}} of {{count}} occurrences could not be deleted"
 msgstr ""
 
+msgid "{{given}} of {{pledged}} given"
+msgstr ""
+
 msgid "{{hours}}h {{mins}}m left"
 msgstr ""
 
@@ -22690,6 +22869,9 @@ msgid "{{title}} ({{count}} upcoming)"
 msgstr ""
 
 msgid "{{title}} on {{date}} created. Staff it now?"
+msgstr ""
+
+msgid "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}"
 msgstr ""
 
 msgid "{{type}} events (no event chosen yet)"
