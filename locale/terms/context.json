@@ -1,6 +1,6 @@
 {
   "A fund allocation does not belong to this payment.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:161"
+    "src/ChurchCRM/Service/PledgeWriter.php:202"
   ],
   "Ask us for help getting your files on Discord.": [
     "src/admin/views/import-source-guide.php:62"
@@ -20,13 +20,14 @@
     "src/admin/views/finance-import.php:128"
   ],
   "Choose who made this pledge.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:272"
+    "src/ChurchCRM/Service/GivingAttributionService.php:59",
+    "src/ChurchCRM/Service/PledgeWriter.php:313"
   ],
   "Delete Preset": [
     "webpack/report-presets.ts:208"
   ],
   "Each amount must be between %s and %s.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:259"
+    "src/ChurchCRM/Service/PledgeWriter.php:300"
   ],
   "Enter a preset name of up to 100 characters.": [
     "src/ChurchCRM/Service/ReportPresetService.php:67"
@@ -62,8 +63,8 @@
     "src/admin/views/import-source-guide.php:9"
   ],
   "Invalid Date": [
-    "src/ChurchCRM/Service/FinancialService.php:254",
-    "src/ChurchCRM/Service/PledgeWriter.php:248"
+    "src/ChurchCRM/Service/FinancialService.php:258",
+    "src/ChurchCRM/Service/PledgeWriter.php:289"
   ],
   "Invalid value for %s.": [
     "src/ChurchCRM/Service/ReportPresetService.php:107",
@@ -81,8 +82,8 @@
     "src/admin/views/restore.php:64"
   ],
   "Must select a valid fund": [
-    "src/ChurchCRM/Service/FinancialService.php:290",
-    "src/ChurchCRM/Service/PledgeWriter.php:255"
+    "src/ChurchCRM/Service/FinancialService.php:294",
+    "src/ChurchCRM/Service/PledgeWriter.php:296"
   ],
   "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": [
     "src/admin/views/import-source-guide.php:20"
@@ -137,8 +138,21 @@
   "Spreadsheet or Other System": [
     "src/ChurchCRM/Service/ImportSourceProfiles.php:24"
   ],
+  "The person giving is not in that family.": [
+    "src/ChurchCRM/Service/GivingAttributionService.php:183",
+    "src/ChurchCRM/Service/PledgeWriter.php:334"
+  ],
   "There are no report options to save.": [
     "src/ChurchCRM/Service/ReportPresetService.php:110"
+  ],
+  "This gift is credited to a person. Change who gave it to move it to another family.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:354"
+  ],
+  "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": [
+    "src/ChurchCRM/Service/GivingAttributionService.php:151"
+  ],
+  "This person just moved to another family. Try again.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:92"
   ],
   "This preset uses options that are no longer available.": [
     "webpack/report-presets.ts:184"
