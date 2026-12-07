@@ -2,12 +2,12 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
-use Propel\Runtime\ActiveQuery\Criteria;
-use Ramsey\Uuid\Uuid;
 
 /**
  * Photo class handles uploaded photos for Person and Family entities.
@@ -115,9 +115,8 @@ class Photo
     }
 
     /**
-     * Create this record's GUID on the fly and store it. The write only lands while the
-     * stored GUID is still empty, so two requests touching the same record at once cannot
-     * mint two GUIDs: the request that loses the race reads back the winner's GUID.
+     * Create this record's GUID on the fly and store it. When two requests race, the one
+     * that loses reads back the winner's GUID.
      *
      * @return string|null the record's GUID, or null when none could be stored (a schema
      *                     from before the GUID columns, or a record that does not exist)
@@ -127,24 +126,17 @@ class Photo
         if ($this->guid !== null) {
             return $this->guid;
         }
-        $query = match ($this->photoType) {
-            'Person' => static fn () => PersonQuery::create(),
-            'Family' => static fn () => FamilyQuery::create(),
-            default => null,
-        };
-        if ($query === null) {
-            return null;
-        }
-
-        $guid = Uuid::uuid4()->toString();
         try {
-            $stored = $query()->filterById($this->id)->filterByGuid(null, Criteria::ISNULL)->update(['Guid' => $guid]) === 1
-                || $query()->filterById($this->id)->filterByGuid('')->update(['Guid' => $guid]) === 1;
+            $stored = match ($this->photoType) {
+                'Person' => Person::storeGuidIfMissing($this->id),
+                'Family' => Family::storeGuidIfMissing($this->id),
+                default => null,
+            };
         } catch (\Throwable $e) {
             return null;
         }
 
-        $this->guid = $stored ? $guid : self::lookUpGuid($this->photoType, $this->id);
+        $this->guid = $stored ?? self::lookUpGuid($this->photoType, $this->id);
 
         return $this->guid;
     }

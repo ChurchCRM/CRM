@@ -19,6 +19,42 @@ trait HasRecordGuid
         return parent::preInsert($con);
     }
 
+    /**
+     * Stores a new GUID on a record that has none. The write lands only while the stored
+     * GUID is still NULL, so two requests cannot mint two GUIDs for one record.
+     *
+     * @return string|null the GUID just stored, or null when the record already had one
+     *                     (or does not exist)
+     */
+    public static function storeGuidIfMissing(int $id, ?ConnectionInterface $con = null): ?string
+    {
+        $queryClass = static::class . 'Query';
+        $guid = Uuid::uuid4()->toString();
+        $stored = $queryClass::create()
+            ->filterById($id)
+            ->filterByGuid(null, Criteria::ISNULL)
+            ->update(['Guid' => $guid], $con);
+
+        return $stored === 1 ? $guid : null;
+    }
+
+    /**
+     * Saving an existing record that predates the GUID columns gives it one, photo or not.
+     * Called from the model's postUpdate().
+     */
+    protected function assignMissingGuid(?ConnectionInterface $con): void
+    {
+        try {
+            $guid = static::storeGuidIfMissing((int) $this->getId(), $con);
+        } catch (\Throwable $e) {
+            // A schema from before the GUID columns (mid-upgrade) saves without one.
+            return;
+        }
+        if ($guid !== null) {
+            $this->rememberPhotoGuid($guid);
+        }
+    }
+
     public function getGuid(?ConnectionInterface $con = null): ?string
     {
         // Array exports leave the GUID lazy, including on older upgrade schemas.

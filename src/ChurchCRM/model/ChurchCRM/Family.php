@@ -428,6 +428,8 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function postUpdate(?ConnectionInterface $con = null): void
     {
+        $this->assignMissingGuid($con);
+
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
             $this->createTimeLineNote('edit');
         }
