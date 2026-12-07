@@ -465,10 +465,6 @@
       "duration": 6000
     },
     {
-      "spec": "cypress/e2e/api/private/standard/private.geocoder.normalize.spec.js",
-      "duration": 8000
-    },
-    {
       "spec": "cypress/e2e/api/private/standard/private.geocoder.providers.spec.js",
       "duration": 9000
     },

@@ -59,6 +59,10 @@ $isOnboarding = $isOnboarding ?? false;
     </div>
     <form id="restoredatabase" action="<?= SystemURLs::getRootPath() ?>/admin/api/database/restore" method="POST" enctype="multipart/form-data">
         <div class="card-body">
+            <div class="alert alert-warning" id="photoRestoreWarning">
+                <p class="mb-1"><?= gettext('To restore member photos, use a full backup (.tar.gz) that includes the database and photo files.') ?></p>
+                <p class="mb-0"><?= gettext('Member photos will no longer appear if you restore a SQL-only backup made before ChurchCRM changed how it names photo files.') ?></p>
+            </div>
             <!-- File Upload Area -->
             <div class="mb-3">
                 <label class="form-label required"><?= gettext('Select Backup File') ?></label>

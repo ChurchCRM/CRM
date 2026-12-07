@@ -17,7 +17,22 @@ describe("People Cleanup links", () => {
         it(`shows the cleanup tools available to ${persona}`, () => {
             cy.setupPersonaSession(persona);
             cy.visit("/people/dashboard");
-            cy.get('.page-header a[href$="/people/reports"]').click();
+            // The first-walk Quick tour (#firstWalk) auto-opens on
+            // DOMContentLoaded for a persona who has not finished it, and
+            // its offcanvas header covers the page-header Reports link:
+            // master run 47837706006 timed out clicking that link for
+            // email-only-staff because the open tour panel covered it.
+            // This suite is about the cleanup links, not the tour, so
+            // dismiss the panel when it opened and wait for it to finish
+            // hiding before clicking (settle-before-interact).
+            cy.get("body").then(($body) => {
+                const $panel = $body.find("#firstWalk");
+                if ($panel.length && ($panel.hasClass("show") || $panel.hasClass("showing"))) {
+                    cy.get("#firstWalk .btn-close").click();
+                    cy.get("#firstWalk").should("not.have.class", "show").and("not.have.class", "showing");
+                }
+            });
+            cy.get('.page-header a[href$="/people/reports"]').should("be.visible").click();
             cy.get("#peopleReports").should("be.visible");
             cy.get("#peopleCleanup").should(allowed.length ? "be.visible" : "not.exist");
 

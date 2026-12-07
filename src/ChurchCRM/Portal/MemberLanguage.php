@@ -55,7 +55,7 @@ final class MemberLanguage
     /** The person's language, or the church's when they chose none. */
     public static function localeFor(int $personId): string
     {
-        return self::chosenBy($personId) ?? self::churchLocale();
+        return self::chosenBy($personId) ?? Bootstrapper::churchLocale();
     }
 
     /** The person's own choice, while this installation still ships it. */
@@ -64,11 +64,6 @@ final class MemberLanguage
         $stored = self::storedFor($personId);
 
         return $stored !== null && $stored !== '' && self::isAvailable($stored) ? $stored : null;
-    }
-
-    public static function churchLocale(): string
-    {
-        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
     }
 
     public static function isAvailable(string $locale): bool
@@ -120,7 +115,7 @@ final class MemberLanguage
 
         return [
             'selected' => self::chosenBy($personId) ?? '',
-            'churchName' => $names[self::churchLocale()] ?? self::churchLocale(),
+            'churchName' => $names[Bootstrapper::churchLocale()] ?? Bootstrapper::churchLocale(),
             'choices' => $choices,
         ];
     }
@@ -129,12 +124,6 @@ final class MemberLanguage
     public static function inLanguageOf(int $personId, callable $work): mixed
     {
         return Bootstrapper::inLocale(self::localeFor($personId), $work);
-    }
-
-    /** Builds text for the church office in the church's language. */
-    public static function inChurchLanguage(callable $work): mixed
-    {
-        return Bootstrapper::inLocale(self::churchLocale(), $work);
     }
 
     /** What the person chose, whether or not this installation still ships it. */

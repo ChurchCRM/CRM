@@ -5,6 +5,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\Service\FinanceImportCsv;
 use ChurchCRM\Service\FinanceImportService;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
@@ -62,39 +63,54 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft = ['step' => 2, 'mode' => $mode, 'id' => bin2hex(random_bytes(16))];
                         break;
                     case 2:
+                        $previousSource = ImportSourceProfiles::resolve($draft['source'] ?? null);
+                        $source = ImportSourceProfiles::resolve($body['source'] ?? $previousSource);
                         $file = $request->getUploadedFiles()['csv'] ?? null;
-                        if (($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv'])) {
-                            $draft['step'] = 3;
-                            break;
+                        $reuseFile = ($file === null || $file->getError() === UPLOAD_ERR_NO_FILE) && isset($draft['csv']);
+                        if (!$reuseFile) {
+                            if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
+                                throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                            }
+                            $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
                         }
-                        if ($file === null || $file->getError() !== UPLOAD_ERR_OK || $file->getSize() > FinanceImportCsv::MAX_BYTES) {
-                            throw new InvalidArgumentException(gettext('Upload a UTF-8 CSV file up to 4 MB.'));
+                        if (!$reuseFile || $source !== $previousSource) {
+                            unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         }
-                        $draft['csv'] = FinanceImportCsv::read($file->getStream()->getContents());
-                        unset($draft['mapping'], $draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
+                        $draft['source'] = $source;
                         $draft['step'] = 3;
                         break;
                     case 3:
                         $draft['mapping'] = (array) ($body['mapping'] ?? []);
                         $draft['dateOrder'] = is_string($body['dateOrder'] ?? null) ? $body['dateOrder'] : '';
                         $draft['records'] = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder']);
-                        $draft['matches'] = $service->matchFamilies($draft['records'], $service->families());
+                        $draft['matchDetails'] = $service->matchFamilies($draft['records'], $service->families());
+                        $draft['matches'] = array_map(static fn (array $match): ?int => $match['id'], $draft['matchDetails']);
                         unset($draft['familyChoices'], $draft['fundChoices'], $draft['fundNames'], $draft['overrides']);
                         $draft['step'] = 4;
                         break;
                     case 4:
                         $families = $service->families();
-                        $matches = $service->matchFamilies($draft['records'], $families);
-                        if ($matches !== $draft['matches']) {
-                            foreach ($matches as $number => $match) {
-                                if ($match !== $draft['matches'][$number]) {
-                                    unset($draft['familyChoices'][$number]);
+                        $details = $service->matchFamilies($draft['records'], $families);
+                        $draft['familyChoices'] = financeImportChoices($body, 'family');
+                        $previousDetails = $draft['matchDetails'] ?? [];
+                        if ($details !== $previousDetails) {
+                            foreach ($details as $number => $detail) {
+                                if ($detail === ($previousDetails[$number] ?? null)) {
+                                    continue;
+                                }
+                                $needsChoice = isset($draft['familyChoices'][$number]) || $detail['overlaps'] !== [];
+                                $draft['matches'][$number] = $needsChoice && $detail['overlaps'] === [] ? null : $detail['id'];
+                                if ($needsChoice && ($draft['familyChoices'][$number] ?? '') !== 'skip') {
+                                    $draft['familyChoices'][$number] = '';
                                 }
                             }
-                            $draft['matches'] = $matches;
+                            $draft['matchDetails'] = $details;
                             throw new InvalidArgumentException(gettext('Family matches changed while you were reviewing them. Review the updated matches before continuing.'));
                         }
-                        $draft['familyChoices'] = financeImportChoices($body, 'family');
+                        // Keep refreshed rows in manual review when their need for a choice outlasts an overlap.
+                        foreach (array_keys($draft['matches'], null, true) as $number) {
+                            $details[$number]['id'] = null;
+                        }
                         if ($action === 'skip-unmatched') {
                             foreach (array_keys($draft['matches'], null, true) as $number) {
                                 if (empty($draft['familyChoices'][$number])) {
@@ -102,7 +118,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                                 }
                             }
                         }
-                        $draft['resolved'] = $service->resolveFamilies($draft['matches'], $draft['familyChoices'], $families);
+                        $draft['resolved'] = $service->resolveFamilies($details, $draft['familyChoices'], $families);
                         $sources = $service->sourceFunds($draft['records'], $draft['resolved']);
                         if ($sources !== ($draft['sources'] ?? [])) {
                             unset($draft['fundChoices'], $draft['fundNames']);

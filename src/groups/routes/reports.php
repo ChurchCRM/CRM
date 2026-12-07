@@ -108,7 +108,7 @@ $app->get('/reports/photo-book', function (Request $request, Response $response)
         $groupIds = array_map('intval', GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
     }
 
-    $pdf = (new MpdfRenderer())->renderToString('photo-book', [
+    $pdf = (new MpdfRenderer())->renderToString('photo-book', fn (): array => [
         'sections' => PhotoBookService::sections($groupIds),
     ]);
     $groupName = count($groupIds) === 1 ? (string) GroupQuery::create()->findOneById($groupIds[0])?->getName() : '';

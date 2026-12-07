@@ -4,6 +4,8 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -68,7 +70,7 @@ class YearEndGivingService
         return self::chooseYear(
             self::years(),
             $requested,
-            FiscalYearUtils::rememberedEndYear(),
+            FinanceSessionService::rememberedEndYear(),
             FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
         );
     }
@@ -103,20 +105,16 @@ class YearEndGivingService
         $dateStart = $period['startDate'];
         $dateEnd = $period['endDate'];
 
-        $groups = GivingStatementService::paymentsByFamily(
-            GivingStatementService::criteriaFromQuery(['DateStart' => $dateStart, 'DateEnd' => $dateEnd])
-        );
-
-        $unassigned = 0;
-        if (isset($groups[0])) {
-            $unassigned = count($groups[0]);
-            unset($groups[0]);
-        }
+        $criteria = GivingStatementService::criteriaFromQuery(['DateStart' => $dateStart, 'DateEnd' => $dateEnd]);
+        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $unassigned = GivingStatementService::anonymousPaymentCount($criteria);
 
         $emailable = 0;
-        foreach (array_keys($groups) as $familyId) {
-            $family = FamilyQuery::create()->findPk($familyId);
-            if ($family !== null && $family->getEmails() !== []) {
+        foreach (array_keys($groups) as $key) {
+            [$kind, $id] = explode('-', (string) $key, 2);
+            $recipient = $kind === 'person' ? PersonQuery::create()->findPk((int) $id) : FamilyQuery::create()->findPk((int) $id);
+            $emails = $recipient instanceof Person ? array_filter([(string) $recipient->getEmail()]) : ($recipient?->getEmails() ?? []);
+            if ($emails !== []) {
                 $emailable++;
             }
         }

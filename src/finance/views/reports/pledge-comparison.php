@@ -8,6 +8,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $downloadUrl = SystemURLs::getRootPath() . '/finance/reports/pledge-comparison/download';
 ?>
 
+<?php
+$presetReport = 'pledge-comparison';
+$presetForm = 'pledgeComparisonForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="get" action="<?= InputUtils::escapeAttribute($downloadUrl) ?>" id="pledgeComparisonForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Fiscal Years') ?></h3></div>

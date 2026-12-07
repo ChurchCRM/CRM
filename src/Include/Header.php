@@ -13,6 +13,7 @@ use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -20,6 +21,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 
@@ -38,7 +40,7 @@ PluginManager::init($pluginsPath);
 $currentUser = AuthenticationManager::getCurrentUser();
 // Until the church has a name, an administrator sees only the Setup Dashboard: no sidebar, a minimal top bar.
 $setupMode = $currentUser->isAdmin() && InstallSetupService::needsChurchSetup();
-$homeUrl = $setupMode ? SystemURLs::getRootPath() . DashboardLandingService::SETUP_PATH : SystemURLs::getRootPath() . '/session/dashboard';
+$homeUrl = SystemURLs::getRootPath() . ($setupMode ? DashboardLandingService::SETUP_PATH : DashboardLandingService::ENTRY_PATH);
 // Hydrate the notification registry before the top nav renders: the
 // notification center drops down from it. Remote announcements join on
 // every page except in setup mode — the church has not used the system yet.
@@ -160,7 +162,6 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               },
           ],
           'plugins' => $pluginsClientConfig ?: new stdClass(),
-          'bEnableGravatarPhotos' => $pluginsClientConfig['gravatar']['enabled'] ?? false,
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
@@ -253,8 +254,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
         <!-- System Update Notification -->
         <?php
-        $showUpdateMenu = isset($_SESSION['systemUpdateAvailable']) && $_SESSION['systemUpdateAvailable'] === true;
-        $updateVersion  = $_SESSION['systemUpdateVersion'] ?? null;
+        $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
+        $showUpdateMenu = $updateVersion !== null;
         ?>
         <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem">
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
@@ -339,6 +340,12 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+               data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
+               data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
+               data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
+              <i class="fa-solid fa-signs-post me-2"></i><?= gettext('Quick tour') ?>
+            </a>
             <a href="<?= InputUtils::escapeAttribute(SystemURLs::getSupportURL('', (string) ($sPageTitle ?? ''))) ?>" target="help" class="dropdown-item"
                title="<?= gettext('Documentation') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Documentation') ?>
@@ -642,6 +649,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     </div><!-- /.page-header -->
     <div class="page-body" id="main-content" tabindex="-1">
       <div class="container-xl">
+<?php require __DIR__ . '/partials/first-walk.php'; ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/first-walk.min.js') ?>"></script>
 <?php
 require __DIR__ . '/PageTelemetry.php';
 

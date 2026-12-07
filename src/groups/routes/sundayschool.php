@@ -54,7 +54,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
     $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds) {
-        $pdf = (new MpdfRenderer())->renderToString('class-list', [
+        $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         ]);
@@ -84,23 +84,26 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
         }
 
         $withPictures = InputUtils::filterInt($query['pictures'] ?? '') === 1;
-        $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
         $fiscalYearId = InputUtils::filterInt($query['FYID'] ?? '') ?: FiscalYearUtils::getCurrentFiscalYearId();
 
-        $pdf = (new MpdfRenderer())->renderToString('class-attendance', [
-            'classes' => ClassAttendanceService::classes(
-                $groupIds,
-                InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
-                $withPictures,
-                InputUtils::filterInt($query['ExtraStudents'] ?? ''),
-                InputUtils::filterInt($query['ExtraTeachers'] ?? '')
-            ),
-            'sundays' => $sundays,
-            'months' => ClassAttendanceService::months($sundays),
-            'widths' => ClassAttendanceService::columnWidths(count($sundays), $withPictures),
-            'with_pictures' => $withPictures,
-            'fiscal_year' => FinancialService::formatFiscalYear($fiscalYearId),
-        ], true);
+        $pdf = (new MpdfRenderer())->renderToString('class-attendance', function () use ($query, $groupIds, $first, $last, $noSchool, $withPictures, $fiscalYearId): array {
+            $sundays = ClassAttendanceService::sundays($first, $last, $noSchool);
+
+            return [
+                'classes' => ClassAttendanceService::classes(
+                    $groupIds,
+                    InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
+                    $withPictures,
+                    InputUtils::filterInt($query['ExtraStudents'] ?? ''),
+                    InputUtils::filterInt($query['ExtraTeachers'] ?? '')
+                ),
+                'sundays' => $sundays,
+                'months' => ClassAttendanceService::months($sundays),
+                'widths' => ClassAttendanceService::columnWidths(count($sundays), $withPictures),
+                'with_pictures' => $withPictures,
+                'fiscal_year' => FinancialService::formatFiscalYear($fiscalYearId),
+            ];
+        }, true);
 
         $fileLabel = 'ClassAttendance ' . date(SystemConfig::getValue('sDateFilenameFormat'));
         return PdfResponse::create($response, $pdf, $fileLabel);

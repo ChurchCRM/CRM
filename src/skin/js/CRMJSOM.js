@@ -122,17 +122,7 @@ window.CRM.VerifyThenLoadAPIContent = (url) => {
     });
 };
 
-window.CRM.groups = {
-  get: () =>
-    window.CRM.APIRequest({
-      path: "groups/",
-      method: "GET",
-    }),
-  getRoles: (GroupID) =>
-    window.CRM.APIRequest({
-      path: "groups/" + GroupID + "/roles",
-      method: "GET",
-    }),
+Object.assign(window.CRM.groups, {
   selectTypes: {
     Group: 1,
     Role: 2,
@@ -419,56 +409,9 @@ window.CRM.groups = {
 
     bsModal.show();
   },
-  addPerson: (GroupID, PersonID, RoleID) => {
-    const params = {
-      method: "POST",
-      path: "groups/" + GroupID + "/addperson/" + PersonID,
-    };
-    if (RoleID) {
-      params.data = JSON.stringify({
-        RoleID: RoleID,
-      });
-    }
-    return window.CRM.APIRequest(params);
-  },
-  removePerson: (GroupID, PersonID) =>
-    window.CRM.APIRequest({
-      method: "DELETE", // define the type of HTTP verb we want to use (POST for our form)
-      path: "groups/" + GroupID + "/removeperson/" + PersonID,
-    }),
-  addGroup: (callbackM) => {
-    window.CRM.promptAction(
-      i18next.t("Add a Group Name"),
-      (result) => {
-        if (!result) {
-          return;
-        }
-        window.CRM.APIRequest({
-          method: "POST",
-          path: "groups/",
-          data: JSON.stringify({ groupName: result }),
-        }).done((data) => {
-          if (window.CRM.cartManager && typeof window.CRM.cartManager.refreshCartCount === "function") {
-            window.CRM.cartManager.refreshCartCount();
-          }
-          if (callbackM) {
-            callbackM(data);
-          }
-        });
-      },
-      { value: i18next.t("Default Name Group") },
-    );
-  },
-};
+});
 
 window.CRM.system = {
-  runTimerJobs: () => {
-    window.CRM.APIRequest({
-      method: "POST",
-      path: "background/timerjobs",
-      suppressErrorDialog: true,
-    });
-  },
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {
     if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
       window.location = window.CRM.root + "/session/begin";
@@ -494,164 +437,23 @@ window.CRM.system = {
 
 window.CRM.dashboard = {
   /**
-   * Load event counters once on page load (birthdays, anniversaries, events today)
-   */
-  loadEventCounters: () => {
-    const birthdays = document.getElementById("BirthdateNumber");
-    if (!birthdays) return; // Calendar menu not present for this user (Events module off)
-    // Pass the browser's local date so the counter matches the calendar's "today" cell.
-    // FullCalendar highlights today using the browser local date, not the server timezone.
-    const today = new Date().toLocaleDateString("en-CA"); // yields YYYY-MM-DD
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "calendar/events-counters?date=" + today,
-      suppressErrorDialog: true,
-    }).done((data) => {
-      birthdays.innerText = data.Birthdays;
-      document.getElementById("AnniversaryNumber").innerText = data.Anniversaries;
-      document.getElementById("EventsNumber").innerText = data.Events;
-    });
-  },
-
-  /**
-   * Load open deposit count once on page load
-   * Used by Finance menu badge to show real-time count of open deposits
-   */
-  loadOpenDepositCount: () => {
-    const el = document.getElementById("openDeposits");
-    if (!el) return; // Finance menu not present for this user
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "deposits/open-count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      el.innerText = data.count;
-    });
-  },
-
-  /**
-   * Show the number of self-registrations awaiting review on the People menu badge
-   * and on the home dashboard card.
-   */
-  loadSelfRegisterPendingCount: () => {
-    const badge = document.getElementById("selfRegisterPending");
-    const alert = document.getElementById("selfRegisterDashboardCard");
-    if (!badge && !alert) return;
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "persons/self-register/count",
-      suppressErrorDialog: true,
-    }).done((data) => {
-      if (badge) {
-        badge.innerText = data.count;
-        badge.classList.toggle("d-none", !data.count);
-      }
-      if (alert) {
-        document.getElementById("selfRegisterDashboardCount").innerText = data.count;
-      }
-    });
-  },
-
-  /**
-   * Load active fundraiser count once on page load for menu badge.
-   * Replaces session-cached count, ensuring always fresh data.
-   */
-  /**
-   * Topic count for the Support menu, and the topic cards on the feedback page.
+   * Topic count for the nav badge. The feedback page renders its own list.
    * Any signed-in staff user. Hidden when the count is zero.
    */
   loadCommunityFeedback: () => {
     const badge = document.getElementById("communityFeedbackCount");
-    const list = document.getElementById("communityFeedbackList");
-    if (!badge && !list) return;
+    if (!badge || document.getElementById("communityFeedbackList")) {
+      return;
+    }
     window.CRM.APIRequest({
       method: "GET",
       path: "community-feedback",
       suppressErrorDialog: true,
-    })
-      .done((data) => {
-        const items = Array.isArray(data.items) ? data.items : [];
-        const count = Number(data.count) || items.length;
-        if (badge) {
-          badge.innerText = String(count);
-          badge.classList.toggle("d-none", count === 0);
-        }
-        if (list) {
-          window.CRM.dashboard.renderCommunityFeedback(list, items);
-        }
-      })
-      .fail(() => {
-        if (list) {
-          window.CRM.dashboard.renderCommunityFeedback(list, []);
-        }
-      });
-  },
-
-  renderCommunityFeedback: (list, items) => {
-    list.replaceChildren();
-    if (items.length === 0) {
-      const col = document.createElement("div");
-      col.className = "col-12";
-      const card = document.createElement("div");
-      card.className = "card";
-      const body = document.createElement("div");
-      body.className = "card-body";
-      const empty = document.createElement("p");
-      empty.textContent = list.dataset.empty || "";
-      const link = document.createElement("a");
-      link.className = "btn btn-outline-primary";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.href = list.dataset.discussionsUrl || "https://github.com/ChurchCRM/CRM/discussions";
-      link.textContent = list.dataset.viewAll || "";
-      body.append(empty, link);
-      card.append(body);
-      col.append(card);
-      list.append(col);
-      return;
-    }
-
-    items.forEach((item) => {
-      const col = document.createElement("div");
-      col.className = "col-12";
-      const card = document.createElement("div");
-      card.className = "card h-100";
-      const body = document.createElement("div");
-      body.className = "card-body d-flex flex-column";
-      if (item.category) {
-        const badge = document.createElement("span");
-        badge.className = "badge bg-primary align-self-start mb-2";
-        badge.textContent = item.category;
-        body.append(badge);
-      }
-      const title = document.createElement("h3");
-      title.className = "card-title";
-      title.textContent = item.title || "";
-      const summary = document.createElement("p");
-      summary.className = "text-body-secondary flex-fill";
-      summary.textContent = item.summary || "";
-      const link = document.createElement("a");
-      link.className = "btn btn-primary mt-auto";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.href = item.discussionUrl || "#";
-      link.textContent = list.dataset.voteLabel || "";
-      body.append(title, summary, link);
-      card.append(body);
-      col.append(card);
-      list.append(col);
-    });
-  },
-
-  loadFundraiserCount: () => {
-    const el = document.getElementById("activeFundraisers");
-    if (!el) return; // Fundraiser menu badge not present for this user (feature disabled or no permission)
-    window.CRM.APIRequest({
-      method: "GET",
-      path: "fundraisers/active-count",
-      suppressErrorDialog: true,
     }).done((data) => {
-      el.innerText = data.count;
+      const items = Array.isArray(data.items) ? data.items : [];
+      const count = Number(data.count) || items.length;
+      badge.innerText = String(count);
+      badge.classList.toggle("d-none", count === 0);
     });
   },
 };

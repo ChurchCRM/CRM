@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const archiver = require('archiver');
+const { execFileSync } = require('child_process');
 
 const pkg = require('../../package.json');
 const version = pkg.version || 'unknown';
@@ -61,12 +62,24 @@ const ignore = [
   'composer.lock',
   'Include/Config.php',
   'Include/SystemID.php',
+  'Include/TelemetryMilestones.php',
   'Include/cache/**',
   'vendor/mpdf/mpdf/tmp/**',
   'integrityCheck.json',
   'logs/*.log',
   'vendor/endroid/qr-code/assets/fonts/noto_sans.otf',
+  ...unusedReportFonts(),
 ];
+
+/** mPDF font files no shipped locale names (ReportFonts); their license notes still ship. */
+function unusedReportFonts() {
+  const srcDir = path.join(__dirname, '..', '..', 'src');
+  const shipped = new Set(JSON.parse(execFileSync('php', ['-r', 'require "vendor/autoload.php"; echo json_encode(ChurchCRM\\Service\\ReportFonts::files());'], { cwd: srcDir, encoding: 'utf8' })));
+  const fontDir = 'vendor/mpdf/mpdf/ttfonts';
+  return fs.readdirSync(path.join(srcDir, fontDir))
+    .filter((file) => /\.(ttf|otf|ttc)$/i.test(file) && !shipped.has(file))
+    .map((file) => `${fontDir}/${file}`);
+}
 
 archive.glob('**', {
   cwd: path.join(__dirname, '..', '..', 'src'),

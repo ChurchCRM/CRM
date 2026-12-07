@@ -1,59 +1,110 @@
 /// <reference types="cypress" />
 
-describe("Person Custom Fields", () => {
-    beforeEach(() => {
-        cy.setupAdminSession();
-    });
+const PERSON_EDITOR = "/admin/people/custom-fields";
+const FAMILY_EDITOR = "/admin/people/family-custom-fields";
 
-    it("should load Custom Person Fields Editor without errors", () => {
-        cy.visit("PersonCustomFieldsEditor.php");
-        cy.contains("Custom Person Fields Editor").should("exist");
-        cy.get("body").should("not.contain", "Fatal error");
-        cy.get("body").should("not.contain", "TypeError");
-        cy.get("body").should("not.contain", "BadMethodCallException");
-    });
+[
+    { recordType: "person", label: "Person", page: PERSON_EDITOR, listMode: "custom" },
+    { recordType: "family", label: "Family", page: FAMILY_EDITOR, listMode: "famcustom" },
+].forEach(({ recordType, label, page, listMode }) => {
+    describe(`${label} Custom Fields`, () => {
+        const groupFieldName = `Cypress ${recordType} Mentor ${Date.now()}`;
+        const listFieldName = `Cypress ${recordType} Size ${Date.now()}`;
+        const fieldRow = (name) => cy.get(`input[value="${name}"]`).closest("tr");
 
-    it("should save existing person custom fields without crashing", () => {
-        cy.visit("PersonCustomFieldsEditor.php");
-
-        // Only test save if fields exist (Save Changes button is present)
-        cy.get("body").then(($body) => {
-            if ($body.find('button[name="SaveChanges"]').length > 0) {
-                cy.get('button[name="SaveChanges"]').click();
-                // After save, page reloads — verify no fatal errors
-                cy.get("body").should("not.contain", "Fatal error");
-                cy.get("body").should("not.contain", "BadMethodCallException");
-                cy.contains("Custom Person Fields Editor").should("exist");
+        const addField = (name, typeId) => {
+            cy.get("select#newFieldType").select(typeId);
+            if (name) {
+                cy.get("input#newFieldName").type(name);
             }
+            cy.get('button[name="addField"]').click();
+        };
+
+        beforeEach(() => {
+            cy.setupAdminSession();
+            cy.visit(page);
+        });
+
+        after(() => {
+            cy.setupAdminSession();
+            cy.visit(page);
+            [groupFieldName, listFieldName].forEach((name) => {
+                fieldRow(name)
+                    .find(".js-delete-field")
+                    .invoke("attr", "data-field-id")
+                    .then((fieldId) => {
+                        cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/${recordType}/${fieldId}`, null, 200);
+                    });
+            });
+        });
+
+        it("loads from People Settings", () => {
+            cy.visit("/admin/people");
+            cy.get(`#memberPortalStatus ~ .row a[href$="${page}"]`).click();
+            cy.location("pathname").should("include", page);
+            cy.contains(`Custom ${label} Fields Editor`);
+        });
+
+        it("refuses a blank name", () => {
+            addField("", "1");
+            cy.contains("You must enter a name");
+        });
+
+        it("adds a drop-down field with its own option list", () => {
+            addField(listFieldName, "12");
+            fieldRow(listFieldName)
+                .contains("a", "Edit List Options")
+                .should("have.attr", "href")
+                .and("match", new RegExp(`/admin/system/options\\?mode=${listMode}&ListID=\\d+$`));
+        });
+
+        it("saves nothing until a Person from Group field has a group", () => {
+            addField(groupFieldName, "9");
+            fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", "0");
+            cy.get('button[name="saveChanges"]').click();
+            cy.contains("Changes not saved!");
+            fieldRow(groupFieldName).contains("You must select a group.");
+
+            fieldRow(groupFieldName).find('select[name$="[special]"]').select(1);
+            fieldRow(groupFieldName)
+                .find('select[name$="[special]"]')
+                .invoke("val")
+                .then((groupId) => {
+                    cy.get('button[name="saveChanges"]').click();
+                    cy.contains("Changes not saved!").should("not.exist");
+                    cy.visit(page);
+                    fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", groupId);
+                });
+        });
+
+        it("rejects a post without a CSRF token", () => {
+            cy.request({
+                method: "POST",
+                url: page,
+                form: true,
+                body: { addField: "", newFieldName: "Cypress Forged Field", newFieldType: 1 },
+                failOnStatusCode: false,
+            })
+                .its("status")
+                .should("eq", 403);
+        });
+    });
+
+    it("requires a browser session even for an administrator API key", () => {
+        [PERSON_EDITOR, FAMILY_EDITOR].forEach((page) => {
+            cy.makePrivateAdminAPICall("GET", page, null, 403);
+            cy.makePrivateAdminAPICall("POST", page, {}, 403);
         });
     });
 });
 
-describe("Family Custom Fields", () => {
-    beforeEach(() => {
-        cy.setupAdminSession();
-    });
-
-    it("should load Custom Family Fields Editor without errors", () => {
-        cy.visit("FamilyCustomFieldsEditor.php");
-        cy.contains("Custom Family Fields Editor").should("exist");
-        cy.get("body").should("not.contain", "Fatal error");
-        cy.get("body").should("not.contain", "TypeError");
-        cy.get("body").should("not.contain", "BadMethodCallException");
-    });
-
-    it("should save existing family custom fields without crashing", () => {
-        cy.visit("FamilyCustomFieldsEditor.php");
-
-        // Only test save if fields exist (Save Changes button is present)
-        cy.get("body").then(($body) => {
-            if ($body.find('button[name="SaveChanges"]').length > 0) {
-                cy.get('button[name="SaveChanges"]').click();
-                // After save, page reloads — verify no fatal errors
-                cy.get("body").should("not.contain", "Fatal error");
-                cy.get("body").should("not.contain", "BadMethodCallException");
-                cy.contains("Custom Family Fields Editor").should("exist");
-            }
+describe("Custom field editors — administrators only", () => {
+    it("turns away a signed-in user who is not an administrator", () => {
+        cy.setupStandardSession();
+        [PERSON_EDITOR, FAMILY_EDITOR].forEach((page) => {
+            cy.visit(page, { failOnStatusCode: false });
+            cy.location("pathname").should("not.include", page);
+            cy.get("#newFieldName").should("not.exist");
         });
     });
 });
@@ -72,16 +123,16 @@ describe("Person Custom Fields — Delete button (CSP regression #8520)", () => 
     before(() => {
         cy.setupAdminSession();
         // Create a test field via UI form so it exists for the tests below
-        cy.visit("PersonCustomFieldsEditor.php");
+        cy.visit(PERSON_EDITOR);
         cy.get("select#newFieldType").select("1");
         cy.get("input#newFieldName").clear().type(fieldName);
-        cy.get('button[name="AddField"]').click();
+        cy.get('button[name="addField"]').click();
         cy.get(`input[value="${fieldName}"]`).should("exist");
     });
 
     beforeEach(() => {
         cy.setupAdminSession();
-        cy.visit("PersonCustomFieldsEditor.php");
+        cy.visit(PERSON_EDITOR);
     });
 
     it("Delete button has data-field-name/data-field-id attrs and no onclick", () => {
@@ -130,16 +181,16 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
 
     before(() => {
         cy.setupAdminSession();
-        cy.visit("FamilyCustomFieldsEditor.php");
+        cy.visit(FAMILY_EDITOR);
         cy.get("select#newFieldType").select("1");
         cy.get("input#newFieldName").clear().type(fieldName);
-        cy.get('button[name="AddField"]').click();
+        cy.get('button[name="addField"]').click();
         cy.get(`input[value="${fieldName}"]`).should("exist");
     });
 
     beforeEach(() => {
         cy.setupAdminSession();
-        cy.visit("FamilyCustomFieldsEditor.php");
+        cy.visit(FAMILY_EDITOR);
     });
 
     it("Delete button has data-field-name/data-field-id attrs and no onclick", () => {
@@ -182,8 +233,8 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
 });
 
 [
-    { recordType: "person", page: "/PersonCustomFieldsEditor.php", fieldName: "Cypress Person Reorder Test" },
-    { recordType: "family", page: "/FamilyCustomFieldsEditor.php", fieldName: "Cypress Family Reorder Test" },
+    { recordType: "person", page: PERSON_EDITOR, fieldName: "Cypress Person Reorder Test" },
+    { recordType: "family", page: FAMILY_EDITOR, fieldName: "Cypress Family Reorder Test" },
 ].forEach(({ recordType, page, fieldName }) => {
     describe(`${recordType} custom fields — Move up / Move down`, () => {
         const fieldRow = () => cy.get(`input[value="${fieldName}"]`).closest("tr");
@@ -200,7 +251,7 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
             cy.visit(page);
             cy.get("select#newFieldType").select("1");
             cy.get("input#newFieldName").clear().type(fieldName);
-            cy.get('button[name="AddField"]').click();
+            cy.get('button[name="addField"]').click();
             cy.get(`input[value="${fieldName}"]`).should("exist");
         });
 
@@ -221,24 +272,22 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
         });
 
         it("moves the field one row up, then back down", () => {
-            cy.get(`input[value="${fieldName}"]`)
-                .invoke("attr", "name")
-                .then((inputName) => {
-                    const row = Number.parseInt(inputName, 10);
-
+            fieldRow()
+                .invoke("index")
+                .then((row) => {
                     moveField("up");
-                    cy.get(`input[value="${fieldName}"]`).should("have.attr", "name", `${row - 1}name`);
+                    fieldRow().invoke("index").should("eq", row - 1);
 
                     moveField("down");
-                    cy.get(`input[value="${fieldName}"]`).should("have.attr", "name", `${row}name`);
+                    fieldRow().invoke("index").should("eq", row);
                 });
         });
     });
 });
 
 [
-    { recordType: "person", page: "/PersonCustomFieldsEditor.php" },
-    { recordType: "family", page: "/FamilyCustomFieldsEditor.php" },
+    { recordType: "person", page: PERSON_EDITOR },
+    { recordType: "family", page: FAMILY_EDITOR },
 ].forEach(({ recordType, page }) => {
     describe(`${recordType} custom fields — names are stored as typed`, () => {
         const fieldName = `Cypress ${recordType} Mother's name`;
@@ -249,15 +298,15 @@ describe("Family Custom Fields — Delete button (CSP regression #8520)", () => 
             cy.visit(page);
             cy.get("select#newFieldType").select("1");
             cy.get("input#newFieldName").type(fieldName);
-            cy.get('button[name="AddField"]').click();
+            cy.get('button[name="addField"]').click();
             fieldInput().should("exist");
 
-            cy.get('button[name="SaveChanges"]').click();
+            cy.get('button[name="saveChanges"]').click();
             fieldInput().should("exist");
 
             cy.get("select#newFieldType").select("1");
             cy.get("input#newFieldName").clear().type(fieldName);
-            cy.get('button[name="AddField"]').click();
+            cy.get('button[name="addField"]').click();
             fieldInput().should("have.length", 1);
 
             fieldInput()

@@ -10,7 +10,7 @@
  */
 
 import { confirmAction } from "../common/confirm-action";
-import { setMemberRole } from "../groups/group-api";
+import { addPersonToGroup, getGroupRoles, getGroups, removePersonFromGroup, setMemberRole } from "../groups/group-api";
 
 const MODAL_ID = "personGroupModal";
 
@@ -93,7 +93,7 @@ function populateSelect(selectEl, items) {
  */
 function handleAddToGroup(personId) {
   // Fetch groups first so data is ready when the modal opens
-  window.CRM.groups.get().done((groups) => {
+  getGroups().done((groups) => {
     const body =
       '<div class="mb-3">' +
       '<label class="form-label">' +
@@ -183,7 +183,7 @@ function handleAddToGroup(personId) {
     confirm.addEventListener("click", () => {
       if (!selectedGroupId) return;
       confirm.disabled = true;
-      window.CRM.groups.addPerson(selectedGroupId, personId, selectedRoleId).done(() => {
+      addPersonToGroup(selectedGroupId, personId, selectedRoleId).done(() => {
         modal.hide();
         location.reload();
       });
@@ -205,7 +205,7 @@ function loadRoles(groupId, roleEl, roleWrapper, confirmBtn, onRoleSelected, get
   roleEl.innerHTML = "";
   roleWrapper.classList.add("d-none");
 
-  window.CRM.groups.getRoles(groupId).done((roles) => {
+  getGroupRoles(groupId).done((roles) => {
     if (!getIsOpen()) return; // modal closed before AJAX resolved
     if (roles.length === 0) {
       onRoleSelected(null);
@@ -244,7 +244,7 @@ function loadRoles(groupId, roleEl, roleWrapper, confirmBtn, onRoleSelected, get
  * shows a notification instead of a modal. Pre-selects current role.
  */
 function handleChangeRole(personId, groupId, currentRoleId) {
-  window.CRM.groups.getRoles(groupId).done((roles) => {
+  getGroupRoles(groupId).done((roles) => {
     if (roles.length <= 1) {
       window.CRM.notify(i18next.t("This group only has one role."), { type: "info" });
       return;
@@ -320,7 +320,7 @@ function handleRemoveFromGroup(personId, groupId, groupName) {
     i18next.t("Remove from Group"),
     `${i18next.t("Are you sure you want to remove this person from")} <strong>${safeGroupName}</strong>?`,
     () => {
-      window.CRM.groups.removePerson(groupId, personId).done(() => {
+      removePersonFromGroup(groupId, personId).done(() => {
         location.reload();
       });
     },

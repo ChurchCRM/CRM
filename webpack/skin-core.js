@@ -12,8 +12,8 @@
 
 // jQuery, moment, Inputmask, date pickers, DataTables, bootbox, i18next, JustValidate.
 import "./vendor-globals";
-import "../src/skin/js/Footer.js";
 import "./locale-loader";
+import "../src/skin/js/Footer.js";
 
 // Import ApexCharts - Tabler-recommended charting library (replacing Chart.js)
 import ApexCharts from "apexcharts";
@@ -53,6 +53,7 @@ import { showNoInvitationNotice } from "./common/no-invitation-notice";
 // Shared AJAX person-search TomSelect (#9819)
 import { initAllPersonSelects, initPersonSelect } from "./common/person-select";
 import { installPageConfig } from "./crm-bootstrap";
+import { addGroup, addPersonToGroup, getGroupRoles, getGroups, removePersonFromGroup } from "./groups/group-api";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 // Row/dropdown menus escape overflow-clipping containers
@@ -111,6 +112,13 @@ if (typeof window !== "undefined") {
   window.CRM.confirmAction = confirmAction;
   window.CRM.alertAction = alertAction;
   window.CRM.promptAction = promptAction;
+  window.CRM.groups = {
+    get: getGroups,
+    getRoles: getGroupRoles,
+    addPerson: addPersonToGroup,
+    removePerson: removePersonFromGroup,
+    addGroup,
+  };
   window.CRM.showNoInvitationNotice = showNoInvitationNotice;
   window.CRM.notifyAPIError = notifyAPIError;
   window.CRM.showPhotoLightbox = showPhotoLightbox;
