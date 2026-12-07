@@ -12,7 +12,8 @@ use ChurchCRM\model\ChurchCRM\Pledge;
  * personId credits that person (the family follows from them), a familyId
  * alone credits the family as a whole, and neither is anonymous. When it did
  * not, a new group is credited to the family alone and an edited group keeps
- * each row's person (#9313, F8).
+ * each row's person (#9313, F8). $familyGiven says whether the caller sent a
+ * family at all: an edit without one keeps the recorded family.
  */
 final class PledgeGroupInput
 {
@@ -37,6 +38,7 @@ final class PledgeGroupInput
         public ?string $lastInstallment = null,
         public ?int $personId = null,
         public bool $personGiven = false,
+        public bool $familyGiven = true,
     ) {
     }
 
@@ -78,6 +80,7 @@ final class PledgeGroupInput
             lastInstallment: $installmentBasis ? (string) $payment->lastInstallment : null,
             personId: empty($payment->PersonID) ? null : (int) $payment->PersonID,
             personGiven: property_exists($payment, 'PersonID'),
+            familyGiven: property_exists($payment, 'FamilyID'),
         );
     }
 }
