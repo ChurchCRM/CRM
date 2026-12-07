@@ -1,4 +1,19 @@
 {
+  "{{given}} of {{pledged}} given": [
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:11",
+    "src/ChurchCRM/Authorization/EffectiveGrant.php:18",
+    "src/ChurchCRM/Dashboard/EventsMenuItems.php:35"
+  ],
+  "%1$s pledged, %2$s given": [
+    "src/ChurchCRM/Portal/PortalPledgeService.php:698",
+    "src/ChurchCRM/Portal/PortalPledgeService.php:703",
+    "src/ChurchCRM/Service/GivingByPersonService.php:13"
+  ],
+  "%1$s: %2$s removed": [
+    "src/ChurchCRM/Authentication/AuthenticationProviders/LocalAuthentication.php:119",
+    "src/ChurchCRM/Backup/RestoreJob.php:200",
+    "src/ChurchCRM/Backup/RestoreJob.php:203"
+  ],
   "A family ID from another system matches only when it is stored as the External Family ID.": [
     "src/admin/views/finance-import.php:156"
   ],
@@ -28,7 +43,7 @@
     "src/Include/partials/first-walk.php:65"
   ],
   "Choose a family the person has left.": [
-    "src/api/routes/finance/finance-payments.php:284"
+    "src/api/routes/finance/finance-payments.php:331"
   ],
   "Choose a fund the church offers.": [
     "src/ChurchCRM/Portal/PortalPledgeService.php:313",
@@ -80,6 +95,9 @@
   "Fundraisers, their donated items, buyers and statements.": [
     "src/ChurchCRM/Service/FirstWalkService.php:104"
   ],
+  "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports.": [
+    "src/finance/views/reports/giving-by-person.php:46"
+  ],
   "Gifts and pledges from this year are still with the {{family}} family: {{total}}": [
     "webpack/people/person-giving-card.js:28"
   ],
@@ -92,10 +110,26 @@
   "Gifts moved": [
     "webpack/people/person-giving-card.js:45"
   ],
+  "Given": [
+    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
+    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
+    "src/ChurchCRM/Portal/PortalPledgeService.php:364"
+  ],
   "Given by": [
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
     "src/ChurchCRM/Service/PortalPermissionsService.php:244"
+  ],
+  "Given by changed": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:49"
+  ],
+  "Giver deleted": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:52"
+  ],
+  "Giving by Person": [
+    "src/ChurchCRM/Service/GivingByPersonService.php:13",
+    "src/finance/routes/giving-by-person.php:18",
+    "src/finance/routes/giving-by-person.php:22"
   ],
   "Giving, pledges, deposits and statements.": [
     "src/ChurchCRM/Service/FirstWalkService.php:103"
@@ -103,6 +137,11 @@
   "Help us choose what's next": [
     "src/v2/templates/root/community-feedback.php:41",
     "src/v2/templates/root/community-feedback.php:55"
+  ],
+  "History": [
+    "src/ChurchCRM/Portal/PortalNav.php:16",
+    "src/ChurchCRM/Service/AttendanceService.php:154",
+    "src/ChurchCRM/Service/DemoDataService.php:1565"
   ],
   "Household": [
     "src/ChurchCRM/Portal/PortalPledgeService.php:45",
@@ -135,11 +174,25 @@
     "webpack/ministries/ministry.ts:601",
     "webpack/people/person-giving-card.js:35"
   ],
+  "Moved to the giver's new family": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:51"
+  ],
+  "Moved with a family merge": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:50"
+  ],
   "New Deposit Posted": [
     "src/ChurchCRM/Emails/notifications/DepositPostedEmail.php:30"
   ],
+  "No family": [
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:326",
+    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:343",
+    "src/ChurchCRM/Service/FundContributorsService.php:268"
+  ],
   "No giver chosen: this gift will be anonymous.": [
     "src/finance/views/pledges/editor.php:108"
+  ],
+  "Nothing is credited to a person in this fiscal year.": [
+    "src/finance/views/reports/giving-by-person.php:54"
   ],
   "Only the head of household can pledge for the household.": [
     "src/ChurchCRM/Portal/PortalPledgeService.php:150",
@@ -160,12 +213,20 @@
     "src/ChurchCRM/Portal/PortalPledgeService.php:454",
     "src/ChurchCRM/Portal/PortalPledgeService.php:509"
   ],
+  "Pledges this year": [
+    "src/people/views/person-view.php:838"
+  ],
   "Quick tour": [
     "src/Include/Header.php:347",
     "src/Include/partials/first-walk.php:40"
   ],
   "Read the user guide": [
     "src/Include/partials/first-walk.php:71"
+  ],
+  "Recorded": [
+    "src/ChurchCRM/Service/DemoGivingService.php:154",
+    "src/ChurchCRM/Service/DemoGivingService.php:178",
+    "src/ChurchCRM/Service/PersonDeletionService.php:102"
   ],
   "Reopen this tour any time from the Help menu.": [
     "src/Include/partials/first-walk.php:72"
@@ -274,6 +335,12 @@
     "src/ChurchCRM/Service/FirstWalkService.php:49",
     "src/Include/themes/default/templates/profile/index.html.twig:97",
     "src/account/views/account.php:219"
+  ],
+  "What each person pledged and gave, by fund, for a fiscal year.": [
+    "src/finance/routes/giving-by-person.php:19"
+  ],
+  "What each person pledged and gave, by fund: top contributors and pledge progress per person.": [
+    "src/finance/views/reports.php:42"
   ],
   "What we are building comes first. Ideas that still need a vote are under that.": [
     "src/v2/routes/root.php:60"
