@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
-import { expectMovedToGuidNames, lastMigrationSummary, photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
+import { photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
+import { storedGuid } from "../../support/photo-guid-fixtures";
 
 /**
  * Upgrade Restore Test — ChurchCRM 6.0.0 → current
@@ -19,6 +20,10 @@ import { expectMovedToGuidNames, lastMigrationSummary, photoFiles, writeLegacyPh
  *   CYPRESS_UPGRADE_ADMIN_PASS            — admin password in the restored database (default: changeme)
  *   CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE — set to "true" when the restored source forces a
  *                                           mandatory password change after the first post-migration login
+ *   CYPRESS_UPGRADE_EXPECT_DB_WARNING     — set to "true" when the job's database is below the
+ *                                           supported floor (warning and unsupported tiers, #12746):
+ *                                           the setup completion screen must show the database
+ *                                           security-risk warning. Otherwise it must stay hidden.
  *
  * Password hash formats supported after migration:
  *   - bcrypt ($2y$)   — current format (all new hashes)
@@ -52,6 +57,10 @@ describe('Upgrade via Restore', () => {
     // which migrates SHA-256 → bcrypt silently without requiring a change.
     let forcesPasswordChange = false;
 
+    // Whether this job's database is below the supported floor, so the setup
+    // completion screen must show the database security-risk warning (#12746).
+    let expectDbWarning = false;
+
     // Password configured for the post-forced-change login (ChurchInfo 1.x / MD5 path only).
     let postUpgradePassword = 'PostMigrateP@ss9012!';
 
@@ -62,8 +71,8 @@ describe('Upgrade via Restore', () => {
     // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
     let photosBeforeUpgrade;
     const legacyPhotos = () => [
-        ['Person', 1, 'png'],
-        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'jpg']] : []),
+        ['Person', 1, 'PnG'],
+        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'JPG']] : []),
     ];
 
     before(() => {
@@ -80,6 +89,7 @@ describe('Upgrade via Restore', () => {
             'UPGRADE_ADMIN_PASS',
             'admin.new.password',
             'UPGRADE_FORCE_PASSWORD_CHANGE',
+            'UPGRADE_EXPECT_DB_WARNING',
             'admin.post.upgrade.password',
         ]).then(() => {
             dbConfig = {
@@ -98,6 +108,7 @@ describe('Upgrade via Restore', () => {
             upgradeAdminPass = Cypress.testEnv('UPGRADE_ADMIN_PASS') || 'changeme';
             newAdminPassword = Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
             forcesPasswordChange = String(Cypress.testEnv('UPGRADE_FORCE_PASSWORD_CHANGE')).toLowerCase() === 'true';
+            expectDbWarning = String(Cypress.testEnv('UPGRADE_EXPECT_DB_WARNING')).toLowerCase() === 'true';
             postUpgradePassword = Cypress.testEnv('admin.post.upgrade.password') || 'PostMigrateP@ss9012!';
             verifyPassword = forcesPasswordChange ? postUpgradePassword : upgradeAdminPass;
         });
@@ -123,6 +134,15 @@ describe('Upgrade via Restore', () => {
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             cy.contains('Installation Complete!').should('be.visible');
+
+            // Database tier assertion (#12746): a below-floor database must surface the
+            // security-risk warning on the completion screen; a supported one must not.
+            if (expectDbWarning) {
+                cy.get('#db-version-warning', { timeout: 30000 }).should('be.visible');
+                cy.get('#db-version-message').should('contain.text', 'security risk');
+            } else {
+                cy.get('#db-version-warning').should('not.be.visible');
+            }
 
             // Continue to login
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -209,7 +229,8 @@ describe('Upgrade via Restore', () => {
             cy.visit('/admin/system/restore');
 
             // Photos stored under legacy {id}.ext names, as installs before #10195 kept them.
-            // The SQL restore leaves Images alone; the upgrade renames them (#12156).
+            // The SQL restore leaves Images alone, and the upgrade renames nothing either:
+            // a photo moves to its record's GUID name only when it is first shown or changed.
             legacyPhotos().forEach(([type, id, extension]) => writeLegacyPhoto(type, id, extension));
             photoFiles().then((files) => {
                 photosBeforeUpgrade = files;
@@ -248,20 +269,24 @@ describe('Upgrade via Restore', () => {
     // Step 2.5 only runs for sources that force a password change after migration
     // (ChurchInfo 1.x / MD5). For ChurchCRM 6.x (SHA-256 silent migration) it is skipped.
     // The flag is assigned in before(), so the suite must skip at runtime.
-    // Checked right after the upgrade, before any signed-in page loads a photo (opening a
-    // photo also renames it), so only the upgrade can have moved these files.
-    describe('Step 2.1: Photo file names after the upgrade (#12156)', () => {
-        it('renames every legacy-named photo to its record GUID', () => {
-            const seeded = legacyPhotos().map(([type, id, extension]) => `${type}/${id}.${extension}`);
-            photoFiles().then((files) => expectMovedToGuidNames(photosBeforeUpgrade, files, seeded));
-            lastMigrationSummary().then((summary) => {
-                expect(summary.migrated).to.equal(seeded.length);
-                expect(summary.failed).to.equal(0);
+    // Checked right after the upgrade, before any signed-in page loads a photo (showing a
+    // photo is what heals it), so only the upgrade itself could have moved these files.
+    describe('Step 2.1: Photo file names after the upgrade (lazy heal)', () => {
+        it('renames nothing: legacy photos keep their names and records keep empty GUIDs', () => {
+            legacyPhotos().forEach(([type, id, extension]) => {
+                const file = `${type}/${id}.${extension}`;
+                photoFiles().then((files) => {
+                    expect(files, file).to.have.property(file);
+                    expect(files[file], file).to.equal(photosBeforeUpgrade[file]);
+                });
+                // The 7.9.0 upgrade added the GUID columns but backfilled none of them.
+                storedGuid(type, id).should('eq', null);
             });
         });
 
-        it('no longer serves a photo at its old record-number URL', () => {
+        it('keeps the legacy file blocked from direct access (photos serve only through the API)', () => {
             legacyPhotos().forEach(([type, id, extension]) => {
+                // Images/{Person,Family}/.htaccess denies direct requests (GHSA-r286-h493-ppwj).
                 cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('not.eq', 200);
             });
         });
@@ -357,6 +382,26 @@ describe('Upgrade via Restore', () => {
             });
         });
 
+        it('repairs ChurchInfo zero dates and opens the People pages', function () {
+            if (!upgradeSqlFile.includes('churchinfo-1.3.1')) {
+                this.skip();
+            }
+
+            cy.request('/api/events/1').its('body').should('include', {
+                Title: 'Legacy service with zero dates',
+                Start: null,
+                End: null,
+            });
+            cy.request('/api/events/2').its('body.Title').should('eq', 'Legacy service with valid dates');
+
+            cy.visit('/people/dashboard');
+            cy.title().should('include', 'Welcome to');
+            cy.visit('/people/list');
+            cy.get('#members').should('be.visible');
+            cy.visit('/people/map');
+            cy.title().should('include', 'Congregation Map');
+        });
+
         it('should have a working families API', () => {
             cy.request({
                 method: 'GET',
@@ -411,12 +456,24 @@ describe('Upgrade via Restore', () => {
             });
         });
 
-        it('should still show the renamed photos (#12156)', () => {
-            legacyPhotos().forEach(([type, id]) => {
+        it('should still show the photos, each healing on its first view (lazy heal)', () => {
+            legacyPhotos().forEach(([type, id, extension]) => {
                 const api = type === 'Person' ? 'person' : 'family';
+                const legacyFile = `${type}/${id}.${extension}`;
                 cy.request(`/api/${api}/${id}/photo`).its('headers.content-type').should('match', /^image\//);
                 cy.visit(type === 'Person' ? `/people/view/${id}` : `/people/family/${id}`);
                 cy.get('#view-larger-image-btn').should('exist');
+                // Being shown was the record's first touch: it has a GUID now, and the
+                // photo was copied to the GUID name, and the legacy file stays untouched.
+                storedGuid(type, id).then((guid) => {
+                    expect(guid, `${type} ${id} GUID after its first view`).to.be.a('string');
+                    photoFiles().then((files) => {
+                        expect(files[legacyFile], legacyFile).to.equal(photosBeforeUpgrade[legacyFile]);
+                        const healed = Object.keys(files).filter((file) => file.startsWith(`${type}/${guid}.`));
+                        expect(healed, `${type} ${id} photo under its GUID name`).to.have.length(1);
+                        expect(files[healed[0]]).to.equal(photosBeforeUpgrade[legacyFile]);
+                    });
+                });
             });
         });
 

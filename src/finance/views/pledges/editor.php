@@ -22,6 +22,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
  * @var bool    $isEdit             true when editing, false when creating
  * @var array|null $pledge          Pledge data array from FinancialService::getPledgesByGroupKey()
  * @var string  $linkBack           Root-relative redirect target after save/delete/cancel (empty string if none)
+ *
+ * With bFinanceShowGivenBy one search finds families and people: a family is credited as a
+ * household, a person is credited with their family following. No giver records the gift as
+ * anonymous.
  */
 
 $linkBackTarget = $linkBack !== '' ? $sRootPath . '/' . ltrim($linkBack, '/') : $sRootPath . '/finance/';
@@ -41,9 +45,18 @@ $firstInstallment = $isEdit ? ($pledge['firstInstallment'] ?? '') : '';
 $lastInstallment = $isEdit ? ($pledge['lastInstallment'] ?? '') : '';
 $pledgeDepositId = $isEdit ? ($pledge['depositId'] ?? 0) : $depositId;
 $requireCheckNumber = SystemConfig::getBooleanValue('bRequireCheckNumber');
-$familySearchHint = SystemConfig::getBooleanValue('bUseDonationEnvelopes')
-    ? gettext('Search by family name or envelope #')
-    : gettext('Search by family name');
+$showGivenBy = SystemConfig::getBooleanValue('bFinanceShowGivenBy');
+$useEnvelopes = SystemConfig::getBooleanValue('bUseDonationEnvelopes');
+if ($showGivenBy) {
+    $familySearchHint = $useEnvelopes ? gettext('Search by family, person or envelope #') : gettext('Search by family or person name');
+} else {
+    $familySearchHint = $useEnvelopes ? gettext('Search by family name or envelope #') : gettext('Search by family name');
+}
+$givenByPersonId = $pledge['personId'] ?? null;
+$givenByPersonName = $pledge['personName'] ?? '';
+if ($givenByPersonId !== null && $familyId && $familyName) {
+    $givenByPersonName .= ' (' . $familyName . ')';
+}
 
 ?>
 
@@ -79,15 +92,22 @@ $familySearchHint = SystemConfig::getBooleanValue('bUseDonationEnvelopes')
         <div class="card-body">
             <div class="row g-3">
 
-                <!-- Family Selector -->
+                <!-- Giver -->
                 <div class="col-lg-6">
-                    <label class="form-label" for="FamilyName"><?= gettext('Family') ?></label>
+                    <label class="form-label" for="FamilyName"><?= $showGivenBy ? gettext('Given by') : gettext('Family') ?><?php if ($isPledge): ?> <span class="text-danger">*</span><?php endif; ?></label>
                     <input type="hidden" id="FamilyID" name="FamilyID" value="<?= (int) $familyId ?>">
                     <select class="form-select" id="FamilyName" name="FamilyName" placeholder="<?= InputUtils::escapeAttribute($familySearchHint) ?>">
-                        <?php if ($familyId && $familyName): ?>
-                            <option value="<?= (int) $familyId ?>" selected><?= InputUtils::escapeHTML($familyName) ?></option>
+                        <?php if ($showGivenBy && $givenByPersonId !== null): ?>
+                            <option value="person:<?= (int) $givenByPersonId ?>" selected><?= InputUtils::escapeHTML($givenByPersonName) ?></option>
+                        <?php elseif ($familyId && $familyName): ?>
+                            <option value="family:<?= (int) $familyId ?>" selected><?= InputUtils::escapeHTML($familyName) ?></option>
                         <?php endif; ?>
                     </select>
+                    <?php if (!$isPledge): ?>
+                    <div class="form-text text-warning<?= ($familyId || ($showGivenBy && $givenByPersonId !== null)) ? ' d-none' : '' ?>" id="anonymousGiverNote">
+                        <i class="fa-solid fa-user-secret me-1"></i><?= gettext('No giver chosen: this gift will be anonymous.') ?>
+                    </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Date -->
@@ -215,7 +235,7 @@ $familySearchHint = SystemConfig::getBooleanValue('bUseDonationEnvelopes')
                         if ($isEdit && !empty($pledge['funds'])) {
                             foreach ($pledge['funds'] as $f):
                         ?>
-                        <tr class="fund-row">
+                        <tr class="fund-row" data-row-id="<?= (int) $f['id'] ?>" data-fund-id="<?= (int) $f['fundId'] ?>">
                             <td>
                                 <select class="form-select fund-select" name="funds[][fundId]" required>
                                     <option value=""><?= gettext('Select a fund') ?></option>
@@ -363,7 +383,7 @@ $familySearchHint = SystemConfig::getBooleanValue('bUseDonationEnvelopes')
     </tr>
 </template>
 
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeEditor = <?= InputUtils::jsonEncodeForScript(['groupKey' => $groupKey, 'type' => $type, 'linkBack' => $linkBack, 'linkBackTarget' => $linkBack !== '' ? $linkBackTarget : '', 'requireCheckNumber' => $requireCheckNumber]) ?>;</script>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeEditor = <?= InputUtils::jsonEncodeForScript(['groupKey' => $groupKey, 'type' => $type, 'linkBack' => $linkBack, 'linkBackTarget' => $linkBack !== '' ? $linkBackTarget : '', 'requireCheckNumber' => $requireCheckNumber, 'showGivenBy' => $showGivenBy]) ?>;</script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-pledge-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

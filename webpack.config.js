@@ -108,6 +108,7 @@ module.exports = {
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
     'first-run': './webpack/first-run',
+    'first-walk': './webpack/first-walk',
     'telemetry-consent': './webpack/telemetry-consent',
     // Admin → Member Portal (#9864): theme picker, portal settings, statistics.
     'admin-member-portal': './webpack/admin-member-portal.ts',
@@ -192,6 +193,8 @@ module.exports = {
     'finance-dashboard': './webpack/finance-dashboard',
     'finance-deposit-editor': './webpack/finance-deposit-editor',
     'finance-deposit-search': './webpack/finance-deposit-search',
+    // The feedback page list. The nav badge stays in CRMJSOM.js.
+    'community-feedback': './webpack/community-feedback',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

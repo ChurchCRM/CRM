@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -61,39 +60,12 @@ final class GroupRosterImportService
         $plan = $this->groups->plan($entries);
         $plan['entries'] = $entries;
         $plan['unmatched'] = array_values($unmatched);
-        $plan['additions'] = $this->membershipAdditions($plan);
-        return $plan;
-    }
-
-    private function membershipAdditions(array $plan): array
-    {
-        $groups = $plan['groups'];
-        $personIds = array_values(array_unique(array_column($plan['entries'], 'personId')));
-        $groupIds = array_filter(array_column($groups, 'id'));
-        $seen = [];
-        if ($personIds !== [] && $groupIds !== []) {
-            $memberships = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId($groupIds)
-                ->filterByPersonId($personIds)
-                ->select(['GroupId', 'PersonId'])
-                ->find($this->connection);
-            foreach ($memberships as $member) {
-                $seen['id:' . $member['GroupId']][$member['PersonId']] = true;
-            }
+        $members = [];
+        foreach (array_keys($plan['rows']) as $line) {
+            ['personId' => $personId, 'role' => $role] = $entries[$line];
+            $members[$line] = ['personId' => $personId, 'name' => $people->nameFor($personId), 'role' => $role];
         }
-
-        $additions = [];
-        foreach ($plan['rows'] as $line => [$key]) {
-            $personId = $plan['entries'][$line]['personId'];
-            $group = $groups[$key];
-            $seenKey = $group['id'] === null ? $key : 'id:' . $group['id'];
-            if (!isset($seen[$seenKey][$personId])) {
-                $additions[$line] = true;
-            }
-            $seen[$seenKey][$personId] = true;
-        }
-
-        return $additions;
+        return $this->groups->planMemberships($plan, $members);
     }
 
     public function preview(array $plan): array
@@ -106,7 +78,10 @@ final class GroupRosterImportService
         unset($group);
 
         foreach ($plan['rows'] as $line => [$key]) {
-            $column = isset($plan['additions'][$line]) ? 'membershipsAdded' : 'membershipsSkipped';
+            if (isset($plan['blocked'][$line][$key])) {
+                continue;
+            }
+            $column = isset($plan['additions'][$line][$key]) ? 'membershipsAdded' : 'membershipsSkipped';
             $groups[$key][$column]++;
         }
 
@@ -115,16 +90,20 @@ final class GroupRosterImportService
             'newGroups' => $plan['newGroups'],
             'unresolved' => $plan['unresolved'],
             'unmatched' => $plan['unmatched'],
+            'blockedTeachers' => $plan['blockedTeachers'],
         ];
     }
 
     public function execute(array $plan): array
     {
-        $summary = GroupImportService::summary($plan['unresolved']);
+        $summary = GroupImportService::summary($plan);
         foreach ($plan['rows'] as $line => [$key]) {
+            if (isset($plan['blocked'][$line][$key])) {
+                continue;
+            }
             $entry = $plan['entries'][$line];
             $added = $this->groups->add($plan['groups'][$key], $entry['personId'], $entry['role'], $summary);
-            if ($added !== isset($plan['additions'][$line])) {
+            if ($added !== isset($plan['additions'][$line][$key])) {
                 throw new DomainException(gettext('Review the group import preview before importing.'));
             }
         }

@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FamilyPledgeReportService;
 use ChurchCRM\Service\FinanceReportOptions;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -36,7 +37,7 @@ $app->group('/reports/family-pledge-summary', function (RouteCollectorProxy $gro
 
     $group->get('', function (Request $request, Response $response) use ($page): Response {
         return $page($response, FamilyPledgeReportService::criteriaFromInput(
-            $request->getQueryParams() + ['FYID' => $_SESSION['idefaultFY'] ?? '']
+            $request->getQueryParams() + ['FYID' => FinanceSessionService::reportFiscalYearId() ?? '']
         ));
     });
 
@@ -44,7 +45,7 @@ $app->group('/reports/family-pledge-summary', function (RouteCollectorProxy $gro
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
         $criteria = FamilyPledgeReportService::criteriaFromInput($input);
         $fiscalYearId = $criteria['fiscalYearId'];
-        $_SESSION['idefaultFY'] = $fiscalYearId;
+        FinanceSessionService::rememberReportFiscalYearId($fiscalYearId);
 
         $report = FamilyPledgeReportService::report($fiscalYearId, $criteria['classificationIds'], $criteria['familyIds'], $criteria['fundIds']);
         if ($report['rows'] === []) {

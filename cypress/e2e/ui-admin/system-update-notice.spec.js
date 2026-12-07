@@ -3,14 +3,13 @@
 // System update notice for all staff (#11599).
 //
 // Why these tests do not assert the banner itself: the notice is computed
-// server-side at login from the live GitHub release feed
-// (AuthenticationManager::checkSystemUpdates ->
-// ChurchCRMReleaseManager::checkSystemUpdateAvailable). CI always runs the
+// server-side from the shared cache of the live GitHub release feed
+// (ChurchCRMReleaseManager::getCachedUpdate). CI always runs the
 // in-development version (e.g. 7.8.5 while 7.8.4 is the latest release), and
 // the release manager explicitly reports "no upgrade available" for a
 // development version that is at or ahead of the newest release
 // (getNextReleaseStep returns null). The banner therefore legitimately never
-// renders in CI, and cy.intercept cannot stub a server-side login-time check.
+// renders in CI, and cy.intercept cannot stub a server-side check.
 // What CI can pin down deterministically is covered here: the staff releases
 // page renders exactly what the upgrade preview API reports, staff never see
 // upgrade controls, and the session-dismissal endpoint accepts a CSRF-checked

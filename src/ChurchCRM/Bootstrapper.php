@@ -132,21 +132,24 @@ class Bootstrapper
         $schemaInstalled = $isDatabaseEmpty
             && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
         self::initSession();
-        
+
+        // A rebuild can start after the check above and take the tables away.
+        try {
+            self::initFromDatabase($installedByWizard, $schemaInstalled);
+        } catch (\Throwable $e) {
+            self::gettingReadyIfRebuilding();
+            throw $e;
+        }
+    }
+
+    private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
+    {
         // Initialize SystemConfig with database values only once during bootstrap
         // Fallback error handlers (connectionFailure, systemFailure) will call init() without parameters.
         // Rows of retired keys stay until the database is current, so the upgrade
         // scripts below can still read them.
         if (!SystemConfig::isInitialized()) {
-            try {
-                SystemConfig::init(ConfigQuery::create()->find(), self::isDBCurrent());
-            } catch (\Throwable $e) {
-                // A rebuild can start after the check above and take the tables away.
-                if (SchemaRebuildLock::isHeld()) {
-                    self::gettingReady();
-                }
-                throw $e;
-            }
+            SystemConfig::init(ConfigQuery::create()->find(), self::isDBCurrent());
         }
 
         self::configureLogging();
@@ -156,9 +159,7 @@ class Bootstrapper
             $softwareVersion = VersionUtils::getInstalledVersion();
 
             if ($dbVersion === '') {
-                if (SchemaRebuildLock::isHeld()) {
-                    self::gettingReady();
-                }
+                self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
                 self::systemFailure('ChurchCRM is still being installed. Reload this page in a minute.', 'Installation in progress');
             }
@@ -519,6 +520,14 @@ class Bootstrapper
             SchemaRebuildLock::release();
         }
     }
+
+    private static function gettingReadyIfRebuilding(): void
+    {
+        if (SchemaRebuildLock::isHeld()) {
+            self::gettingReady();
+        }
+    }
+
     /**
      * Tells a visitor who arrives mid-rebuild to wait; the page reloads the same address by itself.
      */
@@ -547,8 +556,6 @@ class Bootstrapper
         $version->setUpdateStart(new \DateTime());
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
-            // The schema's GUID default is only a portable fallback; give the seeded admin a CSPRNG GUID.
-            $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([Uuid::uuid4()->toString()]);
             if ($setupLocale !== null && in_array($setupLocale, array_column(LocaleService::getSupportedLocales(), 'locale'), true)) {
                 SystemConfig::init(ConfigQuery::create()->find($connection), true);
                 SystemConfig::setValue('sLanguage', $setupLocale);
@@ -722,7 +729,13 @@ class Bootstrapper
 
     public static function isDBCurrent(): bool
     {
-        $dbVersion = VersionUtils::getDBVersion();
+        // Entry points call this after init() too, where a rebuild can still take version_ver away.
+        try {
+            $dbVersion = VersionUtils::getDBVersion();
+        } catch (\Throwable $e) {
+            self::gettingReadyIfRebuilding();
+            throw $e;
+        }
         $installVersion = VersionUtils::getInstalledVersion();
         self::$bootStrapLogger->debug("Checking versions: " . $dbVersion . " == " . $installVersion);
         return $dbVersion == $installVersion;

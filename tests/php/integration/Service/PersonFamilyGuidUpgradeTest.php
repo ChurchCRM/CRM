@@ -51,8 +51,10 @@ try {
             'families' => $connection->query('SELECT fam_ID, fam_Guid FROM family_fam ORDER BY fam_ID')->fetchAll(PDO::FETCH_KEY_PAIR),
         ];
     };
+    // Every GUID that IS stored must be a unique UUIDv4. Empty is a valid state now:
+    // the lazy model leaves a record GUID-less until its photo is first touched.
     $assertGuids = static function (array $guids) use ($uuid4): void {
-        $values = array_merge(array_values($guids['people']), array_values($guids['families']));
+        $values = array_filter(array_merge(array_values($guids['people']), array_values($guids['families'])));
         foreach ($values as $guid) {
             Assert::type('string', $guid);
             Assert::match($uuid4, $guid);
@@ -60,7 +62,9 @@ try {
         Assert::same($values, array_unique($values));
     };
 
-    Assert::match($uuid4, $readGuids()['people'][1]);
+    // A fresh install seeds no GUID and the column has no default to invent one:
+    // the seeded admin stays GUID-less until a photo touch creates one.
+    Assert::null($readGuids()['people'][1]);
     $family = (new Family())->fromArray(['Name' => 'GUID family', 'DateEntered' => new DateTime(), 'Guid' => $existingGuid]);
     $family->save();
     $person = (new Person())->fromArray([
@@ -97,6 +101,7 @@ try {
     $reporting = error_reporting();
     error_reporting($reporting & ~E_DEPRECATED);
     try {
+        $photoFilesBefore = ['Person' => glob(SystemURLs::getImagesRoot() . '/Person/*') ?: [], 'Family' => glob(SystemURLs::getImagesRoot() . '/Family/*') ?: []];
         $demo = (new DemoDataService())->importDemoData();
     } finally {
         error_reporting($reporting);
@@ -106,34 +111,87 @@ try {
     Assert::true($demo['imported']['families'] > 0);
     $freshGuids = $readGuids();
     $assertGuids($freshGuids);
+    // Records the ORM created carry the GUID preInsert gave them; the Install.sql-seeded
+    // admin was never touched, so it is still GUID-less.
+    Assert::null($freshGuids['people'][1]);
+    foreach ($freshGuids['people'] as $id => $guid) {
+        if ($id !== 1) {
+            Assert::type('string', $guid);
+        }
+    }
+    foreach ($freshGuids['families'] as $guid) {
+        Assert::type('string', $guid);
+    }
+    // Every portrait the demo import wrote is named by a record GUID, never a record number.
+    $portraits = array_merge(...array_map(
+        static fn (string $type): array => array_diff(glob(SystemURLs::getImagesRoot() . "/$type/*") ?: [], $photoFilesBefore[$type]),
+        ['Person', 'Family'],
+    ));
+    Assert::true(count($portraits) > 0);
+    $storedGuids = array_filter(array_merge(array_values($freshGuids['people']), array_values($freshGuids['families'])));
+    foreach ($portraits as $file) {
+        Assert::contains(pathinfo($file, PATHINFO_FILENAME), $storedGuids, $file);
+        Assert::same('jpg', pathinfo($file, PATHINFO_EXTENSION));
+    }
 
+    // A 7.8.x database has no GUID columns. The ORM still reads every other field.
     $connection->exec('ALTER TABLE person_per DROP COLUMN per_Guid');
     $connection->exec('ALTER TABLE family_fam DROP COLUMN fam_Guid');
     Assert::same('GUID', PersonQuery::create()->findPk($person->getId())->toArray()['FirstName']);
     Assert::same('GUID family', FamilyQuery::create()->findPk($family->getId())->toArray()['Name']);
 
-    $connection->exec('ALTER TABLE person_per ADD COLUMN per_Guid CHAR(36) CHARACTER SET ascii DEFAULT NULL');
-    $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([$existingGuid]);
-    $connection->prepare("UPDATE person_per SET per_Guid = '' WHERE per_ID = ?")->execute([$person->getId()]);
-    $upgradePath = '/mysql/upgrade/7.9.0-person-family-guids.php';
+    $upgradePath = '/mysql/upgrade/7.9.0-person-family-guids.sql';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
     Assert::contains($upgradePath, $manifest['current']['scripts']);
-    $upgrade = static function () use ($connection, $upgradePath): void {
-        require APP_ROOT . $upgradePath;
-    };
+    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . $upgradePath, $connection);
     $upgrade();
 
+    // The lazy contract: the upgrade only adds the columns and backfills nothing.
     $upgraded = $readGuids();
     Assert::same(array_keys($freshGuids['people']), array_keys($upgraded['people']));
     Assert::same(array_keys($freshGuids['families']), array_keys($upgraded['families']));
-    Assert::same($existingGuid, $upgraded['people'][1]);
-    $assertGuids($upgraded);
+    Assert::same(array_fill_keys(array_keys($freshGuids['people']), null), $upgraded['people']);
+    Assert::same(array_fill_keys(array_keys($freshGuids['families']), null), $upgraded['families']);
 
+    $columns = $connection->query(
+        "SELECT TABLE_NAME, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND COLUMN_NAME IN ('per_Guid', 'fam_Guid')"
+    )->fetchAll(PDO::FETCH_ASSOC);
+    Assert::count(2, $columns);
+    foreach ($columns as $column) {
+        Assert::same('YES', $column['IS_NULLABLE']);
+        // MariaDB reports a NULL default as the string 'NULL'.
+        Assert::true(in_array($column['COLUMN_DEFAULT'], [null, 'NULL'], true));
+    }
+    $indexes = $connection->query(
+        "SELECT COUNT(*) FROM information_schema.STATISTICS
+         WHERE TABLE_SCHEMA = DATABASE() AND INDEX_NAME IN ('per_guid_uidx', 'fam_guid_uidx')"
+    )->fetchColumn();
+    Assert::same(2, (int) $indexes);
+
+    // Running it again changes nothing.
+    $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = ?')->execute([$existingGuid, $person->getId()]);
+    $connection->prepare('UPDATE family_fam SET fam_Guid = ? WHERE fam_ID = ?')->execute([$existingGuid, $family->getId()]);
+    $before = $readGuids();
     $upgrade();
-    Assert::same($upgraded, $readGuids());
-    Assert::exception(static fn () => $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = ?')->execute([$existingGuid, $person->getId()]), PDOException::class);
-    Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$upgraded['families'][$family->getId()]]), PDOException::class);
+    Assert::same($before, $readGuids());
+
+    // Any number of NULLs fit under the unique index, but a stored GUID cannot repeat.
+    Assert::exception(static fn () => $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([$existingGuid]), PDOException::class);
+    Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$existingGuid]), PDOException::class);
+
+    // Saving an existing GUID-less record gives it a GUID, photo or not.
+    $guidlessPerson = array_key_last(array_filter($readGuids()['people'], static fn ($guid) => $guid === null));
+    $guidlessFamily = array_key_last(array_filter($readGuids()['families'], static fn ($guid) => $guid === null));
+    PersonQuery::create()->findPk($guidlessPerson)->setMiddleName('Saved')->save();
+    FamilyQuery::create()->findPk($guidlessFamily)->setCity('Saved')->save();
+    $saved = $readGuids();
+    Assert::match($uuid4, $saved['people'][$guidlessPerson]);
+    Assert::match($uuid4, $saved['families'][$guidlessFamily]);
 } finally {
+    foreach ($portraits ?? [] as $file) {
+        @unlink($file);
+    }
     $container->closeConnections();
     $admin->exec("DROP DATABASE `$schema`");
 }
