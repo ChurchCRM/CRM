@@ -6,7 +6,6 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
-use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -42,17 +41,24 @@ final class GivingAttributionService
      * family as a whole, or to no one (anonymous).
      *
      * @throws \InvalidArgumentException when the group does not exist
-     * @throws \UnexpectedValueException when the person or family does not exist or they disagree
+     * @throws \UnexpectedValueException when the person or family does not exist, they disagree,
+     *         or a pledge would be left with no one
      */
     public function reattribute(string $groupKey, ?int $personId, ?int $familyId): void
     {
-        [$personId, $familyId] = $this->resolve($personId, $familyId);
-
         $con = $this->connection();
         $con->transaction(function () use ($groupKey, $personId, $familyId, $con): void {
-            $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find($con);
+            [$personId, $familyId] = $this->resolve($personId, $familyId, $con);
+            $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($rows->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
+            }
+            if ($personId === null && $familyId === null) {
+                foreach ($rows as $row) {
+                    if ($row->getPledgeOrPayment() === Pledge::TYPE_PLEDGE) {
+                        throw new \UnexpectedValueException(gettext('Choose who made this pledge.'));
+                    }
+                }
             }
             $this->rewrite($groupKey, $rows, self::ACTION_CHANGE, $personId, $familyId, $con);
         });
@@ -69,7 +75,7 @@ final class GivingAttributionService
         $con = $this->connection();
 
         return $con->transaction(function () use ($fromFamilyId, $toFamilyId, $con): int {
-            $rows = PledgeQuery::create()->filterByFamId($fromFamilyId)->orderById()->find($con);
+            $rows = PledgeQuery::create()->filterByFamId($fromFamilyId)->orderById()->lockForUpdate()->find($con);
             foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
                 $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_MERGE, null, $toFamilyId, $con, keepPerson: true);
             }
@@ -129,15 +135,18 @@ final class GivingAttributionService
 
     /**
      * Why a person's giving stops their deletion: a payment credited to them
-     * with no family would become anonymous.
+     * with no family would become anonymous. A locking read, so a deletion that
+     * holds the person lock sees every credit committed before it.
      */
-    public static function deletionBlockedReason(int $personId): ?string
+    public static function deletionBlockedReason(int $personId, ?ConnectionInterface $con = null): ?string
     {
-        $count = PledgeQuery::create()
+        $count = count(PledgeQuery::create()
             ->filterByPerId($personId)
             ->filterByFamId(null)
             ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
-            ->count();
+            ->lockForUpdate()
+            ->select(['Id'])
+            ->find($con));
 
         return $count === 0 ? null : gettext('This person has gifts recorded with no family. Credit them to someone else before deleting the person.');
     }
@@ -148,7 +157,7 @@ final class GivingAttributionService
      */
     public function releaseDeletedPerson(int $personId, ConnectionInterface $con): void
     {
-        $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->find($con);
+        $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->lockForUpdate()->find($con);
         foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($groupRows));
             foreach ($groupRows as $row) {
@@ -166,21 +175,17 @@ final class GivingAttributionService
     /**
      * @return array{0: ?int, 1: ?int}
      */
-    private function resolve(?int $personId, ?int $familyId): array
+    private function resolve(?int $personId, ?int $familyId, ConnectionInterface $con): array
     {
         if ($personId !== null) {
-            $person = PersonQuery::create()->findPk($personId);
-            if ($person === null) {
-                throw new \UnexpectedValueException(gettext('Person not found'));
-            }
-            $personFamily = PledgeWriter::familyOf($person);
+            $personFamily = PledgeWriter::lockDonor($personId, $con);
             if ($familyId !== null && $familyId !== $personFamily) {
                 throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
             }
 
             return [$personId, $personFamily];
         }
-        if ($familyId !== null && FamilyQuery::create()->findPk($familyId) === null) {
+        if ($familyId !== null && FamilyQuery::create()->filterById($familyId)->lockForUpdate()->select(['Id'])->findOne($con) === null) {
             throw new \UnexpectedValueException(gettext('Family not found'));
         }
 
