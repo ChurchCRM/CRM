@@ -10,6 +10,7 @@ use ChurchCRM\Service\PledgeCommitmentService;
 use ChurchCRM\Service\GiverSearchService;
 use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\PledgeWriter;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -259,10 +260,15 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\RequestBody(required=true, @OA\JsonContent(required={"fromFamilyId"}, @OA\Property(property="fromFamilyId", type="integer"))),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(required={"fromFamilyId","toFamilyId"},
+     *         @OA\Property(property="fromFamilyId", type="integer"),
+     *         @OA\Property(property="toFamilyId", type="integer", description="The current family staff confirmed")
+     *     )),
      *     @OA\Response(response=200, description="Rows moved", @OA\JsonContent(@OA\Property(property="moved", type="integer"))),
      *     @OA\Response(response=400, description="The person has no family, or fromFamilyId is their current family"),
-     *     @OA\Response(response=404, description="Person not found")
+     *     @OA\Response(response=403, description="Missing CSRF token on a session request"),
+     *     @OA\Response(response=404, description="Person not found"),
+     *     @OA\Response(response=409, description="The person is no longer in toFamilyId; nothing moved")
      * )
      */
     $group->post('/person/{personId:[0-9]+}/family-change', function (Request $request, Response $response, array $args): Response {
@@ -270,14 +276,21 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
         if ($person === null) {
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
-        $fromFamilyId = (int) (((array) $request->getParsedBody())['fromFamilyId'] ?? 0);
+        $body = (array) $request->getParsedBody();
+        $fromFamilyId = (int) ($body['fromFamilyId'] ?? 0);
+        $toFamilyId = (int) ($body['toFamilyId'] ?? 0);
         $current = PledgeWriter::familyOf($person);
-        if ($current === null || $fromFamilyId <= 0 || $fromFamilyId === $current) {
+        if ($current === null || $fromFamilyId <= 0 || $toFamilyId <= 0 || $fromFamilyId === $current) {
             return SlimUtils::renderErrorJSON($response, gettext('Choose a family the person has left.'), [], 400);
         }
+        try {
+            $moved = GivingAttributionService::forCurrentUser()->moveCurrentYearToNewFamily($person, $fromFamilyId, $toFamilyId);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        }
 
-        return SlimUtils::renderJSON($response, ['moved' => GivingAttributionService::forCurrentUser()->moveCurrentYearToNewFamily($person, $fromFamilyId)]);
-    });
+        return SlimUtils::renderJSON($response, ['moved' => $moved]);
+    })->add(new CSRFMiddleware());
 
     /**
      * @OA\Get(

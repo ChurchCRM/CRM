@@ -9,7 +9,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Finds who gave a pledge or payment: families by name or envelope number, and, when gifts
- * can be credited to a person (bFinanceShowGivenBy), living people by name with their family.
+ * can be credited to a person (bFinanceShowGivenBy), living people by name with their family; a deactivated family is marked Inactive.
  */
 final class GiverSearchService
 {
@@ -45,6 +45,9 @@ final class GiverSearchService
             if ($byEnvelope && $family->getEnvelope()) {
                 $text .= ' (' . gettext('Envelope') . ' #' . $family->getEnvelope() . ')';
             }
+            if (!$family->isActive()) {
+                $text .= ' (' . gettext('Inactive') . ')';
+            }
             $results[] = ['type' => 'family', 'familyId' => (int) $family->getId(), 'personId' => null, 'text' => $text];
         }
 
@@ -79,7 +82,7 @@ final class GiverSearchService
                 'type'     => 'person',
                 'familyId' => $family === null ? null : (int) $family->getId(),
                 'personId' => (int) $person->getId(),
-                'text'     => $family === null ? $person->getFullName() : $person->getFullName() . ' (' . $family->getName() . ')',
+                'text'     => $family === null ? $person->getFullName() : $person->getFullName() . ' (' . $family->getName() . ($family->isActive() ? '' : ', ' . gettext('Inactive')) . ')',
             ];
         }
 
