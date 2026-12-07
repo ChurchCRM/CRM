@@ -57,9 +57,10 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
         $values = [];
         foreach (["DB_SERVER_NAME" => "CHURCHCRM_DB_HOST", "DB_SERVER_PORT" => "CHURCHCRM_DB_PORT",
             "DB_NAME" => "CHURCHCRM_DB_NAME", "DB_USER" => "CHURCHCRM_DB_USER", "DB_PASSWORD" => "CHURCHCRM_DB_PASSWORD",
-            "URL" => "CHURCHCRM_URL", "ROOT_PATH" => "CHURCHCRM_ROOT_PATH"] as $placeholder => $name) {
+            "URL" => "CHURCHCRM_URL"] as $placeholder => $name) {
             $values["||$placeholder||"] = addcslashes((string) getenv($name), "\x27\\");
         }
+        $values["||ROOT_PATH||"] = "";
         $config = $argv[1] . "/Include/Config.php";
         $template = file_get_contents($config . ".example");
         if ($template === false || file_put_contents($config, strtr($template, $values), LOCK_EX) === false || !chmod($config, 0600)) {
@@ -67,6 +68,9 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
             exit(1);
         }
     ' "$app"
+    if [ "$(id -u)" = 0 ]; then
+        chown 33:33 "$app/Include/Config.php"
+    fi
 fi
 
 exec docker-php-entrypoint "$@"

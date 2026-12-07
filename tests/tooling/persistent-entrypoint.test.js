@@ -117,6 +117,11 @@ test('environment configuration is written with the setup wizard escaping', (t) 
     assert.ok(config.includes("$sPASSWORD = 'it\\'s\\\\secret';"));
     assert.ok(config.includes("$URL[0] = 'https://crm.example.org/';"));
     assert.equal(fs.statSync(path.join(data, 'Config.php')).mode & 0o777, 0o600);
+
+    const unpersisted = fixture(t);
+    fs.copyFileSync(path.join(__dirname, '../../src/Include/Config.php.example'), path.join(unpersisted.app, 'Include/Config.php.example'));
+    assert.equal(unpersisted.run('0', env).status, 0);
+    assert.ok(fs.readFileSync(path.join(unpersisted.app, 'Include/Config.php'), 'utf8').includes("$sDATABASE = 'crm';"));
 });
 
 test('environment configuration requires the full database connection', (t) => {
