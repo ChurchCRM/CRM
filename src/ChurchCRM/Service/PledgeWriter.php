@@ -65,19 +65,50 @@ final class PledgeWriter
     }
 
     /**
+     * Locks the person credited with a gift, family first and then person as
+     * person deletion and note writes do, so the credit and a deletion of that
+     * person never interleave. Call inside the write transaction.
+     *
+     * @return ?int the person's family
+     *
+     * @throws \UnexpectedValueException when the person does not exist
+     */
+    public static function lockDonor(int $personId, ConnectionInterface $con): ?int
+    {
+        $person = PersonQuery::create()->filterById($personId)->select(['Id', 'FamId'])->findOne($con);
+        if ($person === null) {
+            throw new \UnexpectedValueException(gettext('Person not found'));
+        }
+        PersonDeletionService::lockFamily((int) $person['FamId'], $con);
+        PersonDeletionService::lockPeople([$personId], $con);
+        $locked = PersonQuery::create()->filterById($personId)->lockForUpdate()->select(['Id', 'FamId'])->findOne($con);
+        if ($locked === null) {
+            throw new \UnexpectedValueException(gettext('Person not found'));
+        }
+        // The family lock taken is the one read before the person lock: a move
+        // in between leaves the new family unlocked, so the write starts over.
+        $familyId = (int) $locked['FamId'];
+        if ($familyId !== (int) $person['FamId']) {
+            throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
+        }
+
+        return $familyId > 0 ? $familyId : null;
+    }
+
+    /**
      * @param bool $historical an imported gift: recorded and audited, but it fires no hooks
      */
     public function create(PledgeGroupInput $input, bool $historical = false): string
     {
         $this->validate($input);
-        $this->resolveDonor($input);
-        self::requireGiver($input);
         $con = $this->connection();
         $callerTransaction = $con->inTransaction();
 
         /** @var Pledge[] $rows */
         $rows = [];
         $groupKey = $con->transaction(function () use ($input, $con, &$rows): string {
+            $this->resolveDonor($input, $con);
+            self::requireGiver($input);
             $groupKey = $this->generateGroupKey($input, $con);
             foreach ($input->funds as $fund) {
                 $rows[] = $this->insertRow($input, $fund, $groupKey, $con);
@@ -121,13 +152,13 @@ final class PledgeWriter
     public function replace(string $groupKey, PledgeGroupInput $input): void
     {
         $this->validate($input);
-        $this->resolveDonor($input);
         $con = $this->connection();
         $callerTransaction = $con->inTransaction();
 
         /** @var Pledge[] $added */
         $added = [];
         $con->transaction(function () use ($groupKey, $input, $con, &$added): void {
+            $this->resolveDonor($input, $con);
             $existing = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($existing->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
@@ -145,6 +176,10 @@ final class PledgeWriter
             $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
+            }
+            if (!$input->familyGiven && $input->personId === null) {
+                $recordedFamily = $existing->getFirst()->getFamId();
+                $input->familyId = $recordedFamily === null ? null : (int) $recordedFamily;
             }
             self::requireGiver($input);
             $byId = [];
@@ -287,18 +322,14 @@ final class PledgeWriter
      *
      * @throws \UnexpectedValueException
      */
-    private function resolveDonor(PledgeGroupInput $input): void
+    private function resolveDonor(PledgeGroupInput $input, ConnectionInterface $con): void
     {
         if (!$input->personGiven || $input->personId === null) {
             $input->personId = null;
 
             return;
         }
-        $person = PersonQuery::create()->findPk($input->personId);
-        if ($person === null) {
-            throw new \UnexpectedValueException(gettext('Person not found'));
-        }
-        $family = self::familyOf($person);
+        $family = self::lockDonor($input->personId, $con);
         if ($input->familyId !== null && $input->familyId !== $family) {
             throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
         }
