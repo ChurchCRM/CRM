@@ -159,7 +159,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'],
             [gettext('Family Roles'), '/admin/system/options?mode=famroles', 'fa-people-roof'],
             [gettext('Family Properties'), '/people/properties/f', 'fa-people-roof'],
-            [gettext('Family Custom Fields'), '/FamilyCustomFieldsEditor.php', 'fa-sliders'],
+            [gettext('Family Custom Fields'), '/admin/people/family-custom-fields', 'fa-sliders'],
         ])),
     ];
 

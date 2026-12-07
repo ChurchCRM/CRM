@@ -19,6 +19,10 @@ import { expectMovedToGuidNames, lastMigrationSummary, photoFiles, writeLegacyPh
  *   CYPRESS_UPGRADE_ADMIN_PASS            — admin password in the restored database (default: changeme)
  *   CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE — set to "true" when the restored source forces a
  *                                           mandatory password change after the first post-migration login
+ *   CYPRESS_UPGRADE_EXPECT_DB_WARNING     — set to "true" when the job's database is below the
+ *                                           supported floor (warning and unsupported tiers, #12746):
+ *                                           the setup completion screen must show the database
+ *                                           security-risk warning. Otherwise it must stay hidden.
  *
  * Password hash formats supported after migration:
  *   - bcrypt ($2y$)   — current format (all new hashes)
@@ -52,6 +56,10 @@ describe('Upgrade via Restore', () => {
     // which migrates SHA-256 → bcrypt silently without requiring a change.
     let forcesPasswordChange = false;
 
+    // Whether this job's database is below the supported floor, so the setup
+    // completion screen must show the database security-risk warning (#12746).
+    let expectDbWarning = false;
+
     // Password configured for the post-forced-change login (ChurchInfo 1.x / MD5 path only).
     let postUpgradePassword = 'PostMigrateP@ss9012!';
 
@@ -62,8 +70,8 @@ describe('Upgrade via Restore', () => {
     // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
     let photosBeforeUpgrade;
     const legacyPhotos = () => [
-        ['Person', 1, 'png'],
-        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'jpg']] : []),
+        ['Person', 1, 'PnG'],
+        ...(upgradeSqlFile && upgradeSqlFile.includes('churchcrm-6.0.0') ? [['Family', 1, 'JPG']] : []),
     ];
 
     before(() => {
@@ -80,6 +88,7 @@ describe('Upgrade via Restore', () => {
             'UPGRADE_ADMIN_PASS',
             'admin.new.password',
             'UPGRADE_FORCE_PASSWORD_CHANGE',
+            'UPGRADE_EXPECT_DB_WARNING',
             'admin.post.upgrade.password',
         ]).then(() => {
             dbConfig = {
@@ -98,6 +107,7 @@ describe('Upgrade via Restore', () => {
             upgradeAdminPass = Cypress.testEnv('UPGRADE_ADMIN_PASS') || 'changeme';
             newAdminPassword = Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
             forcesPasswordChange = String(Cypress.testEnv('UPGRADE_FORCE_PASSWORD_CHANGE')).toLowerCase() === 'true';
+            expectDbWarning = String(Cypress.testEnv('UPGRADE_EXPECT_DB_WARNING')).toLowerCase() === 'true';
             postUpgradePassword = Cypress.testEnv('admin.post.upgrade.password') || 'PostMigrateP@ss9012!';
             verifyPassword = forcesPasswordChange ? postUpgradePassword : upgradeAdminPass;
         });
@@ -123,6 +133,15 @@ describe('Upgrade via Restore', () => {
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             cy.contains('Installation Complete!').should('be.visible');
+
+            // Database tier assertion (#12746): a below-floor database must surface the
+            // security-risk warning on the completion screen; a supported one must not.
+            if (expectDbWarning) {
+                cy.get('#db-version-warning', { timeout: 30000 }).should('be.visible');
+                cy.get('#db-version-message').should('contain.text', 'security risk');
+            } else {
+                cy.get('#db-version-warning').should('not.be.visible');
+            }
 
             // Continue to login
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -355,6 +374,26 @@ describe('Upgrade via Restore', () => {
                 expect(response.body).to.have.property('people');
                 cy.log(`Found ${response.body.people.length} people after upgrade`);
             });
+        });
+
+        it('repairs ChurchInfo zero dates and opens the People pages', function () {
+            if (!upgradeSqlFile.includes('churchinfo-1.3.1')) {
+                this.skip();
+            }
+
+            cy.request('/api/events/1').its('body').should('include', {
+                Title: 'Legacy service with zero dates',
+                Start: null,
+                End: null,
+            });
+            cy.request('/api/events/2').its('body.Title').should('eq', 'Legacy service with valid dates');
+
+            cy.visit('/people/dashboard');
+            cy.title().should('include', 'Welcome to');
+            cy.visit('/people/list');
+            cy.get('#members').should('be.visible');
+            cy.visit('/people/map');
+            cy.title().should('include', 'Congregation Map');
         });
 
         it('should have a working families API', () => {
