@@ -244,6 +244,25 @@ try {
         VALUES (20, 201, $nextFy, '$nextYear', 120, 10, 'Other', 'Pledge', 3, 0, 'office-other')");
     Assert::false($cardFor($portal(201)->cards(), $firstOf('office-other'))['canEdit']);
 
+    // A card's gift list holds the gifts its shown lines count; a line an earlier card shows stays there.
+    $insert("(10, NULL, $nextFy, '$nextYear', 20, 'Once', 'Pledge', 2, 0, 'office-ab'), (10, NULL, $nextFy, '$nextYear', 30, 'Once', 'Pledge', 1, 0, 'office-ab'),
+        (10, NULL, $nextFy, '$nextYear', 30, 'Once', 'Payment', 2, 0, 'gift-a'), (10, NULL, $nextFy, '$nextYear', 10, 'Once', 'Payment', 1, 0, 'gift-b')");
+    $annCards = $portal(101)->cards();
+    Assert::same([1], array_column($cardFor($annCards, $firstOf('office-ab'))['lines'], 'fundId'));
+    Assert::same(10.0, $cardFor($annCards, $firstOf('office-ab'))['given']);
+    Assert::same([10.0], array_column($portal(101)->gifts($firstOf('office-ab')), 'amount'));
+    Assert::same([30.0], array_column($portal(101)->gifts($firstOf('office-mix')), 'amount'));
+
+    // Ending keeps the date the pledge was recorded on when its gifts start later.
+    $firstGift = (new DateTimeImmutable($nextYear))->modify('+1 month')->format('Y-m-d');
+    $lastGift = (new DateTimeImmutable($nextYear))->modify('+11 months')->format('Y-m-d');
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_installment_amount, plg_first_installment, plg_last_installment, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (10, NULL, $nextFy, '$nextYear', 110, 10, '$firstGift', '$lastGift', 'Monthly', 'Pledge', 3, 0, 'office-dated')");
+    $cutoff = (new DateTimeImmutable($nextYear))->modify('+5 months')->format('Y-m-d');
+    Assert::same(50.0, $portal(101)->end($firstOf('office-dated'), $cutoff)['pledged']);
+    Assert::same($nextYear, $row($firstOf('office-dated'))['plg_date']);
+    Assert::same($firstGift, $row($firstOf('office-dated'))['plg_first_installment']);
+
     // An edit keeps every fund that gifts count toward.
     $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey IN ('{$groupOf($spare['id'])}', 'mixed')");
     $both = static fn (array $funds): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Monthly', 'start' => $nextYear, 'end' => null, 'funds' => $funds];

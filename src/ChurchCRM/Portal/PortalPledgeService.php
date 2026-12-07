@@ -90,6 +90,14 @@ final class PortalPledgeService
      */
     public function cards(): array
     {
+        return array_values(array_map(self::withoutProgressKeys(...), $this->displayedCards()));
+    }
+
+    /**
+     * The cards as cards() shows them, keyed by group, with each line's progress key.
+     */
+    private function displayedCards(): array
+    {
         $current = FiscalYearUtils::getCurrentFiscalYearId();
         $rows = $this->scope->filter(PledgeQuery::create())
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
@@ -101,8 +109,8 @@ final class PortalPledgeService
         foreach ($rows as $row) {
             $groups[(string) $row->getGroupKey()] = true;
         }
-        $cards = array_values($this->buildCards(array_keys($groups)));
-        usort($cards, static function (array $a, array $b) use ($current): int {
+        $cards = $this->buildCards(array_keys($groups));
+        uasort($cards, static function (array $a, array $b) use ($current): int {
             $rank = static fn (int $fy): int => $fy === $current ? 0 : ($fy > $current ? 1 : 2);
 
             return [$rank($a['fyId']), $a['id']] <=> [$rank($b['fyId']), $b['id']];
@@ -112,7 +120,7 @@ final class PortalPledgeService
         // progress line (D17): it shows on the first card only.
         $shown = [];
         $result = [];
-        foreach ($cards as $card) {
+        foreach ($cards as $groupKey => $card) {
             $lines = array_values(array_filter($card['lines'], static fn (array $line): bool => !isset($shown[$line['progressKey']])));
             if ($lines === []) {
                 continue;
@@ -126,7 +134,7 @@ final class PortalPledgeService
                     $card[$total] = round(array_sum(array_column($lines, $total)), 2);
                 }
             }
-            $result[] = self::withoutProgressKeys($card);
+            $result[$groupKey] = $card;
         }
 
         return $result;
@@ -216,15 +224,20 @@ final class PortalPledgeService
     }
 
     /**
-     * The payments counted toward a pledge, per fund.
+     * The payments counted toward the lines the pledge's card shows, per fund.
      *
      * @return array<int, array{fundId: int, date: string, amount: float, method: string}>
      */
     public function gifts(int $pledgeId): array
     {
         $groupKey = $this->visibleGroup($pledgeId);
+        $lines = $this->groupLines($groupKey);
+        $shown = $this->displayedCards()[$groupKey]['lines'] ?? null;
+        if ($shown !== null) {
+            $lines = array_intersect_key($lines, array_flip(array_column($shown, 'progressKey')));
+        }
         $gifts = [];
-        foreach ($this->groupLines($groupKey) as $line) {
+        foreach ($lines as $line) {
             foreach ($line['payments'] as $payment) {
                 if (!$this->scope->canSee($payment)) {
                     continue;
@@ -313,14 +326,16 @@ final class PortalPledgeService
 
     /**
      * A new pledge is credited to the member or their household as it is today. A
-     * changed pledge keeps the person and family it is recorded to (I5) and each
-     * fund keeps the non-deductible amount and comment the office entered.
+     * changed pledge keeps the person and family it is recorded to (I5), its recorded
+     * date while its start stays, and each fund keeps the non-deductible amount and
+     * comment the office entered.
      *
      * @param ?Pledge[] $saved the rows of the pledge being changed
      */
     private function writeInput(string $owner, array $plan, ?array $saved = null): PledgeGroupInput
     {
         $recurring = $plan['last'] !== null;
+        $savedStart = $saved === null ? null : ($saved[0]->getFirstInstallment('Y-m-d') ?? $saved[0]->getDate('Y-m-d'));
         $savedByFund = [];
         foreach ($saved ?? [] as $row) {
             $savedByFund[(int) $row->getFundId()] ??= $row;
@@ -335,7 +350,7 @@ final class PortalPledgeService
         return new PledgeGroupInput(
             type: Pledge::TYPE_PLEDGE,
             familyId: $saved === null ? PledgeWriter::familyOf($this->actor) : null,
-            date: $plan['start'],
+            date: $savedStart !== null && $savedStart === $plan['start'] ? (string) $saved[0]->getDate('Y-m-d') : $plan['start'],
             funds: array_map(static fn (array $line): array => [
                 'fundId'            => $line['fundId'],
                 'amount'            => round($line['amount'] * $plan['gifts'], 2),
