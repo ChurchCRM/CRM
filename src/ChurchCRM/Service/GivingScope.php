@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -41,6 +42,17 @@ final class GivingScope
         }
 
         return false;
+    }
+
+    /**
+     * Whether the person's own family role is a head-of-household role, read
+     * from their row alone so a caller can check a row it has locked.
+     */
+    public static function holdsHeadRole(Person $person): bool
+    {
+        $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+
+        return PledgeWriter::familyOf($person) !== null && in_array((int) $person->getFmrId(), $headRoles, true);
     }
 
     public function filter(PledgeQuery $query): PledgeQuery
