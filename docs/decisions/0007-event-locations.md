@@ -9,6 +9,7 @@
 **Owner:** George Dawoud
 **Depends on:** [RFC 0006](0006-places.md)
 **Replaces:** the event half of [#5238](https://github.com/ChurchCRM/CRM/issues/5238) and sub-issues #8580, #8581, #8582, #8583
+**Covers:** [#11446](https://github.com/ChurchCRM/CRM/issues/11446) (location on events and the calendar)
 **Numbering:** `0007`
 Code is cited by symbol on `master` as of 2026-10-23.
 
@@ -47,7 +48,28 @@ The place name is already shown in four places: portal teams (`src/portal/routes
 | D6 | **A repeated set can be edited one date at a time.** Repeat creation already makes separate event rows and stores no series id. Give the rows created together a shared series id. Changing the place or the room asks: this event, or this event and the following events in that series. Past events stay. The type's usual place and room do not change. |
 | D7 | **Quick-add uses the place API and requires Manage places.** From either event editor, a person who can manage places may add one without leaving the page. The form asks for the name, the address, and whether members can see the address. That posts to `POST /api/locations` ([RFC 0006](0006-places.md)) and selects the new place. The address choice defaults to shown. A person who can edit the event but cannot manage places picks from the list and does not see Add new. Their picker list omits a street address the place hides. |
 
-## 4. Surface
+## 4. Data
+
+One migration, `src/mysql/upgrade/7.9.0-event-places.sql`, with the same change in `Install.sql` and `orm/schema.xml`.
+
+| Where | What | Serves |
+|---|---|---|
+| `events_event.location_id` | Unchanged. `0` is no place (D5). | D2, D5 |
+| `events_event.event_room` | `VARCHAR(100) NULL`, phpName `Room`. Text copied onto the event. | D1, D2, D3 |
+| `events_event.event_url` | Unchanged. The event's link, already validated as `http(s)://` by the event API. | D5 |
+| `events_event.event_series_id` | `CHAR(36) NULL`, indexed, phpName `SeriesId`. A UUID shared by the rows one repeat created. | D6 |
+| `event_type_location_etl` | `etl_type_id`, `etl_location_id`, `etl_room`. Primary key is the pair. Deleting a type deletes its rows. A place with rows here cannot be deleted. | D1, D3 |
+
+`LocationService` counts `event_type_location_etl` rows in `UseCount`, so [RFC 0006](0006-places.md) D5 blocks deleting a place that a type still uses. `Room` and `SeriesId` stay read-only in the event API until the editors PR validates them.
+
+### How #11446 maps here
+
+- **Room, link and address together:** a place carries the address, `event_room` the room, `event_url` the link. Any combination saves, so a hybrid event has all three.
+- **Free-form entry:** quick-add (D7) saves a new place from the editor. A placeholder such as "TBD" or "See leader" is a place like any other.
+- **Required:** the data allows no place (D5). A church that wants every event placed uses a placeholder place; a "required" switch is not part of this RFC.
+- **Day view and API:** the calendar feed and event JSON carry the place name and the room (PR 2). Month and week views keep the title only.
+
+## 5. Surface
 
 - Pickers on `/event/editor` and `/event/repeat-editor`. The first option is "No location". An inactive place already on the event stays in the list, labeled inactive. Active places only, otherwise.
 - The event type editor gains the usual places and the room for each.
@@ -56,27 +78,27 @@ The place name is already shown in four places: portal teams (`src/portal/routes
 - Filter `?location=<id>`. `All` is the default. `none` is `location_id = 0`.
 - Output goes through `InputUtils::escapeHTML()` / `escapeAttribute()`.
 
-## 5. Delivery
+## 6. Delivery
 
 Two PRs, after [RFC 0006](0006-places.md) is merged. Each is usable on its own.
 
 | PR | Contents | Tests |
 |---|---|---|
-| 1. Editors | Usual place and room on the type (D1 to D3), both pickers, quick-add (D7), series id and the this-or-following prompt (D6), dashboard badge, event page card, filter | Cypress specs in `event-editor.spec.js`, `repeat-event-editor.spec.js`, and a dashboard filter spec |
+| 1. Editors | §4 data (merged first, on its own), usual place and room on the type (D1 to D3), both pickers, quick-add (D7), series id and the this-or-following prompt (D6), dashboard badge, event page card, filter | Cypress specs in `event-editor.spec.js`, `repeat-event-editor.spec.js`, and a dashboard filter spec |
 | 2. Members | Portal, both feeds, and volunteer email follow D4 and D5. `VolunteerNotificationService` calls `getLocationName()`. | Cypress feed spec |
 
 UI follows `frontend-development.md` and attaches screenshots. Strings use `gettext()` / `i18next.t()`. The docs tracking issue is the one opened for the event screens.
 
-## 6. Old issues
+## 7. Old issues
 
 Close these when this RFC is accepted. They stay open until then. #8575 to #8579 close from [RFC 0006](0006-places.md).
 
 | Issue | Outcome |
 |---|---|
 | #5238 epic | Closed when this RFC and RFC 0006 are both accepted |
-| #8580 picker | Closed. §4. PR 1 |
-| #8581 dashboard badge and event card | Closed. §4. PR 1 |
-| #8582 filter | Closed. §4. PR 1 |
+| #8580 picker | Closed. §5. PR 1 |
+| #8581 dashboard badge and event card | Closed. §5. PR 1 |
+| #8582 filter | Closed. §5. PR 1 |
 | #8583 menu, i18n, release notes | The Places menu is RFC 0006. The event-screen strings and release note are this RFC |
 
 File the two implementation issues when this RFC is accepted.

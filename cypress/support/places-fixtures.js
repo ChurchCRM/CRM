@@ -18,7 +18,19 @@ export function linkPlaceToEvents(placeId) {
     ).then(({ insertId }) => insertId);
 }
 
+export function linkPlaceToEventType(placeId) {
+    return db("INSERT INTO event_type_location_etl (etl_type_id, etl_location_id, etl_room) VALUES (1, ?, 'Sanctuary')", [
+        placeId,
+    ]);
+}
+
 export function clearPlaceEventReferences() {
+    db(
+        `DELETE etl FROM event_type_location_etl etl
+         JOIN locations ON locations.location_id = etl.etl_location_id
+         WHERE locations.location_name LIKE ?`,
+        [`${PLACE_PREFIX}%`],
+    );
     return db("DELETE FROM events_event WHERE event_title LIKE ?", [`${PLACE_PREFIX}%`]);
 }
 

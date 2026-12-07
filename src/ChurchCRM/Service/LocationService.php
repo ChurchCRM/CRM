@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\EventTypeLocationQuery;
 use ChurchCRM\model\ChurchCRM\Location;
 use ChurchCRM\model\ChurchCRM\LocationQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
@@ -121,8 +122,20 @@ final class LocationService
             ->addAsColumn('UseCount', 'COUNT(*)')
             ->addAsColumn('LastUsedAt', 'MAX(' . EventTableMap::COL_EVENT_START . ')')
             ->find($connection);
+        $usage = $rows->getArrayCopy('LocationId');
 
-        return $rows->getArrayCopy('LocationId');
+        $typeRows = EventTypeLocationQuery::create()
+            ->filterByLocationId($ids)
+            ->groupByLocationId()
+            ->select(['LocationId'])
+            ->addAsColumn('UseCount', 'COUNT(*)')
+            ->find($connection);
+        foreach ($typeRows as $row) {
+            $id = (int) $row['LocationId'];
+            $usage[$id]['UseCount'] = (int) ($usage[$id]['UseCount'] ?? 0) + (int) $row['UseCount'];
+        }
+
+        return $usage;
     }
 
     private function describe(Location $location, array $usage = []): array

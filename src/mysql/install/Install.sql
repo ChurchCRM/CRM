@@ -126,6 +126,8 @@ CREATE TABLE `events_event` (
   `event_end` datetime NOT NULL,
   `inactive` int(1) NOT NULL default '0',
   `location_id` INT DEFAULT NULL,
+  `event_room` varchar(100) DEFAULT NULL,
+  `event_series_id` char(36) CHARACTER SET ascii DEFAULT NULL,
   `primary_contact_person_id` INT DEFAULT NULL,
   `secondary_contact_person_id` INT DEFAULT NULL,
   -- Volunteer v2 (#9713, D9): optional owning volunteer ministry. The FOREIGN KEY is added
@@ -134,7 +136,8 @@ CREATE TABLE `events_event` (
   `event_ministry_id` int(11) DEFAULT NULL,
   `event_url` text,
   PRIMARY KEY  (`event_id`),
-  KEY `event_ministry_idx` (`event_ministry_id`)
+  KEY `event_ministry_idx` (`event_ministry_id`),
+  KEY `event_series_idx` (`event_series_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1;
 
 --
@@ -992,6 +995,18 @@ CREATE TABLE `locations` (
   `show_address` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`location_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `event_type_location_etl` (
+  `etl_type_id` int(11) NOT NULL,
+  `etl_location_id` int(11) NOT NULL,
+  `etl_room` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`etl_type_id`, `etl_location_id`),
+  KEY `etl_location_idx` (`etl_location_id`),
+  CONSTRAINT `fk_etl_type` FOREIGN KEY (`etl_type_id`)
+      REFERENCES `event_types` (`type_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_etl_location` FOREIGN KEY (`etl_location_id`)
+      REFERENCES `locations` (`location_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Table structure for table `menu_links`

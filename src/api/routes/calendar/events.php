@@ -190,6 +190,9 @@ function getEventTypes(Request $request, Response $response, array $args): Respo
  *         @OA\Property(property="Title", type="string"),
  *         @OA\Property(property="Start", type="string", format="date-time"),
  *         @OA\Property(property="End", type="string", format="date-time"),
+ *         @OA\Property(property="LocationId", type="integer", description="Place from /api/locations, or 0 for none"),
+ *         @OA\Property(property="Room", type="string", nullable=true, description="Room inside the place"),
+ *         @OA\Property(property="SeriesId", type="string", nullable=true, description="Shared by the events one repeat created"),
  *         @OA\Property(property="MinistryId", type="integer", nullable=true, description="Owning volunteer ministry (Volunteer v2), or null"),
  *         @OA\Property(property="MinistryName", type="string", nullable=true, description="Name of the owning volunteer ministry, or null")
  *     )),
