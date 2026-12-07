@@ -13,7 +13,7 @@ final class PeopleGroupImportService
     {
     }
 
-    public function plan(Reader $csv, array $mapping): array
+    public function plan(Reader $csv, array $mapping, array $contactReview = []): array
     {
         $columns = [];
         foreach ($mapping as $header => $field) {
@@ -73,9 +73,12 @@ final class PeopleGroupImportService
                 continue;
             }
 
-            $personId = $externalId !== ''
-                ? $people->byExternalId($externalId)
-                : ($namesWithoutId[ImportPersonMatcher::nameKey($name)] > 1 ? 0 : $people->byName($name));
+            $personId = match (true) {
+                isset($contactReview[$line]) => null,
+                $externalId !== '' => $people->byExternalId($externalId),
+                $namesWithoutId[ImportPersonMatcher::nameKey($name)] > 1 => 0,
+                default => $people->byName($name),
+            };
             if ($personId === 0) {
                 $ambiguousPeople[] = ['line' => $line, 'name' => $name];
             }
@@ -84,10 +87,10 @@ final class PeopleGroupImportService
             }
             $personMatches[$line] = $personId;
 
-            if ($personId === null) {
+            if ($personId === null && !isset($contactReview[$line])) {
                 // A negative row number identifies a person the file will create before a database ID exists.
                 $people->remember(-$line, $externalId, $name);
-            } elseif ($personId !== 0) {
+            } elseif ($personId !== null && $personId !== 0) {
                 $reusedPeople[] = [
                     'line' => $line,
                     'name' => $name,

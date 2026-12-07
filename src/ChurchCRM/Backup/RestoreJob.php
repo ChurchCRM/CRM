@@ -4,8 +4,11 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
+use ChurchCRM\Service\PhotoGuidMigrationService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\SystemIdentity;
@@ -279,6 +282,10 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
+
+        // A backup made before #12156 still names photos {id}.ext. Rename them to their GUID
+        // names now, or, for a database from before the GUID columns, in the upgrade that follows.
+        PhotoGuidMigrationService::runAfterRestore(Propel::getConnection());
     }
 
     /**
@@ -308,6 +315,9 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->info('Executing restore job');
 
+        // Read before the restore replaces the database.
+        $intoFreshInstall = InstallSetupService::needsChurchSetup();
+
         try {
             switch ($this->BackupType) {
                 case BackupType::SQL:
@@ -321,6 +331,9 @@ class RestoreJob extends JobBase
                     break;
             }
             $this->postRestoreCleanup();
+            if ($intoFreshInstall) {
+                TelemetryService::captureStartFreshCompleted();
+            }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {
             LoggerUtils::getAppLogger()->error('Error restoring backup: ' . $ex);

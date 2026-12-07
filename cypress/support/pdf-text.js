@@ -98,6 +98,21 @@ export const pdfText = (binaryBody) =>
     streamContents(binaryBody).then((contents) => contents.flatMap(textLines));
 
 /**
+ * How many rectangles mPDF filled with one colour, such as shaded table cells.
+ *
+ * @param {string} binaryBody a cy.request() body fetched with encoding "binary"
+ * @param {string} rgb the PDF colour operands, e.g. "0.784 0.784 0.784"
+ * @returns {Promise<number>}
+ */
+export const pdfFillCount = (binaryBody, rgb) =>
+    streamContents(binaryBody).then(
+        (contents) =>
+            Array.from(contents.join("\n").matchAll(/(?<![\d.])([\d.]+ [\d.]+ [\d.]+) rg\s+[-\d. ]+ re f/g)).filter(
+                ([, fill]) => fill === rgb,
+            ).length,
+    );
+
+/**
  * Where FPDF or mPDF drew each line of text and each image, in drawing order, in PDF
  * points from the bottom left of the page: a line as `{ text, x, y }` at its
  * baseline, an image as `{ image: true, x, y, width, height }` from its bottom

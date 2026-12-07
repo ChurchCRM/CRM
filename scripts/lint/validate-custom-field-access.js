@@ -19,7 +19,6 @@ const srcRoot = path.join(root, 'src');
 // column DDL) and the administrator CSV import, which writes with its own parameterized upsert.
 const ALLOWED = new Set([
     'src/ChurchCRM/Service/CustomFieldService.php',
-    'src/PersonCustomFieldsEditor.php',
     'src/FamilyCustomFieldsEditor.php',
     'src/admin/routes/api/import.php',
 ]);
