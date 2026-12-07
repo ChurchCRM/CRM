@@ -66,7 +66,7 @@
   "Finish": [
     "src/ChurchCRM/Backup/BackupJob.php:121",
     "src/ChurchCRM/Backup/BackupJob.php:168",
-    "src/ChurchCRM/Backup/RestoreJob.php:133"
+    "src/ChurchCRM/Backup/RestoreJob.php:130"
   ],
   "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.": [
     "src/admin/views/csv-import.php:328"
