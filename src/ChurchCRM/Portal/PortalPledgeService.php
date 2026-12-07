@@ -314,6 +314,9 @@ final class PortalPledgeService
             if (PledgeWriter::lockDonor((int) $this->actor->getId(), $con) !== $this->scope->familyId) {
                 throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
             }
+            // Propel hands back pooled rows without reading them again; rows loaded
+            // before the locks may be stale once another request has committed.
+            PledgeTableMap::clearInstancePool();
 
             return $write($writer, $con);
         });

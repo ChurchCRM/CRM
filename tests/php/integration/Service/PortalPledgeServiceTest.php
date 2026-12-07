@@ -80,6 +80,15 @@ try {
     // Ending never adds gifts; an earlier cutoff shortens the pledge.
     Assert::same(60.0, $portal(102)->end($card['id'], $fy['endDate'])['pledged']);
     Assert::same($month(5), $row($card['id'])['plg_last_installment']);
+
+    // An End that loaded the pledge before another request ended it still caps at what that request wrote.
+    Propel::enableInstancePooling();
+    $portal(102)->cards();
+    $endedElsewhere = $month(2);
+    $db->exec("UPDATE pledge_plg SET plg_last_installment = '$endedElsewhere', plg_amount = 30 WHERE plg_plgID = {$card['id']}");
+    Assert::same(30.0, $portal(102)->end($card['id'], $month(4))['pledged']);
+    Assert::same($endedElsewhere, $row($card['id'])['plg_last_installment']);
+    Propel::disableInstancePooling();
     Assert::same(30.0, $portal(102)->end($card['id'], $month(2))['pledged']);
     Assert::true($portal(102)->end($card['id'], '')['pledged'] <= 30.0);
     Assert::true($portal(102)->end($card['id'], null)['pledged'] <= 30.0);
