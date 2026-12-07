@@ -14,6 +14,7 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
     const fundB = { name: `Pledge Spec B ${stamp}` };
     let savedShowGiving;
     let today;
+    let fyStartMonth = 1;
 
     const portalLogin = (personId) => {
         cy.clearCookies();
@@ -31,6 +32,17 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
                 }),
         );
     const cards = () => cy.request(API).its("body.pledges");
+    // The duplicate-pledge refusal names the fiscal year by its dates, in the
+    // server's format (PortalPledgeService::fiscalYear): "January 01 2026 – December 31 2026".
+    const fiscalYearLabel = (dateText) => {
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const [year, month] = dateText.split("-").map(Number);
+        const startYear = month >= fyStartMonth ? year : year - 1;
+        const start = new Date(Date.UTC(startYear, fyStartMonth - 1, 1));
+        const end = new Date(Date.UTC(startYear + 1, fyStartMonth - 1, 1) - 86400000);
+        const format = (d) => `${monthNames[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, "0")} ${d.getUTCFullYear()}`;
+        return `${format(start)} \u2013 ${format(end)}`;
+    };
     const line = (fund, amount) => ({ fund, amount });
     const pledge = (extra = {}) => ({ funds: [line(fundA.id, 50)], owner: "me", schedule: "Monthly", start: today, ...extra });
     const recordPayment = (giver, amount) =>
@@ -61,6 +73,9 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
         cy.getSystemConfig("sTimeZone").then((timeZone) => {
             today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "America/Detroit" }).format(new Date());
+        });
+        cy.getSystemConfig("iFYMonth").then((value) => {
+            fyStartMonth = Number(value) || 1;
         });
     });
 
@@ -104,7 +119,7 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
         });
         send("POST", API, pledge({ owner: "household", funds: [line(fundB.id, 20)] }), 409)
             .its("message")
-            .should("eq", `You already have a pledge for ${fundB.name} this year. Edit that pledge instead.`);
+            .should("eq", `You already have a pledge for ${fundB.name} in the fiscal year ${fiscalYearLabel(today)}. Edit that pledge instead.`);
         send("POST", API, pledge({ funds: [line(fundA.id, 5), line(fundA.id, 6)] }), 400).its("message").should("eq", "Choose each fund once.");
     });
 
