@@ -2,13 +2,13 @@
 
 namespace ChurchCRM\Portal\Permissions\Rules;
 
-use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Portal\Permissions\BulkPortalRule;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalRuleGrant;
 use ChurchCRM\Authorization\Scope;
+use ChurchCRM\dto\SystemConfig;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
@@ -52,16 +52,19 @@ final class HeadOfHouseholdRule implements BulkPortalRule
 
     public function grantsForPeople(array $personIds): iterable
     {
+        $headRoles = array_map('intval', array_filter(explode(',', SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        if ($headRoles === []) {
+            return;
+        }
         foreach (array_chunk($personIds, 1000) as $chunk) {
-            $familyIds = PersonQuery::create()->filterById($chunk, Criteria::IN)->filterByFamId(0, Criteria::GREATER_THAN)
-                ->select(['FamId'])->distinct()->find()->getData();
-            $wanted = array_flip(array_map('intval', $chunk));
-            foreach (FamilyQuery::create()->filterById($familyIds, Criteria::IN)->find() as $family) {
-                foreach ($family->getHeadPeople() as $head) {
-                    if (isset($wanted[(int) $head->getId()])) {
-                        yield (int) $head->getId() => self::grant((int) $family->getId());
-                    }
-                }
+            $heads = PersonQuery::create()
+                ->filterById($chunk, Criteria::IN)
+                ->filterByFamId(0, Criteria::GREATER_THAN)
+                ->filterByFmrId($headRoles, Criteria::IN)
+                ->select(['Id', 'FamId'])
+                ->find();
+            foreach ($heads as $head) {
+                yield (int) $head['Id'] => self::grant((int) $head['FamId']);
             }
         }
     }

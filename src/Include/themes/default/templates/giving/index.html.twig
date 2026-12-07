@@ -50,9 +50,10 @@
 {% endblock %}
 
 {% block scripts_extra %}
+{% set json_flags = constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') %}
 <script nonce="{{ nonce() }}">
     window.CRM = window.CRM || {};
-    window.CRM.portalGiving = {{ givingConfigJson }};
+    window.CRM.portalGiving = {{ givingConfig|json_encode(json_flags)|raw }};
 </script>
 <script src="{{ asset('/skin/v2/portal-giving.min.js') }}"></script>
 {% endblock %}

@@ -41,7 +41,7 @@
             <label class="portal-field-label" for="portal-pledge-schedule">{{ gettext('How often') }}</label>
             <select id="portal-pledge-schedule" name="schedule" class="portal-input" required>
                 {% for value, label in scheduleLabels %}
-                <option value="{{ value }}" {{ value == 'Monthly' ? 'selected' : '' }}>{{ label }}</option>
+                <option value="{{ value }}"{% if value == 'Monthly' %} selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
         </div>

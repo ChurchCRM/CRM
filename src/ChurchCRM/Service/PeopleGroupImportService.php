@@ -56,10 +56,12 @@ final class PeopleGroupImportService
                 $key = ImportPersonMatcher::nameKey($name);
                 $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
             }
-            $rows[$line] = ['group' => $group, 'name' => $name, 'externalId' => $externalId];
+            $role = isset($columns['GroupRole']) ? InputUtils::sanitizeText((string) ($row[$columns['GroupRole']] ?? '')) : '';
+            $rows[$line] = ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role];
         }
 
         $entries = [];
+        $members = [];
         $personMatches = [];
         $reusedPeople = [];
         $ambiguousPeople = [];
@@ -68,7 +70,7 @@ final class PeopleGroupImportService
         }
 
         $people = new ImportPersonMatcher($this->connection);
-        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId]) {
+        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
             if ($group === '' && $externalId === '') {
                 continue;
             }
@@ -109,9 +111,16 @@ final class PeopleGroupImportService
             }
             $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
             $entries[$line] = ['groups' => $names === [] ? [''] : $names];
+            $members[$line] = [
+                'personId' => $personId ?? -$line,
+                'name' => $name,
+                'role' => $role,
+            ];
         }
 
-        $plan = $this->groups->plan($entries);
+        $plan = $this->groups->planMemberships($this->groups->plan($entries), $members);
+        // Only the roster commit compares additions; keeping them here would stale the people preview.
+        unset($plan['additions']);
         $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
         sort($plan['unresolved']);
         return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople');

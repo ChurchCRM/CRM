@@ -19,12 +19,10 @@ use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
-use Twig\Markup;
 
 // Member-facing year-end statement.
 // A household adult sees the family's gifts. Anyone else sees an empty
@@ -91,12 +89,12 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
         'showHouseholdNote'     => $scope->familyId !== null && !$scope->household,
         'pledgeAgain'           => $pledgeAgain ? $years[1] : null,
         'scheduleLabels'        => array_intersect_key($scheduleLabels, array_flip(PortalPledgeService::SCHEDULES)),
-        'givingConfigJson'      => new Markup(InputUtils::jsonEncodeForScript([
+        'givingConfig'          => [
             'apiBase'  => SystemURLs::getRootPath() . '/api/portal/giving/pledges',
             'today'    => $today,
             'years'    => $years,
             'currency' => CurrencyFormatter::toArray(),
-        ]), 'UTF-8'),
+        ],
     ], PortalNav::GIVING);
 };
 

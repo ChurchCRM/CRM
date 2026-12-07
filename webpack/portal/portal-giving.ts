@@ -135,11 +135,14 @@ function initPledgeForm(): (card: PledgeCard | null, nextYear?: FiscalYear) => v
     }
   };
 
-  const addLine = (fundId?: number, amount?: number | null) => {
+  const addLine = (fundId?: number, amount?: number | null, fundName?: string) => {
     const row = (lineTemplate.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
     const select = row.querySelector<HTMLSelectElement>("select") as HTMLSelectElement;
     const taken = new Set(lineValues().map((line) => line.fund));
     if (fundId !== undefined) {
+      if (!Array.from(select.options).some((option) => option.value === String(fundId))) {
+        select.add(new Option(fundName ?? String(fundId), String(fundId)));
+      }
       select.value = String(fundId);
     } else {
       const free = Array.from(select.options).find((option) => !taken.has(option.value));
@@ -177,7 +180,7 @@ function initPledgeForm(): (card: PledgeCard | null, nextYear?: FiscalYear) => v
       preview.textContent = startIso && !year ? t("The start date must be in this fiscal year or the next.") : "";
       return;
     }
-    const endIso = field<HTMLInputElement>("end")?.value || year.endDate;
+    const endIso = schedule === "Once" ? startIso : field<HTMLInputElement>("end")?.value || year.endDate;
     const end = isoToDate(endIso) ?? (isoToDate(year.endDate) as Date);
     const gifts = giftsBetween(schedule, start, end);
     const values: Record<string, string> = {
@@ -225,9 +228,17 @@ function initPledgeForm(): (card: PledgeCard | null, nextYear?: FiscalYear) => v
     form.querySelector('[data-field-for="owner"]')?.toggleAttribute("hidden", editing !== null);
     lines.replaceChildren();
     if (card) {
-      for (const line of card.lines) {
-        addLine(line.fundId, line.amountPerGift);
+      const offered = new Set(
+        Array.from(
+          (lineTemplate.content.querySelector("select") as HTMLSelectElement).options,
+          (option) => option.value,
+        ),
+      );
+      const carried = editing ? card.lines : card.lines.filter((line) => offered.has(String(line.fundId)));
+      for (const line of carried) {
+        addLine(line.fundId, line.amountPerGift, line.fundName);
       }
+      if (carried.length === 0) addLine();
       for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="owner"]')) {
         radio.checked = radio.value === (card.owner === "household" ? "household" : "me");
       }
@@ -328,6 +339,16 @@ function setButtonLabel(button: HTMLButtonElement, label: string): void {
   }
 }
 
+function methodLabel(method: string): string {
+  const labels: Record<string, string> = {
+    CHECK: t("Check"),
+    CASH: t("Cash"),
+    CREDITCARD: t("Credit Card"),
+    BANKDRAFT: t("Bank Draft"),
+  };
+  return labels[method] ?? method;
+}
+
 async function toggleGifts(cardElement: HTMLElement, button: HTMLButtonElement, card: PledgeCard): Promise<void> {
   const list = cardElement.querySelector<HTMLUListElement>(".portal-pledge-gifts");
   if (!list || !config) return;
@@ -350,7 +371,7 @@ async function toggleGifts(cardElement: HTMLElement, button: HTMLButtonElement, 
     const item = document.createElement("li");
     const when = document.createElement("span");
     const fund = card.lines.length > 1 ? card.lines.find((line) => line.fundId === gift.fundId)?.fundName : "";
-    when.textContent = [shortDate(gift.date), fund, gift.method].filter(Boolean).join(" · ");
+    when.textContent = [shortDate(gift.date), fund, methodLabel(gift.method)].filter(Boolean).join(" · ");
     const amount = document.createElement("span");
     amount.textContent = money(gift.amount);
     item.append(when, amount);
