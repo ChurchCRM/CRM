@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Vorhandenen Datensatz aktualisieren",
   "Use existing record (person ID {{id}})": "Vorhandenen Datensatz verwenden (Personen-ID {{id}})",
   "Used Existing Record": "Vorhandener Datensatz verwendet",
-  "{{action}} (recommended)": "{{action}} (empfohlen)"
+  "{{action}} (recommended)": "{{action}} (empfohlen)",
+  "Every gift has a giver.": "Jede Spende hat einen Spender.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d Spenden ist kein Spender zugeordnet. Sie können nicht auf einer Bescheinigung stehen."
 }

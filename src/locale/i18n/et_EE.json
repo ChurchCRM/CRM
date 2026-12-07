@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Värskenda olemasolevat kirjet",
   "Use existing record (person ID {{id}})": "Kasuta olemasolevat kirjet (isiku ID {{id}})",
   "Used Existing Record": "Kasutati olemasolevat kirjet",
-  "{{action}} (recommended)": "{{action}} (soovitatav)"
+  "{{action}} (recommended)": "{{action}} (soovitatav)",
+  "Every gift has a giver.": "Igal annetusel on annetaja.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d annetusel ei ole annetajat. Neid ei saa tõendile panna."
 }

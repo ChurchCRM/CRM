@@ -136,6 +136,18 @@ describe("Treasurer chooses who gets a giving statement", () => {
         });
     });
 
+    it("counts statements, not families, on Year-End Giving and the preview in each mode", () => {
+        const counts = { household: "1", individual: "2", both: "2" };
+        Object.entries(counts).forEach(([mode, count]) => {
+            cy.setSystemConfig("sGivingStatementMode", mode);
+            cy.visit(`/finance/reports/year-end?year=${year}`);
+            cy.get("#yearStatements").should("have.text", count).siblings(".text-secondary").should("have.text", "Giving Statements");
+            cy.get("#yearChecklist").should("contain", "1 gifts have no giver");
+            cy.visit(`/finance/reports/giving-statements?preview=1&DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment`);
+            cy.get("#previewStatements").should("have.text", count).siblings(".text-secondary").should("have.text", "Giving Statements");
+        });
+    });
+
     it("shows Given by on a household statement and offers the mode on Statement Settings", () => {
         cy.setSystemConfig("sGivingStatementMode", "household");
         cy.request(`/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment&output=csv`)

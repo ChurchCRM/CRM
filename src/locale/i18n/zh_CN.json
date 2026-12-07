@@ -7244,5 +7244,7 @@
   "Update Existing Record": "更新现有记录",
   "Use existing record (person ID {{id}})": "使用现有记录（人员 ID {{id}}）",
   "Used Existing Record": "已使用现有记录",
-  "{{action}} (recommended)": "{{action}}（推荐）"
+  "{{action}} (recommended)": "{{action}}（推荐）",
+  "Every gift has a giver.": "每笔奉献都有奉献人。",
+  "%d gifts have no giver. They cannot be on a statement.": "%d 笔奉献没有奉献人，无法列入报表。"
 }

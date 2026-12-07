@@ -7349,5 +7349,7 @@
   "Update Existing Record": "Оновити наявний запис",
   "Use existing record (person ID {{id}})": "Використати наявний запис (ID особи {{id}})",
   "Used Existing Record": "Використано наявний запис",
-  "{{action}} (recommended)": "{{action}} (рекомендовано)"
+  "{{action}} (recommended)": "{{action}} (рекомендовано)",
+  "Every gift has a giver.": "Кожна пожертва має жертводавця.",
+  "%d gifts have no giver. They cannot be on a statement.": "Пожертв без жертводавця: %d. Їх не можна включити до звіту."
 }

@@ -7349,5 +7349,7 @@
   "Update Existing Record": "Обновить существующую запись",
   "Use existing record (person ID {{id}})": "Использовать существующую запись (ID человека {{id}})",
   "Used Existing Record": "Использована существующая запись",
-  "{{action}} (recommended)": "{{action}} (рекомендуется)"
+  "{{action}} (recommended)": "{{action}} (рекомендуется)",
+  "Every gift has a giver.": "У каждого пожертвования есть жертвователь.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d пожертвований не имеют жертвователя. Их нельзя включить в выписку."
 }

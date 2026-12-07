@@ -7279,5 +7279,7 @@
   "Update Existing Record": "I-update ang umiiral na record",
   "Use existing record (person ID {{id}})": "Gamitin ang umiiral na record (ID ng tao {{id}})",
   "Used Existing Record": "Ginamit ang umiiral na record",
-  "{{action}} (recommended)": "{{action}} (inirerekomenda)"
+  "{{action}} (recommended)": "{{action}} (inirerekomenda)",
+  "Every gift has a giver.": "Bawat regalo ay may nagbigay.",
+  "%d gifts have no giver. They cannot be on a statement.": "May %d regalong walang nagbigay. Hindi sila mailalagay sa pahayag."
 }

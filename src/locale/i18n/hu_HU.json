@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Meglévő rekord frissítése",
   "Use existing record (person ID {{id}})": "Meglévő rekord használata (személy azonosítója: {{id}})",
   "Used Existing Record": "Meglévő rekord használva",
-  "{{action}} (recommended)": "{{action}} (ajánlott)"
+  "{{action}} (recommended)": "{{action}} (ajánlott)",
+  "Every gift has a giver.": "Minden adománynak van adományozója.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d adománynak nincs adományozója. Ezek nem kerülhetnek igazolásra."
 }

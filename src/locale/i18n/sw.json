@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Sasisha rekodi iliyopo",
   "Use existing record (person ID {{id}})": "Tumia rekodi iliyopo (kitambulisho cha mtu {{id}})",
   "Used Existing Record": "Rekodi iliyopo imetumika",
-  "{{action}} (recommended)": "{{action}} (inapendekezwa)"
+  "{{action}} (recommended)": "{{action}} (inapendekezwa)",
+  "Every gift has a giver.": "Kila zawadi ina mtoaji.",
+  "%d gifts have no giver. They cannot be on a statement.": "Zawadi %d hazina mtoaji. Haziwezi kuwa kwenye taarifa."
 }

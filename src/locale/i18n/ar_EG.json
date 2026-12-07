@@ -7419,5 +7419,7 @@
   "Update Existing Record": "تحديث السجل الموجود",
   "Use existing record (person ID {{id}})": "استخدام السجل الموجود (معرّف الشخص {{id}})",
   "Used Existing Record": "تم استخدام السجل الموجود",
-  "{{action}} (recommended)": "{{action}} (موصى به)"
+  "{{action}} (recommended)": "{{action}} (موصى به)",
+  "Every gift has a giver.": "لكل عطية معطٍ.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d عطايا بلا معطٍ. لا يمكن إدراجها في الكشف."
 }

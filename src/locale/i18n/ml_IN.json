@@ -7279,5 +7279,7 @@
   "Update Existing Record": "നിലവിലുള്ള റെക്കോർഡ് അപ്‌ഡേറ്റ് ചെയ്യുക",
   "Use existing record (person ID {{id}})": "നിലവിലുള്ള റെക്കോർഡ് ഉപയോഗിക്കുക (വ്യക്തി ID {{id}})",
   "Used Existing Record": "നിലവിലുള്ള റെക്കോർഡ് ഉപയോഗിച്ചു",
-  "{{action}} (recommended)": "{{action}} (ശുപാർശ ചെയ്യുന്നത്)"
+  "{{action}} (recommended)": "{{action}} (ശുപാർശ ചെയ്യുന്നത്)",
+  "Every gift has a giver.": "എല്ലാ ദാനത്തിനും ഒരു ദാതാവുണ്ട്.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d ദാനങ്ങൾക്ക് ദാതാവില്ല. അവ ഒരു പ്രസ്താവനയിൽ ഉൾപ്പെടുത്താനാവില്ല."
 }

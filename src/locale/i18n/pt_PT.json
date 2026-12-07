@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Atualizar o registo existente",
   "Use existing record (person ID {{id}})": "Utilizar o registo existente (ID da pessoa {{id}})",
   "Used Existing Record": "Registo existente utilizado",
-  "{{action}} (recommended)": "{{action}} (recomendado)"
+  "{{action}} (recommended)": "{{action}} (recomendado)",
+  "Every gift has a giver.": "Todos os donativos têm um doador.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d donativos não têm doador. Não podem constar de uma declaração."
 }

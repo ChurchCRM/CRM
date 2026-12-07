@@ -7244,5 +7244,7 @@
   "Update Existing Record": "기존 레코드 업데이트",
   "Use existing record (person ID {{id}})": "기존 레코드 사용(사용자 ID {{id}})",
   "Used Existing Record": "기존 레코드를 사용함",
-  "{{action}} (recommended)": "{{action}} (권장)"
+  "{{action}} (recommended)": "{{action}} (권장)",
+  "Every gift has a giver.": "모든 헌금에 헌금자가 있습니다.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d건의 헌금에 헌금자가 없습니다. 이 헌금은 명세서에 넣을 수 없습니다."
 }

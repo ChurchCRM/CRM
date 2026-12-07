@@ -7349,5 +7349,7 @@
   "Update Existing Record": "Aktualizovať existujúci záznam",
   "Use existing record (person ID {{id}})": "Použiť existujúci záznam (ID osoby {{id}})",
   "Used Existing Record": "Použitý existujúci záznam",
-  "{{action}} (recommended)": "{{action}} (odporúčané)"
+  "{{action}} (recommended)": "{{action}} (odporúčané)",
+  "Every gift has a giver.": "Každý dar má darcu.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d darov nemá darcu. Nemôžu byť na výpise."
 }

@@ -7314,5 +7314,7 @@
   "Update Existing Record": "Ažuriraj postojeći zapis",
   "Use existing record (person ID {{id}})": "Koristi postojeći zapis (ID osobe {{id}})",
   "Used Existing Record": "Korišten postojeći zapis",
-  "{{action}} (recommended)": "{{action}} (preporučeno)"
+  "{{action}} (recommended)": "{{action}} (preporučeno)",
+  "Every gift has a giver.": "Svaki dar ima darovatelja.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d darova nema darovatelja. Ne mogu biti na potvrdi."
 }

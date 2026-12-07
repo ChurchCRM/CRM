@@ -7244,5 +7244,7 @@
   "Update Existing Record": "Cập nhật bản ghi hiện có",
   "Use existing record (person ID {{id}})": "Sử dụng bản ghi hiện có (ID người {{id}})",
   "Used Existing Record": "Đã sử dụng bản ghi hiện có",
-  "{{action}} (recommended)": "{{action}} (được đề xuất)"
+  "{{action}} (recommended)": "{{action}} (được đề xuất)",
+  "Every gift has a giver.": "Mọi khoản dâng đều có người dâng.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d khoản dâng không có người dâng. Chúng không thể có trên bản kê."
 }

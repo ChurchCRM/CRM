@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Aggiorna record esistente",
   "Use existing record (person ID {{id}})": "Usa il record esistente (ID persona {{id}})",
   "Used Existing Record": "Record esistente utilizzato",
-  "{{action}} (recommended)": "{{action}} (consigliato)"
+  "{{action}} (recommended)": "{{action}} (consigliato)",
+  "Every gift has a giver.": "Ogni offerta ha un donatore.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d offerte non hanno un donatore. Non possono comparire su un'attestazione."
 }

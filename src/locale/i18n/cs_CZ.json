@@ -7314,5 +7314,7 @@
   "Update Existing Record": "Aktualizovat stávající záznam",
   "Use existing record (person ID {{id}})": "Použít stávající záznam (ID osoby {{id}})",
   "Used Existing Record": "Použit stávající záznam",
-  "{{action}} (recommended)": "{{action}} (doporučeno)"
+  "{{action}} (recommended)": "{{action}} (doporučeno)",
+  "Every gift has a giver.": "Každý dar má dárce.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d darů nemá dárce. Nelze je uvést na potvrzení."
 }

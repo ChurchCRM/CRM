@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Actualizar el registro existente",
   "Use existing record (person ID {{id}})": "Usar el registro existente (ID de persona {{id}})",
   "Used Existing Record": "Registro existente utilizado",
-  "{{action}} (recommended)": "{{action}} (recomendado)"
+  "{{action}} (recommended)": "{{action}} (recomendado)",
+  "Every gift has a giver.": "Cada ofrenda tiene un donante.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d ofrendas no tienen donante. No pueden ir en una constancia."
 }

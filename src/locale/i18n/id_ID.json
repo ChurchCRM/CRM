@@ -7244,5 +7244,7 @@
   "Update Existing Record": "Perbarui Catatan yang Ada",
   "Use existing record (person ID {{id}})": "Gunakan catatan yang ada (ID orang {{id}})",
   "Used Existing Record": "Catatan yang ada digunakan",
-  "{{action}} (recommended)": "{{action}} (disarankan)"
+  "{{action}} (recommended)": "{{action}} (disarankan)",
+  "Every gift has a giver.": "Setiap pemberian memiliki pemberi.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d pemberian tidak memiliki pemberi. Pemberian tersebut tidak dapat masuk ke laporan."
 }

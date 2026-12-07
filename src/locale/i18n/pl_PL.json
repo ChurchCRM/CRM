@@ -7314,5 +7314,7 @@
   "Update Existing Record": "Zaktualizuj istniejący rekord",
   "Use existing record (person ID {{id}})": "Użyj istniejącego rekordu (identyfikator osoby {{id}})",
   "Used Existing Record": "Użyto istniejącego rekordu",
-  "{{action}} (recommended)": "{{action}} (zalecane)"
+  "{{action}} (recommended)": "{{action}} (zalecane)",
+  "Every gift has a giver.": "Każdy dar ma darczyńcę.",
+  "%d gifts have no giver. They cannot be on a statement.": "Dary bez darczyńcy: %d. Nie mogą znaleźć się na zestawieniu."
 }

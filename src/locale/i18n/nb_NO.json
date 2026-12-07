@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Oppdater eksisterende post",
   "Use existing record (person ID {{id}})": "Bruk eksisterende post (person-ID {{id}})",
   "Used Existing Record": "Eksisterende post brukt",
-  "{{action}} (recommended)": "{{action}} (anbefalt)"
+  "{{action}} (recommended)": "{{action}} (anbefalt)",
+  "Every gift has a giver.": "Hver gave har en giver.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d gaver har ingen giver. De kan ikke stå på en oppgave."
 }

@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Mevcut Kaydı Güncelle",
   "Use existing record (person ID {{id}})": "Mevcut kaydı kullan (kişi kimliği {{id}})",
   "Used Existing Record": "Mevcut Kayıt Kullanıldı",
-  "{{action}} (recommended)": "{{action}} (önerilen)"
+  "{{action}} (recommended)": "{{action}} (önerilen)",
+  "Every gift has a giver.": "Her bağışın bir bağışçısı var.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d bağışın bağışçısı yok. Bir bildirime konamazlar."
 }

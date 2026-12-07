@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Ενημέρωση υπάρχουσας εγγραφής",
   "Use existing record (person ID {{id}})": "Χρήση υπάρχουσας εγγραφής (αναγνωριστικό ατόμου {{id}})",
   "Used Existing Record": "Χρησιμοποιήθηκε η υπάρχουσα εγγραφή",
-  "{{action}} (recommended)": "{{action}} (προτείνεται)"
+  "{{action}} (recommended)": "{{action}} (προτείνεται)",
+  "Every gift has a giver.": "Κάθε δωρεά έχει δωρητή.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d δωρεές δεν έχουν δωρητή. Δεν μπορούν να συμπεριληφθούν σε βεβαίωση."
 }

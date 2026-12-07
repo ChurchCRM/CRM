@@ -7279,5 +7279,7 @@
   "Update Existing Record": "ያለውን መዝገብ አዘምን",
   "Use existing record (person ID {{id}})": "ያለውን መዝገብ ተጠቀም (የሰው መታወቂያ {{id}})",
   "Used Existing Record": "ያለው መዝገብ ተጠቅሟል",
-  "{{action}} (recommended)": "{{action}} (የሚመከር)"
+  "{{action}} (recommended)": "{{action}} (የሚመከር)",
+  "Every gift has a giver.": "እያንዳንዱ ስጦታ ሰጪ አለው።",
+  "%d gifts have no giver. They cannot be on a statement.": "%d ስጦታዎች ሰጪ የላቸውም። በመግለጫ ላይ ሊሆኑ አይችሉም።"
 }

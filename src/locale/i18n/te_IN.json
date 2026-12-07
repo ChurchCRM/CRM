@@ -7279,5 +7279,7 @@
   "Update Existing Record": "ఇప్పటికే ఉన్న రికార్డును నవీకరించండి",
   "Use existing record (person ID {{id}})": "ఇప్పటికే ఉన్న రికార్డును ఉపయోగించండి (వ్యక్తి ID {{id}})",
   "Used Existing Record": "ఇప్పటికే ఉన్న రికార్డు ఉపయోగించబడింది",
-  "{{action}} (recommended)": "{{action}} (సిఫార్సు చేయబడింది)"
+  "{{action}} (recommended)": "{{action}} (సిఫార్సు చేయబడింది)",
+  "Every gift has a giver.": "ప్రతి బహుమతికి ఒక దాత ఉన్నారు.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d బహుమతులకు దాత లేరు. అవి ప్రకటనలో ఉండలేవు."
 }

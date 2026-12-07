@@ -7279,5 +7279,7 @@
   "Update Existing Record": "Werk bestaande rekord by",
   "Use existing record (person ID {{id}})": "Gebruik bestaande rekord (persoon-ID {{id}})",
   "Used Existing Record": "Bestaande rekord gebruik",
-  "{{action}} (recommended)": "{{action}} (aanbeveel)"
+  "{{action}} (recommended)": "{{action}} (aanbeveel)",
+  "Every gift has a giver.": "Elke gawe het 'n gewer.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d gawes het geen gewer nie. Hulle kan nie op 'n staat wees nie."
 }

@@ -7244,5 +7244,7 @@
   "Update Existing Record": "อัปเดตระเบียนที่มีอยู่",
   "Use existing record (person ID {{id}})": "ใช้ระเบียนที่มีอยู่ (รหัสบุคคล {{id}})",
   "Used Existing Record": "ใช้ระเบียนที่มีอยู่แล้ว",
-  "{{action}} (recommended)": "{{action}} (แนะนำ)"
+  "{{action}} (recommended)": "{{action}} (แนะนำ)",
+  "Every gift has a giver.": "ของถวายทุกรายการมีผู้ถวาย",
+  "%d gifts have no giver. They cannot be on a statement.": "ของถวาย %d รายการไม่มีผู้ถวาย จึงอยู่ในใบแจ้งไม่ได้"
 }
