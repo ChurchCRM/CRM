@@ -1,0 +1,41 @@
+{
+  "{{action}} (recommended)": [
+    "src/plugins/core/external-backup/help.json:26",
+    "webpack/csv-import.js:259"
+  ],
+  "Accept All Recommendations": [
+    "src/admin/views/csv-import.php:310"
+  ],
+  "Choose an action for row {{row}}": [
+    "webpack/csv-import.js:246"
+  ],
+  "Duplicates Found": [
+    "src/admin/views/csv-import.php:164"
+  ],
+  "Keep Both": [
+    "webpack/csv-import.js:257"
+  ],
+  "Kept Both": [
+    "src/admin/views/csv-import.php:168"
+  ],
+  "Review the possible duplicates before importing.": [
+    "src/admin/routes/api/import.php:535",
+    "src/admin/routes/api/import.php:545",
+    "src/admin/routes/api/import.php:1140"
+  ],
+  "Select an Action": [
+    "webpack/csv-import.js:247"
+  ],
+  "These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.": [
+    "src/admin/views/csv-import.php:309"
+  ],
+  "Update Existing Record": [
+    "webpack/csv-import.js:254"
+  ],
+  "Use existing record (person ID {{id}})": [
+    "webpack/csv-import.js:254"
+  ],
+  "Used Existing Record": [
+    "src/admin/views/csv-import.php:166"
+  ]
+}
