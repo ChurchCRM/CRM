@@ -15,6 +15,20 @@ describe('Admin Restore Database', () => {
         cy.get('.card').should('exist');
     });
 
+    for (const [context, path] of [
+        ['standard', '/admin/system/restore'],
+        ['onboarding', '/admin/system/restore?context=onboarding'],
+    ]) {
+        it(`warns about restoring member photos before file selection in the ${context} restore flow`, () => {
+            cy.visit(path);
+            cy.get('#restoreFile').should('have.value', '');
+            cy.get('#photoRestoreWarning')
+                .should('be.visible')
+                .and('contain.text', 'use a full backup (.tar.gz) that includes the database and photo files')
+                .and('contain.text', 'Member photos will no longer appear if you restore a SQL-only backup made before ChurchCRM changed how it names photo files.');
+        });
+    }
+
     it('should warn how to raise the limit when the selected file is too large', () => {
         cy.visit('/admin/system/restore');
         cy.get('#uploadLimitWarning').should('not.be.visible');

@@ -220,7 +220,7 @@ declare namespace Cypress {
     shareMemberPortalCalendars(visible: Array<{ type: string; id: number }>): Chainable<any>;
 
     /**
-     * Clear the directory report "saved" user setting so DirectoryReports.php form defaults
+     * Clear the directory report "saved" user setting so directory options form defaults
      * are not overridden by a prior people/reports/directory POST (#11465).
      * @param userId - Person/user id (admin is 1)
      */

@@ -143,7 +143,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?php foreach ($itemList as $item):
                 $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
                 $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
-                $isSold = (int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0;
+                $multibuyQuantity = $viewModel['multibuyQuantities'][$item->getId()] ?? 0;
+                $isSold = $multibuyQuantity > 0 || ((int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0);
             ?>
               <tr>
                 <td class="font-monospace"><?= InputUtils::escapeHTML($item->getItem() ?: '~') ?></td>
@@ -157,10 +158,16 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </td>
                 <td class="text-end"><?= CurrencyFormatter::formatHtml($item->getEstprice() !== null ? (float) $item->getEstprice() : null) ?></td>
                 <td class="text-end">
-                  <?= $isSold ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
+                  <?php if ($multibuyQuantity > 0): ?>
+                    <span class="text-nowrap"><?= (int) $multibuyQuantity ?> &times; <?= CurrencyFormatter::formatHtml((float) $item->getSellprice()) ?></span>
+                  <?php else: ?>
+                    <?= $isSold ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
+                  <?php endif; ?>
                 </td>
                 <td>
-                  <?php if ($buyer): ?>
+                  <?php if ($multibuyQuantity > 0): ?>
+                    <span class="text-body-secondary"><?= gettext('Multiple') ?></span>
+                  <?php elseif ($buyer): ?>
                     <?= InputUtils::escapeHTML($buyer->getFirstName() . ' ' . $buyer->getLastName()) ?>
                   <?php else: ?>
                     <span class="text-body-secondary">—</span>

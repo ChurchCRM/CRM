@@ -3,6 +3,7 @@
 namespace ChurchCRM\Plugin;
 
 use ChurchCRM\Remote\CentralServices;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -10,12 +11,9 @@ use ChurchCRM\Utils\LoggerUtils;
  * and approved for installation via the URL-based installer.
  *
  * The registry lives at the URL defined in CentralServices::PLUGIN_REGISTRY_URL
- * (the External branch of the CRM repo). It is fetched lazily on first use
- * within a session and then stored in $_SESSION['RemotePluginRegistry'] for
- * the remainder of that session. There is no local fallback — if the remote
- * fetch fails, $_SESSION['RemotePluginRegistry'] is set to an empty array and
- * installs are refused until the registry can be fetched successfully in a
- * later session.
+ * (the External branch of the CRM repo). It is fetched lazily on first use and
+ * cached install-wide. There is no local fallback: a failed fetch caches an
+ * empty registry and installs are refused until a later fetch succeeds.
  *
  * Adding an approved plugin requires a PR to the External branch registry file.
  */
@@ -36,6 +34,10 @@ class ApprovedPluginRegistry
      * request for the full minute.
      */
     private const REMOTE_FETCH_TIMEOUT_SECONDS = 5;
+
+    private const CACHE_NAME = 'plugin-registry';
+    private const CACHE_TTL_SECONDS = 3600;
+    private const RETRY_DELAY_SECONDS = 900;
 
     /** Allowed values for the `risk` field. Ordered low → high for display. */
     public const RISK_LEVELS = ['low', 'medium', 'high'];
@@ -73,26 +75,26 @@ class ApprovedPluginRegistry
 
     /**
      * Return all approved plugin entries keyed by plugin id.
-     * Fetches the remote registry on the first call within a login session
-     * (lazy — never at login time). Subsequent calls within the same session
-     * return the cached result without a network round-trip.
+     * Fetches the remote registry only when the shared cache has expired.
      *
      * @return array<string, array<string, mixed>>
      */
     public static function all(): array
     {
-        if (self::$cache !== null) {
-            return self::$cache;
+        if (self::$cache === null) {
+            $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
+            if ($cached !== null) {
+                if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
+                    self::$available = $cached['available'];
+                    self::$cache = $cached['entries'];
+                } else {
+                    self::$available = true;
+                    self::$cache = $cached;
+                }
+            } else {
+                self::fetchRemoteRegistry();
+            }
         }
-
-        // Fetch once per login session. array_key_exists distinguishes "never
-        // fetched" from "fetched but empty" so a failed fetch doesn't retry
-        // on every request within the same session.
-        if (!array_key_exists('RemotePluginRegistry', $_SESSION)) {
-            self::fetchRemoteRegistry();
-        }
-
-        self::$cache = $_SESSION['RemotePluginRegistry'] ?? [];
 
         return self::$cache;
     }
@@ -107,13 +109,11 @@ class ApprovedPluginRegistry
             return self::$available;
         }
 
-        if (!array_key_exists('RemotePluginRegistry', $_SESSION)) {
+        if (self::$cache === null) {
             self::all();
         }
 
-        self::$available = (bool) ($_SESSION['RemotePluginRegistryAvailable'] ?? true);
-
-        return self::$available;
+        return self::$available ?? true;
     }
 
     /**
@@ -144,12 +144,13 @@ class ApprovedPluginRegistry
 
     /**
      * Fetch the approved-plugins registry from the remote URL configured in
-     * CentralServices::PLUGIN_REGISTRY_URL and store the validated entries in
-     * the session. Always sets $_SESSION['RemotePluginRegistry'] (to [] on
-     * failure) so the once-per-session gate in all() does not retry on error.
+     * CentralServices::PLUGIN_REGISTRY_URL and cache the validated entries
+     * install-wide. A failure caches [] for a shorter time so requests do not
+     * retry on every call.
      */
     public static function fetchRemoteRegistry(): void
     {
+        $entries = null;
         try {
             $context = stream_context_create([
                 'http' => ['timeout' => self::REMOTE_FETCH_TIMEOUT_SECONDS],
@@ -157,39 +158,31 @@ class ApprovedPluginRegistry
             $contents = file_get_contents(self::registrySource(), false, $context);
             if ($contents === false) {
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
-                $_SESSION['RemotePluginRegistry'] = [];
-                $_SESSION['RemotePluginRegistryAvailable'] = false;
-                self::$cache = null;
-                self::$available = false;
-
-                return;
-            }
-            $data = json_decode($contents, true, 512);
-            if (!is_array($data) || !array_key_exists('plugins', $data) || !is_array($data['plugins'])) {
-                $_SESSION['RemotePluginRegistry'] = [];
-                $_SESSION['RemotePluginRegistryAvailable'] = false;
-                self::$cache = null;
-                self::$available = false;
-
-                return;
-            }
-            $validated = [];
-            foreach ($data['plugins'] as $entry) {
-                if (is_array($entry) && self::isValidEntry($entry)) {
-                    $validated[$entry['id']] = $entry;
+            } else {
+                $data = json_decode($contents, true, 512);
+                $plugins = is_array($data) && array_key_exists('plugins', $data) ? $data['plugins'] : null;
+                if (is_array($plugins)) {
+                    $entries = [];
+                    foreach ($plugins as $entry) {
+                        if (is_array($entry) && self::isValidEntry($entry)) {
+                            $entries[$entry['id']] = $entry;
+                        }
+                    }
                 }
             }
-            $_SESSION['RemotePluginRegistry'] = $validated;
-            $_SESSION['RemotePluginRegistryAvailable'] = true;
-            self::$cache = null;
-            self::$available = true;
         } catch (\Exception $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote plugin registry', ['error' => $e->getMessage()]);
-            $_SESSION['RemotePluginRegistry'] = [];
-            $_SESSION['RemotePluginRegistryAvailable'] = false;
-            self::$cache = null;
-            self::$available = false;
+            $entries = null;
         }
+
+        self::$available = ($entries !== null);
+        self::$cache = $entries ?? [];
+        InstallCache::put(
+            self::CACHE_NAME,
+            ['available' => self::$available, 'entries' => self::$cache],
+            $entries === null ? self::RETRY_DELAY_SECONDS : self::CACHE_TTL_SECONDS,
+            self::registrySource()
+        );
     }
 
     /**

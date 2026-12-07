@@ -9,7 +9,7 @@ import "fullcalendar/themes/forma/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
-import { strictMonthOptions, strictWhilePrinting } from "./common/fc-strict-month";
+import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
 window.moveEventModal = {
@@ -651,7 +651,10 @@ function initializeCalendar() {
     return new Date(`${get("year")}-${get("month")}-${get("day")}T${hh}:${get("minute")}:${get("second")}`);
   })();
 
-  window.CRM.fullcalendar = new Calendar(document.getElementById("calendar"), {
+  const grid = document.getElementById("calendar");
+  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs);
+  window.CRM.fullcalendar = new Calendar(grid, {
+    ...printSettings.callbacks,
     plugins: [formaTheme],
     ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
     locale: window.CRM.lang || "en",
@@ -711,8 +714,10 @@ function initializeCalendar() {
     },
     loading: (isLoading) => {
       window.CRM.isCalendarLoading = isLoading;
+      printSettings.callbacks.loading(isLoading);
     },
   });
+  printSettings.attach(window.CRM.fullcalendar);
 
   // FullCalendar v7 removed the windowResize option. Replicate the debounced
   // resize behavior with a native event listener. Clean up the old handler
@@ -1155,7 +1160,6 @@ document.addEventListener("DOMContentLoaded", () => {
     registerCalendarSelectionEvents();
     displayAccessTokenAPITest();
     initializePrintLink();
-    strictWhilePrinting(() => window.CRM.fullcalendar, window.CRM.calendarJSArgs);
 
     await applyFcLocale(window.CRM.fullcalendar);
     window.CRM.fullcalendar.render();

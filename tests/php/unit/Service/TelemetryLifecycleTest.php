@@ -29,7 +29,9 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
-$_SESSION['RemotePluginRegistry'] = [];
+$_SESSION = [];
+$registryCache = new \ReflectionProperty(ApprovedPluginRegistry::class, 'cache');
+$registryCache->setValue(null, []);
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
 Assert::same('default', TelemetryService::getLevel());
@@ -301,8 +303,7 @@ foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) 
 }
 $pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 
 $GLOBALS['lifecyclePayloads'] = [];
 $event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
@@ -331,8 +332,7 @@ for ($index = 0; $index < 101; $index++) {
     $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
 }
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 $properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
 Assert::count(100, $properties['plugins_installed']);
 Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));
@@ -343,7 +343,7 @@ Assert::same(1, $properties['plugins_custom_count']);
 $registryFile = $fixtureRoot . '/registry.json';
 file_put_contents($registryFile, 'not-valid-json');
 putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtureRoot);
-unset($_SESSION['RemotePluginRegistry'], $_SESSION['RemotePluginRegistryAvailable']);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 ApprovedPluginRegistry::reset();
 
 $unavailableProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
@@ -354,7 +354,7 @@ foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key
 
 // A genuinely empty approved registry is still distinct from a failed fetch.
 file_put_contents($registryFile, json_encode(['plugins' => []], JSON_THROW_ON_ERROR));
-unset($_SESSION['RemotePluginRegistry'], $_SESSION['RemotePluginRegistryAvailable']);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 ApprovedPluginRegistry::reset();
 
 $emptyRegistryProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
@@ -364,4 +364,5 @@ Assert::same([], $emptyRegistryProps['plugins_active']);
 Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
 
 @unlink($registryFile);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 putenv('CHURCHCRM_PLUGIN_FIXTURES');

@@ -117,6 +117,7 @@ TelemetryService::syncLifecycle(static fn ($event, $properties) => $capture->inv
 @unlink($idPath);
 @unlink($fixtures . '/registry.json');
 @rmdir($fixtures);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
 echo json_encode($GLOBALS['captures']);`;
     const command = `php -r 'eval(base64_decode(\"${btoa(script)}\"));'`;
     return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then

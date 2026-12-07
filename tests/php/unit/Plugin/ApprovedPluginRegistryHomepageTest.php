@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use Tester\Assert;
 
@@ -29,10 +30,16 @@ file_put_contents($fixtures . '/registry.json', json_encode(['plugins' => [
 ]]));
 putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtures);
 
+SystemURLs::init('', [], $fixtures);
 $_SESSION = [];
 ApprovedPluginRegistry::fetchRemoteRegistry();
-$accepted = array_keys($_SESSION['RemotePluginRegistry']);
+ApprovedPluginRegistry::reset();
+$accepted = array_keys(ApprovedPluginRegistry::all());
+Assert::same([], $_SESSION);
 
+unlink($fixtures . '/Include/cache/plugin-registry.php');
+rmdir($fixtures . '/Include/cache');
+rmdir($fixtures . '/Include');
 unlink($fixtures . '/registry.json');
 rmdir($fixtures);
 

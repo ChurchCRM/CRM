@@ -30,7 +30,7 @@ export const photoFiles = () =>
 /** Write a photo under its legacy {id}.ext name, the way installs before #10195 stored it. */
 export const writeLegacyPhoto = (type, id, extension = "png") => {
     const target = `${IMAGES_ROOT}/${type}/${id}.${extension}`;
-    if (extension === "png") {
+    if (extension.toLowerCase() === "png") {
         return cy.writeFile(target, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
     }
     return cy.exec(`cp ${DEMO_JPG} ${target}`);
@@ -74,12 +74,18 @@ export const backupAndRestoreFull = () => {
 };
 
 /** For each seeded legacy file, the GUID-named file in the same folder with the same bytes. */
-export const expectMovedToGuidNames = (before, after, seeded) => {
-    Object.keys(after).forEach((file) => expect(file, "no photo left on a record-number name").to.not.match(LEGACY_NAME));
+export const expectMovedToGuidNames = (before, after, seeded, retained = []) => {
+    expect(Object.keys(after).filter((file) => LEGACY_NAME.test(file))).to.have.members(retained);
+    retained.forEach((file) => expect(after[file], file).to.equal(before[file]));
     seeded.forEach((legacyFile) => {
         const folder = legacyFile.split("/")[0];
         const moved = Object.keys(after).filter(
-            (file) => file.startsWith(`${folder}/`) && GUID_NAME.test(file) && after[file] === before[legacyFile] && !(file in before),
+            (file) =>
+                file.startsWith(`${folder}/`) &&
+                GUID_NAME.test(file) &&
+                file.endsWith(legacyFile.slice(legacyFile.lastIndexOf(".")).toLowerCase()) &&
+                after[file] === before[legacyFile] &&
+                !(file in before),
         );
         expect(moved, `${legacyFile} now stored under a GUID name`).to.have.length(1);
     });

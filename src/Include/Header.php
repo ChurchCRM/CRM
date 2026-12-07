@@ -13,6 +13,7 @@ use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -252,8 +253,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
         <!-- System Update Notification -->
         <?php
-        $showUpdateMenu = isset($_SESSION['systemUpdateAvailable']) && $_SESSION['systemUpdateAvailable'] === true;
-        $updateVersion  = $_SESSION['systemUpdateVersion'] ?? null;
+        $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
+        $showUpdateMenu = $updateVersion !== null;
         ?>
         <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem">
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
