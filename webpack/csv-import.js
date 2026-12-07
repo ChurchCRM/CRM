@@ -236,7 +236,6 @@ $(document).ready(() => {
     $(selector).toggleClass("d-none", blockedTeachers.length === 0);
   }
 
-
   function updateDuplicateReview() {
     const incomplete = $("#duplicate-review-rows select")
       .toArray()
