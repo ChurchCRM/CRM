@@ -6,7 +6,7 @@ const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { check, render, retrySync } = require('../../scripts/ci/test-run-summary');
 
-const groups = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const groups = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
 test('all required test groups must pass', () => {
