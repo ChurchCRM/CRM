@@ -17,8 +17,8 @@ const queryGuid = (type, id) => {
 /**
  * The stored GUID that names a person's or family's photo file (#10195), or null when
  * the record has none. No HTTP route returns it: #12117 keeps the GUID out of API
- * responses. Under the lazy model a record only gains a GUID when the ORM creates it
- * or when its photo is first touched, so null is an expected state, not an error.
+ * responses. The 7.9.0 upgrade and the ORM give records their GUIDs; a record inserted by
+ * raw SQL gains one when its photo is first touched, so null is a valid state, not an error.
  */
 export const storedGuid = (type, id) => queryGuid(type, id);
 
@@ -30,8 +30,8 @@ export const recordGuid = (type, id) =>
     });
 
 /**
- * Stage a record the lazy heal has not reached: no GUID, as every record looks between
- * the 7.9.0 upgrade (which backfills nothing) and its first photo touch.
+ * Stage a record with no GUID, as a raw SQL insert leaves one, so the first photo touch
+ * has to create the GUID as well as move the file.
  */
 export const clearRecordGuid = (type, id) => {
     const { table, id: idColumn, guid } = GUID_COLUMNS[type];

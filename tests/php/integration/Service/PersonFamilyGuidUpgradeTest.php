@@ -129,6 +129,14 @@ try {
 
     $connection->exec('ALTER TABLE person_per ADD COLUMN per_Guid CHAR(36) CHARACTER SET ascii DEFAULT NULL');
     $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = 1')->execute([$existingGuid]);
+    // Put back every person GUID the drop removed, as a pre-release build would have them;
+    // the family column stays dropped so the upgrade has to add it (the pre-GUID shape).
+    $restoreGuid = $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = ?');
+    foreach ($freshGuids['people'] as $id => $guid) {
+        if ($guid !== null && $id !== 1 && $id !== $person->getId()) {
+            $restoreGuid->execute([$guid, $id]);
+        }
+    }
     $connection->prepare("UPDATE person_per SET per_Guid = '' WHERE per_ID = ?")->execute([$person->getId()]);
     $upgradePath = '/mysql/upgrade/7.9.0-person-family-guids.php';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -149,6 +157,8 @@ try {
     $expected = $freshGuids;
     $expected['people'][1] = $existingGuid;
     $expected['people'][$person->getId()] = '';
+    // The family column was added by the upgrade and backfilled with nothing.
+    $expected['families'] = array_fill_keys(array_keys($freshGuids['families']), null);
     Assert::same($expected, $upgraded);
     $assertGuids($upgraded);
 
@@ -160,7 +170,8 @@ try {
     Assert::count(2, $columns);
     foreach ($columns as $column) {
         Assert::same('YES', $column['IS_NULLABLE']);
-        Assert::null($column['COLUMN_DEFAULT']);
+        // MariaDB reports a NULL default as the string 'NULL'.
+        Assert::true(in_array($column['COLUMN_DEFAULT'], [null, 'NULL'], true));
     }
     $indexes = $connection->query(
         "SELECT COUNT(*) FROM information_schema.STATISTICS
@@ -172,7 +183,10 @@ try {
     Assert::false($connection->isInTransaction());
     Assert::same($upgraded, $readGuids());
     Assert::exception(static fn () => $connection->prepare('UPDATE person_per SET per_Guid = ? WHERE per_ID = ?')->execute([$existingGuid, $person->getId()]), PDOException::class);
-    Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$upgraded['families'][$family->getId()]]), PDOException::class);
+    // Any number of NULLs fit under the unique index (every family is NULL here), but a
+    // stored GUID cannot be repeated.
+    $connection->prepare('UPDATE family_fam SET fam_Guid = ? WHERE fam_ID = ?')->execute([$existingGuid, $family->getId()]);
+    Assert::exception(static fn () => $connection->prepare('INSERT INTO family_fam (fam_DateEntered, fam_Guid) VALUES (NOW(), ?)')->execute([$existingGuid]), PDOException::class);
 } finally {
     $container->closeConnections();
     $admin->exec("DROP DATABASE `$schema`");

@@ -1,13 +1,15 @@
 /// <reference types="cypress" />
 
 import { clearRecordGuid, recordGuid, storedGuid } from "../../../../support/photo-guid-fixtures";
+import { stripBasePath } from "../../../../support/urls";
 
 /**
  * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png. There is
  * no bulk migration to the GUID name: the first touch of a photo (a view that renders it,
  * an edit, an upload) heals its record, creating the GUID when the record has none and
- * moving the file off its legacy {id}.ext name. A record nobody touches keeps its legacy
- * name, and its photo still serves from it.
+ * copying the file from its legacy {id}.ext name (the legacy file stays, so a database from
+ * before the heal still finds it). A record nobody touches keeps its legacy name, and its
+ * photo still serves from it.
  *
  * The dev and test compose profiles bind-mount cypress/data/images/people and
  * cypress/data/images/family as Images/Person and Images/Family, so this spec reads and
@@ -62,13 +64,14 @@ describe("API Private Photo - GUID file names", () => {
         expectPhoto("family", UPLOAD_FAMILY);
     });
 
-    it("renames a legacy photo to the record GUID the first time the photo is viewed", () => {
+    it("copies a legacy photo to the record GUID the first time the photo is viewed, keeping the legacy file", () => {
         writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
         // The avatar info every page render asks for is itself the first touch: it heals.
         cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
             expect(response.body.hasPhoto).to.eq(true);
         });
-        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        // The legacy file stays, so a database or backup from before the heal still finds it.
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("exist");
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
         });
@@ -76,6 +79,40 @@ describe("API Private Photo - GUID file names", () => {
         expectPhoto("person", LEGACY_PERSON);
         cy.visit(`/people/view/${LEGACY_PERSON}`);
         cy.get("#view-larger-image-btn").should("exist");
+    });
+
+    it("keeps the photo's modified time when it heals, so cached photo URLs stay valid", () => {
+        writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        cy.exec(`touch -d '2020-01-02 03:04:05 UTC' ${PEOPLE_DIR}/${LEGACY_PERSON}.png && stat -c %Y ${PEOPLE_DIR}/${LEGACY_PERSON}.png`).then(({ stdout }) => {
+            const legacyModified = Number(stdout.trim());
+            cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200).then((response) => {
+                expect(response.body.hasPhoto).to.eq(true);
+                expect(response.body.photoVersion, "photoVersion after the heal").to.eq(legacyModified);
+            });
+        });
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+        });
+    });
+
+    it("still serves the photo from its legacy name when the GUID is gone (database from before the heal)", () => {
+        writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200);
+        recordGuid("Person", LEGACY_PERSON);
+        clearRecordGuid("Person", LEGACY_PERSON);
+        expectPhoto("person", LEGACY_PERSON);
+    });
+
+    it("removes the GUID copy and the legacy file together when a healed photo is deleted", () => {
+        writeLegacyPhoto(PEOPLE_DIR, LEGACY_PERSON);
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/avatar`, null, 200);
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
+            remove("person", LEGACY_PERSON);
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("not.exist");
+        });
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/photo`, null, 404);
     });
 
     it("replaces a legacy-named photo with a GUID-named one on upload", () => {
@@ -108,7 +145,7 @@ describe("API Private Photo - GUID file names", () => {
         cy.visit(`/people/view/${LEGACY_PERSON}`);
         cy.get("#view-larger-image-btn").should("exist");
 
-        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("exist");
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
         });
@@ -121,9 +158,9 @@ describe("API Private Photo - GUID file names", () => {
         storedGuid("Person", LEGACY_PERSON).should("eq", null);
 
         cy.visit("/people/list");
-        cy.location("pathname").should("eq", "/people/list");
+        cy.location("pathname").then((pathname) => expect(stripBasePath(pathname)).to.eq("/people/list"));
 
-        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("exist");
         recordGuid("Person", LEGACY_PERSON).then((guid) => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("exist");
         });
@@ -139,6 +176,20 @@ describe("API Private Photo - GUID file names", () => {
             cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("not.exist");
         });
         cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.png`, null).should("not.exist");
+        cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/photo`, null, 404);
+    });
+
+    it("deletes mixed-case legacy record-number photo files along with the GUID photo", () => {
+        upload("person", LEGACY_PERSON);
+        cy.writeFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.JPG`, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
+        cy.writeFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.Png`, Cypress.Buffer.from(PNG_BASE64, "base64"), null);
+        remove("person", LEGACY_PERSON);
+
+        recordGuid("Person", LEGACY_PERSON).then((guid) => {
+            cy.readFile(`${PEOPLE_DIR}/${guid}.png`, null).should("not.exist");
+        });
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.JPG`, null).should("not.exist");
+        cy.readFile(`${PEOPLE_DIR}/${LEGACY_PERSON}.Png`, null).should("not.exist");
         cy.makePrivateAdminAPICall("GET", `/api/person/${LEGACY_PERSON}/photo`, null, 404);
     });
 });

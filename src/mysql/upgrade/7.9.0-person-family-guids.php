@@ -2,8 +2,9 @@
 
 // Add the record GUID columns (#12117) as nullable, with no default. Nothing is backfilled:
 // an existing record keeps an empty GUID until its photo is first shown or changed, and the
-// GUID is created at that moment and the photo renamed then (ChurchCRM\dto\Photo). The
-// unique index still applies; MariaDB and MySQL both allow any number of NULLs under it.
+// GUID is created at that moment and the photo copied to its GUID name then
+// (ChurchCRM\dto\Photo). The unique index still applies; MariaDB and MySQL both allow any
+// number of NULLs under it.
 
 $guidColumn = $connection->prepare(
     'SELECT IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
@@ -24,7 +25,8 @@ foreach (['person_per' => 'per', 'family_fam' => 'fam'] as $table => $prefix) {
     $guidColumn->closeCursor();
     if ($existing === false) {
         $connection->exec("ALTER TABLE `$table` ADD COLUMN `$column` $type DEFAULT NULL");
-    } elseif ($existing['IS_NULLABLE'] !== 'YES' || $existing['COLUMN_DEFAULT'] !== null) {
+    } elseif ($existing['IS_NULLABLE'] !== 'YES' || !in_array($existing['COLUMN_DEFAULT'], [null, 'NULL'], true)) {
+        // MariaDB reports a NULL default as the string 'NULL'; MySQL as SQL NULL.
         // A pre-release build of this script left the column NOT NULL with a generated
         // default. Normalize it to the shipped shape; stored GUID values are kept.
         $connection->exec("ALTER TABLE `$table` MODIFY COLUMN `$column` $type DEFAULT NULL");

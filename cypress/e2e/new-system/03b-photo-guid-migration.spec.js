@@ -7,11 +7,13 @@ import { backupAndRestoreFull, IMAGES_ROOT, photoFiles, writeLegacyPhoto } from 
  * Photo GUID lazy heal after restore
  *
  * Runs after 03 restored the demo church. Seeds photos under their legacy {id}.ext names
- * on records whose GUIDs are cleared: the state a church upgrading to 7.9.0 is in, since
- * the upgrade backfills no GUIDs and renames no photos.
+ * on records whose GUIDs are cleared, the hardest case for the heal: it has to create the
+ * GUID as well as copy the file (the 7.9.0 upgrade gives no record a GUID and moves no
+ * photo; a raw SQL insert leaves a record with no GUID).
  *
- * A restore by itself renames nothing and creates no GUIDs. Each photo heals the first
- * time something shows or changes it, exactly that one record; an untouched photo keeps
+ * A restore by itself moves nothing and creates no GUIDs. Each photo heals the first
+ * time something shows or changes it, exactly that one record, by copying it to its GUID
+ * name and leaving the legacy file in place; an untouched photo keeps
  * serving from its legacy name. Disk checks run before any page or photo request that
  * could itself be the first touch.
  */
@@ -77,7 +79,7 @@ describe("03b - Photo GUID lazy heal after restore", () => {
         guidSnapshot().then((guids) => expect(guids).to.deep.equal({ personA: null, personB: null, family: null }));
     });
 
-    it("renames nothing and creates no GUIDs when a backup is restored", () => {
+    it("changes no photo file and creates no GUIDs when a backup is restored", () => {
         loginAsAdmin();
         // Snapshot after sign-in: the restore window is what is measured, so any heal a
         // page render already caused is part of the "before", not of the restore.
@@ -93,7 +95,9 @@ describe("03b - Photo GUID lazy heal after restore", () => {
 
     it("heals exactly one record on its first touch and leaves the others legacy", () => {
         loginAsAdmin();
-        guidSnapshot().then((guids) => {
+        // Snapshot after sign-in: the sign-in render can itself heal a staged record, so the
+        // bystanders are compared against the disk as it is right before the chosen touch.
+        photoFiles().then((filesBeforeTouch) => guidSnapshot().then((guids) => {
             const target = [
                 { type: "Person", id: personA, guid: guids.personA, legacy: `Person/${personA}.png` },
                 { type: "Person", id: personB, guid: guids.personB, legacy: `Person/${personB}.JPG` },
@@ -111,12 +115,16 @@ describe("03b - Photo GUID lazy heal after restore", () => {
 
             recordGuid(target.type, target.id).then((guid) => {
                 photoFiles().then((files) => {
-                    expect(files, target.legacy).to.not.have.property(target.legacy);
+                    // The heal copies: the legacy file stays, byte for byte, so a database or
+                    // backup from before the heal still finds the photo.
+                    expect(files[target.legacy], target.legacy).to.equal(filesBeforeTouch[target.legacy]);
                     const healed = Object.keys(files).filter((file) => file.startsWith(`${target.type}/${guid}.`));
                     expect(healed, `${target.type} ${target.id} photo under its GUID name`).to.have.length(1);
-                    expect(files[healed[0]]).to.equal(beforeFiles[target.legacy]);
+                    expect(files[healed[0]]).to.equal(filesBeforeTouch[target.legacy]);
                     // The bystanders were not touched: same files, same bytes.
-                    bystanders.forEach((file) => expect(files[file], file).to.equal(beforeFiles[file]));
+                    bystanders
+                        .filter((file) => file in filesBeforeTouch)
+                        .forEach((file) => expect(files[file], file).to.equal(filesBeforeTouch[file]));
                     orphans.forEach((file) => expect(files, file).to.have.property(file));
                 });
             });
@@ -124,10 +132,10 @@ describe("03b - Photo GUID lazy heal after restore", () => {
                 const key = target.type === "Family" ? "family" : target.id === personA ? "personA" : "personB";
                 expect(after[key], "the touched record's GUID").to.be.a("string");
             });
-        });
+        }));
     });
 
-    it("keeps serving an untouched photo at its legacy URL, still unhealed", () => {
+    it("leaves an untouched photo on its legacy name, unhealed and blocked from direct access", () => {
         guidSnapshot().then((guids) => {
             const untouched = [
                 { type: "Person", id: personB, guid: guids.personB, legacy: `Person/${personB}.JPG` },
@@ -136,15 +144,15 @@ describe("03b - Photo GUID lazy heal after restore", () => {
             ].find((candidate) => candidate.guid === null);
             expect(untouched, "at least one seeded record is still unhealed").to.not.equal(undefined);
 
-            // The web server serves the file under its legacy name without any PHP
-            // running, so this read cannot be the touch that heals it.
-            cy.request({ url: `/Images/${untouched.legacy}`, failOnStatusCode: false }).its("status").should("eq", 200);
+            // Images/{Person,Family}/.htaccess denies direct requests (GHSA-r286-h493-ppwj);
+            // the web server answers without any PHP running, so this cannot heal it either.
+            cy.request({ url: `/Images/${untouched.legacy}`, failOnStatusCode: false }).its("status").should("not.eq", 200);
             storedGuid(untouched.type, untouched.id).should("eq", null);
             photoFiles().then((files) => expect(files, untouched.legacy).to.have.property(untouched.legacy));
         });
     });
 
-    it("still renames nothing on a second restore, healed or not", () => {
+    it("still changes no photo file on a second restore, healed or not", () => {
         loginAsAdmin();
         photoFiles().then((files) => {
             const beforeRestore = files;

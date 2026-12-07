@@ -695,7 +695,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function getPhoto(): ?Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Family', $this->getId(), $this->getGuidForPhoto());
+            $this->photo = $this->newPhoto('Family');
         }
 
         return $this->photo;

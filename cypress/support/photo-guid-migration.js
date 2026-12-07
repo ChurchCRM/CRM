@@ -2,9 +2,9 @@
  * Helpers for the photo GUID lazy-heal specs. The new-system and upgrade stacks mount
  * src/ as the web root, so the runner sees the server's photo folders under src/Images.
  *
- * There is no bulk migration to assert against: a legacy-named photo moves to its
- * record's GUID name only when something first shows or changes that photo, and a
- * backup restore moves nothing at all.
+ * There is no bulk migration to assert against: a legacy-named photo is copied to its
+ * record's GUID name only when something first shows or changes that photo (the legacy
+ * file stays), and a backup restore moves nothing at all.
  */
 export const IMAGES_ROOT = "src/Images";
 export const LEGACY_NAME = /^(Person|Family)\/\d+\.(png|jpe?g|gif|webp)$/i;

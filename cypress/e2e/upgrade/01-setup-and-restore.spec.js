@@ -284,9 +284,10 @@ describe('Upgrade via Restore', () => {
             });
         });
 
-        it('still serves a photo at its old record-number URL', () => {
+        it('keeps the legacy file blocked from direct access (photos serve only through the API)', () => {
             legacyPhotos().forEach(([type, id, extension]) => {
-                cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('eq', 200);
+                // Images/{Person,Family}/.htaccess denies direct requests (GHSA-r286-h493-ppwj).
+                cy.request({ url: `/Images/${type}/${id}.${extension}`, failOnStatusCode: false }).its('status').should('not.eq', 200);
             });
         });
     });
@@ -443,11 +444,11 @@ describe('Upgrade via Restore', () => {
                 cy.visit(type === 'Person' ? `/people/view/${id}` : `/people/family/${id}`);
                 cy.get('#view-larger-image-btn').should('exist');
                 // Being shown was the record's first touch: it has a GUID now, and the
-                // photo lives under the GUID name with the same bytes.
+                // photo was copied to the GUID name, and the legacy file stays untouched.
                 storedGuid(type, id).then((guid) => {
                     expect(guid, `${type} ${id} GUID after its first view`).to.be.a('string');
                     photoFiles().then((files) => {
-                        expect(files, legacyFile).to.not.have.property(legacyFile);
+                        expect(files[legacyFile], legacyFile).to.equal(photosBeforeUpgrade[legacyFile]);
                         const healed = Object.keys(files).filter((file) => file.startsWith(`${type}/${guid}.`));
                         expect(healed, `${type} ${id} photo under its GUID name`).to.have.length(1);
                         expect(files[healed[0]]).to.equal(photosBeforeUpgrade[legacyFile]);

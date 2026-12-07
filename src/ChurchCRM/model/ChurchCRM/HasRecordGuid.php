@@ -26,16 +26,20 @@ trait HasRecordGuid
     }
 
     /**
-     * The GUID for photo file names, or null when it cannot be read, for example on a
-     * schema from before the GUID columns while an upgrade runs.
+     * The record's Photo. When the GUID read succeeds (loaded by loadPhotoGuids or lazily
+     * here), an empty value is trusted, so Photo does not query it a second time.
      */
-    protected function getGuidForPhoto(): ?string
+    protected function newPhoto(string $photoType): Photo
     {
         try {
-            return $this->getGuid();
+            $guid = $this->getGuid();
+            $known = !$this->exportingRecord;
         } catch (\Throwable $e) {
-            return null;
+            $guid = null;
+            $known = false;
         }
+
+        return new Photo($photoType, (int) $this->getId(), $guid, $known);
     }
 
     /**
@@ -43,7 +47,7 @@ trait HasRecordGuid
      * Guid is left out of the list SELECT, so each getPhoto() would read it alone.
      *
      * Rendering the list is also a first touch: a listed record with an empty GUID and a
-     * photo still on its legacy {id}.ext name is healed here (GUID created, file renamed),
+     * photo still on its legacy {id}.ext name is healed here (GUID created, file copied to the GUID name),
      * so the list links the GUID name directly. Records with no photo are never written.
      *
      * @param iterable<self> $records
@@ -92,7 +96,8 @@ trait HasRecordGuid
         foreach ($guidless as $record) {
             // Constructing the Photo performs the heal, and only when a legacy-named
             // file actually exists for the record.
-            $photo = new Photo($photoType, (int) $record->getId());
+            // The GUID was just read as empty: skip the per-row lookup.
+            $photo = new Photo($photoType, (int) $record->getId(), null, true);
             if ($photo->getGuid() !== null) {
                 $record->rememberPhotoGuid($photo->getGuid());
             }
