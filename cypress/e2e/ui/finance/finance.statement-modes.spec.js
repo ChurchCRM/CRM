@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { pdfText } from "../../../support/pdf-text";
+
 // Seed: in the Diaz family (9) Natalie (43) is head of household and Rhonda (44) is spouse.
 // Nothing is recorded in 2016.
 const parseCsv = (text) => {
@@ -45,6 +47,7 @@ const parseCsv = (text) => {
 describe("Treasurer chooses who gets a giving statement", () => {
     const year = 2016;
     const createdKeys = [];
+    const createdPeople = [];
     let savedMode;
 
     const gift = (amount, giver, check) => ({
@@ -55,6 +58,15 @@ describe("Treasurer chooses who gets a giving statement", () => {
         FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
         ...giver,
     });
+
+    const printed = () =>
+        cy
+            .request({
+                url: `/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment`,
+                encoding: "binary",
+            })
+            .then((response) => pdfText(response.body))
+            .then((lines) => lines.join(" "));
 
     const statements = () =>
         cy
@@ -90,6 +102,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
     after(() => {
         cy.restoreSystemConfig("sGivingStatementMode", savedMode);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+        cy.then(() => cy.cleanupPeople(createdPeople));
     });
 
     it("puts every gift on exactly one statement in each mode; the export lists the anonymous gift on none", () => {
@@ -122,5 +135,70 @@ describe("Treasurer chooses who gets a giving statement", () => {
 
         cy.visit("/finance/statements/settings");
         cy.get("[name='sGivingStatementMode']").should("exist");
+    });
+
+    it("prints each mode's letters, with Given by on a household letter", () => {
+        cy.setSystemConfig("sGivingStatementMode", "household");
+        printed().then((text) => {
+            expect(text).to.include("GIVEN BY");
+            expect(text).to.include("Natalie Diaz");
+            expect(text).to.include("Rhonda Diaz");
+            expect(text).to.include("165.00");
+            expect(text).to.not.include("500.00");
+        });
+
+        cy.setSystemConfig("sGivingStatementMode", "individual");
+        printed().then((text) => {
+            expect(text).to.not.include("GIVEN BY");
+            expect(text).to.include("Natalie Diaz");
+            expect(text).to.include("125.00");
+            expect(text).to.include("Rhonda Diaz");
+            expect(text).to.include("40.00");
+            expect(text).to.not.include("165.00");
+        });
+
+        cy.setSystemConfig("sGivingStatementMode", "both");
+        printed().then((text) => {
+            expect(text).to.include("GIVEN BY");
+            expect(text).to.include("125.00");
+            expect(text).to.include("Rhonda Diaz");
+            expect(text).to.include("40.00");
+            expect(text).to.not.include("165.00");
+        });
+    });
+
+    it("sends no letter to a deceased member: their gifts go where the family's gifts go", () => {
+        cy.visit("/PersonEditor.php");
+        cy.get("#FirstName").type("Late");
+        cy.get("#LastName").type(`Diaz${Date.now()}`);
+        cy.get("#familyId").select("9", { force: true });
+        cy.get("button[name='PersonSubmit']").click();
+        cy.location("pathname")
+            .should("match", /\/people\/view\/\d+/)
+            .then((pathname) => {
+                const personId = Number(pathname.split("/").pop());
+                createdPeople.push(personId);
+                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", gift(30, { PersonID: personId }, 7105), 200).then(({ body: created }) => {
+                    createdKeys.push(created.groupKey);
+                });
+                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.get("#IsDeceased").check();
+                cy.get("button[name='PersonSubmit']").click();
+                cy.location("pathname").should("include", `/people/view/${personId}`);
+
+                cy.setSystemConfig("sGivingStatementMode", "individual");
+                statements().should("deep.equal", {
+                    "Natalie Diaz": { gifts: 3, total: 155 },
+                    "Rhonda Diaz": { gifts: 1, total: 40 },
+                    "": { gifts: 1, total: 500 },
+                });
+
+                cy.setSystemConfig("sGivingStatementMode", "both");
+                statements().should("deep.equal", {
+                    Diaz: { gifts: 3, total: 155 },
+                    "Rhonda Diaz": { gifts: 1, total: 40 },
+                    "": { gifts: 1, total: 500 },
+                });
+            });
     });
 });

@@ -18,6 +18,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use InvalidArgumentException;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Year-end giving statements: the Finance report and the Member Portal build the same
@@ -133,7 +134,8 @@ class GivingStatementService
      * - both: a gift credited to a member who is not a head of household is on theirs; the rest
      *   is on the family's.
      *
-     * A person with no family always gets their own statement. Callers authorize: the Finance
+     * Only living people count as heads, and a gift credited to a deceased member goes where the
+     * family's own gifts go. A person with no family always gets their own statement. Callers authorize: the Finance
      * routes sit behind FinanceRoleAuthMiddleware and the Member Portal only asks for the
      * signed-in member's own scope.
      *
@@ -143,9 +145,10 @@ class GivingStatementService
     {
         $mode ??= self::mode();
         $groups = [];
-        $heads = [];
-        foreach (self::paymentQuery($criteria)->find() as $pledge) {
-            $key = self::statementKey($pledge, $mode, $heads);
+        $payments = self::paymentQuery($criteria)->find();
+        $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
+        foreach ($payments as $pledge) {
+            $key = self::statementKey($pledge, $mode, $recipients);
             if ($key !== null) {
                 $groups[$key][] = $pledge;
             }
@@ -201,9 +204,9 @@ class GivingStatementService
     }
 
     /**
-     * @param array<int, int[]> $heads head of household person ids per family, filled as families are met
+     * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
-    private static function statementKey(Pledge $pledge, string $mode, array &$heads): ?string
+    private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string
     {
         $familyId = (int) $pledge->getFamId();
         $personId = (int) $pledge->getPerId();
@@ -214,26 +217,63 @@ class GivingStatementService
             return 'family-' . $familyId;
         }
 
-        $heads[$familyId] ??= self::headIds($familyId);
+        $heads = $recipients['heads'][$familyId] ?? [];
+        if (isset($recipients['deceased'][$personId])) {
+            $personId = 0;
+        }
         if ($mode === self::MODE_INDIVIDUAL) {
-            $recipient = $personId > 0 ? $personId : ($heads[$familyId][0] ?? 0);
+            $recipient = $personId > 0 ? $personId : ($heads[0] ?? 0);
 
             return $recipient > 0 ? 'person-' . $recipient : 'family-' . $familyId;
         }
 
-        return $personId > 0 && !in_array($personId, $heads[$familyId], true) ? 'person-' . $personId : 'family-' . $familyId;
+        return $personId > 0 && !in_array($personId, $heads, true) ? 'person-' . $personId : 'family-' . $familyId;
     }
 
     /**
-     * @return int[] in id order
+     * Living heads of household (in id order) of every family in the run, and which credited
+     * members are deceased, each read in one query.
+     *
+     * @param iterable<Pledge> $payments
+     *
+     * @return array{heads: array<int, int[]>, deceased: array<int, true>}
      */
-    private static function headIds(int $familyId): array
+    private static function recipients(iterable $payments): array
     {
-        $family = FamilyQuery::create()->findPk($familyId);
-        $ids = $family === null ? [] : array_map(static fn (Person $head): int => (int) $head->getId(), $family->getHeadPeople());
-        sort($ids);
+        $familyIds = [];
+        $personIds = [];
+        foreach ($payments as $pledge) {
+            if ((int) $pledge->getFamId() > 0) {
+                $familyIds[(int) $pledge->getFamId()] = true;
+                if ((int) $pledge->getPerId() > 0) {
+                    $personIds[(int) $pledge->getPerId()] = true;
+                }
+            }
+        }
 
-        return $ids;
+        $heads = [];
+        if ($familyIds !== []) {
+            $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
+            $rows = PersonQuery::create()
+                ->filterByFamId(array_keys($familyIds), Criteria::IN)
+                ->filterByFmrId($headRoles, Criteria::IN)
+                ->filterByLiving()
+                ->orderById()
+                ->select(['Id', 'FamId'])
+                ->find();
+            foreach ($rows as $row) {
+                $heads[(int) $row['FamId']][] = (int) $row['Id'];
+            }
+        }
+
+        $deceased = $personIds === [] ? [] : PersonQuery::create()
+            ->filterById(array_keys($personIds), Criteria::IN)
+            ->filterByDateDeceased(null, Criteria::ISNOTNULL)
+            ->select(['Id'])
+            ->find()
+            ->getData();
+
+        return ['heads' => $heads, 'deceased' => array_fill_keys(array_map('intval', $deceased), true)];
     }
 
     /**
