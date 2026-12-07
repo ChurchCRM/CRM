@@ -38,11 +38,15 @@ function renderFamilyChange(card, personId) {
         window.CRM.APIRequest({
           path: `payments/person/${personId}/family-change`,
           method: "POST",
-          data: JSON.stringify({ fromFamilyId: old.familyId }),
-        }).then(() => {
-          window.CRM.notify(i18next.t("Gifts moved"), { type: "success" });
-          loadCard(card);
-        });
+          headers: { "X-CSRF-Token": card.dataset.csrfToken },
+          data: JSON.stringify({ fromFamilyId: old.familyId, toFamilyId: resp.currentFamily.familyId }),
+        }).then(
+          () => {
+            window.CRM.notify(i18next.t("Gifts moved"), { type: "success" });
+            loadCard(card);
+          },
+          () => loadCard(card),
+        );
       });
       alert.append(text, button);
       box.append(alert);
@@ -82,8 +86,8 @@ function loadCard(card) {
   const listOf = (path) => window.CRM.APIRequest({ path }).then((resp) => resp?.data ?? []);
 
   Promise.all([
-    listOf(`payments/person/${personId}/list`),
-    familyId > 0 ? listOf(`payments/family/${familyId}/list`) : [],
+    listOf(`payments/person/${personId}/list?fyid=0`),
+    familyId > 0 ? listOf(`payments/family/${familyId}/list?fyid=0`) : [],
   ])
     .then(([personRows, familyRows]) => {
       card.querySelector("#giving-history-loading").classList.add("d-none");

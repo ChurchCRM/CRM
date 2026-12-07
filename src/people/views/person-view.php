@@ -5,6 +5,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -809,7 +810,7 @@ if ($person->isMale()) {
 
                     <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <div class="tab-pane" id="giving">
-        <div id="giving-history-card" data-person-id="<?= (int) $iPersonID ?>" data-family-id="<?= (int) $fam_ID ?>">
+        <div id="giving-history-card" data-person-id="<?= (int) $iPersonID ?>" data-family-id="<?= (int) $fam_ID ?>" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
             <span id="person-ytd-total-badge" class="badge bg-green-lt text-green mb-2 d-none"></span>
             <div>
                 <div id="person-family-change"></div>
