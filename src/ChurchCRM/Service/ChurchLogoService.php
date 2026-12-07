@@ -38,7 +38,11 @@ class ChurchLogoService
     /** Absolute filesystem path of the uploaded logo (whether or not it exists). */
     public static function getLogoPath(): string
     {
-        return SystemURLs::getImagesRoot() . '/' . self::LOGO_FILENAME;
+        $path = SystemURLs::getImagesRoot() . '/' . self::LOGO_FILENAME;
+        // A container links the logo to persistent storage; writing to the link itself would replace it with a file the next image discards.
+        $target = is_link($path) ? readlink($path) : false;
+
+        return $target === false ? $path : $target;
     }
 
     /** True when an administrator has uploaded a logo. */
