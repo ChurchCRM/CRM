@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -563,7 +564,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             </a>
                             <?php endif; ?>
                             <div class="dropdown-divider"></div>
-                            <?php $inCart = isset($_SESSION['aPeopleCart']) && in_array($person->getId(), $_SESSION['aPeopleCart'], false); ?>
+                            <?php $inCart = Cart::hasPerson($person->getId()); ?>
                             <button type="button"
                                 class="dropdown-item <?= $inCart ? 'RemoveFromCart text-danger' : 'AddToCart' ?>"
                                 data-cart-id="<?= $person->getId() ?>"

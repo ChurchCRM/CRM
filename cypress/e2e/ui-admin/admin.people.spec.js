@@ -132,7 +132,7 @@ describe("Admin People", () => {
     });
 
     it("Custom Person Fields Editor", () => {
-        cy.visit("PersonCustomFieldsEditor.php");
+        cy.visit("/admin/people/custom-fields");
         cy.contains("Custom Person Fields Editor");
     });
 });
