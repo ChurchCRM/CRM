@@ -26,6 +26,7 @@ use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
@@ -897,7 +898,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'blockedTeachers']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -954,7 +955,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
             return SlimUtils::renderJSON($response, $summary);
-        } catch (DomainException $e) {
+        } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
                 $con->rollBack();
             }
@@ -984,7 +985,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
      *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
      *     )),
-     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows and unmatched people"),
+     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows, unmatched people and skipped Teacher rows (blockedTeachers)"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1004,7 +1005,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
      *     )),
-     *     @OA\Response(response=200, description="Group and membership totals and unmatched person row numbers"),
+     *     @OA\Response(response=200, description="Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)"),
      *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1148,7 +1149,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($withGroups) {
                 $groups = new GroupImportService($con, $type);
                 $plan = (new PeopleGroupImportService($con, $groups))->plan($csv, $mapping, $contactReview);
-                $groupSummary = GroupImportService::summary($plan['unresolved']);
+                $groupSummary = GroupImportService::summary($plan);
             }
             if (($withGroups || $duplicates !== [] || isset($_SESSION['csv_group_previews'][$token])) &&
                 ($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, [$plan, $duplicates])) {
@@ -1241,7 +1242,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $reusedExternalIds[$externalId] ??= $personId;
                     }
                     foreach ($placements as $key) {
-                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                        if (!isset($plan['blocked'][$line][$key])) {
+                            $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                        }
                     }
                     $skipped++;
                     continue;
@@ -1488,7 +1491,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $resolvedPeople[$line] = $person->getId();
                 }
                 foreach ($placements as $key) {
-                    $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    if (!isset($plan['blocked'][$line][$key])) {
+                        $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    }
                 }
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
