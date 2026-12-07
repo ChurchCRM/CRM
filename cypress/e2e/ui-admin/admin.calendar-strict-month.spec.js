@@ -147,11 +147,18 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
             query: { start: `${LEADING_DAY.slice(0, 7)}-*` },
         }, (request) => delayedFeed.then(() => request.continue())).as("printGridEvents");
 
-        openMonthView((win) => {
-            win.dispatchEvent(new win.Event("beforeprint"));
-        });
+        openMonthView();
+        // Open the preview only after the strict month feed has fired.
+        // Dispatching beforeprint in the same synchronous step as the
+        // changeView widens the grid (print shows adjacent days) before
+        // that feed starts, so FullCalendar coalesces the navigation into
+        // the wider-range feed, which this test holds as printGridEvents,
+        // and the monthEvents request never occurs (master runs
+        // 47740676790 and 47746049894). The preview is still early: it
+        // opens while the print preload below is held.
         cy.wait("@monthEvents").its("response.statusCode").should("eq", 200);
         cy.window().its("CRM.isCalendarLoading").should("eq", false);
+        cy.window().then((win) => win.dispatchEvent(new win.Event("beforeprint")));
         // Let both the month change and the feed completion attempt their preload during print.
         cy.window().then((win) => new Cypress.Promise((resolve) => win.setTimeout(resolve, 0)));
         cy.get(PRINT_STATUS).should("contain.text", PREPARING);
