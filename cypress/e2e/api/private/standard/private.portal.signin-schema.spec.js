@@ -26,6 +26,7 @@ const TABLES = {
         "psi_CalendarToken",
         "psi_CalendarSelection",
         "psi_Language",
+        "psi_FirstWalk",
     ],
     person_signin_request_psr: [
         "psr_ID",

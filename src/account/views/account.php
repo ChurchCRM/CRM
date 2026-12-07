@@ -6,6 +6,7 @@ use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 
@@ -212,6 +213,19 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <a href="<?= SystemURLs::getRootPath() ?>/account/2fa" class="btn btn-outline-primary">
                   <i class="fa-solid fa-shield me-1"></i><?= gettext("Manage 2FA") ?>
                 </a>
+              </div>
+            </div>
+            <hr>
+            <h4 class="mb-3"><?= gettext('Welcome tour') ?></h4>
+            <div class="row mb-3"
+                 data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $user->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
+                 data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>">
+              <div class="col-sm-3 text-body-secondary"><?= gettext('A short walk through the menu.') ?></div>
+              <div class="col-sm-9">
+                <button type="button" class="btn btn-outline-primary js-first-walk-restart" id="firstWalkRestart"
+                        data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($user)) ?>">
+                  <i class="fa-solid fa-signs-post me-1"></i><?= gettext('Show the tour again') ?>
+                </button>
               </div>
             </div>
             <?php endif; ?>
