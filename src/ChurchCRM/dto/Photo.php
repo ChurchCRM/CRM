@@ -28,6 +28,13 @@ class Photo
     // HTTP cache duration for photo responses (in seconds)
     public const CACHE_DURATION_SECONDS = 7200; // 2 hours
 
+    // Outcomes of adoptGuidName()
+    public const RENAME_MIGRATED = 'migrated';
+    public const RENAME_ALREADY_MIGRATED = 'alreadyMigrated';
+    public const RENAME_NO_PHOTO = 'noPhoto';
+    public const RENAME_NO_GUID = 'noGuid';
+    public const RENAME_FAILED = 'failed';
+
     private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
     private string $photoType;
@@ -51,7 +58,7 @@ class Photo
         $this->findUploadedPhoto();
     }
 
-    private static function isGuid(?string $guid): bool
+    public static function isGuid(?string $guid): bool
     {
         return $guid !== null && preg_match(self::GUID_PATTERN, $guid) === 1;
     }
@@ -182,42 +189,68 @@ class Photo
      */
     private function adoptLegacyName(): void
     {
-        if ($this->guid === null || $this->photoURI === null || !is_file($this->photoURI)) {
-            return;
+        if ($this->adoptGuidName() === self::RENAME_MIGRATED) {
+            LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
+                'type' => $this->photoType,
+                'id' => $this->id,
+            ]);
+        }
+    }
+
+    /**
+     * Moves this record's photo from the legacy {id}.ext name to {guid}.ext: copy, verify the
+     * copy's size and SHA-256 hash, then remove the old file. The old file is never removed
+     * before the copy is verified, so a failure leaves the photo on its legacy name, where the
+     * legacy fallback still finds it. Safe to call again on a photo that was already moved.
+     *
+     * @return string one of the RENAME_* constants
+     */
+    public function adoptGuidName(): string
+    {
+        if ($this->guid === null) {
+            return self::RENAME_NO_GUID;
+        }
+        if ($this->photoURI === null || !is_file($this->photoURI)) {
+            return self::RENAME_NO_PHOTO;
         }
 
-        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
-        $legacyPrefix = $directory . $this->id . '.';
+        $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
+        $legacyPrefix = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.';
         if (!str_starts_with($this->photoURI, $legacyPrefix)) {
-            $this->removeLegacyFiles();
+            $outcome = $this->adoptLegacyFile($extension);
 
-            return;
-        }
-
-        $extension = strtolower(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-        if (!in_array($extension, ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
-            return;
+            return $outcome === self::RENAME_NO_PHOTO ? self::RENAME_ALREADY_MIGRATED : $outcome;
         }
 
-        $target = $directory . $this->guid . '.' . $extension;
-        $legacy = $this->photoURI;
-        if (!is_file($target) && !$this->copyVerified($legacy, $target)) {
-            return;
-        }
-        if (!is_file($target)) {
-            return;
+        $outcome = $this->adoptLegacyFile($extension);
+        if ($outcome === self::RENAME_MIGRATED || $outcome === self::RENAME_ALREADY_MIGRATED) {
+            $this->photoURI = $this->getStoragePath($extension);
         }
 
-        if (is_file($legacy) && !unlink($legacy)) {
-            return;
+        return $outcome;
+    }
+
+    public function adoptLegacyFile(string $extension): string
+    {
+        if (!in_array(strtolower($extension), ImageSupportUtils::ALLOWED_EXTENSIONS, true)) {
+            return self::RENAME_FAILED;
         }
-        $this->photoURI = $target;
-        $this->hasUploadedPhoto = true;
-        $this->removeLegacyFiles();
-        LoggerUtils::getAppLogger()->info('Stored a legacy photo under the record GUID', [
-            'type' => $this->photoType,
-            'id' => $this->id,
-        ]);
+        $legacy = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/' . $this->id . '.' . $extension;
+        if (!is_file($legacy)) {
+            return self::RENAME_NO_PHOTO;
+        }
+
+        $target = $this->getStoragePath($extension);
+        $alreadyMigrated = is_file($target);
+        if (!$alreadyMigrated && !$this->copyVerified($legacy, $target)) {
+            return self::RENAME_FAILED;
+        }
+
+        if (!self::samePhotoBytes($legacy, $target) || !unlink($legacy)) {
+            return self::RENAME_FAILED;
+        }
+
+        return $alreadyMigrated ? self::RENAME_ALREADY_MIGRATED : self::RENAME_MIGRATED;
     }
 
     private function copyVerified(string $source, string $target): bool
@@ -229,27 +262,34 @@ class Photo
             return false;
         }
 
-        $copied = is_file($temporary)
-            && filesize($temporary) === filesize($source)
-            && hash_file('sha256', $temporary) === hash_file('sha256', $source);
-        if (!$copied || !rename($temporary, $target)) {
-            @unlink($temporary);
+        // Publish the verified copy without replacing a GUID photo that appeared during the copy.
+        $published = self::samePhotoBytes($source, $temporary) && self::publishCopy($temporary, $target);
+        if (is_file($temporary)) {
+            unlink($temporary);
+        }
 
+        return $published;
+    }
+
+    private static function publishCopy(string $temporary, string $target): bool
+    {
+        // Shared hosts can disable link(), and some filesystems have no hard links.
+        if (function_exists('link') && @link($temporary, $target)) {
+            return true;
+        }
+
+        return !file_exists($target) && rename($temporary, $target);
+    }
+
+    private static function samePhotoBytes(string $source, string $target): bool
+    {
+        if (!is_file($source) || !is_file($target) || filesize($source) !== filesize($target)) {
             return false;
         }
 
-        return is_file($target);
-    }
+        $sourceHash = hash_file('sha256', $source);
 
-    private function removeLegacyFiles(): void
-    {
-        $directory = SystemURLs::getImagesRoot() . '/' . $this->photoType . '/';
-        foreach (ImageSupportUtils::ALLOWED_EXTENSIONS as $extension) {
-            $legacy = $directory . $this->id . '.' . $extension;
-            if (is_file($legacy)) {
-                unlink($legacy);
-            }
-        }
+        return $sourceHash !== false && $sourceHash === hash_file('sha256', $target);
     }
 
     public function getPhotoContentType(): ?string

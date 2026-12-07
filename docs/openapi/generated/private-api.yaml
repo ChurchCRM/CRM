@@ -31,6 +31,99 @@ servers:
     url: 'http://localhost/churchcrm'
     description: 'Local development at /churchcrm'
 paths:
+  '/api/report-presets/{report}':
+    get:
+      tags:
+        - Reports
+      summary: "List the current user's saved presets for one report"
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Presets
+          content:
+            application/json:
+              schema:
+                properties:
+                  presets: { type: array, items: { type: object } }
+                type: object
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'Unknown report'
+      security:
+        -
+          ApiKeyAuth: []
+    post:
+      tags:
+        - Reports
+      summary: 'Save a preset; an existing name is replaced'
+      description: 'Session callers send the X-CSRF-Token header.'
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                name:
+                  type: string
+                options:
+                  description: 'Report form values by field name'
+                  type: object
+              type: object
+      responses:
+        '200':
+          description: 'Saved preset id and the preset list'
+        '400':
+          description: 'Invalid name or option'
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'Unknown report'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/report-presets/{report}/{id}':
+    delete:
+      tags:
+        - Reports
+      summary: "Delete one of the current user's presets"
+      description: 'Session callers send the X-CSRF-Token header.'
+      parameters:
+        -
+          name: report
+          in: path
+          required: true
+          schema:
+            type: string
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'The remaining presets'
+        '403':
+          description: 'No access to this report'
+        '404':
+          description: 'No such preset'
+      security:
+        -
+          ApiKeyAuth: []
   /api/issues:
     post:
       tags:
@@ -331,6 +424,11 @@ paths:
                   type: integer
                   example: 42
                   nullable: true
+                PersonID:
+                  description: "Person the gift is credited to; their family is used. Send null to credit the family as a whole (or no one). Omit to keep each row's person on an edit, and to credit only the family on a new gift."
+                  type: integer
+                  example: 12
+                  nullable: true
                 Date:
                   description: 'Pledge/payment date'
                   type: string
@@ -391,6 +489,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '500':
+          description: 'Database error'
       security:
         -
           ApiKeyAuth: []
@@ -424,6 +524,11 @@ paths:
                   description: 'Family ID — omit or pass null for anonymous/cash donations with no associated family'
                   type: integer
                   example: 42
+                  nullable: true
+                PersonID:
+                  description: "Person the gift is credited to; their family is used. Send null to credit the family as a whole (or no one). Omit to keep each row's person on an edit, and to credit only the family on a new gift."
+                  type: integer
+                  example: 12
                   nullable: true
                 Date:
                   description: 'Pledge/payment date'
@@ -489,6 +594,49 @@ paths:
           description: 'Pledge group deleted successfully'
         '400':
           description: 'Invalid or missing group key'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Finance role required'
+        '404':
+          description: 'Pledge group not found'
+      security:
+        -
+          ApiKeyAuth: []
+  '/api/payments/{groupKey}/attribution':
+    patch:
+      tags:
+        - Finance
+      summary: 'Change who a pledge or payment group is credited to (Finance role required)'
+      description: 'Every row of the group is re-credited in place and the change is kept in the finance audit log. A personId credits that person and their family; a familyId alone credits the family as a whole; neither is anonymous.'
+      parameters:
+        -
+          name: groupKey
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                personId:
+                  type: integer
+                  example: 12
+                  nullable: true
+                familyId:
+                  description: "Must be the person's family when both are sent"
+                  type: integer
+                  example: 4
+                  nullable: true
+              type: object
+      responses:
+        '200':
+          description: 'The group after the change'
+        '400':
+          description: 'Unknown person or family, or they disagree'
         '401':
           description: Unauthorized
         '403':
@@ -11825,7 +11973,7 @@ paths:
     post:
       tags:
         - Import
-      summary: 'Preview new groups and unresolved rows in a people import'
+      summary: 'Preview possible duplicates and groups in a people import'
       requestBody:
         required: true
         content:
@@ -11847,7 +11995,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'New groups, unresolved CSV rows, and people reused or skipped as ambiguous'
+          description: 'Possible duplicate people, new groups, unresolved rows, and group matches'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
@@ -13884,7 +14032,7 @@ paths:
       tags:
         - Plugins
       summary: 'Re-fetch the remote approved-plugin registry'
-      description: 'Pulls the latest approved-plugins.json from the remote source and updates the session cache. Returns the merged list immediately so the UI can refresh without a page reload.'
+      description: 'Pulls the latest approved-plugins.json from the remote source and updates the shared cache. Returns the merged list immediately so the UI can refresh without a page reload.'
       operationId: refreshPluginRegistry
       responses:
         '200':
@@ -14369,6 +14517,9 @@ tags:
   -
     name: Volunteer
     description: 'Volunteer Management: ministries, teams, positions and schedules'
+  -
+    name: Reports
+    description: Reports
   -
     name: Email
     description: Email

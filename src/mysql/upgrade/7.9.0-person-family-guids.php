@@ -61,7 +61,8 @@ foreach (['person_per' => 'per', 'family_fam' => 'fam'] as $table => $prefix) {
     $guidIndex->closeCursor();
 
     // Rows inserted while the snapshot backfill ran can still have a NULL GUID.
-    // Fill any that remain, in the same transaction as the NOT NULL alter.
+    // Fill any that remain, then commit before the alter:
+    // ALTER TABLE commits implicitly, which leaves Propel's transaction count open.
     $connection->beginTransaction();
     try {
         $missing = $connection->query("SELECT `$idColumn` FROM `$table` WHERE `$column` IS NULL OR `$column` = ''")
@@ -71,16 +72,13 @@ foreach (['person_per' => 'per', 'family_fam' => 'fam'] as $table => $prefix) {
                 $fill->execute([Uuid::uuid4()->toString(), $id]);
             }
         }
-        if ($changes !== []) {
-            $connection->exec("ALTER TABLE `$table` " . implode(', ', $changes));
-            // ALTER TABLE implicit-commits on MySQL/MariaDB.
-        } elseif ($connection->inTransaction()) {
-            $connection->commit();
-        }
+        $connection->commit();
     } catch (\Throwable $e) {
-        if ($connection->inTransaction()) {
-            $connection->rollBack();
-        }
+        $connection->rollBack();
         throw $e;
+    }
+
+    if ($changes !== []) {
+        $connection->exec("ALTER TABLE `$table` " . implode(', ', $changes));
     }
 }

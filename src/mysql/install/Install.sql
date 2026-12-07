@@ -624,6 +624,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) default NULL,
+  `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
   `plg_amount` decimal(8,2) default NULL,
@@ -651,6 +652,7 @@ CREATE TABLE `pledge_plg` (
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
+  INDEX `idx_plg_PerID` (`plg_PerID`),
   INDEX `idx_plg_GroupKey` (`plg_GroupKey`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
@@ -1451,6 +1453,17 @@ CREATE TABLE `finance_import_receipt_fir` (
   `fir_summary` mediumtext NOT NULL,
   PRIMARY KEY (`fir_id`),
   KEY `idx_fir_user_created` (`fir_user_id`, `fir_created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `report_preset_rpp` (
+  `rpp_ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `rpp_per_ID` mediumint(9) unsigned NOT NULL,
+  `rpp_report` varchar(64) NOT NULL,
+  `rpp_name` varchar(100) NOT NULL,
+  `rpp_options` mediumtext NOT NULL,
+  PRIMARY KEY (`rpp_ID`),
+  UNIQUE KEY `uq_rpp_user_report_name` (`rpp_per_ID`, `rpp_report`, `rpp_name`),
+  CONSTRAINT `fk_report_preset_user` FOREIGN KEY (`rpp_per_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `email_log_eml` (
