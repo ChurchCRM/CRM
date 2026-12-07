@@ -7,7 +7,10 @@ use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
+use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\GivingScope;
 use ChurchCRM\Service\PledgeCommitmentService;
@@ -16,6 +19,7 @@ use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\ActiveQuery\QueryExecutor\QueryExecutionException;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -86,6 +90,14 @@ final class PortalPledgeService
      */
     public function cards(): array
     {
+        return array_values(array_map(self::withoutProgressKeys(...), $this->displayedCards()));
+    }
+
+    /**
+     * The cards as cards() shows them, keyed by group, with each line's progress key.
+     */
+    private function displayedCards(): array
+    {
         $current = FiscalYearUtils::getCurrentFiscalYearId();
         $rows = $this->scope->filter(PledgeQuery::create())
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
@@ -97,14 +109,35 @@ final class PortalPledgeService
         foreach ($rows as $row) {
             $groups[(string) $row->getGroupKey()] = true;
         }
-        $cards = array_map(fn (string $groupKey): array => $this->card($groupKey), array_keys($groups));
-        usort($cards, static function (array $a, array $b) use ($current): int {
+        $cards = $this->buildCards(array_keys($groups));
+        uasort($cards, static function (array $a, array $b) use ($current): int {
             $rank = static fn (int $fy): int => $fy === $current ? 0 : ($fy > $current ? 1 : 2);
 
             return [$rank($a['fyId']), $a['id']] <=> [$rank($b['fyId']), $b['id']];
         });
 
-        return $cards;
+        // Pledges the office recorded for the same owner, fund and year share one
+        // progress line (D17): it shows on the first card only.
+        $shown = [];
+        $result = [];
+        foreach ($cards as $groupKey => $card) {
+            $lines = array_values(array_filter($card['lines'], static fn (array $line): bool => !isset($shown[$line['progressKey']])));
+            if ($lines === []) {
+                continue;
+            }
+            foreach ($lines as $line) {
+                $shown[$line['progressKey']] = true;
+            }
+            if (count($lines) !== count($card['lines'])) {
+                $card['lines'] = $lines;
+                foreach (['pledged', 'given', 'remaining'] as $total) {
+                    $card[$total] = round(array_sum(array_column($lines, $total)), 2);
+                }
+            }
+            $result[$groupKey] = $card;
+        }
+
+        return $result;
     }
 
     public function create(array $input): array
@@ -117,7 +150,7 @@ final class PortalPledgeService
             throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
         }
         $plan = $this->plan($input);
-        $groupKey = $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($owner, $plan): string {
+        $groupKey = $this->write($owner, null, function (PledgeWriter $writer, ConnectionInterface $con) use ($owner, $plan): string {
             $this->refuseSecondPledge($owner, $plan, null, $con);
 
             return $writer->create($this->writeInput($owner, $plan));
@@ -129,12 +162,16 @@ final class PortalPledgeService
     public function update(int $pledgeId, array $input): array
     {
         $groupKey = $this->ownedGroup($pledgeId);
-        $owner = $this->ownerOf($groupKey);
-        $plan = $this->plan($input);
-        $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($owner, $plan, $groupKey): void {
+        $this->write($this->ownerOf($groupKey), $groupKey, function (PledgeWriter $writer, ConnectionInterface $con, array $saved, string $owner) use ($input, $groupKey): void {
+            $plan = $this->plan($input, $saved);
+            $kept = array_column($plan['funds'], 'fundId');
+            foreach ($this->groupLines($groupKey, true) as $line) {
+                if ((float) $line['given'] > 0 && !in_array((int) $line['fundId'], $kept, true)) {
+                    throw new PortalSelfServiceException(gettext('Gifts have been given toward a fund you removed. Keep that fund on the pledge.'), [], 409);
+                }
+            }
             $this->refuseSecondPledge($owner, $plan, $groupKey, $con);
-            $saved = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
-            $writer->replace($groupKey, $this->writeInput($owner, $plan, iterator_to_array($saved)));
+            $writer->replace($groupKey, $this->writeInput($owner, $plan, $saved));
         });
 
         return $this->card($groupKey);
@@ -144,16 +181,18 @@ final class PortalPledgeService
      * Moves the last gift date back to the cutoff, today when none is given. A
      * cutoff past the current last gift date keeps that date: ending never adds
      * gifts. The pledge is read under its row locks, so two Ends at once apply
-     * one after the other.
+     * one after the other, and it keeps its fiscal year and its funds, a fund the
+     * office has since closed included.
      */
     public function end(int $pledgeId, ?string $date): array
     {
         $groupKey = $this->ownedGroup($pledgeId);
-        $owner = $this->ownerOf($groupKey);
         $cutoff = $date === null || $date === '' ? DateTimeUtils::getTodayDate() : $date;
-        $this->write(function (PledgeWriter $writer, ConnectionInterface $con) use ($groupKey, $owner, $cutoff): void {
-            $saved = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con));
+        $this->write($this->ownerOf($groupKey), $groupKey, function (PledgeWriter $writer, ConnectionInterface $con, array $saved, string $owner) use ($groupKey, $cutoff): void {
             $first = $saved[0];
+            if ((string) $first->getSchedule() === 'Once') {
+                throw new PortalSelfServiceException(gettext('A one-time pledge has no later gifts to end. Change or delete it instead.'), [], 409);
+            }
             $start = $first->getFirstInstallment('Y-m-d') ?? $first->getDate('Y-m-d');
             $last = $first->getLastInstallment('Y-m-d') ?? self::fiscalYear((int) $first->getFyId())['endDate'];
             $gifts = $this->giftCount($first, $start, $last);
@@ -162,7 +201,7 @@ final class PortalPledgeService
                 'schedule' => (string) $first->getSchedule(),
                 'start'    => $start,
                 'end'      => DateTimeUtils::parseIsoDate($cutoff) > $last ? $last : $cutoff,
-            ]);
+            ], $saved);
             $writer->replace($groupKey, $this->writeInput($owner, $plan, $saved));
         });
 
@@ -172,23 +211,37 @@ final class PortalPledgeService
     public function delete(int $pledgeId): void
     {
         $groupKey = $this->ownedGroup($pledgeId);
-        if ($this->card($groupKey)['given'] > 0) {
-            throw new PortalSelfServiceException(gettext('Gifts have been given toward this pledge. End it instead.'), [], 409);
-        }
-        (new PledgeWriter((int) $this->actor->getId()))->delete($groupKey);
+        $this->write($this->ownerOf($groupKey), $groupKey, function (PledgeWriter $writer, ConnectionInterface $con, array $saved) use ($groupKey): void {
+            $given = 0.0;
+            foreach ($this->groupLines($groupKey, true) as $line) {
+                $given += (float) $line['given'];
+            }
+            if ($given > 0) {
+                throw new PortalSelfServiceException(gettext('Gifts have been given toward this pledge. End it instead.'), [], 409);
+            }
+            $writer->delete($groupKey);
+        });
     }
 
     /**
-     * The payments counted toward a pledge, per fund.
+     * The payments counted toward the lines the pledge's card shows, per fund.
      *
      * @return array<int, array{fundId: int, date: string, amount: float, method: string}>
      */
     public function gifts(int $pledgeId): array
     {
         $groupKey = $this->visibleGroup($pledgeId);
+        $lines = $this->groupLines($groupKey);
+        $shown = $this->displayedCards()[$groupKey]['lines'] ?? null;
+        if ($shown !== null) {
+            $lines = array_intersect_key($lines, array_flip(array_column($shown, 'progressKey')));
+        }
         $gifts = [];
-        foreach ($this->progress($groupKey) as $line) {
+        foreach ($lines as $line) {
             foreach ($line['payments'] as $payment) {
+                if (!$this->scope->canSee($payment)) {
+                    continue;
+                }
                 $gifts[] = [
                     'fundId' => (int) $line['fundId'],
                     'date'   => $payment->getDate('Y-m-d'),
@@ -203,9 +256,11 @@ final class PortalPledgeService
     }
 
     /**
+     * @param Pledge[] $saved the rows of a pledge being ended: it keeps their fiscal year, and their funds even when closed
+     *
      * @return array{funds: array<int, array{fundId: int, amount: float}>, schedule: string, start: string, end: ?string, fyId: int, last: ?string, gifts: int}
      */
-    private function plan(array $input): array
+    private function plan(array $input, array $saved = []): array
     {
         $schedule = (string) ($input['schedule'] ?? '');
         if (!in_array($schedule, self::SCHEDULES, true)) {
@@ -215,7 +270,11 @@ final class PortalPledgeService
         if ($start === '') {
             throw new PortalSelfServiceException(gettext('Enter the start date as YYYY-MM-DD.'));
         }
-        $fyId = FiscalYearUtils::getFiscalYearIdForDate($start);
+        $fyId = $saved === [] ? FiscalYearUtils::getFiscalYearIdForDate($start) : (int) $saved[0]->getFyId();
+        $savedStart = $saved === [] ? null : ($saved[0]->getFirstInstallment('Y-m-d') ?? $saved[0]->getDate('Y-m-d'));
+        if ($savedStart !== null && $start !== $savedStart && FiscalYearUtils::getFiscalYearIdForDate($start) !== $fyId) {
+            throw new PortalSelfServiceException(gettext("The start date must be in the pledge's fiscal year."));
+        }
         if (!in_array($fyId, array_column(self::pledgeYears(), 'fyId'), true)) {
             throw new PortalSelfServiceException(gettext('The start date must be in this fiscal year or the next.'));
         }
@@ -228,11 +287,16 @@ final class PortalPledgeService
             }
         }
         $last = $schedule === 'Once' ? null : ($end ?? $yearEnd);
-        $gifts = $last === null ? 1 : PledgeCommitmentService::installmentCount($schedule, $start, $last, $fyId);
+        try {
+            $gifts = $last === null ? 1 : PledgeCommitmentService::installmentCount($schedule, $start, $last, $fyId);
+        } catch (\UnexpectedValueException) {
+            throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
+        }
+        $savedFunds = array_map(static fn (Pledge $row): int => (int) $row->getFundId(), $saved);
 
         $funds = [];
         foreach ((array) ($input['funds'] ?? []) as $line) {
-            $fund = $this->activeFund(is_array($line) ? ($line['fund'] ?? null) : null);
+            $fund = $this->activeFund(is_array($line) ? ($line['fund'] ?? null) : null, $savedFunds);
             $amount = filter_var(is_array($line) ? ($line['amount'] ?? null) : null, FILTER_VALIDATE_FLOAT);
             if ($amount === false || $amount < 0.01 || $amount > PledgeWriter::MAX_AMOUNT || round($amount, 2) !== $amount) {
                 throw new PortalSelfServiceException(gettext('Enter an amount per gift between 0.01 and 999,999.99.'));
@@ -262,23 +326,31 @@ final class PortalPledgeService
 
     /**
      * A new pledge is credited to the member or their household as it is today. A
-     * changed pledge keeps the person and family it is recorded to (I5) and each
-     * fund keeps the non-deductible amount and comment the office entered.
+     * changed pledge keeps the person and family it is recorded to (I5), its recorded
+     * date while it stays recurring from the same start, and each fund keeps the non-deductible amount and
+     * comment the office entered.
      *
      * @param ?Pledge[] $saved the rows of the pledge being changed
      */
     private function writeInput(string $owner, array $plan, ?array $saved = null): PledgeGroupInput
     {
         $recurring = $plan['last'] !== null;
+        $savedStart = $saved === null ? null : ($saved[0]->getFirstInstallment('Y-m-d') ?? $saved[0]->getDate('Y-m-d'));
         $savedByFund = [];
         foreach ($saved ?? [] as $row) {
             $savedByFund[(int) $row->getFundId()] ??= $row;
+        }
+        foreach ($plan['funds'] as $line) {
+            $office = isset($savedByFund[$line['fundId']]) ? (float) $savedByFund[$line['fundId']]->getNondeductible() : 0.0;
+            if ($office > round($line['amount'] * $plan['gifts'], 2)) {
+                throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
+            }
         }
 
         return new PledgeGroupInput(
             type: Pledge::TYPE_PLEDGE,
             familyId: $saved === null ? PledgeWriter::familyOf($this->actor) : null,
-            date: $plan['start'],
+            date: $recurring && $savedStart !== null && $savedStart === $plan['start'] ? (string) $saved[0]->getDate('Y-m-d') : $plan['start'],
             funds: array_map(static fn (array $line): array => [
                 'fundId'            => $line['fundId'],
                 'amount'            => round($line['amount'] * $plan['gifts'], 2),
@@ -297,32 +369,93 @@ final class PortalPledgeService
     }
 
     /**
-     * Runs a write with the member and their family locked, so two requests for
-     * the same owner check for an existing pledge one after the other.
+     * Runs a write with the member, their family and the pledge locked, so two
+     * requests for the same owner check for an existing pledge one after the
+     * other, and checks again under those locks who may change the pledge.
      *
      * @template T
      *
-     * @param \Closure(PledgeWriter, ConnectionInterface): T $write
+     * @param string $owner OWNER_ME or OWNER_HOUSEHOLD for a new pledge; a changed one takes its owner from its locked rows
+     * @param ?string $groupKey the pledge being changed
+     * @param \Closure(PledgeWriter, ConnectionInterface, Pledge[], string): T $write gets the locked rows and the owner
      *
      * @return T
      */
-    private function write(\Closure $write): mixed
+    private function write(string $owner, ?string $groupKey, \Closure $write): mixed
     {
-        $writer = new PledgeWriter((int) $this->actor->getId());
+        $actorId = (int) $this->actor->getId();
+        $writer = new PledgeWriter($actorId);
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
-        $result = $con->transaction(function () use ($write, $writer, $con): mixed {
-            if (PledgeWriter::lockDonor((int) $this->actor->getId(), $con) !== $this->scope->familyId) {
-                throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
+        try {
+            $result = $con->transaction(fn (): mixed => $this->lockedWrite($owner, $groupKey, $write, $writer, $con, $actorId));
+        } catch (QueryExecutionException $e) {
+            if (!self::changedSinceRead($e)) {
+                throw $e;
             }
-            // Propel hands back pooled rows without reading them again; rows loaded
-            // before the locks may be stale once another request has committed.
-            PledgeTableMap::clearInstancePool();
-
-            return $write($writer, $con);
-        });
+            throw new PortalSelfServiceException(gettext('Your pledges just changed. Reload the page and try again.'), [], 409);
+        }
         $writer->releaseHooks();
 
         return $result;
+    }
+
+    /**
+     * MariaDB with innodb_snapshot_isolation refuses a locking read of a row another
+     * request changed after this transaction's first read; MySQL returns the new row.
+     */
+    private static function changedSinceRead(\Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if ($cause instanceof \PDOException && (int) ($cause->errorInfo[1] ?? 0) === 1020) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function lockedWrite(string $owner, ?string $groupKey, \Closure $write, PledgeWriter $writer, ConnectionInterface $con, int $actorId): mixed
+    {
+        if (PledgeWriter::lockDonor($actorId, $con) !== $this->scope->familyId) {
+            throw new PortalSelfServiceException(gettext('This person just moved to another family. Try again.'), [], 409);
+        }
+        // Propel hands back pooled rows without reading them again; rows loaded
+        // before the locks may be stale once another request has committed.
+        PledgeTableMap::clearInstancePool();
+        PersonTableMap::clearInstancePool();
+        FamilyTableMap::clearInstancePool();
+
+        $saved = [];
+        if ($groupKey !== null) {
+            $saved = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con));
+            if ($saved === []) {
+                throw new PortalSelfServiceException(gettext('Pledge not found'), [], 404);
+            }
+            $owner = $saved[0]->getPerId() === null ? self::OWNER_HOUSEHOLD : self::OWNER_ME;
+            $owned = $owner === self::OWNER_ME
+                ? (int) $saved[0]->getPerId() === $actorId
+                : (int) $saved[0]->getFamId() === $this->scope->familyId;
+            if (!$owned) {
+                throw new PortalSelfServiceException(gettext('Only the person who made this pledge can change it.'), [], 403);
+            }
+            if (!self::oneOwnerPledge($saved)) {
+                throw new PortalSelfServiceException(gettext('Contact the church office to change this pledge'), [], 409);
+            }
+        }
+        if ($owner === self::OWNER_HOUSEHOLD) {
+            $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
+            if ($member === null || !GivingScope::holdsHeadRole($member)) {
+                throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
+            }
+        }
+        if ($groupKey !== null) {
+            $card = $this->buildCards([$groupKey], true)[$groupKey] ?? null;
+            if ($card === null || !$card['canEdit']) {
+                throw new PortalSelfServiceException((string) ($card['readOnlyReason'] ?? gettext('Pledge not found')), [], $card === null ? 404 : 403);
+            }
+        }
+
+        return $write($writer, $con, $saved, $owner);
     }
 
     /**
@@ -352,9 +485,16 @@ final class PortalPledgeService
         }
     }
 
-    private function activeFund(mixed $fundId): DonationFund
+    /**
+     * @param int[] $keptFunds funds the pledge already has, which stay usable after the office closes them
+     */
+    private function activeFund(mixed $fundId, array $keptFunds = []): DonationFund
     {
-        $fund = DonationFundQuery::create()->filterById((int) $fundId)->filterByActive('true')->findOne();
+        $query = DonationFundQuery::create()->filterById((int) $fundId);
+        if (!in_array((int) $fundId, $keptFunds, true)) {
+            $query->filterByActive('true');
+        }
+        $fund = $query->findOne();
         if ($fund === null) {
             throw new PortalSelfServiceException(gettext('Choose a fund the church offers.'));
         }
@@ -389,26 +529,78 @@ final class PortalPledgeService
     }
 
     /**
-     * Progress lines for each fund of the group; a line also counts the owner's other
-     * pledges for that fund and year, which only the office entered.
+     * The progress line of each pledge row, keyed by pledge id. A line also counts the
+     * owner's other pledges for that fund and year, which only the office entered.
      *
-     * @return array<int, array<string, mixed>> keyed by fund id
+     * @param Pledge[] $rows
+     * @param bool $current read the latest committed rows under shared locks, for a check inside a write
+     *
+     * @return array<int, array<string, mixed>>
      */
-    private function progress(string $groupKey): array
+    private function progressLines(array $rows, bool $current = false): array
     {
-        $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->find();
-        $first = $rows->getFirst();
-        $siblings = PledgeQuery::create()
-            ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
-            ->filterByFyId($first->getFyId())
-            ->filterByFundId(array_map(static fn (Pledge $row): int => (int) $row->getFundId(), iterator_to_array($rows)), Criteria::IN);
-        $siblings = $first->getPerId() !== null
-            ? $siblings->filterByPerId($first->getPerId())
-            : $siblings->filterByFamId($first->getFamId())->filterByPerId(null);
+        $people = [];
+        $families = [];
+        $funds = [];
+        $years = [];
+        foreach ($rows as $row) {
+            if ($row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE) {
+                continue;
+            }
+            $funds[(int) $row->getFundId()] = true;
+            $years[(int) $row->getFyId()] = true;
+            if ($row->getPerId() !== null) {
+                $people[(int) $row->getPerId()] = true;
+            } elseif ($row->getFamId() !== null) {
+                $families[(int) $row->getFamId()] = true;
+            }
+        }
+        $siblings = [];
+        foreach (['people' => $people, 'families' => $families] as $owners => $ids) {
+            if ($ids === []) {
+                continue;
+            }
+            $query = PledgeQuery::create()
+                ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
+                ->filterByFundId(array_keys($funds), Criteria::IN)
+                ->filterByFyId(array_keys($years), Criteria::IN);
+            $query = $owners === 'people'
+                ? $query->filterByPerId(array_keys($ids), Criteria::IN)
+                : $query->filterByFamId(array_keys($ids), Criteria::IN)->filterByPerId(null);
+            if ($current) {
+                $query->lockForShare();
+            }
+            array_push($siblings, ...iterator_to_array($query->orderById()->find()));
+        }
 
+        $lineOf = [];
+        foreach ((new PledgeProgressService($current))->progress($siblings) as $line) {
+            foreach ($line['pledges'] as $pledge) {
+                $lineOf[(int) $pledge->getId()] = $line;
+            }
+        }
+
+        return $lineOf;
+    }
+
+    /**
+     * The distinct progress lines of a pledge's rows.
+     *
+     * @param bool $current read the latest committed rows under shared locks, for a check inside a write
+     *
+     * @return array<string, array<string, mixed>> keyed by progress key
+     */
+    private function groupLines(string $groupKey, bool $current = false): array
+    {
+        $query = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById();
+        $rows = iterator_to_array(($current ? $query->lockForShare() : $query)->find());
+        $lineOf = $this->progressLines($rows, $current);
         $lines = [];
-        foreach ((new PledgeProgressService())->progress($siblings->orderById()->find()) as $line) {
-            $lines[(int) $line['fundId']] = $line;
+        foreach ($rows as $row) {
+            $line = $lineOf[(int) $row->getId()] ?? null;
+            if ($line !== null) {
+                $lines[(string) $line['key']] = $line;
+            }
         }
 
         return $lines;
@@ -416,28 +608,102 @@ final class PortalPledgeService
 
     private function card(string $groupKey): array
     {
-        $rows = iterator_to_array(PledgeQuery::create()->filterByGroupKey($groupKey)->leftJoinWithDonationFund()->orderById()->find());
-        $first = $rows[0];
+        $card = $this->buildCards([$groupKey])[$groupKey] ?? null;
+        if ($card === null) {
+            throw new PortalSelfServiceException(gettext('Pledge not found'), [], 404);
+        }
+
+        return self::withoutProgressKeys($card);
+    }
+
+    private static function withoutProgressKeys(array $card): array
+    {
+        $card['lines'] = array_map(static function (array $line): array {
+            unset($line['progressKey']);
+
+            return $line;
+        }, $card['lines']);
+
+        return $card;
+    }
+
+    /**
+     * Pledges as the member sees them, keyed by group, with the progress of all
+     * of them worked out together. A group no row of which is visible is left out.
+     *
+     * @param string[] $groupKeys
+     * @param bool $current read the latest committed rows under shared locks, for a check inside a write
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function buildCards(array $groupKeys, bool $current = false): array
+    {
+        if ($groupKeys === []) {
+            return [];
+        }
+        $query = PledgeQuery::create()->filterByGroupKey($groupKeys, Criteria::IN)->leftJoinWithDonationFund()->orderById();
+        $groups = [];
+        foreach (($current ? $query->lockForShare() : $query)->find() as $row) {
+            $groups[(string) $row->getGroupKey()][] = $row;
+        }
+        $lineOf = $this->progressLines(array_merge(...array_values($groups)), $current);
+
+        $cards = [];
+        $totals = [];
+        foreach ($groups as $groupKey => $rows) {
+            $card = $this->buildCard((string) $groupKey, $rows, $lineOf, $totals);
+            if ($card !== null) {
+                $cards[(string) $groupKey] = $card;
+            }
+        }
+
+        return $cards;
+    }
+
+    /**
+     * A pledge as the member sees it: its pledge rows this member may see, each with
+     * the progress line of its owner, fund and year. A line shared with the owner's
+     * other pledges, a schedule this page cannot count, or a group the office mixed
+     * with another owner or a payment makes the card read-only. Totals count only
+     * the pledges and gifts this member may see (D3).
+     *
+     * @param Pledge[] $rows every row of the group
+     * @param array<int, array<string, mixed>> $lineOf progress lines by pledge id
+     * @param array<string, array{float, float}> $totals visible pledged and given by progress key, shared across the cards built together
+     */
+    private function buildCard(string $groupKey, array $rows, array $lineOf, array &$totals): ?array
+    {
+        $visible = array_values(array_filter($rows, fn (Pledge $row): bool => $row->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $this->scope->canSee($row)));
+        if ($visible === []) {
+            return null;
+        }
+        $first = $visible[0];
         $fyId = (int) $first->getFyId();
         $fy = self::fiscalYear($fyId);
-        $progress = $this->progress($groupKey);
         $start = $first->getFirstInstallment('Y-m-d') ?? $first->getDate('Y-m-d');
         // The last installment is the end date the member chose, or the year's end when they chose none.
         $last = $first->getLastInstallment('Y-m-d');
         $gifts = $this->giftCount($first, $start, $last ?? $fy['endDate']);
 
         $lines = [];
-        $sharedLine = false;
-        foreach ($rows as $row) {
-            $line = $progress[(int) $row->getFundId()] ?? ['pledged' => 0.0, 'given' => 0.0, 'remaining' => 0.0, 'pledges' => []];
-            $sharedLine = $sharedLine || count($line['pledges']) > 1;
+        $officeOnly = !self::oneOwnerPledge($rows) || $gifts === null;
+        foreach ($visible as $row) {
+            $line = $lineOf[(int) $row->getId()] ?? ['key' => $groupKey . '|' . $row->getFundId(), 'pledges' => [$row], 'payments' => []];
+            $officeOnly = $officeOnly || count($line['pledges']) > 1;
+            if (in_array((string) $line['key'], array_column($lines, 'progressKey'), true)) {
+                $officeOnly = true;
+
+                continue;
+            }
+            [$pledged, $given] = $totals[(string) $line['key']] ??= [$this->visibleTotal($line['pledges']), $this->visibleTotal($line['payments'])];
             $lines[] = [
                 'fundId'        => (int) $row->getFundId(),
                 'fundName'      => (string) ($row->getDonationFund()?->getName() ?? ''),
                 'amountPerGift' => $this->amountPerGift($row, $gifts),
-                'pledged'       => round((float) $line['pledged'], 2),
-                'given'         => round((float) $line['given'], 2),
-                'remaining'     => (float) $line['remaining'],
+                'pledged'       => $pledged,
+                'given'         => $given,
+                'remaining'     => max(0.0, round($pledged - $given, 2)),
+                'progressKey'   => (string) $line['key'],
             ];
         }
 
@@ -446,7 +712,7 @@ final class PortalPledgeService
         $readOnlyReason = null;
         if (!$isOwn && !($isHousehold && $this->scope->household)) {
             $readOnlyReason = gettext('Only the person who made this pledge can change it.');
-        } elseif ($sharedLine || in_array(null, array_column($lines, 'amountPerGift'), true)) {
+        } elseif ($officeOnly || in_array(null, array_column($lines, 'amountPerGift'), true)) {
             $readOnlyReason = gettext('Contact the church office to change this pledge');
         } elseif (!in_array($fyId, array_column(self::pledgeYears(), 'fyId'), true)) {
             $readOnlyReason = gettext('This fiscal year has ended.');
@@ -470,6 +736,38 @@ final class PortalPledgeService
             'canEdit'        => $readOnlyReason === null,
             'readOnlyReason' => $readOnlyReason,
         ];
+    }
+
+    /**
+     * @param Pledge[] $rows
+     */
+    private function visibleTotal(array $rows): float
+    {
+        $total = 0.0;
+        foreach ($rows as $row) {
+            if ($this->scope->canSee($row)) {
+                $total += (float) $row->getAmount();
+            }
+        }
+
+        return round($total, 2);
+    }
+
+    /**
+     * Every row is a pledge credited to one owner; the office may have grouped others.
+     *
+     * @param Pledge[] $rows
+     */
+    private static function oneOwnerPledge(array $rows): bool
+    {
+        $owner = PledgeProgressService::ownerOf($rows[0]);
+        foreach ($rows as $row) {
+            if ($row->getPledgeOrPayment() !== Pledge::TYPE_PLEDGE || PledgeProgressService::ownerOf($row) !== $owner) {
+                return false;
+            }
+        }
+
+        return $owner !== null;
     }
 
     /**

@@ -52,6 +52,11 @@ try {
         return Assert::exception($write, PortalSelfServiceException::class);
     };
 
+    // MariaDB with snapshot isolation refuses a write whose rows changed after its first read (409);
+    // MySQL reads the new rows under the locks and refuses for what it finds there.
+    $snapshotIsolation = strcasecmp((string) ($db->query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'")->fetch(PDO::FETCH_NUM)[1] ?? 'OFF'), 'ON') === 0;
+    $changed = static fn (int $status): int => $snapshotIsolation ? 409 : $status;
+
     $fy = FiscalYearUtils::getFiscalYearDatesById(FiscalYearUtils::getCurrentFiscalYearId());
     $month = static fn (int $months): string => (new DateTimeImmutable($fy['startDate']))->modify("+$months months")->format('Y-m-d');
     $monthly = static fn (int $fund, float $amount, ?string $end): array => [
@@ -119,6 +124,158 @@ try {
     Assert::same(25.0, $householdLine['given']);
     $ownLine = array_values($progress->progress(PledgeQuery::create()->filterByGroupKey(PledgeQuery::create()->findPk($own['id'])->getGroupKey())->find()))[0];
     Assert::same(10.0, $ownLine['given']);
+
+    // Who may change a pledge is checked again under the locks: the office moved it to Cal after Bob loaded it.
+    $groupOf = static fn (int $pledgeId): string => (string) $row($pledgeId)['plg_GroupKey'];
+    Propel::enableInstancePooling();
+    $portal(102)->cards();
+    $con = Propel::getConnection();
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
+    $db->exec("UPDATE pledge_plg SET plg_PerID = 201, plg_FamID = 20 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
+    Assert::same($changed(403), $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
+    $con->rollBack();
+    Assert::same(404, $refusal(fn () => $portal(102)->update($card['id'], $monthly(1, 25.0, $month(2))))->getStatus());
+    Propel::disableInstancePooling();
+    $db->exec("UPDATE pledge_plg SET plg_PerID = 102, plg_FamID = 10 WHERE plg_GroupKey = '{$groupOf($card['id'])}'");
+
+    // A head of household made a spouse after the page loaded can no longer change the household pledge.
+    $annAsHead = $portal(101);
+    $db->exec('UPDATE person_per SET per_fmr_ID = 2 WHERE per_ID = 101');
+    Assert::same(403, $refusal(fn () => $annAsHead->update($household['id'], $monthly(2, 40.0, $month(2))))->getStatus());
+    $db->exec('UPDATE person_per SET per_fmr_ID = 1 WHERE per_ID = 101');
+
+    // A change that leaves the total below the office's non-deductible amount goes to the office.
+    $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 25 WHERE plg_plgID = {$own['id']}");
+    Assert::same(409, $refusal(fn () => $portal(102)->end($own['id'], $fy['startDate']))->getStatus());
+    Assert::same('30.00', $row($own['id'])['plg_amount']);
+    $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 0 WHERE plg_plgID = {$own['id']}");
+
+    // An edit keeps the pledge's fiscal year and a fund the office has since closed; a one-time pledge has nothing to end.
+    $nextFy = $fyId + 1;
+    $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Description, fun_Order) VALUES (3, 'false', 'Missions', '', 3)");
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 102, $nextFy, '{$month(1)}', 40, 'Once', 'Pledge', 3, 0, 'office-next')");
+    $officeNext = (int) $db->query("SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey = 'office-next'")->fetchColumn();
+    $once = static fn (int $fund, float $amount, string $start): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $start, 'end' => null, 'funds' => [['fund' => $fund, 'amount' => $amount]]];
+    Assert::same(45.0, $portal(102)->update($officeNext, $once(3, 45.0, $month(1)))['pledged']);
+    Assert::same((string) $nextFy, (string) $row($officeNext)['plg_FYID']);
+    Assert::same('3', (string) $row($officeNext)['plg_fundID']);
+    Assert::same(409, $refusal(fn () => $portal(102)->end($officeNext, $month(1)))->getStatus());
+    Assert::same(400, $refusal(fn () => $portal(102)->update($officeNext, $once(3, 45.0, $month(2))))->getStatus());
+    Assert::same('45.00', $row($officeNext)['plg_amount']);
+
+    // A pledge with gifts toward it is ended, not deleted; one without is deleted.
+    Assert::same(409, $refusal(fn () => $portal(102)->delete($own['id']))->getStatus());
+    $nextYear = FiscalYearUtils::getFiscalYearDatesById($nextFy)['startDate'];
+    $spare = $portal(102)->create(['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $nextYear, 'end' => null, 'funds' => [['fund' => 2, 'amount' => 5.0]]]);
+    $spareGroup = $groupOf($spare['id']);
+    $portal(102)->delete($spare['id']);
+    Assert::same(0, PledgeQuery::create()->filterByGroupKey($spareGroup)->count());
+
+    // A card counts only the pledges and gifts its viewer may see, and a shared line shows once.
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 102, $fyId, '{$fy['startDate']}', 90, 'Pledge', 1, 0, 'office-bob'), (20, 102, $fyId, '{$fy['startDate']}', 7, 'Payment', 1, 0, 'gift-bob-20')");
+    $cardFor = static fn (array $cards, int $pledgeId): ?array => array_values(array_filter($cards, static fn (array $c): bool => $c['id'] === $pledgeId))[0] ?? null;
+    $annView = $cardFor($portal(101)->cards(), $card['id']);
+    Assert::same(75.0, $annView['pledged']);
+    Assert::same(0.0, $annView['given']);
+    Assert::false($annView['canEdit']);
+    Assert::same([], $portal(101)->gifts($card['id']));
+    $bobCards = $portal(102)->cards();
+    Assert::same(165.0, $cardFor($bobCards, $card['id'])['pledged']);
+    Assert::same(7.0, $cardFor($bobCards, $card['id'])['given']);
+    $fundOneLines = array_merge(...array_map(static fn (array $c): array => array_filter($c['lines'], static fn (array $l): bool => $l['fundId'] === 1 && $c['fyId'] === $fyId), $bobCards));
+    Assert::count(1, $fundOneLines);
+    Assert::count(1, $portal(102)->gifts($card['id']));
+
+    $insert = static fn (string $values) => $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey) VALUES $values");
+    $firstOf = static fn (string $groupKey): int => (int) $db->query("SELECT MIN(plg_plgID) FROM pledge_plg WHERE plg_GroupKey = '$groupKey'")->fetchColumn();
+
+    // A fund the office entered twice in one pledge shows one line, counted once, and stays with the office.
+    $insert("(20, 201, $nextFy, '$nextYear', 100, 'Once', 'Pledge', 1, 0, 'office-dup'), (20, 201, $nextFy, '$nextYear', 200, 'Once', 'Pledge', 1, 0, 'office-dup'),
+        (20, 201, $nextFy, '$nextYear', 30, 'Once', 'Payment', 1, 0, 'gift-cal')");
+    $dup = $cardFor($portal(201)->cards(), $firstOf('office-dup'));
+    Assert::count(1, $dup['lines']);
+    Assert::same(300.0, $dup['pledged']);
+    Assert::same(30.0, $dup['given']);
+    Assert::false($dup['canEdit']);
+
+    // A pledge with a row the office turned into a payment counts only its pledge and goes to the office.
+    $insert("(20, 102, $nextFy, '$nextYear', 12, 'Once', 'Pledge', 1, 0, 'mixed'), (20, 102, $nextFy, '$nextYear', 5, 'Once', 'Payment', 2, 0, 'mixed')");
+    $mixed = $cardFor($portal(102)->cards(), $firstOf('mixed'));
+    Assert::same(12.0, $mixed['pledged']);
+    Assert::false($mixed['canEdit']);
+    Assert::same(403, $refusal(fn () => $portal(102)->update($firstOf('mixed'), $once(1, 12.0, $nextYear)))->getStatus());
+    Assert::same('1', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = 'mixed' AND plg_PledgeOrPayment = 'Payment'")->fetchColumn());
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'mixed'");
+
+    // The checks under the locks see what another request committed after this transaction's first read.
+    $spare = $portal(102)->create(['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Once', 'start' => $nextYear, 'end' => null, 'funds' => [['fund' => 2, 'amount' => 5.0]]]);
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
+    $insert("(20, 102, $nextFy, '$nextYear', 8, 'Once', 'Pledge', 2, 0, 'office-sibling')");
+    Assert::same($changed(403), $refusal(fn () => $portal(102)->end($spare['id'], $nextYear))->getStatus());
+    $con->rollBack();
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey = 'office-sibling'");
+    $con->beginTransaction();
+    PledgeQuery::create()->count($con);
+    $insert("(20, 102, $nextFy, '$nextYear', 3, 'Once', 'Payment', 2, 0, 'late-gift')");
+    Assert::same(409, $refusal(fn () => $portal(102)->delete($spare['id']))->getStatus());
+    $con->rollBack();
+    Assert::same('5.00', $row($spare['id'])['plg_amount']);
+
+    // A group the office split between owners shows each viewer their own row and line, and nobody can change it.
+    $insert("(10, NULL, $nextFy, '$nextYear', 40, 'Once', 'Pledge', 2, 0, 'office-mix'), (20, 201, $nextFy, '$nextYear', 50, 'Once', 'Pledge', 2, 0, 'office-mix')");
+    $annMix = $cardFor($portal(101)->cards(), $firstOf('office-mix'));
+    Assert::same([2], array_column($annMix['lines'], 'fundId'));
+    Assert::same(40.0, $annMix['pledged']);
+    Assert::same('Smith', $annMix['ownerName']);
+    Assert::false($annMix['canEdit']);
+    $calRow = (int) $db->query("SELECT MAX(plg_plgID) FROM pledge_plg WHERE plg_GroupKey = 'office-mix'")->fetchColumn();
+    $calMix = $cardFor($portal(201)->cards(), $calRow);
+    Assert::same(50.0, $calMix['pledged']);
+    Assert::false($calMix['canEdit']);
+    Assert::same(403, $refusal(fn () => $portal(101)->update($firstOf('office-mix'), ['owner' => PortalPledgeService::OWNER_HOUSEHOLD] + $once(2, 40.0, $nextYear)))->getStatus());
+    Assert::same('2', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = 'office-mix'")->fetchColumn());
+
+    // A schedule this page cannot count stays with the office, even with an amount per gift.
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_installment_amount, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (20, 201, $nextFy, '$nextYear', 120, 10, 'Other', 'Pledge', 3, 0, 'office-other')");
+    Assert::false($cardFor($portal(201)->cards(), $firstOf('office-other'))['canEdit']);
+
+    // A card's gift list holds the gifts its shown lines count; a line an earlier card shows stays there.
+    $insert("(10, NULL, $nextFy, '$nextYear', 20, 'Once', 'Pledge', 2, 0, 'office-ab'), (10, NULL, $nextFy, '$nextYear', 30, 'Once', 'Pledge', 1, 0, 'office-ab'),
+        (10, NULL, $nextFy, '$nextYear', 30, 'Once', 'Payment', 2, 0, 'gift-a'), (10, NULL, $nextFy, '$nextYear', 10, 'Once', 'Payment', 1, 0, 'gift-b')");
+    $annCards = $portal(101)->cards();
+    Assert::same([1], array_column($cardFor($annCards, $firstOf('office-ab'))['lines'], 'fundId'));
+    Assert::same(10.0, $cardFor($annCards, $firstOf('office-ab'))['given']);
+    Assert::same([10.0], array_column($portal(101)->gifts($firstOf('office-ab')), 'amount'));
+    Assert::same([30.0], array_column($portal(101)->gifts($firstOf('office-mix')), 'amount'));
+
+    // Ending keeps the date the pledge was recorded on when its gifts start later.
+    $firstGift = (new DateTimeImmutable($nextYear))->modify('+1 month')->format('Y-m-d');
+    $lastGift = (new DateTimeImmutable($nextYear))->modify('+11 months')->format('Y-m-d');
+    $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_PerID, plg_FYID, plg_date, plg_amount, plg_installment_amount, plg_first_installment, plg_last_installment, plg_schedule, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (10, NULL, $nextFy, '$nextYear', 110, 10, '$firstGift', '$lastGift', 'Monthly', 'Pledge', 3, 0, 'office-dated')");
+    $cutoff = (new DateTimeImmutable($nextYear))->modify('+5 months')->format('Y-m-d');
+    Assert::same(50.0, $portal(101)->end($firstOf('office-dated'), $cutoff)['pledged']);
+    Assert::same($nextYear, $row($firstOf('office-dated'))['plg_date']);
+    Assert::same($firstGift, $row($firstOf('office-dated'))['plg_first_installment']);
+    $toOnce = ['owner' => PortalPledgeService::OWNER_HOUSEHOLD, 'schedule' => 'Once', 'start' => $firstGift, 'end' => null, 'funds' => [['fund' => 3, 'amount' => 50.0]]];
+    Assert::same($firstGift, $portal(101)->update($firstOf('office-dated'), $toOnce)['start']);
+    Assert::same($firstGift, $row($firstOf('office-dated'))['plg_date']);
+
+    // An edit keeps every fund that gifts count toward.
+    $db->exec("DELETE FROM pledge_plg WHERE plg_GroupKey IN ('{$groupOf($spare['id'])}', 'mixed')");
+    $both = static fn (array $funds): array => ['owner' => PortalPledgeService::OWNER_ME, 'schedule' => 'Monthly', 'start' => $nextYear, 'end' => null, 'funds' => $funds];
+    $twoFunds = $portal(102)->create($both([['fund' => 1, 'amount' => 10.0], ['fund' => 2, 'amount' => 10.0]]));
+    Assert::same(409, $refusal(fn () => $portal(102)->update($twoFunds['id'], $both([['fund' => 1, 'amount' => 10.0]])))->getStatus());
+    Assert::same('2', (string) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey = '{$groupOf($twoFunds['id'])}'")->fetchColumn());
+    Assert::same([2], array_column($portal(102)->update($twoFunds['id'], $both([['fund' => 2, 'amount' => 10.0]]))['lines'], 'fundId'));
 } finally {
+    if (isset($con) && $con->inTransaction()) {
+        $con->rollBack();
+    }
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }

@@ -118,7 +118,13 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         cy.get("#calendarPrintGrid a").should("not.exist");
     });
 
-    it("prepares adjacent events for printing after closing an early preview", () => {
+    // This test holds the adjacent-month feed on purpose: the intercept handler's
+    // promise resolves only when the test releases it, after the print-state
+    // assertions. Cypress bounds a handler promise by defaultCommandTimeout
+    // (5s), which a loaded CI runner can exceed while those assertions retry,
+    // so this test raises its own limit; the hold is synchronization, not a wait
+    // on the app.
+    it("prepares adjacent events for printing after closing an early preview", { defaultCommandTimeout: 30000 }, () => {
         setStrict(true, false);
 
         let releaseFeed;

@@ -257,6 +257,7 @@ final class PledgeWriter
     {
         $con = $this->connection();
         $con->transaction(function () use ($groupKey, $con): void {
+            PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->find($con);
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
                 throw new \InvalidArgumentException('Pledge group not found');

@@ -135,6 +135,7 @@ reviews:
   # libs, and Playwright specs are the diff on dependency and test PRs.
   path_filters:
     - "!locale/**"
+    - "!src/locale/**"
     - "!**/messages.po"
     - "!**/vendor/**"
     - "!**/node_modules/**"
