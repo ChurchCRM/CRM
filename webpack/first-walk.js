@@ -1,6 +1,6 @@
 /**
- * The welcome tour: a slide-in panel for staff (opened from the Help menu, and
- * once per browser session while the tour runs), a card in the Member Portal,
+ * The welcome tour: a slide-in panel for staff (open on every page while the tour
+ * runs until it is closed, and reopened from the Help menu), a card in the Member Portal,
  * and the "show the tour again" button on a profile.
  */
 
@@ -102,8 +102,6 @@ document.addEventListener("click", (event) => {
 
   const panel = event.target.closest("#firstWalk");
   if (!panel) return;
-
-  if (event.target.closest("[data-first-walk-show]")) sessionStorage.setItem(CLOSED_KEY, "1");
 
   const endButton = event.target.closest("[data-first-walk-end]");
   if (event.target.closest("[data-first-walk-next]")) {

@@ -73,8 +73,10 @@ describe("A new staff member is walked through the menu", () => {
             cy.wrap($show).click();
             cy.location("pathname").should("eq", target);
         });
-        cy.get("#firstWalk").should("have.attr", "data-step", "1").and("not.have.class", "show");
+        cy.get("#firstWalk").should("have.attr", "data-step", "1").and("have.class", "show");
 
+        cy.get("#firstWalk .btn-close").click();
+        cy.get("#firstWalk").should("not.have.class", "show");
         signIn();
         cy.visit("/people/dashboard");
         cy.get("#firstWalk").should("not.have.class", "show");

@@ -32,7 +32,7 @@ if ($firstWalk === null) {
 $firstWalkDemo = InstallSetupService::isDemoDataLoaded();
 $firstWalkTotal = count($firstWalk['steps']) + ($firstWalkDemo ? 1 : 0);
 ?>
-<div class="offcanvas offcanvas-end d-print-none" tabindex="-1" id="firstWalk" aria-labelledby="firstWalkTitle"
+<div class="offcanvas offcanvas-end d-print-none" tabindex="-1" data-bs-backdrop="false" data-bs-scroll="true" id="firstWalk" aria-labelledby="firstWalkTitle"
      data-step="<?= $firstWalk['current'] ?>"
      data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
      data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>">
