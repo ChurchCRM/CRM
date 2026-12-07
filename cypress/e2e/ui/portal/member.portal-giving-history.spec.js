@@ -123,6 +123,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         const later = new Date(`${today}T12:00:00`);
         later.setFullYear(later.getFullYear() + 1);
         recordPayment({ PersonID: 4 }, 7, later.toISOString().slice(0, 10));
+        recordPayment({ FamilyID: 1 }, 8, later.toISOString().slice(0, 10));
         loginAs(4);
         cy.visit("/portal/giving");
         cy.get("#history-year option")
@@ -132,6 +133,17 @@ describe("Member follows their giving history in the Member Portal", () => {
                 cy.visit(`/portal/giving?year=${year}`);
                 historyRows().should("have.length", 1).and("contain", "7.00");
                 statementText().should("contain", "7.00").and("not.contain", "12.00");
+
+                loginAs(901);
+                cy.visit(`/portal/giving?year=${year}`);
+                cy.get('[data-cy="household-statement"]')
+                    .should("have.attr", "href")
+                    .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
+                    .then((response) => pdfText(response.body))
+                    .then((lines) => {
+                        const text = lines.join(" ");
+                        expect(text).to.contain("8.00").and.contain("7.00").and.not.contain("40.00");
+                    });
             });
     });
 

@@ -114,16 +114,16 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         );
     }
 
-    $currentEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
     $previousEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1);
     $year = (int) ($request->getQueryParams()['year'] ?? $previousEndYear);
-    if ($year < 1990 || $year > $currentEndYear) {
+    if ($year < 1990 || $year > 9999) {
         $year = $previousEndYear;
     }
+    $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
 
     $family = $actor->getFamily();
     $isHousehold = PortalSelfService::isAdultOf($family, $actor);
-    $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $family->getId(), 'year' => $year]);
+    $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $family->getId(), 'DateStart' => $period['startDate'], 'DateEnd' => $period['endDate']]);
 
     // A pledge row has no donor. Only a household adult receives the family's gifts.
     $statements = $isHousehold
