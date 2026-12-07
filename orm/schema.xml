@@ -69,7 +69,7 @@
         <column name="per_Longitude" phpName="Longitude" type="DOUBLE" description="Geocoded longitude of the person's own address; NULL when not geocoded"/>
         <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
-        <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
         <unique name="per_guid_uidx">
             <unique-column name="per_Guid"/>
         </unique>
@@ -199,7 +199,7 @@
         <column name="fam_Envelope" phpName="Envelope" type="SMALLINT" size="9" required="true" defaultValue="0"/>
         <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
         <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
-        <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="true"/>
+        <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
         <unique name="fam_guid_uidx">
             <unique-column name="fam_Guid"/>
         </unique>
