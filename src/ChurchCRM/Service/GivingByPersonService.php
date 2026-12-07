@@ -64,7 +64,7 @@ class GivingByPersonService
      * One row per person and fund, by amount given, then name.
      *
      * @return array<int, array{
-     *   personId: int, name: string, familyId: ?int, familyName: string, fundId: int, fundName: string,
+     *   personId: int, name: string, deceased: bool, familyId: ?int, familyName: string, fundId: int, fundName: string,
      *   pledgedCents: int, givenCents: int, remainingCents: ?int,
      *   pledged: ?string, given: string, remaining: ?string, percent: ?string
      * }>
@@ -91,6 +91,7 @@ class GivingByPersonService
             $rows[] = [
                 'personId'       => $line['personId'],
                 'name'           => $first->getDonor()?->getFullName() ?? '#' . $line['personId'],
+                'deceased'       => (bool) $first->getDonor()?->isDeceased(),
                 'familyId'       => $line['familyId'],
                 'familyName'     => $first->getFamily() !== null ? (string) $first->getFamily()->getName() : gettext('No family'),
                 'fundId'         => $line['fundId'],
@@ -116,7 +117,7 @@ class GivingByPersonService
      */
     public static function csv(array $rows): array
     {
-        $headers = [gettext('Person'), gettext('Family'), gettext('Fund'), gettext('Pledged'), gettext('Given'), gettext('Remaining')];
+        $headers = [gettext('Person'), gettext('Family'), gettext('Fund'), gettext('Pledged'), gettext('Given'), gettext('Remaining'), gettext('Deceased')];
         $lines = [];
         foreach ($rows as $row) {
             $lines[] = [
@@ -126,6 +127,7 @@ class GivingByPersonService
                 number_format($row['pledgedCents'] / 100, 2, '.', ''),
                 number_format($row['givenCents'] / 100, 2, '.', ''),
                 $row['remainingCents'] === null ? '' : number_format($row['remainingCents'] / 100, 2, '.', ''),
+                $row['deceased'] ? gettext('Yes') : '',
             ];
         }
 

@@ -70,7 +70,7 @@ $pageUrl = SystemURLs::getRootPath() . '/finance/reports/giving-by-person';
                 <tbody>
                     <?php foreach ($rows as $row) : ?>
                         <tr data-person-id="<?= (int) $row['personId'] ?>" data-fund-id="<?= (int) $row['fundId'] ?>">
-                            <td class="fw-bold"><a href="<?= $sRootPath ?>/people/view/<?= (int) $row['personId'] ?>"><?= InputUtils::escapeHTML($row['name']) ?></a></td>
+                            <td class="fw-bold"><a href="<?= $sRootPath ?>/people/view/<?= (int) $row['personId'] ?>"><?= InputUtils::escapeHTML($row['name']) ?></a><?php if ($row['deceased']) : ?> <span class="badge bg-secondary-lt text-secondary" data-cy="giving-by-person-deceased"><?= gettext('Deceased') ?></span><?php endif; ?></td>
                             <td class="d-none d-md-table-cell">
                                 <?php if ($row['familyId'] !== null) : ?>
                                     <a href="<?= $sRootPath ?>/people/family/<?= (int) $row['familyId'] ?>"><?= InputUtils::escapeHTML($row['familyName']) ?></a>
