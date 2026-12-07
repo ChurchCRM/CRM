@@ -95,7 +95,7 @@
         },
         "cypress/support/photo-guid-fixtures.js": {
             "kind": "fixture",
-            "reason": "Photo file names (#10195): reads a person's or family's stored GUID to find the file an upload wrote. No HTTP route returns the GUID (#12117 keeps it out of API responses); uploads, reads and deletes go through HTTP."
+            "reason": "Photo file names (#10195): reads a person's or family's stored GUID to find the file an upload wrote, and clears it to stage a record the lazy heal has not reached. No HTTP route returns the GUID (#12117 keeps it out of API responses); uploads, reads and deletes go through HTTP."
         }
     },
     "baseline": {
