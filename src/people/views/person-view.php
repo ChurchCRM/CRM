@@ -782,7 +782,7 @@ if ($person->isMale()) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <?php if (!empty($person->getEmail()) || !empty($person->getWorkEmail())) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled() && (!empty($person->getEmail()) || !empty($person->getWorkEmail()))) : ?>
                     <div class="tab-pane d-none" id="mailchimp">
                         <table class="table">
                             <tr>
