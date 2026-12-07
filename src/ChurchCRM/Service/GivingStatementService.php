@@ -135,9 +135,9 @@ class GivingStatementService
      *   is on the family's.
      *
      * Only living people count as heads, and a gift credited to a deceased member goes where the
-     * family's own gifts go. A person with no family always gets their own statement. Callers authorize: the Finance
-     * routes sit behind FinanceRoleAuthMiddleware and the Member Portal only asks for the
-     * signed-in member's own scope.
+     * family's own gifts go. A person with no family always gets their own statement; a deceased
+     * one's is addressed to no one. Callers authorize: the Finance routes sit behind
+     * FinanceRoleAuthMiddleware and the Member Portal only asks for the signed-in member's own scope.
      *
      * @return array<string, Pledge[]>
      */
@@ -308,6 +308,11 @@ class GivingStatementService
         $families = [];
         foreach ($groups as $key => $payments) {
             $person = str_starts_with((string) $key, 'person-') ? PersonQuery::create()->findPk((int) substr((string) $key, 7)) : null;
+            // A deceased person with no family keeps their gifts on a statement, but it is
+            // addressed to no one, like any statement with no family.
+            if ($person !== null && $person->getDateDeceased() !== null) {
+                $person = null;
+            }
             $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
             $totals = self::totals($payments);
             $showGivenBy = $person === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];

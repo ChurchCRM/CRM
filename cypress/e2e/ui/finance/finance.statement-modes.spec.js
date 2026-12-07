@@ -66,7 +66,19 @@ describe("Treasurer chooses who gets a giving statement", () => {
                 encoding: "binary",
             })
             .then((response) => pdfText(response.body))
-            .then((lines) => lines.join(" "));
+            .then((lines) =>
+                lines
+                    .join(" ")
+                    .split("Giving Statement ")
+                    .slice(1)
+                    .map((letter) => letter.replace(/^.*? through \S+ \d+ \d{4} /, "")),
+            );
+
+    const letterTo = (letters, salutation) => {
+        const found = letters.filter((letter) => letter.startsWith(`${salutation} `));
+        expect(found, `letters to ${salutation}`).to.have.length(1);
+        return found[0];
+    };
 
     const statements = () =>
         cy
@@ -137,33 +149,44 @@ describe("Treasurer chooses who gets a giving statement", () => {
         cy.get("[name='sGivingStatementMode']").should("exist");
     });
 
-    it("prints each mode's letters, with Given by on a household letter", () => {
+    it("prints each recipient's own gifts and total in each mode, with Given by on a household letter", () => {
         cy.setSystemConfig("sGivingStatementMode", "household");
-        printed().then((text) => {
-            expect(text).to.include("GIVEN BY");
-            expect(text).to.include("Natalie Diaz");
-            expect(text).to.include("Rhonda Diaz");
-            expect(text).to.include("165.00");
-            expect(text).to.not.include("500.00");
+        printed().then((letters) => {
+            const diaz = letterTo(letters, "Diaz");
+            expect(diaz).to.include("GIVEN BY");
+            expect(diaz).to.include("#7101 Household $ 100.00");
+            expect(diaz).to.include("#7102 Rhonda Diaz $ 40.00");
+            expect(diaz).to.include("#7103 Natalie Diaz $ 25.00");
+            expect(diaz).to.include("Total contributions $ 165.00");
+            expect(letters.join(" ")).to.not.include("#7104");
         });
 
         cy.setSystemConfig("sGivingStatementMode", "individual");
-        printed().then((text) => {
-            expect(text).to.not.include("GIVEN BY");
-            expect(text).to.include("Natalie Diaz");
-            expect(text).to.include("125.00");
-            expect(text).to.include("Rhonda Diaz");
-            expect(text).to.include("40.00");
-            expect(text).to.not.include("165.00");
+        printed().then((letters) => {
+            const natalie = letterTo(letters, "Natalie Diaz");
+            expect(natalie).to.not.include("GIVEN BY");
+            expect(natalie).to.include("#7101");
+            expect(natalie).to.include("#7103");
+            expect(natalie).to.not.include("#7102");
+            expect(natalie).to.include("Total contributions $ 125.00");
+            const rhonda = letterTo(letters, "Rhonda Diaz");
+            expect(rhonda).to.include("#7102");
+            expect(rhonda).to.not.include("#7101");
+            expect(rhonda).to.include("Total contributions $ 40.00");
+            expect(letters.filter((letter) => letter.startsWith("Diaz "))).to.have.length(0);
         });
 
         cy.setSystemConfig("sGivingStatementMode", "both");
-        printed().then((text) => {
-            expect(text).to.include("GIVEN BY");
-            expect(text).to.include("125.00");
-            expect(text).to.include("Rhonda Diaz");
-            expect(text).to.include("40.00");
-            expect(text).to.not.include("165.00");
+        printed().then((letters) => {
+            const diaz = letterTo(letters, "Diaz");
+            expect(diaz).to.include("#7101 Household $ 100.00");
+            expect(diaz).to.include("#7103 Natalie Diaz $ 25.00");
+            expect(diaz).to.not.include("#7102");
+            expect(diaz).to.include("Total contributions $ 125.00");
+            const rhonda = letterTo(letters, "Rhonda Diaz");
+            expect(rhonda).to.include("#7102");
+            expect(rhonda).to.include("Total contributions $ 40.00");
+            expect(letters.filter((letter) => letter.startsWith("Natalie Diaz "))).to.have.length(0);
         });
     });
 
@@ -198,6 +221,38 @@ describe("Treasurer chooses who gets a giving statement", () => {
                     Diaz: { gifts: 3, total: 155 },
                     "Rhonda Diaz": { gifts: 1, total: 40 },
                     "": { gifts: 1, total: 500 },
+                });
+            });
+    });
+
+    it("addresses a deceased giver's statement to no one when they have no family", () => {
+        const lastName = `Late${Date.now()}`;
+        cy.visit("/PersonEditor.php");
+        cy.get("#FirstName").type("Solo");
+        cy.get("#LastName").type(lastName);
+        cy.get("button[name='PersonSubmit']").click();
+        cy.location("pathname")
+            .should("match", /\/people\/view\/\d+/)
+            .then((pathname) => {
+                const personId = Number(pathname.split("/").pop());
+                createdPeople.push(personId);
+                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", gift(35, { FamilyID: null, PersonID: personId }, 7106), 200).then(
+                    ({ body: created }) => {
+                        createdKeys.push(created.groupKey);
+                    },
+                );
+                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.get("#IsDeceased").check();
+                cy.get("button[name='PersonSubmit']").click();
+                cy.location("pathname").should("include", `/people/view/${personId}`);
+
+                cy.setSystemConfig("sGivingStatementMode", "household");
+                printed().then((letters) => {
+                    const friend = letterTo(letters, "Dear Friend");
+                    expect(friend).to.match(/^Dear Friend This letter shows/);
+                    expect(friend).to.include("#7106");
+                    expect(friend).to.include("Total contributions $ 35.00");
+                    expect(letters.filter((letter) => letter.startsWith(`Solo ${lastName}`))).to.have.length(0);
                 });
             });
     });
