@@ -118,10 +118,15 @@ final class PortalGivingHistoryService
             }
         }
 
-        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_INDIVIDUAL);
+        // The summary lists only gifts credited to the member: individual statements also give a
+        // head of household the family's uncredited gifts, which need the household grant.
+        $credited = array_values(array_filter(
+            GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_INDIVIDUAL)[$own] ?? [],
+            fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId
+        ));
 
-        return isset($groups[$own])
-            ? ['groups' => [$own => $groups[$own]], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']]
+        return $credited !== []
+            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd']]
             : null;
     }
 
