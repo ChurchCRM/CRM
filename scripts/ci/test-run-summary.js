@@ -42,7 +42,7 @@ function render(jobs, artifacts, runUrl) {
     return `${lines.join('\n')}\n`;
 }
 
-const required = ['build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
 function check(needs, localePR) {
     const bad = required.filter(name => needs[name]?.result !== 'success');

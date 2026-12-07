@@ -90,9 +90,15 @@ describe("Admin API group membership imports", () => {
 
             upload("csv", csrf, peopleCsv.replace("Taylor,", "TaylorUpdated,")).then((token) => {
                 const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
-                post("csv/preview-groups", csrf, request).should("deep.include", { newGroups: [], unresolved: [4] });
-                post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 0, updated: 3, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
+                post("csv/preview-groups", csrf, request).then((preview) => {
+                    expect(preview).to.deep.include({ newGroups: [], unresolved: [4] });
+                    expect(preview.duplicates.map(({ line }) => line)).to.deep.eq([2, 3, 5, 7]);
+                    const duplicateDecisions = Object.fromEntries(
+                        preview.duplicates.map(({ line, candidates }) => [line, candidates[0].id]),
+                    );
+                    post("csv/execute", csrf, { ...request, duplicateDecisions }).should("deep.include", {
+                        imported: 0, updated: 3, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
+                    });
                 });
             });
 
