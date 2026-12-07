@@ -160,6 +160,7 @@ module.exports = {
     'event-types': './webpack/event-types',
     'event-editor': './webpack/event-editor',
     'event-types-list': './webpack/event-types-list',
+    'locations': './webpack/locations/locations',
     'event-cart-to-event': './webpack/event-cart-to-event',
     'event-attendees-cart': './webpack/event-attendees-cart',
     'ministries-dashboard': './webpack/ministries/dashboard',

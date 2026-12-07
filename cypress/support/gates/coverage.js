@@ -79,6 +79,7 @@ export const COVERAGE = {
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/locations/index.php": { rows: ["places-app"] },
     "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 
     "src/api/routes/ministries/ministries-assignment.php": { spec: `${VOLUNTEER}.assignment.spec.js` },
