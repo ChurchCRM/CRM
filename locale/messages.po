@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 14:57+0000\n"
+"POT-Creation-Date: 2026-12-07 16:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -730,6 +730,9 @@ msgstr ""
 msgid "A new address changes only after you use the link we send to it."
 msgstr ""
 
+msgid "A new deposit has been posted."
+msgstr ""
+
 msgid "A one-time pledge has no later gifts to end. Change or delete it instead."
 msgstr ""
 
@@ -921,6 +924,9 @@ msgid "A weekly sign-in grid for each class. Class lists and photo books are on 
 msgstr ""
 
 msgid "A weekly sign-in grid for the school year, one column for each Sunday"
+msgstr ""
+
+msgid "A4"
 msgstr ""
 
 msgid "AM / PM"
@@ -5439,6 +5445,9 @@ msgid "Deposit Details"
 msgstr ""
 
 msgid "Deposit ID"
+msgstr ""
+
+msgid "Deposit Posted Notification"
 msgstr ""
 
 msgid "Deposit Report"
@@ -10242,6 +10251,9 @@ msgstr ""
 msgid "Left margin"
 msgstr ""
 
+msgid "Legal (8.5x14)"
+msgstr ""
+
 msgid "Legend"
 msgstr ""
 
@@ -10280,6 +10292,9 @@ msgid "Let's restore your previous ChurchCRM data."
 msgstr ""
 
 msgid "Lets that ministry's coordinators schedule volunteers for this event — and edit the event itself."
+msgstr ""
+
+msgid "Letter (8.5x11)"
 msgstr ""
 
 #, php-format
@@ -11681,6 +11696,9 @@ msgid "New Calendar"
 msgstr ""
 
 msgid "New Deposit"
+msgstr ""
+
+msgid "New Deposit Posted"
 msgstr ""
 
 msgid "New Family"
@@ -15940,6 +15958,9 @@ msgstr ""
 msgid "See the church calendar"
 msgstr ""
 
+msgid "See the deposit at"
+msgstr ""
+
 msgid "See the devices and passkeys that sign them in, and sign out or remove any of them."
 msgstr ""
 
@@ -16205,6 +16226,9 @@ msgid "Send a test message to verify your SMTP configuration"
 msgstr ""
 
 msgid "Send alert to all families"
+msgstr ""
+
+msgid "Send an email to the Copy Church Email address when a deposit is closed"
 msgstr ""
 
 msgid "Send browse as true or false."
@@ -20654,6 +20678,9 @@ msgid "View Buyers"
 msgstr ""
 
 msgid "View Cart"
+msgstr ""
+
+msgid "View Deposit"
 msgstr ""
 
 msgid "View Details"

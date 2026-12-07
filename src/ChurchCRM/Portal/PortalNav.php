@@ -37,7 +37,7 @@ class PortalNav
     public const PROFILE = 'profile';
 
     /**
-     * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|null, active: bool, badge: string}>
+     * @return array<int, array{id: string, label: string, url: string, icon: string, capability: string|string[]|null, active: bool, badge: string}>
      */
     public static function build(?string $activeId = null): array
     {
@@ -89,7 +89,7 @@ class PortalNav
                 'label' => gettext('My Giving'),
                 'url' => $rootPath . '/portal/giving',
                 'icon' => 'fa-solid fa-file-invoice-dollar',
-                'capability' => CorePortalCapabilities::FAMILY_VIEW,
+                'capability' => [CorePortalCapabilities::FAMILY_VIEW, CorePortalCapabilities::GIVING_PLEDGES],
             ],
             [
                 'id' => self::FAMILY,
@@ -115,7 +115,10 @@ class PortalNav
         $visible = array_filter(
             $entries,
             static fn (array $entry): bool => $entry['capability'] === null
-                || ($principal instanceof PortalPrincipal && $authz->scopesFor($principal, $entry['capability']) !== [])
+                || ($principal instanceof PortalPrincipal && array_filter(
+                    (array) $entry['capability'],
+                    static fn (string $capability): bool => $authz->scopesFor($principal, $capability) !== []
+                ) !== [])
         );
 
         return array_values(array_map(

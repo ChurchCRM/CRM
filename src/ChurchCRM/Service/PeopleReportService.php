@@ -367,7 +367,7 @@ class PeopleReportService
             'rows' => $rows,
             'totalEvents' => $total,
             'attendedOnce' => $attendedOnce,
-            'average' => $rows === [] ? 0 : (int) round($attendances * 100 / (count($rows) * $total)),
+            'average' => $rows === [] ? 0 : self::averageAttendancePercentage($attendances, count($rows), $total),
             'belowThreshold' => $belowThreshold,
             'weeks' => $summary['weeks'],
         ];
@@ -380,6 +380,19 @@ class PeopleReportService
     public static function attendancePercentage(int $attended, int $total): int
     {
         return intdiv($attended * 100, $total);
+    }
+
+    /**
+     * Average attendance across everyone in the report, rounded down like each row so the
+     * tile never shows 100% while someone is still missing an event.
+     */
+    public static function averageAttendancePercentage(int $attendances, int $people, int $totalEvents): int
+    {
+        if ($people === 0 || $totalEvents === 0) {
+            return 0;
+        }
+
+        return self::attendancePercentage($attendances, $people * $totalEvents);
     }
 
     /**
