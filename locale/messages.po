@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 23:57+0000\n"
+"POT-Creation-Date: 2026-12-07 00:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18127,6 +18127,9 @@ msgstr ""
 msgid "The permissions could not be loaded."
 msgstr ""
 
+msgid "The person giving is not in that family."
+msgstr ""
+
 msgid "The person loses this permission in the Member Portal at once."
 msgstr ""
 
@@ -18744,6 +18747,9 @@ msgstr ""
 msgid "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?"
 msgstr ""
 
+msgid "This gift is credited to a person. Change who gave it to move it to another family."
+msgstr ""
+
 msgid "This goes to the church office for review. Until a member of staff approves it, the new family member shows here as waiting for review."
 msgstr ""
 
@@ -18939,6 +18945,9 @@ msgstr ""
 msgid "This person has a staff account. Login as Person never opens a staff account."
 msgstr ""
 
+msgid "This person has gifts recorded with no family. Credit them to someone else before deleting the person."
+msgstr ""
+
 msgid "This person has no such passkey."
 msgstr ""
 
@@ -18961,6 +18970,9 @@ msgid "This person is not a pending self-registration"
 msgstr ""
 
 msgid "This person is signed out of the Member Portal everywhere."
+msgstr ""
+
+msgid "This person just moved to another family. Try again."
 msgstr ""
 
 msgid "This person no longer exists."
