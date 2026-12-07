@@ -5,7 +5,9 @@ namespace ChurchCRM\Service;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use DomainException;
 use Propel\Runtime\Connection\ConnectionInterface;
 
@@ -92,7 +94,66 @@ final class GroupImportService
             'newGroups' => array_column($newGroups, 'name'),
             'rows' => $rows,
             'unresolved' => array_values($unresolved),
+            'blocked' => [],
+            'blockedTeachers' => [],
         ];
+    }
+
+    /**
+     * Sorts each planned membership into an addition, a duplicate, or a Teacher
+     * row that only Ministries may write.
+     *
+     * @param array<int, array{personId: int, name: string, role: string}> $members keyed by CSV row;
+     *        a negative personId stands for a person the file will create
+     */
+    public function planMemberships(array $plan, array $members): array
+    {
+        $personIds = array_values(array_unique(array_column($members, 'personId')));
+        $groupIds = array_filter(array_column($plan['groups'], 'id'));
+        $seen = [];
+        if ($personIds !== [] && $groupIds !== []) {
+            $memberships = Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId($groupIds)
+                ->filterByPersonId($personIds)
+                ->select(['GroupId', 'PersonId'])
+                ->find($this->connection);
+            foreach ($memberships as $member) {
+                $seen['id:' . $member['GroupId']][$member['PersonId']] = true;
+            }
+        }
+
+        $plan['additions'] = [];
+        foreach ($plan['rows'] as $line => $keys) {
+            ['personId' => $personId, 'name' => $name, 'role' => $role] = $members[$line];
+            foreach ($keys as $key) {
+                $plannedGroup = $plan['groups'][$key];
+                $seenKey = $plannedGroup['id'] === null ? $key : 'id:' . $plannedGroup['id'];
+                if (isset($seen[$seenKey][$personId])) {
+                    continue;
+                }
+                $conflict = $plannedGroup['id'] === null ? null : VolunteerClassLinkService::findTeacherWriteConflict(
+                    $plannedGroup['id'],
+                    null,
+                    $this->roleId($this->existing[$key][0], $role)
+                );
+                if ($conflict !== null) {
+                    $owner = $conflict->getExtra();
+                    $plan['blocked'][$line][$key] = true;
+                    $plan['blockedTeachers'][] = [
+                        'line' => $line,
+                        'name' => $name,
+                        'group' => $plannedGroup['name'],
+                        'ministryName' => $owner['ministryName'],
+                        'teamName' => $owner['teamName'],
+                    ];
+                    continue;
+                }
+                $plan['additions'][$line][$key] = true;
+                $seen[$seenKey][$personId] = true;
+            }
+        }
+
+        return $plan;
     }
 
     public function add(array $plannedGroup, int $personId, string $roleName, array &$summary): bool
@@ -107,25 +168,32 @@ final class GroupImportService
             $summary['groupsCreated']++;
         }
 
-        if (!isset($this->roles[$key])) {
-            $this->roles[$key] = [];
-            foreach (ListOptionQuery::create()->filterById($group->getRoleListId())->orderByOptionSequence()->find($this->connection) as $role) {
-                $this->roles[$key][self::key($role->getOptionName())] ??= $role->getOptionId();
-            }
-        }
-        $roleId = $this->roles[$key][self::key($roleName)] ?? $group->getDefaultRole();
-        $added = $this->groupService->addMembership($group, $personId, $roleId, $this->connection);
+        $added = $this->groupService->addMembership($group, $personId, $this->roleId($group, $roleName), $this->connection);
         $summary[$added ? 'membershipsAdded' : 'membershipsSkipped']++;
         return $added;
     }
 
-    public static function summary(array $unresolved): array
+    private function roleId(Group $group, string $roleName): int
+    {
+        $listId = $group->getRoleListId();
+        if (!isset($this->roles[$listId])) {
+            $this->roles[$listId] = [];
+            foreach (ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find($this->connection) as $role) {
+                $this->roles[$listId][self::key($role->getOptionName())] ??= $role->getOptionId();
+            }
+        }
+
+        return (int) ($this->roles[$listId][self::key($roleName)] ?? $group->getDefaultRole());
+    }
+
+    public static function summary(array $plan): array
     {
         return [
             'groupsCreated' => 0,
             'membershipsAdded' => 0,
             'membershipsSkipped' => 0,
-            'unresolvedGroupRows' => count($unresolved),
+            'unresolvedGroupRows' => count($plan['unresolved']),
+            'blockedTeachers' => $plan['blockedTeachers'],
         ];
     }
 

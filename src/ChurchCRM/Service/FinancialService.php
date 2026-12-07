@@ -32,16 +32,6 @@ use Propel\Runtime\Propel;
 
 class FinancialService
 {
-    public function deletePayment(string $groupKey): void
-    {
-        AuthService::requireUserGroupMembership('bFinance');
-        $pledge = PledgeQuery::create()->findOneByGroupKey($groupKey);
-        if ($pledge === null) {
-            return;
-        }
-        $pledge->delete();
-    }
-
     public function getPayments(?string $depID = null): array
     {
         $query = PledgeQuery::create();
@@ -232,9 +222,6 @@ class FinancialService
 
     /**
      * Delete ALL pledge rows sharing a GroupKey (multi-fund aware).
-     *
-     * Unlike deletePayment() which only removes the first match, this method
-     * deletes every row with the given GroupKey.
      *
      * @param string $groupKey
      * @throws \InvalidArgumentException when the group key does not exist

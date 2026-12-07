@@ -26,6 +26,7 @@ use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
@@ -498,7 +499,7 @@ function csvMappedCells(array $row, array $mapping): iterable
 function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $people): array
 {
     $mapping = array_filter($mapping, static fn (string $field): bool => in_array($field, [
-        'FirstName', 'LastName', 'ExternalPersonID', 'Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'MobilePhone',
+        'FirstName', 'LastName', 'ExternalPersonID', 'Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'MobilePhone', 'FamilyID',
     ], true));
     $duplicates = [];
     foreach ($csv->getRecords() as $offset => $row) {
@@ -523,6 +524,7 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
             'line' => $offset + 1,
             'name' => $data['FirstName'] . ' ' . $data['LastName'],
             'exact' => $exact,
+            'csvFamilyId' => $data['FamilyID'] ?? '',
             'candidates' => $candidates,
         ];
     }
@@ -547,6 +549,12 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
         $matches[$line] = $choice;
     }
     return $matches;
+}
+
+function csvHasFamilyId(string $familyId, array $externalIds): bool
+{
+    // A mapped External Family ID can identify the household using source ID "0".
+    return !empty($familyId) || ($familyId === '0' && isset($externalIds[0]));
 }
 
 /**
@@ -790,6 +798,18 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $mappings[$header] = $field;
                 }
             }
+            if ($source !== ImportSourceProfiles::GENERIC) {
+                $ignoredHeaders = array_map('mb_strtolower', ImportSourceProfiles::peopleIgnoredHeaders($source));
+                foreach ($headers as $header) {
+                    if ($mappings[$header] !== null || in_array(mb_strtolower(trim($header)), $ignoredHeaders, true)) {
+                        continue;
+                    }
+                    $field = autoMapHeader($header, $extensionFields, $headers);
+                    if ($field !== null && !isset($suggestions[$field])) {
+                        $mappings[$header] = $field;
+                    }
+                }
+            }
         }
 
         return SlimUtils::renderJSON($response, [
@@ -878,7 +898,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'blockedTeachers']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -935,7 +955,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
             return SlimUtils::renderJSON($response, $summary);
-        } catch (DomainException $e) {
+        } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
                 $con->rollBack();
             }
@@ -965,7 +985,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
      *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
      *     )),
-     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows and unmatched people"),
+     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows, unmatched people and skipped Teacher rows (blockedTeachers)"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -985,7 +1005,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
      *     )),
-     *     @OA\Response(response=200, description="Group and membership totals and unmatched person row numbers"),
+     *     @OA\Response(response=200, description="Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)"),
      *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1055,9 +1075,6 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $imported = 0;
         $updated = 0;
         $skipped = 0;
-        // Families resolved during this import, keyed by the CSV's Family ID or,
-        // for rows without one, its External Family ID.
-        $familyCache = [];
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
 
@@ -1132,7 +1149,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($withGroups) {
                 $groups = new GroupImportService($con, $type);
                 $plan = (new PeopleGroupImportService($con, $groups))->plan($csv, $mapping, $contactReview);
-                $groupSummary = GroupImportService::summary($plan['unresolved']);
+                $groupSummary = GroupImportService::summary($plan);
             }
             if (($withGroups || $duplicates !== [] || isset($_SESSION['csv_group_previews'][$token])) &&
                 ($_SESSION['csv_group_previews'][$token] ?? '') !== csvGroupPreviewKey($mapping, $type, [$plan, $duplicates])) {
@@ -1141,6 +1158,19 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     : gettext('Review the group import preview before importing.'));
             }
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
+
+            $peopleBySourceFamily = [];
+            foreach ($contactReview as $line => $duplicate) {
+                $familyId = $duplicate['csvFamilyId'];
+                if ($decisions[$line] !== null && csvHasFamilyId($familyId, $scan['externalIds'])) {
+                    $peopleBySourceFamily['id:' . $familyId][] = $decisions[$line];
+                }
+            }
+            // Resolve reused families before writing rows so row order cannot split a household.
+            $familyCache = ImportPersonMatcher::familiesForReusedPeople($peopleBySourceFamily, $con);
+            foreach ($familyCache as $family) {
+                $claimedFamilyIds[$family->getId()] = true;
+            }
 
             foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
@@ -1212,7 +1242,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $reusedExternalIds[$externalId] ??= $personId;
                     }
                     foreach ($placements as $key) {
-                        $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                        if (!isset($plan['blocked'][$line][$key])) {
+                            $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary);
+                        }
                     }
                     $skipped++;
                     continue;
@@ -1235,9 +1267,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 // Resolve or create Family
                 $csvFamilyId = $data['FamilyID'] ?? '';
                 $externalFamilyId = $data['ExternalFamilyID'] ?? '';
-                // A mapped External Family ID can identify the household using source ID "0".
-                $hasCsvFamilyId = !empty($csvFamilyId)
-                    || ($csvFamilyId === '0' && isset($scan['externalIds'][0]));
+                $hasCsvFamilyId = csvHasFamilyId($csvFamilyId, $scan['externalIds']);
                 if ($hasCsvFamilyId) {
                     $externalFamilyId = $scan['externalIds'][$csvFamilyId] ?? '';
                     $familyKey = 'id:' . $csvFamilyId;
@@ -1461,7 +1491,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $resolvedPeople[$line] = $person->getId();
                 }
                 foreach ($placements as $key) {
-                    $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    if (!isset($plan['blocked'][$line][$key])) {
+                        $groups->add($plan['groups'][$key], $person->getId(), $data['GroupRole'] ?? '', $groupSummary);
+                    }
                 }
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, $actor);
 
