@@ -71,6 +71,8 @@ describe("Treasurer reviews giving by person for a fund", () => {
 
         cy.request(`/finance/reports/giving-by-person/download?fyid=${fyId}`).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
+            expect(response.headers["cache-control"]).to.include("no-store");
+            expect(response.headers["content-disposition"]).to.eq(`attachment; filename="GivingByPerson-${fyId}.csv"`);
             expect(response.body).to.contain("Rhonda Diaz").and.contain("Natalie Diaz").and.contain("120.00").and.not.contain("500");
         });
     });
