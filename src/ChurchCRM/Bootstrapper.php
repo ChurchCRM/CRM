@@ -559,7 +559,7 @@ class Bootstrapper
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
             $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+            if ($adminPassword !== false && mb_trim($adminPassword) !== '' && $adminPassword !== 'changeme') {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 $admin->setNeedPasswordChange(false);
