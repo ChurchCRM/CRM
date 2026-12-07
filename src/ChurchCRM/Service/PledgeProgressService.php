@@ -22,6 +22,14 @@ use Propel\Runtime\ActiveQuery\Criteria;
 final class PledgeProgressService
 {
     /**
+     * @param bool $currentRead read the latest committed rows and hold shared locks on them,
+     *                          for a check inside a write transaction that must see every gift
+     */
+    public function __construct(private readonly bool $currentRead = false)
+    {
+    }
+
+    /**
      * @param iterable<Pledge> $pledgeRows the pledges to report on
      *
      * @return array<string, array{
@@ -193,8 +201,11 @@ final class PledgeProgressService
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
             ->filterByPerId($personIds, Criteria::IN)
             ->filterByFundId($fundIds, Criteria::IN)
-            ->filterByFyId($fyIds, Criteria::IN)
-            ->find();
+            ->filterByFyId($fyIds, Criteria::IN);
+        if ($this->currentRead) {
+            $memberPledges->lockForShare();
+        }
+        $memberPledges = $memberPledges->find();
         $owners = [];
         foreach ($memberPledges as $row) {
             $owners[self::key('person-' . $row->getPerId(), (int) $row->getFundId(), (int) $row->getFyId())] = true;
@@ -218,6 +229,10 @@ final class PledgeProgressService
             $query->filterByFamId($familyIds, Criteria::IN);
         } else {
             $query->filterByPerId($personIds, Criteria::IN);
+        }
+
+        if ($this->currentRead) {
+            $query->lockForShare();
         }
 
         return $query->orderByDate()->orderById()->find();
