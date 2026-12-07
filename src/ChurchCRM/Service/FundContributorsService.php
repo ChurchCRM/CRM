@@ -237,24 +237,27 @@ class FundContributorsService
      * @param iterable<Pledge> $pledges
      * @param iterable<Pledge> $payments
      *
-     * @return array<int, array<int, array{person_id: int, name: string, pledged: float, paid: float}>>
+     * @return array<int, array<int, array{person_id: int, name: string, deceased: bool, pledged: float, paid: float}>>
      *   family bucket => person id => line
      */
     private function personLines(iterable $pledges, iterable $payments): array
     {
         $lines = [];
-        foreach ((new PledgeProgressService())->personProgress([...$pledges, ...$payments]) as $line) {
-            $row = $line['pledges'][0] ?? $line['payments'][0];
-            $bucket = $line['familyId'] ?? self::NO_FAMILY;
-            $personId = $line['personId'];
+        foreach ([...$pledges, ...$payments] as $row) {
+            if ($row->getPerId() === null) {
+                continue;
+            }
+            $bucket = self::bucketOf($row);
+            $personId = (int) $row->getPerId();
             $lines[$bucket][$personId] ??= [
                 'person_id' => $personId,
                 'name'      => $row->getDonor()?->getFullName() ?? '#' . $personId,
+                'deceased'  => (bool) $row->getDonor()?->isDeceased(),
                 'pledged'   => 0.0,
                 'paid'      => 0.0,
             ];
-            $lines[$bucket][$personId]['pledged'] += $line['pledged'];
-            $lines[$bucket][$personId]['paid'] += $line['given'];
+            $amount = $row->getPledgeOrPayment() === Pledge::TYPE_PLEDGE ? 'pledged' : 'paid';
+            $lines[$bucket][$personId][$amount] += (float) $row->getAmount();
         }
 
         return $lines;

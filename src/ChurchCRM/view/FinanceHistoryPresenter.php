@@ -124,7 +124,32 @@ final class FinanceHistoryPresenter
             'fyId'                                          => FinancialService::formatFiscalYear((int) $value),
             'familyId', 'personId'                          => $this->names[$field][(int) $value] ?? '#' . $value,
             'depositId'                                     => '#' . $value,
+            'method'                                        => self::methodLabel((string) $value),
+            'schedule'                                      => self::scheduleLabel((string) $value),
             default                                         => (string) $value,
+        };
+    }
+
+    private static function methodLabel(string $method): string
+    {
+        return match ($method) {
+            'CHECK'      => gettext('Check'),
+            'CASH'       => gettext('Cash'),
+            'CREDITCARD' => gettext('Credit Card'),
+            'BANKDRAFT'  => gettext('Bank Draft'),
+            default      => $method,
+        };
+    }
+
+    private static function scheduleLabel(string $schedule): string
+    {
+        return match ($schedule) {
+            'Once'      => gettext('Once'),
+            'Weekly'    => gettext('Weekly'),
+            'Monthly'   => gettext('Monthly'),
+            'Quarterly' => gettext('Quarterly'),
+            'Other'     => gettext('Other'),
+            default     => $schedule,
         };
     }
 

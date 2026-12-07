@@ -189,6 +189,7 @@ class FinancialService
                     'familyName'      => $family ? $family->getFamilyString() : '',
                     'personId'        => $pledge->getPerId() === null ? null : (int) $pledge->getPerId(),
                     'personName'      => $pledge->getDonor()?->getFullName(),
+                    'personDeceased'  => (bool) $pledge->getDonor()?->isDeceased(),
                     'date'            => $pledge->getDate('Y-m-d'),
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',

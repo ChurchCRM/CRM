@@ -88,6 +88,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                     <div class="text-muted small mb-1"><?= gettext('Given by') ?></div>
                     <div class="fw-bold">
                         <a href="<?= $sRootPath ?>/people/view/<?= (int) $pledge['personId'] ?>"><?= InputUtils::escapeHTML((string) $pledge['personName']) ?></a>
+                        <?php if (!empty($pledge['personDeceased'])): ?><span class="badge bg-secondary-lt text-secondary ms-1" data-cy="pledge-given-by-deceased"><?= gettext('Deceased') ?></span><?php endif; ?>
                     </div>
                 </div>
                 <?php endif; ?>
