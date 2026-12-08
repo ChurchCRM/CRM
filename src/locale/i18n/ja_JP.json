@@ -5320,7 +5320,6 @@
   "Tax-deductible amount": "税控除対象額",
   "This is the household statement. It includes gifts for your family.": "これは世帯の明細書です。ご家族の献金が含まれます。",
   "Total contributions": "献金合計",
-  "Year-end statement": "年末明細書",
   "%d giving statement emailed to the family successfully.": "%d件の献金明細書が家族に正常にメール送信されました。",
   "%s Giving Statement": "%s献金明細書",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "%s家族の皆様へ\n\nこのメールに%s年の%s献金明細書を添付しています。\n\nご質問がございましたら、教会事務所までお問い合わせください。\n\nご寄付に感謝いたします。",
