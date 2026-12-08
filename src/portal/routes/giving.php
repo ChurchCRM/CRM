@@ -233,11 +233,14 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
         throw new HttpNotFoundException($request);
     }
     $statements = GivingStatementService::families($found['groups']);
-    $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
-    if ($found['summary']) {
-        $document['title'] = gettext('Giving summary (not a tax statement)');
-    }
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
+        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
+        if ($found['summary']) {
+            $document['title'] = gettext('Giving summary (not a tax statement)');
+        }
+
+        return $document;
+    });
 
     return PdfResponse::create($response, $pdf, GivingStatementService::fileLabel($year, $statements[0]['salutation']));
 })->add(RequirePortalCapability::any(CorePortalCapabilities::GIVING_PLEDGES));

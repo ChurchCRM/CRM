@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { clearLanguages } from "../../../support/member-sign-in-fixtures";
 import { pdfText } from "../../../support/pdf-text";
 import { absoluteUrl, stripBasePath } from "../../../support/urls";
 
@@ -45,6 +46,11 @@ describe("Member follows their giving history in the Member Portal", () => {
             .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
             .then((response) => pdfText(response.body))
             .then((lines) => lines.join(" "));
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const frenchMonths = () =>
+        cy
+            .readFile("src/locale/textdomain/fr_FR/LC_MESSAGES/messages.po")
+            .then((po) => MONTHS.map((month) => new RegExp(`^msgid "${month}"\\nmsgstr "(.+)"$`, "m").exec(po)?.[1]).filter(Boolean));
     const historyRows = () => cy.get('[data-cy="giving-history"] tbody tr').filter(`:contains("${fund.name}")`);
 
     before(() => {
@@ -63,6 +69,7 @@ describe("Member follows their giving history in the Member Portal", () => {
     });
 
     after(() => {
+        clearLanguages([4]);
         moveToFamily(4, 1);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
@@ -117,6 +124,23 @@ describe("Member follows their giving history in the Member Portal", () => {
                 expect(lines, "household statement").to.include("Giving Statement");
                 expect(lines.join(" ")).to.contain("40.00").and.contain("12.00");
             });
+    });
+
+    it("prints the member's statement in the church language, not the member's", () => {
+        cy.getSystemConfig("sLanguage").should("eq", "en_US");
+        cy.clearCookies();
+        cy.signInAsMember(4, { acceptLanguage: "fr-FR" });
+        cy.visit("/portal/giving");
+        cy.get("html").should("have.attr", "lang", "fr-FR");
+        frenchMonths().then((months) => {
+            expect(months, "fr_FR month names").to.not.be.empty;
+            statementText().then((text) => {
+                expect(text).to.match(/Giving (Statement|summary \(not a tax statement\))/);
+                expect(text).to.match(new RegExp(`\\b(${MONTHS.join("|")})\\b.* through `));
+                expect(text, "no French month name").to.not.match(new RegExp(`\\b(${months.join("|")})\\b`));
+            });
+        });
+        clearLanguages([4]);
     });
 
     it("downloads the statement for a later fiscal year that has a gift", () => {
