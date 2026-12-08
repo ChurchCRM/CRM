@@ -65,7 +65,7 @@ foreach ($ListItem as $element) {
 $ListItem = PropertyQuery::create()->filterByProClass("p")->find();
 $PropertyList = [];
 foreach ($ListItem as $element) {
-    $PropertyList[] = $element->getProName();
+    $PropertyList[] = gettext($element->getProName());
 }
 
 $option_name = fn (string $t1, string $t2): string => $t1 . ':' . $t2;
