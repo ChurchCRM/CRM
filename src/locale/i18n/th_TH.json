@@ -5320,7 +5320,6 @@
   "Tax-deductible amount": "จำนวนที่หักลดหย่อนภาษีได้",
   "This is the household statement. It includes gifts for your family.": "นี่คือใบแจ้งของครัวเรือน รวมของถวายสำหรับครอบครัวของคุณ",
   "Total contributions": "ยอดถวายรวม",
-  "Year-end statement": "ใบแจ้งสิ้นปี",
   "%d giving statement emailed to the family successfully.": "ส่งใบแจ้งการถวายทางอีเมลถึงครอบครัวสำเร็จ %d ฉบับ",
   "%s Giving Statement": "ใบแจ้งการถวาย %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "เรียนครอบครัว %s\n\nโปรดดูใบแจ้งการถวาย %s จาก %s ที่แนบมากับอีเมลนี้\n\nหากมีข้อสงสัย โปรดติดต่อสำนักงานคริสตจักรครับ\n\nขอบคุณสำหรับความเอื้อเฟื้อของท่าน",
@@ -7396,5 +7395,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "คุณมีคำสัญญาสำหรับ %1$s ในปีงบประมาณ %2$s อยู่แล้ว แก้ไขคำสัญญานั้นแทน",
   "Your pledges: what you plan to give, and what you have given toward it.": "คำสัญญาของคุณ: สิ่งที่คุณวางแผนจะให้ และสิ่งที่คุณให้ไปแล้ว",
   "{{given}} of {{pledged}} given": "ให้แล้ว {{given}} จาก {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} สำหรับ {{year}}: ของขวัญ {{gifts}} ชิ้นมูลค่า {{amount}}, {{from}} ถึง {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} สำหรับ {{year}}: ของขวัญ {{gifts}} ชิ้นมูลค่า {{amount}}, {{from}} ถึง {{to}}",
+  "Every gift has a giver.": "ของถวายทุกรายการมีผู้ถวาย",
+  "%d gifts have no giver. They cannot be on a statement.": "ของถวาย %d รายการไม่มีผู้ถวาย จึงอยู่ในใบแจ้งไม่ได้",
+  "Create, edit, and remove places used by the church.": "สร้าง แก้ไข และลบสถานที่ที่คริสตจักรใช้",
+  "Gifts recorded as yours.": "ของถวายที่บันทึกเป็นของคุณ",
+  "Gifts recorded for your household, with who gave each.": "ของถวายที่บันทึกสำหรับครัวเรือนของคุณ พร้อมระบุว่าใครเป็นผู้ถวายแต่ละรายการ",
+  "Giving summary (not a tax statement)": "สรุปการถวาย (ไม่ใช่ใบแจ้งยอดภาษี)",
+  "Household statement": "ใบแจ้งยอดครัวเรือน",
+  "Manage places": "จัดการสถานที่",
+  "My gifts": "ของถวายของฉัน",
+  "Places": "สถานที่",
+  "Save role": "บันทึกบทบาท",
+  "The Manage places role was added to your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกเพิ่มไปยังบัญชี ChurchCRM ของคุณแล้ว",
+  "The Manage places role was removed from your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกลบออกจากบัญชี ChurchCRM ของคุณแล้ว",
+  "Your Manage places role changed": "บทบาทจัดการสถานที่ของคุณเปลี่ยนแปลงแล้ว"
 }

@@ -91,7 +91,7 @@ class YearEndGivingService
      *   startDate: string,
      *   endDate: string,
      *   label: string,
-     *   statements: array{families: int, gifts: int, total: string},
+     *   statements: array{statements: int, gifts: int, total: string},
      *   emailable: int,
      *   mailOnly: int,
      *   openDeposits: int,

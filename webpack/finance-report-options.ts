@@ -8,7 +8,7 @@
  */
 
 interface PreviewSummary {
-  families: number;
+  statements: number;
   gifts: number;
   total: string;
 }
@@ -42,7 +42,7 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
       el.textContent = value;
     }
   };
-  text("modalFamilies", String(summary.families));
+  text("modalStatements", String(summary.statements));
   text("modalGifts", String(summary.gifts));
   text("modalTotal", summary.total);
   const download = document.getElementById("modalDownload");
