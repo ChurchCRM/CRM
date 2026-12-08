@@ -9,7 +9,10 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\ConfirmReportService;
+use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -21,6 +24,9 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 $app->group('/families', function (RouteCollectorProxy $group): void {
+    $group->post('', 'createFamilyAPI')
+        ->add(new CSRFMiddleware('family_wizard'))
+        ->add(AddRecordsRoleAuthMiddleware::class);
     $group->get('/latest', 'getLatestFamilies');
     $group->get('/updated', 'getUpdatedFamilies');
     $group->get('/anniversaries', 'getFamiliesWithAnniversaries');
@@ -415,4 +421,86 @@ function buildFormattedFamilies($families): array
     }
 
     return ['families' => $formattedList];
+}
+
+/**
+ * @OA\Post(
+ *     path="/families",
+ *     operationId="createFamily",
+ *     summary="Create a family with its members, groups, properties, custom fields and a first note",
+ *     description="Used by the guided Add Family wizard. Everything is saved in one transaction; nothing is saved when any part is invalid. Group assignments need Manage Groups, a note needs Notes.",
+ *     tags={"Families"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true,
+ *         @OA\JsonContent(
+ *             required={"family","members"},
+ *             @OA\Property(property="family", type="object",
+ *                 @OA\Property(property="name", type="string", example="Smith"),
+ *                 @OA\Property(property="homePhone", type="string"),
+ *                 @OA\Property(property="weddingDate", type="string", format="date"),
+ *                 @OA\Property(property="externalId", type="string"),
+ *                 @OA\Property(property="sendNewsletter", type="boolean"),
+ *                 @OA\Property(property="address1", type="string"),
+ *                 @OA\Property(property="address2", type="string"),
+ *                 @OA\Property(property="city", type="string"),
+ *                 @OA\Property(property="state", type="string"),
+ *                 @OA\Property(property="zip", type="string"),
+ *                 @OA\Property(property="country", type="string"),
+ *                 @OA\Property(property="secondAddress", type="object")
+ *             ),
+ *             @OA\Property(property="members", type="array", @OA\Items(type="object",
+ *                 @OA\Property(property="firstName", type="string"),
+ *                 @OA\Property(property="lastName", type="string"),
+ *                 @OA\Property(property="roleId", type="integer"),
+ *                 @OA\Property(property="gender", type="integer", enum={0,1,2}),
+ *                 @OA\Property(property="birthDate", type="string", format="date"),
+ *                 @OA\Property(property="classificationId", type="integer"),
+ *                 @OA\Property(property="email", type="string"),
+ *                 @OA\Property(property="cellPhone", type="string"),
+ *                 @OA\Property(property="groups", type="array", @OA\Items(type="object",
+ *                     @OA\Property(property="groupId", type="integer"),
+ *                     @OA\Property(property="roleId", type="integer")
+ *                 ))
+ *             )),
+ *             @OA\Property(property="properties", type="array", @OA\Items(type="object",
+ *                 @OA\Property(property="propertyId", type="integer"),
+ *                 @OA\Property(property="value", type="string")
+ *             )),
+ *             @OA\Property(property="customFields", type="object"),
+ *             @OA\Property(property="note", type="object",
+ *                 @OA\Property(property="text", type="string"),
+ *                 @OA\Property(property="private", type="boolean")
+ *             ),
+ *             @OA\Property(property="addToCart", type="boolean")
+ *         )
+ *     ),
+ *     @OA\Response(response=201, description="Family created",
+ *         @OA\JsonContent(@OA\Property(property="family", type="object",
+ *             @OA\Property(property="id", type="integer"),
+ *             @OA\Property(property="url", type="string")
+ *         ))
+ *     ),
+ *     @OA\Response(response=400, description="Validation errors keyed by field path",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="message", type="string"),
+ *             @OA\Property(property="errors", type="object")
+ *         )
+ *     ),
+ *     @OA\Response(response=403, description="Add Records permission or CSRF token missing")
+ * )
+ */
+function createFamilyAPI(Request $request, Response $response, array $args): Response
+{
+    $input = (array) $request->getParsedBody();
+    $user = AuthenticationManager::getCurrentUser();
+    $service = new FamilyCreateService();
+
+    $errors = $service->validate($input, $user);
+    if ($errors !== []) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => $errors], 400);
+    }
+
+    $family = $service->create($input, $user);
+
+    return SlimUtils::renderJSON($response, ['family' => ['id' => (int) $family->getId(), 'url' => $family->getViewURI()]], 201);
 }

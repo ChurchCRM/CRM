@@ -36,7 +36,7 @@ $rootPath = InputUtils::escapeAttribute(SystemURLs::getRootPath());
         <i class="fa-solid fa-person-half-dress"></i>
       </div>
     </a>
-    <a href="<?= $rootPath ?>/FamilyEditor.php" class="fab-button fab-family">
+    <a href="<?= $rootPath ?>/people/family/new" class="fab-button fab-family">
       <span class="fab-label" id="fab-family-label"></span>
       <div class="fab-icon">
         <i class="fa-solid fa-people-roof"></i>
