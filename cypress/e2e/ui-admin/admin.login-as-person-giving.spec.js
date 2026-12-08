@@ -1,10 +1,12 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl, stripBasePath } from "../../support/urls";
+
 // Giving during Login as Person (RFC 0004 T21): an administrator with Finance sees the
 // member's pledges, and pledges never change, even where Login as Person may change
 // other things.
 const MEMBER = 2; // Mathew Campbell, Campbell family
-const SETTINGS = ["bAllowLoginAsPerson", "bLoginAsPersonCanWrite", "bMemberSignIn", "bPortalShowGiving"];
+const SETTINGS = ["bAllowLoginAsPerson", "bLoginAsPersonCanWrite", "bMemberSignIn", "bPortalShowGiving", "bEnabledFinance"];
 
 const admin = (method, url, body = null, status = 200) => cy.makePrivateAdminAPICall(method, url, body, status);
 const setSetting = (name, value) => admin("POST", `admin/api/system/config/${name}`, { value });
@@ -74,5 +76,30 @@ describe("Login as Person: giving", () => {
             });
             cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
         });
+    });
+
+    it("keeps the household statement for an administrator without Finance", () => {
+        setSetting("bAllowLoginAsPerson", "1");
+        setSetting("bMemberSignIn", "1");
+        setSetting("bPortalShowGiving", "1");
+        setSetting("bEnabledFinance", "0");
+        signInAsAdmin();
+        startLoginAsPerson();
+
+        cy.visit("/portal/giving");
+        cy.get("#login-as-person-banner").should("be.visible");
+        cy.get(".portal-tabs").should("not.exist");
+        cy.get('[data-cy="giving-history"]').should("not.exist");
+        cy.request({ url: `/portal/giving/${new Date().getFullYear()}/statement`, failOnStatusCode: false }).its("status").should("be.oneOf", [403, 404]);
+        cy.get('[data-cy="household-statement"]')
+            .should("have.attr", "href")
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
+            .its("headers.content-type")
+            .should("contain", "application/pdf");
+
+        portalToken().then((token) => {
+            cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
+        });
+        setSetting("bEnabledFinance", "1");
     });
 });
