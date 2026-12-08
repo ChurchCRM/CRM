@@ -14,6 +14,7 @@ describe("Member follows their giving history in the Member Portal", () => {
 
     const loginAs = (personId) => {
         cy.clearCookies();
+        cy.visit("/portal/login");
         cy.signInAsMember(personId);
     };
     const recordPayment = (giver, amount, date = today) =>
