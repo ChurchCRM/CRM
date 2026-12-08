@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "పన్ను మినహాయింపు మొత్తం",
   "This is the household statement. It includes gifts for your family.": "ఇది ఇంటి ప్రకటన. ఇందులో మీ కుటుంబానికి సంబంధించిన బహుమతులు ఉంటాయి.",
   "Total contributions": "మొత్తం విరాళాలు",
-  "Year-end statement": "సంవత్సరాంత ప్రకటన",
   "%d giving statement emailed to the family successfully.": "%d దాన ప్రకటన కుటుంబానికి విజయవంతంగా ఇమెయిల్ చేయబడింది.",
   "%s Giving Statement": "%s దాన ప్రకటన",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "ప్రియమైన %s కుటుంబమా,\n\n%s నుండి మీ %s దాన ప్రకటన ఈ ఇమెయిల్‌కు జతచేయబడింది.\n\nమీకు ఏవైనా ప్రశ్నలు ఉంటే, దయచేసి చర్చి కార్యాలయాన్ని సంప్రదించండి.\n\nమీ ఔదార్యానికి ధన్యవాదాలు.",
@@ -7431,5 +7430,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "%2$s ఆర్థిక సంవత్సరంలో %1$s కోసం మీకు ఇప్పటికే ఒక వాగ్దానం ఉంది. బదులుగా ఆ వాగ్దానాన్ని సవరించండి.",
   "Your pledges: what you plan to give, and what you have given toward it.": "మీ వాగ్దానాలు: మీరు ఇవ్వాలని ప్లాన్ చేసేది, మరియు దాని కోసం మీరు ఇచ్చినది.",
   "{{given}} of {{pledged}} given": "{{pledged}} లో {{given}} ఇవ్వబడింది",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} కోసం {{total}}: {{amount}} యొక్క {{gifts}} బహుమతులు, {{from}} నుండి {{to}} వరకు"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} కోసం {{total}}: {{amount}} యొక్క {{gifts}} బహుమతులు, {{from}} నుండి {{to}} వరకు",
+  "Every gift has a giver.": "ప్రతి బహుమతికి ఒక దాత ఉన్నారు.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d బహుమతులకు దాత లేరు. అవి ప్రకటనలో ఉండలేవు."
 }

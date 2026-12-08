@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Maksust mahaarvatav summa",
   "This is the household statement. It includes gifts for your family.": "See on leibkonna tõend. See sisaldab teie pere annetusi.",
   "Total contributions": "Annetused kokku",
-  "Year-end statement": "Aasta lõpu tõend",
   "%d giving statement emailed to the family successfully.": "%d annetuste tõend saadeti perele e-postiga.",
   "%s Giving Statement": "%s annetuste tõend",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Lugupeetud %s perekond,\n\nSelle kirja manusest leiate oma %s annetuste tõendi koguduselt %s.\n\nKüsimuste korral võtke palun ühendust koguduse kantseleiga.\n\nTäname teid helduse eest.",
@@ -7431,5 +7430,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Teil on juba lubadus %1$s jaoks eelarveaastal %2$s. Muutke hoopis seda lubadust.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Teie lubadused: mida kavatsete anda ja mida olete selle jaoks andnud.",
   "{{given}} of {{pledged}} given": "Antud {{given}} / {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} aasta {{year}} kohta: {{gifts}} kingitust summas {{amount}}, {{from}} kuni {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} aasta {{year}} kohta: {{gifts}} kingitust summas {{amount}}, {{from}} kuni {{to}}",
+  "Every gift has a giver.": "Igal annetusel on annetaja.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d annetusel ei ole annetajat. Neid ei saa tõendile panna."
 }
