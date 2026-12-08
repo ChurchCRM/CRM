@@ -388,7 +388,7 @@ class FinancialService
         return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
     }
 
-    public function recordPledgeOrPayment(object $payment, bool $historical = false): string
+    public function recordPledgeOrPayment(object $payment, bool $historical = false, ?int $batchId = null): string
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
@@ -403,6 +403,8 @@ class FinancialService
             $input->firstInstallment = empty($payment->firstInstallment) ? null : (string) $payment->firstInstallment;
             $input->lastInstallment = empty($payment->lastInstallment) ? null : (string) $payment->lastInstallment;
         }
+
+        $input->importBatchId = $batchId;
 
         return PledgeWriter::forCurrentUser()->create($input, historical: $historical);
     }
@@ -436,6 +438,7 @@ class FinancialService
             $input = PledgeGroupInput::fromPayload($payment);
             // A pledge with a period but no per-installment amounts (an imported one) keeps its period.
             $existing = $rows->getFirst();
+            $input->importBatchId = $existing?->getImportBatchId();
             if ($existing !== null && $input->firstInstallment === null && $input->type === Pledge::TYPE_PLEDGE
                 && $existing->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $existing->getInstallmentAmount() === null) {
                 $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');
