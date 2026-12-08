@@ -29,7 +29,7 @@ describe("Giving statements", () => {
         cy.location("pathname").should("include", "/finance/reports/year-end");
     });
 
-    it("treasurer previews the families and total in a popup, then gets the download links", () => {
+    it("treasurer previews the statement count and total in a popup, then gets the download links", () => {
         cy.visit(statementsPath);
         cy.get("#DateStart").invoke("val", "2018-01-01");
         cy.get("#DateEnd").invoke("val", "2018-12-31");
@@ -37,7 +37,7 @@ describe("Giving statements", () => {
 
         cy.get("#givingPreviewModal").should("be.visible");
         cy.location("search").should("not.include", "preview=1");
-        cy.get("#modalFamilies")
+        cy.get("#modalStatements")
             .invoke("text")
             .then((text) => expect(Number(text)).to.be.greaterThan(0));
         cy.get("#modalTotal").should("not.be.empty");
@@ -79,13 +79,13 @@ describe("Giving statements", () => {
             body: body.toString(),
         }).then((response) => {
             expect(response.status).to.eq(200);
-            expect(response.body.families).to.be.greaterThan(0);
+            expect(response.body.statements).to.be.greaterThan(0);
         });
     });
 
     it("the preview URL still renders the summary on the page", () => {
         cy.visit(`${statementsPath}?preview=1&${seedYear}`);
-        cy.get("#previewFamilies")
+        cy.get("#previewStatements")
             .invoke("text")
             .then((text) => expect(Number(text)).to.be.greaterThan(0));
         cy.get("#downloadPdf").should("have.attr", "href").and("include", "/giving-statements/download");

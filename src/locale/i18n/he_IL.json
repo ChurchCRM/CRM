@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "סכום הניתן לניכוי מס",
   "This is the household statement. It includes gifts for your family.": "זה דוח משק הבית. הוא כולל מתנות של המשפחה שלכם.",
   "Total contributions": "סך התרומות",
-  "Year-end statement": "דוח סוף שנה",
   "%d giving statement emailed to the family successfully.": "דוח תרומות %d נשלח בדוא״ל למשפחה בהצלחה.",
   "%s Giving Statement": "דוח תרומות %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "משפחת %s היקרה,\n\nמצורף לדוא״ל זה דוח התרומות %s שלכם מאת %s.\n\nלשאלות, פנו למשרד הקהילה.\n\nתודה על נדיבותכם.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "כבר יש לכם התחייבות עבור %1$s בשנת הכספים %2$s. ערכו את ההתחייבות הזו במקום זאת.",
   "Your pledges: what you plan to give, and what you have given toward it.": "ההתחייבויות שלכם: מה אתם מתכננים לתת, ומה נתתם עבורן.",
   "{{given}} of {{pledged}} given": "ניתן {{given}} מתוך {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} עבור {{year}}: {{gifts}} מתנות בסך {{amount}}, מ-{{from}} עד {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} עבור {{year}}: {{gifts}} מתנות בסך {{amount}}, מ-{{from}} עד {{to}}",
+  "Every gift has a giver.": "לכל מתנה יש נותן.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d מתנות ללא נותן. אי אפשר לכלול אותן בדוח.",
+  "Create, edit, and remove places used by the church.": "צרו, ערכו והסירו מקומות שהכנסייה משתמשת בהם.",
+  "Gifts recorded as yours.": "מתנות שנרשמו כשלכם.",
+  "Gifts recorded for your household, with who gave each.": "מתנות שנרשמו עבור משק הבית שלכם, עם ציון מי נתן כל אחת.",
+  "Giving summary (not a tax statement)": "סיכום נתינה (אינו דוח מס)",
+  "Household statement": "דוח משק בית",
+  "Manage places": "ניהול מקומות",
+  "My gifts": "המתנות שלי",
+  "Places": "מקומות",
+  "Save role": "שמירת תפקיד",
+  "The Manage places role was added to your ChurchCRM account.": "התפקיד ניהול מקומות נוסף לחשבון ChurchCRM שלכם.",
+  "The Manage places role was removed from your ChurchCRM account.": "התפקיד ניהול מקומות הוסר מחשבון ChurchCRM שלכם.",
+  "Your Manage places role changed": "התפקיד שלכם ניהול מקומות השתנה"
 }
