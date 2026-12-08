@@ -185,17 +185,23 @@ Without the verifier, a code caught by another app registered for the same custo
 | `dev_Secret` | hash of a per-device secret, used to update or remove the registration |
 | `dev_per_ID` | nullable. Set only while that person is signed in on the device. |
 | `dev_SessionVersion` | the person's session version (member sign-in design §5) when the link was made |
+| `dev_LinkExpires` | when the linked portal session's idle time runs out. Every portal request in that session moves it forward. |
 | `dev_Created`, `dev_LastSeen` | timestamps |
 
 **Endpoints.**
 - `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
-- The portal links `dev_per_ID` and `dev_SessionVersion` at the end of §3.5 and clears them at sign-out.
+- The portal links `dev_per_ID`, `dev_SessionVersion` and `dev_LinkExpires` at the end of §3.5, and stores `dev_ID` in that portal session. `PortalSessionMiddleware` moves `dev_LinkExpires` forward on each request in the session. Sign-out clears all three.
 - `GET /api/public/app/notifications/{id}` returns a notification's title and text to the device it was sent to (see **Fetching the text**).
 
-**Revocation.** The portal notices a revoked session only on the member's next request (member sign-in design §5), and the app may send none for days. Two rules keep personal pushes from outliving a session:
+**Revocation.** The portal notices a revoked session only on the member's next request (member sign-in design §5), and the app may send none for days. Two rules keep personal pushes and their text from outliving a session:
 - **Cleared when revoked.** Disable sign-in, Sign out everywhere, and removing the person's remembered devices clear `dev_per_ID` on all of that person's devices in the same transaction. Turning member sign-in off clears every personal link.
-- **Checked before each send.** Before a personal push, the sender reloads the person and their sign-in row and applies the same checks `PortalSessionMiddleware` applies on a request: the blocks and member rule in §4 of the member sign-in design, and a session version equal to `dev_SessionVersion`. If any check fails, it clears the link and sends no push. The email still goes.
+- **Checked before each send and each fetch.** One check decides whether a personal link is live. It reloads the person and their sign-in row and applies what `PortalSessionMiddleware` applies on a request:
+  - the blocks and member rule in §4 of the member sign-in design, which cover a deactivated family;
+  - a session version equal to `dev_SessionVersion`;
+  - a `dev_LinkExpires` still in the future, so the session's idle time hasn't run out.
+
+  The sender runs this check before each personal push, and the server runs it again when the device fetches the text (**Fetching the text**). If it fails at either point, the server clears the link and sends no push or no text. The email still goes. A member who leaves the app unused past the portal's idle limit gets personal notices by email only until they sign in again.
 
 **Sending.**
 - An **Announcements** section on the Mobile App page sends church-wide notices. Who may send is decided in Question 3 of §7.
@@ -209,7 +215,7 @@ Without the verifier, a code caught by another app registered for the same custo
 **Fetching the text.** Only the device a notification was sent to can read it.
 - The device secret from `POST /api/public/app/devices` is the credential. The device creates its registration directly with the church server, so the relay never sees the secret. The app keeps it in the iOS Keychain, in an access group shared with the Notification Service Extension, or in Android's encrypted storage.
 - The fetch sends `Authorization: Bearer <device secret>`. The server hashes it and serves the text only when it matches `dev_Secret` of the device the notification was addressed to.
-- For a personal notice, the server also requires that device's `dev_per_ID` to still name the recipient, so a link cleared by **Revocation** stops the text too.
+- For a personal notice, the server also requires that device's `dev_per_ID` to still name the recipient, and the link to pass the live-link check in **Revocation** at fetch time. A notice sent before the member lost portal access returns nothing after.
 - Notification IDs are random, not sequential. A wrong or missing secret, an unknown ID and a notice for another device all get the same `404`. A notification ID with the church URL, which is all the relay holds, reads nothing.
 
 ### 3.7 Give
@@ -312,7 +318,7 @@ The push relay (§3.6) is a third piece. If the project runs it, it gets a small
 - **Device registry.**
   - Registrations need a per-device secret to change.
   - Registering is rate-limited.
-  - A person link exists only while that person is signed in. Revoking the person's sessions clears it, and every personal send rechecks it (§3.6).
+  - A person link exists only while that person is signed in, and lapses with the portal session's idle time. Revoking the person's sessions clears it, and every personal send and text fetch rechecks it (§3.6).
   - Notification text is served only to the device it was sent to, authorized by that device's secret (§3.6).
   - Invalid tokens reported by APNs or FCM are deleted.
 - **Relay.** It carries no message text (§3.6). An install key can only reach its own tokens. Rate limits cap the damage of a stolen install key.
