@@ -5404,7 +5404,6 @@
   "Tax-deductible amount": "Сумма, подлежащая налоговому вычету",
   "This is the household statement. It includes gifts for your family.": "Это семейная выписка. Она включает пожертвования для вашей семьи.",
   "Total contributions": "Общие пожертвования",
-  "Year-end statement": "Годовая выписка",
   "%d giving statement emailed to the family successfully.": "%d выписка о пожертвованиях успешно отправлена семье по электронной почте.",
   "%s Giving Statement": "Выписка о пожертвованиях %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Дорогая семья %s,\n\nВо вложении к этому письму ваша выписка о пожертвованиях %s за %s.\n\nЕсли у вас есть вопросы, свяжитесь с церковным офисом.\n\nСпасибо за вашу щедрость.",

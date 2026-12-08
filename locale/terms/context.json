@@ -60,6 +60,12 @@
   "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports.": [
     "src/finance/views/reports/giving-by-person.php:46"
   ],
+  "Gifts recorded as yours.": [
+    "src/Include/themes/default/templates/giving/history.html.twig:29"
+  ],
+  "Gifts recorded for your household, with who gave each.": [
+    "src/Include/themes/default/templates/giving/history.html.twig:27"
+  ],
   "Given": [
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
     "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
@@ -87,13 +93,19 @@
   "Giving is not available in the Member Portal.": [
     "src/api/routes/portal/portal-giving.php:193"
   ],
+  "Giving summary (not a tax statement)": [
+    "src/portal/routes/giving.php:238"
+  ],
   "Hide gifts": [
     "webpack/portal/portal-giving.ts:382"
   ],
   "History": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:20",
     "src/ChurchCRM/Portal/PortalNav.php:16",
-    "src/ChurchCRM/Service/AttendanceService.php:154",
-    "src/ChurchCRM/Service/DemoDataService.php:1565"
+    "src/ChurchCRM/Service/AttendanceService.php:154"
+  ],
+  "Household statement": [
+    "src/Include/themes/default/templates/giving/history.html.twig:91"
   ],
   "Moved to the giver's new family": [
     "src/ChurchCRM/view/FinanceHistoryPresenter.php:51"
@@ -101,9 +113,12 @@
   "Moved with a family merge": [
     "src/ChurchCRM/view/FinanceHistoryPresenter.php:50"
   ],
+  "My gifts": [
+    "src/Include/themes/default/templates/giving/history.html.twig:97"
+  ],
   "My Pledges": [
     "src/Include/themes/default/templates/giving/index.html.twig:19",
-    "src/portal/routes/giving.php:82"
+    "src/portal/routes/giving.php:85"
   ],
   "No family": [
     "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:326",

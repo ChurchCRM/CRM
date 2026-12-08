@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:44+0000\n"
+"POT-Creation-Date: 2026-12-08 01:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8442,6 +8442,12 @@ msgstr ""
 msgid "Gifts moved"
 msgstr ""
 
+msgid "Gifts recorded as yours."
+msgstr ""
+
+msgid "Gifts recorded for your household, with who gave each."
+msgstr ""
+
 msgid "Girls"
 msgstr ""
 
@@ -8535,6 +8541,9 @@ msgid "Giving statement email failed to send. Please check your email server set
 msgstr ""
 
 msgid "Giving statement — not an official donation receipt"
+msgstr ""
+
+msgid "Giving summary (not a tax statement)"
 msgstr ""
 
 msgid "Giving, pledges, deposits and statements."
@@ -9087,6 +9096,9 @@ msgid "Household"
 msgstr ""
 
 msgid "Household YTD Paid"
+msgstr ""
+
+msgid "Household statement"
 msgstr ""
 
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
@@ -11651,6 +11663,9 @@ msgid "My Pledges"
 msgstr ""
 
 msgid "My Teams"
+msgstr ""
+
+msgid "My gifts"
 msgstr ""
 
 msgid "My ministries and teams"
@@ -21604,9 +21619,6 @@ msgid "Year, month, day (YYYY-MM-DD)"
 msgstr ""
 
 msgid "Year-End Giving"
-msgstr ""
-
-msgid "Year-end statement"
 msgstr ""
 
 msgid "Yearly"
