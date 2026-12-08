@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -138,6 +139,7 @@ class GivingStatementService
      * family's own gifts go. A person with no family always gets their own statement; a deceased
      * one's is addressed to no one. Callers authorize: the Finance routes sit behind
      * FinanceRoleAuthMiddleware and the Member Portal only asks for the signed-in member's own scope.
+     * A `personId` in the criteria adds that person's gifts in any family to the families' gifts.
      *
      * @return array<string, Pledge[]>
      */
@@ -188,16 +190,26 @@ class GivingStatementService
     private static function paymentQuery(array $criteria): PledgeQuery
     {
         $byDeposit = $criteria['depositId'] > 0;
+        $personId = (int) ($criteria['personId'] ?? 0);
         $query = PledgeQuery::create()->filterForTaxReport(
             $byDeposit ? '' : $criteria['dateStart'],
             $byDeposit ? '' : $criteria['dateEnd'],
             $criteria['fundIds'],
-            $criteria['familyIds'],
+            $personId > 0 ? [] : $criteria['familyIds'],
             $criteria['classificationIds'],
             $criteria['byDepositDate']
         );
         if ($byDeposit) {
             $query->filterByDepId($criteria['depositId']);
+        }
+        if ($personId > 0) {
+            $query->condition('givenBy', PledgeTableMap::COL_PLG_PERID . ' = ?', $personId);
+            if ($criteria['familyIds'] === []) {
+                $query->where(['givenBy']);
+            } else {
+                $query->condition('family', PledgeTableMap::COL_PLG_FAMID . ' IN ?', $criteria['familyIds'])
+                    ->where(['givenBy', 'family'], Criteria::LOGICAL_OR);
+            }
         }
 
         return $query;

@@ -478,7 +478,11 @@ final class PortalPledgeService
         $existing = $query->lockForUpdate()->findOne($con);
         if ($existing !== null) {
             throw new PortalSelfServiceException(
-                sprintf(gettext('You already have a pledge for %s this year. Edit that pledge instead.'), (string) $existing->getDonationFund()?->getName()),
+                sprintf(
+                    gettext('You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.'),
+                    (string) $existing->getDonationFund()?->getName(),
+                    self::fiscalYear((int) $plan['fyId'])['label']
+                ),
                 [],
                 409
             );

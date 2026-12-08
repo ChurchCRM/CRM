@@ -342,7 +342,7 @@ class CustomFieldUtils
             case 8:
                 if (strlen($data) !== 0) {
                     if ($aLocaleInfo['thousands_sep']) {
-                        $data = preg_replace('/' . $aLocaleInfo['thousands_sep'] . '/i', '', $data);
+                        $data = str_replace($aLocaleInfo['thousands_sep'], '', $data);
                     }
                     if (!is_numeric($data)) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
