@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Adva {{given}} / {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} a(z) {{year}} évre: {{gifts}} ajándék {{amount}} összegben, {{from}} és {{to}} között",
   "Every gift has a giver.": "Minden adománynak van adományozója.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d adománynak nincs adományozója. Ezek nem kerülhetnek igazolásra."
+  "%d gifts have no giver. They cannot be on a statement.": "%d adománynak nincs adományozója. Ezek nem kerülhetnek igazolásra.",
+  "Create, edit, and remove places used by the church.": "Hozza létre, szerkessze és távolítsa el a gyülekezet által használt helyeket.",
+  "Gifts recorded as yours.": "Az Önként rögzített adományok.",
+  "Gifts recorded for your household, with who gave each.": "Az Ön háztartása számára rögzített adományok, azzal együtt, hogy ki adta az egyes adományokat.",
+  "Giving summary (not a tax statement)": "Adományozási összesítő (nem adóigazolás)",
+  "Household statement": "Háztartási kimutatás",
+  "Manage places": "Helyek kezelése",
+  "My gifts": "Az én adományaim",
+  "Places": "Helyek",
+  "Save role": "Szerepkör mentése",
+  "The Manage places role was added to your ChurchCRM account.": "A Helyek kezelése szerepkör hozzáadásra került az Ön ChurchCRM-fiókjához.",
+  "The Manage places role was removed from your ChurchCRM account.": "A Helyek kezelése szerepkör eltávolításra került az Ön ChurchCRM-fiókjából.",
+  "Your Manage places role changed": "Az Ön Helyek kezelése szerepköre megváltozott"
 }

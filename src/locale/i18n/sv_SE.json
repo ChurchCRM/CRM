@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Givet {{given}} av {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} för {{year}}: {{gifts}} gåvor på {{amount}}, {{from}} till {{to}}",
   "Every gift has a giver.": "Varje gåva har en givare.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d gåvor saknar givare. De kan inte stå på ett intyg."
+  "%d gifts have no giver. They cannot be on a statement.": "%d gåvor saknar givare. De kan inte stå på ett intyg.",
+  "Create, edit, and remove places used by the church.": "Skapa, redigera och ta bort platser som används av församlingen.",
+  "Gifts recorded as yours.": "Gåvor som registrerats som dina.",
+  "Gifts recorded for your household, with who gave each.": "Gåvor som registrerats för ditt hushåll, med vem som gav var och en.",
+  "Giving summary (not a tax statement)": "Gåvosammanfattning (inte ett skatteutdrag)",
+  "Household statement": "Hushållsutdrag",
+  "Manage places": "Hantera platser",
+  "My gifts": "Mina gåvor",
+  "Places": "Platser",
+  "Save role": "Spara roll",
+  "The Manage places role was added to your ChurchCRM account.": "Rollen Hantera platser har lagts till i ditt ChurchCRM-konto.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rollen Hantera platser har tagits bort från ditt ChurchCRM-konto.",
+  "Your Manage places role changed": "Din roll Hantera platser har ändrats"
 }

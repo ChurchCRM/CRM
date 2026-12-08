@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Annettu {{given}} / {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} vuodelle {{year}}: {{gifts}} lahjaa, {{amount}}, {{from}}–{{to}}",
   "Every gift has a giver.": "Jokaisella lahjoituksella on antaja.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d lahjoituksella ei ole antajaa. Niitä ei voi laittaa todistukseen."
+  "%d gifts have no giver. They cannot be on a statement.": "%d lahjoituksella ei ole antajaa. Niitä ei voi laittaa todistukseen.",
+  "Create, edit, and remove places used by the church.": "Luo, muokkaa ja poista seurakunnan käyttämiä paikkoja.",
+  "Gifts recorded as yours.": "Omiksesi kirjatut lahjat.",
+  "Gifts recorded for your household, with who gave each.": "Kotitaloudellesi kirjatut lahjat sekä kuka kunkin antoi.",
+  "Giving summary (not a tax statement)": "Antamisen yhteenveto (ei veroilmoitus)",
+  "Household statement": "Kotitalouden tiliote",
+  "Manage places": "Hallinnoi paikkoja",
+  "My gifts": "Omat lahjani",
+  "Places": "Paikat",
+  "Save role": "Tallenna rooli",
+  "The Manage places role was added to your ChurchCRM account.": "Rooli Hallinnoi paikkoja lisättiin ChurchCRM-tilillesi.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rooli Hallinnoi paikkoja poistettiin ChurchCRM-tililtäsi.",
+  "Your Manage places role changed": "Roolisi Hallinnoi paikkoja muuttui"
 }

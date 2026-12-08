@@ -7502,5 +7502,17 @@
   "{{given}} of {{pledged}} given": "Dané {{given}} z {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} za {{year}}: {{gifts}} darov v hodnote {{amount}}, {{from}} až {{to}}",
   "Every gift has a giver.": "Každý dar má darcu.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d darov nemá darcu. Nemôžu byť na výpise."
+  "%d gifts have no giver. They cannot be on a statement.": "%d darov nemá darcu. Nemôžu byť na výpise.",
+  "Create, edit, and remove places used by the church.": "Vytvárajte, upravujte a odstraňujte miesta používané cirkvou.",
+  "Gifts recorded as yours.": "Dary zaznamenané ako vaše.",
+  "Gifts recorded for your household, with who gave each.": "Dary zaznamenané za vašu domácnosť s uvedením, kto každý dar dal.",
+  "Giving summary (not a tax statement)": "Súhrn darov (nie je to daňový výkaz)",
+  "Household statement": "Výkaz domácnosti",
+  "Manage places": "Spravovať miesta",
+  "My gifts": "Moje dary",
+  "Places": "Miesta",
+  "Save role": "Uložiť rolu",
+  "The Manage places role was added to your ChurchCRM account.": "Rola Spravovať miesta bola pridaná k vášmu účtu ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rola Spravovať miesta bola odobratá z vášho účtu ChurchCRM.",
+  "Your Manage places role changed": "Vaša rola Spravovať miesta sa zmenila"
 }

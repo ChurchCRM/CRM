@@ -7397,5 +7397,17 @@
   "{{given}} of {{pledged}} given": "已奉獻 {{pledged}} 中的 {{given}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} 年的 {{total}}：{{gifts}} 份 {{amount}} 的禮物，從 {{from}} 到 {{to}}",
   "Every gift has a giver.": "每筆奉獻都有奉獻人。",
-  "%d gifts have no giver. They cannot be on a statement.": "%d 筆奉獻沒有奉獻人，無法列入證明。"
+  "%d gifts have no giver. They cannot be on a statement.": "%d 筆奉獻沒有奉獻人，無法列入證明。",
+  "Create, edit, and remove places used by the church.": "建立、編輯和刪除教會使用的場所。",
+  "Gifts recorded as yours.": "記錄為屬於您的奉獻。",
+  "Gifts recorded for your household, with who gave each.": "為您家庭記錄的奉獻，並註明每筆由誰奉獻。",
+  "Giving summary (not a tax statement)": "奉獻摘要（不是稅務報表）",
+  "Household statement": "家庭報表",
+  "Manage places": "管理場所",
+  "My gifts": "我的奉獻",
+  "Places": "場所",
+  "Save role": "儲存角色",
+  "The Manage places role was added to your ChurchCRM account.": "「管理場所」角色已新增至您的 ChurchCRM 帳戶。",
+  "The Manage places role was removed from your ChurchCRM account.": "「管理場所」角色已從您的 ChurchCRM 帳戶中刪除。",
+  "Your Manage places role changed": "您的「管理場所」角色已更改"
 }

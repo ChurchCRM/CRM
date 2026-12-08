@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Gitt {{given}} av {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} for {{year}}: {{gifts}} gaver på {{amount}}, {{from}} til {{to}}",
   "Every gift has a giver.": "Hver gave har en giver.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d gaver har ingen giver. De kan ikke stå på en oppgave."
+  "%d gifts have no giver. They cannot be on a statement.": "%d gaver har ingen giver. De kan ikke stå på en oppgave.",
+  "Create, edit, and remove places used by the church.": "Opprett, rediger og fjern steder som menigheten bruker.",
+  "Gifts recorded as yours.": "Gaver registrert som dine.",
+  "Gifts recorded for your household, with who gave each.": "Gaver registrert for husstanden din, med hvem som ga hver enkelt.",
+  "Giving summary (not a tax statement)": "Gavesammendrag (ikke en skatteoppgave)",
+  "Household statement": "Husstandsoppgave",
+  "Manage places": "Administrer steder",
+  "My gifts": "Mine gaver",
+  "Places": "Steder",
+  "Save role": "Lagre rolle",
+  "The Manage places role was added to your ChurchCRM account.": "Rollen Administrer steder ble lagt til ChurchCRM-kontoen din.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rollen Administrer steder ble fjernet fra ChurchCRM-kontoen din.",
+  "Your Manage places role changed": "Rollen din Administrer steder har endret seg"
 }

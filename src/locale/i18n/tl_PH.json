@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "{{given}} ng {{pledged}} ang ibinigay",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} para sa {{year}}: {{gifts}} regalo ng {{amount}}, {{from}} hanggang {{to}}",
   "Every gift has a giver.": "Bawat regalo ay may nagbigay.",
-  "%d gifts have no giver. They cannot be on a statement.": "May %d regalong walang nagbigay. Hindi sila mailalagay sa pahayag."
+  "%d gifts have no giver. They cannot be on a statement.": "May %d regalong walang nagbigay. Hindi sila mailalagay sa pahayag.",
+  "Create, edit, and remove places used by the church.": "Gumawa, mag-edit, at mag-alis ng mga lugar na ginagamit ng simbahan.",
+  "Gifts recorded as yours.": "Mga kaloob na naitala bilang sa iyo.",
+  "Gifts recorded for your household, with who gave each.": "Mga kaloob na naitala para sa iyong sambahayan, kasama kung sino ang nagbigay ng bawat isa.",
+  "Giving summary (not a tax statement)": "Buod ng pagbibigay (hindi isang tax statement)",
+  "Household statement": "Statement ng sambahayan",
+  "Manage places": "Pamahalaan ang mga lugar",
+  "My gifts": "Aking mga kaloob",
+  "Places": "Mga lugar",
+  "Save role": "I-save ang tungkulin",
+  "The Manage places role was added to your ChurchCRM account.": "Idinagdag ang tungkuling Pamahalaan ang mga lugar sa iyong ChurchCRM account.",
+  "The Manage places role was removed from your ChurchCRM account.": "Inalis ang tungkuling Pamahalaan ang mga lugar sa iyong ChurchCRM account.",
+  "Your Manage places role changed": "Nagbago ang iyong tungkuling Pamahalaan ang mga lugar"
 }

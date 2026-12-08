@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Imetolewa {{given}} kati ya {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} kwa {{year}}: zawadi {{gifts}} za {{amount}}, {{from}} hadi {{to}}",
   "Every gift has a giver.": "Kila zawadi ina mtoaji.",
-  "%d gifts have no giver. They cannot be on a statement.": "Zawadi %d hazina mtoaji. Haziwezi kuwa kwenye taarifa."
+  "%d gifts have no giver. They cannot be on a statement.": "Zawadi %d hazina mtoaji. Haziwezi kuwa kwenye taarifa.",
+  "Create, edit, and remove places used by the church.": "Unda, hariri, na uondoe maeneo yanayotumiwa na kanisa.",
+  "Gifts recorded as yours.": "Zawadi zilizorekodiwa kama zako.",
+  "Gifts recorded for your household, with who gave each.": "Zawadi zilizorekodiwa kwa kaya yako, pamoja na nani alitoa kila moja.",
+  "Giving summary (not a tax statement)": "Muhtasari wa utoaji (si taarifa ya kodi)",
+  "Household statement": "Taarifa ya kaya",
+  "Manage places": "Dhibiti maeneo",
+  "My gifts": "Zawadi zangu",
+  "Places": "Maeneo",
+  "Save role": "Hifadhi jukumu",
+  "The Manage places role was added to your ChurchCRM account.": "Jukumu la Dhibiti maeneo limeongezwa kwenye akaunti yako ya ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Jukumu la Dhibiti maeneo limeondolewa kwenye akaunti yako ya ChurchCRM.",
+  "Your Manage places role changed": "Jukumu lako la Dhibiti maeneo limebadilika"
 }

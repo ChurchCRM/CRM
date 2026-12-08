@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "{{pledged}} ൽ {{given}} നൽകി",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} നായി {{total}}: {{amount}} ന്റെ {{gifts}} സംഭാവനകൾ, {{from}} മുതൽ {{to}} വരെ",
   "Every gift has a giver.": "എല്ലാ ദാനത്തിനും ഒരു ദാതാവുണ്ട്.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d ദാനങ്ങൾക്ക് ദാതാവില്ല. അവ ഒരു പ്രസ്താവനയിൽ ഉൾപ്പെടുത്താനാവില്ല."
+  "%d gifts have no giver. They cannot be on a statement.": "%d ദാനങ്ങൾക്ക് ദാതാവില്ല. അവ ഒരു പ്രസ്താവനയിൽ ഉൾപ്പെടുത്താനാവില്ല.",
+  "Create, edit, and remove places used by the church.": "പള്ളി ഉപയോഗിക്കുന്ന സ്ഥലങ്ങൾ സൃഷ്ടിക്കുക, എഡിറ്റ് ചെയ്യുക, നീക്കം ചെയ്യുക.",
+  "Gifts recorded as yours.": "നിങ്ങളുടേതായി രേഖപ്പെടുത്തിയ ദാനങ്ങൾ.",
+  "Gifts recorded for your household, with who gave each.": "ഓരോന്നും ആരാണ് നൽകിയതെന്നതുൾപ്പെടെ, നിങ്ങളുടെ ഗൃഹത്തിനായി രേഖപ്പെടുത്തിയ ദാനങ്ങൾ.",
+  "Giving summary (not a tax statement)": "ദാന സംഗ്രഹം (ഒരു നികുതി സ്റ്റേറ്റ്മെന്റല്ല)",
+  "Household statement": "ഗൃഹ സ്റ്റേറ്റ്മെന്റ്",
+  "Manage places": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക",
+  "My gifts": "എന്റെ ദാനങ്ങൾ",
+  "Places": "സ്ഥലങ്ങൾ",
+  "Save role": "റോൾ സംരക്ഷിക്കുക",
+  "The Manage places role was added to your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ ചേർത്തു.",
+  "The Manage places role was removed from your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ നിന്ന് നീക്കം ചെയ്തു.",
+  "Your Manage places role changed": "നിങ്ങളുടെ സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ മാറി"
 }
