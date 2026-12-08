@@ -1707,6 +1707,12 @@ CREATE TABLE `role_audit_rau` (
   PRIMARY KEY (`rau_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+INSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)
+VALUES ('places-manager', 'Manage places', 'builtin');
+
+INSERT INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`)
+SELECT `rol_ID`, 'places.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'places-manager';
+
 CREATE TABLE `finance_audit_faud` (
   `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `faud_Date`       datetime            NOT NULL,

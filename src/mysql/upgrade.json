@@ -178,6 +178,7 @@
       "/mysql/upgrade/7.9.0-giving-anonymous-normalize.sql",
       "/mysql/upgrade/7.9.0-finance-audit.sql",
       "/mysql/upgrade/7.9.0-places.sql",
+      "/mysql/upgrade/7.9.0-places-role.sql",
       "/mysql/upgrade/7.9.0-report-presets.sql",
       "/mysql/upgrade/7.9.0-giving-person-attribution.sql",
       "/mysql/upgrade/7.9.0-first-walk.sql",
