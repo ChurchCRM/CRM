@@ -739,7 +739,7 @@ describe('02 - Demo Data Import', () => {
             cy.get('#portal-family-members').should('contain.text', 'Thomas Hernandez');
 
             cy.visit('/portal/giving');
-            cy.get('#year').invoke('val').then((year) => {
+            cy.get('#history-year option:selected').invoke('val').then((year) => {
                 cy.request({ url: '/portal/giving/statement', qs: { year }, encoding: 'binary' }).then(({ body, headers }) => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);

@@ -344,12 +344,6 @@ final class PledgeWriter
     }
 
     /**
-     * An edit that does not say who gave keeps the person, so fixing a check
-     * number never turns a person's gift into a family or anonymous one.
-     *
-     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
-     */
-    /**
      * An edit that names the person a group is already credited to keeps the
      * family the gift was recorded in, even after the person moved: only the
      * family-change move takes this year's gifts to the new family.
@@ -365,6 +359,12 @@ final class PledgeWriter
         }
     }
 
+    /**
+     * An edit that does not say who gave keeps the person, so fixing a check
+     * number never turns a person's gift into a family or anonymous one.
+     *
+     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
+     */
     private function keepDonor(PledgeGroupInput $input, Pledge $current): void
     {
         $input->personId = $current->getPerId() === null ? null : (int) $current->getPerId();
