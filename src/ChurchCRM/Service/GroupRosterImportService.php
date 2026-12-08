@@ -94,7 +94,7 @@ final class GroupRosterImportService
         ];
     }
 
-    public function execute(array $plan): array
+    public function execute(array $plan, int $batchId): array
     {
         $summary = GroupImportService::summary($plan);
         foreach ($plan['rows'] as $line => [$key]) {
@@ -102,7 +102,7 @@ final class GroupRosterImportService
                 continue;
             }
             $entry = $plan['entries'][$line];
-            $added = $this->groups->add($plan['groups'][$key], $entry['personId'], $entry['role'], $summary);
+            $added = $this->groups->add($plan['groups'][$key], $entry['personId'], $entry['role'], $summary, $batchId);
             if ($added !== isset($plan['additions'][$line][$key])) {
                 throw new DomainException(gettext('Review the group import preview before importing.'));
             }
