@@ -1047,12 +1047,20 @@ require_once __DIR__ . '/Include/Header.php';
     <?php } ?>
 
     <!-- Card 2: Address -->
-    <?php if (!SystemConfig::getBooleanValue('bHidePersonAddress') && $iFamily === 0) { /* Only show address for unaffiliated persons - General Settings */ ?>
-        <div class="card clearfix">
+    <?php
+    // A family member uses the family's address. One who kept their own address from before
+    // joining is mailed there, so staff always see it to correct or clear it; bHidePersonAddress
+    // covers only people without a family.
+    $bOwnAddressInFamily = $iFamily !== 0 && trim((string) $sAddress1) !== '';
+    if ($bOwnAddressInFamily || ($iFamily === 0 && !SystemConfig::getBooleanValue('bHidePersonAddress'))) { ?>
+        <div class="card clearfix" id="person-editor-address-card">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title"><?= gettext('Address') ?></h3>
             </div>
             <div class="card-body">
+                <?php if ($bOwnAddressInFamily) { ?>
+                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.") ?></p>
+                <?php } ?>
                 <div class="row">
                     <div class="mb-3 col-12 col-md-6">
                         <label for="Address1">
