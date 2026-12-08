@@ -26,12 +26,12 @@ describe("Avatar Click Behavior", () => {
   // the seeded photo family (42) and photo people — entered in 2021/2025 —
   // no longer appear there. The Dashboard and Lightbox styling tests
   // therefore create a family with a member today, the way a user gets a
-  // photo into Latest, and upload a photo to each.
+  // photo into Latest, and upload a photo to each, plus a family without a
+  // photo for the initials avatar.
   const createdFamilyIds = [];
+  const initialsFamilyName = "AvatarInitials" + Cypress._.random(0, 1e6);
 
-  before(() => {
-    cy.setupStandardSession();
-    const familyName = "AvatarLatest" + Cypress._.random(0, 1e6);
+  const createFamily = (familyName) => {
     cy.visit("/FamilyEditor.php");
     cy.contains("Family Info");
     cy.get("#FamilyName").type(familyName);
@@ -39,9 +39,17 @@ describe("Avatar Click Behavior", () => {
     cy.get('select[name="Classification1"]').select("1", { force: true });
     cy.get('button[name="FamilySubmit"]').click();
     cy.location("pathname").should("include", "/people/family/");
-    cy.location("pathname").then((pathname) => {
+    return cy.location("pathname").then((pathname) => {
       const familyId = Number(pathname.split("/").pop());
       createdFamilyIds.push(familyId);
+      return familyId;
+    });
+  };
+
+  before(() => {
+    cy.setupStandardSession();
+    createFamily(initialsFamilyName);
+    createFamily("AvatarLatest" + Cypress._.random(0, 1e6)).then((familyId) => {
       cy.wrap(buildBlankPng(200, 300)).then((imgBase64) => {
         cy.request("POST", `/api/family/${familyId}/photo`, { imgBase64 });
       });
@@ -111,11 +119,11 @@ describe("Avatar Click Behavior", () => {
 
     it("initials avatar is NOT clickable", () => {
       cy.visit("people/dashboard");
-      cy.get("#latestFamiliesDashboardItem tbody tr", { timeout: 10000 })
-        .should("have.length.at.least", 1);
+      cy.contains("#latestFamiliesDashboardItem tbody tr", initialsFamilyName, { timeout: 10000 }).as("initialsRow");
+      cy.get("@initialsRow").find(".view-family-photo").should("not.exist");
 
       // Initials are rendered as <span> elements without click classes
-      cy.get("#latestFamiliesDashboardItem .avatar-title").first().click({ force: true });
+      cy.get("@initialsRow").find(".avatar-title").click({ force: true });
 
       // No lightbox should appear
       cy.get("#photo-lightbox").should("not.exist");
