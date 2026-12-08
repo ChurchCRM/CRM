@@ -135,7 +135,6 @@ window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
 let groupSelectionModalCount = 0;
 
 Object.assign(window.CRM.groups, {
-
   selectTypes: {
     Group: 1,
     Role: 2,
@@ -427,9 +426,7 @@ Object.assign(window.CRM.groups, {
 
     bsModal.show();
   },
-
 });
-
 
 window.CRM.system = {
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {

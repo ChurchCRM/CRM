@@ -1,6 +1,4 @@
-
 import { escapeAttribute, escapeHtml } from "../utils/escape-html";
-
 
 /**
  * Build the canonical Tabler row-action dropdown (U1/#9820).
@@ -76,7 +74,6 @@ export function buildActionMenu(
     "</div></div>"
   );
 }
-
 
 /**
  * Fill in missing escaping and action-menu helpers for shared volunteer components (#9868).
