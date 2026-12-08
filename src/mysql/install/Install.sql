@@ -230,7 +230,8 @@ INSERT INTO `calendars` (`calendar_id`,`name`,`accesstoken`,`foregroundColor`,`b
 -- the code default of `aPortalCalendars` — an empty list, i.e. nothing is
 -- shared with members until an administrator says so.
 INSERT INTO `config_cfg` (`cfg_name`,`cfg_value`) VALUES
- ('aPortalCalendars','[{"type":"calendar","id":1}]');
+ ('aPortalCalendars','[{"type":"calendar","id":1}]'),
+ ('iDoNotEmailPropertyId','4');
 
 # This is a join-table to link an event with a calendar
 CREATE TABLE `calendar_events` (
@@ -698,7 +699,8 @@ CREATE TABLE `property_pro` (
 INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES
   (1, 'p', 1, 'Disabled', 'has a disability.', 'What is the nature of the disability?'),
   (2, 'f', 2, 'Single Parent', 'is a single-parent household.', ''),
-  (3, 'g', 3, 'Youth', 'is youth-oriented.', '');
+  (3, 'g', 3, 'Youth', 'is youth-oriented.', ''),
+  (4, 'p', 1, 'Do Not Email', 'does not receive email.', '');
 
 -- --------------------------------------------------------
 
