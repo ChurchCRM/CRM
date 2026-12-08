@@ -145,6 +145,19 @@ describe("Treasurer records who in a family gave", () => {
         cy.get(".bootbox-confirm").should("not.exist");
     });
 
+    it("shows family names with an apostrophe as written in the move-gifts offer", () => {
+        cy.intercept("GET", "**/api/payments/person/44/family-change", {
+            currentFamily: { familyId: 9, name: "O'Brien" },
+            oldFamilies: [{ familyId: 1, name: "D'Arcy", rows: 2 }],
+        });
+        cy.visit("/people/view/44");
+        cy.get("#nav-item-giving").click();
+        cy.get('[data-cy="family-change"]')
+            .should("contain", "still with the D'Arcy family")
+            .find("button")
+            .should("have.text", "Move them to O'Brien");
+    });
+
     it("offers to move this year's gifts when the giver has moved to another family", () => {
         cy.visit("/PersonEditor.php");
         cy.get("#FirstName").type("Mover");
@@ -178,14 +191,22 @@ describe("Treasurer records who in a family gave", () => {
                             .should("eq", 409),
                     );
                     groupOf(key).should("include", { personId, familyId: 9 });
-                    cy.request({
-                        method: "POST",
-                        url: `/api/payments/person/${personId}/family-change`,
-                        body: { fromFamilyId: 9, toFamilyId: 1 },
-                        failOnStatusCode: false,
-                    })
-                        .its("status")
-                        .should("eq", 403);
+                    // Settle the session before the token-less request, with the same
+                    // page-load guard as the 409 request above: if a late response from
+                    // the still-loading person page replaces the restored session, this
+                    // request fails auth (401) instead of reaching the CSRF check that
+                    // must reject it (403).
+                    cy.sessionCsrfToken().then(() =>
+                        cy
+                            .request({
+                                method: "POST",
+                                url: `/api/payments/person/${personId}/family-change`,
+                                body: { fromFamilyId: 9, toFamilyId: 1 },
+                                failOnStatusCode: false,
+                            })
+                            .its("status")
+                            .should("eq", 403),
+                    );
 
                     cy.intercept("GET", "**/api/payments/person/*/list*").as("personGifts");
                     cy.visit(`/people/view/${personId}`);

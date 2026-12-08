@@ -31,11 +31,15 @@ function renderFamilyChange(card, personId) {
       text.textContent = i18next.t("Gifts and pledges from this year are still with the {{family}} family: {{total}}", {
         family: old.name,
         total: old.rows,
+        interpolation: { escapeValue: false },
       });
       const button = document.createElement("button");
       button.type = "button";
       button.className = "btn btn-sm btn-primary mt-2";
-      button.textContent = i18next.t("Move them to {{family}}", { family: resp.currentFamily.name });
+      button.textContent = i18next.t("Move them to {{family}}", {
+        family: resp.currentFamily.name,
+        interpolation: { escapeValue: false },
+      });
       button.addEventListener("click", () => {
         confirmAction(
           i18next.t("Move gifts"),

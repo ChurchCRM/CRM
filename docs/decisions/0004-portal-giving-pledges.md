@@ -130,7 +130,7 @@ The §5 statement modes and the §9 product defaults are ratified as written. No
 | `GET /api/portal/giving/pledges/{id}/gifts` | The payments counted toward it |
 
 - An `{id}` outside the actor's scope answers 404. One the actor can see but not change (a spouse's pledge, a card of several office rows) answers 403. Owner `household` from a non-HoH answers 403.
-- A second pledge for the same owner, fund and year answers 409 "You already have a pledge for this fund this year".
+- A second pledge for the same owner, fund and year answers 409 "You already have a pledge for <fund> in the fiscal year <dates>. Edit that pledge instead." The dates name the pledge's fiscal year, this one or the next.
 - Amounts: 0.01 to 999,999.99 per gift and for the year total (`plg_amount` is `decimal(8,2)`).
 - Dates (`start`, `end`, `date`, and every date in a response) are ISO `Y-m-d` calendar dates in the church's time zone, never locale-formatted. Anything else answers 400. The page formats them for display.
 
