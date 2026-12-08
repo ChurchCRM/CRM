@@ -185,13 +185,13 @@ Without the verifier, a code caught by another app registered for the same custo
 | `dev_Secret` | hash of a per-device secret, used to update or remove the registration |
 | `dev_per_ID` | nullable. Set only while that person is signed in on the device. |
 | `dev_SessionVersion` | the person's session version (member sign-in design §5) when the link was made |
-| `dev_LinkExpires` | when the linked portal session's idle time runs out. Every portal request in that session moves it forward. |
+| `dev_LinkActivity` | the linked portal session's last activity. Every portal request in that session updates it. |
 | `dev_Created`, `dev_LastSeen` | timestamps |
 
 **Endpoints.**
 - `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
-- The portal links `dev_per_ID`, `dev_SessionVersion` and `dev_LinkExpires` at the end of §3.5, and stores `dev_ID` in that portal session. `PortalSessionMiddleware` moves `dev_LinkExpires` forward on each request in the session. Sign-out clears all three.
+- The portal links `dev_per_ID`, `dev_SessionVersion` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` in that portal session. `PortalSessionMiddleware` updates `dev_LinkActivity` on each request in the session. Sign-out clears all three.
 - `GET /api/public/app/notifications/{id}` returns a notification's title and text to the device it was sent to (see **Fetching the text**).
 
 **Revocation.** The portal notices a revoked session only on the member's next request (member sign-in design §5), and the app may send none for days. Two rules keep personal pushes and their text from outliving a session:
@@ -199,7 +199,7 @@ Without the verifier, a code caught by another app registered for the same custo
 - **Checked before each send and each fetch.** One check decides whether a personal link is live. It reloads the person and their sign-in row and applies what `PortalSessionMiddleware` applies on a request:
   - the blocks and member rule in §4 of the member sign-in design, which cover a deactivated family;
   - a session version equal to `dev_SessionVersion`;
-  - a `dev_LinkExpires` still in the future, so the session's idle time hasn't run out.
+  - a `dev_LinkActivity` within the current `iPortalIdleMinutes`, read at check time, so the session's idle time hasn't run out. Lowering the setting takes effect on existing links at once, as it does for portal sessions.
 
   The sender runs this check before each personal push, and the server runs it again when the device fetches the text (**Fetching the text**). If it fails at either point, the server clears the link and sends no push or no text. The email still goes. A member who leaves the app unused past the portal's idle limit gets personal notices by email only until they sign in again.
 
