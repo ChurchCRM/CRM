@@ -90,10 +90,42 @@ describe("Treasurer records who in a family gave", () => {
                 expect(response.statusCode).to.eq(200);
                 const sent = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
                 expect(sent).not.to.have.property("PersonID");
+                expect(sent).not.to.have.property("FamilyID");
             });
             groupOf(key).should("include", { personId: 44, familyId: 9 });
             cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
         });
+    });
+
+    it("saves a pledge credited to a person while Show Given by is off", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/payments/pledges",
+            {
+                type: "Pledge",
+                iMethod: "CASH",
+                Date: "2026-01-01",
+                FYID: 30,
+                FamilyID: null,
+                PersonID: 44,
+                schedule: "Once",
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 120, NonDeductible: 0, Comment: "" }]),
+            },
+            200,
+        )
+            .its("body.groupKey")
+            .then((key) => {
+                createdKeys.push(key);
+                cy.setSystemConfig("bFinanceShowGivenBy", "0");
+                cy.visit(`/finance/pledge/${encodeURIComponent(key)}/edit`);
+                cy.get("#FamilyName").should("be.disabled");
+                cy.get(".fund-row").first().find(".fund-amount").clear().type("130");
+                cy.intercept("PUT", "**/api/payments/*").as("update");
+                cy.get("#savePledgeBtn").click();
+                cy.wait("@update").its("response.statusCode").should("eq", 200);
+                groupOf(key).should("include", { personId: 44, familyId: 9 });
+                cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
+            });
     });
 
     it("refuses a pledge with no giver, in the form and the API", () => {
