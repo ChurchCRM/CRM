@@ -27,7 +27,7 @@ try {
     (new ReflectionMethod(BackupJob::class, 'addImages'))->invoke($job, $phar);
 
     $archive = "phar://$dir/test.tar";
-    Assert::same(['Images'], array_map(fn ($entry) => $entry->getFilename(), iterator_to_array($phar, false)));
+    Assert::same(['Images'], array_values(array_diff(scandir("$archive/"), ['.', '..'])));
     Assert::same('logo', file_get_contents("$archive/Images/church-logo.png"));
     Assert::same('shipped', file_get_contents("$archive/Images/shipped.png"));
     Assert::true(is_dir("$archive/Images/Person"));
