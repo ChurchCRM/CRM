@@ -119,6 +119,21 @@ describe("Staff correct the own address of a person who joined a family", () => 
         });
     });
 
+    it("keeps the stored country when the form posts no Country", () => {
+        createPersonWithAddress({ Family: "1" }).then((personId) => {
+            cy.request(`/PersonEditor.php?PersonID=${personId}`).then((page) => {
+                const form = Cypress.$(new DOMParser().parseFromString(page.body, "text/html")).find("#personEditor");
+                const body = {};
+                form.serializeArray().forEach(({ name, value }) => {
+                    body[name] = value;
+                });
+                expect(body).not.to.have.property("Country");
+                cy.request({ method: "POST", url: `/PersonEditor.php?PersonID=${personId}`, form: true, body: { ...body, PersonSubmit: "" } });
+            });
+            cy.request(`/api/person/${personId}`).its("body.Country").should("equal", "United States");
+        });
+    });
+
     it("starts a new person on the default state and country", () => {
         hidePersonAddress("0");
         cy.visit("/PersonEditor.php");

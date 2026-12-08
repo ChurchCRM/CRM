@@ -517,6 +517,10 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $wasActiveMember = null;
         if ($personAlreadyExist) {
             $person = PersonQuery::create()->findOneById($iPersonID);
+            // The country list is filled by script; a select it never filled posts no Country.
+            if (!array_key_exists('Country', $_POST)) {
+                $sCountry = $person->getCountry() ?? '';
+            }
             $wasActiveMember = $familyStatus->isActiveMember($person);
             $person
                 ->setDateLastEdited(date('YmdHis'))
