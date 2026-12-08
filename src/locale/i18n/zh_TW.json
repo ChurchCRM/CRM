@@ -7407,5 +7407,21 @@
   "Save role": "儲存角色",
   "The Manage places role was added to your ChurchCRM account.": "「管理場所」角色已新增至您的 ChurchCRM 帳戶。",
   "The Manage places role was removed from your ChurchCRM account.": "「管理場所」角色已從您的 ChurchCRM 帳戶中刪除。",
-  "Your Manage places role changed": "您的「管理場所」角色已更改"
+  "Your Manage places role changed": "您的「管理場所」角色已更改",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "此匯入中的一筆付款已連結至一筆存款。在移除該批次之前，請先將其移出存款。",
+  "Import Batches": "匯入批次",
+  "Import Date": "匯入日期",
+  "Import batch removed.": "匯入批次已移除。",
+  "No import batches yet.": "尚無匯入批次。",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "其他記錄仍在使用此匯入中的資料。請先移除相依的匯入批次，或重新指派這些記錄。",
+  "Property Assignments": "屬性指派",
+  "Records Created": "已建立的記錄",
+  "Remove Import Batch": "移除匯入批次",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "移除匯入批次會刪除它建立的記錄。對現有記錄的變更將保留。",
+  "Review Batch": "檢視批次",
+  "Source File": "來源檔案",
+  "The import batch could not be removed. Try again.": "無法移除匯入批次。請再試一次。",
+  "The records in this import batch changed. Review the updated counts before removing it.": "此匯入批次中的記錄已變更。移除前請檢視更新後的數量。",
+  "There are no records left to delete from this batch.": "此批次中已沒有可刪除的記錄。",
+  "These records will be permanently deleted.": "這些記錄將被永久刪除。"
 }

@@ -7407,5 +7407,21 @@
   "Save role": "역할 저장",
   "The Manage places role was added to your ChurchCRM account.": "장소 관리 역할이 귀하의 ChurchCRM 계정에 추가되었습니다.",
   "The Manage places role was removed from your ChurchCRM account.": "장소 관리 역할이 귀하의 ChurchCRM 계정에서 제거되었습니다.",
-  "Your Manage places role changed": "귀하의 장소 관리 역할이 변경되었습니다"
+  "Your Manage places role changed": "귀하의 장소 관리 역할이 변경되었습니다",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "이 가져오기의 결제 한 건이 예치금에 연결되어 있습니다. 배치를 제거하기 전에 해당 결제를 예치금에서 이동하세요.",
+  "Import Batches": "가져오기 배치",
+  "Import Date": "가져오기 날짜",
+  "Import batch removed.": "가져오기 배치가 제거되었습니다.",
+  "No import batches yet.": "아직 가져오기 배치가 없습니다.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "다른 레코드가 여전히 이 가져오기의 데이터를 사용하고 있습니다. 먼저 종속된 가져오기 배치를 제거하거나 해당 레코드를 다시 할당하세요.",
+  "Property Assignments": "속성 할당",
+  "Records Created": "생성된 레코드",
+  "Remove Import Batch": "가져오기 배치 제거",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "가져오기 배치를 제거하면 배치가 생성한 레코드가 삭제됩니다. 기존 레코드에 대한 변경 사항은 그대로 유지됩니다.",
+  "Review Batch": "배치 검토",
+  "Source File": "원본 파일",
+  "The import batch could not be removed. Try again.": "가져오기 배치를 제거할 수 없습니다. 다시 시도하세요.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "이 가져오기 배치의 레코드가 변경되었습니다. 제거하기 전에 업데이트된 개수를 검토하세요.",
+  "There are no records left to delete from this batch.": "이 배치에서 삭제할 레코드가 더 이상 남아 있지 않습니다.",
+  "These records will be permanently deleted.": "이 레코드는 영구적으로 삭제됩니다."
 }

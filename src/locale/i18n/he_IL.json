@@ -7442,5 +7442,21 @@
   "Save role": "שמירת תפקיד",
   "The Manage places role was added to your ChurchCRM account.": "התפקיד ניהול מקומות נוסף לחשבון ChurchCRM שלכם.",
   "The Manage places role was removed from your ChurchCRM account.": "התפקיד ניהול מקומות הוסר מחשבון ChurchCRM שלכם.",
-  "Your Manage places role changed": "התפקיד שלכם ניהול מקומות השתנה"
+  "Your Manage places role changed": "התפקיד שלכם ניהול מקומות השתנה",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "תשלום מייבוא זה מקושר להפקדה. העבירו אותו מחוץ להפקדה לפני הסרת האצווה.",
+  "Import Batches": "אצוות ייבוא",
+  "Import Date": "תאריך ייבוא",
+  "Import batch removed.": "אצוות הייבוא הוסרה.",
+  "No import batches yet.": "אין עדיין אצוות ייבוא.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "רשומות אחרות עדיין משתמשות בנתונים מייבוא זה. הסירו תחילה את אצוות הייבוא התלויות או הקצו מחדש את הרשומות הללו.",
+  "Property Assignments": "הקצאות מאפיינים",
+  "Records Created": "רשומות שנוצרו",
+  "Remove Import Batch": "הסרת אצוות ייבוא",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "הסרת אצוות ייבוא מוחקת את הרשומות שהיא יצרה. שינויים ברשומות קיימות נשארים במקומם.",
+  "Review Batch": "סקירת האצווה",
+  "Source File": "קובץ מקור",
+  "The import batch could not be removed. Try again.": "לא ניתן היה להסיר את אצוות הייבוא. נסו שוב.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "הרשומות באצוות ייבוא זו השתנו. סקרו את הספירות המעודכנות לפני הסרתה.",
+  "There are no records left to delete from this batch.": "לא נותרו רשומות למחיקה מאצווה זו.",
+  "These records will be permanently deleted.": "רשומות אלו יימחקו לצמיתות."
 }

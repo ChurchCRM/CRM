@@ -7442,5 +7442,21 @@
   "Save role": "I-save ang tungkulin",
   "The Manage places role was added to your ChurchCRM account.": "Idinagdag ang tungkuling Pamahalaan ang mga lugar sa iyong ChurchCRM account.",
   "The Manage places role was removed from your ChurchCRM account.": "Inalis ang tungkuling Pamahalaan ang mga lugar sa iyong ChurchCRM account.",
-  "Your Manage places role changed": "Nagbago ang iyong tungkuling Pamahalaan ang mga lugar"
+  "Your Manage places role changed": "Nagbago ang iyong tungkuling Pamahalaan ang mga lugar",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Ang isang bayad mula sa import na ito ay naka-link sa isang deposito. Ilipat ito palabas ng deposito bago alisin ang batch.",
+  "Import Batches": "Mga Batch ng Import",
+  "Import Date": "Petsa ng Import",
+  "Import batch removed.": "Naalis na ang batch ng import.",
+  "No import batches yet.": "Wala pang mga batch ng import.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Gumagamit pa rin ang ibang mga record ng data mula sa import na ito. Alisin muna ang mga nakadependeng batch ng import o muling italaga ang mga record na iyon.",
+  "Property Assignments": "Mga Pagtatalaga ng Property",
+  "Records Created": "Mga Record na Nilikha",
+  "Remove Import Batch": "Alisin ang Batch ng Import",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Ang pag-alis ng batch ng import ay magbubura sa mga record na nilikha nito. Mananatili ang mga pagbabago sa mga umiiral na record.",
+  "Review Batch": "Suriin ang Batch",
+  "Source File": "Pinagmulang File",
+  "The import batch could not be removed. Try again.": "Hindi maalis ang batch ng import. Subukan muli.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Nagbago ang mga record sa batch ng import na ito. Suriin ang mga na-update na bilang bago ito alisin.",
+  "There are no records left to delete from this batch.": "Wala nang natitirang record na buburahin mula sa batch na ito.",
+  "These records will be permanently deleted.": "Permanenteng buburahin ang mga record na ito."
 }

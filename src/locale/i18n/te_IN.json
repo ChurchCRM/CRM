@@ -7442,5 +7442,21 @@
   "Save role": "పాత్రను సేవ్ చేయండి",
   "The Manage places role was added to your ChurchCRM account.": "స్థలాలను నిర్వహించండి పాత్ర మీ ChurchCRM ఖాతాకు జోడించబడింది.",
   "The Manage places role was removed from your ChurchCRM account.": "స్థలాలను నిర్వహించండి పాత్ర మీ ChurchCRM ఖాతా నుండి తీసివేయబడింది.",
-  "Your Manage places role changed": "మీ స్థలాలను నిర్వహించండి పాత్ర మారింది"
+  "Your Manage places role changed": "మీ స్థలాలను నిర్వహించండి పాత్ర మారింది",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "ఈ దిగుమతి నుండి ఒక చెల్లింపు డిపాజిట్‌కు లింక్ చేయబడింది. బ్యాచ్‌ను తీసివేయడానికి ముందు దాన్ని డిపాజిట్ నుండి తరలించండి.",
+  "Import Batches": "దిగుమతి బ్యాచ్‌లు",
+  "Import Date": "దిగుమతి తేదీ",
+  "Import batch removed.": "దిగుమతి బ్యాచ్ తీసివేయబడింది.",
+  "No import batches yet.": "ఇంకా దిగుమతి బ్యాచ్‌లు లేవు.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "ఇతర రికార్డులు ఇప్పటికీ ఈ దిగుమతి నుండి డేటాను ఉపయోగిస్తున్నాయి. ముందుగా ఆధారపడిన దిగుమతి బ్యాచ్‌లను తీసివేయండి లేదా ఆ రికార్డులను మళ్లీ కేటాయించండి.",
+  "Property Assignments": "గుణ కేటాయింపులు",
+  "Records Created": "సృష్టించిన రికార్డులు",
+  "Remove Import Batch": "దిగుమతి బ్యాచ్‌ను తీసివేయండి",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "దిగుమతి బ్యాచ్‌ను తీసివేయడం వల్ల అది సృష్టించిన రికార్డులు తొలగించబడతాయి. ఇప్పటికే ఉన్న రికార్డులకు చేసిన మార్పులు అలాగే ఉంటాయి.",
+  "Review Batch": "బ్యాచ్‌ను సమీక్షించండి",
+  "Source File": "మూల ఫైల్",
+  "The import batch could not be removed. Try again.": "దిగుమతి బ్యాచ్‌ను తీసివేయలేకపోయారు. మళ్లీ ప్రయత్నించండి.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "ఈ దిగుమతి బ్యాచ్‌లోని రికార్డులు మారాయి. దాన్ని తీసివేయడానికి ముందు నవీకరించిన లెక్కలను సమీక్షించండి.",
+  "There are no records left to delete from this batch.": "ఈ బ్యాచ్ నుండి తొలగించడానికి రికార్డులు ఏవీ మిగిలి లేవు.",
+  "These records will be permanently deleted.": "ఈ రికార్డులు శాశ్వతంగా తొలగించబడతాయి."
 }

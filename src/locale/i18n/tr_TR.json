@@ -7442,5 +7442,21 @@
   "Save role": "Rolü kaydet",
   "The Manage places role was added to your ChurchCRM account.": "Yerleri yönet rolü ChurchCRM hesabınıza eklendi.",
   "The Manage places role was removed from your ChurchCRM account.": "Yerleri yönet rolü ChurchCRM hesabınızdan kaldırıldı.",
-  "Your Manage places role changed": "Yerleri yönet rolünüz değişti"
+  "Your Manage places role changed": "Yerleri yönet rolünüz değişti",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Bu içe aktarmadan bir ödeme bir depozite bağlı. Toplu işlemi kaldırmadan önce onu depozitten taşıyın.",
+  "Import Batches": "İçe Aktarma Toplu İşlemleri",
+  "Import Date": "İçe Aktarma Tarihi",
+  "Import batch removed.": "İçe aktarma toplu işlemi kaldırıldı.",
+  "No import batches yet.": "Henüz içe aktarma toplu işlemi yok.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Diğer kayıtlar hâlâ bu içe aktarmadaki verileri kullanıyor. Önce bağımlı içe aktarma toplu işlemlerini kaldırın veya bu kayıtları yeniden atayın.",
+  "Property Assignments": "Özellik Atamaları",
+  "Records Created": "Oluşturulan Kayıtlar",
+  "Remove Import Batch": "İçe Aktarma Toplu İşlemini Kaldır",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Bir içe aktarma toplu işlemini kaldırmak, oluşturduğu kayıtları siler. Mevcut kayıtlardaki değişiklikler korunur.",
+  "Review Batch": "Toplu İşlemi İncele",
+  "Source File": "Kaynak Dosya",
+  "The import batch could not be removed. Try again.": "İçe aktarma toplu işlemi kaldırılamadı. Tekrar deneyin.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Bu içe aktarma toplu işlemindeki kayıtlar değişti. Kaldırmadan önce güncellenmiş sayıları inceleyin.",
+  "There are no records left to delete from this batch.": "Bu toplu işlemden silinecek kayıt kalmadı.",
+  "These records will be permanently deleted.": "Bu kayıtlar kalıcı olarak silinecek."
 }

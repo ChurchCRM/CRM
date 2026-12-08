@@ -7442,5 +7442,21 @@
   "Save role": "Lagre rolle",
   "The Manage places role was added to your ChurchCRM account.": "Rollen Administrer steder ble lagt til ChurchCRM-kontoen din.",
   "The Manage places role was removed from your ChurchCRM account.": "Rollen Administrer steder ble fjernet fra ChurchCRM-kontoen din.",
-  "Your Manage places role changed": "Rollen din Administrer steder har endret seg"
+  "Your Manage places role changed": "Rollen din Administrer steder har endret seg",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "En betaling fra denne importen er knyttet til et innskudd. Flytt den ut av innskuddet før du fjerner batchen.",
+  "Import Batches": "Importbatcher",
+  "Import Date": "Importdato",
+  "Import batch removed.": "Importbatch fjernet.",
+  "No import batches yet.": "Ingen importbatcher ennå.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Andre poster bruker fortsatt data fra denne importen. Fjern de avhengige importbatchene først, eller tildel disse postene på nytt.",
+  "Property Assignments": "Egenskapstildelinger",
+  "Records Created": "Opprettede poster",
+  "Remove Import Batch": "Fjern importbatch",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Når du fjerner en importbatch, slettes postene den opprettet. Endringer i eksisterende poster beholdes.",
+  "Review Batch": "Se gjennom batch",
+  "Source File": "Kildefil",
+  "The import batch could not be removed. Try again.": "Importbatchen kunne ikke fjernes. Prøv igjen.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Postene i denne importbatchen er endret. Se gjennom de oppdaterte antallene før du fjerner den.",
+  "There are no records left to delete from this batch.": "Det er ingen poster igjen å slette fra denne batchen.",
+  "These records will be permanently deleted.": "Disse postene slettes permanent."
 }

@@ -7442,5 +7442,21 @@
   "Save role": "भूमिका सहेजें",
   "The Manage places role was added to your ChurchCRM account.": "आपके ChurchCRM खाते में स्थानों का प्रबंधन करें भूमिका जोड़ी गई है।",
   "The Manage places role was removed from your ChurchCRM account.": "आपके ChurchCRM खाते से स्थानों का प्रबंधन करें भूमिका हटा दी गई है।",
-  "Your Manage places role changed": "आपकी स्थानों का प्रबंधन करें भूमिका बदल गई है"
+  "Your Manage places role changed": "आपकी स्थानों का प्रबंधन करें भूमिका बदल गई है",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "इस आयात का एक भुगतान किसी जमा से जुड़ा है। बैच हटाने से पहले उसे जमा से बाहर ले जाएँ।",
+  "Import Batches": "आयात बैच",
+  "Import Date": "आयात तिथि",
+  "Import batch removed.": "आयात बैच हटा दिया गया।",
+  "No import batches yet.": "अभी कोई आयात बैच नहीं है।",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "अन्य रिकॉर्ड अभी भी इस आयात के डेटा का उपयोग करते हैं। पहले निर्भर आयात बैच हटाएँ या उन रिकॉर्ड को फिर से सौंपें।",
+  "Property Assignments": "गुण असाइनमेंट",
+  "Records Created": "बनाए गए रिकॉर्ड",
+  "Remove Import Batch": "आयात बैच हटाएँ",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "आयात बैच हटाने से उसके बनाए गए रिकॉर्ड मिट जाते हैं। मौजूदा रिकॉर्ड में किए गए बदलाव बने रहते हैं।",
+  "Review Batch": "बैच की समीक्षा करें",
+  "Source File": "स्रोत फ़ाइल",
+  "The import batch could not be removed. Try again.": "आयात बैच हटाया नहीं जा सका। फिर से प्रयास करें।",
+  "The records in this import batch changed. Review the updated counts before removing it.": "इस आयात बैच के रिकॉर्ड बदल गए हैं। इसे हटाने से पहले अद्यतन गणनाएँ देखें।",
+  "There are no records left to delete from this batch.": "इस बैच से मिटाने के लिए कोई रिकॉर्ड शेष नहीं है।",
+  "These records will be permanently deleted.": "ये रिकॉर्ड स्थायी रूप से मिटा दिए जाएँगे।"
 }

@@ -7512,5 +7512,21 @@
   "Save role": "Сохранить роль",
   "The Manage places role was added to your ChurchCRM account.": "Роль «Управление местами» добавлена в вашу учётную запись ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Роль «Управление местами» удалена из вашей учётной записи ChurchCRM.",
-  "Your Manage places role changed": "Ваша роль «Управление местами» изменилась"
+  "Your Manage places role changed": "Ваша роль «Управление местами» изменилась",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Платёж из этого импорта связан с депозитом. Переместите его из депозита, прежде чем удалять пакет.",
+  "Import Batches": "Пакеты импорта",
+  "Import Date": "Дата импорта",
+  "Import batch removed.": "Пакет импорта удалён.",
+  "No import batches yet.": "Пакетов импорта пока нет.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Другие записи по-прежнему используют данные из этого импорта. Сначала удалите зависимые пакеты импорта или переназначьте эти записи.",
+  "Property Assignments": "Назначения свойств",
+  "Records Created": "Созданные записи",
+  "Remove Import Batch": "Удалить пакет импорта",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Удаление пакета импорта удаляет созданные им записи. Изменения существующих записей сохраняются.",
+  "Review Batch": "Проверить пакет",
+  "Source File": "Исходный файл",
+  "The import batch could not be removed. Try again.": "Не удалось удалить пакет импорта. Попробуйте ещё раз.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Записи в этом пакете импорта изменились. Перед удалением проверьте обновлённые количества.",
+  "There are no records left to delete from this batch.": "В этом пакете не осталось записей для удаления.",
+  "These records will be permanently deleted.": "Эти записи будут удалены безвозвратно."
 }

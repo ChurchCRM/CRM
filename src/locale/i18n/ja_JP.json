@@ -7407,5 +7407,21 @@
   "Save role": "役割を保存",
   "The Manage places role was added to your ChurchCRM account.": "「場所を管理」の役割があなたのChurchCRMアカウントに追加されました。",
   "The Manage places role was removed from your ChurchCRM account.": "「場所を管理」の役割があなたのChurchCRMアカウントから削除されました。",
-  "Your Manage places role changed": "あなたの「場所を管理」の役割が変更されました"
+  "Your Manage places role changed": "あなたの「場所を管理」の役割が変更されました",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "このインポートの支払いは入金にリンクされています。バッチを削除する前に、その支払いを入金から移動してください。",
+  "Import Batches": "インポートバッチ",
+  "Import Date": "インポート日",
+  "Import batch removed.": "インポートバッチを削除しました。",
+  "No import batches yet.": "インポートバッチはまだありません。",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "他のレコードがこのインポートのデータを引き続き使用しています。まず依存するインポートバッチを削除するか、それらのレコードを再割り当てしてください。",
+  "Property Assignments": "プロパティの割り当て",
+  "Records Created": "作成されたレコード",
+  "Remove Import Batch": "インポートバッチを削除",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "インポートバッチを削除すると、それが作成したレコードが削除されます。既存のレコードへの変更はそのまま残ります。",
+  "Review Batch": "バッチを確認",
+  "Source File": "ソースファイル",
+  "The import batch could not be removed. Try again.": "インポートバッチを削除できませんでした。もう一度お試しください。",
+  "The records in this import batch changed. Review the updated counts before removing it.": "このインポートバッチのレコードが変更されました。削除する前に更新された件数を確認してください。",
+  "There are no records left to delete from this batch.": "このバッチから削除するレコードはもう残っていません。",
+  "These records will be permanently deleted.": "これらのレコードは完全に削除されます。"
 }

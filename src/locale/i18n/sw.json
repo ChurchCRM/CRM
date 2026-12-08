@@ -7442,5 +7442,21 @@
   "Save role": "Hifadhi jukumu",
   "The Manage places role was added to your ChurchCRM account.": "Jukumu la Dhibiti maeneo limeongezwa kwenye akaunti yako ya ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Jukumu la Dhibiti maeneo limeondolewa kwenye akaunti yako ya ChurchCRM.",
-  "Your Manage places role changed": "Jukumu lako la Dhibiti maeneo limebadilika"
+  "Your Manage places role changed": "Jukumu lako la Dhibiti maeneo limebadilika",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Malipo kutoka kwa uingizaji huu yameunganishwa na amana. Yahamishe kutoka kwenye amana kabla ya kuondoa kundi.",
+  "Import Batches": "Makundi ya uingizaji",
+  "Import Date": "Tarehe ya uingizaji",
+  "Import batch removed.": "Kundi la uingizaji limeondolewa.",
+  "No import batches yet.": "Hakuna makundi ya uingizaji bado.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Rekodi zingine bado zinatumia data kutoka kwa uingizaji huu. Ondoa kwanza makundi ya uingizaji yanayotegemea au kabidhi tena rekodi hizo.",
+  "Property Assignments": "Ugawaji wa sifa",
+  "Records Created": "Rekodi zilizoundwa",
+  "Remove Import Batch": "Ondoa kundi la uingizaji",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Kuondoa kundi la uingizaji hufuta rekodi ilizounda. Mabadiliko katika rekodi zilizopo hubaki.",
+  "Review Batch": "Kagua kundi",
+  "Source File": "Faili chanzo",
+  "The import batch could not be removed. Try again.": "Kundi la uingizaji halikuweza kuondolewa. Jaribu tena.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Rekodi katika kundi hili la uingizaji zimebadilika. Kagua idadi zilizosasishwa kabla ya kuliondoa.",
+  "There are no records left to delete from this batch.": "Hakuna rekodi zilizobaki za kufuta kutoka kwa kundi hili.",
+  "These records will be permanently deleted.": "Rekodi hizi zitafutwa kabisa."
 }

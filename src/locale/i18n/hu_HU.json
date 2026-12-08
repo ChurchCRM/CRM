@@ -7442,5 +7442,21 @@
   "Save role": "Szerepkör mentése",
   "The Manage places role was added to your ChurchCRM account.": "A Helyek kezelése szerepkör hozzáadásra került az Ön ChurchCRM-fiókjához.",
   "The Manage places role was removed from your ChurchCRM account.": "A Helyek kezelése szerepkör eltávolításra került az Ön ChurchCRM-fiókjából.",
-  "Your Manage places role changed": "Az Ön Helyek kezelése szerepköre megváltozott"
+  "Your Manage places role changed": "Az Ön Helyek kezelése szerepköre megváltozott",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Ennek az importálásnak egy befizetése egy betéthez van kapcsolva. A köteg eltávolítása előtt helyezze át a betétből.",
+  "Import Batches": "Importkötegek",
+  "Import Date": "Importálás dátuma",
+  "Import batch removed.": "Importköteg eltávolítva.",
+  "No import batches yet.": "Még nincsenek importkötegek.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Más rekordok továbbra is használják ennek az importálásnak az adatait. Először távolítsa el a függő importkötegeket, vagy rendelje újra ezeket a rekordokat.",
+  "Property Assignments": "Tulajdonság-hozzárendelések",
+  "Records Created": "Létrehozott rekordok",
+  "Remove Import Batch": "Importköteg eltávolítása",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Egy importköteg eltávolítása törli az általa létrehozott rekordokat. A meglévő rekordok módosításai megmaradnak.",
+  "Review Batch": "Köteg áttekintése",
+  "Source File": "Forrásfájl",
+  "The import batch could not be removed. Try again.": "Az importköteget nem sikerült eltávolítani. Próbálja újra.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Ebben az importkötegben a rekordok megváltoztak. Eltávolítás előtt tekintse át a frissített darabszámokat.",
+  "There are no records left to delete from this batch.": "Nem maradt törölhető rekord ebből a kötegből.",
+  "These records will be permanently deleted.": "Ezek a rekordok véglegesen törlődnek."
 }

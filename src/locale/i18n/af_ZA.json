@@ -7442,5 +7442,21 @@
   "Save role": "Stoor rol",
   "The Manage places role was added to your ChurchCRM account.": "Die rol Bestuur plekke is by jou ChurchCRM-rekening gevoeg.",
   "The Manage places role was removed from your ChurchCRM account.": "Die rol Bestuur plekke is van jou ChurchCRM-rekening verwyder.",
-  "Your Manage places role changed": "Jou rol Bestuur plekke het verander"
+  "Your Manage places role changed": "Jou rol Bestuur plekke het verander",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "'n Betaling van hierdie invoer is aan 'n deposito gekoppel. Skuif dit uit die deposito voordat jy die bondel verwyder.",
+  "Import Batches": "Invoerbondels",
+  "Import Date": "Invoerdatum",
+  "Import batch removed.": "Invoerbondel verwyder.",
+  "No import batches yet.": "Nog geen invoerbondels nie.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Ander rekords gebruik steeds data van hierdie invoer. Verwyder die afhanklike invoerbondels of ken daardie rekords eers opnuut toe.",
+  "Property Assignments": "Eiendomstoewysings",
+  "Records Created": "Rekords geskep",
+  "Remove Import Batch": "Verwyder invoerbondel",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Die verwydering van 'n invoerbondel vee die rekords uit wat dit geskep het. Veranderinge aan bestaande rekords bly in plek.",
+  "Review Batch": "Hersien bondel",
+  "Source File": "Bronlêer",
+  "The import batch could not be removed. Try again.": "Die invoerbondel kon nie verwyder word nie. Probeer weer.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Die rekords in hierdie invoerbondel het verander. Hersien die bygewerkte tellings voordat jy dit verwyder.",
+  "There are no records left to delete from this batch.": "Daar is geen rekords oor om van hierdie bondel uit te vee nie.",
+  "These records will be permanently deleted.": "Hierdie rekords sal permanent uitgevee word."
 }

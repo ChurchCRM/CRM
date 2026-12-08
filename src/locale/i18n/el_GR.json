@@ -7442,5 +7442,21 @@
   "Save role": "Αποθήκευση ρόλου",
   "The Manage places role was added to your ChurchCRM account.": "Ο ρόλος Διαχείριση μερών προστέθηκε στον λογαριασμό σας στο ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Ο ρόλος Διαχείριση μερών καταργήθηκε από τον λογαριασμό σας στο ChurchCRM.",
-  "Your Manage places role changed": "Ο ρόλος σας Διαχείριση μερών άλλαξε"
+  "Your Manage places role changed": "Ο ρόλος σας Διαχείριση μερών άλλαξε",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Μια πληρωμή από αυτή την εισαγωγή συνδέεται με μια κατάθεση. Μετακινήστε την έξω από την κατάθεση πριν καταργήσετε την παρτίδα.",
+  "Import Batches": "Παρτίδες εισαγωγής",
+  "Import Date": "Ημερομηνία εισαγωγής",
+  "Import batch removed.": "Η παρτίδα εισαγωγής καταργήθηκε.",
+  "No import batches yet.": "Δεν υπάρχουν ακόμη παρτίδες εισαγωγής.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Άλλες εγγραφές εξακολουθούν να χρησιμοποιούν δεδομένα από αυτή την εισαγωγή. Καταργήστε πρώτα τις εξαρτημένες παρτίδες εισαγωγής ή αναθέστε ξανά αυτές τις εγγραφές.",
+  "Property Assignments": "Αναθέσεις ιδιοτήτων",
+  "Records Created": "Εγγραφές που δημιουργήθηκαν",
+  "Remove Import Batch": "Κατάργηση παρτίδας εισαγωγής",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Η κατάργηση μιας παρτίδας εισαγωγής διαγράφει τις εγγραφές που δημιούργησε. Οι αλλαγές σε υπάρχουσες εγγραφές παραμένουν.",
+  "Review Batch": "Έλεγχος παρτίδας",
+  "Source File": "Αρχείο προέλευσης",
+  "The import batch could not be removed. Try again.": "Δεν ήταν δυνατή η κατάργηση της παρτίδας εισαγωγής. Δοκιμάστε ξανά.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Οι εγγραφές σε αυτή την παρτίδα εισαγωγής άλλαξαν. Ελέγξτε τις ενημερωμένες μετρήσεις πριν την καταργήσετε.",
+  "There are no records left to delete from this batch.": "Δεν έχουν απομείνει εγγραφές για διαγραφή από αυτή την παρτίδα.",
+  "These records will be permanently deleted.": "Αυτές οι εγγραφές θα διαγραφούν οριστικά."
 }

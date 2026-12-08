@@ -7442,5 +7442,21 @@
   "Save role": "Salvar papel",
   "The Manage places role was added to your ChurchCRM account.": "O papel Gerenciar locais foi adicionado à sua conta ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "O papel Gerenciar locais foi removido da sua conta ChurchCRM.",
-  "Your Manage places role changed": "Seu papel Gerenciar locais foi alterado"
+  "Your Manage places role changed": "Seu papel Gerenciar locais foi alterado",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Um pagamento desta importação está vinculado a um depósito. Mova-o para fora do depósito antes de remover o lote.",
+  "Import Batches": "Lotes de importação",
+  "Import Date": "Data de importação",
+  "Import batch removed.": "Lote de importação removido.",
+  "No import batches yet.": "Ainda não há lotes de importação.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Outros registros ainda usam dados desta importação. Remova primeiro os lotes de importação dependentes ou reatribua esses registros.",
+  "Property Assignments": "Atribuições de propriedades",
+  "Records Created": "Registros criados",
+  "Remove Import Batch": "Remover lote de importação",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Remover um lote de importação exclui os registros que ele criou. As alterações em registros existentes permanecem.",
+  "Review Batch": "Revisar lote",
+  "Source File": "Arquivo de origem",
+  "The import batch could not be removed. Try again.": "Não foi possível remover o lote de importação. Tente novamente.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Os registros neste lote de importação mudaram. Revise as contagens atualizadas antes de removê-lo.",
+  "There are no records left to delete from this batch.": "Não restam registros para excluir deste lote.",
+  "These records will be permanently deleted.": "Esses registros serão excluídos permanentemente."
 }

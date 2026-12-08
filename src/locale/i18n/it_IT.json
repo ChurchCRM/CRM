@@ -7442,5 +7442,21 @@
   "Save role": "Salva ruolo",
   "The Manage places role was added to your ChurchCRM account.": "Il ruolo Gestisci luoghi è stato aggiunto al tuo account ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Il ruolo Gestisci luoghi è stato rimosso dal tuo account ChurchCRM.",
-  "Your Manage places role changed": "Il tuo ruolo Gestisci luoghi è cambiato"
+  "Your Manage places role changed": "Il tuo ruolo Gestisci luoghi è cambiato",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Un pagamento di questa importazione è collegato a un deposito. Spostalo fuori dal deposito prima di rimuovere il lotto.",
+  "Import Batches": "Lotti di importazione",
+  "Import Date": "Data di importazione",
+  "Import batch removed.": "Lotto di importazione rimosso.",
+  "No import batches yet.": "Nessun lotto di importazione ancora.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Altri record utilizzano ancora i dati di questa importazione. Rimuovi prima i lotti di importazione dipendenti o riassegna quei record.",
+  "Property Assignments": "Assegnazioni di proprietà",
+  "Records Created": "Record creati",
+  "Remove Import Batch": "Rimuovi lotto di importazione",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "La rimozione di un lotto di importazione elimina i record che ha creato. Le modifiche ai record esistenti restano invariate.",
+  "Review Batch": "Rivedi lotto",
+  "Source File": "File di origine",
+  "The import batch could not be removed. Try again.": "Non è stato possibile rimuovere il lotto di importazione. Riprova.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "I record in questo lotto di importazione sono cambiati. Rivedi i conteggi aggiornati prima di rimuoverlo.",
+  "There are no records left to delete from this batch.": "Non ci sono più record da eliminare da questo lotto.",
+  "These records will be permanently deleted.": "Questi record saranno eliminati definitivamente."
 }

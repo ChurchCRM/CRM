@@ -7442,5 +7442,21 @@
   "Save role": "Ruaj rolin",
   "The Manage places role was added to your ChurchCRM account.": "Roli Menaxho vendet u shtua në llogarinë tuaj ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Roli Menaxho vendet u hoq nga llogaria juaj ChurchCRM.",
-  "Your Manage places role changed": "Roli juaj Menaxho vendet ka ndryshuar"
+  "Your Manage places role changed": "Roli juaj Menaxho vendet ka ndryshuar",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Një pagesë nga ky import është e lidhur me një depozitë. Zhvendoseni jashtë depozitës para se të hiqni grupin.",
+  "Import Batches": "Grupe importi",
+  "Import Date": "Data e importit",
+  "Import batch removed.": "Grupi i importit u hoq.",
+  "No import batches yet.": "Ende asnjë grup importi.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Regjistrime të tjera përdorin ende të dhëna nga ky import. Hiqni së pari grupet e importit që varen prej tij ose ricaktoni ato regjistrime.",
+  "Property Assignments": "Caktime të vetive",
+  "Records Created": "Regjistrime të krijuara",
+  "Remove Import Batch": "Hiq grupin e importit",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Heqja e një grupi importi fshin regjistrimet që ai krijoi. Ndryshimet në regjistrimet ekzistuese mbeten.",
+  "Review Batch": "Shqyrto grupin",
+  "Source File": "Skedari burimor",
+  "The import batch could not be removed. Try again.": "Grupi i importit nuk mund të hiqej. Provoni përsëri.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Regjistrimet në këtë grup importi kanë ndryshuar. Shqyrtoni numërimet e përditësuara para se ta hiqni.",
+  "There are no records left to delete from this batch.": "Nuk kanë mbetur regjistrime për t’u fshirë nga ky grup.",
+  "These records will be permanently deleted.": "Këto regjistrime do të fshihen përgjithmonë."
 }

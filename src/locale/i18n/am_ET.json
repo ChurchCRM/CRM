@@ -7442,5 +7442,21 @@
   "Save role": "ሚናን ያስቀምጡ",
   "The Manage places role was added to your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ወደ ChurchCRM መለያዎ ተጨምሯል።",
   "The Manage places role was removed from your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ከChurchCRM መለያዎ ተወግዷል።",
-  "Your Manage places role changed": "የቦታዎች አስተዳደር ሚናዎ ተቀይሯል"
+  "Your Manage places role changed": "የቦታዎች አስተዳደር ሚናዎ ተቀይሯል",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "ከዚህ አስመጪ የተገኘ ክፍያ ከተቀማጭ ጋር ተገናኝቷል። ስብስቡን ከማስወገድዎ በፊት ከተቀማጩ ያውጡት።",
+  "Import Batches": "የአስመጪ ስብስቦች",
+  "Import Date": "የአስመጪ ቀን",
+  "Import batch removed.": "የአስመጪ ስብስብ ተወግዷል።",
+  "No import batches yet.": "እስካሁን ምንም የአስመጪ ስብስቦች የሉም።",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "ሌሎች መዝገቦች አሁንም ከዚህ አስመጪ የተገኘ መረጃ ይጠቀማሉ። በመጀመሪያ ጥገኛ የሆኑትን የአስመጪ ስብስቦች ያስወግዱ ወይም እነዚያን መዝገቦች እንደገና ይመድቡ።",
+  "Property Assignments": "የንብረት ምደባዎች",
+  "Records Created": "የተፈጠሩ መዝገቦች",
+  "Remove Import Batch": "የአስመጪ ስብስብን አስወግድ",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "የአስመጪ ስብስብን ማስወገድ የፈጠራቸውን መዝገቦች ይሰርዛል። በነባር መዝገቦች ላይ የተደረጉ ለውጦች እንደነበሩ ይቆያሉ።",
+  "Review Batch": "ስብስቡን ገምግም",
+  "Source File": "የምንጭ ፋይል",
+  "The import batch could not be removed. Try again.": "የአስመጪ ስብስቡን ማስወገድ አልተቻለም። እንደገና ይሞክሩ።",
+  "The records in this import batch changed. Review the updated counts before removing it.": "በዚህ የአስመጪ ስብስብ ውስጥ ያሉ መዝገቦች ተቀይረዋል። ከማስወገድዎ በፊት የዘመኑትን ቆጠራዎች ይገምግሙ።",
+  "There are no records left to delete from this batch.": "ከዚህ ስብስብ የሚሰረዙ መዝገቦች አልቀሩም።",
+  "These records will be permanently deleted.": "እነዚህ መዝገቦች በቋሚነት ይሰረዛሉ።"
 }

@@ -7477,5 +7477,21 @@
   "Save role": "Zapisz rolę",
   "The Manage places role was added to your ChurchCRM account.": "Rola Zarządzaj miejscami została dodana do Twojego konta ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Rola Zarządzaj miejscami została usunięta z Twojego konta ChurchCRM.",
-  "Your Manage places role changed": "Twoja rola Zarządzaj miejscami uległa zmianie"
+  "Your Manage places role changed": "Twoja rola Zarządzaj miejscami uległa zmianie",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Płatność z tego importu jest powiązana z depozytem. Przenieś ją poza depozyt przed usunięciem partii.",
+  "Import Batches": "Partie importu",
+  "Import Date": "Data importu",
+  "Import batch removed.": "Partia importu została usunięta.",
+  "No import batches yet.": "Brak jeszcze partii importu.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Inne rekordy nadal używają danych z tego importu. Najpierw usuń zależne partie importu lub ponownie przypisz te rekordy.",
+  "Property Assignments": "Przypisania właściwości",
+  "Records Created": "Utworzone rekordy",
+  "Remove Import Batch": "Usuń partię importu",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Usunięcie partii importu usuwa rekordy, które utworzyła. Zmiany w istniejących rekordach pozostają.",
+  "Review Batch": "Przejrzyj partię",
+  "Source File": "Plik źródłowy",
+  "The import batch could not be removed. Try again.": "Nie udało się usunąć partii importu. Spróbuj ponownie.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Rekordy w tej partii importu uległy zmianie. Przed jej usunięciem przejrzyj zaktualizowane liczby.",
+  "There are no records left to delete from this batch.": "W tej partii nie ma już rekordów do usunięcia.",
+  "These records will be permanently deleted.": "Te rekordy zostaną trwale usunięte."
 }

@@ -7442,5 +7442,21 @@
   "Save role": "Salvesta roll",
   "The Manage places role was added to your ChurchCRM account.": "Roll Halda kohti lisati teie ChurchCRM kontole.",
   "The Manage places role was removed from your ChurchCRM account.": "Roll Halda kohti eemaldati teie ChurchCRM kontolt.",
-  "Your Manage places role changed": "Teie roll Halda kohti muutus"
+  "Your Manage places role changed": "Teie roll Halda kohti muutus",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Selle impordi makse on seotud sissemaksega. Enne partii eemaldamist tõstke see sissemaksest välja.",
+  "Import Batches": "Impordipartiid",
+  "Import Date": "Impordi kuupäev",
+  "Import batch removed.": "Impordipartii eemaldatud.",
+  "No import batches yet.": "Impordipartiisid pole veel.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Teised kirjed kasutavad endiselt selle impordi andmeid. Eemaldage esmalt sõltuvad impordipartiid või määrake need kirjed uuesti.",
+  "Property Assignments": "Omaduste määramised",
+  "Records Created": "Loodud kirjed",
+  "Remove Import Batch": "Eemalda impordipartii",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Impordipartii eemaldamine kustutab selle loodud kirjed. Olemasolevate kirjete muudatused jäävad alles.",
+  "Review Batch": "Vaata partii üle",
+  "Source File": "Lähtefail",
+  "The import batch could not be removed. Try again.": "Impordipartiid ei saanud eemaldada. Proovige uuesti.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Selle impordipartii kirjed on muutunud. Enne eemaldamist vaadake üle ajakohastatud kogused.",
+  "There are no records left to delete from this batch.": "Sellest partiist pole enam ühtegi kirjet kustutada.",
+  "These records will be permanently deleted.": "Need kirjed kustutatakse jäädavalt."
 }

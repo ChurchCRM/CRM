@@ -7442,5 +7442,21 @@
   "Save role": "Rol opslaan",
   "The Manage places role was added to your ChurchCRM account.": "De rol Plaatsen beheren is toegevoegd aan uw ChurchCRM-account.",
   "The Manage places role was removed from your ChurchCRM account.": "De rol Plaatsen beheren is verwijderd van uw ChurchCRM-account.",
-  "Your Manage places role changed": "Uw rol Plaatsen beheren is gewijzigd"
+  "Your Manage places role changed": "Uw rol Plaatsen beheren is gewijzigd",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Een betaling uit deze import is gekoppeld aan een storting. Verplaats deze uit de storting voordat u de batch verwijdert.",
+  "Import Batches": "Importbatches",
+  "Import Date": "Importdatum",
+  "Import batch removed.": "Importbatch verwijderd.",
+  "No import batches yet.": "Nog geen importbatches.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Andere records gebruiken nog steeds gegevens uit deze import. Verwijder eerst de afhankelijke importbatches of wijs die records opnieuw toe.",
+  "Property Assignments": "Eigenschapstoewijzingen",
+  "Records Created": "Aangemaakte records",
+  "Remove Import Batch": "Importbatch verwijderen",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Bij het verwijderen van een importbatch worden de records verwijderd die deze heeft aangemaakt. Wijzigingen in bestaande records blijven behouden.",
+  "Review Batch": "Batch controleren",
+  "Source File": "Bronbestand",
+  "The import batch could not be removed. Try again.": "De importbatch kon niet worden verwijderd. Probeer het opnieuw.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "De records in deze importbatch zijn gewijzigd. Controleer de bijgewerkte aantallen voordat u deze verwijdert.",
+  "There are no records left to delete from this batch.": "Er zijn geen records meer om uit deze batch te verwijderen.",
+  "These records will be permanently deleted.": "Deze records worden permanent verwijderd."
 }

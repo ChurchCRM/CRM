@@ -7442,5 +7442,21 @@
   "Save role": "Tallenna rooli",
   "The Manage places role was added to your ChurchCRM account.": "Rooli Hallinnoi paikkoja lisättiin ChurchCRM-tilillesi.",
   "The Manage places role was removed from your ChurchCRM account.": "Rooli Hallinnoi paikkoja poistettiin ChurchCRM-tililtäsi.",
-  "Your Manage places role changed": "Roolisi Hallinnoi paikkoja muuttui"
+  "Your Manage places role changed": "Roolisi Hallinnoi paikkoja muuttui",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Tämän tuonnin maksu on liitetty talletukseen. Siirrä se pois talletuksesta ennen erän poistamista.",
+  "Import Batches": "Tuontierät",
+  "Import Date": "Tuontipäivämäärä",
+  "Import batch removed.": "Tuontierä poistettu.",
+  "No import batches yet.": "Ei vielä tuontieriä.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Muut tietueet käyttävät yhä tämän tuonnin tietoja. Poista ensin riippuvaiset tuontierät tai määritä nämä tietueet uudelleen.",
+  "Property Assignments": "Ominaisuuksien määritykset",
+  "Records Created": "Luodut tietueet",
+  "Remove Import Batch": "Poista tuontierä",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Tuontierän poistaminen poistaa sen luomat tietueet. Olemassa olevien tietueiden muutokset säilyvät.",
+  "Review Batch": "Tarkista erä",
+  "Source File": "Lähdetiedosto",
+  "The import batch could not be removed. Try again.": "Tuontierää ei voitu poistaa. Yritä uudelleen.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Tämän tuontierän tietueet ovat muuttuneet. Tarkista päivitetyt määrät ennen sen poistamista.",
+  "There are no records left to delete from this batch.": "Tästä erästä ei ole enää tietueita poistettavaksi.",
+  "These records will be permanently deleted.": "Nämä tietueet poistetaan pysyvästi."
 }

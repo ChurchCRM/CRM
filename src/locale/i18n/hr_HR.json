@@ -7477,5 +7477,21 @@
   "Save role": "Spremi ulogu",
   "The Manage places role was added to your ChurchCRM account.": "Uloga Upravljanje mjestima dodana je vašem ChurchCRM računu.",
   "The Manage places role was removed from your ChurchCRM account.": "Uloga Upravljanje mjestima uklonjena je s vašeg ChurchCRM računa.",
-  "Your Manage places role changed": "Vaša uloga Upravljanje mjestima se promijenila"
+  "Your Manage places role changed": "Vaša uloga Upravljanje mjestima se promijenila",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Plaćanje iz ovog uvoza povezano je s pologom. Premjestite ga iz pologa prije uklanjanja serije.",
+  "Import Batches": "Serije uvoza",
+  "Import Date": "Datum uvoza",
+  "Import batch removed.": "Serija uvoza uklonjena.",
+  "No import batches yet.": "Još nema serija uvoza.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Drugi zapisi i dalje koriste podatke iz ovog uvoza. Najprije uklonite ovisne serije uvoza ili ponovno dodijelite te zapise.",
+  "Property Assignments": "Dodjele svojstava",
+  "Records Created": "Stvoreni zapisi",
+  "Remove Import Batch": "Ukloni seriju uvoza",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Uklanjanjem serije uvoza brišu se zapisi koje je stvorila. Promjene postojećih zapisa ostaju.",
+  "Review Batch": "Pregledaj seriju",
+  "Source File": "Izvorna datoteka",
+  "The import batch could not be removed. Try again.": "Seriju uvoza nije bilo moguće ukloniti. Pokušajte ponovno.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Zapisi u ovoj seriji uvoza su se promijenili. Prije uklanjanja pregledajte ažurirane brojeve.",
+  "There are no records left to delete from this batch.": "U ovoj seriji više nema zapisa za brisanje.",
+  "These records will be permanently deleted.": "Ovi će zapisi biti trajno izbrisani."
 }

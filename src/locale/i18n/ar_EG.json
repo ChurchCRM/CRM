@@ -7582,5 +7582,21 @@
   "Save role": "حفظ الدور",
   "The Manage places role was added to your ChurchCRM account.": "أُضيف دور إدارة الأماكن إلى حسابك في ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "أُزيل دور إدارة الأماكن من حسابك في ChurchCRM.",
-  "Your Manage places role changed": "تغيّر دور إدارة الأماكن الخاص بك"
+  "Your Manage places role changed": "تغيّر دور إدارة الأماكن الخاص بك",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "إحدى المدفوعات من هذا الاستيراد مرتبطة بإيداع. انقلها خارج الإيداع قبل إزالة الدفعة.",
+  "Import Batches": "دفعات الاستيراد",
+  "Import Date": "تاريخ الاستيراد",
+  "Import batch removed.": "تمت إزالة دفعة الاستيراد.",
+  "No import batches yet.": "لا توجد دفعات استيراد بعد.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "لا تزال سجلات أخرى تستخدم بيانات من هذا الاستيراد. أزل دفعات الاستيراد التابعة أولًا أو أعد تعيين تلك السجلات.",
+  "Property Assignments": "تعيينات الخصائص",
+  "Records Created": "السجلات التي تم إنشاؤها",
+  "Remove Import Batch": "إزالة دفعة الاستيراد",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "تؤدي إزالة دفعة استيراد إلى حذف السجلات التي أنشأتها. تبقى التغييرات على السجلات الموجودة كما هي.",
+  "Review Batch": "مراجعة الدفعة",
+  "Source File": "الملف المصدر",
+  "The import batch could not be removed. Try again.": "تعذرت إزالة دفعة الاستيراد. حاول مرة أخرى.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "تغيّرت السجلات في دفعة الاستيراد هذه. راجع الأعداد المحدّثة قبل إزالتها.",
+  "There are no records left to delete from this batch.": "لم يتبقَّ سجلات لحذفها من هذه الدفعة.",
+  "These records will be permanently deleted.": "سيتم حذف هذه السجلات نهائيًا."
 }

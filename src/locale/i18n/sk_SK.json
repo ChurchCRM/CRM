@@ -7512,5 +7512,21 @@
   "Save role": "Uložiť rolu",
   "The Manage places role was added to your ChurchCRM account.": "Rola Spravovať miesta bola pridaná k vášmu účtu ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Rola Spravovať miesta bola odobratá z vášho účtu ChurchCRM.",
-  "Your Manage places role changed": "Vaša rola Spravovať miesta sa zmenila"
+  "Your Manage places role changed": "Vaša rola Spravovať miesta sa zmenila",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Platba z tohto importu je prepojená s vkladom. Pred odobratím dávky ju z vkladu presuňte.",
+  "Import Batches": "Dávky importu",
+  "Import Date": "Dátum importu",
+  "Import batch removed.": "Dávka importu bola odobratá.",
+  "No import batches yet.": "Zatiaľ žiadne dávky importu.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Iné záznamy stále používajú údaje z tohto importu. Najprv odoberte závislé dávky importu alebo tieto záznamy znova priraďte.",
+  "Property Assignments": "Priradenia vlastností",
+  "Records Created": "Vytvorené záznamy",
+  "Remove Import Batch": "Odobrať dávku importu",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Odobratím dávky importu sa odstránia záznamy, ktoré vytvorila. Zmeny existujúcich záznamov zostanú zachované.",
+  "Review Batch": "Skontrolovať dávku",
+  "Source File": "Zdrojový súbor",
+  "The import batch could not be removed. Try again.": "Dávku importu sa nepodarilo odobrať. Skúste to znova.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Záznamy v tejto dávke importu sa zmenili. Pred jej odobratím skontrolujte aktualizované počty.",
+  "There are no records left to delete from this batch.": "V tejto dávke už nezostávajú žiadne záznamy na odstránenie.",
+  "These records will be permanently deleted.": "Tieto záznamy budú trvalo odstránené."
 }

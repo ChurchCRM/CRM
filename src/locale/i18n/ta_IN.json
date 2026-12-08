@@ -7442,5 +7442,21 @@
   "Save role": "பங்கைச் சேமிக்கவும்",
   "The Manage places role was added to your ChurchCRM account.": "இடங்களை நிர்வகிக்கவும் என்ற பங்கு உங்கள் ChurchCRM கணக்கில் சேர்க்கப்பட்டது.",
   "The Manage places role was removed from your ChurchCRM account.": "இடங்களை நிர்வகிக்கவும் என்ற பங்கு உங்கள் ChurchCRM கணக்கிலிருந்து அகற்றப்பட்டது.",
-  "Your Manage places role changed": "உங்கள் இடங்களை நிர்வகிக்கவும் என்ற பங்கு மாறிவிட்டது"
+  "Your Manage places role changed": "உங்கள் இடங்களை நிர்வகிக்கவும் என்ற பங்கு மாறிவிட்டது",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "இந்த இறக்குமதியிலிருந்து ஒரு கட்டணம் ஒரு வைப்புத்தொகையுடன் இணைக்கப்பட்டுள்ளது. தொகுதியை அகற்றுவதற்கு முன் அதை வைப்புத்தொகையிலிருந்து நகர்த்தவும்.",
+  "Import Batches": "இறக்குமதி தொகுதிகள்",
+  "Import Date": "இறக்குமதி தேதி",
+  "Import batch removed.": "இறக்குமதி தொகுதி அகற்றப்பட்டது.",
+  "No import batches yet.": "இன்னும் இறக்குமதி தொகுதிகள் இல்லை.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "மற்ற பதிவுகள் இன்னும் இந்த இறக்குமதியின் தரவைப் பயன்படுத்துகின்றன. முதலில் சார்ந்த இறக்குமதி தொகுதிகளை அகற்றவும் அல்லது அந்தப் பதிவுகளை மீண்டும் ஒதுக்கவும்.",
+  "Property Assignments": "பண்பு ஒதுக்கீடுகள்",
+  "Records Created": "உருவாக்கப்பட்ட பதிவுகள்",
+  "Remove Import Batch": "இறக்குமதி தொகுதியை அகற்று",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "இறக்குமதி தொகுதியை அகற்றுவது அது உருவாக்கிய பதிவுகளை நீக்கும். இருக்கும் பதிவுகளில் உள்ள மாற்றங்கள் அப்படியே இருக்கும்.",
+  "Review Batch": "தொகுதியை மதிப்பாய்வு செய்",
+  "Source File": "மூலக் கோப்பு",
+  "The import batch could not be removed. Try again.": "இறக்குமதி தொகுதியை அகற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "இந்த இறக்குமதி தொகுதியில் உள்ள பதிவுகள் மாறிவிட்டன. அதை அகற்றுவதற்கு முன் புதுப்பிக்கப்பட்ட எண்ணிக்கைகளை மதிப்பாய்வு செய்யவும்.",
+  "There are no records left to delete from this batch.": "இந்தத் தொகுதியிலிருந்து நீக்க இனி பதிவுகள் எதுவும் இல்லை.",
+  "These records will be permanently deleted.": "இந்தப் பதிவுகள் நிரந்தரமாக நீக்கப்படும்."
 }

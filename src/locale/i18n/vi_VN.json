@@ -7407,5 +7407,21 @@
   "Save role": "Lưu vai trò",
   "The Manage places role was added to your ChurchCRM account.": "Vai trò Quản lý địa điểm đã được thêm vào tài khoản ChurchCRM của bạn.",
   "The Manage places role was removed from your ChurchCRM account.": "Vai trò Quản lý địa điểm đã bị xóa khỏi tài khoản ChurchCRM của bạn.",
-  "Your Manage places role changed": "Vai trò Quản lý địa điểm của bạn đã thay đổi"
+  "Your Manage places role changed": "Vai trò Quản lý địa điểm của bạn đã thay đổi",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Một khoản thanh toán từ lần nhập này được liên kết với một khoản tiền gửi. Di chuyển nó ra khỏi khoản tiền gửi trước khi xóa lô.",
+  "Import Batches": "Các lô nhập",
+  "Import Date": "Ngày nhập",
+  "Import batch removed.": "Đã xóa lô nhập.",
+  "No import batches yet.": "Chưa có lô nhập nào.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Các bản ghi khác vẫn đang sử dụng dữ liệu từ lần nhập này. Xóa các lô nhập phụ thuộc trước hoặc gán lại các bản ghi đó.",
+  "Property Assignments": "Gán thuộc tính",
+  "Records Created": "Bản ghi đã tạo",
+  "Remove Import Batch": "Xóa lô nhập",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Xóa một lô nhập sẽ xóa các bản ghi mà nó đã tạo. Các thay đổi đối với bản ghi hiện có vẫn được giữ nguyên.",
+  "Review Batch": "Xem lại lô",
+  "Source File": "Tệp nguồn",
+  "The import batch could not be removed. Try again.": "Không thể xóa lô nhập. Thử lại.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Các bản ghi trong lô nhập này đã thay đổi. Xem lại số lượng đã cập nhật trước khi xóa.",
+  "There are no records left to delete from this batch.": "Không còn bản ghi nào để xóa khỏi lô này.",
+  "These records will be permanently deleted.": "Các bản ghi này sẽ bị xóa vĩnh viễn."
 }

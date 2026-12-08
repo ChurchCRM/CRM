@@ -7407,5 +7407,21 @@
   "Save role": "บันทึกบทบาท",
   "The Manage places role was added to your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกเพิ่มไปยังบัญชี ChurchCRM ของคุณแล้ว",
   "The Manage places role was removed from your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกลบออกจากบัญชี ChurchCRM ของคุณแล้ว",
-  "Your Manage places role changed": "บทบาทจัดการสถานที่ของคุณเปลี่ยนแปลงแล้ว"
+  "Your Manage places role changed": "บทบาทจัดการสถานที่ของคุณเปลี่ยนแปลงแล้ว",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "การชำระเงินจากการนำเข้านี้เชื่อมโยงกับเงินฝาก ย้ายออกจากเงินฝากก่อนลบชุดข้อมูล",
+  "Import Batches": "ชุดข้อมูลการนำเข้า",
+  "Import Date": "วันที่นำเข้า",
+  "Import batch removed.": "ลบชุดข้อมูลการนำเข้าแล้ว",
+  "No import batches yet.": "ยังไม่มีชุดข้อมูลการนำเข้า",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "ระเบียนอื่นยังคงใช้ข้อมูลจากการนำเข้านี้ ลบชุดข้อมูลการนำเข้าที่เกี่ยวข้องก่อน หรือกำหนดระเบียนเหล่านั้นใหม่",
+  "Property Assignments": "การกำหนดคุณสมบัติ",
+  "Records Created": "ระเบียนที่สร้าง",
+  "Remove Import Batch": "ลบชุดข้อมูลการนำเข้า",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "การลบชุดข้อมูลการนำเข้าจะลบระเบียนที่ชุดข้อมูลนั้นสร้างขึ้น การเปลี่ยนแปลงในระเบียนที่มีอยู่จะยังคงอยู่",
+  "Review Batch": "ตรวจสอบชุดข้อมูล",
+  "Source File": "ไฟล์ต้นฉบับ",
+  "The import batch could not be removed. Try again.": "ไม่สามารถลบชุดข้อมูลการนำเข้าได้ ลองอีกครั้ง",
+  "The records in this import batch changed. Review the updated counts before removing it.": "ระเบียนในชุดข้อมูลการนำเข้านี้เปลี่ยนแปลงไป ตรวจสอบจำนวนที่อัปเดตก่อนลบ",
+  "There are no records left to delete from this batch.": "ไม่มีระเบียนเหลือให้ลบจากชุดข้อมูลนี้แล้ว",
+  "These records will be permanently deleted.": "ระเบียนเหล่านี้จะถูกลบอย่างถาวร"
 }

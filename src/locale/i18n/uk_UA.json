@@ -7512,5 +7512,21 @@
   "Save role": "Зберегти роль",
   "The Manage places role was added to your ChurchCRM account.": "Роль «Керування місцями» додано до вашого облікового запису ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Роль «Керування місцями» видалено з вашого облікового запису ChurchCRM.",
-  "Your Manage places role changed": "Ваша роль «Керування місцями» змінилася"
+  "Your Manage places role changed": "Ваша роль «Керування місцями» змінилася",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Платіж із цього імпорту пов’язано з депозитом. Перемістіть його з депозиту, перш ніж видаляти пакет.",
+  "Import Batches": "Пакети імпорту",
+  "Import Date": "Дата імпорту",
+  "Import batch removed.": "Пакет імпорту видалено.",
+  "No import batches yet.": "Пакетів імпорту ще немає.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Інші записи досі використовують дані з цього імпорту. Спочатку видаліть залежні пакети імпорту або перепризначте ці записи.",
+  "Property Assignments": "Призначення властивостей",
+  "Records Created": "Створені записи",
+  "Remove Import Batch": "Видалити пакет імпорту",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Видалення пакета імпорту видаляє створені ним записи. Зміни в наявних записах зберігаються.",
+  "Review Batch": "Переглянути пакет",
+  "Source File": "Вихідний файл",
+  "The import batch could not be removed. Try again.": "Не вдалося видалити пакет імпорту. Спробуйте ще раз.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Записи в цьому пакеті імпорту змінилися. Перед видаленням перегляньте оновлені кількості.",
+  "There are no records left to delete from this batch.": "У цьому пакеті не залишилося записів для видалення.",
+  "These records will be permanently deleted.": "Ці записи буде видалено назавжди."
 }

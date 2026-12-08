@@ -7442,5 +7442,21 @@
   "Save role": "Enregistrer le rôle",
   "The Manage places role was added to your ChurchCRM account.": "Le rôle Gérer les lieux a été ajouté à votre compte ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Le rôle Gérer les lieux a été retiré de votre compte ChurchCRM.",
-  "Your Manage places role changed": "Votre rôle Gérer les lieux a changé"
+  "Your Manage places role changed": "Votre rôle Gérer les lieux a changé",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Un paiement de cet import est lié à un dépôt. Déplacez-le hors du dépôt avant de supprimer le lot.",
+  "Import Batches": "Lots d’importation",
+  "Import Date": "Date d’importation",
+  "Import batch removed.": "Lot d’importation supprimé.",
+  "No import batches yet.": "Aucun lot d'importation pour le moment.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "D’autres enregistrements utilisent encore des données de cet import. Supprimez d’abord les lots d’importation dépendants ou réaffectez ces enregistrements.",
+  "Property Assignments": "Affectations de propriétés",
+  "Records Created": "Enregistrements créés",
+  "Remove Import Batch": "Supprimer le lot d’importation",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "La suppression d'un lot d'importation supprime les enregistrements qu'il a créés. Les modifications apportées aux enregistrements existants restent en place.",
+  "Review Batch": "Vérifier le lot",
+  "Source File": "Fichier source",
+  "The import batch could not be removed. Try again.": "Le lot d'importation n'a pas pu être supprimé. Réessayez.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Les enregistrements de ce lot d’importation ont changé. Vérifiez les totaux mis à jour avant de le supprimer.",
+  "There are no records left to delete from this batch.": "Il ne reste aucun enregistrement à supprimer de ce lot.",
+  "These records will be permanently deleted.": "Ces enregistrements seront supprimés définitivement."
 }

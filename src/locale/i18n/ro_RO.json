@@ -7477,5 +7477,21 @@
   "Save role": "Salvați rolul",
   "The Manage places role was added to your ChurchCRM account.": "Rolul Gestionați locurile a fost adăugat în contul dumneavoastră ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Rolul Gestionați locurile a fost eliminat din contul dumneavoastră ChurchCRM.",
-  "Your Manage places role changed": "Rolul dumneavoastră Gestionați locurile s-a schimbat"
+  "Your Manage places role changed": "Rolul dumneavoastră Gestionați locurile s-a schimbat",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "O plată din acest import este legată de un depozit. Mutați-o din depozit înainte de a elimina lotul.",
+  "Import Batches": "Loturi de import",
+  "Import Date": "Data importului",
+  "Import batch removed.": "Lotul de import a fost eliminat.",
+  "No import batches yet.": "Nu există încă loturi de import.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Alte înregistrări folosesc încă date din acest import. Eliminați mai întâi loturile de import dependente sau reatribuiți acele înregistrări.",
+  "Property Assignments": "Atribuiri de proprietăți",
+  "Records Created": "Înregistrări create",
+  "Remove Import Batch": "Eliminați lotul de import",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Eliminarea unui lot de import șterge înregistrările pe care le-a creat. Modificările aduse înregistrărilor existente rămân.",
+  "Review Batch": "Examinați lotul",
+  "Source File": "Fișier sursă",
+  "The import batch could not be removed. Try again.": "Lotul de import nu a putut fi eliminat. Încercați din nou.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Înregistrările din acest lot de import s-au schimbat. Examinați totalurile actualizate înainte de a-l elimina.",
+  "There are no records left to delete from this batch.": "Nu au mai rămas înregistrări de șters din acest lot.",
+  "These records will be permanently deleted.": "Aceste înregistrări vor fi șterse definitiv."
 }

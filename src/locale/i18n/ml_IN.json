@@ -7442,5 +7442,21 @@
   "Save role": "റോൾ സംരക്ഷിക്കുക",
   "The Manage places role was added to your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ ചേർത്തു.",
   "The Manage places role was removed from your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ നിന്ന് നീക്കം ചെയ്തു.",
-  "Your Manage places role changed": "നിങ്ങളുടെ സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ മാറി"
+  "Your Manage places role changed": "നിങ്ങളുടെ സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ മാറി",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "ഈ ഇറക്കുമതിയിൽ നിന്നുള്ള ഒരു പേയ്‌മെന്റ് ഒരു നിക്ഷേപവുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു. ബാച്ച് നീക്കം ചെയ്യുന്നതിന് മുമ്പ് അത് നിക്ഷേപത്തിൽ നിന്ന് മാറ്റുക.",
+  "Import Batches": "ഇറക്കുമതി ബാച്ചുകൾ",
+  "Import Date": "ഇറക്കുമതി തീയതി",
+  "Import batch removed.": "ഇറക്കുമതി ബാച്ച് നീക്കം ചെയ്തു.",
+  "No import batches yet.": "ഇതുവരെ ഇറക്കുമതി ബാച്ചുകൾ ഇല്ല.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "മറ്റ് റെക്കോർഡുകൾ ഇപ്പോഴും ഈ ഇറക്കുമതിയിൽ നിന്നുള്ള ഡാറ്റ ഉപയോഗിക്കുന്നു. ആദ്യം ആശ്രിത ഇറക്കുമതി ബാച്ചുകൾ നീക്കം ചെയ്യുക അല്ലെങ്കിൽ ആ റെക്കോർഡുകൾ വീണ്ടും നിയോഗിക്കുക.",
+  "Property Assignments": "പ്രോപ്പർട്ടി നിയോഗങ്ങൾ",
+  "Records Created": "സൃഷ്ടിച്ച റെക്കോർഡുകൾ",
+  "Remove Import Batch": "ഇറക്കുമതി ബാച്ച് നീക്കം ചെയ്യുക",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "ഒരു ഇറക്കുമതി ബാച്ച് നീക്കം ചെയ്യുന്നത് അത് സൃഷ്ടിച്ച റെക്കോർഡുകൾ ഇല്ലാതാക്കുന്നു. നിലവിലുള്ള റെക്കോർഡുകളിലെ മാറ്റങ്ങൾ അതേപടി നിലനിൽക്കും.",
+  "Review Batch": "ബാച്ച് അവലോകനം ചെയ്യുക",
+  "Source File": "ഉറവിട ഫയൽ",
+  "The import batch could not be removed. Try again.": "ഇറക്കുമതി ബാച്ച് നീക്കം ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "ഈ ഇറക്കുമതി ബാച്ചിലെ റെക്കോർഡുകൾ മാറിയിരിക്കുന്നു. നീക്കം ചെയ്യുന്നതിന് മുമ്പ് പുതുക്കിയ എണ്ണങ്ങൾ അവലോകനം ചെയ്യുക.",
+  "There are no records left to delete from this batch.": "ഈ ബാച്ചിൽ നിന്ന് ഇല്ലാതാക്കാൻ റെക്കോർഡുകളൊന്നും അവശേഷിക്കുന്നില്ല.",
+  "These records will be permanently deleted.": "ഈ റെക്കോർഡുകൾ സ്ഥിരമായി ഇല്ലാതാക്കും."
 }

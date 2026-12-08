@@ -7442,5 +7442,21 @@
   "Save role": "Rolle speichern",
   "The Manage places role was added to your ChurchCRM account.": "Die Rolle Orte verwalten wurde Ihrem ChurchCRM-Konto hinzugefügt.",
   "The Manage places role was removed from your ChurchCRM account.": "Die Rolle Orte verwalten wurde von Ihrem ChurchCRM-Konto entfernt.",
-  "Your Manage places role changed": "Ihre Rolle Orte verwalten hat sich geändert"
+  "Your Manage places role changed": "Ihre Rolle Orte verwalten hat sich geändert",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Eine Zahlung aus diesem Import ist mit einer Einzahlung verknüpft. Verschieben Sie sie aus der Einzahlung, bevor Sie den Stapel entfernen.",
+  "Import Batches": "Importstapel",
+  "Import Date": "Importdatum",
+  "Import batch removed.": "Importstapel entfernt.",
+  "No import batches yet.": "Noch keine Importstapel.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Andere Datensätze verwenden weiterhin Daten aus diesem Import. Entfernen Sie zuerst die abhängigen Importstapel oder weisen Sie diese Datensätze neu zu.",
+  "Property Assignments": "Eigenschaftszuweisungen",
+  "Records Created": "Erstellte Datensätze",
+  "Remove Import Batch": "Importstapel entfernen",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Beim Entfernen eines Importstapels werden die von ihm erstellten Datensätze gelöscht. Änderungen an bestehenden Datensätzen bleiben bestehen.",
+  "Review Batch": "Stapel prüfen",
+  "Source File": "Quelldatei",
+  "The import batch could not be removed. Try again.": "Der Importstapel konnte nicht entfernt werden. Versuchen Sie es erneut.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Die Datensätze in diesem Importstapel haben sich geändert. Prüfen Sie die aktualisierten Anzahlen, bevor Sie ihn entfernen.",
+  "There are no records left to delete from this batch.": "In diesem Stapel sind keine Datensätze mehr zum Löschen übrig.",
+  "These records will be permanently deleted.": "Diese Datensätze werden dauerhaft gelöscht."
 }

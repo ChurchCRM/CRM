@@ -7477,5 +7477,21 @@
   "Save role": "Uložit roli",
   "The Manage places role was added to your ChurchCRM account.": "Role Spravovat místa byla přidána k vašemu účtu ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Role Spravovat místa byla odebrána z vašeho účtu ChurchCRM.",
-  "Your Manage places role changed": "Vaše role Spravovat místa se změnila"
+  "Your Manage places role changed": "Vaše role Spravovat místa se změnila",
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Platba z tohoto importu je propojena s vkladem. Před odebráním dávky ji z vkladu přesuňte.",
+  "Import Batches": "Dávky importu",
+  "Import Date": "Datum importu",
+  "Import batch removed.": "Dávka importu byla odebrána.",
+  "No import batches yet.": "Zatím žádné dávky importu.",
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "Jiné záznamy stále používají data z tohoto importu. Nejprve odeberte závislé dávky importu nebo tyto záznamy znovu přiřaďte.",
+  "Property Assignments": "Přiřazení vlastností",
+  "Records Created": "Vytvořené záznamy",
+  "Remove Import Batch": "Odebrat dávku importu",
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": "Odebráním dávky importu se odstraní záznamy, které vytvořila. Změny existujících záznamů zůstanou zachovány.",
+  "Review Batch": "Zkontrolovat dávku",
+  "Source File": "Zdrojový soubor",
+  "The import batch could not be removed. Try again.": "Dávku importu se nepodařilo odebrat. Zkuste to znovu.",
+  "The records in this import batch changed. Review the updated counts before removing it.": "Záznamy v této dávce importu se změnily. Před jejím odebráním zkontrolujte aktualizované počty.",
+  "There are no records left to delete from this batch.": "V této dávce už nezbývají žádné záznamy k odstranění.",
+  "These records will be permanently deleted.": "Tyto záznamy budou trvale odstraněny."
 }
