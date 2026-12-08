@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Εκπιπτόμενο ποσό",
   "This is the household statement. It includes gifts for your family.": "Αυτή είναι η βεβαίωση του νοικοκυριού. Περιλαμβάνει τις δωρεές της οικογένειάς σας.",
   "Total contributions": "Σύνολο συνεισφορών",
-  "Year-end statement": "Βεβαίωση τέλους έτους",
   "%d giving statement emailed to the family successfully.": "%d βεβαίωση προσφορών στάλθηκε με επιτυχία στην οικογένεια με ηλεκτρονικό ταχυδρομείο.",
   "%s Giving Statement": "Βεβαίωση προσφορών %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Αγαπητή οικογένεια %s,\n\nΣυνημμένη σε αυτό το μήνυμα θα βρείτε τη βεβαίωση προσφορών %s από %s.\n\nΑν έχετε ερωτήσεις, επικοινωνήστε με το γραφείο της εκκλησίας.\n\nΣας ευχαριστούμε για τη γενναιοδωρία σας.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Έχετε ήδη δέσμευση για %1$s στο οικονομικό έτος %2$s. Επεξεργαστείτε αυτή τη δέσμευση αντί γι' αυτό.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Οι δεσμεύσεις σας: τι σκοπεύετε να δώσετε και τι έχετε δώσει για αυτές.",
   "{{given}} of {{pledged}} given": "Δόθηκαν {{given}} από {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} για {{year}}: {{gifts}} δωρεές {{amount}}, {{from}} έως {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} για {{year}}: {{gifts}} δωρεές {{amount}}, {{from}} έως {{to}}",
+  "Every gift has a giver.": "Κάθε δωρεά έχει δωρητή.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d δωρεές δεν έχουν δωρητή. Δεν μπορούν να συμπεριληφθούν σε βεβαίωση.",
+  "Create, edit, and remove places used by the church.": "Δημιουργήστε, επεξεργαστείτε και καταργήστε μέρη που χρησιμοποιεί η εκκλησία.",
+  "Gifts recorded as yours.": "Δωρεές που έχουν καταχωρηθεί ως δικές σας.",
+  "Gifts recorded for your household, with who gave each.": "Δωρεές που έχουν καταχωρηθεί για το νοικοκυριό σας, με το ποιος έδωσε την καθεμία.",
+  "Giving summary (not a tax statement)": "Σύνοψη προσφορών (όχι φορολογική δήλωση)",
+  "Household statement": "Δήλωση νοικοκυριού",
+  "Manage places": "Διαχείριση μερών",
+  "My gifts": "Οι δωρεές μου",
+  "Places": "Μέρη",
+  "Save role": "Αποθήκευση ρόλου",
+  "The Manage places role was added to your ChurchCRM account.": "Ο ρόλος Διαχείριση μερών προστέθηκε στον λογαριασμό σας στο ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Ο ρόλος Διαχείριση μερών καταργήθηκε από τον λογαριασμό σας στο ChurchCRM.",
+  "Your Manage places role changed": "Ο ρόλος σας Διαχείριση μερών άλλαξε"
 }
