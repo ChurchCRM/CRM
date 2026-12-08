@@ -94,4 +94,5 @@ export const COVERAGE = {
     "src/plugins/index.php": { spec: "cypress/e2e/ui/plugins/plugin-management.spec.js" },
     "src/plugins/core/custom-links/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
     "src/plugins/core/external-backup/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
+    "src/plugins/core/mailchimp/routes/routes.php": { spec: "cypress/e2e/api/private/plugins/mailchimp.email-role.spec.js" },
 };

@@ -1,9 +1,10 @@
 #!/bin/sh
 set -eu
 
+app=/var/www/html
+data=/var/lib/churchcrm
+
 if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
-    app=/var/www/html
-    data=/var/lib/churchcrm
     umask 077
     if [ ! -d "$data" ] || [ ! -w "$data" ]; then
         echo 'ChurchCRM: /var/lib/churchcrm must be writable by UID 33.' >&2
@@ -42,6 +43,34 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
             ln -s "$data/$kind" "$source"
         fi
     done
+fi
+
+# Hosting platforms can supply the configuration instead of using the setup wizard.
+# It is rewritten on every start, so the environment stays the source of truth.
+if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
+    : "${CHURCHCRM_DB_NAME:?must be set with CHURCHCRM_DB_HOST}"
+    : "${CHURCHCRM_DB_USER:?must be set with CHURCHCRM_DB_HOST}"
+    : "${CHURCHCRM_DB_PASSWORD:?must be set with CHURCHCRM_DB_HOST}"
+    : "${CHURCHCRM_URL:?must be set with CHURCHCRM_DB_HOST}"
+    # Same substitution and escaping as the setup wizard (src/setup/routes/setup.php).
+    php -r '
+        $values = [];
+        foreach (["DB_SERVER_NAME" => "CHURCHCRM_DB_HOST", "DB_SERVER_PORT" => "CHURCHCRM_DB_PORT",
+            "DB_NAME" => "CHURCHCRM_DB_NAME", "DB_USER" => "CHURCHCRM_DB_USER", "DB_PASSWORD" => "CHURCHCRM_DB_PASSWORD",
+            "URL" => "CHURCHCRM_URL"] as $placeholder => $name) {
+            $values["||$placeholder||"] = addcslashes((string) getenv($name), "\x27\\");
+        }
+        $values["||ROOT_PATH||"] = "";
+        $config = $argv[1] . "/Include/Config.php";
+        $template = file_get_contents($config . ".example");
+        if ($template === false || file_put_contents($config, strtr($template, $values), LOCK_EX) === false || !chmod($config, 0600)) {
+            fwrite(STDERR, "ChurchCRM: could not write Include/Config.php from the environment.\n");
+            exit(1);
+        }
+    ' "$app"
+    if [ "$(id -u)" = 0 ]; then
+        chown 33:33 "$app/Include/Config.php"
+    fi
 fi
 
 exec docker-php-entrypoint "$@"

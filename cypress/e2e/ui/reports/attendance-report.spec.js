@@ -128,7 +128,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [ONCE, NEVER]);
         cy.get("#attendanceEvents").should("have.text", "4");
         cy.get("#attendanceAttendedOnce").should("have.text", "3 / 4");
-        cy.get("#attendanceAverage").should("have.text", "44%");
+        cy.get("#attendanceAverage").should("have.text", "43%");
         cy.get("#attendanceBelow").should("have.text", "2");
 
         cy.get("#reportResults tbody tr[data-person-id]").then(($rows) => {

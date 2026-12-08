@@ -62,6 +62,13 @@ class CentralServices
      * API. Updating this file on the External branch updates the ballot on
      * every install at its next login, with no release required.
      *
+     * An item's "stage" is "voting" (the default when absent) or
+     * "selected". Voting items are open for votes on their Discussion.
+     * Selected items are locked decisions being built: they carry no vote,
+     * link to their tracking issue instead of a Discussion, and show a
+     * short status note. When an RFC locks, its item moves from voting to
+     * selected and its Discussion closes as Resolved.
+     *
      * JSON schema:
      * {
      *   "TTL": 300,
@@ -71,14 +78,18 @@ class CentralServices
      *       "title":         "...",
      *       "summary":       "plain-language 1-2 sentences",
      *       "category":      "Feature Proposal|RFC Review",
-     *       "discussionUrl": "https://github.com/ChurchCRM/CRM/discussions/<n>",
+     *       "stage":         "voting (default) | selected",
+     *       "discussionUrl": "https://github.com/ChurchCRM/CRM/discussions/<n>  (voting items)",
+     *       "trackingUrl":   "https://github.com/ChurchCRM/CRM/issues/<n>  (selected items)",
+     *       "statusNote":    "short status, e.g. Being built now  (selected items)",
      *       "expiresAt":     "YYYY-MM-DD or null"
      *     }
      *   ]
      * }
      *
      * The 20-item cap is enforced by the consumer
-     * (CommunityFeedbackService), not by this file.
+     * (CommunityFeedbackService), not by this file, and counts both
+     * stages together.
      */
     public const FEEDBACK_URL = 'https://raw.githubusercontent.com/ChurchCRM/CRM/External/feedback.json';
 

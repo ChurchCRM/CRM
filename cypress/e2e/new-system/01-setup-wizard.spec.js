@@ -103,7 +103,7 @@ describe('01 - Setup Wizard', () => {
         it('shows a low PHP memory warning and lets the installer continue', () => {
             const memoryCheck = 'PHP memory_limit';
             const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
-            cy.intercept('GET', '**/setup/SystemPrerequisiteCheck', (request) => {
+            cy.intercept('GET', '**/setup/SystemPrerequisiteCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === memoryCheck);
                     expect(prerequisite).to.include({ Satisfied: true, Soft: true });
@@ -112,7 +112,7 @@ describe('01 - Setup Wizard', () => {
                     response.send({ body: response.body });
                 });
             }).as('serverCheck');
-            cy.intercept('GET', '**/setup/SystemIntegrityCheck', { status: 'success', files: [] });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
 
             cy.visit('/setup');
             cy.wait('@serverCheck');
@@ -129,7 +129,7 @@ describe('01 - Setup Wizard', () => {
             const missing = 'Include/Config.php.example';
             const changed = 'index.php';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
-            cy.intercept('GET', '**/setup/SystemIntegrityCheck', {
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', {
                 status: 'failure',
                 files: [missing, changed],
                 missingFiles: [missing],
@@ -269,6 +269,25 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('have.text', 'Instalar o ChurchCRM');
         });
 
+        it('answers the server and release checks in the chosen language', () => {
+            cy.intercept('GET', '**/setup/System*Check*').as('check');
+            cy.visit('/setup', { headers: { 'Accept-Language': 'de-DE' } });
+            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.get('@check.all').should('have.length', 4).each(({ request }) => {
+                expect(new URL(request.url).searchParams.get('locale')).to.eq('de_DE');
+            });
+
+            const releaseMessage = (locale) => cy
+                .request({ url: '/setup/SystemIntegrityCheck', qs: { locale } })
+                .its('body.message');
+            releaseMessage('en_US').then((english) => {
+                releaseMessage('de_DE').should('not.eq', english).then((german) => {
+                    cy.get('#integrity-checks').should('contain.text', german);
+                });
+                releaseMessage('xx_XX').should('eq', english);
+            });
+        });
+
         it('preselects a shipped language for a browser tag written differently', () => {
             cy.visit('/setup', { headers: { 'Accept-Language': 'zh-Hant,en;q=0.8' } });
             cy.get('#LOCALE').should('have.value', 'zh_TW');
@@ -283,6 +302,30 @@ describe('01 - Setup Wizard', () => {
                 expect($link[0].sheet, 'RTL stylesheet loaded').to.not.equal(null);
             });
             cy.get('#setup-url-display').should('have.attr', 'dir', 'ltr');
+
+            ['#URL', '#ROOT_PATH', '#DB_SERVER_NAME', '#DB_SERVER_PORT', '#DB_NAME', '#DB_USER', '#DB_PASSWORD'].forEach((field) => {
+                cy.get(field).should('have.css', 'direction', 'ltr');
+            });
+
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            cy.get('#URL_HELP code, #ROOT_PATH_HELP code').should('have.length', 4).each(($code) => {
+                cy.wrap($code).should('be.visible').and(($el) => {
+                    const text = $el[0].firstChild;
+                    const charLeft = (index) => {
+                        const range = text.ownerDocument.createRange();
+                        range.setStart(text, index);
+                        range.setEnd(text, index + 1);
+                        return range.getBoundingClientRect().left;
+                    };
+                    expect(charLeft(0), `${text.data} reads left to right`).to.be.at.most(charLeft(text.length - 1));
+                });
+            });
+
+            cy.get('#DB_PASSWORD').then(($password) => {
+                cy.get('#toggle-db-password').should(($toggle) => {
+                    expect($toggle[0].getBoundingClientRect().right).to.be.at.most($password[0].getBoundingClientRect().left + 1);
+                });
+            });
         });
 
         it('keeps the wizard left to right for a left-to-right language', () => {
@@ -296,7 +339,7 @@ describe('01 - Setup Wizard', () => {
 
         it('installs with the browser locale and opens the localized first login', () => {
             const failedCheck = 'Images directory is writeable - Family';
-            cy.intercept('GET', '**/setup/SystemFilesystemCheck', (request) => {
+            cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);
                     expect(prerequisite).to.include({ Satisfied: true, Soft: false });
@@ -304,7 +347,7 @@ describe('01 - Setup Wizard', () => {
                     response.send({ body: response.body });
                 });
             });
-            cy.intercept('GET', '**/setup/SystemIntegrityCheck', { status: 'success', files: [] });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
             cy.get('#LOCALE').should('have.value', 'es_MX');

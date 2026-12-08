@@ -285,8 +285,8 @@ class AuthenticationManager
             unset($_SESSION['location']); // clear post-login redirect (one-time use)
             $redirectLocation ??= DashboardLandingService::signInPathFor(self::getCurrentUser());
 
-            // One-time login tasks: check for system updates and fetch remote notifications
-            self::checkSystemUpdates();
+            // One-time login tasks: refresh the shared release cache and fetch remote notifications
+            ChurchCRMReleaseManager::checkSystemUpdateAvailable();
             NotificationService::fetchRemoteNotifications();
 
             $logger->debug(
@@ -463,18 +463,5 @@ class AuthenticationManager
         $validated = RedirectUtils::validateRedirectUrl($url, '');
 
         return $validated !== '' ? $validated : null;
-    }
-
-    /**
-     * Check for system updates and store result in session.
-     * Runs once at login for every staff user. The notice is rendered later
-     * by NotificationService::loadSessionNotifications().
-     */
-    private static function checkSystemUpdates(): void
-    {
-        $updateInfo = ChurchCRMReleaseManager::checkSystemUpdateAvailable();
-        $_SESSION['systemUpdateAvailable'] = $updateInfo['available'];
-        $_SESSION['systemUpdateVersion'] = $updateInfo['version'];
-        $_SESSION['systemLatestVersion'] = $updateInfo['latestVersion'];
     }
 }
