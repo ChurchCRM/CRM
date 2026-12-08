@@ -54,9 +54,10 @@ class FullCalendarEvent
         $fce->contrastColor = '#' . $CRMCalendar->getForegroundColor();
         $fce->editable = $CRMEvent->isEditable();
 
-        // Clicking an event someone may edit opens the editor; its link shows there instead.
+        // Clicking an event someone may edit opens the editor, where its link shows.
+        // A public feed never carries the link.
         $url = $CRMEvent->getURL();
-        if ($url && !$fce->editable) {
+        if ($url && !$fce->editable && !$publicFeed) {
             $fce->url = $url;
         }
 

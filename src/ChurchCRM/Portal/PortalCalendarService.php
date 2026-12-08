@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\SystemCalendars\AnniversariesCalendar;
 use ChurchCRM\SystemCalendars\BirthdaysCalendar;
 use ChurchCRM\SystemCalendars\SystemCalendar;
@@ -432,7 +433,7 @@ class PortalCalendarService
      */
     private static function churchCalendarEvents(Calendar $calendar, DateTimeInterface $from, DateTimeInterface $to): iterable
     {
-        return EventQuery::create()
+        $events = EventQuery::create()
             ->joinCalendarEvent()
             ->useCalendarEventQuery()
                 ->filterByCalendar($calendar)
@@ -449,6 +450,9 @@ class PortalCalendarService
             ->filterByStart($to, Criteria::LESS_THAN)
             ->orderBy(EventTableMap::COL_EVENT_START)
             ->find();
+        (new LocationService())->preloadPlaces($events);
+
+        return $events;
     }
 
     /**

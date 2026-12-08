@@ -15,6 +15,7 @@ use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\CalendarWriteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -306,6 +307,8 @@ function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar
     foreach ($events as $event) {
         $eventIds[] = (int) $event->getId();
     }
+
+    (new LocationService())->preloadPlaces($events);
 
     $staffing = [];
     if (AuthenticationManager::isUserAuthenticated()) {

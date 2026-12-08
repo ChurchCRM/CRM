@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\iCal;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Slim\Middleware\Api\PublicCalendarMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -48,10 +49,12 @@ $app->group('/public/calendar', function (RouteCollectorProxy $group): void {
  */
 function getJSON(Request $request, Response $response): Response
 {
+    $events = $request->getAttribute('events');
+    (new LocationService())->preloadPlaces($events);
     $rows = [];
-    foreach ($request->getAttribute('events') as $event) {
+    foreach ($events as $event) {
         $row = $event->toArray();
-        unset($row['PlaceName'], $row['PlaceLabel'], $row['Room']);
+        unset($row['PlaceName'], $row['PlaceLabel'], $row['Room'], $row['URL']);
         $row['Location'] = $event->getFeedLocation();
         $rows[] = $row;
     }
@@ -84,6 +87,7 @@ function getICal($request, $response)
 {
     $calendar = $request->getAttribute('calendar');
     $events = $request->getAttribute('events');
+    (new LocationService())->preloadPlaces($events);
     $calendarName = $calendar->getName() . ': ' . ChurchMetaData::getChurchName();
     $CalendarICS = new iCal($events, $calendarName);
     $body = $response->getBody();

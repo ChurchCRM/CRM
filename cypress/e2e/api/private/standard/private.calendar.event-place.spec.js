@@ -121,18 +121,32 @@ describe("API event place, room and link", () => {
     it("puts the place on public feeds and hides a place that hides its address", () => {
         createPlace("Visible", { Address: "10 Oak St", City: "Salem" }).then((visible) => {
             createPlace("Private", { Address: "5 Elm St", ShowAddress: false }).then((hidden) => {
-                createEvent({ Title: `${prefix}visible`, LocationId: visible.Id, Room: "Gym" });
+                createEvent({
+                    Title: `${prefix}visible`,
+                    LocationId: visible.Id,
+                    Room: "Gym",
+                    URL: "https://example.org/private-meeting",
+                });
                 createEvent({ Title: `${prefix}hidden`, LocationId: hidden.Id, Room: "Den" });
                 cy.request(`/api/public/calendar/${token}/events`).then(({ body }) => {
                     const byTitle = Object.fromEntries(body.map((event) => [event.Title, event]));
                     expect(byTitle[`${prefix}visible`].Location).to.eq(`${visible.Name} · Gym, 10 Oak St, Salem`);
                     expect(byTitle[`${prefix}hidden`].Location).to.eq("Contact the leader for more info");
                     expect(byTitle[`${prefix}hidden`]).not.to.have.any.keys("PlaceName", "PlaceLabel", "Room");
+                    expect(byTitle[`${prefix}visible`]).not.to.have.any.keys("URL");
                 });
+                cy.request(`/api/public/calendar/${token}/fullcalendar?start=2030-01-01&end=2030-12-31`)
+                    .its("body")
+                    .then((events) => {
+                        const visibleEvent = events.find((event) => event.title === `${prefix}visible`);
+                        expect(visibleEvent.extendedProps.location).to.eq(`${visible.Name} · Gym, 10 Oak St, Salem`);
+                        expect(JSON.stringify(events)).not.to.include("private-meeting");
+                    });
                 cy.request(`/api/public/calendar/${token}/ics`).its("body").then((ics) => {
                     expect(ics).to.include(`LOCATION:${prefix}Visible · Gym\\, 10 Oak St\\, Salem`);
                     expect(ics).to.include("LOCATION:Contact the leader for more info");
                     expect(ics).not.to.include("5 Elm St");
+                    expect(ics).not.to.include("private-meeting");
                 });
             });
         });
