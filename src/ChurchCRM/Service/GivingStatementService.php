@@ -145,12 +145,11 @@ class GivingStatementService
      */
     public static function paymentsByStatement(array $criteria, ?string $mode = null): array
     {
-        $mode ??= self::mode();
         $groups = [];
-        $payments = self::paymentQuery($criteria)->find();
-        $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
+        $payments = iterator_to_array(self::paymentQuery($criteria)->find());
+        $keys = self::statementKeys($payments, $mode);
         foreach ($payments as $pledge) {
-            $key = self::statementKey($pledge, $mode, $recipients);
+            $key = $keys[(int) $pledge->getId()] ?? null;
             if ($key !== null) {
                 $groups[$key][] = $pledge;
             }
@@ -165,6 +164,28 @@ class GivingStatementService
         }
 
         return $groups;
+    }
+
+    /**
+     * The statement each payment is on, by payment id, as paymentsByStatement() groups them.
+     *
+     * @param Pledge[] $payments
+     *
+     * @return array<int, string>
+     */
+    public static function statementKeys(array $payments, ?string $mode = null): array
+    {
+        $mode ??= self::mode();
+        $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
+        $keys = [];
+        foreach ($payments as $pledge) {
+            $key = self::statementKey($pledge, $mode, $recipients);
+            if ($key !== null) {
+                $keys[(int) $pledge->getId()] = $key;
+            }
+        }
+
+        return $keys;
     }
 
     /**
