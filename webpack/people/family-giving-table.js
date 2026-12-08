@@ -119,8 +119,8 @@ export function initFamilyGivingTable() {
           searchable: false,
         },
       ],
-      order: [[2, "desc"]],
     };
+    dataTableConfig.order = [[dataTableConfig.columns.findIndex((column) => column.data === "Date"), "desc"]];
     $.extend(dataTableConfig, window.CRM.plugin.dataTable);
 
     // Update the YTD badge and summary row from current DataTable rows
