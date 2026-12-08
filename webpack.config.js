@@ -180,6 +180,7 @@ module.exports = {
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
+    'portal-giving-history': './webpack/portal/portal-giving-history.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own
     // entry so the tiny `portal` bundle every page loads stays tiny.
     'portal-calendar': './webpack/portal/portal-calendar.ts',
