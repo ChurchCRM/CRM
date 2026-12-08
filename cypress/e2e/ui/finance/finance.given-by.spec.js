@@ -213,7 +213,7 @@ describe("Treasurer records who in a family gave", () => {
                     cy.wait("@personGifts").its("request.url").should("contain", "fyid=0");
                     cy.get("#nav-item-giving").click();
                     cy.get('[data-cy="family-change"]').should("have.length", 1).and("contain", "Diaz").find("button").click();
-                    cy.get(".bootbox-confirm").should("contain", "from the Diaz family to the Campbell family").find(".bootbox-cancel").click();
+                    cy.get(".bootbox-confirm").should("contain", "Move this person's gifts and pledges for this year from the Diaz family to the Campbell family?").find(".bootbox-cancel").click();
                     cy.get(".bootbox-confirm").should("not.exist");
                     groupOf(key).should("include", { personId, familyId: 9 });
 

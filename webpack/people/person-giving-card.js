@@ -44,11 +44,14 @@ function renderFamilyChange(card, personId) {
         confirmAction(
           i18next.t("Move gifts"),
           escapeHtml(
-            i18next.t("Move this year's gifts and pledges from the {{from}} family to the {{to}} family?", {
-              from: old.name,
-              to: resp.currentFamily.name,
-              interpolation: { escapeValue: false },
-            }),
+            i18next.t(
+              "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?",
+              {
+                from: old.name,
+                to: resp.currentFamily.name,
+                interpolation: { escapeValue: false },
+              },
+            ),
           ),
           () => {
             button.disabled = true;
