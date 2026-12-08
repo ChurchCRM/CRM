@@ -49,6 +49,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
     const createdKeys = [];
     const createdPeople = [];
     let savedMode;
+    let savedHideAddress;
 
     const gift = (amount, giver, check) => ({
         type: "Payment",
@@ -97,6 +98,9 @@ describe("Treasurer chooses who gets a giving statement", () => {
         cy.getSystemConfig("sGivingStatementMode").then((value) => {
             savedMode = value;
         });
+        cy.getSystemConfig("bHidePersonAddress").then((value) => {
+            savedHideAddress = value;
+        });
         [
             gift(100, { FamilyID: 9 }, 7101),
             gift(40, { PersonID: 44 }, 7102),
@@ -113,6 +117,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
 
     after(() => {
         cy.restoreSystemConfig("sGivingStatementMode", savedMode);
+        cy.restoreSystemConfig("bHidePersonAddress", savedHideAddress);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.cleanupPeople(createdPeople));
     });
@@ -255,5 +260,70 @@ describe("Treasurer chooses who gets a giving statement", () => {
                     expect(letters.filter((letter) => letter.startsWith(`Solo ${lastName}`))).to.have.length(0);
                 });
             });
+    });
+
+    it("puts each CSV row's name and address from its letter, for a person with and without a family", () => {
+        const stamp = Date.now();
+        const member = { first: "Ada", last: `Own${stamp}`, address: "77 Elm St", city: "Springfield" };
+        const loner = { first: "Max", last: `Solo${stamp}`, address: "12 Oak Ave", city: "Shelbyville" };
+        const createWithAddress = (person) => {
+            cy.visit("/PersonEditor.php");
+            cy.get("#FirstName").type(person.first);
+            cy.get("#LastName").type(person.last);
+            cy.get("#Address1").type(person.address);
+            cy.get("#City").clear().type(person.city);
+            cy.get("button[name='PersonSubmit']").click();
+            return cy
+                .location("pathname")
+                .should("match", /\/people\/view\/\d+/)
+                .then((pathname) => {
+                    person.id = Number(pathname.split("/").pop());
+                    createdPeople.push(person.id);
+                });
+        };
+
+        cy.setSystemConfig("bHidePersonAddress", "0");
+        createWithAddress(member).then(() => {
+            cy.visit(`/PersonEditor.php?PersonID=${member.id}`);
+            cy.get("#familyId").select("9", { force: true });
+            cy.get("button[name='PersonSubmit']").click();
+            cy.location("pathname").should("include", `/people/view/${member.id}`);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", gift(60, { PersonID: member.id }, 7107), 200).then(({ body: created }) => {
+                createdKeys.push(created.groupKey);
+            });
+        });
+        createWithAddress(loner).then(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", gift(70, { FamilyID: null, PersonID: loner.id }, 7108), 200).then(
+                ({ body: created }) => {
+                    createdKeys.push(created.groupKey);
+                },
+            );
+        });
+
+        cy.setSystemConfig("sGivingStatementMode", "individual");
+        cy.request(`/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment&output=csv`)
+            .its("body")
+            .then((body) => {
+                const rows = parseCsv(body);
+                const rowFor = (check) => rows.find((row) => row.plg_CheckNo === String(check));
+                expect(rowFor(7107)).to.include({
+                    fam_ID: "9",
+                    fam_Name: `${member.first} ${member.last}`,
+                    fam_Address1: member.address,
+                    fam_City: member.city,
+                });
+                expect(rowFor(7108)).to.include({
+                    fam_ID: "",
+                    fam_Name: `${loner.first} ${loner.last}`,
+                    fam_Address1: loner.address,
+                    fam_City: loner.city,
+                });
+                expect(rowFor(7103)).to.include({ fam_Name: "Natalie Diaz", fam_Address1: "1158 Harrison Ct", fam_City: "Hialeah" });
+            });
+        printed().then((letters) => {
+            expect(letterTo(letters, `${member.first} ${member.last}`)).to.include(`${member.address} ${member.city}`);
+            expect(letterTo(letters, `${loner.first} ${loner.last}`)).to.include(`${loner.address} ${loner.city}`);
+            expect(letterTo(letters, "Natalie Diaz")).to.include("1158 Harrison Ct Hialeah");
+        });
     });
 });
