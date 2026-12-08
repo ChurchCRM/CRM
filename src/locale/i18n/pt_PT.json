@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Montante dedutível de impostos",
   "This is the household statement. It includes gifts for your family.": "Este é o extrato do agregado familiar. Inclui as ofertas para a sua família.",
   "Total contributions": "Contribuições totais",
-  "Year-end statement": "Extrato de fim de ano",
   "%d giving statement emailed to the family successfully.": "%d extrato de ofertas enviado por e-mail à família com sucesso.",
   "%s Giving Statement": "Extrato de ofertas de %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Cara família %s,\n\nEncontra em anexo o seu extrato de ofertas de %s de %s.\n\nSe tiver alguma dúvida, contacte o escritório da igreja.\n\nObrigado pela sua generosidade.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Já tem uma promessa para %1$s no ano fiscal %2$s. Edite essa promessa em vez disso.",
   "Your pledges: what you plan to give, and what you have given toward it.": "As suas promessas: o que planeia dar e o que deu para elas.",
   "{{given}} of {{pledged}} given": "Dado {{given}} de {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} para {{year}}: {{gifts}} donativos de {{amount}}, de {{from}} a {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} para {{year}}: {{gifts}} donativos de {{amount}}, de {{from}} a {{to}}",
+  "Every gift has a giver.": "Todos os donativos têm um doador.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d donativos não têm doador. Não podem constar de uma declaração.",
+  "Create, edit, and remove places used by the church.": "Crie, edite e remova os locais utilizados pela igreja.",
+  "Gifts recorded as yours.": "Dons registados como seus.",
+  "Gifts recorded for your household, with who gave each.": "Dons registados para o seu agregado familiar, com quem deu cada um.",
+  "Giving summary (not a tax statement)": "Resumo de doações (não é uma declaração fiscal)",
+  "Household statement": "Extrato do agregado familiar",
+  "Manage places": "Gerir locais",
+  "My gifts": "Os meus dons",
+  "Places": "Locais",
+  "Save role": "Guardar função",
+  "The Manage places role was added to your ChurchCRM account.": "A função Gerir locais foi adicionada à sua conta ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "A função Gerir locais foi removida da sua conta ChurchCRM.",
+  "Your Manage places role changed": "A sua função Gerir locais foi alterada"
 }

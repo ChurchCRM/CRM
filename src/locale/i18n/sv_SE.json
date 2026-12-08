@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Avdragsgillt belopp",
   "This is the household statement. It includes gifts for your family.": "Detta är hushållsbeskedet. Det inkluderar gåvor för din familj.",
   "Total contributions": "Totala bidrag",
-  "Year-end statement": "Årsslutbesked",
   "%d giving statement emailed to the family successfully.": "%d gåvobesked skickades framgångsrikt via e-post till familjen.",
   "%s Giving Statement": "%s Gåvobesked",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Kära familj %s,\n\nBifogat till detta e-postmeddelande hittar du ditt %s gåvobesked från %s.\n\nOm du har några frågor, kontakta kyrkans kontor.\n\nTack för din generositet.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Du har redan ett löfte för %1$s under räkenskapsåret %2$s. Redigera det löftet i stället.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Dina löften: vad du planerar att ge och vad du har gett till det.",
   "{{given}} of {{pledged}} given": "Givet {{given}} av {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} för {{year}}: {{gifts}} gåvor på {{amount}}, {{from}} till {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} för {{year}}: {{gifts}} gåvor på {{amount}}, {{from}} till {{to}}",
+  "Every gift has a giver.": "Varje gåva har en givare.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d gåvor saknar givare. De kan inte stå på ett intyg.",
+  "Create, edit, and remove places used by the church.": "Skapa, redigera och ta bort platser som används av församlingen.",
+  "Gifts recorded as yours.": "Gåvor som registrerats som dina.",
+  "Gifts recorded for your household, with who gave each.": "Gåvor som registrerats för ditt hushåll, med vem som gav var och en.",
+  "Giving summary (not a tax statement)": "Gåvosammanfattning (inte ett skatteutdrag)",
+  "Household statement": "Hushållsutdrag",
+  "Manage places": "Hantera platser",
+  "My gifts": "Mina gåvor",
+  "Places": "Platser",
+  "Save role": "Spara roll",
+  "The Manage places role was added to your ChurchCRM account.": "Rollen Hantera platser har lagts till i ditt ChurchCRM-konto.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rollen Hantera platser har tagits bort från ditt ChurchCRM-konto.",
+  "Your Manage places role changed": "Din roll Hantera platser har ändrats"
 }

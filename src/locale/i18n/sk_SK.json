@@ -5404,7 +5404,6 @@
   "Tax-deductible amount": "Suma odpočítateľná z daní",
   "This is the household statement. It includes gifts for your family.": "Toto je výpis domácnosti. Zahŕňa dary vašej rodiny.",
   "Total contributions": "Dary spolu",
-  "Year-end statement": "Ročný výpis",
   "%d giving statement emailed to the family successfully.": "%d výpis darov bol rodine úspešne odoslaný e-mailom.",
   "%s Giving Statement": "Výpis darov za %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Vážená rodina %s,\n\nV prílohe tohto e-mailu nájdete výpis darov %s od %s.\n\nAk máte otázky, obráťte sa na kanceláriu cirkvi.\n\nĎakujeme za vašu štedrosť.",
@@ -7501,5 +7500,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Pre %1$s vo fiškálnom roku %2$s už prísľub máte. Upravte namiesto toho tento prísľub.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Vaše prísľuby: čo plánujete dať a čo ste na ne dali.",
   "{{given}} of {{pledged}} given": "Dané {{given}} z {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} za {{year}}: {{gifts}} darov v hodnote {{amount}}, {{from}} až {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} za {{year}}: {{gifts}} darov v hodnote {{amount}}, {{from}} až {{to}}",
+  "Every gift has a giver.": "Každý dar má darcu.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d darov nemá darcu. Nemôžu byť na výpise.",
+  "Create, edit, and remove places used by the church.": "Vytvárajte, upravujte a odstraňujte miesta používané cirkvou.",
+  "Gifts recorded as yours.": "Dary zaznamenané ako vaše.",
+  "Gifts recorded for your household, with who gave each.": "Dary zaznamenané za vašu domácnosť s uvedením, kto každý dar dal.",
+  "Giving summary (not a tax statement)": "Súhrn darov (nie je to daňový výkaz)",
+  "Household statement": "Výkaz domácnosti",
+  "Manage places": "Spravovať miesta",
+  "My gifts": "Moje dary",
+  "Places": "Miesta",
+  "Save role": "Uložiť rolu",
+  "The Manage places role was added to your ChurchCRM account.": "Rola Spravovať miesta bola pridaná k vášmu účtu ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rola Spravovať miesta bola odobratá z vášho účtu ChurchCRM.",
+  "Your Manage places role changed": "Vaša rola Spravovať miesta sa zmenila"
 }
