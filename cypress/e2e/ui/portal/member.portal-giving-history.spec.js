@@ -64,6 +64,7 @@ describe("Member follows their giving history in the Member Portal", () => {
 
     after(() => {
         moveToFamily(4, 1);
+        moveToFamily(901, 1);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
@@ -155,6 +156,42 @@ describe("Member follows their giving history in the Member Portal", () => {
         historyRows().filter(':contains("9.00")').should("have.length", 1);
         statementText().should("contain", "9.00").and("contain", "12.00");
         moveToFamily(4, 1);
+    });
+
+    it("names the household statement that holds a gift from a head of household's former family", () => {
+        const lastYear = String(Number(today.slice(0, 4)) - 1);
+        recordPayment({ PersonID: 901 }, 31);
+        recordPayment({ PersonID: 901 }, 33, `${lastYear}-06-15`);
+        moveToFamily(901, 9);
+        recordPayment({ FamilyID: 9 }, 32);
+        loginAs(901);
+        cy.visit("/portal/giving");
+        historyRows().filter(':contains("31.00")').find('[data-cy="statement-elsewhere"]').should("have.text", "On the statement for the Campbell household");
+        historyRows().filter(':contains("32.00")').find('[data-cy="statement-elsewhere"]').should("not.exist");
+        cy.get('[data-cy="statements-elsewhere-note"]').should("be.visible");
+        cy.get('[data-cy="household-statement"]')
+            .should("have.attr", "href")
+            .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
+            .then((response) => pdfText(response.body))
+            .then((lines) => expect(lines.join(" ")).to.contain("32.00").and.not.contain("31.00"));
+
+        cy.get(`#history-year option[value="${lastYear}"]`).should("not.contain", "No contributions");
+        cy.visit(`/portal/giving?year=${lastYear}`);
+        historyRows().should("have.length", 1).and("contain", "33.00");
+        cy.get('[data-cy="statement-elsewhere"]').should("not.exist");
+        statementText().should("contain", "33.00");
+        moveToFamily(901, 1);
+    });
+
+    it("names the household statement that holds a member's family gift when they also have their own", () => {
+        moveToFamily(4, 0);
+        recordPayment({ PersonID: 4 }, 6.5);
+        moveToFamily(4, 1);
+        loginAs(4);
+        cy.visit("/portal/giving");
+        historyRows().filter(':contains("12.00")').find('[data-cy="statement-elsewhere"]').should("have.text", "On the statement for the Campbell household");
+        historyRows().filter(':contains("6.50")').find('[data-cy="statement-elsewhere"]').should("not.exist");
+        statementText().should("contain", "6.50").and("not.contain", "12.00");
     });
 
     it("has no history while Giving is off", () => {

@@ -151,24 +151,25 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
 
     $yearValues = [$currentYear => true];
-    $familyGiving = [];
+    $givingYears = [];
     if ($householdStatement) {
         $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
         for ($value = $currentYear; $value >= $firstYear; --$value) {
             $yearValues[$value] = true;
         }
         foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $familyGiving[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
+            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
         }
     }
-    foreach ($history?->years() ?? [] as $option) {
-        $yearValues[$option['value']] = true;
+    foreach ($history?->giftYears() ?? [] as $value) {
+        $yearValues[$value] = true;
+        $givingYears[$value] = true;
     }
     krsort($yearValues);
     $years = array_map(static fn (int $value): array => [
         'value'     => $value,
         'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
-        'noGiving'  => $householdStatement && !isset($familyGiving[$value]),
+        'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
     ], array_keys($yearValues));
 
     // A statement for the year just ended, as master's page did; with the gifts list, this year.
@@ -178,7 +179,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         $year = $default;
     }
 
-    $data = $history?->year($year);
+    $data = $history?->year($year, $householdStatement);
     $own = $data !== null && $data['rows'] !== [] ? $history->statement($year) : null;
     // Under household statements a head's own statement is the household's: offer it once.
     $ownIsHousehold = $own !== null && $householdStatement
