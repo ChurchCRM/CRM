@@ -20,6 +20,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -34,6 +35,8 @@ use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpBadRequestException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -845,6 +848,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // User editor — edit existing user (GET shows form, POST processes it)
     $group->get('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit');
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
+    $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
 
@@ -1093,6 +1097,8 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
     $person = $user->getPerson();
     $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
+    $placesRole = new PlacesRoleService();
+    $showPlacesRole = $placesRole->canChangeAssignment(AuthenticationManager::getCurrentUser(), $user);
 
     // Common page args
     $pageArgs = [
@@ -1117,6 +1123,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         'eventsEnabled'    => User::isEventsEnabled(),
         'formAction'       => SystemURLs::getRootPath() . '/admin/system/users/' . $personId . '/edit',
         'sErrorText'       => '',
+        'placesRoleAssigned' => $showPlacesRole ? $placesRole->isAssigned($user) : null,
     ];
 
     if ($request->getMethod() === 'POST') {
@@ -1162,4 +1169,27 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 
     return $renderer->render($response, 'user-editor.php', $pageArgs);
+}
+
+function adminChangePlacesRole(Request $request, Response $response, array $args): Response
+{
+    $target = UserQuery::create()->findPk((int) $args['personId']);
+    if ($target === null) {
+        throw new HttpNotFoundException($request, gettext('User not found'));
+    }
+
+    $actor = AuthenticationManager::getCurrentUser();
+    $service = new PlacesRoleService();
+    if (!$service->canChangeAssignment($actor, $target)) {
+        throw new HttpForbiddenException($request);
+    }
+
+    $assignment = $request->getParsedBody()['placesRole'] ?? null;
+    if (!in_array($assignment, ['assigned', 'unassigned'], true)) {
+        throw new HttpBadRequestException($request);
+    }
+
+    $service->changeAssignment($actor, $target, $assignment === 'assigned');
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $target->getId() . '/edit');
 }

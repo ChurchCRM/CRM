@@ -3,17 +3,20 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PledgeCommitmentService;
 use ChurchCRM\Service\GiverSearchService;
 use ChurchCRM\Service\GivingAttributionService;
+use ChurchCRM\Service\PledgeProgressService;
 use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Exception\PropelException;
@@ -177,6 +180,50 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
         $query = PledgeQuery::create()->filterByPerId((int) $args['personId']);
 
         return SlimUtils::renderJSON($response, ['data' => $listRows($query, $request)]);
+    });
+
+    /**
+     * @OA\Get(
+     *     path="/payments/person/{personId}/pledges",
+     *     summary="A person's own pledges for a fiscal year, with given and remaining (Finance role required)",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year; default the current one", @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="One line per fund",
+     *         @OA\JsonContent(@OA\Property(property="pledges", type="array", @OA\Items(
+     *             @OA\Property(property="fundId", type="integer"),
+     *             @OA\Property(property="fund", type="string"),
+     *             @OA\Property(property="pledged", type="number"),
+     *             @OA\Property(property="given", type="number"),
+     *             @OA\Property(property="remaining", type="number"),
+     *             @OA\Property(property="groupKey", type="string")
+     *         )))
+     *     ),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required")
+     * )
+     */
+    $group->get('/person/{personId:[0-9]+}/pledges', function (Request $request, Response $response, array $args): Response {
+        $fyId = InputUtils::filterInt($request->getQueryParams()['fyid'] ?? 0) ?: FiscalYearUtils::getCurrentFiscalYearId();
+        $rows = PledgeQuery::create()
+            ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
+            ->filterByPerId((int) $args['personId'])
+            ->filterByFyId($fyId)
+            ->leftJoinWithDonationFund()
+            ->orderByFundId()
+            ->orderById()
+            ->find();
+        $lines = array_map(static fn (array $line): array => [
+            'fundId'    => $line['fundId'],
+            'fund'      => (string) $line['pledges'][0]->getDonationFund()?->getName(),
+            'pledged'   => round($line['pledged'], 2),
+            'given'     => round($line['given'], 2),
+            'remaining' => $line['remaining'],
+            'groupKey'  => (string) $line['pledges'][0]->getGroupKey(),
+        ], array_values((new PledgeProgressService())->progress($rows)));
+
+        return SlimUtils::renderJSON($response, ['pledges' => $lines]);
     });
 
     /**

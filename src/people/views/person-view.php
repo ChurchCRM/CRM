@@ -782,7 +782,7 @@ if ($person->isMale()) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <?php if (!empty($person->getEmail()) || !empty($person->getWorkEmail())) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled() && (!empty($person->getEmail()) || !empty($person->getWorkEmail()))) : ?>
                     <div class="tab-pane d-none" id="mailchimp">
                         <table class="table">
                             <tr>
@@ -834,6 +834,10 @@ if ($person->isMale()) {
                             <strong><?= gettext("Last Gift") ?>:</strong> <span id="person-last-gift">—</span>
                         </li>
                     </ul>
+                    <div id="person-pledges" class="mb-3 d-none">
+                        <div class="fw-bold mb-1"><?= gettext("Pledges this year") ?></div>
+                        <ul class="list-unstyled mb-0" id="person-pledge-list"></ul>
+                    </div>
                     <?php if (!empty($fam_ID)) : ?>
                     <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= (int)$fam_ID ?>#giving-history" class="btn btn-sm btn-outline-primary">
                         <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext("View Full Family Giving") ?>
