@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Adóból levonható összeg",
   "This is the household statement. It includes gifts for your family.": "Ez a háztartás igazolása. A családja adományait tartalmazza.",
   "Total contributions": "Adományok összesen",
-  "Year-end statement": "Év végi igazolás",
   "%d giving statement emailed to the family successfully.": "%d adományigazolást sikeresen elküldtünk e-mailben a családnak.",
   "%s Giving Statement": "%s adományigazolás",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Tisztelt %s család!\n\nMellékeljük a(z) %s adományigazolásukat a(z) %s részéről.\n\nKérdés esetén forduljanak a gyülekezeti irodához.\n\nKöszönjük a nagylelkűségüket.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Már van ígérete %1$s számára a(z) %2$s pénzügyi évben. Ehelyett szerkessze azt az ígéretet.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Ígéretei: mit tervez adni, és mit adott rá.",
   "{{given}} of {{pledged}} given": "Adva {{given}} / {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} a(z) {{year}} évre: {{gifts}} ajándék {{amount}} összegben, {{from}} és {{to}} között"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} a(z) {{year}} évre: {{gifts}} ajándék {{amount}} összegben, {{from}} és {{to}} között",
+  "Every gift has a giver.": "Minden adománynak van adományozója.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d adománynak nincs adományozója. Ezek nem kerülhetnek igazolásra.",
+  "Create, edit, and remove places used by the church.": "Hozza létre, szerkessze és távolítsa el a gyülekezet által használt helyeket.",
+  "Gifts recorded as yours.": "Az Önként rögzített adományok.",
+  "Gifts recorded for your household, with who gave each.": "Az Ön háztartása számára rögzített adományok, azzal együtt, hogy ki adta az egyes adományokat.",
+  "Giving summary (not a tax statement)": "Adományozási összesítő (nem adóigazolás)",
+  "Household statement": "Háztartási kimutatás",
+  "Manage places": "Helyek kezelése",
+  "My gifts": "Az én adományaim",
+  "Places": "Helyek",
+  "Save role": "Szerepkör mentése",
+  "The Manage places role was added to your ChurchCRM account.": "A Helyek kezelése szerepkör hozzáadásra került az Ön ChurchCRM-fiókjához.",
+  "The Manage places role was removed from your ChurchCRM account.": "A Helyek kezelése szerepkör eltávolításra került az Ön ChurchCRM-fiókjából.",
+  "Your Manage places role changed": "Az Ön Helyek kezelése szerepköre megváltozott"
 }

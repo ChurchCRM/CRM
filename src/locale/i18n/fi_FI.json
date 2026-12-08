@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Verovähennyskelpoinen summa",
   "This is the household statement. It includes gifts for your family.": "Tämä on talouden tiedote. Se sisältää lahjat perheellesi.",
   "Total contributions": "Lahjoitukset yhteensä",
-  "Year-end statement": "Vuoden lopun tiedote",
   "%d giving statement emailed to the family successfully.": "%d lahjoitustiedote lähetetty perheelle onnistuneesti sähköpostitse.",
   "%s Giving Statement": "%s Lahjoitustiedote",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Hyvä %s-perhe,\n\nLiitteenä tähän sähköpostiin löydät %s lahjoitustiedotteen vuodelta %s.\n\nJos sinulla on kysyttävää, ota yhteyttä kirkon toimistoon.\n\nKiitos anteliaisuudestasi.",
@@ -7431,5 +7430,19 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Sinulla on jo lupaus kohteelle %1$s tilikaudella %2$s. Muokkaa sen sijaan sitä lupausta.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Lupauksesi: mitä aiot antaa ja mitä olet antanut siihen.",
   "{{given}} of {{pledged}} given": "Annettu {{given}} / {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} vuodelle {{year}}: {{gifts}} lahjaa, {{amount}}, {{from}}–{{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} vuodelle {{year}}: {{gifts}} lahjaa, {{amount}}, {{from}}–{{to}}",
+  "Every gift has a giver.": "Jokaisella lahjoituksella on antaja.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d lahjoituksella ei ole antajaa. Niitä ei voi laittaa todistukseen.",
+  "Create, edit, and remove places used by the church.": "Luo, muokkaa ja poista seurakunnan käyttämiä paikkoja.",
+  "Gifts recorded as yours.": "Omiksesi kirjatut lahjat.",
+  "Gifts recorded for your household, with who gave each.": "Kotitaloudellesi kirjatut lahjat sekä kuka kunkin antoi.",
+  "Giving summary (not a tax statement)": "Antamisen yhteenveto (ei veroilmoitus)",
+  "Household statement": "Kotitalouden tiliote",
+  "Manage places": "Hallinnoi paikkoja",
+  "My gifts": "Omat lahjani",
+  "Places": "Paikat",
+  "Save role": "Tallenna rooli",
+  "The Manage places role was added to your ChurchCRM account.": "Rooli Hallinnoi paikkoja lisättiin ChurchCRM-tilillesi.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rooli Hallinnoi paikkoja poistettiin ChurchCRM-tililtäsi.",
+  "Your Manage places role changed": "Roolisi Hallinnoi paikkoja muuttui"
 }

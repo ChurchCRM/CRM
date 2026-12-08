@@ -497,10 +497,11 @@ class GivingStatementService
     }
 
     /**
-     * Summary the preview page shows before anything is downloaded.
+     * Summary the preview page shows before anything is downloaded: how many statements the run
+     * makes (one per family or person, by the statement mode), its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{families: int, gifts: int, total: string}
+     * @return array{statements: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
@@ -511,7 +512,7 @@ class GivingStatementService
             $cents += self::totals($payments)['total'];
         }
 
-        return ['families' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
