@@ -5320,7 +5320,6 @@
   "Tax-deductible amount": "세금 공제 가능 금액",
   "This is the household statement. It includes gifts for your family.": "이것은 가정 명세서입니다. 가족에 대한 헌금이 포함됩니다.",
   "Total contributions": "총 헌금",
-  "Year-end statement": "연말 명세서",
   "%d giving statement emailed to the family successfully.": "%d개의 헌금 명세서가 가족에게 성공적으로 이메일로 전송되었습니다.",
   "%s Giving Statement": "%s 헌금 명세서",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "%s 가족 여러분께\n\n이 이메일에 %s년 %s 헌금 명세서를 첨부합니다.\n\n질문이 있으시면 교회 사무실에 문의하세요.\n\n후원해 주셔서 감사합니다.",

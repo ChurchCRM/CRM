@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:44+0000\n"
+"POT-Creation-Date: 2026-12-08 04:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4740,6 +4740,9 @@ msgstr ""
 msgid "Create today's class event and link it to this class for kiosk check-in"
 msgstr ""
 
+msgid "Create, edit, and remove places used by the church."
+msgstr ""
+
 msgid "Created"
 msgstr ""
 
@@ -8442,6 +8445,12 @@ msgstr ""
 msgid "Gifts moved"
 msgstr ""
 
+msgid "Gifts recorded as yours."
+msgstr ""
+
+msgid "Gifts recorded for your household, with who gave each."
+msgstr ""
+
 msgid "Girls"
 msgstr ""
 
@@ -8535,6 +8544,9 @@ msgid "Giving statement email failed to send. Please check your email server set
 msgstr ""
 
 msgid "Giving statement — not an official donation receipt"
+msgstr ""
+
+msgid "Giving summary (not a tax statement)"
 msgstr ""
 
 msgid "Giving, pledges, deposits and statements."
@@ -9087,6 +9099,9 @@ msgid "Household"
 msgstr ""
 
 msgid "Household YTD Paid"
+msgstr ""
+
+msgid "Household statement"
 msgstr ""
 
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
@@ -10874,6 +10889,9 @@ msgstr ""
 msgid "Manage person, family, and group property types"
 msgstr ""
 
+msgid "Manage places"
+msgstr ""
+
 msgid "Manage properties from the"
 msgstr ""
 
@@ -11651,6 +11669,9 @@ msgid "My Pledges"
 msgstr ""
 
 msgid "My Teams"
+msgstr ""
+
+msgid "My gifts"
 msgstr ""
 
 msgid "My ministries and teams"
@@ -14057,6 +14078,9 @@ msgstr ""
 msgid "Pitcairn Islands"
 msgstr ""
 
+msgid "Places"
+msgstr ""
+
 msgid "Plan runtime support"
 msgstr ""
 
@@ -15842,6 +15866,9 @@ msgid "Save changes to this category name"
 msgstr ""
 
 msgid "Save failed"
+msgstr ""
+
+msgid "Save role"
 msgstr ""
 
 msgid "Save the file and refresh this page"
@@ -18049,6 +18076,12 @@ msgstr ""
 
 #. plugin:external-backup:section:0:content
 msgid "The External Backup plugin allows you to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services. This includes popular services like Nextcloud, ownCloud, or any server supporting WebDAV protocol."
+msgstr ""
+
+msgid "The Manage places role was added to your ChurchCRM account."
+msgstr ""
+
+msgid "The Manage places role was removed from your ChurchCRM account."
 msgstr ""
 
 msgid "The Member Portal and the emails it sends you use this language."
@@ -21606,9 +21639,6 @@ msgstr ""
 msgid "Year-End Giving"
 msgstr ""
 
-msgid "Year-end statement"
-msgstr ""
-
 msgid "Yearly"
 msgstr ""
 
@@ -21888,6 +21918,9 @@ msgid "Your GA4 Measurement ID (G-XXXXXXXXXX)"
 msgstr ""
 
 msgid "Your MailChimp account does not have any audiences (lists) configured."
+msgstr ""
+
+msgid "Your Manage places role changed"
 msgstr ""
 
 msgid "Your Member Portal sign-in code"
