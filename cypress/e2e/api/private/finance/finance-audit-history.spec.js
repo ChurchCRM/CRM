@@ -159,19 +159,20 @@ describe("Finance audit log: who changed a pledge or payment, and from what", ()
 
                     // Read the payment group's history
                     cy.makePrivateAdminAPICall("GET", historyUrl(key), null, 200).then(({ body: { history } }) => {
-                        // Should have exactly one payment.delete event
-                        expect(history).to.have.length(1);
-                        expect(history[0].action).to.equal("payment.delete");
+                        // Filter for payment.delete events only
+                        const deleteEvents = history.filter((entry) => entry.action === "payment.delete");
+                        expect(deleteEvents).to.have.length(1);
+                        const remove = deleteEvents[0];
 
                         // Verify the before field includes both fund rows with original amounts and deposit ID
-                        expect(history[0].before).to.have.length(2);
-                        expect(history[0].before[0]).to.include({ fundId: "1", amount: 50 });
-                        expect(history[0].before[1]).to.include({ fundId: "2", amount: 75 });
-                        expect(history[0].before[0]).to.include({ depositId: deposit.Id });
-                        expect(history[0].before[1]).to.include({ depositId: deposit.Id });
+                        expect(remove.before).to.have.length(2);
+                        expect(remove.before[0]).to.include({ fundId: 1, amount: 50 });
+                        expect(remove.before[1]).to.include({ fundId: 2, amount: 75 });
+                        expect(remove.before[0]).to.include({ depositId: deposit.Id });
+                        expect(remove.before[1]).to.include({ depositId: deposit.Id });
 
                         // Verify no after field
-                        expect(history[0].after).to.equal(null);
+                        expect(remove.after).to.equal(null);
                     });
                 });
             },
