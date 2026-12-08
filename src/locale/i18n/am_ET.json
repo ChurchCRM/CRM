@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "ከ {{pledged}} ውስጥ {{given}} ተሰጥቷል",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} ለ {{year}}: {{gifts}} ስጦታዎች {{amount}}፣ {{from}} እስከ {{to}}",
   "Every gift has a giver.": "እያንዳንዱ ስጦታ ሰጪ አለው።",
-  "%d gifts have no giver. They cannot be on a statement.": "%d ስጦታዎች ሰጪ የላቸውም። በመግለጫ ላይ ሊሆኑ አይችሉም።"
+  "%d gifts have no giver. They cannot be on a statement.": "%d ስጦታዎች ሰጪ የላቸውም። በመግለጫ ላይ ሊሆኑ አይችሉም።",
+  "Create, edit, and remove places used by the church.": "በቤተ ክርስቲያኑ የሚጠቀሙባቸውን ቦታዎች ይፍጠሩ፣ ያርትዑ እና ያስወግዱ።",
+  "Gifts recorded as yours.": "እንደ የእርስዎ ሆነው የተመዘገቡ ስጦታዎች።",
+  "Gifts recorded for your household, with who gave each.": "ለቤተሰብዎ የተመዘገቡ ስጦታዎች፣ እያንዳንዱን ማን እንደሰጠ ጋር።",
+  "Giving summary (not a tax statement)": "የመስጠት ማጠቃለያ (የግብር መግለጫ አይደለም)",
+  "Household statement": "የቤተሰብ መግለጫ",
+  "Manage places": "ቦታዎችን ያስተዳድሩ",
+  "My gifts": "የእኔ ስጦታዎች",
+  "Places": "ቦታዎች",
+  "Save role": "ሚናን ያስቀምጡ",
+  "The Manage places role was added to your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ወደ ChurchCRM መለያዎ ተጨምሯል።",
+  "The Manage places role was removed from your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ከChurchCRM መለያዎ ተወግዷል።",
+  "Your Manage places role changed": "የቦታዎች አስተዳደር ሚናዎ ተቀይሯል"
 }

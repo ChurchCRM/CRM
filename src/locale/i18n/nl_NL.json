@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "{{given}} van {{pledged}} gegeven",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} voor {{year}}: {{gifts}} giften van {{amount}}, {{from}} tot {{to}}",
   "Every gift has a giver.": "Elke gift heeft een gever.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d giften hebben geen gever. Ze kunnen niet op een verklaring staan."
+  "%d gifts have no giver. They cannot be on a statement.": "%d giften hebben geen gever. Ze kunnen niet op een verklaring staan.",
+  "Create, edit, and remove places used by the church.": "Maak, bewerk en verwijder plaatsen die door de kerk worden gebruikt.",
+  "Gifts recorded as yours.": "Giften die als de uwe zijn geregistreerd.",
+  "Gifts recorded for your household, with who gave each.": "Giften die voor uw huishouden zijn geregistreerd, met wie elk heeft gegeven.",
+  "Giving summary (not a tax statement)": "Samenvatting van giften (geen belastingoverzicht)",
+  "Household statement": "Huishoudafschrift",
+  "Manage places": "Plaatsen beheren",
+  "My gifts": "Mijn giften",
+  "Places": "Plaatsen",
+  "Save role": "Rol opslaan",
+  "The Manage places role was added to your ChurchCRM account.": "De rol Plaatsen beheren is toegevoegd aan uw ChurchCRM-account.",
+  "The Manage places role was removed from your ChurchCRM account.": "De rol Plaatsen beheren is verwijderd van uw ChurchCRM-account.",
+  "Your Manage places role changed": "Uw rol Plaatsen beheren is gewijzigd"
 }

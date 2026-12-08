@@ -7397,5 +7397,17 @@
   "{{given}} of {{pledged}} given": "Đã dâng {{given}} trong số {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} cho {{year}}: {{gifts}} món quà trị giá {{amount}}, từ {{from}} đến {{to}}",
   "Every gift has a giver.": "Mọi khoản dâng đều có người dâng.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d khoản dâng không có người dâng. Chúng không thể có trên bản kê."
+  "%d gifts have no giver. They cannot be on a statement.": "%d khoản dâng không có người dâng. Chúng không thể có trên bản kê.",
+  "Create, edit, and remove places used by the church.": "Tạo, chỉnh sửa và xóa các địa điểm mà hội thánh sử dụng.",
+  "Gifts recorded as yours.": "Các khoản dâng hiến được ghi nhận là của bạn.",
+  "Gifts recorded for your household, with who gave each.": "Các khoản dâng hiến được ghi nhận cho hộ gia đình của bạn, kèm theo ai đã dâng từng khoản.",
+  "Giving summary (not a tax statement)": "Tóm tắt dâng hiến (không phải sao kê thuế)",
+  "Household statement": "Sao kê hộ gia đình",
+  "Manage places": "Quản lý địa điểm",
+  "My gifts": "Các khoản dâng hiến của tôi",
+  "Places": "Địa điểm",
+  "Save role": "Lưu vai trò",
+  "The Manage places role was added to your ChurchCRM account.": "Vai trò Quản lý địa điểm đã được thêm vào tài khoản ChurchCRM của bạn.",
+  "The Manage places role was removed from your ChurchCRM account.": "Vai trò Quản lý địa điểm đã bị xóa khỏi tài khoản ChurchCRM của bạn.",
+  "Your Manage places role changed": "Vai trò Quản lý địa điểm của bạn đã thay đổi"
 }

@@ -7502,5 +7502,17 @@
   "{{given}} of {{pledged}} given": "Дано {{given}} из {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} за {{year}}: {{gifts}} пожертвований по {{amount}}, с {{from}} по {{to}}",
   "Every gift has a giver.": "У каждого пожертвования есть жертвователь.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d пожертвований не имеют жертвователя. Их нельзя включить в выписку."
+  "%d gifts have no giver. They cannot be on a statement.": "%d пожертвований не имеют жертвователя. Их нельзя включить в выписку.",
+  "Create, edit, and remove places used by the church.": "Создавайте, редактируйте и удаляйте места, используемые церковью.",
+  "Gifts recorded as yours.": "Пожертвования, записанные как ваши.",
+  "Gifts recorded for your household, with who gave each.": "Пожертвования, записанные для вашего домохозяйства, с указанием, кто сделал каждое.",
+  "Giving summary (not a tax statement)": "Сводка пожертвований (не налоговая выписка)",
+  "Household statement": "Выписка домохозяйства",
+  "Manage places": "Управление местами",
+  "My gifts": "Мои пожертвования",
+  "Places": "Места",
+  "Save role": "Сохранить роль",
+  "The Manage places role was added to your ChurchCRM account.": "Роль «Управление местами» добавлена в вашу учётную запись ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Роль «Управление местами» удалена из вашей учётной записи ChurchCRM.",
+  "Your Manage places role changed": "Ваша роль «Управление местами» изменилась"
 }

@@ -7467,5 +7467,17 @@
   "{{given}} of {{pledged}} given": "Dat {{given}} din {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} pentru {{year}}: {{gifts}} daruri de {{amount}}, de la {{from}} la {{to}}",
   "Every gift has a giver.": "Fiecare dar are un donator.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d daruri nu au donator. Nu pot apărea pe un extras."
+  "%d gifts have no giver. They cannot be on a statement.": "%d daruri nu au donator. Nu pot apărea pe un extras.",
+  "Create, edit, and remove places used by the church.": "Creați, editați și eliminați locurile folosite de biserică.",
+  "Gifts recorded as yours.": "Daruri înregistrate ca ale dumneavoastră.",
+  "Gifts recorded for your household, with who gave each.": "Daruri înregistrate pentru gospodăria dumneavoastră, împreună cu cine a dat fiecare.",
+  "Giving summary (not a tax statement)": "Rezumatul donațiilor (nu este un extras fiscal)",
+  "Household statement": "Extras de gospodărie",
+  "Manage places": "Gestionați locurile",
+  "My gifts": "Darurile mele",
+  "Places": "Locuri",
+  "Save role": "Salvați rolul",
+  "The Manage places role was added to your ChurchCRM account.": "Rolul Gestionați locurile a fost adăugat în contul dumneavoastră ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Rolul Gestionați locurile a fost eliminat din contul dumneavoastră ChurchCRM.",
+  "Your Manage places role changed": "Rolul dumneavoastră Gestionați locurile s-a schimbat"
 }

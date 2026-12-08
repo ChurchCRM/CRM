@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "{{pledged}} లో {{given}} ఇవ్వబడింది",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} కోసం {{total}}: {{amount}} యొక్క {{gifts}} బహుమతులు, {{from}} నుండి {{to}} వరకు",
   "Every gift has a giver.": "ప్రతి బహుమతికి ఒక దాత ఉన్నారు.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d బహుమతులకు దాత లేరు. అవి ప్రకటనలో ఉండలేవు."
+  "%d gifts have no giver. They cannot be on a statement.": "%d బహుమతులకు దాత లేరు. అవి ప్రకటనలో ఉండలేవు.",
+  "Create, edit, and remove places used by the church.": "చర్చి ఉపయోగించే స్థలాలను సృష్టించండి, సవరించండి మరియు తీసివేయండి.",
+  "Gifts recorded as yours.": "మీవిగా నమోదు చేయబడిన బహుమతులు.",
+  "Gifts recorded for your household, with who gave each.": "ప్రతి ఒక్కటి ఎవరు ఇచ్చారో సహా, మీ కుటుంబం కోసం నమోదు చేయబడిన బహుమతులు.",
+  "Giving summary (not a tax statement)": "ఇవ్వడం సారాంశం (పన్ను ప్రకటన కాదు)",
+  "Household statement": "కుటుంబ ప్రకటన",
+  "Manage places": "స్థలాలను నిర్వహించండి",
+  "My gifts": "నా బహుమతులు",
+  "Places": "స్థలాలు",
+  "Save role": "పాత్రను సేవ్ చేయండి",
+  "The Manage places role was added to your ChurchCRM account.": "స్థలాలను నిర్వహించండి పాత్ర మీ ChurchCRM ఖాతాకు జోడించబడింది.",
+  "The Manage places role was removed from your ChurchCRM account.": "స్థలాలను నిర్వహించండి పాత్ర మీ ChurchCRM ఖాతా నుండి తీసివేయబడింది.",
+  "Your Manage places role changed": "మీ స్థలాలను నిర్వహించండి పాత్ర మారింది"
 }

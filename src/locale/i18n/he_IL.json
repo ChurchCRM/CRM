@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "ניתן {{given}} מתוך {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} עבור {{year}}: {{gifts}} מתנות בסך {{amount}}, מ-{{from}} עד {{to}}",
   "Every gift has a giver.": "לכל מתנה יש נותן.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d מתנות ללא נותן. אי אפשר לכלול אותן בדוח."
+  "%d gifts have no giver. They cannot be on a statement.": "%d מתנות ללא נותן. אי אפשר לכלול אותן בדוח.",
+  "Create, edit, and remove places used by the church.": "צרו, ערכו והסירו מקומות שהכנסייה משתמשת בהם.",
+  "Gifts recorded as yours.": "מתנות שנרשמו כשלכם.",
+  "Gifts recorded for your household, with who gave each.": "מתנות שנרשמו עבור משק הבית שלכם, עם ציון מי נתן כל אחת.",
+  "Giving summary (not a tax statement)": "סיכום נתינה (אינו דוח מס)",
+  "Household statement": "דוח משק בית",
+  "Manage places": "ניהול מקומות",
+  "My gifts": "המתנות שלי",
+  "Places": "מקומות",
+  "Save role": "שמירת תפקיד",
+  "The Manage places role was added to your ChurchCRM account.": "התפקיד ניהול מקומות נוסף לחשבון ChurchCRM שלכם.",
+  "The Manage places role was removed from your ChurchCRM account.": "התפקיד ניהול מקומות הוסר מחשבון ChurchCRM שלכם.",
+  "Your Manage places role changed": "התפקיד שלכם ניהול מקומות השתנה"
 }

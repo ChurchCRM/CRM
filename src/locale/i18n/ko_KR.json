@@ -7397,5 +7397,17 @@
   "{{given}} of {{pledged}} given": "{{pledged}} 중 {{given}} 헌금",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}}의 {{total}}: {{amount}}의 헌금 {{gifts}}건, {{from}}부터 {{to}}까지",
   "Every gift has a giver.": "모든 헌금에 헌금자가 있습니다.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d건의 헌금에 헌금자가 없습니다. 이 헌금은 명세서에 넣을 수 없습니다."
+  "%d gifts have no giver. They cannot be on a statement.": "%d건의 헌금에 헌금자가 없습니다. 이 헌금은 명세서에 넣을 수 없습니다.",
+  "Create, edit, and remove places used by the church.": "교회가 사용하는 장소를 만들고, 편집하고, 삭제합니다.",
+  "Gifts recorded as yours.": "본인 명의로 기록된 헌금.",
+  "Gifts recorded for your household, with who gave each.": "귀하의 세대에 대해 기록된 헌금으로, 각각 누가 헌금했는지도 포함됩니다.",
+  "Giving summary (not a tax statement)": "헌금 요약(세금 명세서가 아님)",
+  "Household statement": "세대 명세서",
+  "Manage places": "장소 관리",
+  "My gifts": "내 헌금",
+  "Places": "장소",
+  "Save role": "역할 저장",
+  "The Manage places role was added to your ChurchCRM account.": "장소 관리 역할이 귀하의 ChurchCRM 계정에 추가되었습니다.",
+  "The Manage places role was removed from your ChurchCRM account.": "장소 관리 역할이 귀하의 ChurchCRM 계정에서 제거되었습니다.",
+  "Your Manage places role changed": "귀하의 장소 관리 역할이 변경되었습니다"
 }

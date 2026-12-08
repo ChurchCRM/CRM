@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "Dhënë {{given}} nga {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} për {{year}}: {{gifts}} dhurata prej {{amount}}, nga {{from}} deri më {{to}}",
   "Every gift has a giver.": "Çdo dhuratë ka një dhurues.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d dhurata nuk kanë dhurues. Ato nuk mund të jenë në një deklaratë."
+  "%d gifts have no giver. They cannot be on a statement.": "%d dhurata nuk kanë dhurues. Ato nuk mund të jenë në një deklaratë.",
+  "Create, edit, and remove places used by the church.": "Krijoni, redaktoni dhe hiqni vendet e përdorura nga kisha.",
+  "Gifts recorded as yours.": "Dhuratat e regjistruara si tuajat.",
+  "Gifts recorded for your household, with who gave each.": "Dhuratat e regjistruara për familjen tuaj, me atë se kush dha secilën.",
+  "Giving summary (not a tax statement)": "Përmbledhje e dhurimeve (nuk është një deklaratë tatimore)",
+  "Household statement": "Deklarata e familjes",
+  "Manage places": "Menaxho vendet",
+  "My gifts": "Dhuratat e mia",
+  "Places": "Vendet",
+  "Save role": "Ruaj rolin",
+  "The Manage places role was added to your ChurchCRM account.": "Roli Menaxho vendet u shtua në llogarinë tuaj ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Roli Menaxho vendet u hoq nga llogaria juaj ChurchCRM.",
+  "Your Manage places role changed": "Roli juaj Menaxho vendet ka ndryshuar"
 }

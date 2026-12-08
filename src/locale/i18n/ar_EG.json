@@ -7572,5 +7572,17 @@
   "{{given}} of {{pledged}} given": "تم إعطاء {{given}} من {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} لـ {{year}}: {{gifts}} عطاءات بقيمة {{amount}}، من {{from}} إلى {{to}}",
   "Every gift has a giver.": "لكل عطية معطٍ.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d عطايا بلا معطٍ. لا يمكن إدراجها في الكشف."
+  "%d gifts have no giver. They cannot be on a statement.": "%d عطايا بلا معطٍ. لا يمكن إدراجها في الكشف.",
+  "Create, edit, and remove places used by the church.": "أنشئ وحرّر وأزل الأماكن التي تستخدمها الكنيسة.",
+  "Gifts recorded as yours.": "العطايا المسجلة باسمك.",
+  "Gifts recorded for your household, with who gave each.": "العطايا المسجلة لأسرتك، مع بيان من قدّم كلًا منها.",
+  "Giving summary (not a tax statement)": "ملخص العطاء (ليس كشفًا ضريبيًا)",
+  "Household statement": "كشف الأسرة",
+  "Manage places": "إدارة الأماكن",
+  "My gifts": "عطاياي",
+  "Places": "الأماكن",
+  "Save role": "حفظ الدور",
+  "The Manage places role was added to your ChurchCRM account.": "أُضيف دور إدارة الأماكن إلى حسابك في ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "أُزيل دور إدارة الأماكن من حسابك في ChurchCRM.",
+  "Your Manage places role changed": "تغيّر دور إدارة الأماكن الخاص بك"
 }

@@ -7432,5 +7432,17 @@
   "{{given}} of {{pledged}} given": "{{given}} sur {{pledged}} donnés",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} pour {{year}} : {{gifts}} dons de {{amount}}, de {{from}} à {{to}}",
   "Every gift has a giver.": "Chaque don a un donateur.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d dons n'ont pas de donateur. Ils ne peuvent pas figurer sur une attestation."
+  "%d gifts have no giver. They cannot be on a statement.": "%d dons n'ont pas de donateur. Ils ne peuvent pas figurer sur une attestation.",
+  "Create, edit, and remove places used by the church.": "Créez, modifiez et supprimez les lieux utilisés par l'église.",
+  "Gifts recorded as yours.": "Dons enregistrés comme les vôtres.",
+  "Gifts recorded for your household, with who gave each.": "Dons enregistrés pour votre foyer, avec l'auteur de chacun.",
+  "Giving summary (not a tax statement)": "Résumé des dons (ce n'est pas un relevé fiscal)",
+  "Household statement": "Relevé du foyer",
+  "Manage places": "Gérer les lieux",
+  "My gifts": "Mes dons",
+  "Places": "Lieux",
+  "Save role": "Enregistrer le rôle",
+  "The Manage places role was added to your ChurchCRM account.": "Le rôle Gérer les lieux a été ajouté à votre compte ChurchCRM.",
+  "The Manage places role was removed from your ChurchCRM account.": "Le rôle Gérer les lieux a été retiré de votre compte ChurchCRM.",
+  "Your Manage places role changed": "Votre rôle Gérer les lieux a changé"
 }

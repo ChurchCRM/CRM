@@ -7397,5 +7397,17 @@
   "{{given}} of {{pledged}} given": "{{pledged}} のうち {{given}} を献金済み",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} の {{total}}：{{amount}} の献金 {{gifts}} 件、{{from}} から {{to}} まで",
   "Every gift has a giver.": "すべての献金に献金者がいます。",
-  "%d gifts have no giver. They cannot be on a statement.": "%d 件の献金には献金者がいません。明細書に載せることができません。"
+  "%d gifts have no giver. They cannot be on a statement.": "%d 件の献金には献金者がいません。明細書に載せることができません。",
+  "Create, edit, and remove places used by the church.": "教会が使用する場所を作成、編集、削除します。",
+  "Gifts recorded as yours.": "あなた名義で記録された献金。",
+  "Gifts recorded for your household, with who gave each.": "あなたの世帯について記録された献金（それぞれ誰が献げたかを含みます）。",
+  "Giving summary (not a tax statement)": "献金の概要（税務申告書ではありません）",
+  "Household statement": "世帯明細",
+  "Manage places": "場所を管理",
+  "My gifts": "私の献金",
+  "Places": "場所",
+  "Save role": "役割を保存",
+  "The Manage places role was added to your ChurchCRM account.": "「場所を管理」の役割があなたのChurchCRMアカウントに追加されました。",
+  "The Manage places role was removed from your ChurchCRM account.": "「場所を管理」の役割があなたのChurchCRMアカウントから削除されました。",
+  "Your Manage places role changed": "あなたの「場所を管理」の役割が変更されました"
 }

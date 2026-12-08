@@ -7397,5 +7397,17 @@
   "{{given}} of {{pledged}} given": "Diberikan {{given}} dari {{pledged}}",
   "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} untuk {{year}}: {{gifts}} pemberian sebesar {{amount}}, {{from}} hingga {{to}}",
   "Every gift has a giver.": "Setiap pemberian memiliki pemberi.",
-  "%d gifts have no giver. They cannot be on a statement.": "%d pemberian tidak memiliki pemberi. Pemberian tersebut tidak dapat masuk ke laporan."
+  "%d gifts have no giver. They cannot be on a statement.": "%d pemberian tidak memiliki pemberi. Pemberian tersebut tidak dapat masuk ke laporan.",
+  "Create, edit, and remove places used by the church.": "Buat, edit, dan hapus tempat yang digunakan oleh gereja.",
+  "Gifts recorded as yours.": "Pemberian yang tercatat sebagai milik Anda.",
+  "Gifts recorded for your household, with who gave each.": "Pemberian yang tercatat untuk rumah tangga Anda, beserta siapa yang memberikan masing-masing.",
+  "Giving summary (not a tax statement)": "Ringkasan pemberian (bukan laporan pajak)",
+  "Household statement": "Laporan rumah tangga",
+  "Manage places": "Kelola tempat",
+  "My gifts": "Pemberian saya",
+  "Places": "Tempat",
+  "Save role": "Simpan peran",
+  "The Manage places role was added to your ChurchCRM account.": "Peran Kelola tempat telah ditambahkan ke akun ChurchCRM Anda.",
+  "The Manage places role was removed from your ChurchCRM account.": "Peran Kelola tempat telah dihapus dari akun ChurchCRM Anda.",
+  "Your Manage places role changed": "Peran Kelola tempat Anda telah berubah"
 }
