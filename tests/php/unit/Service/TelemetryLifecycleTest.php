@@ -339,3 +339,34 @@ $properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7
 Assert::count(100, $properties['plugins_installed']);
 Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));
 Assert::same(1, $properties['plugins_custom_count']);
+
+// When the approved registry cannot be loaded, omit registry-derived plugin properties
+// rather than reporting every installed plugin as custom.
+$registryFile = $fixtureRoot . '/registry.json';
+file_put_contents($registryFile, 'not-valid-json');
+putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtureRoot);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$unavailableProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::false(ApprovedPluginRegistry::isAvailable());
+foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key) {
+    Assert::false(array_key_exists($key, $unavailableProps));
+}
+
+// A genuinely empty approved registry is still distinct from a failed fetch.
+file_put_contents($registryFile, json_encode(['plugins' => []], JSON_THROW_ON_ERROR));
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$emptyRegistryProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::true(ApprovedPluginRegistry::isAvailable());
+Assert::same([], $emptyRegistryProps['plugins_installed']);
+Assert::same([], $emptyRegistryProps['plugins_active']);
+Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
+
+@unlink($registryFile);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+@rmdir($fixtureRoot . '/Include/cache');
+@rmdir($fixtureRoot . '/Include');
+putenv('CHURCHCRM_PLUGIN_FIXTURES');
