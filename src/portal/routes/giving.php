@@ -169,6 +169,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         'value'     => $value,
         'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
         'noGiving'  => $householdStatement && !isset($familyGiving[$value]),
+        'hasGiving' => isset($familyGiving[$value]),
     ], array_keys($yearValues));
 
     // A statement for the year just ended, as master's page did; with the gifts list, this year.
@@ -194,7 +195,8 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'showGifts'          => $showGifts,
             'years'              => $years,
             'year'               => $year,
-            'isHousehold'        => $history?->isHousehold() ?? false,
+            'isHousehold'        => $householdStatement,
+            'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
