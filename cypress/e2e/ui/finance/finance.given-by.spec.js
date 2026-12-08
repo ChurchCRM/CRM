@@ -189,6 +189,19 @@ describe("Treasurer records who in a family gave", () => {
             });
     });
 
+    it("shows family names with an apostrophe as written in the move-gifts offer", () => {
+        cy.intercept("GET", "**/api/payments/person/44/family-change", {
+            currentFamily: { familyId: 9, name: "O'Brien" },
+            oldFamilies: [{ familyId: 1, name: "D'Arcy", rows: 2 }],
+        });
+        cy.visit("/people/view/44");
+        cy.get("#nav-item-giving").click();
+        cy.get('[data-cy="family-change"]')
+            .should("contain", "still with the D'Arcy family")
+            .find("button")
+            .should("have.text", "Move them to O'Brien");
+    });
+
     it("offers to move this year's gifts when the giver has moved to another family", () => {
         cy.visit("/PersonEditor.php");
         cy.get("#FirstName").type("Mover");

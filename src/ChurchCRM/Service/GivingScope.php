@@ -7,6 +7,8 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
+use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 
 /**
  * Which pledges and gifts a member sees (D3, A10): a head of household sees
@@ -26,6 +28,23 @@ final class GivingScope
     {
         $familyId = PledgeWriter::familyOf($person);
         $household = $familyId !== null && self::isHeadOfHousehold($person, $person->getFamily());
+
+        return new self((int) $person->getId(), $familyId, $household);
+    }
+
+    /**
+     * The scope for the Member Portal: household rights come from the
+     * `portal.giving.household` grant on the person's family (A41), so the portal
+     * and its permissions page agree on who may see the household's giving.
+     */
+    public static function forPortal(Person $person): self
+    {
+        $familyId = PledgeWriter::familyOf($person);
+        $household = $familyId !== null && in_array(
+            $familyId,
+            (new PortalAuthorizationService())->scopeIdsForPerson((int) $person->getId(), CorePortalCapabilities::GIVING_HOUSEHOLD),
+            true
+        );
 
         return new self((int) $person->getId(), $familyId, $household);
     }
