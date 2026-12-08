@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "会計年度 %2$s における %1$s に対する約束がすでにあります。代わりにその約束を編集してください。",
   "Your pledges: what you plan to give, and what you have given toward it.": "あなたの約束：献金する予定のものと、それに対して献金したもの。",
   "{{given}} of {{pledged}} given": "{{pledged}} のうち {{given}} を献金済み",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} の {{total}}：{{amount}} の献金 {{gifts}} 件、{{from}} から {{to}} まで"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} の {{total}}：{{amount}} の献金 {{gifts}} 件、{{from}} から {{to}} まで",
+  "Every gift has a giver.": "すべての献金に献金者がいます。",
+  "%d gifts have no giver. They cannot be on a statement.": "%d 件の献金には献金者がいません。明細書に載せることができません。"
 }

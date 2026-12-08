@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "आपके पास वित्तीय वर्ष %2$s में %1$s के लिए पहले से ही एक प्रतिज्ञा है। इसके बजाय उस प्रतिज्ञा को संपादित करें।",
   "Your pledges: what you plan to give, and what you have given toward it.": "आपकी प्रतिज्ञाएँ: आप क्या देने की योजना बनाते हैं, और आपने इसके लिए क्या दिया है।",
   "{{given}} of {{pledged}} given": "{{pledged}} में से {{given}} दिया गया",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} के लिए {{total}}: {{amount}} के {{gifts}} उपहार, {{from}} से {{to}} तक"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} के लिए {{total}}: {{amount}} के {{gifts}} उपहार, {{from}} से {{to}} तक",
+  "Every gift has a giver.": "हर उपहार का एक दाता है।",
+  "%d gifts have no giver. They cannot be on a statement.": "%d उपहारों का कोई दाता नहीं है। वे विवरण पर नहीं आ सकते।"
 }

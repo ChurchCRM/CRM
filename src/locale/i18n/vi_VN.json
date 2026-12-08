@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Bạn đã có một cam kết cho %1$s trong năm tài chính %2$s. Hãy chỉnh sửa cam kết đó thay vào đó.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Cam kết của bạn: những gì bạn dự định dâng, và những gì bạn đã dâng cho nó.",
   "{{given}} of {{pledged}} given": "Đã dâng {{given}} trong số {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} cho {{year}}: {{gifts}} món quà trị giá {{amount}}, từ {{from}} đến {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} cho {{year}}: {{gifts}} món quà trị giá {{amount}}, từ {{from}} đến {{to}}",
+  "Every gift has a giver.": "Mọi khoản dâng đều có người dâng.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d khoản dâng không có người dâng. Chúng không thể có trên bản kê."
 }

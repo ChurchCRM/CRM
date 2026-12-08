@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "%2$s 회계연도에 %1$s에 대한 약정이 이미 있습니다. 대신 그 약정을 편집하세요.",
   "Your pledges: what you plan to give, and what you have given toward it.": "내 약정: 헌금할 계획인 것과 그에 대해 헌금한 것.",
   "{{given}} of {{pledged}} given": "{{pledged}} 중 {{given}} 헌금",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}}의 {{total}}: {{amount}}의 헌금 {{gifts}}건, {{from}}부터 {{to}}까지"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}}의 {{total}}: {{amount}}의 헌금 {{gifts}}건, {{from}}부터 {{to}}까지",
+  "Every gift has a giver.": "모든 헌금에 헌금자가 있습니다.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d건의 헌금에 헌금자가 없습니다. 이 헌금은 명세서에 넣을 수 없습니다."
 }

@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "כבר יש לכם התחייבות עבור %1$s בשנת הכספים %2$s. ערכו את ההתחייבות הזו במקום זאת.",
   "Your pledges: what you plan to give, and what you have given toward it.": "ההתחייבויות שלכם: מה אתם מתכננים לתת, ומה נתתם עבורן.",
   "{{given}} of {{pledged}} given": "ניתן {{given}} מתוך {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} עבור {{year}}: {{gifts}} מתנות בסך {{amount}}, מ-{{from}} עד {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} עבור {{year}}: {{gifts}} מתנות בסך {{amount}}, מ-{{from}} עד {{to}}",
+  "Every gift has a giver.": "לכל מתנה יש נותן.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d מתנות ללא נותן. אי אפשר לכלול אותן בדוח."
 }

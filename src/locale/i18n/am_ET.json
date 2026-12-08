@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "ለ %2$s የበጀት ዓመት ለ %1$s ቀድሞውኑ ቃል ኪዳን አለዎት። በምትኩ ያንን ቃል ኪዳን ያርትዑ።",
   "Your pledges: what you plan to give, and what you have given toward it.": "የእርስዎ ቃል ኪዳኖች: ለመስጠት ያቀዱት፣ እና ለእሱ የሰጡት።",
   "{{given}} of {{pledged}} given": "ከ {{pledged}} ውስጥ {{given}} ተሰጥቷል",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} ለ {{year}}: {{gifts}} ስጦታዎች {{amount}}፣ {{from}} እስከ {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} ለ {{year}}: {{gifts}} ስጦታዎች {{amount}}፣ {{from}} እስከ {{to}}",
+  "Every gift has a giver.": "እያንዳንዱ ስጦታ ሰጪ አለው።",
+  "%d gifts have no giver. They cannot be on a statement.": "%d ስጦታዎች ሰጪ የላቸውም። በመግለጫ ላይ ሊሆኑ አይችሉም።"
 }

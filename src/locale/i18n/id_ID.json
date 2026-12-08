@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Anda sudah memiliki janji untuk %1$s pada tahun fiskal %2$s. Edit janji itu sebagai gantinya.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Janji Anda: apa yang Anda rencanakan untuk diberikan, dan apa yang telah Anda berikan untuknya.",
   "{{given}} of {{pledged}} given": "Diberikan {{given}} dari {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} untuk {{year}}: {{gifts}} pemberian sebesar {{amount}}, {{from}} hingga {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} untuk {{year}}: {{gifts}} pemberian sebesar {{amount}}, {{from}} hingga {{to}}",
+  "Every gift has a giver.": "Setiap pemberian memiliki pemberi.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d pemberian tidak memiliki pemberi. Pemberian tersebut tidak dapat masuk ke laporan."
 }

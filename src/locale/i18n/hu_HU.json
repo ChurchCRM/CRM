@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Már van ígérete %1$s számára a(z) %2$s pénzügyi évben. Ehelyett szerkessze azt az ígéretet.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Ígéretei: mit tervez adni, és mit adott rá.",
   "{{given}} of {{pledged}} given": "Adva {{given}} / {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} a(z) {{year}} évre: {{gifts}} ajándék {{amount}} összegben, {{from}} és {{to}} között"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} a(z) {{year}} évre: {{gifts}} ajándék {{amount}} összegben, {{from}} és {{to}} között",
+  "Every gift has a giver.": "Minden adománynak van adományozója.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d adománynak nincs adományozója. Ezek nem kerülhetnek igazolásra."
 }

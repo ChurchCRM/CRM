@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "您在 %2$s 财政年度已经有针对 %1$s 的认捐。请改为编辑该认捐。",
   "Your pledges: what you plan to give, and what you have given toward it.": "您的认捐：您计划奉献的内容，以及您为此已奉献的内容。",
   "{{given}} of {{pledged}} given": "已奉献 {{pledged}} 中的 {{given}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} 年的 {{total}}：{{gifts}} 份 {{amount}} 的礼物，从 {{from}} 到 {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} 年的 {{total}}：{{gifts}} 份 {{amount}} 的礼物，从 {{from}} 到 {{to}}",
+  "Every gift has a giver.": "每笔奉献都有奉献人。",
+  "%d gifts have no giver. They cannot be on a statement.": "%d 笔奉献没有奉献人，无法列入报表。"
 }

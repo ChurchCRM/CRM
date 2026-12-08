@@ -7396,5 +7396,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "คุณมีคำสัญญาสำหรับ %1$s ในปีงบประมาณ %2$s อยู่แล้ว แก้ไขคำสัญญานั้นแทน",
   "Your pledges: what you plan to give, and what you have given toward it.": "คำสัญญาของคุณ: สิ่งที่คุณวางแผนจะให้ และสิ่งที่คุณให้ไปแล้ว",
   "{{given}} of {{pledged}} given": "ให้แล้ว {{given}} จาก {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} สำหรับ {{year}}: ของขวัญ {{gifts}} ชิ้นมูลค่า {{amount}}, {{from}} ถึง {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} สำหรับ {{year}}: ของขวัญ {{gifts}} ชิ้นมูลค่า {{amount}}, {{from}} ถึง {{to}}",
+  "Every gift has a giver.": "ของถวายทุกรายการมีผู้ถวาย",
+  "%d gifts have no giver. They cannot be on a statement.": "ของถวาย %d รายการไม่มีผู้ถวาย จึงอยู่ในใบแจ้งไม่ได้"
 }

@@ -7466,5 +7466,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Pro %1$s ve fiskálním roce %2$s již příslib máte. Upravte místo toho tento příslib.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Vaše přísliby: co plánujete dát a co jste na ně dali.",
   "{{given}} of {{pledged}} given": "Dáno {{given}} z {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} za {{year}}: {{gifts}} darů v hodnotě {{amount}}, {{from}} až {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} za {{year}}: {{gifts}} darů v hodnotě {{amount}}, {{from}} až {{to}}",
+  "Every gift has a giver.": "Každý dar má dárce.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d darů nemá dárce. Nelze je uvést na potvrzení."
 }

@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Έχετε ήδη δέσμευση για %1$s στο οικονομικό έτος %2$s. Επεξεργαστείτε αυτή τη δέσμευση αντί γι' αυτό.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Οι δεσμεύσεις σας: τι σκοπεύετε να δώσετε και τι έχετε δώσει για αυτές.",
   "{{given}} of {{pledged}} given": "Δόθηκαν {{given}} από {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} για {{year}}: {{gifts}} δωρεές {{amount}}, {{from}} έως {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} για {{year}}: {{gifts}} δωρεές {{amount}}, {{from}} έως {{to}}",
+  "Every gift has a giver.": "Κάθε δωρεά έχει δωρητή.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d δωρεές δεν έχουν δωρητή. Δεν μπορούν να συμπεριληφθούν σε βεβαίωση."
 }

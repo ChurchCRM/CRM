@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "%2$s நிதியாண்டில் %1$s க்காக உங்களிடம் ஏற்கனவே ஒரு உறுதிமொழி உள்ளது. அதற்குப் பதிலாக அந்த உறுதிமொழியைத் திருத்தவும்.",
   "Your pledges: what you plan to give, and what you have given toward it.": "உங்கள் உறுதிமொழிகள்: நீங்கள் வழங்கத் திட்டமிடுவதும், அதற்காக நீங்கள் வழங்கியதும்.",
   "{{given}} of {{pledged}} given": "{{pledged}} இல் {{given}} வழங்கப்பட்டது",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} க்கான {{total}}: {{amount}} இன் {{gifts}} பரிசுகள், {{from}} முதல் {{to}} வரை"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} க்கான {{total}}: {{amount}} இன் {{gifts}} பரிசுகள், {{from}} முதல் {{to}} வரை",
+  "Every gift has a giver.": "ஒவ்வொரு கொடைக்கும் ஒரு கொடையாளர் உண்டு.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d கொடைகளுக்கு கொடையாளர் இல்லை. அவை அறிக்கையில் இருக்க முடியாது."
 }

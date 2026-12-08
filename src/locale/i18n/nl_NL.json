@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "U hebt al een toezegging voor %1$s in het boekjaar %2$s. Bewerk in plaats daarvan die toezegging.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Uw toezeggingen: wat u van plan bent te geven en wat u daarvoor hebt gegeven.",
   "{{given}} of {{pledged}} given": "{{given}} van {{pledged}} gegeven",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} voor {{year}}: {{gifts}} giften van {{amount}}, {{from}} tot {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} voor {{year}}: {{gifts}} giften van {{amount}}, {{from}} tot {{to}}",
+  "Every gift has a giver.": "Elke gift heeft een gever.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d giften hebben geen gever. Ze kunnen niet op een verklaring staan."
 }

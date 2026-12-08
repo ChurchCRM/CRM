@@ -7466,5 +7466,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Aveți deja o promisiune pentru %1$s în anul fiscal %2$s. Editați în schimb acea promisiune.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Promisiunile dvs.: ce intenționați să dați și ce ați dat pentru ele.",
   "{{given}} of {{pledged}} given": "Dat {{given}} din {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} pentru {{year}}: {{gifts}} daruri de {{amount}}, de la {{from}} la {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} pentru {{year}}: {{gifts}} daruri de {{amount}}, de la {{from}} la {{to}}",
+  "Every gift has a giver.": "Fiecare dar are un donator.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d daruri nu au donator. Nu pot apărea pe un extras."
 }

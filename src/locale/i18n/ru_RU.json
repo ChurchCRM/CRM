@@ -7501,5 +7501,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "У вас уже есть обещание для %1$s в финансовом году %2$s. Отредактируйте это обещание вместо этого.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Ваши обещания: что вы планируете дать и что вы дали на них.",
   "{{given}} of {{pledged}} given": "Дано {{given}} из {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} за {{year}}: {{gifts}} пожертвований по {{amount}}, с {{from}} по {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} за {{year}}: {{gifts}} пожертвований по {{amount}}, с {{from}} по {{to}}",
+  "Every gift has a giver.": "У каждого пожертвования есть жертвователь.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d пожертвований не имеют жертвователя. Их нельзя включить в выписку."
 }

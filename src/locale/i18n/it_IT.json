@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Hai già una promessa per %1$s nell'anno fiscale %2$s. Modifica invece quella promessa.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Le tue promesse: ciò che prevedi di donare e ciò che hai donato per esse.",
   "{{given}} of {{pledged}} given": "Donati {{given}} di {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} per {{year}}: {{gifts}} donazioni di {{amount}}, da {{from}} a {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} per {{year}}: {{gifts}} donazioni di {{amount}}, da {{from}} a {{to}}",
+  "Every gift has a giver.": "Ogni offerta ha un donatore.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d offerte non hanno un donatore. Non possono comparire su un'attestazione."
 }

@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Du har allerede et løfte for %1$s i regnskapsåret %2$s. Rediger det løftet i stedet.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Dine løfter: hva du planlegger å gi, og hva du har gitt til det.",
   "{{given}} of {{pledged}} given": "Gitt {{given}} av {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} for {{year}}: {{gifts}} gaver på {{amount}}, {{from}} til {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} for {{year}}: {{gifts}} gaver på {{amount}}, {{from}} til {{to}}",
+  "Every gift has a giver.": "Hver gave har en giver.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d gaver har ingen giver. De kan ikke stå på en oppgave."
 }

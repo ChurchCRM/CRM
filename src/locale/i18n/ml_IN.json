@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "%2$s സാമ്പത്തിക വർഷത്തിൽ %1$s നായി നിങ്ങൾക്ക് ഇതിനകം ഒരു വാഗ്ദാനമുണ്ട്. പകരം ആ വാഗ്ദാനം എഡിറ്റ് ചെയ്യുക.",
   "Your pledges: what you plan to give, and what you have given toward it.": "നിങ്ങളുടെ വാഗ്ദാനങ്ങൾ: നിങ്ങൾ നൽകാൻ ഉദ്ദേശിക്കുന്നതും, അതിനായി നിങ്ങൾ നൽകിയതും.",
   "{{given}} of {{pledged}} given": "{{pledged}} ൽ {{given}} നൽകി",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} നായി {{total}}: {{amount}} ന്റെ {{gifts}} സംഭാവനകൾ, {{from}} മുതൽ {{to}} വരെ"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} നായി {{total}}: {{amount}} ന്റെ {{gifts}} സംഭാവനകൾ, {{from}} മുതൽ {{to}} വരെ",
+  "Every gift has a giver.": "എല്ലാ ദാനത്തിനും ഒരു ദാതാവുണ്ട്.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d ദാനങ്ങൾക്ക് ദാതാവില്ല. അവ ഒരു പ്രസ്താവനയിൽ ഉൾപ്പെടുത്താനാവില്ല."
 }

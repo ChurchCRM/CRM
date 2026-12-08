@@ -7431,5 +7431,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "%2$s mali yılında %1$s için zaten bir taahhüdünüz var. Bunun yerine o taahhüdü düzenleyin.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Taahhütleriniz: vermeyi planladığınız şey ve onun için verdiğiniz şey.",
   "{{given}} of {{pledged}} given": "{{pledged}} içinden {{given}} verildi",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} için {{total}}: {{amount}} tutarında {{gifts}} bağış, {{from}} - {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} için {{total}}: {{amount}} tutarında {{gifts}} bağış, {{from}} - {{to}}",
+  "Every gift has a giver.": "Her bağışın bir bağışçısı var.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d bağışın bağışçısı yok. Bir bildirime konamazlar."
 }

@@ -43,8 +43,8 @@ $steps = [
         'state' => $overview['unassigned'] === 0 ? 'ok' : 'info',
         'title' => gettext('Anonymous'),
         'text' => $overview['unassigned'] === 0
-            ? gettext('Every gift belongs to a family.')
-            : sprintf(gettext('%d gifts have no family. They cannot be on a statement.'), $overview['unassigned']),
+            ? gettext('Every gift has a giver.')
+            : sprintf(gettext('%d gifts have no giver. They cannot be on a statement.'), $overview['unassigned']),
         'url' => $root . '/finance/reports',
         'label' => gettext('Financial Reports'),
     ],
@@ -76,7 +76,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
 
     <div class="row row-cards mb-3" id="yearSummary">
         <?php foreach ([
-            [gettext('Families'), (string) $overview['statements']['families'], 'yearFamilies'],
+            [gettext('Giving Statements'), (string) $overview['statements']['statements'], 'yearStatements'],
             [gettext('Payments'), (string) $overview['statements']['gifts'], 'yearGifts'],
             [gettext('Total'), $overview['statements']['total'], 'yearTotal'],
             [gettext('Have an email'), (string) $overview['emailable'], 'yearEmailable'],
