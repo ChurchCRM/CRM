@@ -11,6 +11,8 @@ describe("Member follows their giving history in the Member Portal", () => {
     const createdKeys = [];
     let savedShowGiving;
     let today;
+    const letter = {};
+    const RECEIPT_ROWS = ["Goods and services", "Tax-deductible amount", "No goods or services were provided"];
 
     const loginAs = (personId) => {
         cy.clearCookies();
@@ -52,6 +54,12 @@ describe("Member follows their giving history in the Member Portal", () => {
             savedShowGiving = value;
         });
         cy.setSystemConfig("bPortalShowGiving", "1");
+        ["sGivingStatementOpening", "sGivingStatementClosing", "sTaxSigner"].forEach((name) =>
+            cy.getSystemConfig(name).then((value) => {
+                expect(value, name).to.not.be.empty;
+                letter[name] = value.slice(0, 30);
+            }),
+        );
         cy.getSystemConfig("sTimeZone").then((timeZone) => {
             today = new Intl.DateTimeFormat("en-CA", { timeZone: timeZone || "America/Detroit" }).format(new Date());
         });
@@ -100,6 +108,10 @@ describe("Member follows their giving history in the Member Portal", () => {
                     expect(response.headers["content-type"]).to.include("application/pdf");
                 });
             });
+        statementText().then((text) => {
+            expect(text).to.contain("Giving summary (not a tax statement)").and.contain("Total contributions $ 12.00");
+            [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.not.contain(receiptText));
+        });
     });
 
     it("shows the head of household the household's gifts with who gave each", () => {
@@ -115,7 +127,9 @@ describe("Member follows their giving history in the Member Portal", () => {
             .then((response) => pdfText(response.body))
             .then((lines) => {
                 expect(lines, "household statement").to.include("Giving Statement");
-                expect(lines.join(" ")).to.contain("40.00").and.contain("12.00");
+                const text = lines.join(" ");
+                expect(text).to.contain("40.00").and.contain("12.00");
+                [...RECEIPT_ROWS, ...Object.values(letter)].forEach((receiptText) => expect(text).to.contain(receiptText));
             });
     });
 

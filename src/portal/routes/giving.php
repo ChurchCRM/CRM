@@ -236,6 +236,7 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
     $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
     if ($found['summary']) {
         $document['title'] = gettext('Giving summary (not a tax statement)');
+        $document['summary'] = true;
     }
     $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
 
