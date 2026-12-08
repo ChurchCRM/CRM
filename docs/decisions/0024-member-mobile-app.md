@@ -185,13 +185,18 @@ Without the verifier, a code caught by another app registered for the same custo
 | `dev_Secret` | hash of a per-device secret, used to update or remove the registration |
 | `dev_per_ID` | nullable. Set only while that person is signed in on the device. |
 | `dev_SessionVersion` | the person's session version (member sign-in design §5) when the link was made |
-| `dev_LinkActivity` | the linked portal session's last activity. Every portal request in that session updates it. |
+| `dev_LinkId` | a random ID for the current link, made at link time and stored in the one portal session that made it |
+| `dev_LinkActivity` | that session's last activity. Only requests in that session update it. |
 | `dev_Created`, `dev_LastSeen` | timestamps |
 
 **Endpoints.**
 - `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
-- The portal links `dev_per_ID`, `dev_SessionVersion` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` in that portal session. `PortalSessionMiddleware` updates `dev_LinkActivity` on each request in the session. Sign-out clears all three.
+- The portal links `dev_per_ID`, `dev_SessionVersion`, `dev_LinkId` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` and `dev_LinkId` in that portal session.
+- **One session owns the link.** `PortalSessionMiddleware` updates `dev_LinkActivity` only when the session's `dev_LinkId` equals the device row's. Sign-out clears the link only under the same condition.
+  - A new sign-in on the device replaces `dev_LinkId`. An older session that still holds the device's ID no longer updates the activity and can't clear the new link.
+  - The new link's idle time is counted from its own session alone.
+  - Signing out of the owning session clears all four columns.
 - `GET /api/public/app/notifications/{id}` returns a notification's title and text to the device it was sent to (see **Fetching the text**).
 
 **Revocation.** The portal notices a revoked session only on the member's next request (member sign-in design §5), and the app may send none for days. Two rules keep personal pushes and their text from outliving a session:
