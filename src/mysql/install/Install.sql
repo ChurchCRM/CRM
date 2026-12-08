@@ -230,7 +230,8 @@ INSERT INTO `calendars` (`calendar_id`,`name`,`accesstoken`,`foregroundColor`,`b
 -- the code default of `aPortalCalendars` — an empty list, i.e. nothing is
 -- shared with members until an administrator says so.
 INSERT INTO `config_cfg` (`cfg_name`,`cfg_value`) VALUES
- ('aPortalCalendars','[{"type":"calendar","id":1}]');
+ ('aPortalCalendars','[{"type":"calendar","id":1}]'),
+ ('iDoNotEmailPropertyId','4');
 
 # This is a join-table to link an event with a calendar
 CREATE TABLE `calendar_events` (
@@ -309,11 +310,7 @@ CREATE TABLE `family_fam` (
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
   `fam_ExternalID` varchar(50) default NULL,
-  `fam_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
-    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
-    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
-    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
-    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
+  `fam_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
   PRIMARY KEY  (`fam_ID`),
   UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
   INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
@@ -594,11 +591,7 @@ CREATE TABLE `person_per` (
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
-  `per_Guid` char(36) CHARACTER SET ascii NOT NULL DEFAULT (CONCAT_WS('-',
-    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 8), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 4),
-    CONCAT('4', SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
-    CONCAT(SUBSTRING('89ab', 1 + FLOOR(RAND() * 4), 1), SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 3)),
-    SUBSTRING(SHA2(CONCAT(UUID(), RAND()), 256), 1, 12))),
+  `per_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
   PRIMARY KEY  (`per_ID`),
   UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
@@ -706,7 +699,8 @@ CREATE TABLE `property_pro` (
 INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES
   (1, 'p', 1, 'Disabled', 'has a disability.', 'What is the nature of the disability?'),
   (2, 'f', 2, 'Single Parent', 'is a single-parent household.', ''),
-  (3, 'g', 3, 'Youth', 'is youth-oriented.', '');
+  (3, 'g', 3, 'Youth', 'is youth-oriented.', ''),
+  (4, 'p', 1, 'Do Not Email', 'does not receive email.', '');
 
 -- --------------------------------------------------------
 
@@ -1712,6 +1706,12 @@ CREATE TABLE `role_audit_rau` (
   `rau_Time`           datetime              NOT NULL,
   PRIMARY KEY (`rau_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)
+VALUES ('places-manager', 'Manage places', 'builtin');
+
+INSERT INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`)
+SELECT `rol_ID`, 'places.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'places-manager';
 
 CREATE TABLE `finance_audit_faud` (
   `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,

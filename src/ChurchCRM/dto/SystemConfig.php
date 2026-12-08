@@ -248,6 +248,7 @@ class   SystemConfig
             'bPortalDeveloperMode'                 => new ConfigItem('bPortalDeveloperMode', 'boolean', '0', gettext('Turn off the Member Portal template cache and print the name of each template in an HTML comment. For theme designers; leave off in normal use.')),
             'bPortalShowVolunteer'                 => new ConfigItem('bPortalShowVolunteer', 'boolean', '1', gettext('Show volunteering and team pages in the Member Portal.')),
             'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext('Let members change their own and their family members\' birthdays in the Member Portal.')),
+            'bPortalShowGiving'                    => new ConfigItem('bPortalShowGiving', 'boolean', '0', gettext('Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.')),
             // The calendars the Member Portal shows, as a JSON list of
             // {"type":"calendar"|"system","id":<int>} entries — church and
             // ministry calendars by `calendars.calendar_id`, system calendars
@@ -318,6 +319,7 @@ class   SystemConfig
             'sLastVolunteerTopUpResult'            => new ConfigItem('sLastVolunteerTopUpResult', 'text', '', gettext('Internal: when the volunteer schedules were last topped up and how many occurrences that created. Do not edit manually.')),
             'bEnabledEmail'                        => new ConfigItem('bEnabledEmail', 'boolean', '1', gettext('Enable email sending from ChurchCRM. Required for password reset, notifications, and email links.')),
             'bEnableBirthdayEmails'                => new ConfigItem('bEnableBirthdayEmails', 'boolean', '0', gettext('Automatically send a birthday greeting email to people on their birthday')),
+            'bEnableDepositPostedNotification'     => new ConfigItem('bEnableDepositPostedNotification', 'boolean', '0', gettext('Send an email to the Copy Church Email address when a deposit is closed')),
             'sLastBirthdayEmailRunDate'            => new ConfigItem('sLastBirthdayEmailRunDate', 'text', '', gettext('Internal: last date birthday emails were sent (YYYY-MM-DD). Do not edit manually.')),
             // School grades (#10189). The promotion date's home is Admin → People Settings.
             'iGradePromotionMonth'                 => new ConfigItem('iGradePromotionMonth', 'choice', '0', gettext('The month in which everyone with a grade moves up one grade. Off turns automatic promotion off.'), '', json_encode(self::getGradePromotionMonthChoices())),
