@@ -3,6 +3,9 @@
  * person this fiscal year, the household's total beside it, and the D11 offer
  * to move this year's gifts from a family the person has left.
  */
+import { confirmAction } from "../common/confirm-action";
+import { escapeHtml } from "../utils/escape-html";
+
 const yearToDate = (rows) =>
   rows
     .filter((row) => row.PledgeOrPayment === "Payment" && row.FormattedFY === window.CRM.currentFY)
@@ -38,18 +41,34 @@ function renderFamilyChange(card, personId) {
         interpolation: { escapeValue: false },
       });
       button.addEventListener("click", () => {
-        button.disabled = true;
-        window.CRM.APIRequest({
-          path: `payments/person/${personId}/family-change`,
-          method: "POST",
-          headers: { "X-CSRF-Token": card.dataset.csrfToken },
-          data: JSON.stringify({ fromFamilyId: old.familyId, toFamilyId: resp.currentFamily.familyId }),
-        }).then(
+        confirmAction(
+          i18next.t("Move gifts"),
+          escapeHtml(
+            i18next.t(
+              "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?",
+              {
+                from: old.name,
+                to: resp.currentFamily.name,
+                interpolation: { escapeValue: false },
+              },
+            ),
+          ),
           () => {
-            window.CRM.notify(i18next.t("Gifts moved"), { type: "success" });
-            loadCard(card);
+            button.disabled = true;
+            window.CRM.APIRequest({
+              path: `payments/person/${personId}/family-change`,
+              method: "POST",
+              headers: { "X-CSRF-Token": card.dataset.csrfToken },
+              data: JSON.stringify({ fromFamilyId: old.familyId, toFamilyId: resp.currentFamily.familyId }),
+            }).then(
+              () => {
+                window.CRM.notify(i18next.t("Gifts moved"), { type: "success" });
+                loadCard(card);
+              },
+              () => loadCard(card),
+            );
           },
-          () => loadCard(card),
+          { tone: "primary", confirmLabel: i18next.t("Move") },
         );
       });
       alert.append(text, button);
