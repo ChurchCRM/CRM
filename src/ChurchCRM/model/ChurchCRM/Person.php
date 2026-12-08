@@ -862,7 +862,7 @@ class Person extends BasePerson implements PhotoInterface
         if ($obj->count() > 0) {
             $groupService = new GroupService();
             foreach ($obj as $group2roleP2g2r) {
-                $groupService->removeUserFromGroup($group2roleP2g2r->getGroupId(), $group2roleP2g2r->getPersonId());
+                $groupService->removeUserFromGroup($group2roleP2g2r->getGroupId(), $group2roleP2g2r->getPersonId(), $con);
             }
         }
 
