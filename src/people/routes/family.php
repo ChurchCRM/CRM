@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -8,15 +9,23 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\TimelineService;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\AddressDefaults;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -28,6 +37,7 @@ use Slim\Views\PhpRenderer;
 
 $app->group('/family', function (RouteCollectorProxy $group): void {
     $group->get('/not-found', 'viewFamilyNotFound');
+    $group->get('/new', 'viewFamilyWizard')->add(AddRecordsRoleAuthMiddleware::class);
     $group->get('/{id}', 'viewFamily');
     $group->get('/', 'listFamilies');
     $group->get('', 'listFamilies');
@@ -153,6 +163,70 @@ function listFamilies(Request $request, Response $response, array $args): Respon
     ];
 
     return $renderer->render($response, 'family-list.php', $pageArgs);
+}
+
+/**
+ * The guided Add Family wizard: family details, address, members, group assignments,
+ * properties, custom fields and a first note, saved together by POST /api/families.
+ */
+function viewFamilyWizard(Request $request, Response $response, array $args): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $user = AuthenticationManager::getCurrentUser();
+
+    $options = static fn (int $listId): array => array_map(
+        static fn ($option): array => ['id' => (int) $option->getOptionId(), 'name' => $option->getOptionName()],
+        iterator_to_array(ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find())
+    );
+
+    $groups = [];
+    if ($user->isManageGroupsEnabled()) {
+        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
+            $groups[] = [
+                'id' => (int) $group->getId(),
+                'name' => $group->getName(),
+                'defaultRoleId' => (int) $group->getDefaultRole(),
+                'roles' => $options((int) $group->getRoleListId()),
+            ];
+        }
+    }
+
+    $grades = [];
+    foreach (GradeService::names() as $gradeId => $gradeName) {
+        $grades[] = ['id' => (int) $gradeId, 'name' => $gradeName];
+    }
+
+    $pageArgs = [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Add New Family'),
+        'sPageSubtitle' => gettext('Add a household and its members step by step'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People'), '/people/dashboard'],
+            [gettext('Families'), '/people/family'],
+            [gettext('Add New Family')],
+        ]),
+        'familyProperties' => PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find(),
+        'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
+        'canAddNotes' => $user->isNotesEnabled(),
+        'wizardConfig' => [
+            'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
+            'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),
+            'grades' => $grades,
+            'groups' => $groups,
+            'headRoleId' => (int) SystemConfig::getValue('sDirRoleHead'),
+            'spouseRoleId' => (int) SystemConfig::getValue('sDirRoleSpouse'),
+            'childRoleId' => (int) SystemConfig::getValue('sDirRoleChild'),
+            'defaults' => [
+                'city' => AddressDefaults::city(),
+                'state' => AddressDefaults::state(),
+                'zip' => AddressDefaults::zip(),
+                'country' => Countries::toISO(AddressDefaults::country()),
+            ],
+            'csrfToken' => CSRFUtils::generateToken('family_wizard'),
+        ],
+    ];
+
+    return $renderer->render($response, 'family-wizard.php', $pageArgs);
 }
 
 /**
