@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "कर-कटौती योग्य राशि",
   "This is the household statement. It includes gifts for your family.": "यह परिवार का विवरण है। इसमें आपके परिवार के लिए दिए गए उपहार शामिल हैं।",
   "Total contributions": "कुल दान",
-  "Year-end statement": "वर्षांत विवरण",
   "%d giving statement emailed to the family successfully.": "%d दान विवरण परिवार को सफलतापूर्वक ईमेल कर दिया गया।",
   "%s Giving Statement": "%s दान विवरण",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "प्रिय %s परिवार,\n\nकृपया इस ईमेल के साथ संलग्न आपका %s दान विवरण देखें, जो %s की ओर से है।\n\nयदि आपके कोई प्रश्न हों, तो कृपया चर्च कार्यालय से संपर्क करें।\n\nआपकी उदारता के लिए धन्यवाद।",
@@ -7431,5 +7430,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "आपके पास वित्तीय वर्ष %2$s में %1$s के लिए पहले से ही एक प्रतिज्ञा है। इसके बजाय उस प्रतिज्ञा को संपादित करें।",
   "Your pledges: what you plan to give, and what you have given toward it.": "आपकी प्रतिज्ञाएँ: आप क्या देने की योजना बनाते हैं, और आपने इसके लिए क्या दिया है।",
   "{{given}} of {{pledged}} given": "{{pledged}} में से {{given}} दिया गया",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} के लिए {{total}}: {{amount}} के {{gifts}} उपहार, {{from}} से {{to}} तक"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{year}} के लिए {{total}}: {{amount}} के {{gifts}} उपहार, {{from}} से {{to}} तक",
+  "Every gift has a giver.": "हर उपहार का एक दाता है।",
+  "%d gifts have no giver. They cannot be on a statement.": "%d उपहारों का कोई दाता नहीं है। वे विवरण पर नहीं आ सकते।"
 }

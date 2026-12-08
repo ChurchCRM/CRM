@@ -5460,7 +5460,6 @@
   "Tax-deductible amount": "المبلغ القابل للخصم الضريبي",
   "This is the household statement. It includes gifts for your family.": "هذا هو كشف الأسرة. يتضمن العطايا لعائلتك.",
   "Total contributions": "إجمالي المساهمات",
-  "Year-end statement": "كشف نهاية العام",
   "%d giving statement emailed to the family successfully.": "تم إرسال %d كشف عطايا إلى الأسرة بنجاح عبر البريد الإلكتروني.",
   "%s Giving Statement": "كشف عطايا %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "عائلة %s العزيزة،\n\nيرجى العثور على كشف عطايا %s الخاص بكم من %s مرفقًا بهذا البريد الإلكتروني.\n\nإذا كان لديكم أي أسئلة، يرجى الاتصال بمكتب الكنيسة.\n\nشكرًا لكرمكم.",
@@ -7571,5 +7570,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "لديك بالفعل تعهد لـ %1$s في السنة المالية %2$s. حرر ذلك التعهد بدلاً من ذلك.",
   "Your pledges: what you plan to give, and what you have given toward it.": "تعهداتك: ما تخطط لإعطائه، وما أعطيته تجاهه.",
   "{{given}} of {{pledged}} given": "تم إعطاء {{given}} من {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} لـ {{year}}: {{gifts}} عطاءات بقيمة {{amount}}، من {{from}} إلى {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} لـ {{year}}: {{gifts}} عطاءات بقيمة {{amount}}، من {{from}} إلى {{to}}",
+  "Every gift has a giver.": "لكل عطية معطٍ.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d عطايا بلا معطٍ. لا يمكن إدراجها في الكشف."
 }

@@ -5348,7 +5348,6 @@
   "Tax-deductible amount": "Shuma e zbritshme nga tatimi",
   "This is the household statement. It includes gifts for your family.": "Kjo është deklarata e familjes. Ajo përfshin dhuratat për familjen tuaj.",
   "Total contributions": "Kontributet gjithsej",
-  "Year-end statement": "Deklarata e fundvitit",
   "%d giving statement emailed to the family successfully.": "%d deklaratë dhurimi iu dërgua familjes me email me sukses.",
   "%s Giving Statement": "Deklarata e dhurimeve %s",
   "Dear %s Family,\n\nPlease find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "E dashur familje %s,\n\nJu lutemi, gjeni bashkëngjitur deklaratën tuaj të dhurimeve %s nga %s.\n\nNëse keni pyetje, ju lutemi kontaktoni zyrën e kishës.\n\nFaleminderit për bujarinë tuaj.",
@@ -7431,5 +7430,7 @@
   "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": "Keni tashmë një premtim për %1$s në vitin fiskal %2$s. Redaktoni atë premtim në vend të kësaj.",
   "Your pledges: what you plan to give, and what you have given toward it.": "Premtimet tuaja: çfarë planifikoni të jepni dhe çfarë keni dhënë për to.",
   "{{given}} of {{pledged}} given": "Dhënë {{given}} nga {{pledged}}",
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} për {{year}}: {{gifts}} dhurata prej {{amount}}, nga {{from}} deri më {{to}}"
+  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": "{{total}} për {{year}}: {{gifts}} dhurata prej {{amount}}, nga {{from}} deri më {{to}}",
+  "Every gift has a giver.": "Çdo dhuratë ka një dhurues.",
+  "%d gifts have no giver. They cannot be on a statement.": "%d dhurata nuk kanë dhurues. Ato nuk mund të jenë në një deklaratë."
 }
