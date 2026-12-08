@@ -1052,6 +1052,9 @@ require_once __DIR__ . '/Include/Header.php';
     // joining is mailed there, so staff always see it to correct or clear it; bHidePersonAddress
     // covers only people without a family.
     $bOwnAddressInFamily = $iFamily !== 0 && trim((string) $sAddress1) !== '';
+    // A saved record keeps a blank state or country blank; only a new person starts on the defaults.
+    $sDefaultState = $isNewPerson ? SystemConfig::getValue('sDefaultState') : '';
+    $sDefaultCountry = $isNewPerson ? SystemConfig::getValue('sDefaultCountry') : '';
     if ($bOwnAddressInFamily || ($iFamily === 0 && !SystemConfig::getBooleanValue('bHidePersonAddress'))) { ?>
         <div class="card clearfix" id="person-editor-address-card">
             <div class="card-header d-flex align-items-center">
@@ -1103,7 +1106,7 @@ require_once __DIR__ . '/Include/Header.php';
                             <?= gettext('State') ?>:
                             <?= $bFamilyState ? '</span>' : '' ?>
                         </label>
-                        <select id="State" name="State" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sState) ?>" data-system-default="<?= InputUtils::escapeAttribute(SystemConfig::getValue('sDefaultState')) ?>">
+                        <select id="State" name="State" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sState) ?>" data-system-default="<?= InputUtils::escapeAttribute($sDefaultState) ?>">
                         </select>
                     </div>
                     <div id="stateInputDiv" class="mb-3 col-12 col-sm-6 col-md-3 d-none">
@@ -1128,7 +1131,7 @@ require_once __DIR__ . '/Include/Header.php';
                             <?= gettext('Country') ?>:
                             <?= $bFamilyCountry ? '</span>' : '' ?>
                         </label>
-                        <select id="Country" name="Country" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sCountry) ?>" data-system-default="<?= InputUtils::escapeAttribute(SystemConfig::getValue('sDefaultCountry')) ?>">
+                        <select id="Country" name="Country" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sCountry) ?>" data-system-default="<?= InputUtils::escapeAttribute($sDefaultCountry) ?>">
                         </select>
                     </div>
                 </div>
@@ -1485,7 +1488,7 @@ require_once __DIR__ . '/Include/Header.php';
     });
 </script>
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/PersonEditor.js') ?>"></script>
 
 <?php
