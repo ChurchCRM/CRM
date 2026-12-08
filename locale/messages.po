@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:56+0000\n"
+"POT-Creation-Date: 2026-12-08 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -230,7 +230,7 @@ msgid "%d files will be permanently deleted."
 msgstr ""
 
 #, php-format
-msgid "%d gifts have no family. They cannot be on a statement."
+msgid "%d gifts have no giver. They cannot be on a statement."
 msgstr ""
 
 #, php-format
@@ -768,6 +768,9 @@ msgstr ""
 
 #, php-format
 msgid "A passkey was added to your Member Portal sign-in at %1$s on %2$s."
+msgstr ""
+
+msgid "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch."
 msgstr ""
 
 msgid "A payment has a non-deductible amount. Canadian receipts here support gifts with no advantage only."
@@ -6821,7 +6824,7 @@ msgstr ""
 msgid "Every email ChurchCRM sent, newest first"
 msgstr ""
 
-msgid "Every gift belongs to a family."
+msgid "Every gift has a giver."
 msgstr ""
 
 msgid "Every kind"
@@ -9376,10 +9379,16 @@ msgstr ""
 msgid "Import Another File"
 msgstr ""
 
+msgid "Import Batches"
+msgstr ""
+
 msgid "Import Complete"
 msgstr ""
 
 msgid "Import Data"
+msgstr ""
+
+msgid "Import Date"
 msgstr ""
 
 msgid "Import Demo Data"
@@ -9392,6 +9401,9 @@ msgid "Import Group Rosters"
 msgstr ""
 
 msgid "Import People"
+msgstr ""
+
+msgid "Import batch removed."
 msgstr ""
 
 msgid "Import data from external sources"
@@ -12226,6 +12238,9 @@ msgstr ""
 msgid "No history for this pledge or payment"
 msgstr ""
 
+msgid "No import batches yet."
+msgstr ""
+
 msgid "No issues found. You may proceed with the upgrade."
 msgstr ""
 
@@ -13410,6 +13425,9 @@ msgid "Other Relative"
 msgstr ""
 
 msgid "Other Settings"
+msgstr ""
+
+msgid "Other records still use data from this import. Remove the dependent import batches or reassign those records first."
 msgstr ""
 
 msgid "Our household"
@@ -14670,6 +14688,9 @@ msgstr ""
 msgid "Property"
 msgstr ""
 
+msgid "Property Assignments"
+msgstr ""
+
 msgid "Property Editor"
 msgstr ""
 
@@ -14964,6 +14985,9 @@ msgstr ""
 msgid "Records"
 msgstr ""
 
+msgid "Records Created"
+msgstr ""
+
 msgid "Records to Import"
 msgstr ""
 
@@ -15166,6 +15190,9 @@ msgstr ""
 msgid "Remove Emails"
 msgstr ""
 
+msgid "Remove Import Batch"
+msgstr ""
+
 msgid "Remove Property"
 msgstr ""
 
@@ -15230,6 +15257,9 @@ msgid "Removed from: {{names}}"
 msgstr ""
 
 msgid "Removed. {{qualifications}} qualifications, {{assignments}} upcoming assignments, {{defaults}} schedule defaults."
+msgstr ""
+
+msgid "Removing an import batch deletes the records it created. Changes to existing records stay in place."
 msgstr ""
 
 msgid "Rename"
@@ -15485,6 +15515,9 @@ msgid "Review"
 msgstr ""
 
 msgid "Review & Delete"
+msgstr ""
+
+msgid "Review Batch"
 msgstr ""
 
 msgid "Review Family Information"
@@ -17158,6 +17191,9 @@ msgstr ""
 msgid "Source Date Order"
 msgstr ""
 
+msgid "Source File"
+msgstr ""
+
 msgid "Source directory does not exist. The upgrade archive may not have extracted correctly. Please check file permissions and disk space."
 msgstr ""
 
@@ -18394,6 +18430,9 @@ msgstr ""
 msgid "The head of household and spouse both have their own email"
 msgstr ""
 
+msgid "The import batch could not be removed. Try again."
+msgstr ""
+
 msgid "The import could not be completed. Try again or contact your ChurchCRM administrator."
 msgstr ""
 
@@ -18657,6 +18696,9 @@ msgid "The reason can be at most %d characters long."
 msgstr ""
 
 msgid "The record could not be found."
+msgstr ""
+
+msgid "The records in this import batch changed. Review the updated counts before removing it."
 msgstr ""
 
 msgid "The recurrence must say how the events repeat"
@@ -18932,6 +18974,9 @@ msgstr ""
 msgid "There are no payments in the selected calendar year."
 msgstr ""
 
+msgid "There are no records left to delete from this batch."
+msgstr ""
+
 msgid "There are no report options to save."
 msgstr ""
 
@@ -19035,6 +19080,9 @@ msgid "These records can't be merged"
 msgstr ""
 
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview."
+msgstr ""
+
+msgid "These records will be permanently deleted."
 msgstr ""
 
 msgid "These scheduled positions still need someone."

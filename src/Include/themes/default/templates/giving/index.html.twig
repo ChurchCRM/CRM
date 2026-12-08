@@ -5,9 +5,10 @@
 
   Variables: `showGifts` (the tabs, the gifts list and the member's own statement, RFC 0004
   GIV-30, D3), `years` (value, label, noGiving, hasGiving), `year`, `householdGifts` (the gifts
-  list covers the household), `rows` (date, givenBy, fund, method, amountText, refund), `funds`
-  (name, totalText), `totalText`, `householdStatement` and `isHousehold` (a household adult, who
-  gets master's household statement), `ownStatement`.
+  list covers the household), `rows` (date, givenBy, fund, method, amountText, refund,
+  statementElsewhere: the statement holding a gift that no download here holds), `funds` (name,
+  totalText), `totalText`, `householdStatement` and `isHousehold` (a household adult, who gets
+  master's household statement), `ownStatement`.
 #}
 
 {% block content %}
@@ -60,7 +61,12 @@
                 <tbody>
                     {% for row in rows %}
                     <tr class="portal-table-row{% if row.refund %} portal-history-refund{% endif %}">
-                        <td class="portal-table-cell" data-label="{{ gettext('Date') }}">{{ row.date }}</td>
+                        <td class="portal-table-cell" data-label="{{ gettext('Date') }}">
+                            <div class="portal-history-date">
+                                {{ row.date }}
+                                {% if row.statementElsewhere %}<div class="portal-field-hint" data-cy="statement-elsewhere">{{ row.statementElsewhere }}</div>{% endif %}
+                            </div>
+                        </td>
                         {% if householdGifts %}<td class="portal-table-cell" data-label="{{ gettext('Given by') }}">{{ row.givenBy }}</td>{% endif %}
                         <td class="portal-table-cell" data-label="{{ gettext('Fund') }}">{{ row.fund }}</td>
                         <td class="portal-table-cell" data-label="{{ gettext('Method') }}">{{ row.method }}</td>
@@ -82,6 +88,9 @@
                     <dd data-field="total">{{ totalText }}</dd>
                 </div>
             </dl>
+            {% if rows|filter(row => row.statementElsewhere)|length > 0 %}
+                <p class="portal-giving-note" data-cy="statements-elsewhere-note">{{ gettext('A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.') }}</p>
+            {% endif %}
         {% endif %}
 
         {% if householdStatement or ownStatement %}

@@ -4,6 +4,7 @@
 describe("Treasurer records who in a family gave", () => {
     const createdKeys = [];
     const createdPeople = [];
+    let showGivenBy;
 
     const groupOf = (key) => cy.request(`/api/payments/pledges/${encodeURIComponent(key)}`).its("body");
 
@@ -27,12 +28,16 @@ describe("Treasurer records who in a family gave", () => {
 
     before(() => {
         cy.useChurchTimeZone();
+        cy.getSystemConfig("bFinanceShowGivenBy").then((value) => {
+            showGivenBy = value;
+        });
     });
 
     beforeEach(() => cy.setupAdminSession());
 
     after(() => {
         cy.useHostTimeZone();
+        cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.cleanupPeople(createdPeople));
     });
@@ -67,6 +72,60 @@ describe("Treasurer records who in a family gave", () => {
         cy.visit("/finance/pledge/new?type=Payment");
         cy.get("#anonymousGiverNote").should("be.visible");
         enterCashPayment(18).then((key) => groupOf(key).should("include", { personId: null, familyId: 0 }));
+    });
+
+    it("keeps a gift with the person it is credited to while Show Given by is off, and says so", () => {
+        cy.visit("/finance/pledge/new?type=Payment&personId=44");
+        enterCashPayment(24).then((key) => {
+            cy.setSystemConfig("bFinanceShowGivenBy", "0");
+            cy.visit(`/finance/pledge/${encodeURIComponent(key)}/edit`);
+            cy.get("#FamilyName").should("be.disabled");
+            cy.get("#FamilyName-ts-control").closest(".ts-wrapper").should("contain", "Rhonda Diaz");
+            cy.get("#lockedGiverNote").should("be.visible");
+            cy.get("#anonymousGiverNote").should("not.exist");
+            cy.get(".fund-row").first().find(".fund-amount").clear().type("25");
+            cy.intercept("PUT", "**/api/payments/*").as("update");
+            cy.get("#savePledgeBtn").click();
+            cy.wait("@update").then(({ request, response }) => {
+                expect(response.statusCode).to.eq(200);
+                const sent = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
+                expect(sent).not.to.have.property("PersonID");
+                expect(sent).not.to.have.property("FamilyID");
+            });
+            groupOf(key).should("include", { personId: 44, familyId: 9 });
+            cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
+        });
+    });
+
+    it("saves a pledge credited to a person while Show Given by is off", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/payments/pledges",
+            {
+                type: "Pledge",
+                iMethod: "CASH",
+                Date: "2026-01-01",
+                FYID: 30,
+                FamilyID: null,
+                PersonID: 44,
+                schedule: "Once",
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 120, NonDeductible: 0, Comment: "" }]),
+            },
+            200,
+        )
+            .its("body.groupKey")
+            .then((key) => {
+                createdKeys.push(key);
+                cy.setSystemConfig("bFinanceShowGivenBy", "0");
+                cy.visit(`/finance/pledge/${encodeURIComponent(key)}/edit`);
+                cy.get("#FamilyName").should("be.disabled");
+                cy.get(".fund-row").first().find(".fund-amount").clear().type("130");
+                cy.intercept("PUT", "**/api/payments/*").as("update");
+                cy.get("#savePledgeBtn").click();
+                cy.wait("@update").its("response.statusCode").should("eq", 200);
+                groupOf(key).should("include", { personId: 44, familyId: 9 });
+                cy.restoreSystemConfig("bFinanceShowGivenBy", showGivenBy);
+            });
     });
 
     it("refuses a pledge with no giver, in the form and the API", () => {
@@ -128,6 +187,21 @@ describe("Treasurer records who in a family gave", () => {
                 cy.get("#anonymousGiverNote").should("not.be.visible");
                 enterCashPayment(21).then((key) => groupOf(key).should("include", { personId, familyId: 0 }));
             });
+    });
+
+    it("shows family names as text in the move-gifts confirmation", () => {
+        cy.intercept("GET", "**/api/payments/person/44/family-change", {
+            currentFamily: { familyId: 1, name: "<i>Campbell</i>" },
+            oldFamilies: [{ familyId: 9, name: "<b>Diaz</b>", rows: 2 }],
+        });
+        cy.visit("/people/view/44");
+        cy.get("#nav-item-giving").click();
+        cy.get('[data-cy="family-change"] button').click();
+        cy.get(".bootbox-confirm .bootbox-body")
+            .should("contain", "from the <b>Diaz</b> family to the <i>Campbell</i> family")
+            .and(($body) => expect($body.find("b, i")).to.have.length(0));
+        cy.get(".bootbox-confirm .bootbox-cancel").click();
+        cy.get(".bootbox-confirm").should("not.exist");
     });
 
     it("shows family names with an apostrophe as written in the move-gifts offer", () => {
@@ -198,6 +272,12 @@ describe("Treasurer records who in a family gave", () => {
                     cy.wait("@personGifts").its("request.url").should("contain", "fyid=0");
                     cy.get("#nav-item-giving").click();
                     cy.get('[data-cy="family-change"]').should("have.length", 1).and("contain", "Diaz").find("button").click();
+                    cy.get(".bootbox-confirm").should("contain", "Move this person's gifts and pledges for this year from the Diaz family to the Campbell family?").find(".bootbox-cancel").click();
+                    cy.get(".bootbox-confirm").should("not.exist");
+                    groupOf(key).should("include", { personId, familyId: 9 });
+
+                    cy.get('[data-cy="family-change"] button').click();
+                    cy.get(".bootbox-confirm").find(".bootbox-accept").click();
                     cy.get('[data-cy="family-change"]').should("not.exist");
                     groupOf(key).should("include", { personId, familyId: 1 });
                 });
