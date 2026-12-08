@@ -31,7 +31,7 @@ describe("Finance Statement Settings", () => {
             cy.visit("/finance/statements/settings");
             cy.get("label[for='sGivingStatementMode'] .setting-hint")
                 .should("have.attr", "aria-label")
-                .and("include", "Emailed statements, Member Portal statements and Canadian receipts are always per household.");
+                .and("include", "Emailed statements and Canadian receipts are always per household.");
         });
 
         it("saves and reloads each renamed wording setting", () => {
