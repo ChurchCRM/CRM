@@ -64,62 +64,72 @@ window.CRM.AdminAPIRequest = (options) => {
   return window.jQuery.ajax(options);
 };
 
-window.CRM.VerifyThenLoadAPIContent = (url) => {
-  const fallbackError = i18next.t("There was a problem retrieving the requested object");
+window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
+  // Open the PDF viewer while the initiating gesture may still be active.
+  const previewTab = preview ? window.open("", "_blank") : null;
+  if (previewTab) previewTab.opener = null;
+  let previewOpened = false;
 
-  const showError = (msg) => {
-    if (window.CRM && typeof window.CRM.notify === "function") {
-      window.CRM.notify(msg, { type: "danger", delay: 6000 });
+  const fallbackError = i18next.t("There was a problem retrieving the requested object");
+  const showError = (message) => {
+    if (typeof window.CRM.notify === "function") {
+      window.CRM.notify(window.CRM.escapeHtml(message), { type: "danger", delay: 6000 });
     } else {
       const notice = document.createElement("div");
       notice.className = "alert alert-danger";
       notice.setAttribute("role", "alert");
-      notice.textContent = msg;
+      notice.textContent = message;
       (document.getElementById("main-content") || document.body).prepend(notice);
     }
   };
 
-  if (!window.jQuery) {
-    showError(fallbackError);
-    return;
-  }
-
-  // Pre-open a blank tab synchronously so browsers tie it to the originating
-  // user gesture — popup blockers reject `window.open` from async callbacks.
-  // We navigate it on success, or close it on failure. Setting `opener = null`
-  // prevents reverse-tabnabbing; we can't pass `noopener` here because that
-  // would force `window.open` to return null and leave us nothing to navigate.
-  const pendingWindow = window.open("", "_blank");
-  if (pendingWindow) {
-    pendingWindow.opener = null;
-  }
-
-  // HEAD the URL first: if 2xx, navigate the pre-opened tab. Otherwise GET
-  // the JSON body so we can surface the server's error message. Both requests
-  // are async (Chrome deprecates `async: false`).
-  window.jQuery
-    .ajax({ method: "HEAD", url: url })
-    .done(() => {
-      if (pendingWindow && !pendingWindow.closed) {
-        pendingWindow.location = url;
-      } else {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-    })
-    .fail(() => {
-      if (pendingWindow && !pendingWindow.closed) {
-        pendingWindow.close();
-      }
-      window.jQuery
-        .ajax({ method: "GET", url: url, dataType: "json" })
-        .done((data) => {
-          const msg = data && data.message ? data.message : fallbackError;
-          showError(msg);
-        })
-        .fail(() => {
-          showError(fallbackError);
-        });
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: "text/csv, application/pdf, application/x-ofx, application/json" },
     });
+    const contentType = response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+    const disposition = response.headers.get("Content-Disposition") ?? "";
+    const json = contentType === "application/json" ? await response.json() : null;
+    if (!response.ok) {
+      showError(typeof json?.message === "string" ? json.message : fallbackError);
+      return;
+    }
+
+    const encodedFilename = disposition.match(/;\s*filename\*=UTF-8''([^;]+)/i)?.[1];
+    const plainFilename = disposition.match(/;\s*filename=(?:"([^"]+)"|([^;]+))/i);
+    const filename = encodedFilename ? decodeURIComponent(encodedFilename) : (plainFilename?.[1] ?? plainFilename?.[2]);
+    if (!filename) {
+      showError(fallbackError);
+      return;
+    }
+
+    let file;
+    if (filename.endsWith(".ofx") && typeof json?.content === "string") {
+      file = new Blob([json.content], { type: "application/x-ofx" });
+    } else if (["text/csv", "application/x-ofx", "application/pdf"].includes(contentType)) {
+      file = await response.blob();
+    } else {
+      showError(fallbackError);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    // The browser may start reading the blob after the click handler returns.
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    if (previewTab && !previewTab.closed && contentType === "application/pdf" && disposition.startsWith("inline")) {
+      previewTab.location = objectUrl;
+      previewOpened = true;
+      return;
+    }
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    link.click();
+  } catch {
+    showError(fallbackError);
+  } finally {
+    if (previewTab && !previewTab.closed && !previewOpened) previewTab.close();
+  }
 };
 
 Object.assign(window.CRM.groups, {
