@@ -14,6 +14,9 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\Service\FinanceAuditService;
+use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
@@ -31,6 +34,7 @@ use Propel\Runtime\Map\TableMap;
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
+use Propel\Runtime\Propel;
 
 /**
  * Skeleton subclass for representing a row from the 'person_per' table.
@@ -200,17 +204,15 @@ class Person extends BasePerson implements PhotoInterface
         return null;
     }
 
-    public function getFormattedBirthDate()
+    public function getFormattedBirthDate(bool $translateMonth = true)
     {
         $birthDate = $this->getBirthDate();
         if (!$birthDate) {
             return false;
         }
-        if ($this->hideAge()) {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatNoYear'));
-        } else {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatLong'));
-        }
+        $format = SystemConfig::getValue($this->hideAge() ? 'sDateFormatNoYear' : 'sDateFormatLong');
+
+        return $translateMonth ? DateTimeUtils::formatWithMonthNames($birthDate, $format) : $birthDate->format($format);
     }
 
     public static function getViewURIForId(int $id): string
@@ -340,6 +342,8 @@ class Person extends BasePerson implements PhotoInterface
 
     public function postUpdate(?ConnectionInterface $con = null): void
     {
+        $this->assignMissingGuid($con);
+
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
             $this->createTimeLineNote('edit');
         }
@@ -613,7 +617,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getPhoto(): Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Person', $this->getId(), $this->getGuidForPhoto());
+            $this->photo = $this->newPhoto('Person');
         }
 
         return $this->photo;
@@ -883,6 +887,9 @@ class Person extends BasePerson implements PhotoInterface
             ->delete($con);
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
+
+        (new GivingAttributionService(FinanceAuditService::currentActorId()))
+            ->releaseDeletedPerson((int) $this->getId(), $con ?? Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME));
 
         return parent::preDelete($con);
     }

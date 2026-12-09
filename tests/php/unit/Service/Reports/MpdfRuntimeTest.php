@@ -8,8 +8,12 @@ use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\PdfBookletImposer;
 use setasign\Fpdi\PdfParser\StreamReader;
 use Tester\Assert;
+use Tester\Environment;
 
 require dirname(__DIR__, 3) . '/bootstrap.php';
+
+// mPDF writes its shared font cache non-atomically; parallel test processes must not build it at once.
+Environment::lock('mpdf-font-cache', sys_get_temp_dir());
 
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init([], false);

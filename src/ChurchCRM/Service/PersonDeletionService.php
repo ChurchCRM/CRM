@@ -25,7 +25,6 @@ final class PersonDeletionService
         if ($blockedReason !== null) {
             throw new PersonDeletionBlockedException($blockedReason . ' ' . gettext('Set the person inactive instead of deleting them.'));
         }
-
         $personId = (int) $person->getId();
         $familyId = (int) $person->getFamId();
         $categories = [];
@@ -37,6 +36,11 @@ final class PersonDeletionService
         // each other before the last-member giving check below.
         self::lockFamily($familyId, $connection);
         self::lockPeople([$personId], $connection);
+
+        $givingReason = GivingAttributionService::deletionBlockedReason($personId, $connection);
+        if ($givingReason !== null) {
+            throw new PersonDeletionBlockedException($givingReason);
+        }
 
         if (EventAttendQuery::create()->filterByPersonId($personId)->exists($connection)) {
             $categories[] = gettext('attendance');

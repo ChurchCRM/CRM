@@ -18,8 +18,17 @@ test('register-first-time-visitor', async ({ page }, testInfo) => {
   await humanPause(page, 1500);
 
   await humanClick(page.getByRole('button', { name: 'Add Note' }));
+  // The modal takes focus when its opening transition finishes; keystrokes
+  // typed before then land on the modal element and are lost (one run saved
+  // a note holding only the first two typed characters). Wait for the shown
+  // modal and the initialized editor before typing: the same settle the
+  // Cypress person-profile spec waits for before typing in this editor.
+  await expect(page.locator('#noteWhyCameModal')).toBeFocused();
+  await expect(page.locator('#noteText')).toHaveClass(/ql-container/);
+  await expect(page.locator('#noteWhyCameModal .ql-toolbar')).toBeVisible();
   const followUp = 'Welcome team: call Avery this week to thank them for visiting and invite them to Sunday coffee.';
   await humanType(page.locator('#noteText .ql-editor'), followUp);
+  await expect(page.locator('#noteText .ql-editor')).toContainText(followUp);
   // Save posts the note, then reloads the person page after the click has
   // already returned. Wait for that load before touching the notes tab.
   const reloaded = page.waitForEvent('load');
