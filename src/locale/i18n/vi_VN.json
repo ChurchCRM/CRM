@@ -7431,5 +7431,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Các bản ghi trong lô nhập này đã thay đổi. Hãy xem lại số lượng đã cập nhật trước khi xóa nó.",
   "There are no records left to delete from this batch.": "Không còn bản ghi nào để xóa khỏi lô này.",
   "These records will be permanently deleted.": "Các bản ghi này sẽ bị xóa vĩnh viễn.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Người này có địa chỉ riêng, được sử dụng thay cho địa chỉ gửi thư của gia đình. Hãy xóa Address 1 để sử dụng địa chỉ của gia đình."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Người này có địa chỉ riêng, được sử dụng thay cho địa chỉ gửi thư của gia đình. Hãy xóa Address 1 để sử dụng địa chỉ của gia đình.",
+  "Database below the minimum": "Cơ sở dữ liệu dưới mức tối thiểu",
+  "Database version": "Phiên bản cơ sở dữ liệu",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Cơ sở dữ liệu của bạn (%1$s %2$s) cũ hơn mức ChurchCRM có thể cài đặt hoặc nâng cấp. Trước tiên hãy chuyển nó sang MySQL %3$s trở lên, hoặc MariaDB %4$s trở lên. ChurchCRM đã giữ nguyên cơ sở dữ liệu."
 }

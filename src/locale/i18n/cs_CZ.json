@@ -7501,5 +7501,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Záznamy v této dávce importu se změnily. Před jejím odstraněním zkontrolujte aktualizované počty.",
   "There are no records left to delete from this batch.": "V této dávce už nezbývají žádné záznamy k odstranění.",
   "These records will be permanently deleted.": "Tyto záznamy budou trvale odstraněny.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Tato osoba má vlastní adresu, která se používá místo poštovní adresy rodiny. Vymažte pole Adresa 1, chcete-li používat adresu rodiny."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Tato osoba má vlastní adresu, která se používá místo poštovní adresy rodiny. Vymažte pole Adresa 1, chcete-li používat adresu rodiny.",
+  "Database below the minimum": "Databáze je pod minimem",
+  "Database version": "Verze databáze",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Vaše databáze (%1$s %2$s) je starší, než jakou ChurchCRM dokáže nainstalovat nebo upgradovat. Nejprve ji převeďte na MySQL %3$s nebo novější, případně MariaDB %4$s nebo novější. ChurchCRM databázi nezměnil."
 }

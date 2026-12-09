@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Os registos deste lote de importação foram alterados. Reveja as contagens atualizadas antes de o remover.",
   "There are no records left to delete from this batch.": "Não restam registos para eliminar deste lote.",
   "These records will be permanently deleted.": "Estes registos serão eliminados permanentemente.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Esta pessoa tem o seu próprio endereço, que é utilizado em vez do endereço postal da família. Limpe Endereço 1 para utilizar o da família."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Esta pessoa tem o seu próprio endereço, que é utilizado em vez do endereço postal da família. Limpe Endereço 1 para utilizar o da família.",
+  "Database below the minimum": "Banco de dados abaixo do mínimo",
+  "Database version": "Versão do banco de dados",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Seu banco de dados (%1$s %2$s) é mais antigo do que o ChurchCRM pode instalar ou atualizar. Mova-o primeiro para o MySQL %3$s ou mais recente, ou MariaDB %4$s ou mais recente. O ChurchCRM deixou o banco de dados inalterado."
 }

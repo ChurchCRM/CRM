@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "इस आयात बैच के रिकॉर्ड बदल गए हैं। इसे हटाने से पहले अपडेट की गई संख्याओं की समीक्षा करें।",
   "There are no records left to delete from this batch.": "इस बैच से हटाने के लिए कोई रिकॉर्ड शेष नहीं है।",
   "These records will be permanently deleted.": "ये रिकॉर्ड स्थायी रूप से हटा दिए जाएँगे।",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "इस व्यक्ति का अपना पता है, जिसका उपयोग परिवार के डाक पते के बजाय किया जाता है। परिवार का पता उपयोग करने के लिए पता 1 साफ़ करें।"
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "इस व्यक्ति का अपना पता है, जिसका उपयोग परिवार के डाक पते के बजाय किया जाता है। परिवार का पता उपयोग करने के लिए पता 1 साफ़ करें।",
+  "Database below the minimum": "डेटाबेस न्यूनतम से नीचे",
+  "Database version": "डेटाबेस संस्करण",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "आपका डेटाबेस (%1$s %2$s) उससे पुराना है जिसे ChurchCRM इंस्टॉल या अपग्रेड कर सकता है। पहले इसे MySQL %3$s या नए, या MariaDB %4$s या नए पर ले जाएं। ChurchCRM ने डेटाबेस को अपरिवर्तित छोड़ दिया।"
 }

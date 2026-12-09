@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "De records in deze importbatch zijn gewijzigd. Controleer de bijgewerkte aantallen voordat u deze verwijdert.",
   "There are no records left to delete from this batch.": "Er zijn geen records meer om uit deze batch te verwijderen.",
   "These records will be permanently deleted.": "Deze records worden definitief verwijderd.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Deze persoon heeft een eigen adres, dat wordt gebruikt in plaats van het postadres van het gezin. Wis Adres 1 om dat van het gezin te gebruiken."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Deze persoon heeft een eigen adres, dat wordt gebruikt in plaats van het postadres van het gezin. Wis Adres 1 om dat van het gezin te gebruiken.",
+  "Database below the minimum": "Database onder het minimum",
+  "Database version": "Databaseversie",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Uw database (%1$s %2$s) is ouder dan wat ChurchCRM kan installeren of upgraden. Verplaats deze eerst naar MySQL %3$s of nieuwer, of MariaDB %4$s of nieuwer. ChurchCRM heeft de database ongewijzigd gelaten."
 }
