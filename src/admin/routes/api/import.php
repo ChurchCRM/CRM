@@ -872,7 +872,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, and group matches"),
+     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -900,7 +900,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'blockedTeachers']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }

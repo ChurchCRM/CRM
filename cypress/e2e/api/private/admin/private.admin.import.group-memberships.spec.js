@@ -144,7 +144,8 @@ describe("Admin API group membership imports", () => {
                     reusedPeople: [{
                         line: 7, name: `Jordan ${surname}`, matchedName: `Jordan ${surname}`, personId: null, matchedLine: 2,
                     }],
-                    ambiguousPeople: [{ line: 4, name: `Jordan ${surname}` }],
+                    ambiguousPeople: [{ line: 4, name: `Jordan ${surname}`, inChurchCRM: false }],
+                    newNamesakes: [],
                     blockedTeachers: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", {
@@ -169,7 +170,7 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], blockedTeachers: [],
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });
@@ -248,10 +249,11 @@ describe("Admin API group membership imports", () => {
                     blockedTeachers: [],
                     reusedPeople: [],
                     ambiguousPeople: [
-                        { line: 2, name: `John ${surname}` },
-                        { line: 3, name: `JOHN ${surname}` },
-                        { line: 5, name: `Ana ${surname}` },
+                        { line: 2, name: `John ${surname}`, inChurchCRM: false },
+                        { line: 3, name: `JOHN ${surname}`, inChurchCRM: false },
+                        { line: 5, name: `Ana ${surname}`, inChurchCRM: true },
                     ],
+                    newNamesakes: [{ line: 4, name: `Ana ${surname}` }],
                 });
                 post("csv/execute", csrf, request).should("deep.include", {
                     imported: 1, skipped: 3, groupsCreated: 0, membershipsAdded: 0, unresolvedGroupRows: 3,
@@ -263,6 +265,18 @@ describe("Admin API group membership imports", () => {
                 cy.request("/api/groups/").its("body").should((groups) => {
                     expect(groups.some(({ Name }) => [refusedGroup, secondRefusedGroup].includes(Name))).to.eq(false);
                 });
+            });
+
+            // Uploading the same file again flags the blank Group row and still imports it as a new person.
+            upload("csv", csrf, csv).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request)
+                    .its("newNamesakes").should("deep.eq", [{ line: 4, name: `Ana ${surname}` }]);
+                post("csv/execute", csrf, request).its("imported").should("eq", 1);
+            });
+            upload("csv", csrf, `${header}\nana,${surname},`).then((token) => {
+                post("csv/preview-groups", csrf, { token, mapping })
+                    .its("newNamesakes").should("deep.eq", [{ line: 2, name: `ana ${surname}` }]);
             });
         });
     });
