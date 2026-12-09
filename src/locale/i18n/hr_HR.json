@@ -7501,5 +7501,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Zapisi u ovoj skupini uvoza su se promijenili. Prije uklanjanja pregledajte ažurirane brojeve.",
   "There are no records left to delete from this batch.": "U ovoj skupini više nema zapisa za brisanje.",
   "These records will be permanently deleted.": "Ti će zapisi biti trajno izbrisani.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ova osoba ima vlastitu adresu, koja se koristi umjesto poštanske adrese obitelji. Izbrišite polje Adresa 1 da biste koristili obiteljsku adresu."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ova osoba ima vlastitu adresu, koja se koristi umjesto poštanske adrese obitelji. Izbrišite polje Adresa 1 da biste koristili obiteljsku adresu.",
+  "Database below the minimum": "Baza podataka ispod minimuma",
+  "Database version": "Verzija baze podataka",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Vaša baza podataka (%1$s %2$s) starija je od one koju ChurchCRM može instalirati ili nadograditi. Najprije je premjestite na MySQL %3$s ili noviji, odnosno MariaDB %4$s ili noviji. ChurchCRM je bazu podataka ostavio nepromijenjenu."
 }
