@@ -642,6 +642,7 @@ jobs:
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
         extra-env: |
+          DATABASE_PORT=3308
           CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
@@ -773,6 +774,7 @@ jobs:
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
         extra-env: |
+          DATABASE_PORT=3308
           CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
