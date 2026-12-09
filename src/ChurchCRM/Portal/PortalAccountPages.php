@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Portal;
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -71,6 +73,12 @@ class PortalAccountPages
         }
 
         $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
+
+        // Every other session of the account ends; this one keeps working.
+        $provider = AuthenticationManager::getAuthenticationProvider();
+        if ($provider instanceof LocalAuthentication && $provider->getCurrentUser()?->getId() === $user->getId()) {
+            $provider->rememberPassword($user);
+        }
     }
 
     /**
