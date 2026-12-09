@@ -47,6 +47,7 @@ $catalog = [
     ['events.read', 'bEnabledEvents', 'ordinary'],
     ['events.create', 'bEnabledEvents', 'ordinary'],
     ['calendars.manage', 'bEnabledEvents', 'ordinary'],
+    ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
     ['roles.assign', null, 'ordinary'],
@@ -83,7 +84,7 @@ $v1 = [
     'isNotesEnabled' => ['notes', ['notes.read', 'notes.create']],
     'isAddEventEnabled' => ['events.add', ['events.create', 'calendars.manage']],
     'isEmailEnabled' => ['email', ['email.mailto']],
-    'isAdmin' => ['administrator', ['system.admin', 'roles.assign']],
+    'isAdmin' => ['administrator', ['system.admin', 'roles.assign', 'places.manage']],
 ];
 
 foreach ($v1 as $predicate => [$role, $permissions]) {
@@ -111,6 +112,7 @@ foreach (BuiltinRoles::all() as $role => $grants) {
 }
 
 Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('legacy-administrator'), 'permission'));
+Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
 Assert::notContains(
     'finance.deposits.manage',
     array_column(BuiltinRoles::grants('administrator'), 'permission'),

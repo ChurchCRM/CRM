@@ -54,7 +54,8 @@ try {
     $update = ChurchCRMReleaseManager::checkSystemUpdateAvailable();
     Assert::same('7.9.0', (string) $update['latestVersion']);
     ChurchCRMReleaseManager::checkForUpdates();
-    Assert::same('7.9.0', (string) $_SESSION['ChurchCRMReleases'][0]);
+    Assert::same('7.9.0', (string) ChurchCRMReleaseManager::getCachedLatestRelease());
+    Assert::same([], $_SESSION);
     Assert::count(2, $http);
     Assert::count(1, $logged->getRecords());
     Assert::true($logged->hasWarning('Failed to fetch latest release from GitHub API'));

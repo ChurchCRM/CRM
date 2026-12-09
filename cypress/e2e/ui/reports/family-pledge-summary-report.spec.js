@@ -105,12 +105,6 @@ describe("Pledge Family Summary report", () => {
             });
         });
 
-        it("is no longer offered on the legacy report picker", () => {
-            cy.visit("/FinancialReports.php?ReportType=Pledge%20Family%20Summary");
-            cy.get("#FinancialReportTypes").should("exist");
-            cy.get('#FinancialReportTypes option[value="Pledge Family Summary"]').should("not.exist");
-        });
-
         it("downloads the summary for the filters a treasurer picks on the form", () => {
             cy.visit("/finance/reports/family-pledge-summary");
             cy.get("#FYID").select("23");

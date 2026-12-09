@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Group as BaseGroup;
@@ -11,6 +12,7 @@ use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\Service\VolunteerPoolWriter;
 use Exception;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Map\TableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'group_grp' table.
@@ -142,6 +144,8 @@ class Group extends BaseGroup
             $listOption->setOptionId($i);
             $listOption->setOptionSequence($i);
             $listOption->setOptionName($option);
+            // The lazy getter would query a column that does not exist yet during an upgrade.
+            $listOption->setImportBatchId($this->import_batch_id);
             $listOption->save($con);
             $i++;
         }
@@ -151,32 +155,12 @@ class Group extends BaseGroup
 
     public function checkAgainstCart(): bool
     {
-        $groupMemberships = $this->getPerson2group2roleP2g2rsJoinPerson();
-        $bNoneInCart = true;
-        $bAllInCart = true;
-        //Loop through the recordset
-        foreach ($groupMemberships as $groupMembership) {
-            if (!isset($_SESSION['aPeopleCart'])) {
-                $bAllInCart = false;
-            } elseif (!in_array($groupMembership->getPersonId(), $_SESSION['aPeopleCart'], false)) {
-                // Cart does not exist.  This person is not in cart.
-                $bAllInCart = false;
-            } elseif (in_array($groupMembership->getPersonId(), $_SESSION['aPeopleCart'], false)) {
-                // This person is not in cart.
-                $bNoneInCart = false;
-            } // This person is in the cart
+        $personIds = [];
+        foreach ($this->getPerson2group2roleP2g2rsJoinPerson() as $groupMembership) {
+            $personIds[] = $groupMembership->getPersonId();
         }
 
-        if (!$bAllInCart) {
-            //there is at least one person in this group who is not in the cart.  Return false
-            return false;
-        }
-        if (!$bNoneInCart) {
-            //every member of this group is in the cart.  Return true
-            return true;
-        }
-
-        return false;
+        return Cart::hasAllPeople($personIds);
     }
 
     public static function getViewURIForId(int $id, bool $sundaySchool = false): string
@@ -189,5 +173,11 @@ class Group extends BaseGroup
     public function getViewURI(): string
     {
         return self::getViewURIForId((int) $this->getId(), $this->isSundaySchool());
+    }
+
+    // Lazy columns would otherwise cost one query per row in list responses.
+    public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
+    {
+        return parent::toArray($keyType, false, $alreadyDumpedObjects, $includeForeignObjects);
     }
 }

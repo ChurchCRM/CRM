@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { deactivateFamilyOnly } from "../../support/people-status-fixtures";
+
 // Seed facts (cypress/data/seed.sql): July birthdays are Constance Hart (cls 1),
 // Ruben Ray (cls 2), Lorraine Diaz (cls 3), Darren Campbell (cls 5) and six
 // unclassified people such as Austin Robertson. July wedding anniversaries are
@@ -38,13 +40,20 @@ function rows() {
 }
 
 describe("People Reports (#9914, #9915)", () => {
+    const followUpFamilyIds = [];
+
     beforeEach(() => cy.setupAdminSession());
+
+    after(() => {
+        cy.setupAdminSession();
+        cy.cleanupFamilies(followUpFamilyIds);
+    });
 
     it("lists the nine people reports", () => {
         cy.visit("/people/reports");
         cy.get("body").should("not.contain", "Fatal error");
         cy.get("#peopleReports a[id^='report-']").should("have.length", REPORTS.length);
-        cy.get('#peopleReports a[href$="/DirectoryReports.php"]').should("exist");
+        cy.get('#peopleReports a[href$="/people/reports/directory"]').should("exist");
         cy.get('#peopleReports a[href$="/people/reports/letters-and-labels"]').should("exist");
         REPORTS.forEach((slug) => {
             cy.get(`#report-${slug}`).should("have.attr", "href").and("include", `/people/reports/${slug}`);
@@ -161,10 +170,55 @@ describe("People Reports (#9914, #9915)", () => {
         cy.contains("#reportResults tbody tr", "Franklin Beck").should("contain", "N/A");
     });
 
-    it("Missing People excludes the attendee of the chosen event", () => {
+    it("flags an inactive family in Missing People and includes the row in bulk follow-up", () => {
+        const familyName = `Followup${Date.now()}`;
+        cy.request("POST", "/api/public/register/family", {
+            Name: familyName,
+            Address1: "1 Followup Way",
+            City: "Testville",
+            State: "MI",
+            Country: "US",
+            Zip: "48201",
+            people: [{ firstName: "Bea", lastName: familyName, gender: 1, role: 1, birthday: "01/15/1980" }],
+        }).then(({ body }) => {
+            followUpFamilyIds.push(body.Id);
+            cy.setupAdminSession();
+            cy.request("POST", `/api/family/${body.Id}/approve-review`);
+            deactivateFamilyOnly(body.Id);
+        });
+
+        cy.request({ method: "DELETE", url: "/api/cart/", body: {} });
+        cy.intercept("POST", "**/api/cart/").as("addMissingPeople");
         cy.visit("/people/reports/missing-people?events[]=3");
         rows().should("have.length.at.least", 100);
         cy.get("#reportResults tbody").should("not.contain", "Mark Smith");
+        cy.contains("#reportResults tbody tr", `Bea ${familyName}`)
+            .contains("This Family is Inactive")
+            .should("be.visible");
+        cy.contains("#reportResults tbody tr", "Franklin Beck").should("not.contain", "This Family is Inactive");
+
+        cy.get("#printLabels").click();
+        cy.get("#labelsModal").should("be.visible").within(() => {
+            cy.get('input[name="groupbymode"][value="indiv"]').check();
+            cy.get("#onlyfull").uncheck();
+            cy.get("#filetype").select("CSV");
+            cy.get("#labelsForm")
+                .then(($form) => cy.request(`${$form.prop("action")}?${$form.serialize()}`))
+                .its("body")
+                .should("include", `Bea ${familyName}`)
+                .and("include", "Franklin Beck")
+                .and("not.include", "Mark Smith");
+            cy.contains("button", "Cancel").click();
+        });
+        cy.get("#labelsModal").should("not.be.visible");
+
+        rows().then(($rows) => {
+            const displayedIds = [...$rows].map((row) => Number(row.dataset.personId));
+            cy.get("#addAllToCart").click();
+            cy.wait("@addMissingPeople").its("request.body.Persons").should("deep.equal", displayedIds);
+            cy.request("/api/cart/").its("body.PeopleCart").should("have.members", displayedIds);
+        });
+        cy.request({ method: "DELETE", url: "/api/cart/", body: {} });
     });
 
     it("reports without a required choice show the form and no results", () => {

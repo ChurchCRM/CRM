@@ -12,11 +12,11 @@ use Propel\Runtime\Propel;
  */
 class SchemaRebuildLock
 {
-    private const NAME_SQL = "CONCAT('churchcrm-rebuild-', SHA1(DATABASE()))";
+    private const NAME_PREFIX = 'churchcrm-rebuild-';
 
     public static function isHeld(): bool
     {
-        return (int) self::select('IS_USED_LOCK(' . self::NAME_SQL . ') IS NOT NULL') === 1;
+        return (int) self::select('IS_USED_LOCK(?) IS NOT NULL') === 1;
     }
 
     public static function acquire(): bool
@@ -24,12 +24,12 @@ class SchemaRebuildLock
         // A reload or a closed tab must not leave the schema half built.
         ignore_user_abort(true);
 
-        return (int) self::select('GET_LOCK(' . self::NAME_SQL . ', 0)') === 1;
+        return (int) self::select('GET_LOCK(?, 0)') === 1;
     }
 
     public static function release(): void
     {
-        self::select('RELEASE_LOCK(' . self::NAME_SQL . ')');
+        self::select('RELEASE_LOCK(?)');
     }
 
     /**
@@ -47,8 +47,26 @@ class SchemaRebuildLock
         }
     }
 
+    /**
+     * Named-lock name for this database. Hashed in PHP so it does not depend on
+     * SHA1() or SHA2() existing in MySQL. GET_LOCK names are at most 64 characters.
+     */
+    private static function name(): string
+    {
+        return self::NAME_PREFIX . substr(sha1(self::databaseName()), 0, 40);
+    }
+
+    private static function databaseName(): string
+    {
+        // Asked of the connection: Propel can be configured without Bootstrapper::init().
+        return (string) Propel::getConnection()->query('SELECT DATABASE()')->fetchColumn();
+    }
+
     private static function select(string $expression): mixed
     {
-        return Propel::getConnection()->query('SELECT ' . $expression)->fetchColumn();
+        $statement = Propel::getConnection()->prepare('SELECT ' . $expression);
+        $statement->execute([self::name()]);
+
+        return $statement->fetchColumn();
     }
 }

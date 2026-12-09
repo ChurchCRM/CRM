@@ -311,7 +311,7 @@ class PeopleReportService
             'membership-anniversaries' => $this->membershipAnniversaries((int) $values['month'], $classifications),
             'recent-friends' => $this->recentFriends((int) $values['months'], $classifications),
             'missing-people' => $this->missingPeople($values['events'], $classifications),
-            'attendance' => $this->attendance($values)['rows'],
+            'attendance' => $this->attendance($values, false)['rows'],
             'wedding-anniversaries' => $this->weddingAnniversaries((int) $values['month'], $classifications),
             'birthdays-anniversaries' => $this->birthdaysAndAnniversaries((int) $values['month'], $classifications),
             'people-by-grade' => $this->peopleByGrade((int) $values['gradeFrom'], $values['gradeTo'], $classifications),
@@ -327,7 +327,7 @@ class PeopleReportService
      *
      * @return array{rows: array<int, array<string, mixed>>, totalEvents: int, attendedOnce: int, average: int, belowThreshold: int, weeks: list<array{start: string, attendees: int}>}
      */
-    public function attendance(array $values): array
+    public function attendance(array $values, bool $withWeeks = true): array
     {
         $query = PersonQuery::create()->filterByLiving()->orderByLastName()->orderByFirstName();
         if (($values['group'] ?? null) !== null) {
@@ -341,7 +341,7 @@ class PeopleReportService
         foreach ($people as $person) {
             $personIds[] = (int) $person->getId();
         }
-        $summary = (new AttendanceService())->summarize($values['from'], $values['to'], $values['eventType'] ?? null, $values['group'] ?? null, $personIds);
+        $summary = (new AttendanceService())->summarize($values['from'], $values['to'], $values['eventType'] ?? null, $values['group'] ?? null, $personIds, $withWeeks);
         $total = $summary['totalEvents'];
 
         $rows = [];
@@ -367,7 +367,7 @@ class PeopleReportService
             'rows' => $rows,
             'totalEvents' => $total,
             'attendedOnce' => $attendedOnce,
-            'average' => $rows === [] ? 0 : (int) round($attendances * 100 / (count($rows) * $total)),
+            'average' => $rows === [] ? 0 : self::averageAttendancePercentage($attendances, count($rows), $total),
             'belowThreshold' => $belowThreshold,
             'weeks' => $summary['weeks'],
         ];
@@ -380,6 +380,19 @@ class PeopleReportService
     public static function attendancePercentage(int $attended, int $total): int
     {
         return intdiv($attended * 100, $total);
+    }
+
+    /**
+     * Average attendance across everyone in the report, rounded down like each row so the
+     * tile never shows 100% while someone is still missing an event.
+     */
+    public static function averageAttendancePercentage(int $attendances, int $people, int $totalEvents): int
+    {
+        if ($people === 0 || $totalEvents === 0) {
+            return 0;
+        }
+
+        return self::attendancePercentage($attendances, $people * $totalEvents);
     }
 
     /**
@@ -530,14 +543,17 @@ class PeopleReportService
             ->toArray();
         $attended = array_values(array_unique(array_map('intval', $attended)));
 
-        $query = PersonQuery::create()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($attended !== []) {
             $query->filterById($attended, Criteria::NOT_IN);
         }
 
         $rows = [];
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
-            $rows[] = $this->row($person, ['LastName' => $person->getLastName()]);
+            $rows[] = $this->row($person, [
+                'LastName' => $person->getLastName(),
+                'InactiveFamily' => $person->getFamily()?->isActive() === false,
+            ]);
         }
 
         return $rows;

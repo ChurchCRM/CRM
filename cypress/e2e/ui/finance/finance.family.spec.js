@@ -1,8 +1,14 @@
 /// <reference types="cypress" />
 
 describe("Finance Family", () => {
+    const createdKeys = [];
+
     beforeEach(() => {
         cy.setupAdminSession();
+    });
+
+    after(() => {
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
     });
 
     it("View a Family with Giving History section", () => {
@@ -62,5 +68,40 @@ describe("Finance Family", () => {
         cy.wait("@pledgeAllTime");
         cy.get(".pledge-fy-pill.active").should("contain", "All Time");
         cy.contains("New Building Fund").should("be.visible");
+    });
+
+    it("lists a family's giving newest first", () => {
+        const pay = (date, personId) =>
+            cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${date}`, null, 200).then(({ body: { fyId } }) =>
+                cy
+                    .makePrivateAdminAPICall(
+                        "POST",
+                        "/api/payments/pledges",
+                        {
+                            type: "Payment",
+                            iMethod: "CASH",
+                            FamilyID: 9,
+                            PersonID: personId,
+                            Date: date,
+                            FYID: fyId,
+                            FundSplit: JSON.stringify([{ FundID: "1", Amount: 12, NonDeductible: 0, Comment: "" }]),
+                        },
+                        200,
+                    )
+                    .then(({ body }) => createdKeys.push(body.groupKey)),
+            );
+        pay("2019-05-01", 44);
+        pay("2019-06-01", null);
+
+        cy.intercept("GET", "**/api/payments/family/9/list*fyid=0*").as("pledgeAllTime");
+        cy.visit("/people/family/9?fyid=0#giving-history");
+        cy.wait("@pledgeAllTime");
+        cy.get("#pledge-payment-v2-table tbody tr")
+            .should("have.length.greaterThan", 1)
+            .then((rows) => {
+                const dates = [...rows].map((row) => row.textContent.match(/\d{4}-\d{2}-\d{2}/)?.[0]);
+                expect(dates).to.include.members(["2019-05-01", "2019-06-01"]);
+                expect(dates).to.deep.equal([...dates].sort().reverse());
+            });
     });
 });

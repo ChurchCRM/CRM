@@ -92,8 +92,8 @@ describe("Import people and their groups", () => {
         upload(csv);
         preview();
         cy.get("#preview-existing-groups").should("be.visible");
-        cy.get("#preview-people-review-rows tr").first().find("td").eq(2)
-            .invoke("text").should("match", /^Amelia .* \(person ID \d+\)$/);
+        cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `${lastName}-001`);
+        cy.get("#accept-duplicate-recommendations").click();
         execute();
         cy.get("#summary-imported").should("have.text", "0");
         cy.get("#summary-memberships-added").should("have.text", "0");

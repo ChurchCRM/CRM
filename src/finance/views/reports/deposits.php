@@ -30,6 +30,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'deposits';
+$presetForm = 'depositReportForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="post" action="<?= InputUtils::escapeAttribute($base) ?>" id="depositReportForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Review Payments') ?></h3></div>

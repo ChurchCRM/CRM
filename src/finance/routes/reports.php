@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\Service\FinanceReportOptions;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Service\GivingStatementService;
@@ -48,11 +49,11 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $year = YearEndGivingService::chooseYear(
             $years,
             $requested,
-            FiscalYearUtils::rememberedEndYear(),
+            FinanceSessionService::rememberedEndYear(),
             FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
         );
         if (in_array($requested, $years, true)) {
-            FiscalYearUtils::rememberEndYear($requested);
+            FinanceSessionService::rememberEndYear($requested);
         }
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -91,13 +92,13 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 $canadianError = $canadianError !== '' ? $canadianError : $error->getMessage();
             }
         }
-        $remembered = FiscalYearUtils::rememberedEndYear();
+        $remembered = FinanceSessionService::rememberedEndYear();
         if ($remembered !== null && ($query['year'] ?? '') === '' && ($query['DateStart'] ?? '') === '' && ($query['DateEnd'] ?? '') === '') {
             $query['year'] = $remembered;
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
         $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(GivingStatementService::paymentsByFamily($criteria))
+            ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
             : null;
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -144,7 +145,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         return SlimUtils::renderJSON($response, GivingStatementService::summary(
-            GivingStatementService::paymentsByFamily(GivingStatementService::criteriaFromQuery($input))
+            GivingStatementService::paymentsByStatement(GivingStatementService::criteriaFromQuery($input))
         ));
     });
 
@@ -173,13 +174,16 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             }
         }
         $criteria = GivingStatementService::criteriaFromQuery($input);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
-        if ($groups === []) {
+        $groups = GivingStatementService::paymentsByStatement($criteria);
+        $csv = ($input['output'] ?? 'pdf') === 'csv';
+        // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
+        $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];
+        if ($groups === [] && $anonymous === []) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
-        if (($input['output'] ?? 'pdf') === 'csv') {
-            [$headers, $rows] = GivingStatementService::csv($groups);
+        if ($csv) {
+            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
             CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
 
             return $response;
@@ -215,7 +219,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $familyId, 'year' => $year]);
-        $groups = GivingStatementService::paymentsByFamily($criteria);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD);
         if ($groups === []) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=NoData');
         }

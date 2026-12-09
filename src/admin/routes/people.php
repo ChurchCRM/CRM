@@ -155,11 +155,11 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'listLinks'     => array_values(array_filter([
             [gettext('Person Classifications'), '/admin/system/options?mode=classes', 'fa-tags'],
             [gettext('Person Properties'), '/people/properties/p', 'fa-person-half-dress'],
-            [gettext('Person Custom Fields'), '/PersonCustomFieldsEditor.php', 'fa-sliders'],
+            [gettext('Person Custom Fields'), '/admin/people/custom-fields', 'fa-sliders'],
             [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'],
             [gettext('Family Roles'), '/admin/system/options?mode=famroles', 'fa-people-roof'],
             [gettext('Family Properties'), '/people/properties/f', 'fa-people-roof'],
-            [gettext('Family Custom Fields'), '/FamilyCustomFieldsEditor.php', 'fa-sliders'],
+            [gettext('Family Custom Fields'), '/admin/people/family-custom-fields', 'fa-sliders'],
         ])),
     ];
 
