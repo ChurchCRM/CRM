@@ -2,9 +2,11 @@
 
 describe("Add Family wizard", () => {
     const createdFamilyIds = [];
+    const createdGroupIds = [];
 
     after(() => {
         cy.cleanupFamilies(createdFamilyIds);
+        createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
     });
 
     context("as a staff member who adds records", () => {
@@ -19,6 +21,10 @@ describe("Add Family wizard", () => {
 
         it("walks a secretary from family name to the new family's page", () => {
             const familyName = `Wizard${Cypress._.random(0, 1e6)}`;
+            // The Groups step only appears when a group exists, and a fresh install has none.
+            cy.makePrivateAdminAPICall("POST", "/api/groups", { groupName: `WizardGroup${Cypress._.random(0, 1e6)}` }, 200).then(({ body }) => {
+                createdGroupIds.push(body.id ?? body.Id);
+            });
             cy.intercept("POST", "**/api/families").as("createFamily");
             cy.visit("/people/family/new");
 
