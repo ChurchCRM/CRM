@@ -1,9 +1,16 @@
 {
+  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "",
+  "Credited to one person. Turn on Show Given by in the finance settings to change it.": "",
+  "Emailed statements and Canadian receipts are always per household.": "",
   "Import Batches": "",
   "Import Date": "",
   "Import batch removed.": "",
+  "Move gifts": "",
+  "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?": "",
   "No import batches yet.": "",
+  "On the statement for %s": "",
+  "On the statement for the %s household": "",
   "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": "",
   "Property Assignments": "",
   "Records Created": "",
@@ -14,5 +21,6 @@
   "The import batch could not be removed. Try again.": "",
   "The records in this import batch changed. Review the updated counts before removing it.": "",
   "There are no records left to delete from this batch.": "",
-  "These records will be permanently deleted.": ""
+  "These records will be permanently deleted.": "",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": ""
 }
