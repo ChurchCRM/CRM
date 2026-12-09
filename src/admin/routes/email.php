@@ -7,6 +7,7 @@ use ChurchCRM\Emails\TestEmail;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\EmailLogService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -27,6 +28,7 @@ function adminEmailSettingsFromConfig(): array
         'bSMTPAuth'             => SystemConfig::getBooleanValue('bSMTPAuth'),
         'sSMTPUser'             => SystemConfig::getValue('sSMTPUser'),
         'sToEmailAddress'       => SystemConfig::getValue('sToEmailAddress'),
+        'bEnableDepositPostedNotification' => SystemConfig::getBooleanValue('bEnableDepositPostedNotification'),
         'iDoNotEmailPropertyId' => (string) SystemConfig::getValue('iDoNotEmailPropertyId'),
         'sEmailPreheader'       => SystemConfig::getValue('sEmailPreheader'),
     ];
@@ -82,6 +84,7 @@ $app->post('/email', function (Request $request, Response $response): Response {
         'bSMTPAuth'             => isset($body['bSMTPAuth']),
         'sSMTPUser'             => trim((string) ($body['sSMTPUser'] ?? '')),
         'sToEmailAddress'       => trim((string) ($body['sToEmailAddress'] ?? '')),
+        'bEnableDepositPostedNotification' => isset($body['bEnableDepositPostedNotification']),
         'iDoNotEmailPropertyId' => trim((string) ($body['iDoNotEmailPropertyId'] ?? '')),
         'sEmailPreheader'       => trim((string) ($body['sEmailPreheader'] ?? '')),
     ];
@@ -115,7 +118,8 @@ $app->post('/email', function (Request $request, Response $response): Response {
         );
     }
 
-    foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth'] as $name) {
+    $emailWorkedBefore = SystemConfig::isEmailEnabled();
+    foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth', 'bEnableDepositPostedNotification'] as $name) {
         SystemConfig::setValue($name, $settings[$name] ? '1' : '0');
     }
     foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress', 'iDoNotEmailPropertyId', 'sEmailPreheader'] as $name) {
@@ -127,7 +131,9 @@ $app->post('/email', function (Request $request, Response $response): Response {
         SystemConfig::setValue('sSMTPPass', $password);
     }
 
-    FlashService::set(gettext('Email settings saved successfully'));
+    FlashService::set(InstallSetupService::turnOnMemberSignInWhenEmailStarts($emailWorkedBefore)
+        ? gettext('Email settings saved. Member sign-in is now on, so members can sign in to the Member Portal with their email.')
+        : gettext('Email settings saved successfully'));
 
     return $response
         ->withHeader('Location', SystemURLs::getRootPath() . '/admin/email')

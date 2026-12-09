@@ -14,21 +14,41 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
 }
 
 /**
- * Report that a blocking error page was shown (php_unsupported, config_invalid) as an install_failed event.
+ * Report that a blocking error page was shown, as a telemetry event.
+ *
+ * Pages on an install that never got configured (php_unsupported, config_invalid) report as
+ * install_failed, like the setup wizard's failures. A database failure on a configured install
+ * (any database_* reason, passed by Bootstrapper with the MySQL error number) reports as
+ * database_failed instead, so the fleet counts never mix "never got in" with "was running,
+ * now down".
  *
  * The page cannot load the autoloader, configuration or telemetry settings, so like install_failed in
  * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
  * most, and every failure is swallowed: reporting must never change what the page shows.
  */
-function standaloneReportInstallFailure($reason)
+function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
     if (!defined('POSTHOG_PROJECT_KEY') || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
         return false;
     }
     try {
-        $stat = @stat(dirname(dirname(__FILE__)));
+        $root = dirname(dirname(__FILE__));
+        $identity = @file_get_contents($root . '/Include/SystemID.php');
+        if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
+            $distinctId = $match[1];
+        } else {
+            $stat = @stat($root);
+            if ($stat === false) {
+                return false;
+            }
+            $distinctId = 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
+        }
+        // The shared development system ID is a dev/CI system, never a church install.
+        if ($distinctId === 'dev-churchcrm-testing') {
+            return false;
+        }
         $directory = sys_get_temp_dir() . '/churchcrm-telemetry';
-        if ($stat === false || (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory))) {
+        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
             return false;
         }
         $marker = @fopen($directory . '/' . sha1(gmdate('Y-m-d') . '|standalone|' . $reason), 'x');
@@ -37,18 +57,26 @@ function standaloneReportInstallFailure($reason)
         }
         fclose($marker);
 
+        // A configured install whose database broke is not an install failure.
+        $event = strpos($reason, 'database_') === 0 ? 'database_failed' : 'install_failed';
+
+        $properties = array(
+            'failure_reason' => $reason,
+            'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+            'install_profile' => 'production',
+            '$lib' => 'churchcrm-php',
+            '$geoip_disable' => true,
+            '$process_person_profile' => false,
+        );
+        if ($databaseErrorCode !== null) {
+            $properties['database_error_code'] = (int) $databaseErrorCode;
+        }
+
         $payload = json_encode(array(
             'api_key' => POSTHOG_PROJECT_KEY,
-            'event' => 'install_failed',
-            'distinct_id' => 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32),
-            'properties' => array(
-                'failure_reason' => $reason,
-                'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-                'install_profile' => 'production',
-                '$lib' => 'churchcrm-php',
-                '$geoip_disable' => true,
-                '$process_person_profile' => false,
-            ),
+            'event' => $event,
+            'distinct_id' => $distinctId,
+            'properties' => $properties,
         ));
 
         return @file_get_contents(POSTHOG_PROJECT_HOST . '/i/v0/e/?ip=0', false, stream_context_create(array('http' => array(
@@ -167,8 +195,9 @@ function buildGitHubIssueBody($title, $customSections = '')
  * @param string $rootPath  install root path ('' or '/churchcrm')
  * @param string $title     document title (plain text)
  * @param string $bodyClass extra classes for <body>
+ * @param int    $refreshSeconds reload the page after this many seconds; 0 never
  */
-function renderStandaloneHeader($rootPath, $title, $bodyClass = '')
+function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeconds = 0)
 {
     $skin = $rootPath . '/skin/v2/';
     ?>
@@ -177,6 +206,9 @@ function renderStandaloneHeader($rootPath, $title, $bodyClass = '')
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <?php if ($refreshSeconds > 0) { ?>
+    <meta http-equiv="refresh" content="<?= (int) $refreshSeconds ?>">
+    <?php } ?>
     <title><?= standaloneEscape($title) ?></title>
     <link rel="icon" href="<?= standaloneEscape($rootPath . '/favicon.ico') ?>" type="image/x-icon">
     <script src="<?= standaloneEscape($skin . 'theme.min.js') ?>"></script>
@@ -228,6 +260,11 @@ function renderStandaloneBrand($rootPath)
     <?php
 }
 
+function standaloneLoggingDocsUrl()
+{
+    return 'https://docs.churchcrm.io/administration/logging-and-diagnostics';
+}
+
 /**
  * Render a complete error page through the standalone layout.
  *
@@ -256,6 +293,10 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                         <h1 class="h2 mb-0"><?= standaloneEscape($title) ?></h1>
                     </div>
                     <?= $content ?>
+                    <p class="text-secondary small mt-3 mb-0">
+                        <?= standaloneEscape(function_exists('gettext') ? gettext('The ChurchCRM log records the specific reason. Remove names before you share it.') : 'The ChurchCRM log records the specific reason. Remove names before you share it.') ?>
+                        <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(function_exists('gettext') ? gettext('How to find the log') : 'How to find the log') ?></a>
+                    </p>
                 </div>
                 <div class="card-footer">
                     <div class="d-flex gap-2 flex-wrap">
@@ -265,6 +306,37 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                 </div>
             </div>
             <?php renderStandaloneLinks(); ?>
+        </div>
+    </main>
+    <?php
+    renderStandaloneFooter();
+}
+
+/**
+ * The wait page shown while the database is being rebuilt. The church's language
+ * lives in that database, so the text may be in English.
+ *
+ * @param string $rootPath       install root path ('' or '/churchcrm')
+ * @param int    $refreshSeconds seconds between reloads
+ */
+function renderGettingReadyPage($rootPath, $refreshSeconds)
+{
+    $title = function_exists('gettext') ? gettext('ChurchCRM is getting ready') : 'ChurchCRM is getting ready';
+    $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
+
+    renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
+    ?>
+    <main id="main-content" class="page page-center">
+        <div class="container container-tight py-4">
+            <?php renderStandaloneBrand($rootPath); ?>
+            <div class="card card-md" id="getting-ready">
+                <div class="card-status-top bg-primary"></div>
+                <div class="card-body text-center py-4" role="status">
+                    <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
+                    <h1 class="h2"><?= standaloneEscape($title) ?></h1>
+                    <p class="text-secondary mb-0"><?= standaloneEscape($message) ?></p>
+                </div>
+            </div>
         </div>
     </main>
     <?php

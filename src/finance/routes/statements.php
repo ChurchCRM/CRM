@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -12,10 +13,10 @@ $app->get('/statements/settings', function (Request $request, Response $response
 
     $sectionDefinitions = [
         'statementWording' => [gettext('Statement Wording'), 'fa-solid fa-file-lines', [
-            'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
+            'sGivingStatementMode', 'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
         ]],
         'statementTax' => [gettext('Charity on receipts'), 'fa-solid fa-building-columns', [
-            'sChurchTaxId', 'sCharityLegalName', 'sCharityRegisteredAddress', 'sCharityRegistrationNumber',
+            'sCharityLegalName', 'sCharityRegisteredAddress', 'sCharityRegistrationNumber',
             'sReceiptIssueLocality', 'sReceiptClosing',
         ]],
         'statementOutput' => [gettext('PDF Output'), 'fa-solid fa-file-pdf', [
@@ -24,11 +25,11 @@ $app->get('/statements/settings', function (Request $request, Response $response
     ];
 
     $labels = [
+        'sGivingStatementMode' => gettext('Statements go to'),
         'sGivingStatementOpening' => gettext('Opening Line'),
         'sGivingStatementClosing' => gettext('Closing Line'),
         'sGivingStatementQuestions' => gettext('Questions Line'),
         'sTaxSigner'     => gettext('Signer'),
-        'sChurchTaxId'   => gettext('Tax ID on statements'),
         'sCharityLegalName' => gettext('Charity Legal Name'),
         'sCharityRegisteredAddress' => gettext('Charity Registered Address'),
         'sCharityRegistrationNumber' => gettext('Charity Registration Number'),
@@ -37,7 +38,8 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'iPDFOutputType' => gettext('PDF Handling'),
     ];
     $help = [
-        'sChurchTaxId' => gettext('Printed on ordinary giving statements, for example the EIN in the United States. The same value is on Church Info.'),
+        'sGivingStatementMode' => gettext('Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own.')
+            . ' ' . gettext('Emailed statements and Canadian receipts are always per household.'),
         'sCharityLegalName' => gettext('The name the charity is registered under. It can differ from the church name.'),
         'sCharityRegisteredAddress' => gettext('The charity\'s registered address. Blank uses the address on Church Info.'),
         'sCharityRegistrationNumber' => gettext('The charity registration number printed on official receipts. Blank uses the Tax ID on Church Info.'),
@@ -73,11 +75,11 @@ $app->get('/statements/settings', function (Request $request, Response $response
             [gettext('Statement Settings')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements', 'icon' => 'fa-file-invoice-dollar', 'adminOnly' => false],
+            ['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements', 'icon' => 'fa-file-invoice-dollar'],
             ['label' => gettext('Report Settings'), 'url' => '/admin/system/report-settings', 'icon' => 'fa-signature'],
         ]),
         'sections'     => $sections,
     ];
 
     return $renderer->render($response, 'statements.php', $pageArgs);
-});
+})->add(AdminRoleAuthMiddleware::class);

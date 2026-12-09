@@ -15,7 +15,7 @@ function duration(value) {
 }
 
 function render(jobs, artifacts, runUrl) {
-    const visible = jobs.filter(job => !['test-summary', 'nightly-summary'].includes(job.name));
+    const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
     const lines = [
         '## Test overview', '',
         'Open a job for failed tests and logs. JUnit artifacts contain test results; debug artifacts contain screenshots and Docker/PHP logs.', '',
@@ -42,15 +42,36 @@ function render(jobs, artifacts, runUrl) {
     return `${lines.join('\n')}\n`;
 }
 
-const required = ['configure', 'lint', 'build', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
 function check(needs, localePR) {
     const bad = required.filter(name => needs[name]?.result !== 'success');
     if (!bad.length) return { ok: true, summary: '**Overall: ✅ PASSED**\n' };
-    if (localePR && needs.configure?.result === 'success' && required.slice(1).every(name => needs[name]?.result === 'skipped')) {
+    if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
     return { ok: false, summary: `**Overall: ❌ FAILED**\nRequired groups did not pass: ${bad.map(name => `${name} (${cell(needs[name]?.result ?? 'missing')})`).join(', ')}.\n` };
+}
+
+function sleep(ms) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+// The overview is informational, but its GitHub API reads run in the gating
+// summary job: one transient 5xx from `gh api` failed master run 47235608098
+// even though every required test group had passed. Retry a failed read with
+// backoff before giving up; a persistent failure still throws.
+function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
+    let lastError;
+    for (let attempt = 1; attempt <= attempts; attempt++) {
+        try {
+            return fn();
+        } catch (err) {
+            lastError = err;
+            if (attempt < attempts) sleepFn(delayMs * attempt);
+        }
+    }
+    throw lastError;
 }
 
 function main() {
@@ -61,7 +82,7 @@ function main() {
         return;
     }
     const repo = `/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-    const read = (endpoint, key) => JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', `${repo}${endpoint}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flatMap(page => page[key]);
+    const read = (endpoint, key) => retrySync(() => JSON.parse(execFileSync('gh', ['api', '--paginate', '--slurp', `${repo}${endpoint}`], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })).flatMap(page => page[key]));
     const jobs = read(`/attempts/${process.env.GITHUB_RUN_ATTEMPT}/jobs?per_page=100`, 'jobs');
     const artifacts = read('/artifacts?per_page=100', 'artifacts');
     const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
@@ -69,4 +90,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { render, check };
+module.exports = { render, check, retrySync };

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { recordGuid } from "../../../../support/photo-guid-fixtures";
+
 /**
  * Member Portal API (MP4, #9865) — `/api/portal/*`.
  *
@@ -242,52 +244,36 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
             });
         });
 
-        describe("the deprecated family email", () => {
-            const expectDeprecated = (response, page) => {
-                expect(response.headers.deprecation).to.match(/^@\d+$/);
-                expect(response.headers.link).to.eq(`<https://docs.churchcrm.io/api/private/${page}>; rel="deprecation"; type="text/html"`);
-            };
-
-            let headEmail;
+        describe("a posted family email", () => {
             let familyBefore;
 
             beforeEach(() => {
                 cy.makePrivateAdminAPICall("GET", `/api/family/${LENA_FAMILY_ID}`, null, 200).then((response) => {
                     familyBefore = response.body;
-                    headEmail = response.body.Email;
-                    expect(headEmail, "the head of household's email").to.be.a("string").and.not.eq("");
+                    expect(response.body).to.not.have.property("Email");
                 });
             });
 
-            it("shows an adult the head of household's email, read-only", () => {
-                portalLogin(adultUser);
-                cy.request("/api/portal/family").then((response) => {
-                    expectDeprecated(response, "get-portal-family");
-                    expect(response.body.family.email).to.eq(headEmail);
-                });
-            });
-
-            it("shows it to a member who may not see the family's contacts as empty", () => {
-                const nonAdultFamilyId = 1;
+            it("is absent from the family, including for a member who may not see contacts", () => {
                 portalLogin(nonAdultUser);
-                cy.makePrivateAdminAPICall("GET", `/api/family/${nonAdultFamilyId}`, null, 200).its("body.Email").should("not.eq", "");
                 cy.request("/api/portal/family").then((response) => {
+                    expect(response.headers).to.not.have.property("deprecation");
                     expect(response.body.canSeeContacts).to.eq(false);
-                    expect(response.body.family.email).to.eq("");
+                    expect(response.body.family).to.not.have.property("email");
                 });
             });
 
-            it("ignores a posted family email and stores nothing", () => {
+            it("is ignored and stores nothing", () => {
                 portalLogin(adultUser);
                 withCsrfToken((token) => {
                     portalPost("/api/portal/family", { email: "household@example.com" }, token, 200).then((response) => {
-                        expectDeprecated(response, "update-portal-family");
+                        expect(response.headers).to.not.have.property("deprecation");
                         expect(response.body.updated).to.deep.equal([]);
-                        expect(response.body.family.email).to.eq(headEmail);
+                        expect(response.body.family).to.not.have.property("email");
                     });
                 });
                 cy.makePrivateAdminAPICall("GET", `/api/family/${LENA_FAMILY_ID}`, null, 200).then((response) => {
-                    expect(response.body.Email).to.eq(headEmail);
+                    expect(response.body).to.not.have.property("Email");
                     expect(response.body.DateLastEdited).to.eq(familyBefore.DateLastEdited);
                 });
             });
@@ -299,7 +285,7 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
                     portalPost("/api/portal/family", { email: "household@example.com", homePhone: phone }, token, 200).then((response) => {
                         expect(response.body.updated).to.deep.equal(["homePhone"]);
                         expect(response.body.family.homePhone).to.eq(phone);
-                        expect(response.body.family.email).to.eq(headEmail);
+                        expect(response.body.family).to.not.have.property("email");
                     });
                     portalPost("/api/portal/family", { homePhone: familyBefore.HomePhone ?? "" }, token, 200);
                 });
@@ -374,12 +360,25 @@ describe("Member Portal API — /api/portal/me and /api/portal/family", () => {
         // family) has one too and is only ever read.
         const LENA_PHOTO = "cypress/data/images/people/100.png";
         let lenaPhoto = null;
-        before(() =>
-            cy.readFile(LENA_PHOTO, null).then((bytes) => {
-                lenaPhoto = bytes;
-            }),
-        );
-        after(() => cy.writeFile(LENA_PHOTO, lenaPhoto, null));
+        // The seeded file starts as the legacy 100.png, but serving it once
+        // adopts it under Lena's GUID and removes the legacy name (#10195) -
+        // an earlier spec in this shard may already have done that, so capture
+        // the bytes from the GUID name after a photo request has settled
+        // where the file lives.
+        before(() => {
+            cy.makePrivateAdminAPICall("GET", "/api/person/100/photo", null, 200);
+            recordGuid("Person", LENA_PERSON_ID).then((guid) => {
+                cy.readFile(`cypress/data/images/people/${guid}.png`, null).then((bytes) => {
+                    lenaPhoto = bytes;
+                });
+            });
+        });
+        // The upload is stored under Lena's GUID (#10195); remove it so the tracked
+        // legacy 100.png is her photo again.
+        after(() => {
+            cy.makePrivateAdminAPICall("DELETE", "/api/person/100/photo", null, 200);
+            cy.writeFile(LENA_PHOTO, lenaPhoto, null);
+        });
 
         const PNG_1PX =
             "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";

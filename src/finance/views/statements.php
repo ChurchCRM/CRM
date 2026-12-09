@@ -29,6 +29,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </a>
         <span class="text-body-secondary ms-2"><?= gettext('Uses saved settings and fictional sample gifts only.') ?></span>
     </div>
+    <p class="text-body-secondary">
+        <?= gettext('The Tax ID printed on statements is set in Church Information.') ?>
+        <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
+            <a href="<?= SystemURLs::getRootPath() ?>/admin/system/church-info" id="statement-tax-id-link"><?= gettext('Church Information') ?></a>
+        <?php endif; ?>
+    </p>
     <?php foreach ($sections as $section) : ?>
         <div id="<?= InputUtils::escapeAttribute($section['id']) ?>" class="mb-3"></div>
     <?php endforeach; ?>
@@ -44,7 +50,6 @@ $(document).ready(function () {
             title: section.title,
             icon: section.icon,
             settings: section.settings,
-            showAllSettingsLink: false,
             autoSave: true,
             columns: 1,
             configApiPath: '/finance/api/config',

@@ -7,7 +7,7 @@ intent: Always-on floor. Topic skills and src/ hold the rest.
 
 PHP 8.4+. Versions: `package.json`, `composer.json`. Review: `maintainer-review-gates.md`.
 
-- ORM for DB. No new `RunQuery()` / raw SQL
+- Use the ORM for database reads and writes. Follow `database-operations.md` for DDL
 - Business logic in `src/ChurchCRM/Service/`. A service never names its callers (route, page, form, cart, report); see `service-layer.md`
 - No pass-through shells: a function, class, or page that only forwards to another (a wrapper around a service method, a page that POSTs to itself to redirect) is deleted and its callers use the target directly
 - `use` imports. Explicit `?int $param = null`
@@ -19,7 +19,7 @@ PHP 8.4+. Versions: `package.json`, `composer.json`. Review: `maintainer-review-
 - Redirects: `RedirectUtils` — not raw `header('Location')`
 - Confirmations and messages: `confirmAction()` / `alertAction()` / `CRM.notify()`, never native or direct `bootbox.confirm/alert` (`frontend-development.md`)
 - UI and styling: `frontend-development.md` is the only rule set (Tabler, light and dark, desktop/tablet/phone, `npm run lint`). Wrap `gettext()` / `i18next.t()`
-- JS: page logic goes in a `webpack/` entry, registered in `webpack.config.js` and loaded with one `<script src="<?= SystemURLs::assetVersioned('/skin/v2/NAME.min.js') ?>">`. No inline `<script>` blocks for page logic; a one-line config handoff with `InputUtils::jsonEncodeForScript()` is fine. Read `window.CRM` at run time (inside `onLocalesReady`), never at module load (`webpack-typescript.md`)
+- JS: new application JavaScript is a `webpack/` entry, registered in `webpack.config.js`, and loaded by the page that uses it with one `<script src="<?= SystemURLs::assetVersioned('/skin/v2/NAME.min.js') ?>">`. `src/skin/js/` is closed: do not add a file there and do not add to a file there. Behavior that already lives in `src/skin/js/` moves into a webpack entry in the same change, and those lines are deleted from `src/skin/js/`. Plugin JavaScript stays in the plugin. No inline `<script>` blocks for page logic; a one-line config handoff with `InputUtils::jsonEncodeForScript()` is fine. Read `window.CRM` at run time (inside `onLocalesReady`), never at module load (`webpack-typescript.md`)
 - Reports: follow [reports.md](reports.md). Services format dates, money and labels from settings; templates only lay them out. Church-specific reports belong in a shareable plugin (`plugin-system.md`).
 - Custom fields: `CustomFieldService` decides who may see a field (`canView()`) and writes values; pages and reports never map FieldSecurity or write `person_custom` / `family_custom` themselves (`npm run lint` checks)
 - Tests with behavior changes
@@ -30,13 +30,13 @@ PHP 8.4+. Versions: `package.json`, `composer.json`. Review: `maintainer-review-
 
 ## Strict vs Loose Comparisons
 
-`mysqli_fetch_array()` / `extract()` / raw `$_GET` values are **strings**.
+Inputs such as raw `$_GET` values can be strings, even for numeric fields.
 When you change `==` to `===`, cast first: `(int)$type_ID === 11`.
 Do not `(int)` a string slug getter.
 
-## SystemConfig Settings (Frozen)
+## SystemConfig Settings
 
-**Do not add new keys to `SystemConfig::buildCategories()`.** The old-style settings page is frozen. Define the `ConfigItem` in `buildConfigs()`, omit it from `buildCategories()`, and surface it in its area admin hub (`/admin/people`). See `settings-placement.md`.
+Define the `ConfigItem` in `buildConfigs()` and surface it in its area admin hub (`/admin/people`). No setting lives anywhere else; there is no all-settings page. A `ConfigItem` that no code reads is deleted. See `settings-placement.md`.
 
 ## Admin Page Headers
 

@@ -1,0 +1,128 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Utils\InputUtils;
+use DomainException;
+use League\Csv\Reader;
+use Propel\Runtime\Connection\ConnectionInterface;
+
+final class PeopleGroupImportService
+{
+    public function __construct(private ConnectionInterface $connection, private GroupImportService $groups)
+    {
+    }
+
+    public function plan(Reader $csv, array $mapping, array $contactReview = []): array
+    {
+        $columns = [];
+        foreach ($mapping as $header => $field) {
+            if (!in_array($field, ['Group', 'GroupRole', 'FirstName', 'LastName', 'ExternalPersonID'], true)) {
+                continue;
+            }
+            if (isset($columns[$field])) {
+                throw new DomainException(gettext('Map each import field to one CSV column.'));
+            }
+            if (!in_array((string) $header, $csv->getHeader(), true)) {
+                throw new DomainException(gettext('Invalid import request'));
+            }
+            $columns[$field] = $header;
+        }
+        if (!isset($columns['FirstName'], $columns['LastName'])) {
+            throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
+        }
+
+        $rows = [];
+        $namesWithoutId = [];
+        $unresolved = [];
+        $hasGroups = false;
+        foreach ($csv->getRecords() as $offset => $row) {
+            $line = $offset + 1;
+            $group = trim((string) ($row[$columns['Group']] ?? ''));
+            $hasGroups = $hasGroups || $group !== '';
+            $first = InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? '')));
+            $last = InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? '')));
+            if (empty($first) || empty($last)) {
+                if ($group !== '') {
+                    $unresolved[] = $line;
+                }
+                continue;
+            }
+            $name = $first . ' ' . $last;
+            $externalId = isset($columns['ExternalPersonID'])
+                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
+                : '';
+            if ($externalId === '') {
+                $key = ImportPersonMatcher::nameKey($name);
+                $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
+            }
+            $role = isset($columns['GroupRole']) ? InputUtils::sanitizeText((string) ($row[$columns['GroupRole']] ?? '')) : '';
+            $rows[$line] = ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role];
+        }
+
+        $entries = [];
+        $members = [];
+        $personMatches = [];
+        $reusedPeople = [];
+        $ambiguousPeople = [];
+        if (!$hasGroups) {
+            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople');
+        }
+
+        $people = new ImportPersonMatcher($this->connection);
+        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
+            if ($group === '' && $externalId === '') {
+                continue;
+            }
+
+            $personId = match (true) {
+                isset($contactReview[$line]) => null,
+                $externalId !== '' => $people->byExternalId($externalId),
+                $namesWithoutId[ImportPersonMatcher::nameKey($name)] > 1 => 0,
+                default => $people->byName($name),
+            };
+            if ($personId === 0) {
+                $ambiguousPeople[] = ['line' => $line, 'name' => $name];
+            }
+            if ($personId !== null && !$people->isLiving($personId)) {
+                $personId = 0;
+            }
+            $personMatches[$line] = $personId;
+
+            if ($personId === null && !isset($contactReview[$line])) {
+                // A negative row number identifies a person the file will create before a database ID exists.
+                $people->remember(-$line, $externalId, $name);
+            } elseif ($personId !== null && $personId !== 0) {
+                $reusedPeople[] = [
+                    'line' => $line,
+                    'name' => $name,
+                    'matchedName' => $people->nameFor($personId),
+                    'personId' => $personId > 0 ? $personId : null,
+                    'matchedLine' => $personId < 0 ? -$personId : null,
+                ];
+            }
+
+            if ($group === '') {
+                continue;
+            }
+            if ($personId === 0) {
+                $unresolved[] = $line;
+                continue;
+            }
+            $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
+            $entries[$line] = ['groups' => $names === [] ? [''] : $names];
+            $members[$line] = [
+                'personId' => $personId ?? -$line,
+                'name' => $name,
+                'role' => $role,
+            ];
+        }
+
+        $plan = $this->groups->planMemberships($this->groups->plan($entries), $members);
+        // Only the roster commit compares additions; keeping them here would stale the people preview.
+        unset($plan['additions']);
+        $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
+        sort($plan['unresolved']);
+        return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople');
+    }
+}

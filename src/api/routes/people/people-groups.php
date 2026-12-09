@@ -21,7 +21,6 @@ use Propel\Runtime\Propel;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SundaySchoolService;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -101,8 +100,8 @@ function _renderManagedGroupConflict(Response $response, Group $group): ?Respons
  * that would add, remove or change a role to or from Teacher answers 409 with the
  * ministry and team to go to; student writes are untouched.
  *
- * Checked before the write because `GroupService::addUserToGroup()` swallows the
- * model's refusal, which would otherwise read as a successful add.
+ * Checked before the write so the API can return the specific conflict response
+ * with guidance to the ministry and team responsible for the Teacher role.
  */
 function _renderTeacherRoleConflict(Response $response, ?VolunteerException $conflict): ?Response
 {
@@ -322,7 +321,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
     $group->get('/{groupID:[0-9]+}/members', function (Request $request, Response $response, array $args): Response {
         $members = (new GroupService())->getGroupMemberDetails((int) $args['groupID']);
         return SlimUtils::renderJSON($response, ['Person2group2roleP2g2rs' => $members]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-group-members'));
+    });
 
     /**
      * @OA\Get(
@@ -1091,7 +1090,14 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             }
 
             $groupService = new GroupService();
-            $groupService->addUserToGroup($groupID, $userID, $roleID);
+            if ($groupService->addUserToGroup((int) $groupID, (int) $userID, (int) $roleID) === false) {
+                return SlimUtils::renderErrorJSON(
+                    $response,
+                    gettext('Failed to add person to group'),
+                    [],
+                    500
+                );
+            }
 
             $membership = Person2group2roleP2g2rQuery::create()
                 ->filterByGroupId((int) $groupID)

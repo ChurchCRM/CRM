@@ -12,10 +12,10 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
-use ChurchCRM\Service\DashboardLandingService;
 
 class Menu
 {
@@ -45,7 +45,7 @@ class Menu
         // the scope query on the User instance so the route gate reuses it.
         $isVolunteerCoordinator = $currentUser->isVolunteerCoordinatorEnabled();
         $menus = [
-            'Dashboard'    => new MenuItem(gettext('Dashboard'), ltrim(DashboardLandingService::pathFor($currentUser), '/'), true, 'fa-gauge'),
+            'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
@@ -116,7 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
-        // Count loads from the API after page load (CRMJSOM.js loadSelfRegisterPendingCount) so the menu adds no query.
+        // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
         $peopleMenu->addSubMenu($selfRegisterItem);
 
@@ -126,10 +126,10 @@ class Menu
             $adminMenu->addSubMenu(new MenuItem(gettext('Member Portal'), 'admin/member-portal', $isAdmin, 'fa-house-user'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Family Roles'), 'admin/system/options?mode=famroles', $isAdmin, 'fa-people-roof'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Family Properties'), 'people/properties/f', $isAdmin, 'fa-people-roof'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Family Custom Fields'), 'FamilyCustomFieldsEditor.php', $isAdmin, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Family Custom Fields'), 'admin/people/family-custom-fields', $isAdmin, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Person Classifications'), 'admin/system/options?mode=classes', $isAdmin, 'fa-tags'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Person Properties'), 'people/properties/p', $isAdmin, 'fa-person-half-dress'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Person Custom Fields'), 'PersonCustomFieldsEditor.php', $isAdmin, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Person Custom Fields'), 'admin/people/custom-fields', $isAdmin, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Grades'), 'admin/system/options?mode=grades', $isAdmin, 'fa-graduation-cap'));
 
             $peopleMenu->addSubMenu($adminMenu);
@@ -443,8 +443,7 @@ class Menu
         // $isFinanceEnabled already includes admin bypass and checks bEnabledFinance
         $depositsMenu = new MenuItem(gettext('Finance'), '', $isFinanceEnabled, 'fa-cash-register');
 
-        // Open-deposit count badge — initialized to 0, loaded dynamically via JavaScript
-        // on page load (matches Fundraiser badge pattern). See CRMJSOM.js loadOpenDepositCount().
+        // Footer.js loads the open-deposit count after page load.
         $depositsMenu->addCounter(new MenuCounter(
             'openDeposits',
             'bg-blue text-white',
@@ -460,9 +459,10 @@ class Menu
 
         if ($isFinanceEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', $isFinanceEnabled, 'fa-screwdriver-wrench');
+            $adminMenu->addSubMenu(new MenuItem(gettext('Finance Settings'), 'admin/finance', $isAdmin, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Envelope Manager'), 'finance/envelopes', $isFinanceEnabled, 'fa-envelope'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Donation Funds'), 'finance/funds', $isFinanceEnabled, 'fa-piggy-bank'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Statement Settings'), 'finance/statements/settings', $isFinanceEnabled, 'fa-file-invoice'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Statement Settings'), 'finance/statements/settings', $isAdmin, 'fa-file-invoice'));
 
             $depositsMenu->addSubMenu($adminMenu);
         }
@@ -477,8 +477,7 @@ class Menu
         $fundraiserMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'fundraiser/', true, 'fa-list'));
         $fundraiserMenu->addSubMenu(new MenuItem(gettext('Create New Fundraiser'), 'fundraiser/editor', true, 'fa-circle-plus'));
 
-        // Active-fundraiser count badge — initialized to 0, loaded dynamically via JavaScript
-        // on page load (matches Calendar badge pattern). See CRMJSOM.js loadFundraiserCount().
+        // Footer.js loads the active-fundraiser count after page load.
         $fundraiserMenu->addCounter(new MenuCounter(
             'activeFundraisers',
             'bg-blue text-white',
@@ -535,11 +534,11 @@ class Menu
     {
         $menu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
         $menu->addSubMenu(new MenuItem(gettext('Admin Dashboard'), 'admin/', $isAdmin, 'fa-gauge'));
+        $menu->addSubMenu(new MenuItem(gettext('Settings'), 'admin/settings', $isAdmin, 'fa-sliders'));
         $menu->addSubMenu(new MenuItem(gettext('Church Information'), 'admin/system/church-info', $isAdmin, 'fa-church'));
         $menu->addSubMenu(new MenuItem(gettext('Localization & Formats'), 'admin/system/localization', $isAdmin, 'fa-globe'));
-        $menu->addSubMenu(new MenuItem(gettext('Get Started'), 'admin/get-started', $isAdmin, 'fa-rocket'));
+        $menu->addSubMenu(new MenuItem(gettext('Set Up Your Data'), 'admin/setup', $isAdmin, 'fa-rocket'));
         $menu->addSubMenu(new MenuItem(gettext('System Users'), 'admin/system/users', $isAdmin, 'fa-user-gear'));
-        $menu->addSubMenu(new MenuItem(gettext('System Settings'), 'SystemSettings.php', $isAdmin, 'fa-gear'));
         $menu->addSubMenu(new MenuItem(gettext('Feature Toggles'), 'admin/system/feature-toggles', $isAdmin, 'fa-toggle-on'));
         $menu->addSubMenu(new MenuItem(gettext('Plugins'), 'plugins/management', $isAdmin, 'fa-plug'));
         $menu->addSubMenu(new MenuItem(gettext('Export'), 'admin/export', $isAdmin, 'fa-file-export'));

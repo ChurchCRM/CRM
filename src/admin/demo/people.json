@@ -1,6 +1,7 @@
 {
   "families": [
     {
+      "externalId": "F-00001",
       "name": "Garcia",
       "address": {
         "line1": "100 Main St",
@@ -17,12 +18,12 @@
           "home": "(242) 710-1967",
           "work": null,
           "cell": null
-        },
-        "email": "family.garcia1@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00001",
           "firstName": "Rebecca",
           "middleName": null,
           "lastName": "Garcia",
@@ -36,11 +37,11 @@
           "birthMonth": 1,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "rebecca.garcia.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00002",
           "firstName": "John",
           "middleName": null,
           "lastName": "Garcia",
@@ -54,8 +55,7 @@
           "birthMonth": 2,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "john.garcia.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -65,7 +65,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00002",
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "173 Clay St",
         "line2": null,
@@ -81,12 +83,12 @@
           "home": "(470) 970-5349",
           "work": null,
           "cell": null
-        },
-        "email": "family.hernandez2@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00003",
           "firstName": "Nancy",
           "middleName": null,
           "lastName": "Hernandez",
@@ -100,11 +102,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "nancy.hernandez.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00004",
           "firstName": "Thomas",
           "middleName": null,
           "lastName": "Hernandez",
@@ -118,11 +120,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "thomas.hernandez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00005",
           "firstName": "John",
           "middleName": null,
           "lastName": "Hernandez",
@@ -140,6 +142,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00006",
           "firstName": "Mary",
           "middleName": null,
           "lastName": "Hernandez",
@@ -153,19 +156,19 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "mary.hernandez.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [],
       "createdAt": "2024-01-02",
       "weddingDate": "2000-02-15T00:00:00.000Z",
       "active": true,
-      "verified": false,
-      "photo": "family.hernandez.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00003",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "246 Claycomo Rd",
         "line2": null,
@@ -181,12 +184,12 @@
           "home": "(234) 785-1935",
           "work": null,
           "cell": null
-        },
-        "email": "family.johnson3@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00007",
           "firstName": "Jason",
           "middleName": null,
           "lastName": "Johnson",
@@ -200,11 +203,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jason.johnson85.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00008",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Johnson",
@@ -218,11 +221,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "matthew.johnson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00009",
           "firstName": "Joseph",
           "middleName": null,
           "lastName": "Johnson",
@@ -240,6 +243,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00010",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Johnson",
@@ -257,6 +261,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00011",
           "firstName": "Jessica",
           "middleName": null,
           "lastName": "Johnson",
@@ -270,8 +275,7 @@
           "birthDay": 15,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "jessica.johnson32.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [
@@ -285,11 +289,12 @@
       "createdAt": "2024-01-03",
       "weddingDate": "2000-03-15T00:00:00.000Z",
       "active": true,
-      "verified": false,
-      "photo": "family.johnson2.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00004",
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "319 5th St",
         "line2": null,
@@ -305,12 +310,12 @@
           "home": "(407) 202-3174",
           "work": null,
           "cell": null
-        },
-        "email": "family.williams4@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00012",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Williams",
@@ -331,11 +336,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "carol.williams.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00013",
           "firstName": "Mary",
           "middleName": null,
           "lastName": "Williams",
@@ -349,11 +354,11 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "mary.williams.jpg"
+          "familyRole": 3
         },
         {
           "title": null,
+          "externalId": "P-00014",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Williams",
@@ -371,6 +376,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00015",
           "firstName": "Barbara",
           "middleName": null,
           "lastName": "Williams",
@@ -388,6 +394,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00016",
           "firstName": "William",
           "middleName": null,
           "lastName": "Williams",
@@ -417,7 +424,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00005",
       "name": "Scott",
+      "portalDirectory": true,
       "address": {
         "line1": "392 Raytown Rd",
         "line2": null,
@@ -433,12 +442,12 @@
           "home": "(638) 486-5298",
           "work": null,
           "cell": null
-        },
-        "email": "family.scott5@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00017",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Scott",
@@ -459,11 +468,11 @@
           "birthDay": 17,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "richard.scott2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00018",
           "firstName": "Stephanie",
           "middleName": null,
           "lastName": "Scott",
@@ -484,11 +493,11 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "stephanie.scott.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00019",
           "firstName": "Joseph",
           "middleName": null,
           "lastName": "Scott",
@@ -503,11 +512,11 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 3,
-          "photo": "joseph.scott37.jpg",
           "hideAge": true
         },
         {
           "title": null,
+          "externalId": "P-00020",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Scott",
@@ -522,11 +531,11 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 3,
-          "photo": "daniel.scott2.jpg",
           "hideAge": true
         },
         {
           "title": null,
+          "externalId": "P-00021",
           "firstName": "Stephanie",
           "middleName": null,
           "lastName": "Scott",
@@ -540,11 +549,11 @@
           "birthDay": 21,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "stephanie.scott2.jpg"
+          "familyRole": 3
         },
         {
           "title": null,
+          "externalId": "P-00022",
           "firstName": "George",
           "middleName": null,
           "lastName": "Scott",
@@ -558,8 +567,7 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 3,
-          "photo": "george.scott1.jpg"
+          "familyRole": 3
         }
       ],
       "notes": [],
@@ -569,6 +577,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00006",
       "name": "Johnson",
       "address": {
         "line1": "465 Pleasant St",
@@ -585,12 +594,12 @@
           "home": "(679) 507-6324",
           "work": null,
           "cell": null
-        },
-        "email": "family.johnson6@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00023",
           "firstName": "Dorothy",
           "middleName": null,
           "lastName": "Johnson",
@@ -611,11 +620,11 @@
           "birthDay": 23,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "dorothy.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00024",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Johnson",
@@ -629,11 +638,11 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kenneth.johnson22.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00025",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Johnson",
@@ -648,8 +657,7 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 4,
-          "photo": "daniel.johnson.jpg"
+          "familyRole": 4
         }
       ],
       "notes": [],
@@ -658,7 +666,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00007",
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "538 Metcalf Ave",
         "line2": null,
@@ -674,12 +684,12 @@
           "home": "(720) 977-5500",
           "work": null,
           "cell": null
-        },
-        "email": "family.baker7@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00026",
           "firstName": "Andrew",
           "middleName": null,
           "lastName": "Baker",
@@ -700,11 +710,11 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "andrew.baker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00027",
           "firstName": "Ashley",
           "middleName": null,
           "lastName": "Baker",
@@ -725,11 +735,11 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": "Baker",
-          "familyRole": 2,
-          "photo": "ashley.baker.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00028",
           "firstName": "Anthony",
           "middleName": null,
           "lastName": "Baker",
@@ -751,7 +761,6 @@
       "weddingDate": "2016-07-15T00:00:00.000Z",
       "active": true,
       "verified": true,
-      "photo": "family.baker.jpg",
       "secondAddress": {
         "line1": "PO Box 1180",
         "line2": null,
@@ -763,6 +772,7 @@
       }
     },
     {
+      "externalId": "F-00008",
       "name": "Thompson",
       "address": {
         "line1": "611 Lamar Ave",
@@ -779,12 +789,12 @@
           "home": "(940) 590-1967",
           "work": null,
           "cell": null
-        },
-        "email": "family.thompson8@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00029",
           "firstName": "Steven",
           "middleName": null,
           "lastName": "Thompson",
@@ -805,11 +815,11 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "steven.thompson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00030",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Thompson",
@@ -830,11 +840,11 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "cynthia.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00031",
           "firstName": "Nancy",
           "middleName": null,
           "lastName": "Thompson",
@@ -852,6 +862,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00032",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Thompson",
@@ -869,6 +880,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00033",
           "firstName": "Jennifer",
           "middleName": null,
           "lastName": "Thompson",
@@ -886,6 +898,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00034",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Thompson",
@@ -909,7 +922,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00009",
       "name": "Nelson",
+      "portalDirectory": true,
       "address": {
         "line1": "684 Roe Ave",
         "line2": null,
@@ -925,12 +940,12 @@
           "home": "(671) 825-1218",
           "work": null,
           "cell": null
-        },
-        "email": "family.nelson9@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00035",
           "firstName": "Elizabeth",
           "middleName": null,
           "lastName": "Nelson",
@@ -951,11 +966,11 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "elizabeth.nelson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00036",
           "firstName": "Paul",
           "middleName": null,
           "lastName": "Nelson",
@@ -976,11 +991,11 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.nelson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00037",
           "firstName": "Linda",
           "middleName": null,
           "lastName": "Nelson",
@@ -998,6 +1013,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00038",
           "firstName": "Brian",
           "middleName": null,
           "lastName": "Nelson",
@@ -1015,6 +1031,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00039",
           "firstName": "Barbara",
           "middleName": null,
           "lastName": "Nelson",
@@ -1032,6 +1049,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00040",
           "firstName": "Patricia",
           "middleName": null,
           "lastName": "Nelson",
@@ -1055,6 +1073,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00010",
       "name": "Lewis",
       "address": {
         "line1": "757 Prairie Ln",
@@ -1071,12 +1090,12 @@
           "home": "(607) 897-1787",
           "work": null,
           "cell": null
-        },
-        "email": "family.lewis10@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00041",
           "firstName": "Melissa",
           "middleName": null,
           "lastName": "Lewis",
@@ -1097,11 +1116,11 @@
           "birthMonth": 5,
           "birthDay": 14,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "melissa.lewis.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00042",
           "firstName": "Edward",
           "middleName": null,
           "lastName": "Lewis",
@@ -1122,11 +1141,11 @@
           "birthMonth": 6,
           "birthDay": 15,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.lewis.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00043",
           "firstName": "Charles",
           "middleName": null,
           "lastName": "Lewis",
@@ -1144,6 +1163,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00044",
           "firstName": "Sandra",
           "middleName": null,
           "lastName": "Lewis",
@@ -1161,6 +1181,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00045",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Lewis",
@@ -1189,7 +1210,6 @@
       "weddingDate": "2000-10-15T00:00:00.000Z",
       "active": true,
       "verified": true,
-      "photo": "family.lewis.jpg",
       "secondAddress": {
         "line1": "412 Lakeshore Dr",
         "line2": null,
@@ -1201,6 +1221,7 @@
       }
     },
     {
+      "externalId": "F-00011",
       "name": "Hernandez",
       "address": {
         "line1": "830 Johnson Dr",
@@ -1217,12 +1238,12 @@
           "home": "(324) 704-5710",
           "work": null,
           "cell": null
-        },
-        "email": "family.hernandez11@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00046",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Hernandez",
@@ -1243,11 +1264,11 @@
           "birthDay": 19,
           "classification": "Visitor",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "daniel.hernandez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00047",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Hernandez",
@@ -1268,8 +1289,7 @@
           "birthDay": 20,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "donna.hernandez.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1279,7 +1299,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00012",
       "name": "Adams",
+      "portalDirectory": true,
       "address": {
         "line1": "903 Santa Fe",
         "line2": null,
@@ -1295,12 +1317,12 @@
           "home": "(202) 478-8078",
           "work": null,
           "cell": null
-        },
-        "email": "family.adams12@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00048",
           "firstName": "Stephanie",
           "middleName": null,
           "lastName": "Adams",
@@ -1321,11 +1343,11 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "stephanie.adams.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00049",
           "firstName": "Andrew",
           "middleName": null,
           "lastName": "Adams",
@@ -1346,11 +1368,11 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "andrew.adams.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00050",
           "firstName": "Lisa",
           "middleName": null,
           "lastName": "Adams",
@@ -1368,6 +1390,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00051",
           "firstName": "Timothy",
           "middleName": null,
           "lastName": "Adams",
@@ -1385,6 +1408,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00052",
           "firstName": "Mark",
           "middleName": null,
           "lastName": "Adams",
@@ -1402,6 +1426,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00053",
           "firstName": "Deborah",
           "middleName": null,
           "lastName": "Adams",
@@ -1432,7 +1457,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00013",
       "name": "Thomas",
+      "portalDirectory": true,
       "address": {
         "line1": "976 Santa Fe",
         "line2": null,
@@ -1448,12 +1475,12 @@
           "home": "(667) 751-4902",
           "work": null,
           "cell": null
-        },
-        "email": "family.thomas13@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00054",
           "firstName": "Kevin",
           "middleName": null,
           "lastName": "Thomas",
@@ -1474,11 +1501,11 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kevin.thomas.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00055",
           "firstName": "Susan",
           "middleName": null,
           "lastName": "Thomas",
@@ -1499,8 +1526,7 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "susan.thomas.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1510,7 +1536,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00014",
       "name": "Clark",
+      "portalDirectory": true,
       "address": {
         "line1": "1049 Oak St",
         "line2": null,
@@ -1526,12 +1554,12 @@
           "home": "(699) 679-9937",
           "work": null,
           "cell": null
-        },
-        "email": "family.clark14@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00056",
           "firstName": "George",
           "middleName": null,
           "lastName": "Clark",
@@ -1552,11 +1580,11 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.clark.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00057",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Clark",
@@ -1578,11 +1606,11 @@
           "classification": "Member",
           "maidenName": null,
           "familyRole": 2,
-          "dateDeceased": "2022-09-30",
-          "photo": "emily.clark.jpg"
+          "dateDeceased": "2022-09-30"
         },
         {
           "title": null,
+          "externalId": "P-00058",
           "firstName": "Michelle",
           "middleName": null,
           "lastName": "Clark",
@@ -1600,6 +1628,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00059",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Clark",
@@ -1617,6 +1646,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00060",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Clark",
@@ -1634,6 +1664,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00061",
           "firstName": "James",
           "middleName": null,
           "lastName": "Clark",
@@ -1657,6 +1688,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00015",
       "name": "Jackson",
       "address": {
         "line1": "1122 Armour Blvd",
@@ -1673,12 +1705,12 @@
           "home": "(527) 830-5290",
           "work": null,
           "cell": null
-        },
-        "email": "family.jackson15@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00062",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Jackson",
@@ -1692,11 +1724,11 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "donna.jackson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00063",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Jackson",
@@ -1714,6 +1746,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00064",
           "firstName": "Barbara",
           "middleName": null,
           "lastName": "Jackson",
@@ -1743,7 +1776,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00016",
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "1195 Parkway Ave",
         "line2": null,
@@ -1759,12 +1794,12 @@
           "home": "(431) 246-6628",
           "work": null,
           "cell": null
-        },
-        "email": "family.lee16@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00065",
           "firstName": "Laura",
           "middleName": null,
           "lastName": "Lee",
@@ -1778,11 +1813,11 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "laura.lee.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00066",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Lee",
@@ -1796,8 +1831,7 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kenneth.lee.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -1807,7 +1841,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00017",
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1268 Main St",
         "line2": null,
@@ -1823,12 +1859,12 @@
           "home": "(459) 521-4873",
           "work": null,
           "cell": null
-        },
-        "email": "family.rodriguez17@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00067",
           "firstName": "Margaret",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -1842,11 +1878,11 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "margaret.rodriguez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00068",
           "firstName": "Christopher",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -1860,11 +1896,11 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "christopher.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00069",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -1882,6 +1918,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00070",
           "firstName": "Steven",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -1899,6 +1936,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00071",
           "firstName": "Amanda",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -1919,11 +1957,12 @@
       "createdAt": "2024-01-17",
       "weddingDate": "2019-05-16",
       "active": true,
-      "verified": false,
-      "photo": "family.rodriguez.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00018",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "1341 Blue Ridge Blvd",
         "line2": null,
@@ -1939,12 +1978,12 @@
           "home": "(438) 776-7743",
           "work": null,
           "cell": null
-        },
-        "email": "family.johnson18@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00072",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Johnson",
@@ -1958,11 +1997,11 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "carol.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00073",
           "firstName": "Edward",
           "middleName": null,
           "lastName": "Johnson",
@@ -1976,11 +2015,11 @@
           "birthDay": 19,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.johnson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00074",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Johnson",
@@ -1998,6 +2037,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00075",
           "firstName": "Dorothy",
           "middleName": null,
           "lastName": "Johnson",
@@ -2018,10 +2058,10 @@
       "createdAt": "2024-01-18",
       "weddingDate": "2019-06-17",
       "active": true,
-      "verified": false,
-      "photo": "family.johnson.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00019",
       "name": "Robinson",
       "address": {
         "line1": "1414 Main St",
@@ -2038,12 +2078,12 @@
           "home": "(986) 351-8892",
           "work": null,
           "cell": null
-        },
-        "email": "family.robinson19@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00076",
           "firstName": "Brian",
           "middleName": null,
           "lastName": "Robinson",
@@ -2057,11 +2097,11 @@
           "birthMonth": 4,
           "birthDay": 22,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "brian.robinson.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00077",
           "firstName": "Margaret",
           "middleName": null,
           "lastName": "Robinson",
@@ -2081,11 +2121,12 @@
       "notes": [],
       "createdAt": "2024-01-19",
       "active": true,
-      "verified": true,
-      "photo": "family.robinson.jpg"
+      "verified": true
     },
     {
+      "externalId": "F-00020",
       "name": "Williams",
+      "portalDirectory": true,
       "address": {
         "line1": "1487 Marty St",
         "line2": null,
@@ -2101,12 +2142,12 @@
           "home": "(856) 463-2854",
           "work": null,
           "cell": null
-        },
-        "email": "family.williams20@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00078",
           "firstName": "Mary",
           "middleName": null,
           "lastName": "Williams",
@@ -2120,11 +2161,11 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "mary.williams2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00079",
           "firstName": "Kevin",
           "middleName": null,
           "lastName": "Williams",
@@ -2138,8 +2179,7 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kevin.williams.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2149,7 +2189,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00021",
       "name": "Parker",
+      "portalDirectory": true,
       "address": {
         "line1": "1560 Nall Ave",
         "line2": null,
@@ -2165,12 +2207,12 @@
           "home": "(298) 777-1368",
           "work": null,
           "cell": null
-        },
-        "email": "family.parker21@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00080",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Parker",
@@ -2184,11 +2226,11 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "donna.parker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00081",
           "firstName": "Edward",
           "middleName": null,
           "lastName": "Parker",
@@ -2202,8 +2244,7 @@
           "birthDay": 27,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.parker.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2213,6 +2254,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00022",
       "name": "Lopez",
       "address": {
         "line1": "1633 135th St",
@@ -2229,12 +2271,12 @@
           "home": "(701) 225-3432",
           "work": null,
           "cell": null
-        },
-        "email": "family.lopez22@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00082",
           "firstName": "Christopher",
           "middleName": null,
           "lastName": "Lopez",
@@ -2248,11 +2290,11 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "christopher.lopez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00083",
           "firstName": "Amanda",
           "middleName": null,
           "lastName": "Lopez",
@@ -2266,8 +2308,7 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "amanda.lopez.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2277,7 +2318,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00023",
       "name": "Robinson",
+      "portalDirectory": true,
       "address": {
         "line1": "1706 Mission Rd",
         "line2": null,
@@ -2293,12 +2336,12 @@
           "home": "(739) 600-9666",
           "work": null,
           "cell": null
-        },
-        "email": "family.robinson23@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00084",
           "firstName": "Nancy",
           "middleName": null,
           "lastName": "Robinson",
@@ -2312,11 +2355,11 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": "Robinson",
-          "familyRole": 1,
-          "photo": "nancy.robinson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00085",
           "firstName": "Joshua",
           "middleName": null,
           "lastName": "Robinson",
@@ -2330,8 +2373,7 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "joshua.robinson.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -2341,7 +2383,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00024",
       "name": "Carter",
+      "portalDirectory": true,
       "address": {
         "line1": "1779 Shawnee Mission Parkway",
         "line2": null,
@@ -2357,12 +2401,12 @@
           "home": "(912) 520-1702",
           "work": null,
           "cell": null
-        },
-        "email": "family.carter24@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00086",
           "firstName": "George",
           "middleName": null,
           "lastName": "Carter",
@@ -2376,11 +2420,11 @@
           "birthDay": 5,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.carter.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00087",
           "firstName": "Sarah",
           "middleName": null,
           "lastName": "Carter",
@@ -2394,11 +2438,11 @@
           "birthDay": 6,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.carter.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00088",
           "firstName": "Brian",
           "middleName": null,
           "lastName": "Carter",
@@ -2416,6 +2460,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00089",
           "firstName": "Donald",
           "middleName": null,
           "lastName": "Carter",
@@ -2446,7 +2491,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00025",
       "name": "Brown",
+      "portalDirectory": true,
       "address": {
         "line1": "1852 Parallel Rd",
         "line2": null,
@@ -2462,12 +2509,12 @@
           "home": "(839) 797-4496",
           "work": null,
           "cell": null
-        },
-        "email": "family.brown25@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00090",
           "firstName": "Robert",
           "middleName": null,
           "lastName": "Brown",
@@ -2481,11 +2528,11 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "robert.brown.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00091",
           "firstName": "Linda",
           "middleName": null,
           "lastName": "Brown",
@@ -2499,11 +2546,11 @@
           "birthDay": 10,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "linda.brown.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00092",
           "firstName": "Melissa",
           "middleName": null,
           "lastName": "Brown",
@@ -2524,11 +2571,12 @@
       "createdAt": "2024-01-25",
       "weddingDate": "2019-01-14",
       "active": true,
-      "verified": true,
-      "photo": "family.brown.jpg"
+      "verified": true
     },
     {
+      "externalId": "F-00026",
       "name": "Rodriguez",
+      "portalDirectory": true,
       "address": {
         "line1": "1925 Strang Line Rd",
         "line2": null,
@@ -2544,12 +2592,12 @@
           "home": "(955) 943-1168",
           "work": null,
           "cell": null
-        },
-        "email": "family.rodriguez26@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00093",
           "firstName": "Ryan",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2563,11 +2611,11 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "ryan.rodriguez.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00094",
           "firstName": "Sandra",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2581,11 +2629,11 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sandra.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00095",
           "firstName": "Elizabeth",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2603,6 +2651,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00096",
           "firstName": "Edward",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2620,6 +2669,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00097",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2637,6 +2687,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00098",
           "firstName": "Joshua",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -2660,6 +2711,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00027",
       "name": "Rivera",
       "address": {
         "line1": "1998 Grand Ave",
@@ -2676,12 +2728,12 @@
           "home": "(381) 511-4500",
           "work": null,
           "cell": null
-        },
-        "email": "family.rivera27@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00099",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Rivera",
@@ -2695,11 +2747,11 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "daniel.rivera.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00100",
           "firstName": "Charles",
           "middleName": null,
           "lastName": "Rivera",
@@ -2717,6 +2769,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00101",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Rivera",
@@ -2734,6 +2787,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00102",
           "firstName": "James",
           "middleName": null,
           "lastName": "Rivera",
@@ -2751,6 +2805,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00103",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Rivera",
@@ -2773,6 +2828,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00028",
       "name": "Nguyen",
       "address": {
         "line1": "2071 Main St",
@@ -2789,12 +2845,12 @@
           "home": "(657) 844-4978",
           "work": null,
           "cell": null
-        },
-        "email": "family.nguyen28@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00104",
           "firstName": "Linda",
           "middleName": null,
           "lastName": "Nguyen",
@@ -2808,11 +2864,11 @@
           "birthMonth": 8,
           "birthDay": 23,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "linda.nguyen.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00105",
           "firstName": "Ryan",
           "middleName": null,
           "lastName": "Nguyen",
@@ -2826,11 +2882,11 @@
           "birthMonth": 9,
           "birthDay": 24,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ryan.nguyen.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00106",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Nguyen",
@@ -2848,6 +2904,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00107",
           "firstName": "Kimberly",
           "middleName": null,
           "lastName": "Nguyen",
@@ -2871,6 +2928,7 @@
       "verified": true
     },
     {
+      "externalId": "F-00029",
       "name": "Torres",
       "address": {
         "line1": "2144 Claycomo Rd",
@@ -2887,12 +2945,12 @@
           "home": "(382) 665-3053",
           "work": null,
           "cell": null
-        },
-        "email": "family.torres29@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00108",
           "firstName": "Laura",
           "middleName": null,
           "lastName": "Torres",
@@ -2906,11 +2964,11 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": "Torres",
-          "familyRole": 1,
-          "photo": "laura.torres.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00109",
           "firstName": "Timothy",
           "middleName": null,
           "lastName": "Torres",
@@ -2924,8 +2982,7 @@
           "birthDay": 1,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "timothy.torres.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -2942,7 +2999,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00030",
       "name": "Johnson",
+      "portalDirectory": true,
       "address": {
         "line1": "2217 Commerce St",
         "line2": null,
@@ -2958,12 +3017,12 @@
           "home": "(680) 310-7022",
           "work": null,
           "cell": null
-        },
-        "email": "family.johnson30@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00110",
           "firstName": "Jason",
           "middleName": null,
           "lastName": "Johnson",
@@ -2977,11 +3036,11 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jason.johnson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00111",
           "firstName": "Susan",
           "middleName": null,
           "lastName": "Johnson",
@@ -2995,8 +3054,7 @@
           "birthDay": 3,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "susan.johnson.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -3006,7 +3064,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00031",
       "name": "Harris",
+      "portalDirectory": true,
       "address": {
         "line1": "2290 Raytown Rd",
         "line2": null,
@@ -3022,12 +3082,12 @@
           "home": "(663) 681-9468",
           "work": null,
           "cell": null
-        },
-        "email": "family.harris31@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00112",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Harris",
@@ -3041,11 +3101,11 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kenneth.harris.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00113",
           "firstName": "Betty",
           "middleName": null,
           "lastName": "Harris",
@@ -3059,8 +3119,7 @@
           "birthDay": 5,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "betty.harris.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -3077,7 +3136,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00032",
       "name": "Lee",
+      "portalDirectory": true,
       "address": {
         "line1": "2363 Pleasant St",
         "line2": null,
@@ -3093,12 +3154,12 @@
           "home": "(923) 773-1056",
           "work": null,
           "cell": null
-        },
-        "email": "family.lee32@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00114",
           "firstName": "Jennifer",
           "middleName": null,
           "lastName": "Lee",
@@ -3112,11 +3173,11 @@
           "birthDay": 6,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jennifer.lee.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00115",
           "firstName": "Edward",
           "middleName": null,
           "lastName": "Lee",
@@ -3130,11 +3191,11 @@
           "birthDay": 7,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "edward.lee.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00116",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Lee",
@@ -3152,6 +3213,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00117",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Lee",
@@ -3169,6 +3231,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00118",
           "firstName": "Laura",
           "middleName": null,
           "lastName": "Lee",
@@ -3199,6 +3262,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00033",
       "name": "Flores",
       "address": {
         "line1": "2436 College Blvd",
@@ -3215,12 +3279,12 @@
           "home": "(276) 373-9515",
           "work": null,
           "cell": null
-        },
-        "email": "family.flores33@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00119",
           "firstName": "Jessica",
           "middleName": null,
           "lastName": "Flores",
@@ -3234,11 +3298,11 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jessica.flores.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00120",
           "firstName": "Paul",
           "middleName": null,
           "lastName": "Flores",
@@ -3252,11 +3316,11 @@
           "birthDay": 12,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.flores.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00121",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Flores",
@@ -3274,6 +3338,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00122",
           "firstName": "Sandra",
           "middleName": null,
           "lastName": "Flores",
@@ -3297,7 +3362,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00034",
       "name": "Flores",
+      "portalDirectory": true,
       "address": {
         "line1": "2509 Johnson Dr",
         "line2": null,
@@ -3313,12 +3380,12 @@
           "home": "(421) 382-5138",
           "work": null,
           "cell": null
-        },
-        "email": "family.flores34@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00123",
           "firstName": "Karen",
           "middleName": null,
           "lastName": "Flores",
@@ -3332,11 +3399,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "karen.flores.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00124",
           "firstName": "Kevin",
           "middleName": null,
           "lastName": "Flores",
@@ -3350,11 +3417,11 @@
           "birthDay": 16,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "kevin.flores.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00125",
           "firstName": "Dorothy",
           "middleName": null,
           "lastName": "Flores",
@@ -3372,6 +3439,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00126",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Flores",
@@ -3389,6 +3457,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00127",
           "firstName": "Sarah",
           "middleName": null,
           "lastName": "Flores",
@@ -3412,7 +3481,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00035",
       "name": "Baker",
+      "portalDirectory": true,
       "address": {
         "line1": "2582 College Blvd",
         "line2": null,
@@ -3428,12 +3499,12 @@
           "home": "(852) 992-5571",
           "work": null,
           "cell": null
-        },
-        "email": "family.baker35@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00128",
           "firstName": "George",
           "middleName": null,
           "lastName": "Baker",
@@ -3447,11 +3518,11 @@
           "birthDay": 20,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "george.baker.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00129",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Baker",
@@ -3465,8 +3536,7 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "donna.baker.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -3476,8 +3546,8 @@
       "verified": false
     },
     {
+      "externalId": "F-00036",
       "name": "Campbell",
-      "photo": "family.campbell.jpg",
       "address": {
         "line1": "2655 Prairie Ln",
         "line2": null,
@@ -3493,12 +3563,12 @@
           "home": "(409) 905-8717",
           "work": null,
           "cell": null
-        },
-        "email": "family.campbell36@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00130",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Campbell",
@@ -3512,11 +3582,11 @@
           "birthDay": 22,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kenneth.campbell.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00131",
           "firstName": "Jennifer",
           "middleName": null,
           "lastName": "Campbell",
@@ -3530,11 +3600,11 @@
           "birthDay": 23,
           "classification": "Guest",
           "maidenName": "Campbell",
-          "familyRole": 2,
-          "photo": "jennifer.campbell.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00132",
           "firstName": "Ethan",
           "middleName": null,
           "lastName": "Campbell",
@@ -3558,6 +3628,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00037",
       "name": "Nelson",
       "address": {
         "line1": "2728 Johnson Dr",
@@ -3574,12 +3645,12 @@
           "home": "(392) 479-1693",
           "work": null,
           "cell": null
-        },
-        "email": "family.nelson37@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00133",
           "firstName": "Kimberly",
           "middleName": null,
           "lastName": "Nelson",
@@ -3593,11 +3664,11 @@
           "birthMonth": 12,
           "birthDay": 24,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kimberly.nelson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00134",
           "firstName": "Ryan",
           "middleName": null,
           "lastName": "Nelson",
@@ -3611,11 +3682,11 @@
           "birthMonth": 1,
           "birthDay": 25,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ryan.nelson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00135",
           "firstName": "John",
           "middleName": null,
           "lastName": "Nelson",
@@ -3633,6 +3704,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00136",
           "firstName": "David",
           "middleName": null,
           "lastName": "Nelson",
@@ -3650,6 +3722,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00137",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Nelson",
@@ -3673,7 +3746,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00038",
       "name": "Davis",
+      "portalDirectory": true,
       "address": {
         "line1": "2801 Santa Fe",
         "line2": null,
@@ -3689,12 +3764,12 @@
           "home": "(210) 281-6237",
           "work": null,
           "cell": null
-        },
-        "email": "family.davis38@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00138",
           "firstName": "Karen",
           "middleName": null,
           "lastName": "Davis",
@@ -3708,11 +3783,11 @@
           "birthDay": 2,
           "classification": "Member",
           "maidenName": "Davis",
-          "familyRole": 1,
-          "photo": "karen.davis.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00139",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Davis",
@@ -3726,11 +3801,11 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "matthew.davis.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00140",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Davis",
@@ -3748,6 +3823,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00141",
           "firstName": "Amanda",
           "middleName": null,
           "lastName": "Davis",
@@ -3765,6 +3841,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00142",
           "firstName": "Dorothy",
           "middleName": null,
           "lastName": "Davis",
@@ -3782,6 +3859,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00143",
           "firstName": "Stephanie",
           "middleName": null,
           "lastName": "Davis",
@@ -3805,7 +3883,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00039",
       "name": "Nguyen",
+      "portalDirectory": true,
       "address": {
         "line1": "2874 Santa Fe",
         "line2": null,
@@ -3821,12 +3901,12 @@
           "home": "(523) 648-9178",
           "work": null,
           "cell": null
-        },
-        "email": "family.nguyen39@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00144",
           "firstName": "Kevin",
           "middleName": null,
           "lastName": "Nguyen",
@@ -3840,11 +3920,11 @@
           "birthDay": 8,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kevin.nguyen.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00145",
           "firstName": "Mary",
           "middleName": null,
           "lastName": "Nguyen",
@@ -3858,8 +3938,7 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "mary.nguyen.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -3876,7 +3955,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00040",
       "name": "Evans",
+      "portalDirectory": true,
       "address": {
         "line1": "2947 Walnut St",
         "line2": null,
@@ -3892,12 +3973,12 @@
           "home": "(293) 749-1120",
           "work": null,
           "cell": null
-        },
-        "email": "family.evans40@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00146",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Evans",
@@ -3911,11 +3992,11 @@
           "birthDay": 10,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "emily.evans.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00147",
           "firstName": "Donald",
           "middleName": null,
           "lastName": "Evans",
@@ -3933,6 +4014,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00148",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Evans",
@@ -3950,6 +4032,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00149",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Evans",
@@ -3969,10 +4052,10 @@
       "notes": [],
       "createdAt": "2024-02-09",
       "active": true,
-      "verified": true,
-      "photo": "family.evans.jpg"
+      "verified": true
     },
     {
+      "externalId": "F-00041",
       "name": "Harris",
       "address": {
         "line1": "3020 Clay St",
@@ -3989,12 +4072,12 @@
           "home": "(612) 419-2431",
           "work": null,
           "cell": null
-        },
-        "email": "family.harris41@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00150",
           "firstName": "Richard",
           "middleName": null,
           "lastName": "Harris",
@@ -4008,11 +4091,11 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "richard.harris.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00151",
           "firstName": "Nancy",
           "middleName": null,
           "lastName": "Harris",
@@ -4026,8 +4109,7 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "nancy.harris.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -4037,6 +4119,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00042",
       "name": "King",
       "address": {
         "line1": "3093 Parkway Ave",
@@ -4053,12 +4136,12 @@
           "home": "(829) 855-4619",
           "work": null,
           "cell": null
-        },
-        "email": "family.king42@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00152",
           "firstName": "Mark",
           "middleName": null,
           "lastName": "King",
@@ -4073,11 +4156,11 @@
           "birthDay": 16,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "mark.king.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00153",
           "firstName": "Sharon",
           "middleName": null,
           "lastName": "King",
@@ -4091,8 +4174,7 @@
           "birthDay": 17,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sharon.king.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [
@@ -4109,6 +4191,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00043",
       "name": "Jones",
       "address": {
         "line1": "3166 5th St",
@@ -4125,12 +4208,12 @@
           "home": "(375) 561-4571",
           "work": null,
           "cell": null
-        },
-        "email": "family.jones43@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00154",
           "firstName": "Kimberly",
           "middleName": null,
           "lastName": "Jones",
@@ -4144,11 +4227,11 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "kimberly.jones.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00155",
           "firstName": "Mark",
           "middleName": null,
           "lastName": "Jones",
@@ -4162,11 +4245,11 @@
           "birthDay": 19,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "mark.jones.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00156",
           "firstName": "Sharon",
           "middleName": null,
           "lastName": "Jones",
@@ -4184,6 +4267,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00157",
           "firstName": "Sandra",
           "middleName": null,
           "lastName": "Jones",
@@ -4201,6 +4285,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00158",
           "firstName": "David",
           "middleName": null,
           "lastName": "Jones",
@@ -4218,6 +4303,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00159",
           "firstName": "Steven",
           "middleName": null,
           "lastName": "Jones",
@@ -4242,7 +4328,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00044",
       "name": "King",
+      "portalDirectory": true,
       "address": {
         "line1": "3239 Blue Ridge Blvd",
         "line2": null,
@@ -4258,12 +4346,12 @@
           "home": "(785) 612-5830",
           "work": null,
           "cell": null
-        },
-        "email": "family.king44@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00160",
           "firstName": "Elizabeth",
           "middleName": null,
           "lastName": "King",
@@ -4277,11 +4365,11 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "elizabeth.king.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00161",
           "firstName": "Anthony",
           "middleName": null,
           "lastName": "King",
@@ -4295,11 +4383,11 @@
           "birthDay": 25,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "anthony.king.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00162",
           "firstName": "Sharon",
           "middleName": null,
           "lastName": "King",
@@ -4317,6 +4405,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00163",
           "firstName": "Michael",
           "middleName": null,
           "lastName": "King",
@@ -4334,6 +4423,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00164",
           "firstName": "Dorothy",
           "middleName": null,
           "lastName": "King",
@@ -4351,6 +4441,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00165",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "King",
@@ -4374,6 +4465,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00045",
       "name": "Rivera",
       "address": {
         "line1": "3312 Main St",
@@ -4390,12 +4482,12 @@
           "home": "(853) 992-6255",
           "work": null,
           "cell": null
-        },
-        "email": "family.rivera45@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00166",
           "firstName": "Jennifer",
           "middleName": null,
           "lastName": "Rivera",
@@ -4409,11 +4501,11 @@
           "birthDay": 3,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "jennifer.rivera.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00167",
           "firstName": "Jeffrey",
           "middleName": null,
           "lastName": "Rivera",
@@ -4427,11 +4519,11 @@
           "birthDay": 4,
           "classification": "Visitor",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "jeffrey.rivera.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00168",
           "firstName": "Ryan",
           "middleName": null,
           "lastName": "Rivera",
@@ -4449,6 +4541,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00169",
           "firstName": "John",
           "middleName": null,
           "lastName": "Rivera",
@@ -4466,6 +4559,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00170",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Rivera",
@@ -4489,6 +4583,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00046",
       "name": "Mitchell",
       "address": {
         "line1": "3385 Metcalf Ave",
@@ -4505,12 +4600,12 @@
           "home": "(493) 729-8728",
           "work": null,
           "cell": null
-        },
-        "email": "family.mitchell46@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00171",
           "firstName": "Sharon",
           "middleName": null,
           "lastName": "Mitchell",
@@ -4524,11 +4619,11 @@
           "birthMonth": 2,
           "birthDay": 8,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "sharon.mitchell.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00172",
           "firstName": "Paul",
           "middleName": null,
           "lastName": "Mitchell",
@@ -4542,11 +4637,11 @@
           "birthMonth": 3,
           "birthDay": 9,
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "paul.mitchell.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00173",
           "firstName": "Sandra",
           "middleName": null,
           "lastName": "Mitchell",
@@ -4564,6 +4659,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00174",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Mitchell",
@@ -4581,6 +4677,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00175",
           "firstName": "Michelle",
           "middleName": null,
           "lastName": "Mitchell",
@@ -4604,6 +4701,7 @@
       "verified": true
     },
     {
+      "externalId": "F-00047",
       "name": "Hall",
       "address": {
         "line1": "3458 Lamar Ave",
@@ -4620,12 +4718,12 @@
           "home": "(377) 237-2548",
           "work": null,
           "cell": null
-        },
-        "email": "family.hall47@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00176",
           "firstName": "Sarah",
           "middleName": null,
           "lastName": "Hall",
@@ -4639,11 +4737,11 @@
           "birthDay": 13,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "sarah.hall2.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00177",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Hall",
@@ -4657,11 +4755,11 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "ronald.hall.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00178",
           "firstName": "Amanda",
           "middleName": null,
           "lastName": "Hall",
@@ -4679,6 +4777,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00179",
           "firstName": "Robert",
           "middleName": null,
           "lastName": "Hall",
@@ -4696,6 +4795,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00180",
           "firstName": "Christopher",
           "middleName": null,
           "lastName": "Hall",
@@ -4719,7 +4819,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00048",
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "3531 Roe Ave",
         "line2": null,
@@ -4735,12 +4837,12 @@
           "home": "(952) 282-7082",
           "work": null,
           "cell": null
-        },
-        "email": "family.thompson48@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00181",
           "firstName": "Betty",
           "middleName": null,
           "lastName": "Thompson",
@@ -4754,11 +4856,11 @@
           "birthDay": 18,
           "classification": "Member",
           "maidenName": "Thompson",
-          "familyRole": 1,
-          "photo": "betty.thompson.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00182",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Thompson",
@@ -4772,11 +4874,11 @@
           "birthDay": 19,
           "classification": "Guest",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "daniel.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00183",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Thompson",
@@ -4794,6 +4896,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00184",
           "firstName": "Joseph",
           "middleName": null,
           "lastName": "Thompson",
@@ -4811,6 +4914,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00185",
           "firstName": "Amanda",
           "middleName": null,
           "lastName": "Thompson",
@@ -4834,6 +4938,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00049",
       "name": "Brown",
       "address": {
         "line1": "3604 Mission Rd",
@@ -4850,12 +4955,12 @@
           "home": "(941) 569-4130",
           "work": null,
           "cell": null
-        },
-        "email": "family.brown49@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00186",
           "firstName": "Ryan",
           "middleName": null,
           "lastName": "Brown",
@@ -4873,6 +4978,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00187",
           "firstName": "Patricia",
           "middleName": null,
           "lastName": "Brown",
@@ -4886,8 +4992,7 @@
           "birthDay": 24,
           "classification": "Member",
           "maidenName": "Brown",
-          "familyRole": 2,
-          "photo": "patricia.brown.jpg"
+          "familyRole": 2
         }
       ],
       "notes": [],
@@ -4897,6 +5002,7 @@
       "verified": true
     },
     {
+      "externalId": "F-00050",
       "name": "Rodriguez",
       "address": {
         "line1": "3677 Shawnee Mission Parkway",
@@ -4913,12 +5019,12 @@
           "home": "(965) 974-9482",
           "work": null,
           "cell": null
-        },
-        "email": "family.rodriguez50@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00188",
           "firstName": "David",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -4936,6 +5042,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00189",
           "firstName": "Melissa",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -4949,11 +5056,11 @@
           "birthDay": 26,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "melissa.rodriguez.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00190",
           "firstName": "Thomas",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -4971,6 +5078,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00191",
           "firstName": "David",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -4988,6 +5096,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00192",
           "firstName": "Kevin",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -5005,6 +5114,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00193",
           "firstName": "Rebecca",
           "middleName": null,
           "lastName": "Rodriguez",
@@ -5035,6 +5145,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00051",
       "name": "Thomas",
       "address": {
         "line1": "3750 Parallel Rd",
@@ -5051,12 +5162,12 @@
           "home": "(921) 640-6911",
           "work": null,
           "cell": null
-        },
-        "email": "family.thomas51@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00194",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Thomas",
@@ -5070,11 +5181,11 @@
           "birthDay": 4,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "cynthia.thomas.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00195",
           "firstName": "Charles",
           "middleName": null,
           "lastName": "Thomas",
@@ -5092,6 +5203,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00196",
           "firstName": "Karen",
           "middleName": null,
           "lastName": "Thomas",
@@ -5109,6 +5221,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00197",
           "firstName": "Michael",
           "middleName": null,
           "lastName": "Thomas",
@@ -5126,6 +5239,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00198",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Thomas",
@@ -5148,7 +5262,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00052",
       "name": "Green",
+      "portalDirectory": true,
       "address": {
         "line1": "3823 Strang Line Rd",
         "line2": null,
@@ -5164,12 +5280,12 @@
           "home": "(420) 384-2539",
           "work": null,
           "cell": null
-        },
-        "email": "family.green52@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00199",
           "firstName": "Charles",
           "middleName": null,
           "lastName": "Green",
@@ -5183,11 +5299,11 @@
           "birthDay": 9,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "charles.green.jpg"
+          "familyRole": 1
         },
         {
           "title": null,
+          "externalId": "P-00200",
           "firstName": "Donna",
           "middleName": null,
           "lastName": "Green",
@@ -5210,6 +5326,7 @@
       "verified": true
     },
     {
+      "externalId": "F-00053",
       "name": "Young",
       "address": {
         "line1": "3896 Troost Ave",
@@ -5226,12 +5343,12 @@
           "home": "(914) 503-4929",
           "work": null,
           "cell": null
-        },
-        "email": "family.young53@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00201",
           "firstName": "Michelle",
           "middleName": null,
           "lastName": "Young",
@@ -5245,11 +5362,11 @@
           "birthDay": 11,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "michelle.young.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00202",
           "firstName": "Kenneth",
           "middleName": null,
           "lastName": "Young",
@@ -5267,6 +5384,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00203",
           "firstName": "Betty",
           "middleName": null,
           "lastName": "Young",
@@ -5294,11 +5412,12 @@
       "createdAt": "2024-02-22",
       "weddingDate": "2019-05-12",
       "active": true,
-      "verified": false,
-      "photo": "family.young.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00054",
       "name": "Hall",
+      "portalDirectory": true,
       "address": {
         "line1": "3969 Armour Blvd",
         "line2": null,
@@ -5314,12 +5433,12 @@
           "home": "(525) 758-5321",
           "work": null,
           "cell": null
-        },
-        "email": "family.hall54@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00204",
           "firstName": "Joseph",
           "middleName": null,
           "lastName": "Hall",
@@ -5333,11 +5452,11 @@
           "birthDay": 14,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "joseph.hall.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mrs",
+          "externalId": "P-00205",
           "firstName": "Sarah",
           "middleName": null,
           "lastName": "Hall",
@@ -5351,11 +5470,11 @@
           "birthDay": 15,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.hall.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00206",
           "firstName": "Robert",
           "middleName": null,
           "lastName": "Hall",
@@ -5373,6 +5492,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00207",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Hall",
@@ -5396,6 +5516,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00055",
       "name": "Jones",
       "address": {
         "line1": "4042 Claycomo Rd",
@@ -5412,12 +5533,12 @@
           "home": "(692) 768-4250",
           "work": null,
           "cell": null
-        },
-        "email": "family.jones55@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00208",
           "firstName": "Ashley",
           "middleName": null,
           "lastName": "Jones",
@@ -5431,11 +5552,11 @@
           "birthMonth": 3,
           "birthDay": 18,
           "maidenName": null,
-          "familyRole": 1,
-          "photo": "ashley.jones.jpg"
+          "familyRole": 1
         },
         {
           "title": "Mr",
+          "externalId": "P-00209",
           "firstName": "Michael",
           "middleName": null,
           "lastName": "Jones",
@@ -5466,7 +5587,9 @@
       "verified": true
     },
     {
+      "externalId": "F-00056",
       "name": "Thompson",
+      "portalDirectory": true,
       "address": {
         "line1": "4115 Main St",
         "line2": null,
@@ -5482,12 +5605,12 @@
           "home": "(395) 384-2733",
           "work": null,
           "cell": null
-        },
-        "email": "family.thompson56@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00210",
           "firstName": "Mark",
           "middleName": null,
           "lastName": "Thompson",
@@ -5505,6 +5628,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00211",
           "firstName": "Michelle",
           "middleName": null,
           "lastName": "Thompson",
@@ -5518,11 +5642,11 @@
           "birthDay": 21,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "michelle.thompson.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00212",
           "firstName": "Melissa",
           "middleName": null,
           "lastName": "Thompson",
@@ -5543,10 +5667,10 @@
       "createdAt": "2024-02-25",
       "weddingDate": "2019-08-15",
       "active": true,
-      "verified": false,
-      "photo": "family.thompson.jpg"
+      "verified": false
     },
     {
+      "externalId": "F-00057",
       "name": "Torres",
       "address": {
         "line1": "4188 Raytown Rd",
@@ -5563,12 +5687,12 @@
           "home": "(273) 483-5187",
           "work": null,
           "cell": null
-        },
-        "email": "family.torres57@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00213",
           "firstName": "Steven",
           "middleName": null,
           "lastName": "Torres",
@@ -5586,6 +5710,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00214",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Torres",
@@ -5603,6 +5728,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00215",
           "firstName": "Melissa",
           "middleName": null,
           "lastName": "Torres",
@@ -5625,6 +5751,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00058",
       "name": "Evans",
       "address": {
         "line1": "4261 Pleasant St",
@@ -5641,12 +5768,12 @@
           "home": "(675) 650-6338",
           "work": null,
           "cell": null
-        },
-        "email": "family.evans58@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00216",
           "firstName": "Jeffrey",
           "middleName": null,
           "lastName": "Evans",
@@ -5664,6 +5791,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00217",
           "firstName": "Sarah",
           "middleName": null,
           "lastName": "Evans",
@@ -5677,11 +5805,11 @@
           "birthDay": 27,
           "classification": "Member",
           "maidenName": null,
-          "familyRole": 2,
-          "photo": "sarah.evans.jpg"
+          "familyRole": 2
         },
         {
           "title": null,
+          "externalId": "P-00218",
           "firstName": "Betty",
           "middleName": null,
           "lastName": "Evans",
@@ -5699,6 +5827,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00219",
           "firstName": "Matthew",
           "middleName": null,
           "lastName": "Evans",
@@ -5716,6 +5845,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00220",
           "firstName": "Ronald",
           "middleName": null,
           "lastName": "Evans",
@@ -5733,6 +5863,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00221",
           "firstName": "David",
           "middleName": null,
           "lastName": "Evans",
@@ -5756,6 +5887,7 @@
       "verified": true
     },
     {
+      "externalId": "F-00059",
       "name": "Anderson",
       "address": {
         "line1": "4334 Marty St",
@@ -5772,12 +5904,12 @@
           "home": "(720) 308-1497",
           "work": null,
           "cell": null
-        },
-        "email": "family.anderson59@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00222",
           "firstName": "Rebecca",
           "middleName": null,
           "lastName": "Anderson",
@@ -5795,6 +5927,7 @@
         },
         {
           "title": "Mr",
+          "externalId": "P-00223",
           "firstName": "Anthony",
           "middleName": null,
           "lastName": "Anderson",
@@ -5812,6 +5945,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00224",
           "firstName": "Jennifer",
           "middleName": null,
           "lastName": "Anderson",
@@ -5829,6 +5963,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00225",
           "firstName": "Steven",
           "middleName": null,
           "lastName": "Anderson",
@@ -5846,6 +5981,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00226",
           "firstName": "Carol",
           "middleName": null,
           "lastName": "Anderson",
@@ -5863,6 +5999,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00227",
           "firstName": "Timothy",
           "middleName": null,
           "lastName": "Anderson",
@@ -5893,7 +6030,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00060",
       "name": "Hernandez",
+      "portalDirectory": true,
       "address": {
         "line1": "4407 Nall Ave",
         "line2": null,
@@ -5909,13 +6048,12 @@
           "home": "(335) 615-2124",
           "work": null,
           "cell": null
-        },
-        "email": "family.hernandez60@demo.churchcrm.io"
+        }
       },
-      "photo": "family.hernandez60.jpg",
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00228",
           "firstName": "Joseph",
           "middleName": null,
           "lastName": "Hernandez",
@@ -5933,6 +6071,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00229",
           "firstName": "Cynthia",
           "middleName": null,
           "lastName": "Hernandez",
@@ -5950,6 +6089,7 @@
         },
         {
           "title": null,
+          "externalId": "P-00230",
           "firstName": "Mary",
           "middleName": null,
           "lastName": "Hernandez",
@@ -5972,7 +6112,9 @@
       "verified": false
     },
     {
+      "externalId": "F-00061",
       "name": "Campbell",
+      "portalDirectory": true,
       "address": {
         "line1": "512 Elm Street",
         "line2": null,
@@ -5986,12 +6128,12 @@
           "home": "(816) 555-0142",
           "work": null,
           "cell": null
-        },
-        "email": "family.campbell61@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00231",
           "firstName": "Robert",
           "middleName": null,
           "lastName": "Campbell",
@@ -6009,6 +6151,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00232",
           "firstName": "Patricia",
           "middleName": null,
           "lastName": "Campbell",
@@ -6032,6 +6175,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00062",
       "name": "Bennett",
       "selfRegistered": true,
       "address": {
@@ -6047,12 +6191,12 @@
           "home": "(816) 555-0175",
           "work": null,
           "cell": null
-        },
-        "email": "family.bennett@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00233",
           "firstName": "Daniel",
           "middleName": null,
           "lastName": "Bennett",
@@ -6069,6 +6213,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00234",
           "firstName": "Emily",
           "middleName": null,
           "lastName": "Bennett",
@@ -6090,6 +6235,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00063",
       "name": "Okafor",
       "selfRegistered": true,
       "address": {
@@ -6105,12 +6251,12 @@
           "home": "(816) 555-0231",
           "work": null,
           "cell": null
-        },
-        "email": "family.okafor@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mr",
+          "externalId": "P-00235",
           "firstName": "Chidi",
           "middleName": null,
           "lastName": "Okafor",
@@ -6127,6 +6273,7 @@
         },
         {
           "title": "Mrs",
+          "externalId": "P-00236",
           "firstName": "Amara",
           "middleName": null,
           "lastName": "Okafor",
@@ -6143,6 +6290,7 @@
         },
         {
           "title": "",
+          "externalId": "P-00237",
           "firstName": "Zuri",
           "middleName": null,
           "lastName": "Okafor",
@@ -6164,6 +6312,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00064",
       "name": "Nguyen",
       "selfRegistered": true,
       "address": {
@@ -6179,12 +6328,12 @@
           "home": "(913) 555-0144",
           "work": null,
           "cell": null
-        },
-        "email": "family.nguyen@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Ms",
+          "externalId": "P-00238",
           "firstName": "Linh",
           "middleName": null,
           "lastName": "Nguyen",
@@ -6201,6 +6350,7 @@
         },
         {
           "title": "",
+          "externalId": "P-00239",
           "firstName": "Minh",
           "middleName": null,
           "lastName": "Nguyen",
@@ -6222,6 +6372,7 @@
       "verified": false
     },
     {
+      "externalId": "F-00065",
       "name": "Castillo",
       "selfRegistered": true,
       "needsReview": false,
@@ -6238,12 +6389,12 @@
           "home": "(816) 555-0309",
           "work": null,
           "cell": null
-        },
-        "email": "family.castillo@demo.churchcrm.io"
+        }
       },
       "members": [
         {
           "title": "Mrs",
+          "externalId": "P-00240",
           "firstName": "Rosa",
           "middleName": null,
           "lastName": "Castillo",
@@ -6260,6 +6411,7 @@
         },
         {
           "title": "Mr",
+          "externalId": "P-00241",
           "firstName": "Luis",
           "middleName": null,
           "lastName": "Castillo",
@@ -6283,6 +6435,7 @@
   ],
   "individuals": [
     {
+      "externalId": "P-00242",
       "firstName": "Marcus",
       "middleName": null,
       "lastName": "Webb",
@@ -6298,6 +6451,7 @@
       "familyRole": 1
     },
     {
+      "externalId": "P-00243",
       "firstName": "Grace",
       "middleName": null,
       "lastName": "Owens",
@@ -6313,6 +6467,7 @@
       "familyRole": 1
     },
     {
+      "externalId": "P-00244",
       "firstName": "Lily",
       "middleName": null,
       "lastName": "Turner",
@@ -6329,6 +6484,7 @@
       "hideAge": true
     },
     {
+      "externalId": "P-00245",
       "firstName": "Noah",
       "middleName": null,
       "lastName": "Cooper",
@@ -6345,6 +6501,7 @@
       "hideAge": true
     },
     {
+      "externalId": "P-00246",
       "firstName": "Zoe",
       "middleName": null,
       "lastName": "Parker",
@@ -6360,6 +6517,7 @@
       "familyRole": 3
     },
     {
+      "externalId": "P-00247",
       "firstName": "Olivia",
       "middleName": null,
       "lastName": "Reyes",

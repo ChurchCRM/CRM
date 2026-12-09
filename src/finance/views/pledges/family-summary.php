@@ -27,7 +27,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="card-body">
                     <form method="GET" class="form-inline">
                         <label for="fyid" class="me-2"><?= gettext('Select Fiscal Year') ?>:</label>
-                        <select name="fyid" id="fyid" class="form-select me-3" onchange="this.form.submit();">
+                        <select name="fyid" id="fyid" class="form-select me-3" data-auto-submit>
                             <option value="">-- <?= gettext('select an option') ?> --</option>
                             <?php foreach ($availableYears as $year): ?>
                                 <option value="<?= $year['id'] ?>" <?= $year['id'] == $selectedFyid ? 'selected' : '' ?>>
@@ -86,7 +86,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                                     <?php endif; ?>
                                                     <?php $isFirstRow = false; ?>
                                                 <?php endif; ?>
-                                                <td><?= InputUtils::escapeHTML($pledge['fund_name']) ?></td>
+                                                <td>
+                                                    <?= InputUtils::escapeHTML($pledge['fund_name']) ?>
+                                                    <?php $personLines = $pledge['people']; $pledgedKey = 'pledge_amount'; $givenKey = 'payment_amount'; require __DIR__ . '/_person-lines.php'; ?>
+                                                </td>
                                                 <td class="text-end">
                                                     <?= CurrencyFormatter::formatHtml($pledge['pledge_amount']) ?>
                                                 </td>

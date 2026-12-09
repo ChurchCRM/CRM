@@ -101,6 +101,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
     });
 
     it("edits the comment, closes the deposit, and can no longer add or delete payments", () => {
+        cy.setSystemConfig('bEnableDepositPostedNotification', "false");
         const comment = `Sunday offering ${Date.now()}`;
         createDeposit("Draft").then((id) => {
             addPayment(id, 1, 100);
@@ -110,6 +111,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.get("#paymentsTable tbody .row-select").should("have.length", 1);
             cy.get("#Comment").clear().type(comment);
             cy.get("#Closed").check();
+            cy.intercept('POST', `**/api/deposits/${id}`).as('saveDeposit');
             cy.get("#saveDeposit").click();
 
             cy.get("#Comment", { timeout: 10000 }).should("have.value", comment);
@@ -118,6 +120,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.contains("a.btn", "Add Payment").should("not.exist");
             cy.get("#paymentsTable tbody .row-select").should("not.exist");
 
+            cy.wait('@saveDeposit');
             cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
         });
     });
@@ -164,7 +167,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.visit(`/finance/deposit/${id}`);
             cy.wait("@loadPayments");
             cy.get("#generateDepositReport").click();
-            cy.contains("No payments on this deposit");
+            cy.contains("No Payments on this Deposit");
 
             addPayment(id, 1, 15);
             cy.intercept("HEAD", `**/finance/reports/print-deposit/download*`).as("pdf");
@@ -211,9 +214,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
     });
 });
 
-describe("Deposit editor: closing a deposit with failed card payments", () => {
-    // Payments created through the API are uncleared (AutCleared = 0), which is
-    // exactly what a failed card charge looks like on a deposit slip.
+describe("Deposit editor: a treasurer closes a deposit and keeps its payments", { defaultCommandTimeout: 30000 }, () => {
     const FAMILY_ID = "3";
 
     const payment = (depositId, method, amount) => ({
@@ -242,15 +243,10 @@ describe("Deposit editor: closing a deposit with failed card payments", () => {
                 return id;
             });
 
-    const closeFromEditor = (id) => {
-        cy.visit(`/finance/deposit/${id}`);
-        cy.get("#Closed").check();
-        cy.get("#saveDeposit").click();
-        cy.contains(".badge", "Closed", { timeout: 10000 });
-        cy.get("#Closed").should("be.checked");
-    };
-
-    beforeEach(() => cy.setupAdminSession());
+    beforeEach(() => {
+        cy.setupAdminSession();
+        cy.intercept("GET", "**/api/deposits/*/payments*").as("loadPayments");
+    });
 
     // A closed deposit refuses to delete its payments, so each deposit is
     // reopened under its own type first, as in the spec above.
@@ -269,35 +265,31 @@ describe("Deposit editor: closing a deposit with failed card payments", () => {
         });
     });
 
-    it("closing a card deposit removes its failed payment", () => {
-        createDeposit("CreditCard", `Failed card ${Date.now()}`).then((id) => {
-            cy.request("POST", "/api/payments/pledges", payment(id, "CREDITCARD", 60));
-            cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 1);
+    [
+        { type: "CreditCard", method: "CREDITCARD", label: "credit card" },
+        { type: "BankDraft", method: "BANKDRAFT", label: "bank draft" },
+        { type: "Bank", method: "CASH", label: "bank" },
+    ].forEach(({ type, method, label }) => {
+        it(`closing a ${label} deposit keeps its payments`, () => {
+            createDeposit(type, `Close ${label} ${Date.now()}`).then((id) => {
+                cy.request("POST", "/api/payments/pledges", payment(id, method, 60));
+                cy.request("POST", "/api/payments/pledges", payment(id, method, 25));
 
-            closeFromEditor(id);
+                cy.visit(`/finance/deposit/${id}`);
+                cy.wait("@loadPayments");
+                cy.get("#payment-count").should("have.text", "2");
+                cy.get("#Closed").check();
+                cy.get("#saveDeposit").click();
+                cy.contains(".badge", "Closed", { timeout: 10000 });
 
-            cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
-            cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 0);
-        });
-    });
+                cy.reload();
+                cy.wait("@loadPayments");
+                cy.get("#Closed").should("be.checked");
+                cy.get("#payment-count").should("have.text", "2");
 
-    it("closing a card deposit with no payments closes as before", () => {
-        createDeposit("CreditCard", `Empty card ${Date.now()}`).then((id) => {
-            closeFromEditor(id);
-
-            cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
-            cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 0);
-        });
-    });
-
-    it("closing a bank deposit keeps its payments", () => {
-        createDeposit("Bank", `Bank keep ${Date.now()}`).then((id) => {
-            cy.request("POST", "/api/payments/pledges", payment(id, "CASH", 45));
-
-            closeFromEditor(id);
-
-            cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
-            cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 1);
+                cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
+                cy.request(`/api/deposits/${id}/payments`).its("body").should("have.length", 2);
+            });
         });
     });
 });
@@ -319,12 +311,10 @@ describe("Deposit search: deleting deposits", { defaultCommandTimeout: 30000 }, 
         create("a").then((a) => {
             create("b").then((b) => {
                 cy.visit("/finance/deposit/search?fyid=0");
-                // Once DataTables initialises, the table pages in ID order
-                // and the two new deposits (the highest IDs, of 22) sit on
-                // the last page. Filter the table by their unique comment,
-                // as a treasurer finding them would.
-                cy.get("#depositsTable_wrapper").should("exist");
-                cy.get("#depositsTable_wrapper input[type='search']").type(tag);
+                // The search page has no table search box (filters live in
+                // the collapsible form), so show every row before picking
+                // the two new deposits by ID.
+                cy.get("#depositsTable_wrapper .dt-length select").select("-1");
                 cy.get(`#depositsTable .row-select[data-deposit-id="${a}"]`).check({ force: true });
                 cy.get(`#depositsTable .row-select[data-deposit-id="${b}"]`).check({ force: true });
                 cy.get("#btnDeleteSelected").should("not.be.disabled").click();

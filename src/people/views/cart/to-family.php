@@ -259,7 +259,7 @@ $rootPath       = SystemURLs::getRootPath();
                                    value="<?= InputUtils::escapeAttribute($formValues['City'] ?? '') ?>">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="Zip" class="form-label"><?= gettext('Zip') ?></label>
+                            <label for="Zip" class="form-label"><?= gettext('ZIP Code') ?></label>
                             <input type="text" id="Zip" name="Zip" class="form-control"
                                    maxlength="10"
                                    value="<?= InputUtils::escapeAttribute($formValues['Zip'] ?? '') ?>">
@@ -330,7 +330,7 @@ $rootPath       = SystemURLs::getRootPath();
 <?php endif; ?>
 </div><!-- /container-xl -->
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/CartToFamily.js') ?>"></script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 (function () {

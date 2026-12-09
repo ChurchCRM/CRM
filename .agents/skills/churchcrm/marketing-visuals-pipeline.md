@@ -25,6 +25,8 @@ The pipeline uses Playwright's bundled Chromium (`npm run marketing:install`). S
 
 `marketing:manifest` merges the per-capture JSON sidecars under `playwright/artifacts/metadata/` into `playwright/artifacts/manifest.json`: one object per capture, grouped by workflow with devices together, carrying name, device, kind, relative path, file existence and size, purpose text, viewport and commit. The website screenshot gallery reads it. `marketing:check` is the correctness gate. `playwright/artifacts/` is gitignored: manifest, screenshots and videos are generated, never committed.
 
+The spec is the single source of truth for capture metadata (title, category, `usedIn`, locales). The per-capture sidecars under `playwright/artifacts/metadata/` and the generated `manifest.json` are rewritten on every run — never hand-edit them; hand edits are silently overwritten. To change metadata, edit the options in the spec's `captureScreen()`/`defineCapture()` call. A spec change reaches the published manifest only on the next capture publish (Publish visuals replaces `ChurchCRM/visuals` with a single orphan commit), so a stale value on the CDN usually means "not yet republished", not "overwritten" — e.g. the Nov 26, 2026 video-category fix (commit `f200389d`) landed ~2.5h after that day's publish and only shows live after the next one.
+
 ### How visuals reach the website
 
 `Marketing: capture screenshots & videos` (`marketing-capture-assets.yml`) is one run with back-to-back jobs: English first (it also records the videos), the other seven locales after it, a merge and check, and on `master` a last job that starts `Publish visuals` in `ChurchCRM/visuals`. The artifact is `marketing-visuals-<run id>` (30 day retention). `Publish visuals` downloads it and replaces the repo with that set (one release, one orphan commit), served at https://cdn.churchcrm.io/. Images live at `https://cdn.churchcrm.io/<relativePath from manifest.json>` next to `manifest.json` (with a `release` field) and `release.json`. churchcrm.io and docs.churchcrm.io read from there. It opens no PR.
@@ -49,11 +51,11 @@ No gate, checklist or CI job requires a new capture. Breaking an existing one is
 When a capture passes the value test, its spec ships in the same PR as the UI change. Images serve your own check and stay uncommitted.
 
 1. Make a `git worktree` at the PR commit, symlink `node_modules`, then run `composer:install`, `build:webpack`, `build:signatures`
-2. Start the pipeline's own stack: `export COMPOSE_PROJECT_NAME=crm-pw-capture MAILSERVER_PORT=1026 MAILSERVER_GUI_PORT=8026`, then `npm run docker:ci:new-system:start`. The web server and database use ports 8081 and 3308; Mailpit binds `MAILSERVER_PORT` / `MAILSERVER_GUI_PORT`, which default to the dev stack's 1025 / 8025, so set them. The captures read Mailpit at `MAILSERVER_GUI_PORT` (or `CHURCHCRM_MAILPIT_URL`), so run them in the same shell. The start removes `src/Include/Config.php`, so it runs in the worktree and never in the main checkout
+2. Get a yes, stop the main stack (`docker compose -p docker stop`, see "Local Docker stack" in `git-workflow.md`), then start the pipeline's stack: `export COMPOSE_PROJECT_NAME=crm-pw-capture MAILSERVER_PORT=1026 MAILSERVER_GUI_PORT=8026`, then `npm run docker:ci:new-system:start`. The web server and database use ports 8081 and 3308; Mailpit binds `MAILSERVER_PORT` / `MAILSERVER_GUI_PORT`, which default to the dev stack's 1025 / 8025, so set them. The captures read Mailpit at `MAILSERVER_GUI_PORT` (or `CHURCHCRM_MAILPIT_URL`), so run them in the same shell. The start removes `src/Include/Config.php`, so it runs in the worktree and never in the main checkout
 3. First run: `BROWSER_CHANNEL=chrome CHURCHCRM_LOCALE=en npm run marketing:screenshots -- --grep "<capture-name>"`. After a UI tweak, re-run only the capture on the seeded instance: `-- --project=screenshots --no-deps --grep "<capture-name>"`
 4. Open the desktop, tablet and mobile PNGs, fix anything cramped, re-run
 5. Commit the spec only
-6. Tear down: `COMPOSE_PROJECT_NAME=crm-pw-capture npm run docker:ci:new-system:down`
+6. Tear down, even after a failure: `COMPOSE_PROJECT_NAME=crm-pw-capture npm run docker:ci:new-system:down`, then `docker compose -p docker start` and remove the worktree
 
 ### Choosing capture locales
 
@@ -72,7 +74,7 @@ rather than expect every capture in every locale.
 
 ### Marking used captures
 
-`docs.churchcrm.io` and `ChurchCRM.io` link captures by name (`cdn.churchcrm.io/screenshots/<locale>/<device>/<name>.png`, the website's `cdn-shot` partial, and its setup videos). A capture a page links sets `usedIn: ['docs']`, `['website']` or both in its `captureScreen()` call, in the same PR as the link. `usedIn` reaches the generated manifest. `npm run lint` fails when a capture that is marked on `origin/master` is removed or renamed. To retire one, change the links, clear its `usedIn` in a merged PR, then delete it. The website gallery lists every manifest entry, so unmarked captures can still appear there; `usedIn` records the links a page hard-codes.
+`docs.churchcrm.io` and `ChurchCRM.io` link captures by name (`cdn.churchcrm.io/screenshots/<locale>/<device>/<name>.png`, the website's `cdn-shot` partial, and its setup videos). A capture a page links sets `usedIn: ['docs']`, `['website']` or both in its `captureScreen()` call, in the same PR as the link. `usedIn` reaches the generated manifest. `npm run lint` fails when a capture that is marked on `origin/master` is removed or renamed. To retire one, change the links, clear its `usedIn` in a merged PR, then delete it. `install-churchcrm`, `setup-church-info`, and `demo-data-import` are the exception: they are replaced by `setup-demo-dashboards`. The website gallery filters on `usedIn`: it lists captures marked `['website']` or both (`['docs', 'website']`) and hides docs-only captures. Every capture should carry a definite `usedIn` value — an empty `usedIn` is unclassified residue, not a gallery listing decision.
 
 ### Fixing a failed capture
 
@@ -81,7 +83,7 @@ A broken locator fails the same test in every locale, and serial specs skip the 
 - Run the capture workflow on `master` only. Do not dispatch it on a branch, and do not start a second run while one is queued.
 - A run's log downloads only after the run finishes. While it runs, read the `marketing-failure-<locale>-<run id>` artifact (kept 14 days): each failed test has `error-context.md` and `test-failed-*.png`. Open the screenshot first; a page that renders correctly means the locator is stale.
 - Locators must not use English text. Captures run in 8 locales and FullCalendar translates its aria-labels. Videos run in `en` only.
-- Verify locally before another CI run, in a worktree on its own compose project (see "Adding a capture in a feature PR"). Start the stack once, then run only the failed tests with `npx playwright test --config=playwright/playwright.config.ts --project=screenshots --no-deps --grep "<name>|<name>"`, and run a second locale through the `locale-set` project. Repeat until they pass.
+- Verify locally before another CI run, in a worktree, following "Adding a capture in a feature PR". Start the stack once, then run only the failed tests with `npx playwright test --config=playwright/playwright.config.ts --project=screenshots --no-deps --grep "<name>|<name>"`, and run a second locale through the `locale-set` project. Repeat until they pass.
 - Reset the database between runs. The volunteer fixture leaves users behind, so a locale set in one run shows up in the next (an English-only video failed on Portuguese text). `scripts/marketing/capture-all-locales.sh <locales>` tears the stack down and reinstalls, so use it for the final check, English first. macOS has no `timeout`.
 - The full run (`capture-all-locales.sh en pt`, about 15 minutes) must pass `marketing:check` before the fix goes up.
 
@@ -89,7 +91,7 @@ A broken locator fails the same test in every locale, and serial specs skip the 
 
 Three Playwright projects run in this order (`playwright/playwright.config.ts`):
 
-1. `setup` (`playwright/setup/bootstrap.setup.ts`) drives the setup wizard, forced admin password change, church info and demo data import as recorded tests (`install-churchcrm`, `setup-church-info`, `demo-data-import`), then saves a Playwright `storageState`
+1. `setup` (`playwright/setup/bootstrap.setup.ts`) drives one recorded video (`setup-demo-dashboards`): the setup wizard, forced admin password change, church info, demo data import, and the populated module dashboards. It then saves a Playwright `storageState`
 2. `recordings` (`playwright/videos/*.video.ts`) holds click-through videos
 3. `screenshots` (`playwright/workflows/*.spec.ts`): each test captures desktop 1440x900, tablet 1024x768 and mobile 430x932 in one page load (`VIEWPORTS` in `playwright/support/capture.ts`)
 

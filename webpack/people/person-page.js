@@ -3,7 +3,7 @@
  * giving summary, Mailchimp tab, photo upload and the Apple Maps directions option.
  * PHP hands over window.CRM.personView = { id, name, active, famId, canEdit, photoWidth, photoHeight }.
  */
-import { confirmAction, promptAction } from "../common/confirm-action";
+import { alertAction, confirmAction, promptAction } from "../common/confirm-action";
 import { initPropertyPopup } from "./property-popup";
 
 const reload = () => window.location.reload();
@@ -16,14 +16,16 @@ function initToolbar(page) {
   }
 
   document.getElementById("activateDeactivatePerson")?.addEventListener("click", () => {
-    const title = page.active ? i18next.t("Confirm Deactivation") : i18next.t("Confirm Activation");
+    const title = page.active ? i18next.t("Set Inactive") : i18next.t("Set Active");
     const prompt = page.active
-      ? i18next.t("Please confirm deactivation of person")
-      : i18next.t("Please confirm activation of person");
+      ? i18next.t("Please confirm setting this person inactive")
+      : i18next.t("Please confirm setting this person active");
     const message = `<p class="text-danger">${prompt}: ${window.CRM.escapeHtml(page.name)}</p>`;
     confirmAction(title, message, () => {
       window.CRM.APIRequest({ method: "POST", path: `person/${page.id}/activate/${!page.active}` }).then((data) => {
-        if (data.success) reload();
+        if (!data.success) return;
+        if (!data.message) return reload();
+        alertAction(i18next.t("Family status changed"), window.CRM.escapeHtml(data.message), { onClose: reload });
       });
     });
   });
@@ -77,44 +79,6 @@ function initProperties(page) {
       });
     });
   });
-}
-
-function initGivingSummary(page) {
-  if (!document.getElementById("giving-history-card") || page.famId <= 0) return;
-  const show = (id) => document.getElementById(id)?.classList.remove("d-none");
-  const hide = (id) => document.getElementById(id)?.classList.add("d-none");
-  const showEmpty = () => {
-    hide("giving-history-loading");
-    show("giving-history-empty");
-  };
-
-  window.CRM.APIRequest({ path: `payments/family/${page.famId}/list` })
-    .then((resp) => {
-      const rows = (resp?.data ?? []).filter((row) => row.PledgeOrPayment === "Payment");
-      if (!rows.length) return showEmpty();
-
-      const currentFY = window.CRM.currentFY || "";
-      const ytdTotal = rows
-        .filter((row) => currentFY && row.FormattedFY === currentFY)
-        .reduce((sum, row) => sum + (parseFloat(row.Amount) || 0), 0);
-      const last = rows.reduce((a, b) => (b.Date > a.Date ? b : a));
-      const money = (amount) => window.CRM.currency.format(amount);
-
-      document.getElementById("person-giving-ytd").textContent = money(ytdTotal);
-      if (ytdTotal > 0) {
-        const badge = document.getElementById("person-ytd-total-badge");
-        badge.textContent = `${i18next.t("YTD")} ${money(ytdTotal)}`;
-        badge.classList.remove("d-none");
-      }
-      const amount = money(parseFloat(last.Amount));
-      document.getElementById("person-last-gift").textContent = last.Fund
-        ? `${amount} (${last.Fund}) — ${last.Date || ""}`
-        : `${amount} — ${last.Date || ""}`;
-
-      hide("giving-history-loading");
-      show("giving-history-content");
-    })
-    .catch(showEmpty);
 }
 
 function initMailchimp(page) {
@@ -194,7 +158,6 @@ export function initPersonPage() {
   if (!page) return;
   initToolbar(page);
   initProperties(page);
-  initGivingSummary(page);
   initMailchimp(page);
   initPhoto(page);
   initAppleMapsOption();

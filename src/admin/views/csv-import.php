@@ -1,14 +1,19 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\InputUtils;
 
+$rosterImport ??= false;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
+<?php if (!$rosterImport): ?>
 <!-- How It Works -->
 <div class="card mb-3">
     <div class="card-header">
-        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the CSV Import Works') ?></h3>
+        <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('How the People Import Works') ?></h3>
     </div>
     <div class="card-body">
         <div class="row g-3">
@@ -55,6 +60,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Step 1: Upload Card -->
 <div class="card border-top border-warning border-3" id="upload-card">
@@ -62,7 +68,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <h3 class="card-title"><i class="fa-solid fa-upload me-2"></i><?= gettext('Step 1 — Upload CSV File') ?></h3>
     </div>
     <div class="card-body">
-        <form id="csv-import-form" enctype="multipart/form-data">
+        <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>">
+            <?php if ($rosterImport): ?>
+                <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
+            <?php else: ?>
+                <?php
+                $importSource = ImportSourceProfiles::GENERIC;
+                require __DIR__ . '/import-source-select.php';
+                ?>
+            <?php endif; ?>
             <div class="mb-3 mb-3">
                 <div id="dropzone" class="dropzone-area text-center p-5 rounded">
                     <input type="file" name="csvFile" id="csvFile" class="d-none" accept=".csv">
@@ -106,17 +120,26 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title"><i class="fa-solid fa-circle-check me-2"></i><?= gettext('Import Complete') ?></h3>
     </div>
+    <?php if (!$rosterImport): ?>
     <div class="card-body">
-        <div class="row text-center">
-            <div class="col-4">
+        <div class="row row-cols-2 row-cols-md-4 g-2 text-center">
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
-                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('People') ?></h3>
+                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('Added') ?></h3>
                         <div class="h2 m-0 text-success" id="summary-imported">0</div>
                     </div>
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col">
+                <div class="card-sm">
+                    <div class="card-body">
+                        <h3 class="card-title"><i class="fa-solid fa-person me-2 text-success"></i><?= gettext('Updated') ?></h3>
+                        <div class="h2 m-0 text-success" id="summary-updated">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
                         <h3 class="card-title"><i class="fa-solid fa-house-user me-2 text-primary"></i><?= gettext('Families') ?></h3>
@@ -124,7 +147,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                 </div>
             </div>
-            <div class="col-4">
+            <div class="col">
                 <div class="card-sm">
                     <div class="card-body">
                         <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation me-2 text-warning"></i><?= gettext('Skipped') ?></h3>
@@ -134,10 +157,63 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
+    <?php if (!$rosterImport): ?>
+    <div class="card-body d-none" id="duplicate-summary">
+        <dl class="row mb-0">
+            <dt class="col-sm-8"><?= gettext('Duplicates Found') ?></dt>
+            <dd class="col-sm-4" id="summary-duplicates-found"></dd>
+            <dt class="col-sm-8"><?= gettext('Used Existing Record') ?></dt>
+            <dd class="col-sm-4" id="summary-duplicates-existing"></dd>
+            <dt class="col-sm-8"><?= gettext('Kept Both') ?></dt>
+            <dd class="col-sm-4" id="summary-duplicates-kept"></dd>
+        </dl>
+    </div>
+    <?php endif; ?>
+    <div class="card-body d-none" id="group-summary">
+        <dl class="row mb-0">
+            <dt class="col-sm-8"><?= gettext('Memberships Added') ?></dt>
+            <dd class="col-sm-4" id="summary-memberships-added"></dd>
+            <dt class="col-sm-8"><?= gettext('Existing Memberships Skipped') ?></dt>
+            <dd class="col-sm-4" id="summary-memberships-skipped"></dd>
+            <dt class="col-sm-8"><?= gettext('Groups Created') ?></dt>
+            <dd class="col-sm-4" id="summary-groups-created"></dd>
+            <dt class="col-sm-8"><?= gettext('Rows with Unresolved Groups') ?></dt>
+            <dd class="col-sm-4" id="summary-unresolved-groups"></dd>
+            <?php if ($rosterImport): ?>
+                <dt class="col-sm-8"><?= gettext('Rows with Unmatched People') ?></dt>
+                <dd class="col-sm-4" id="summary-unmatched-people"></dd>
+            <?php endif; ?>
+        </dl>
+        <div id="summary-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
     <div class="card-footer">
+        <?php if ($rosterImport): ?>
+        <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-success">
+            <i class="fa-solid fa-people-group me-2"></i><?= gettext('View Groups') ?>
+        </a>
+        <?php else: ?>
         <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="btn btn-success">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View People') ?>
         </a>
+        <?php endif; ?>
         <button class="btn btn-outline-secondary ms-2" id="restart-import-summary">
             <i class="fa-solid fa-rotate-left me-2"></i><?= gettext('Import Another File') ?>
         </button>
@@ -147,9 +223,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <!-- Step 2: Column Mapping -->
 <div class="card d-none" id="mapping-card">
     <div class="card-header d-flex align-items-center">
-        <h3 class="card-title"><i class="fa-solid fa-table-columns me-2"></i><?= gettext('Step 2 — Map Columns') ?></h3>
+        <h3 class="card-title"><i class="fa-solid fa-table-columns me-2"></i><?= $rosterImport ? gettext('Step 2 — Map Columns') : gettext('Check the Column Matches') ?></h3>
     </div>
     <div class="card-body">
+        <?php if (!$rosterImport): ?>
+            <p><strong id="people-import-source-name"></strong></p>
+            <p><?= gettext('Check where each column will go in ChurchCRM. You can change any match for this import.') ?></p>
+        <?php endif; ?>
         <p class="mb-3">
             <span class="badge bg-green-lt text-green me-2"><i class="fa-solid fa-check me-1"></i><?= gettext('Auto-mapped') ?></span><?= gettext('Column was automatically matched to a ChurchCRM field.') ?>
             <span class="badge bg-warning text-dark ms-3 me-2"><i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Unmapped') ?></span><?= gettext('No match found — select a field or leave as Ignore.') ?>
@@ -167,15 +247,148 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody id="mapping-tbody"></tbody>
             </table>
         </div>
+        <div class="mt-3 d-none" id="group-mapping">
+            <label class="form-label" for="import-group-type"><?= gettext('Group Type for New Groups') ?></label>
+            <select class="form-select" id="import-group-type">
+                <option value=""><?= gettext('Select a Group Type') ?></option>
+            </select>
+            <?php if ($rosterImport): ?>
+                <p class="form-text mb-0"><?= gettext('Map the group and person columns. ChurchCRM checks External Person ID first, then the exact first and last name.') ?></p>
+                <p class="form-text mb-0"><?= gettext('Each group uses its default role when the role is blank or missing from its role list.') ?></p>
+            <?php else: ?>
+                <p class="form-text mb-0"><?= gettext('Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list.') ?></p>
+                <p class="form-text mb-0"><?= gettext('Use External Person IDs to distinguish people who share a name. The preview shows which people will be reused and which rows will be skipped because the match is ambiguous.') ?></p>
+            <?php endif; ?>
+        </div>
     </div>
     <div class="card-footer">
         <input type="hidden" id="mapping-token">
         <button class="btn btn-primary" id="execute-import">
             <i class="fa-solid fa-file-import me-2"></i><?= gettext('Import Data') ?>
         </button>
+        <button class="btn btn-primary d-none" id="preview-import"><?= $rosterImport ? gettext('Match People') : gettext('Preview import') ?></button>
         <button class="btn btn-outline-secondary ms-2" id="restart-import">
             <i class="fa-solid fa-rotate-left me-2"></i><?= gettext('Start Over') ?>
         </button>
+    </div>
+</div>
+
+<?php if ($rosterImport): ?>
+<div class="card d-none" id="roster-match-card">
+    <div class="card-header">
+        <h3 class="card-title"><?= gettext('Resolve Unmatched People') ?></h3>
+    </div>
+    <div class="card-body">
+        <p><?= gettext('Choose an existing person for each row you want to include. Leave a selection blank to skip that row.') ?></p>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= gettext('CSV Row') ?></th>
+                        <th scope="col"><?= gettext('Person Match Value') ?></th>
+                        <th scope="col"><?= gettext('Group') ?></th>
+                        <th scope="col"><?= gettext('Person') ?></th>
+                    </tr>
+                </thead>
+                <tbody id="roster-match-rows"></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" id="preview-resolved-roster"><?= gettext('Preview import') ?></button>
+        <button class="btn btn-outline-secondary edit-import-mapping"><?= gettext('Back to Mapping') ?></button>
+    </div>
+</div>
+<?php endif; ?>
+
+<div class="card d-none" id="group-preview-card">
+    <div class="card-header">
+        <h3 class="card-title"><?= gettext('Preview import') ?></h3>
+    </div>
+    <div class="card-body">
+        <?php if ($rosterImport): ?>
+        <p id="preview-unmatched-people" class="d-none"></p>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= gettext('Group') ?></th>
+                        <th scope="col"><?= gettext('Status') ?></th>
+                        <th scope="col"><?= gettext('Memberships to Add') ?></th>
+                        <th scope="col"><?= gettext('Existing Memberships Skipped') ?></th>
+                    </tr>
+                </thead>
+                <tbody id="preview-roster-groups"></tbody>
+            </table>
+        </div>
+        <?php else: ?>
+        <div id="duplicate-review" class="d-none mb-3">
+            <h4 id="duplicate-review-title" tabindex="-1"><?= gettext('Likely Duplicates') ?></h4>
+            <p><?= gettext('These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.') ?></p>
+            <p><?= gettext('For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.') ?></p>
+            <button type="button" class="btn btn-outline-primary mb-3" id="accept-duplicate-recommendations"><?= gettext('Accept All Recommendations') ?></button>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Matched Person') ?></th>
+                            <th scope="col"><?= gettext('Action') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="duplicate-review-rows"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="preview-new-groups" class="d-none">
+            <h4><?= gettext('Groups to Create') ?></h4>
+            <ul id="preview-group-names"></ul>
+        </div>
+        <p id="preview-existing-groups" class="d-none"><?= gettext('This import will create no groups.') ?></p>
+        <div id="preview-people-review" class="d-none mb-3">
+            <h4><?= gettext('Review Person Matches') ?></h4>
+            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import ambiguous rows, add unique External Person IDs to the CSV and upload it again.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Matched Person') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-people-review-rows"></tbody>
+                </table>
+            </div>
+        </div>
+        <?php endif; ?>
+        <p class="d-none mb-0" id="preview-unresolved-groups"></p>
+        <div id="preview-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" id="execute-group-import"><?= gettext('Import Data') ?></button>
+        <?php if ($rosterImport): ?>
+            <button class="btn btn-outline-secondary d-none" id="edit-roster-matches"><?= gettext('Back to People Matching') ?></button>
+        <?php endif; ?>
+        <button class="btn btn-outline-secondary edit-import-mapping" id="edit-import-mapping"><?= gettext('Back to Mapping') ?></button>
     </div>
 </div>
 

@@ -1,11 +1,31 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { gates, injections, orphanedCaptureIds } = require('../../scripts/lint/validate-pr-gates');
+const { gates, injections, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange } = require('../../scripts/lint/validate-pr-gates');
 
 test('fails a schema change without an upgrade script and upgrade.json', () => {
     assert.equal(gates(['orm/schema.xml']).fail.length, 1);
     assert.equal(gates(['src/mysql/install/Install.sql', 'src/mysql/upgrade/7.9.0.sql']).fail.length, 1);
     assert.equal(gates(['orm/schema.xml', 'src/mysql/upgrade/7.9.0.sql', 'src/mysql/upgrade.json']).fail.length, 0);
+});
+
+test('treats a schema.xml change to Propel-only attributes as no schema change', () => {
+    const col = (attrs) => `        <column name="usr_IsOwner" phpName="IsOwner"${attrs} type="BOOLEAN" required="true"/>`;
+    assert.equal(propelOnlyChange(['--- a/orm/schema.xml', '+++ b/orm/schema.xml', `-${col('')}`, `+${col(' lazyLoad="true"')}`]), true);
+    assert.equal(propelOnlyChange([`-${col('')}`, `+${col('').replace('BOOLEAN', 'INTEGER')}`]), false);
+    assert.equal(propelOnlyChange([`+${col('')}`]), false);
+    assert.equal(propelOnlyChange([]), false);
+});
+
+test('treats new values in existing Install.sql seed rows as no schema change', () => {
+    const row = (name, end = ';') => `  (1, 'true', '${name}', 'Operating budget', 1)${end}`;
+    const diff = (removed, added) => ['--- a/src/mysql/install/Install.sql', '+++ b/src/mysql/install/Install.sql', ...removed.map((l) => `-${l}`), ...added.map((l) => `+${l}`)];
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund')])), true);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund'), "  (2, 'true', 'Missions', '', 2);"])), false);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund').replace('(1,', '(2,')])), false);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund', ',')])), false);
+    assert.equal(seedValuesOnlyChange(diff(['  `fun_Name` varchar(30) default NULL,'], ['  `fun_Name` varchar(50) default NULL,'])), false);
+    assert.equal(seedValuesOnlyChange(diff([], [row('General Fund')])), false);
+    assert.equal(seedValuesOnlyChange([]), false);
 });
 
 test('accepts a schema change whose upgrade script upgrade.json already lists', () => {

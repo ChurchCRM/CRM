@@ -1,0 +1,269 @@
+describe("Admin API group membership imports", () => {
+    const surname = `ImportPlan${Date.now()}`;
+    const study = `${surname} Study`;
+    const kitchen = `${surname} Kitchen`;
+    const sunday = `${surname} Class`;
+    const ministries = "/api/ministries/ministries";
+    let classId;
+    let ministryId;
+    const refusedGroup = `${surname} Ambiguous`;
+    const secondRefusedGroup = `${surname} Also Ambiguous`;
+    const taylorId = `${surname}-003`;
+
+    function upload(mode, token, csv) {
+        const boundary = "ChurchCRMGroupImportBoundary";
+        return cy.request({
+            method: "POST",
+            url: `/admin/api/import/${mode}/upload`,
+            headers: {
+                "X-CSRF-Token": token,
+                "Content-Type": `multipart/form-data; boundary=${boundary}`,
+            },
+            body: [
+                `--${boundary}`,
+                'Content-Disposition: form-data; name="csvFile"; filename="group-import.csv"',
+                "Content-Type: text/csv",
+                "",
+                csv,
+                `--${boundary}--`,
+                "",
+            ].join("\r\n"),
+        }).then(({ status, body }) => {
+            expect(status).to.eq(200);
+            expect(body.token).to.match(/^[a-f0-9]{32}$/);
+            expect(body.headers).to.include("Group");
+            expect(body.mappings.Group).to.eq("Group");
+            expect(body.groupTypes).to.have.property("4", "Sunday School Class");
+            return body.token;
+        });
+    }
+
+    function post(path, csrf, body, expectedStatus = 200) {
+        return cy.request({
+            method: "POST",
+            url: `/admin/api/import/${path}`,
+            headers: { "X-CSRF-Token": csrf },
+            body,
+            failOnStatusCode: false,
+        }).then((response) => {
+            expect(response.status).to.eq(expectedStatus);
+            return response.body;
+        });
+    }
+
+    after(() => {
+        cy.then(() => {
+            if (ministryId) {
+                cy.makePrivateAdminAPICall("POST", `${ministries}/${ministryId}`, { active: false }, 200);
+                cy.makePrivateAdminAPICall("DELETE", `${ministries}/${ministryId}`, null, 200);
+            }
+            if (classId) {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${classId}`, null, 200);
+            }
+        });
+        cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
+            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup].includes(Name)).forEach(({ Id }) => {
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
+            });
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
+            cy.cleanupPeople(body.map(({ objid }) => objid));
+        });
+    });
+
+    it("skips Teacher rows of a volunteer-linked class and imports the Student rows", () => {
+        const names = { ministryName: `${surname} Children`, teamName: "Faith City" };
+        const linked = `${surname} Linked`;
+        const header = "FirstName,LastName,ExternalPersonID,Group,GroupRole";
+        const csvRows = [
+            `Sam,${surname},${surname}-S,${linked},Student`,
+            `Tess,${surname},${surname}-T,${linked},Teacher`,
+        ];
+        const blocked = { line: 3, name: `Tess ${surname}`, group: linked, ...names };
+
+        cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: linked, isSundaySchool: true }, 200).then(({ body }) => {
+            classId = body.Id;
+        });
+        cy.makePrivateAdminAPICall("POST", ministries, { name: names.ministryName, sundaySchool: true }, 201).then(({ body }) => {
+            ministryId = body.ministry.id;
+            cy.makePrivateAdminAPICall("POST", `${ministries}/${ministryId}/teams`, { name: names.teamName }, 201).then((team) => {
+                cy.makePrivateAdminAPICall("POST", `/api/ministries/teams/${team.body.team.id}`, { classGroupId: classId }, 200);
+            });
+        });
+
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const mapping = { FirstName: "FirstName", LastName: "LastName", ExternalPersonID: "ExternalPersonID", Group: "Group", GroupRole: "GroupRole" };
+            upload("csv", csrf, [header, ...csvRows].join("\n")).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request).its("blockedTeachers").should("deep.eq", [blocked]);
+                post("csv/execute", csrf, request).should("deep.include", {
+                    imported: 2, membershipsAdded: 1, membershipsSkipped: 0, blockedTeachers: [blocked],
+                });
+            });
+
+            const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Student\n${linked},${surname}-T,Teacher`;
+            upload("roster", csrf, roster).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person", GroupRole: "GroupRole" } };
+                post("roster/preview", csrf, request).should((body) => {
+                    expect(body.blockedTeachers).to.deep.eq([blocked]);
+                    expect(body.groups[0]).to.include({ membershipsAdded: 0, membershipsSkipped: 1 });
+                });
+                post("roster/execute", csrf, request).should("deep.include", {
+                    membershipsAdded: 0, membershipsSkipped: 1, blockedTeachers: [blocked],
+                });
+            });
+
+            cy.then(() => {
+                cy.request(`/api/groups/${classId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                    expect(members.map(({ Person }) => Person.FirstName)).to.deep.eq(["Sam"]);
+                });
+            });
+        });
+    });
+
+    it("previews the same matches it commits and uses only explicitly mapped columns", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const peopleMapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
+            const peopleCsv = [
+                "FirstName,LastName,ExternalPersonID,Group",
+                `Jordan,${surname},${surname}-001,`,
+                `Jordan,${surname},${surname}-002,`,
+                `Jordan,${surname},,${refusedGroup}`,
+                `Taylor,${surname},${taylorId},`,
+                `Casey,${surname},,${study}`,
+                `Jordan,${surname},${surname}-001,${study}`,
+            ].join("\n");
+            upload("csv", csrf, peopleCsv).then((token) => {
+                const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
+                post("csv/execute", csrf, request, 400).its("success").should("eq", false);
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [study],
+                    unresolved: [4],
+                    reusedPeople: [{
+                        line: 7, name: `Jordan ${surname}`, matchedName: `Jordan ${surname}`, personId: null, matchedLine: 2,
+                    }],
+                    ambiguousPeople: [{ line: 4, name: `Jordan ${surname}` }],
+                    blockedTeachers: [],
+                });
+                post("csv/execute", csrf, request).should("deep.include", {
+                    imported: 4, updated: 0, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
+                });
+            });
+
+            upload("csv", csrf, peopleCsv.replace("Taylor,", "TaylorUpdated,")).then((token) => {
+                const request = { token, mapping: { ...peopleMapping, ExternalPersonID: "ExternalPersonID" }, groupType: 3 };
+                post("csv/preview-groups", csrf, request).then((preview) => {
+                    expect(preview).to.deep.include({ newGroups: [], unresolved: [4] });
+                    expect(preview.duplicates.map(({ line }) => line)).to.deep.eq([2, 3, 5, 7]);
+                    const duplicateDecisions = Object.fromEntries(
+                        preview.duplicates.map(({ line, candidates }) => [line, candidates[0].id]),
+                    );
+                    post("csv/execute", csrf, { ...request, duplicateDecisions }).should("deep.include", {
+                        imported: 0, updated: 3, families: 0, groupsCreated: 0, membershipsAdded: 0, membershipsSkipped: 2, unresolvedGroupRows: 1,
+                    });
+                });
+            });
+
+            upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
+                const request = { token, mapping: peopleMapping, groupType: 3 };
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], blockedTeachers: [],
+                });
+                post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
+            });
+
+            const rosterCsv = `Group,Person,\n${sunday},${taylorId},Teacher\n${sunday},No matching person,Teacher`;
+            upload("roster", csrf, rosterCsv).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 4 };
+                post("roster/preview", csrf, request).should("deep.eq", {
+                    groups: [{ name: sunday, id: null, membershipsAdded: 1, membershipsSkipped: 0 }],
+                    newGroups: [sunday],
+                    unresolved: [],
+                    unmatched: [{ line: 3, person: "No matching person", group: sunday }],
+                    blockedTeachers: [],
+                });
+                post("roster/execute", csrf, request, 400).its("success").should("eq", false);
+                post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
+                post("roster/execute", csrf, request).should("deep.eq", {
+                    groupsCreated: 1, membershipsAdded: 1, membershipsSkipped: 0, unresolvedGroupRows: 0,
+                    unmatchedPeopleRows: [3], blockedTeachers: [],
+                });
+            });
+
+            upload("roster", csrf, rosterCsv).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 4, reviewUnmatched: true };
+                post("roster/preview", csrf, request).its("groups.0.membershipsSkipped").should("eq", 1);
+                cy.request("/api/groups/").its("body").then((groups) => {
+                    const { Id } = groups.find(({ Name }) => Name === sunday);
+                    cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs.0.PersonId").then((personId) => {
+                        cy.request({
+                            method: "DELETE",
+                            url: `/api/groups/${Id}/removeperson/${personId}`,
+                            headers: { "X-CSRF-Token": csrf },
+                        }).its("status").should("eq", 200);
+                    });
+                });
+                post("roster/execute", csrf, request, 400).its("success").should("eq", false);
+                post("roster/preview", csrf, request).its("groups.0.membershipsAdded").should("eq", 1);
+                post("roster/execute", csrf, request).its("membershipsAdded").should("eq", 1);
+            });
+
+            cy.request("/api/groups/").its("body").then((groups) => {
+                expect(groups.some(({ Name }) => Name === refusedGroup)).to.eq(false);
+                for (const [name, expected] of [[study, [["Casey", 1], ["Jordan", 1]]], [kitchen, [["Robin", 1]]], [sunday, [["TaylorUpdated", 2]]]]) {
+                    const { Id } = groups.find(({ Name }) => Name === name);
+                    cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
+                        expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
+                    });
+                }
+            });
+        });
+    });
+
+    it("skips both same-name group rows without IDs and imports a blank Group row as a new person", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const mapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
+            const header = "FirstName,LastName,Group";
+            upload("csv", csrf, `${header}\nAna,${surname},`).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request).its("reusedPeople").should("deep.eq", []);
+                post("csv/execute", csrf, request).its("imported").should("eq", 1);
+            });
+
+            const csv = [
+                header,
+                `John,${surname},${refusedGroup}`,
+                `JOHN,${surname},${secondRefusedGroup}`,
+                `Ana,${surname},`,
+                `Ana,${surname},${refusedGroup}`,
+            ].join("\n");
+            upload("csv", csrf, csv).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request).should("deep.eq", {
+                    newGroups: [],
+                    unresolved: [2, 3, 5],
+                    blockedTeachers: [],
+                    reusedPeople: [],
+                    ambiguousPeople: [
+                        { line: 2, name: `John ${surname}` },
+                        { line: 3, name: `JOHN ${surname}` },
+                        { line: 5, name: `Ana ${surname}` },
+                    ],
+                });
+                post("csv/execute", csrf, request).should("deep.include", {
+                    imported: 1, skipped: 3, groupsCreated: 0, membershipsAdded: 0, unresolvedGroupRows: 3,
+                });
+                cy.request(`/api/persons/search/${surname}`).its("body").should((people) => {
+                    expect(people.filter(({ text }) => text.includes("Ana"))).to.have.length(2);
+                    expect(people.some(({ text }) => /john/i.test(text))).to.eq(false);
+                });
+                cy.request("/api/groups/").its("body").should((groups) => {
+                    expect(groups.some(({ Name }) => [refusedGroup, secondRefusedGroup].includes(Name))).to.eq(false);
+                });
+            });
+        });
+    });
+});

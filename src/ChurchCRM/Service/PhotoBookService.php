@@ -5,10 +5,10 @@ namespace ChurchCRM\Service;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
+use ChurchCRM\Utils\MiscUtils;
 
 /**
  * Photo book: for each group, its members with their photos. A Sunday School class lists its
@@ -41,8 +41,9 @@ class PhotoBookService
                     ->filterByRoleId($role->getOptionId())
                     ->joinWithPerson()
                     ->usePersonQuery()
+                        ->filterByActive()
                         ->orderByLastName()
-                        ->orderByFirstName()
+                    ->orderByFirstName()
                     ->endUse()
                     ->find();
 
@@ -154,12 +155,7 @@ class PhotoBookService
         if (empty($person->getBirthMonth()) || empty($person->getBirthDay())) {
             return '';
         }
-        $date = new \DateTimeImmutable(sprintf('2000-%02d-%02d', (int) $person->getBirthMonth(), (int) $person->getBirthDay()));
-        if (!class_exists(\IntlDateFormatter::class)) {
-            return $date->format('M j');
-        }
-
-        return (string) \IntlDateFormatter::formatObject($date, 'MMM d', Bootstrapper::getCurrentLocale()->getLocale());
+        return MiscUtils::formatBirthDate(null, (string) $person->getBirthMonth(), (string) $person->getBirthDay(), true);
     }
 
     /** Photo size in mm that fits the frame while keeping the aspect ratio, so every frame is the same size. */

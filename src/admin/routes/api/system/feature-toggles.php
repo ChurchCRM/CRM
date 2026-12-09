@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -49,8 +50,15 @@ $app->post('/api/system/feature-toggles', function (Request $request, Response $
         $toggles[$settingKey] = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? '1' : '0';
     }
 
+    $signIn = new MemberSignInSettingsService();
+    $errors = $signIn->save($toggles);
+    if ($errors !== []) {
+        return SlimUtils::renderErrorJSON($response, implode(' ', $errors), [], 400);
+    }
     foreach ($toggles as $settingKey => $value) {
-        SystemConfig::setValue($settingKey, $value);
+        if (!MemberSignInSettingsService::owns($settingKey)) {
+            SystemConfig::setValue($settingKey, $value);
+        }
     }
 
     return SlimUtils::renderJSON($response, ['success' => true]);

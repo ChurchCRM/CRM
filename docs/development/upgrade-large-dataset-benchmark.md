@@ -12,6 +12,8 @@ The harness mirrors the order in `upgrade.json` and invokes the PHP migration fi
 
 The oldest included fixture is ChurchInfo 1.3.1; the repository has no 1.2.14 dump. The timing report focuses on 7.8.0-to-current and does not claim an exact 1.2.14 starting-schema run.
 
+Stop the main stack first (`docker compose -p docker stop`) and start it again after the run: one ChurchCRM stack runs at a time.
+
 Requirements: Docker Compose, PHP extensions from `npm run env:check -- php`, and installed PHP dependencies (`npm run build:php`). The database container uses MariaDB 10.11 from `docker/docker-compose.yaml`. Set `UPGRADE_BENCHMARK_PORT` when host port 33318 is occupied.
 
 The harness uses a temporary `src/Include/Config.php` to initialize ChurchCRM for PHP migrations, then removes it on exit. Start from a clean checkout without an existing `src/Include/Config.php`. Benchmark databases and Compose volumes are removed with the unique Compose project when the command exits.

@@ -10,6 +10,8 @@ This directory contains Docker configurations for three scenarios:
 | **CI** | `docker-compose.yaml + docker-compose.parallel.yaml --profile ci-*` | Automated parallel testing (GitHub Actions) |
 
 Reference deployment templates are in `examples/`.
+Self-serve PaaS deployment candidates and their verification requirements are in
+[`paas/`](paas/README.md).
 
 ---
 
@@ -36,7 +38,7 @@ First start: pulls/builds base image (includes dev tools). Subsequent starts are
 
 | Service | Image | Port | Notes |
 |---------|-------|------|-------|
-| `webserver` | `churchcrm/crm:php8-debian-dev` (built once) | `80` | Apache + PHP 8.4 with dev tools (Node, Composer, Xdebug) |
+| `webserver` | `churchcrm/crm:php8-debian-dev` (built once) | `80` | Apache + PHP 8.5 with dev tools (Node, Composer, Xdebug) |
 | `database` | `mariadb:10.11` | `3306` | Seeded with demo data |
 | `mailserver` | `axllent/mailpit` | `1025`, `8025` | Fake SMTP |
 
@@ -114,7 +116,7 @@ Use this when you **have Node, PHP, and Composer installed locally**. You build 
 
 * Docker + Docker Compose v2
 * Node/NPM
-* PHP 8.4+ with: `bcmath`, `curl`, `exif`, `gd`, `gettext`, `iconv`, `mbstring`, `mysqli`, `pdo_mysql`, `zip`
+* PHP 8.4+ with: `bcmath`, `curl`, `exif`, `gd`, `gettext`, `iconv`, `mbstring`, `pdo_mysql`, `zip`
 * Composer
 
 ### Quick Start
@@ -159,6 +161,8 @@ The automated test suite runs in parallel with 3 separate test scenarios (root p
 Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`
 
 See `.github/workflows/build-test-package.yml` for the full workflow.
+
+`docker:ci:*:start` reuses a local `churchcrm/crm:php8-debian` image. The matching `docker:ci:*:build` script rebuilds it. CI pulls the prebuilt image first (`scripts/ci/ci-test-image.sh`).
 
 ### CI-Only Commands
 
@@ -212,8 +216,8 @@ Every stable GitHub release publishes versioned multi-arch images
 
 | Tag | Variant | Supported |
 | --- | --- | --- |
-| `<version>-php8-apache` | Apache + PHP 8.4, HTTP on 8080 | Yes — use this |
-| `latest-php8-apache`, `latest` | Newest stable Apache build | Yes, but pin a version in production |
+| `latest-php8-apache`, `latest` | Current stable Apache build, HTTP on 8080 | Yes. Production Compose uses `latest-php8-apache`. |
+| `<version>-php8-apache` | Apache build for a specific release | Latest stable release only |
 | `<version>-php8-fpm`, `latest-php8-fpm` | PHP-FPM, FastCGI on 9000 | No — needs your own web server |
 
 **To run one:** copy `production/` somewhere of your own, copy `.env.example` to

@@ -10,16 +10,16 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\PersonDeletionService;
+use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Slim\Middleware\Api\FamilyMiddleware;
 use ChurchCRM\Slim\Middleware\Api\FamilyReadMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -221,7 +221,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         $family = $request->getAttribute('family');
 
         return SlimUtils::renderJSON($response, $family->toArray());
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-family'));
+    });
 
     /**
      * @OA\Get(
@@ -303,13 +303,16 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      * @OA\Post(
      *     path="/family/{familyId}/activate/{status}",
      *     summary="Activate or deactivate a family",
-     *     description="Pass status=true to activate or status=false to deactivate the family.",
+     *     description="Pass status=true to activate or status=false to deactivate the family. Its people follow: deactivating deactivates each active member (never the caller or the only administrator who can sign in), activating reactivates each living deactivated member. People with a staff account or portal permissions change only when the caller is an administrator.",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="status", in="path", required=true, @OA\Schema(type="string", enum={"true","false"})),
      *     @OA\Response(response=200, description="Family activation status updated",
-     *         @OA\JsonContent(@OA\Property(property="success", type="boolean"))
+     *         @OA\JsonContent(
+     *             @OA\Property(property="success", type="boolean"),
+     *             @OA\Property(property="message", type="string", nullable=true, description="What changed for the family's people, to show the user; null when nobody else changed")
+     *         )
      *     ),
      *     @OA\Response(response=400, description="Invalid status value")
      * )
@@ -328,35 +331,9 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Invalid status'), [], 400);
         }
 
-        $currentStatus = $family->isActive();
+        $message = (new FamilyStatusService())->setFamilyActive($family, $newStatus, AuthenticationManager::getCurrentUser());
 
-        // update only if the value is different
-        if ($currentStatus !== $newStatus) {
-            $currentUserId = AuthenticationManager::getCurrentUser()->getId();
-            $currentDate = new \DateTime();
-            if ($newStatus === false) {
-                // Deactivating: set DateDeactivated to now
-                $family->setDateDeactivated($currentDate);
-            } else {
-                // Activating: clear DateDeactivated
-                $family->setDateDeactivated(null);
-            }
-
-            // Create a note to record the status change
-            $note = new Note();
-            $note->setFamId($family->getId());
-            $note->setText($newStatus === false ? gettext('Marked the Family as Inactive') : gettext('Marked the Family as Active'));
-            $note->setType('edit');
-            $note->setEntered($currentUserId);
-            $note->save();
-
-            // Update last edited metadata (save without auto-note — the explicit note above is sufficient)
-            $family->setDateLastEdited($currentDate);
-            $family->setEditedBy($currentUserId);
-            $family->saveWithoutUpdateNote();
-        }
-
-        return SlimUtils::renderJSON($response, ['success' => true]);
+        return SlimUtils::renderJSON($response, ['success' => true, 'message' => $message]);
     })->add(EditRecordsRoleAuthMiddleware::class);
 
     /**
@@ -533,7 +510,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->count($con);
                 if ($financeCount > 0) {
                     throw new PersonDeletionBlockedException(
-                        gettext('Cannot delete a family that has pledges or payments. Deactivate the family instead to preserve financial history. Move the finance records only if appropriate.')
+                        gettext('Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate.')
                     );
                 }
 
@@ -590,8 +567,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             // A family cascade may be blocked by an individual member.
             // Recommend the family-level alternative as well as that member's reason.
             $message = $exception->getMessage();
-            if (!str_contains($message, gettext('Deactivate the family instead'))) {
-                $message .= ' ' . gettext('Deactivate the family instead of deleting it.');
+            if (!str_contains($message, gettext('Set the family inactive instead'))) {
+                $message .= ' ' . gettext('Set the family inactive instead of deleting it.');
             }
             return SlimUtils::renderErrorJSON($response, $message, [], 403, $exception, $request);
         }
@@ -642,20 +619,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             throw new HttpNotFoundException($request, gettext('Target family not found'));
         }
 
-        // Move all pledges/payments to the target family
-        $pledges = \ChurchCRM\model\ChurchCRM\PledgeQuery::create()
-            ->filterByFamId($family->getId())
-            ->find();
-        foreach ($pledges as $pledge) {
-            $pledge->setFamId($targetFamilyId);
-            $pledge->setDateLastEdited(date('Y-m-d'));
-            $pledge->setEditedBy(AuthenticationManager::getCurrentUser()->getId());
-            $pledge->save();
-        }
+        $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
 
         return SlimUtils::renderJSON($response, [
             'success' => true,
-            'movedCount' => $pledges->count(),
+            'movedCount' => $movedCount,
         ]);
     });
 })->add(FamilyMiddleware::class);

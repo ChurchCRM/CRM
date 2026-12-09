@@ -226,7 +226,7 @@ interface CRMVolunteerTeamViewConfig {
 }
 
 /**
- * The slice of `window.CRM.groups` (src/skin/js/CRMJSOM.js) that V2 calls.
+ * The group picker installed by CRMJSOM on the skin's groups namespace.
  *
  * Declared so the group picker is type-checked rather than resolving through
  * the `[key: string]: unknown` catch-all below (U10). `promptSelection()` hands
@@ -253,12 +253,13 @@ interface CRMPluginDefaults {
   [key: string]: unknown;
 }
 
-/** One row of `window.CRM.settingsPanel.init({ settings: [...] })`. */
+/** One row of `new window.CRM.SettingsPanel().init({ settings: [...] })`. */
 interface CRMSettingsPanelSetting {
   name: string;
   type: "boolean" | "number" | "text" | "choice" | "password" | "date" | "textarea" | "json" | "ajax";
   label?: string;
   tooltip?: string;
+  dependsOn?: string;
   choices?: Array<string | { value: string; label: string }>;
   [key: string]: unknown;
 }
@@ -270,7 +271,6 @@ interface CRMSettingsPanel {
     title?: string;
     icon?: string;
     headerClass?: string;
-    showAllSettingsLink?: boolean;
     settings: Array<string | CRMSettingsPanelSetting>;
     onSave?: (savedValues?: Record<string, string>) => void;
     [key: string]: unknown;
@@ -316,7 +316,6 @@ interface CRMNamespace {
   root?: string;
   /** ChurchCRM's configured locale, e.g. `en_US` (src/Include/Header.php). */
   locale?: string;
-  settingsPanel?: CRMSettingsPanel;
   /** A fresh panel per container, for pages with several. */
   SettingsPanel?: new () => CRMSettingsPanel;
   timeZone?: string;
@@ -335,10 +334,8 @@ interface CRMNamespace {
   volunteerTeamView?: CRMVolunteerTeamViewConfig;
   /** The Groups helpers, including the shared group picker (G4). */
   groups?: CRMGroupsNamespace;
-  bEnableGravatarPhotos?: boolean;
   showPhotoLightbox?: (type: string, id: number) => void;
   avatarLoader?: unknown;
-  peopleImageLoader?: unknown;
   APIRequest?: (options: CRMAPIRequestOptions) => JQuery.jqXHR;
   notify?: (message: string | object, options?: Record<string, unknown>) => void;
   /**

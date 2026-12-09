@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\YearEndGivingService;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -28,7 +29,7 @@ $app->get('/', function (Request $request, Response $response) {
     }
 
     // 0 = All Time sentinel; positive int = specific FY; default = remembered or current FY
-    $remembered   = FiscalYearUtils::rememberedEndYear();
+    $remembered   = FinanceSessionService::rememberedEndYear();
     if (isset($queryParams['fyid'])) {
         $selectedFyid = (int) $queryParams['fyid'];
     } elseif (!$explicit && $saved === 'all') {
@@ -37,7 +38,7 @@ $app->get('/', function (Request $request, Response $response) {
         $selectedFyid = $remembered !== null ? FiscalYearUtils::getFiscalYearIdForCalendarYear($remembered) : $currentFyid;
     }
     if (isset($queryParams['fyid']) && $selectedFyid > 0) {
-        FiscalYearUtils::rememberEndYear(FiscalYearUtils::endYearForId($selectedFyid));
+        FinanceSessionService::rememberEndYear(FiscalYearUtils::endYearForId($selectedFyid));
     }
 
     if ($explicit) {
@@ -61,13 +62,11 @@ $app->get('/', function (Request $request, Response $response) {
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Finance')],
         ]),
-        'sSettingsCollapseId' => 'financialSettings',
         'sPageHeaderButtons' => PageHeader::buttons([
             // Finance role users can reach this dashboard (FinanceRoleAuthMiddleware),
             // so all finance-management buttons are available to them — no Admin required.
-            // Financial Settings panel content is still Admin-only (backend API requires Admin),
-            // so this button stays adminOnly: true (default) to hide it from Finance-only users.
-            ['label' => gettext('Financial Settings'), 'icon' => 'fa-cog', 'collapse' => '#financialSettings'],
+            // Settings live in the admin Finance Settings hub, so this link is admin-only (default).
+            ['label' => gettext('Finance Settings'), 'url' => '/admin/finance', 'icon' => 'fa-cog'],
             ['label' => gettext('Donation Funds'), 'url' => '/finance/funds', 'icon' => 'fa-hand-holding-dollar', 'adminOnly' => false],
             ['label' => gettext('Manage Envelopes'), 'url' => '/finance/envelopes', 'icon' => 'fa-envelope', 'adminOnly' => false],
         ]),

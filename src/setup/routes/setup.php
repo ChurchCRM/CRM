@@ -9,11 +9,12 @@ use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 $app->group('/', function (RouteCollectorProxy $group): void {
-    $getHandler = function (Request $request, Response $response, array $args): Response {
+    $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
         
@@ -27,40 +28,61 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
-        return $renderer->render($response, $renderPage, ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '']);
+        $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
+        if ($renderPage === 'setup-steps.php') {
+            $formValues = (array) $request->getParsedBody();
+            $view['formValues'] = $formValues;
+            $view['locales'] = LocaleService::getSupportedLocales();
+            $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
+            $view['selectedLocale'] = is_supported_setup_locale($requestedLocale)
+                ? $requestedLocale
+                : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
+                    ?? LocaleService::DEFAULT_LOCALE);
+            $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
+        }
+
+        $response = $response->withAddedHeader('Vary', 'Accept-Language');
+        if ($request->getMethod() === 'POST') {
+            $response = $response->withHeader('Cache-Control', 'no-store');
+        }
+
+        return $renderer->render($response, $renderPage, $view);
     };
 
-    $group->get('', $getHandler);
-    $group->get('/', $getHandler);
+    $group->get('', $renderHandler);
+    $group->get('/', $renderHandler);
+    $group->post('Language', $renderHandler);
+
+    $activateCheckLocale = function (Request $request, RequestHandler $handler): Response {
+        $locale = $request->getQueryParams()['locale'] ?? null;
+        activate_setup_locale(is_supported_setup_locale($locale) ? $locale : LocaleService::DEFAULT_LOCALE);
+
+        return $handler->handle($request);
+    };
 
     $group->get('SystemIntegrityCheck', function (Request $request, Response $response, array $args): Response {
         $integrityStatus = AppIntegrityService::verifyApplicationIntegrity();
 
         return SlimUtils::renderJSON($response, $integrityStatus);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemPrerequisiteCheck', function (Request $request, Response $response, array $args): Response {
         $required = AppIntegrityService::getApplicationPrerequisites();
-        AppIntegrityService::reportUnmet($required);
 
         return SlimUtils::renderJSON($response, $required);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemFilesystemCheck', function (Request $request, Response $response, array $args): Response {
         $filesystem = AppIntegrityService::getFilesystemPrerequisites();
-        AppIntegrityService::reportUnmet($filesystem);
 
         return SlimUtils::renderJSON($response, $filesystem);
-    });
+    })->add($activateCheckLocale);
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
         $localeInfo = LocaleService::getLocaleSetupInfo();
-        if (empty($localeInfo['systemLocaleDetected'])) {
-            TelemetryService::captureInstallGaps([], [], ['Server locale']);
-        }
 
         return SlimUtils::renderJSON($response, $localeInfo);
-    });
+    })->add($activateCheckLocale);
 
     $postHandler = function (Request $request, Response $response, array $args): Response {
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
@@ -70,7 +92,10 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             return $response->withStatus(403, 'Setup is already complete.');
         }
 
-        $setupData = $request->getParsedBody();
+        $setupData = (array) $request->getParsedBody();
+        $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
+        $localeIsSupported = is_supported_setup_locale($locale);
+        activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
         // One plain sentence per field the installer has to fix.
         $checks = [
@@ -82,6 +107,9 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
         ];
+        $checks['LOCALE'] = [fn ($value): bool => is_supported_setup_locale($value), gettext('Select a language.')];
+        $setupData['LOCALE'] = $locale;
+
         $errors = [];
         foreach ($checks as $field => [$isValid, $message]) {
             $value = $setupData[$field] ?? null;
@@ -107,42 +135,30 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         // Prove these exact values before Config.php exists. A failure here leaves setup unlocked.
         $connection = connect_to_database($dbServerName, $dbServerPort, $dbName, $dbUser, $dbPassword);
         if ($connection['reason'] !== null) {
-            TelemetryService::captureInstallFailure($connection['reason']);
-
-            // PHP reaches "localhost" through a socket file; when that file is elsewhere, the TCP address still works.
-            $message = $connection['message'];
-            if ($connection['reason'] === 'database_host_unreachable' && strtolower($dbServerName) === 'localhost') {
-                $message = gettext('ChurchCRM cannot reach a database at localhost. Try 127.0.0.1 instead, or ask your web host for the database host name.');
-            }
+            TelemetryService::captureInstallFailure($connection['reason'], null, $connection['code']);
 
             return SlimUtils::renderJSON($response, [
                 'valid'   => true,
                 'correct' => false,
                 'reason'  => $connection['reason'],
-                'message' => $message,
+                'message' => $connection['message'],
             ]);
         }
 
-        // An unsupported server version is not a failed connection: it installs after an acknowledgment.
-        $supported = DatabaseVersionService::check($connection['version'])['supported'];
-        if (!$supported &&!filter_var($setupData['ACKNOWLEDGE_UNSUPPORTED_DB'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            return SlimUtils::renderJSON($response, [
-                'valid'     => true,
-                'correct'   => true,
-                'supported' => false,
-                'message'   => DatabaseVersionService::getUnsupportedMessage($connection['version']),
-            ]);
-        }
+        $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
 
         $template = file_get_contents($docRoot . '/Include/Config.php.example');
         $template = strtr($template, [
-            '||DB_SERVER_NAME||' => escape_php_single_quoted($dbServerName),
-            '||DB_SERVER_PORT||' => escape_php_single_quoted($dbServerPort),
-            '||DB_NAME||'        => escape_php_single_quoted($dbName),
-            '||DB_USER||'        => escape_php_single_quoted($dbUser),
-            '||DB_PASSWORD||'    => escape_php_single_quoted($dbPassword),
-            '||ROOT_PATH||'      => escape_php_single_quoted($rootPath),
-            '||URL||'            => escape_php_single_quoted($url),
+            '||DB_SERVER_NAME||'   => escape_php_single_quoted($dbServerName),
+            '||DB_SERVER_PORT||'   => escape_php_single_quoted($dbServerPort),
+            '||DB_NAME||'          => escape_php_single_quoted($dbName),
+            '||DB_USER||'          => escape_php_single_quoted($dbUser),
+            '||DB_PASSWORD||'      => escape_php_single_quoted($dbPassword),
+            '||ROOT_PATH||'        => escape_php_single_quoted($rootPath),
+            '||URL||'              => escape_php_single_quoted($url),
+            '// ||WIZARD_INSTALL||' => '$installedByWizard = true;',
+            '// ||SETUP_LOCALE||'   => '$setupLocale = \''
+                . escape_php_single_quoted($locale) . '\';',
         ]);
 
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.
@@ -158,7 +174,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             if ($handle !== false) {
                 unlink($configFile);
             }
-            TelemetryService::captureInstallFailure('config_not_writable');
+            TelemetryService::captureInstallFailure('config_not_writable', $connection['version']);
 
             return SlimUtils::renderJSON($response, [
                 'valid'   => true,
@@ -177,14 +193,50 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true]);
+        $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
+        if (is_array($failedChecks) && $failedChecks !== []) {
+            try {
+                TelemetryService::captureSetupChecksBypassed($failedChecks);
+            } catch (\Throwable) {
+                // Setup can finish even if telemetry is unavailable.
+            }
+        }
+
+        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
     };
 
     $group->post('', $postHandler);
     $group->post('/', $postHandler);
 });
 
+function is_supported_setup_locale(mixed $locale): bool
+{
+    return in_array($locale, array_column(LocaleService::getSupportedLocales(), 'locale'), true);
+}
 
+function activate_setup_locale(string $locale): string
+{
+    if (!function_exists('bindtextdomain') || !defined('LC_MESSAGES')) {
+        return LocaleService::DEFAULT_LOCALE;
+    }
+
+    $messagesLocale = setlocale(LC_MESSAGES, $locale . '.UTF-8', $locale . '.utf8', $locale);
+    if ($messagesLocale === false) {
+        setlocale(LC_MESSAGES, 'C');
+        $messagesLocale = 'C';
+        $locale = LocaleService::DEFAULT_LOCALE;
+    }
+
+    // Gettext on some hosts reads the environment before the locale set by PHP.
+    putenv('LC_ALL');
+    putenv('LC_MESSAGES=' . $messagesLocale);
+    putenv('LANGUAGE=' . $locale);
+    bindtextdomain('messages', dirname(__DIR__, 2) . '/locale/textdomain');
+    bind_textdomain_codeset('messages', 'UTF-8');
+    textdomain('messages');
+
+    return $locale;
+}
 
 // Config.php.example puts every value in a single-quoted PHP string; strtr() also stops a value containing another placeholder from being re-substituted
 function escape_php_single_quoted($value)
@@ -212,9 +264,10 @@ function connect_to_database(string $host, string $port, string $name, string $u
             'message' => null,
         ];
     } catch (\Throwable $e) {
-        $failure = classify_database_connection_failure($e);
+        $code = TelemetryService::databaseErrorCode($e);
+        $reason = TelemetryService::databaseFailureReason($code);
 
-        return ['version' => null, 'reason' => $failure['reason'], 'message' => $failure['message']];
+        return ['version' => null, 'reason' => $reason, 'message' => database_connection_message($reason), 'code' => $code];
     } finally {
         if ($previousReadTimeout !== false) {
             ini_set('mysqlnd.net_read_timeout', $previousReadTimeout);
@@ -222,34 +275,13 @@ function connect_to_database(string $host, string $port, string $name, string $u
     }
 }
 
-function classify_database_connection_failure(\Throwable $e): array
-{
-    $code = 0;
-    if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
-        $code = (int) $e->errorInfo[1];
-    } elseif (preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1) {
-        $code = (int) $matches[1];
-    }
-
-    // 1044 is access denied to that database after the password was accepted. A user granted
-    // only their own database gets 1044, not 1049, when the name is wrong.
-    $reason = match (true) {
-        $code === 1045 => 'database_login_rejected',
-        in_array($code, [1044, 1049], true) => 'database_not_found',
-        in_array($code, [2001, 2002, 2003, 2005, 2006, 2013], true) => 'database_host_unreachable',
-        default => 'database_unreachable',
-    };
-
-    return ['reason' => $reason, 'message' => database_connection_message($reason)];
-}
-
 function database_connection_message(string $reason): string
 {
     return match ($reason) {
-        'database_host_unreachable' => gettext('ChurchCRM cannot reach the database server at that address and port. Check the host name and the port. On shared hosting the host is often not localhost.'),
-        'database_login_rejected' => gettext('The database server rejected that username or password.'),
-        'database_not_found' => gettext('The database server accepted the login, but there is no database with that name.'),
-        default => gettext('ChurchCRM could not connect to the database with these settings.'),
+        'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
+        'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
+        'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
+        default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
     };
 }
 

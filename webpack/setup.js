@@ -14,9 +14,9 @@ function getModal(id) {
 
 const i18next = require("i18next");
 window.i18next = i18next;
-// Setup has no locale files yet; with no resources each key renders as its English text.
+const renderedLanguage = document.documentElement.lang;
 i18next.init({
-  lng: "en",
+  lng: renderedLanguage,
   resources: {},
   nsSeparator: false,
   keySeparator: false,
@@ -47,10 +47,13 @@ window.moment = moment;
   console.log("Setup.js - Processed rootPath:", rootPath);
   console.log("Setup.js - Will use URL:", `${rootPath}/setup/SystemPrerequisiteCheck`);
 
+  const renderedLocale = renderedLanguage.replaceAll("-", "_");
+  // The checks answer in the language the page is rendered in.
+  const checkUrl = (check) => `${rootPath}/setup/${check}?${new URLSearchParams({ locale: renderedLocale })}`;
+
   // Setup state
   const state = {
     prerequisites: {},
-    prerequisitesStatus: false,
     checksComplete: false, // Track if all checks are done
     validatedNavigation: null, // Track validated navigation to prevent loops
   };
@@ -107,28 +110,19 @@ window.moment = moment;
   }
 
   function updatePrerequisitesUI() {
-    // Recalculate prerequisites status based on actual checks
-    if (state.checksComplete) {
-      let allPassed = true;
-      for (const key in state.prerequisites) {
-        if (Object.hasOwn(state.prerequisites, key)) {
-          if (state.prerequisites[key] !== true) {
-            allPassed = false;
-            break;
-          }
-        }
-      }
-      state.prerequisitesStatus = allPassed;
-    }
-
     if (!state.checksComplete) {
       return;
     }
-    const blocking = Object.entries(state.prerequisites).some(
-      ([key, passed]) => passed !== true && (key.startsWith("php-") || key.startsWith("filesystem-")),
-    );
-    if (state.prerequisitesStatus) {
-      updateStatusBanner("success", i18next.t("Ready"), "");
+    const checks = Object.entries(state.prerequisites);
+    const failed = checks.filter(([, { status }]) => status !== true && status !== "warning");
+    const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
+    if (failed.length === 0) {
+      const hasWarnings = checks.some(([, { status }]) => status === "warning");
+      updateStatusBanner(
+        hasWarnings ? "warning" : "success",
+        i18next.t("Ready"),
+        hasWarnings ? i18next.t("Warnings") : "",
+      );
     } else if (blocking) {
       updateStatusBanner(
         "error",
@@ -158,6 +152,7 @@ window.moment = moment;
         html: '<i class="fa-solid fa-spinner fa-spin"></i>',
       },
       false: { class: "text-danger", html: "&#x2717;" },
+      soft: { class: "text-warning", html: "&#9888;" },
     };
 
     let normalizedStatus = "pending";
@@ -170,8 +165,13 @@ window.moment = moment;
       storedValue = false;
     }
 
-    const td =
-      normalizedStatus === true
+    const isSoftMiss = normalizedStatus === false && prerequisite.Soft === true;
+    if (isSoftMiss) {
+      storedValue = "warning";
+    }
+    const td = isSoftMiss
+      ? statusConfig.soft
+      : normalizedStatus === true
         ? statusConfig.true
         : normalizedStatus === false
           ? statusConfig.false
@@ -180,11 +180,15 @@ window.moment = moment;
     const sanitizedName = prerequisite.Name ? prerequisite.Name.replace(/[^A-Za-z0-9]/g, "") : "Prerequisite";
     const rowId = `${group}-${sanitizedName}`;
 
-    state.prerequisites[rowId] = storedValue;
+    state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
 
     const $prerequisiteRow = $("<tr>", { id: rowId })
       .append($("<td>", { text: prerequisite.Name }))
-      .append($("<td>", td));
+      .append(
+        isSoftMiss
+          ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
+          : $("<td>", td),
+      );
 
     const $existing = $(`#${rowId}`);
     if ($existing.length) {
@@ -325,11 +329,14 @@ window.moment = moment;
 
     let allPassed = true;
     let anyPending = false;
+    let anyWarning = false;
 
     $rows.each(function () {
       const statusCell = $(this).find("td:last");
       if (statusCell.hasClass("text-danger")) {
         allPassed = false;
+      } else if (statusCell.hasClass("text-warning") && statusCell.find(".fa-spinner").length === 0) {
+        anyWarning = true;
       } else if (statusCell.find(".fa-spinner").length > 0) {
         anyPending = true;
       }
@@ -337,6 +344,9 @@ window.moment = moment;
 
     if (anyPending) {
       $status.html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
+      toggleCollapse(group, "show");
+    } else if (allPassed && anyWarning) {
+      $status.html('<i class="fa-solid fa-exclamation-triangle text-warning"></i>');
       toggleCollapse(group, "show");
     } else if (allPassed) {
       $status.html('<i class="fa-solid fa-check-circle text-success"></i>');
@@ -371,11 +381,12 @@ window.moment = moment;
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    state.prerequisites[rowId] = "pending";
+    const check = { name: "Release check", status: "pending" };
+    state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
     $.ajax({
-      url: `${rootPath}/setup/SystemIntegrityCheck`,
+      url: checkUrl("SystemIntegrityCheck"),
       method: "GET",
     })
       .done((data) => {
@@ -396,7 +407,7 @@ window.moment = moment;
           .append(buildStatusCell(statusInfo, message));
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = satisfied;
+        check.status = satisfied;
 
         appendIntegrityDetails(config.table, rowId, data);
 
@@ -421,7 +432,7 @@ window.moment = moment;
           );
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = false;
+        check.status = false;
         appendIntegrityDetails(config.table, rowId, null);
 
         // Mark checks as complete even on failure
@@ -433,7 +444,6 @@ window.moment = moment;
 
   function checkPrerequisites() {
     state.prerequisites = {};
-    state.prerequisitesStatus = false;
     state.checksComplete = false;
 
     Object.keys(GROUP_CONFIG).forEach((key) => {
@@ -443,7 +453,7 @@ window.moment = moment;
     });
 
     $.ajax({
-      url: `${rootPath}/setup/SystemPrerequisiteCheck`,
+      url: checkUrl("SystemPrerequisiteCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -467,7 +477,7 @@ window.moment = moment;
 
   function checkFilesystem() {
     $.ajax({
-      url: `${rootPath}/setup/SystemFilesystemCheck`,
+      url: checkUrl("SystemFilesystemCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -491,45 +501,52 @@ window.moment = moment;
 
   function checkLocales() {
     $.ajax({
-      url: `${rootPath}/setup/SystemLocaleCheck`,
+      url: checkUrl("SystemLocaleCheck"),
       method: "GET",
       contentType: "application/json",
     }).always(checkIntegrity);
   }
 
-  const DB_CONNECTION_FIELDS = ["DB_SERVER_NAME", "DB_SERVER_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"];
-  const INSTALL_LABEL = () => i18next.t("Install ChurchCRM");
+  const SETUP_VALUE_FIELDS = [
+    "DB_SERVER_NAME",
+    "DB_SERVER_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "URL",
+    "ROOT_PATH",
+  ];
+  const installButton = document.getElementById("submit-setup");
+  const installLabel = installButton?.textContent.trim();
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
 
   function setInstalling(installing) {
     installInFlight = installing;
-    const button = document.getElementById("submit-setup");
-    button.disabled = installing;
-    button.textContent = installing ? i18next.t("Connecting to your database…") : INSTALL_LABEL();
+    installButton.disabled = installing;
+    document.getElementById("LOCALE").disabled = installing;
+    installButton.textContent = installing ? installButton.dataset.connectingLabel : installLabel;
   }
+
+  const FIELDS_FOR_FAILURE = {
+    database_host_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT"],
+    database_login_rejected: ["DB_USER", "DB_PASSWORD"],
+    database_not_found: ["DB_NAME"],
+  };
 
   function showSetupProblem(message) {
     const box = document.getElementById("db-connection-result");
     box.textContent = message;
     box.classList.remove("d-none");
+    document.getElementById("db-connection-help").classList.remove("d-none");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function showVersionWarning(message) {
-    document.getElementById("db-version-message").textContent = message;
-    document.getElementById("db-version-warning").classList.remove("d-none");
-    document.getElementById("db-version-ack").checked = false;
-    document.getElementById("submit-setup").disabled = true;
-    document.getElementById("db-version-warning").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
     document.getElementById("db-connection-result").classList.add("d-none");
-    document.getElementById("db-version-warning").classList.add("d-none");
-    document.getElementById("db-version-ack").checked = false;
+    document.getElementById("db-connection-help").classList.add("d-none");
     document.getElementById("submit-setup").disabled = installInFlight;
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
       field.classList.remove("is-invalid");
@@ -563,6 +580,12 @@ window.moment = moment;
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
       formData[key] = value || "";
     }
+    const failedChecks = Object.values(state.prerequisites)
+      .filter(({ status }) => status === false)
+      .map(({ name }) => name);
+    if (failedChecks.length > 0) {
+      formData.FAILED_SYSTEM_CHECKS = failedChecks;
+    }
 
     setInstalling(true);
     $.ajax({
@@ -575,12 +598,14 @@ window.moment = moment;
         setInstalling(false);
         if (response?.correct === false) {
           showSetupProblem(
-            response.message || i18next.t("ChurchCRM could not connect to the database with these settings."),
+            response.message ||
+              i18next.t(
+                "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.",
+              ),
           );
-          return;
-        }
-        if (response?.supported === false) {
-          showVersionWarning(response.message);
+          for (const id of FIELDS_FOR_FAILURE[response.reason] ?? []) {
+            document.getElementById(id)?.classList.add("is-invalid");
+          }
           return;
         }
         if (response?.errors) {
@@ -590,6 +615,10 @@ window.moment = moment;
 
         installInFlight = true;
         document.getElementById("submit-setup").disabled = true;
+        if (response?.databaseWarning) {
+          document.getElementById("db-version-message").textContent = response.databaseWarning;
+          document.getElementById("db-version-warning").classList.remove("d-none");
+        }
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
@@ -613,26 +642,27 @@ window.moment = moment;
 
   document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("setup-form");
+    if (!form) return;
 
-    // Prevent form submission (we handle it via AJAX)
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      return false;
+    document.getElementById("LOCALE").addEventListener("change", () => {
+      form.submit();
     });
 
-    for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH"]) {
+    // Reserve full-page form submission for the language selector.
+    form.addEventListener("submit", (event) => event.preventDefault());
+
+    for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
-    document.getElementById("db-version-ack").addEventListener("change", (event) => {
-      document.getElementById("submit-setup").disabled = !event.target.checked;
-    });
 
-    document.getElementById("toggle-db-password").addEventListener("click", (event) => {
+    const passwordToggle = document.getElementById("toggle-db-password");
+    const showPasswordLabel = passwordToggle.textContent;
+    passwordToggle.addEventListener("click", () => {
       const field = document.getElementById("DB_PASSWORD");
       const showing = field.type === "text";
       field.type = showing ? "password" : "text";
-      event.currentTarget.textContent = showing ? i18next.t("Show") : i18next.t("Hide");
-      event.currentTarget.setAttribute("aria-pressed", String(!showing));
+      passwordToggle.textContent = showing ? showPasswordLabel : passwordToggle.dataset.hideLabel;
+      passwordToggle.setAttribute("aria-pressed", String(!showing));
     });
 
     document.getElementById("URL").addEventListener("input", (event) => {
@@ -646,7 +676,12 @@ window.moment = moment;
       }
     });
 
-    // Initialize prerequisite checks - integrity check will run after prerequisites load
-    checkPrerequisites();
+    if (renderedLocale === "en_US") {
+      checkPrerequisites();
+    } else {
+      $.getJSON(`${rootPath}/locale/i18n/${renderedLocale}.json`)
+        .done((translations) => i18next.addResourceBundle(renderedLanguage, "translation", translations))
+        .always(checkPrerequisites);
+    }
   });
 })();

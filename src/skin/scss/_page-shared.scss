@@ -7,7 +7,8 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover,
-  &.dragover {
+  &.dragover,
+  &:focus-within {
     background-color: var(--tblr-bg-surface);
     border-color: var(--tblr-primary);
   }

@@ -56,6 +56,59 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
         });
     });
 
+    describe("POST /api/payments/ - type and database errors", () => {
+        const createdDeposits = [];
+
+        after(() => {
+            createdDeposits.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]));
+        });
+
+        it("answers 400 unless type is exactly Pledge or Payment, and writes nothing", () => {
+            const marker = `type guard ${Date.now()}`;
+            const fundSplit = JSON.stringify([{ FundID: "1", Amount: 25, NonDeductible: 0, Comment: marker }]);
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: marker, depositDate: "2025-10-25" }, 200).then(({ body: deposit }) => {
+                createdDeposits.push(deposit.Id);
+                ["pledge", "payment", "Donation", ""].forEach((type) => {
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ type, DepositID: deposit.Id, FundSplit: fundSplit }), 400).then((resp) => {
+                        expect(resp.body.message).to.equal("Type must be 'Pledge' or 'Payment'");
+                    });
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits/${deposit.Id}/pledges`, null, 200).its("body").should("have.length", 0);
+                cy.makePrivateAdminAPICall("GET", "/api/payments/family/1/list?fyid=0", null, 200).then((resp) => {
+                    expect(resp.body.data.filter((row) => row.Comment === marker)).to.have.length(0);
+                });
+            });
+        });
+
+        it("saves no fund row when a later row of a two-fund payment fails", () => {
+            const marker = `atomic create ${Date.now()}`;
+            const fundSplit = JSON.stringify([
+                { FundID: "1", Amount: 25, NonDeductible: 0, Comment: marker },
+                // Longer than the plg_comment TEXT column, so only this row's insert fails.
+                { FundID: "2", Amount: 10, NonDeductible: 0, Comment: "x".repeat(70000) },
+            ]);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: fundSplit }), 500);
+            cy.makePrivateAdminAPICall("GET", "/api/payments/family/1/list?fyid=0", null, 200).then((resp) => {
+                expect(resp.body.data.filter((row) => row.Comment === marker)).to.have.length(0);
+            });
+        });
+
+        it("answers 400 for an amount out of range", () => {
+            const outOfRange = JSON.stringify([{ FundID: "1", Amount: 999999999, NonDeductible: 0, Comment: "" }]);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FundSplit: outOfRange }), 400).then((resp) => {
+                expect(resp.body.message).to.equal("Each amount must be between 0.01 and 999,999.99.");
+            });
+        });
+
+        it("answers 500 with a generic message for a database error", () => {
+            // plg_FYID is mediumint(9), so this fiscal year id fails the insert.
+            cy.makePrivateAdminAPICall("POST", "/api/payments/", getPaymentPayload({ FYID: 99999999 }), 500).then((resp) => {
+                expect(resp.body.message).to.equal("Failed to create pledge");
+                expect(JSON.stringify(resp.body)).to.not.match(/SQLSTATE|INSERT|pledge_plg/i);
+            });
+        });
+    });
+
     describe("POST /api/payments/pledges - New MVC endpoint validation", () => {
         it("POST /api/payments/pledges - Returns 400 when FundSplit is missing", () => {
             cy.makePrivateAdminAPICall(
@@ -130,6 +183,13 @@ describe("API Finance Payments - Type Mismatch Fix", () => {
                 expect(firstFund.amount_formatted).to.be.a("string").and.to.have.length.greaterThan(0);
                 expect(firstFund).to.have.property("nonDeductible_formatted");
                 expect(firstFund.nonDeductible_formatted).to.be.a("string");
+            });
+        });
+
+        it("POST /api/payments/pledges - answers 500 with a generic message for a database error", () => {
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", getPaymentPayload({ FYID: 99999999 }), 500).then((resp) => {
+                expect(resp.body.message).to.equal("Failed to create pledge");
+                expect(JSON.stringify(resp.body)).to.not.match(/SQLSTATE|INSERT|pledge_plg/i);
             });
         });
     });

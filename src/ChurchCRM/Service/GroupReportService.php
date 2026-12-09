@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
@@ -26,6 +27,11 @@ class GroupReportService
      * @return array{title: string, group_name: string, people: array<int, array{name: string, lines: array<int, array{label: string, value: string}>}>}|null null when the group does not exist
      */
     public function build(int $groupId, int $roleId, array $fields, array $propertyIds, ?array $onlyPersonIds = null): ?array
+    {
+        return Bootstrapper::inChurchLocale(fn (): ?array => $this->buildDirectory($groupId, $roleId, $fields, $propertyIds, $onlyPersonIds));
+    }
+
+    private function buildDirectory(int $groupId, int $roleId, array $fields, array $propertyIds, ?array $onlyPersonIds): ?array
     {
         $group = GroupQuery::create()->findPk($groupId);
         if ($group === null) {
@@ -54,8 +60,8 @@ class GroupReportService
             $query->filterByRoleId($roleId);
         }
         $personQuery = $query->joinWithPerson()->usePersonQuery()
+            ->filterByActive()
             ->leftJoinWithFamily()
-            ->filterByNeedsReview(false)
             ->orderByLastName()
             ->orderByFirstName();
         if (SystemConfig::getBooleanValue('bHideDeceasedFromDirectory')) {

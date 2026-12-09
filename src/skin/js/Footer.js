@@ -7,6 +7,74 @@ if (!$) {
   console.warn("[Footer.js] jQuery not available. DOM functions will be deferred.");
 }
 
+function runTimerJobs() {
+  window.CRM.APIRequest?.({
+    method: "POST",
+    path: "background/timerjobs",
+    suppressErrorDialog: true,
+  });
+}
+
+function loadEventCounters() {
+  const birthdays = document.getElementById("BirthdateNumber");
+  const anniversaries = document.getElementById("AnniversaryNumber");
+  const events = document.getElementById("EventsNumber");
+  if (!birthdays && !anniversaries && !events) return;
+  // Pass the browser's local date so the counter matches the calendar's "today" cell.
+  // FullCalendar highlights today using the browser local date, not the server timezone.
+  const today = new Date().toLocaleDateString("en-CA"); // yields YYYY-MM-DD
+  window.CRM.APIRequest({
+    method: "GET",
+    path: "calendar/events-counters?date=" + today,
+    suppressErrorDialog: true,
+  }).done((data) => {
+    if (birthdays) birthdays.innerText = data.Birthdays;
+    if (anniversaries) anniversaries.innerText = data.Anniversaries;
+    if (events) events.innerText = data.Events;
+  });
+}
+
+function loadOpenDepositCount() {
+  const el = document.getElementById("openDeposits");
+  if (!el) return; // Finance menu not present for this user
+  window.CRM.APIRequest({
+    method: "GET",
+    path: "deposits/open-count",
+    suppressErrorDialog: true,
+  }).done((data) => {
+    el.innerText = data.count;
+  });
+}
+
+function loadSelfRegisterPendingCount() {
+  const badge = document.getElementById("selfRegisterPending");
+  const dashboardCount = document.getElementById("selfRegisterDashboardCount");
+  if (!badge && !dashboardCount) return;
+  window.CRM.APIRequest({
+    method: "GET",
+    path: "persons/self-register/count",
+    suppressErrorDialog: true,
+  }).done((data) => {
+    if (badge) {
+      badge.innerText = data.count;
+      badge.classList.toggle("d-none", !data.count);
+    }
+    if (dashboardCount) dashboardCount.innerText = data.count;
+  });
+}
+
+function loadFundraiserCount() {
+  const el = document.getElementById("activeFundraisers");
+  if (!el) return; // Fundraiser menu badge not present for this user (feature disabled or no permission)
+  window.CRM.APIRequest({
+    method: "GET",
+    path: "fundraisers/active-count",
+    suppressErrorDialog: true,
+  }).done((data) => {
+    el.innerText = data.count;
+  });
+}
+
 // Wait for both DOM ready AND locales loaded before initializing
 function initializeApp() {
   // Guard against jQuery not being available
@@ -175,7 +243,7 @@ function initializeApp() {
     });
   })();
 
-  window.CRM.system?.runTimerJobs();
+  runTimerJobs();
 
   $(".date-picker").datepicker({
     format: window.CRM.datePickerformat,
@@ -190,23 +258,61 @@ function initializeApp() {
   // Initialize just-validate for all forms with data-validate attribute
   initializeFormValidation();
 
+  // Pages refresh these after a change. Assigned here because CRMJSOM.js creates the object after this bundle loads.
+  if (window.CRM.dashboard) {
+    Object.assign(window.CRM.dashboard, { loadEventCounters, loadSelfRegisterPendingCount });
+  }
+
   // Load event counters once on page load (no polling needed - values only change at midnight)
-  window.CRM.dashboard?.loadEventCounters();
+  loadEventCounters();
 
   // Load open deposit count once on page load (replaces session-cached badge)
-  window.CRM.dashboard?.loadOpenDepositCount();
+  loadOpenDepositCount();
   window.CRM.dashboard?.loadCommunityFeedback();
 
-  window.CRM.dashboard?.loadSelfRegisterPendingCount();
+  loadSelfRegisterPendingCount();
 
   // Load fundraiser count once on page load (replaces session-cached badge)
-  window.CRM.dashboard?.loadFundraiserCount();
+  loadFundraiserCount();
+
+  // "Read more" fills the shared right-side panel with the full notice.
+  document.querySelectorAll(".js-notification-more").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const panel = document.getElementById("notificationDetailPanel");
+      if (!panel || !window.bootstrap) {
+        return;
+      }
+      // The navbar clips a panel nested in it; move it to the body first.
+      document.body.appendChild(panel);
+      document.getElementById("notificationDetailTitle").textContent = btn.dataset.title || "";
+      document.getElementById("notificationDetailBody").textContent = btn.dataset.message || "";
+      const link = document.getElementById("notificationDetailLink");
+      link.hidden = !btn.dataset.url;
+      link.href = btn.dataset.url || "#";
+      window.bootstrap.Modal.getOrCreateInstance(panel).show();
+    });
+  });
 
   // Initialize notification dismissal handlers
   document.querySelectorAll(".js-dismiss-notification").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       const alert = btn.closest("[data-notification-id]");
       const dismissKey = alert?.dataset.dismissKey;
+      // In the notification center there is no Bootstrap alert to fade out:
+      // remove the item and keep the badge count honest.
+      const center = document.getElementById("notificationCenterMenuItem");
+      if (center && alert && center.contains(alert)) {
+        alert.remove();
+        const remaining = center.querySelectorAll("[data-notification-id]").length;
+        if (remaining === 0) {
+          center.remove();
+        } else {
+          const badge = document.getElementById("notificationCenterCount");
+          if (badge) {
+            badge.textContent = remaining;
+          }
+        }
+      }
       if (!dismissKey) {
         return;
       }
@@ -230,17 +336,6 @@ function initializeApp() {
   // Initialize FAB buttons with localized labels
   initializeFAB();
 }
-
-// Helper function to run initialization code after locales are loaded
-// Usage: window.CRM.onLocalesReady(function() { /* your init code */ });
-window.CRM = window.CRM || {};
-window.CRM.onLocalesReady = (callback) => {
-  if (window.CRM.localesLoaded) {
-    callback();
-  } else {
-    window.addEventListener("CRM.localesReady", callback, { once: true });
-  }
-};
 
 // Wait for both DOM and locales to be ready
 // Guard against jQuery not being available yet
@@ -403,3 +498,21 @@ function initializeFAB() {
     }
   });
 }
+
+// CSP-safe replacements for inline handlers (the policy blocks inline attributes).
+document.addEventListener("change", function (e) {
+  var el = e.target;
+  if (el.matches && el.matches("select[data-auto-submit]") && el.form) {
+    (el.getAttribute("data-clear") || "").split(",").forEach(function (n) {
+      if (n && el.form.elements[n]) {
+        el.form.elements[n].value = "";
+      }
+    });
+    el.form.submit();
+  }
+});
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-print]")) {
+    window.print();
+  }
+});

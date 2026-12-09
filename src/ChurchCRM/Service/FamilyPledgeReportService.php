@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -40,6 +41,11 @@ class FamilyPledgeReportService
      * @return array{rows: array<int, array<string, string>>, totals: array<string, string>, funds: string[]}
      */
     public static function report(int $fiscalYearId, array $classificationIds = [], array $familyIds = [], array $fundIds = []): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildReport($fiscalYearId, $classificationIds, $familyIds, $fundIds));
+    }
+
+    private static function buildReport(int $fiscalYearId, array $classificationIds, array $familyIds, array $fundIds): array
     {
         $familyQuery = FamilyQuery::create()->orderByName();
         if ($familyIds !== []) {
@@ -117,7 +123,7 @@ class FamilyPledgeReportService
     private static function familiesByClassification(array $classificationIds): ?array
     {
         if ($classificationIds === []) {
-            return null;
+            return (new ClassificationService())->getInactiveIds() === [] ? null : self::familiesWithClassification();
         }
 
         $otherClassificationIds = [];
@@ -135,13 +141,18 @@ class FamilyPledgeReportService
     }
 
     /**
-     * @param int[] $classificationIds
+     * Families with a member outside the Inactive classifications, optionally within the given ones.
+     *
+     * @param int[] $classificationIds empty = any classification
      * @return int[]
      */
-    private static function familiesWithClassification(array $classificationIds): array
+    private static function familiesWithClassification(array $classificationIds = []): array
     {
-        $ids = PersonQuery::create()
-            ->filterByClsId($classificationIds, Criteria::IN)
+        $query = PersonQuery::create()->filterByActive();
+        if ($classificationIds !== []) {
+            $query->filterByClsId($classificationIds, Criteria::IN);
+        }
+        $ids = $query
             ->filterByFamId(0, Criteria::GREATER_THAN)
             ->select('FamId')
             ->distinct()

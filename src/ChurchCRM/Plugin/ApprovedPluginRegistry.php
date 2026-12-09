@@ -3,6 +3,7 @@
 namespace ChurchCRM\Plugin;
 
 use ChurchCRM\Remote\CentralServices;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -10,15 +11,11 @@ use ChurchCRM\Utils\LoggerUtils;
  * and approved for installation via the URL-based installer.
  *
  * The registry lives at the URL defined in CentralServices::PLUGIN_REGISTRY_URL
- * (the External branch of the CRM repo). It is fetched lazily on first use
- * within a session and then stored in $_SESSION['RemotePluginRegistry'] for
- * the remainder of that session. There is no local fallback — if the remote
- * fetch fails, $_SESSION['RemotePluginRegistry'] is set to an empty array and
- * installs are refused until the registry can be fetched successfully in a
- * later session.
+ * (the External branch of the CRM repo). It is fetched lazily on first use and
+ * cached install-wide. There is no local fallback: a failed fetch caches an
+ * empty registry and installs are refused until a later fetch succeeds.
  *
  * Adding an approved plugin requires a PR to the External branch registry file.
- * See .agents/skills/churchcrm/plugin-security-scan.md for the review checklist.
  */
 class ApprovedPluginRegistry
 {
@@ -27,6 +24,20 @@ class ApprovedPluginRegistry
 
     /** Required keys on every entry. */
     private const REQUIRED_KEYS = ['id', 'name', 'version', 'downloadUrl', 'sha256', 'risk', 'riskSummary'];
+
+    /**
+     * Seconds the remote registry fetch may take before it is abandoned.
+     * The fetch runs lazily inside a request (and, since the lifecycle
+     * event, during bootstrap), so it must not inherit PHP's 60-second
+     * default_socket_timeout: on a server whose outbound traffic to
+     * GitHub is silently dropped, one stalled fetch would hold the
+     * request for the full minute.
+     */
+    private const REMOTE_FETCH_TIMEOUT_SECONDS = 5;
+
+    private const CACHE_NAME = 'plugin-registry';
+    private const CACHE_TTL_SECONDS = 3600;
+    private const RETRY_DELAY_SECONDS = 900;
 
     /** Allowed values for the `risk` field. Ordered low → high for display. */
     public const RISK_LEVELS = ['low', 'medium', 'high'];
@@ -60,30 +71,49 @@ class ApprovedPluginRegistry
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $cache = null;
 
+    private static ?bool $available = null;
+
     /**
      * Return all approved plugin entries keyed by plugin id.
-     * Fetches the remote registry on the first call within a login session
-     * (lazy — never at login time). Subsequent calls within the same session
-     * return the cached result without a network round-trip.
+     * Fetches the remote registry only when the shared cache has expired.
      *
      * @return array<string, array<string, mixed>>
      */
     public static function all(): array
     {
-        if (self::$cache !== null) {
-            return self::$cache;
+        if (self::$cache === null) {
+            $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
+            if ($cached !== null) {
+                if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
+                    self::$available = $cached['available'];
+                    self::$cache = $cached['entries'];
+                } else {
+                    self::$available = true;
+                    self::$cache = $cached;
+                }
+            } else {
+                self::fetchRemoteRegistry();
+            }
         }
-
-        // Fetch once per login session. array_key_exists distinguishes "never
-        // fetched" from "fetched but empty" so a failed fetch doesn't retry
-        // on every request within the same session.
-        if (!array_key_exists('RemotePluginRegistry', $_SESSION)) {
-            self::fetchRemoteRegistry();
-        }
-
-        self::$cache = $_SESSION['RemotePluginRegistry'] ?? [];
 
         return self::$cache;
+    }
+
+    /**
+     * Whether the registry load succeeded. Distinguishes an unavailable registry
+     * (network/decode failure) from a genuinely empty approved list.
+     */
+    public static function isAvailable(): bool
+    {
+        if (self::$available !== null) {
+            return self::$available;
+        }
+
+        if (self::$cache === null) {
+            self::all();
+        }
+
+        return self::$available ?? true;
     }
 
     /**
@@ -114,39 +144,45 @@ class ApprovedPluginRegistry
 
     /**
      * Fetch the approved-plugins registry from the remote URL configured in
-     * CentralServices::PLUGIN_REGISTRY_URL and store the validated entries in
-     * the session. Always sets $_SESSION['RemotePluginRegistry'] (to [] on
-     * failure) so the once-per-session gate in all() does not retry on error.
+     * CentralServices::PLUGIN_REGISTRY_URL and cache the validated entries
+     * install-wide. A failure caches [] for a shorter time so requests do not
+     * retry on every call.
      */
     public static function fetchRemoteRegistry(): void
     {
+        $entries = null;
         try {
-            $contents = file_get_contents(self::registrySource());
+            $context = stream_context_create([
+                'http' => ['timeout' => self::REMOTE_FETCH_TIMEOUT_SECONDS],
+            ]);
+            $contents = file_get_contents(self::registrySource(), false, $context);
             if ($contents === false) {
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
-                $_SESSION['RemotePluginRegistry'] = [];
-
-                return;
-            }
-            $data = json_decode($contents, true, 512);
-            $entries = $data['plugins'] ?? [];
-            if (!is_array($entries)) {
-                $_SESSION['RemotePluginRegistry'] = [];
-
-                return;
-            }
-            $validated = [];
-            foreach ($entries as $entry) {
-                if (is_array($entry) && self::isValidEntry($entry)) {
-                    $validated[$entry['id']] = $entry;
+            } else {
+                $data = json_decode($contents, true, 512);
+                $plugins = is_array($data) && array_key_exists('plugins', $data) ? $data['plugins'] : null;
+                if (is_array($plugins)) {
+                    $entries = [];
+                    foreach ($plugins as $entry) {
+                        if (is_array($entry) && self::isValidEntry($entry)) {
+                            $entries[$entry['id']] = $entry;
+                        }
+                    }
                 }
             }
-            $_SESSION['RemotePluginRegistry'] = $validated;
-            self::$cache = null;
         } catch (\Exception $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote plugin registry', ['error' => $e->getMessage()]);
-            $_SESSION['RemotePluginRegistry'] = [];
+            $entries = null;
         }
+
+        self::$available = ($entries !== null);
+        self::$cache = $entries ?? [];
+        InstallCache::put(
+            self::CACHE_NAME,
+            ['available' => self::$available, 'entries' => self::$cache],
+            $entries === null ? self::RETRY_DELAY_SECONDS : self::CACHE_TTL_SECONDS,
+            self::registrySource()
+        );
     }
 
     /**
@@ -167,16 +203,23 @@ class ApprovedPluginRegistry
     public static function reset(): void
     {
         self::$cache = null;
+        self::$available = null;
     }
 
     /**
+     * Rejection messages name the entry id on purpose (#11978): telemetry
+     * ships only the message text, so without the id in the message a bad row
+     * in the approved registry is unidentifiable from fleet data. Rejections
+     * stay at WARNING deliberately — a broken entry in the approved list is
+     * something we want reported, not silenced.
+     *
      * @param array<string, mixed> $entry
      */
     private static function isValidEntry(array $entry): bool
     {
         foreach (self::REQUIRED_KEYS as $key) {
             if (!isset($entry[$key]) || !is_string($entry[$key]) || $entry[$key] === '') {
-                LoggerUtils::getAppLogger()->warning('Approved plugin entry missing key', [
+                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (missing key "' . $key . '"): ' . ($entry['id'] ?? '(unknown)'), [
                     'key' => $key,
                     'entry' => $entry['id'] ?? '(unknown)',
                 ]);
@@ -186,7 +229,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^https:\/\//i', (string) $entry['downloadUrl'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS downloadUrl)', [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS downloadUrl): ' . $entry['id'], [
                 'entry' => $entry['id'],
             ]);
 
@@ -194,7 +237,7 @@ class ApprovedPluginRegistry
         }
 
         if (isset($entry['homepage']) && (!is_string($entry['homepage']) || !preg_match('/^https:\/\//i', $entry['homepage']))) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS homepage)', [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (non-HTTPS homepage): ' . $entry['id'], [
                 'entry' => $entry['id'],
             ]);
 
@@ -202,7 +245,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^[a-f0-9]{64}$/i', (string) $entry['sha256'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid sha256)', [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid sha256): ' . $entry['id'], [
                 'entry' => $entry['id'],
             ]);
 
@@ -210,7 +253,7 @@ class ApprovedPluginRegistry
         }
 
         if (!preg_match('/^[a-z0-9][a-z0-9-]*$/', (string) $entry['id'])) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid id)', [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid id): ' . $entry['id'], [
                 'entry' => $entry['id'],
             ]);
 
@@ -218,7 +261,7 @@ class ApprovedPluginRegistry
         }
 
         if (!in_array(strtolower((string) $entry['risk']), self::RISK_LEVELS, true)) {
-            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid risk level)', [
+            LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (invalid risk level): ' . $entry['id'], [
                 'entry' => $entry['id'],
                 'risk' => $entry['risk'] ?? null,
             ]);
@@ -228,7 +271,7 @@ class ApprovedPluginRegistry
 
         if (isset($entry['permissions'])) {
             if (!is_array($entry['permissions'])) {
-                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (permissions not an array)', [
+                LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (permissions not an array): ' . $entry['id'], [
                     'entry' => $entry['id'],
                 ]);
 
@@ -236,7 +279,7 @@ class ApprovedPluginRegistry
             }
             foreach ($entry['permissions'] as $perm) {
                 if (!is_string($perm) || !in_array($perm, self::KNOWN_PERMISSIONS, true)) {
-                    LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (unknown permission tag)', [
+                    LoggerUtils::getAppLogger()->warning('Approved plugin entry rejected (unknown permission tag): ' . $entry['id'], [
                         'entry' => $entry['id'],
                         'permission' => $perm,
                     ]);

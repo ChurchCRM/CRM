@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\KioskDevice;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -69,13 +70,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <span id="kioskRegistrationStatus" class="badge bg-secondary-lt text-secondary"><?= gettext('Inactive') ?></span>
       </div>
     </div>
+    <div id="kioskPendingLimitNotice" class="alert alert-warning mt-3 mb-0 d-none" role="alert"></div>
   </div>
 </div>
 
 <?php if (!empty($kioskSettings)) : ?>
 <div id="kioskSettings" class="mb-4"
      data-title="<?= InputUtils::escapeAttribute(gettext('Kiosk Settings')) ?>"
-     data-settings="<?= InputUtils::escapeAttribute(json_encode($kioskSettings)) ?>"></div>
+     data-settings="<?= InputUtils::jsonEncodeForAttribute($kioskSettings) ?>"></div>
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.css') ?>">
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/kiosk-settings.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
@@ -427,9 +429,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     $('#statOnline').text(online);
     $('#statPending').text(pending);
     $('#statAssigned').text(assigned);
+    $('#kioskPendingLimitNotice').toggleClass('d-none', pending < <?= KioskDevice::MAX_PENDING ?>);
   }
 
   function initKioskTable() {
+    $('#kioskPendingLimitNotice').text(i18next.t('Too many devices are waiting. Accept or delete some before registering another.'));
+
     var dataTableConfig = {
       ajax: {
         url: window.CRM.root +"/kiosk/api/devices",

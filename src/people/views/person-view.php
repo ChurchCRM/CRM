@@ -5,6 +5,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -19,17 +20,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/photo-uploader.min.js') ?>"></script>
 
 <?php
-// Unpack commonly used personData fields
-$sClassName    = $personData['sClassName'] ?? '';
-$sFamRole      = $personData['sFamRole'] ?? '';
-$per_MembershipDate = $personData['per_MembershipDate'] ?? null;
-$per_FriendDate     = $personData['per_FriendDate'] ?? '';
-$per_Facebook       = $personData['per_Facebook'] ?? '';
-$per_Twitter        = $personData['per_Twitter'] ?? '';
-$per_LinkedIn       = $personData['per_LinkedIn'] ?? '';
-$per_WorkEmail      = $personData['per_WorkEmail'] ?? '';
-$fam_Latitude       = (float) ($personData['fam_Latitude'] ?? 0);
-$fam_Longitude      = (float) ($personData['fam_Longitude'] ?? 0);
+$familyRole = $person->getFamilyRole();
+$sClassName = $person->getClassificationName();
+$sFamRole = $familyRole !== null ? $familyRole->getOptionName() : '';
+$per_MembershipDate = $person->getMembershipDate();
+$per_MembershipDate = $per_MembershipDate instanceof \DateTimeInterface ? $per_MembershipDate : null;
+$friendDate = $person->getFriendDate();
+$per_FriendDate = $friendDate instanceof \DateTimeInterface ? $friendDate->format('Y-m-d') : '';
+$per_Facebook = $person->getFacebook() ?? '';
+$per_Twitter = $person->getTwitter() ?? '';
+$per_LinkedIn = $person->getLinkedIn() ?? '';
+$per_WorkEmail = $person->getWorkEmail() ?? '';
 ?>
 
 <?php
@@ -108,6 +109,9 @@ if ($person->isMale()) {
                     <?php if (!SystemConfig::getBooleanValue('bHideFriendDate') && $per_FriendDate !== '') : ?>
                     <span><i class="fa-solid fa-handshake me-1"></i><?= gettext('Friend Date') ?>: <?= DateTimeUtils::formatDate($per_FriendDate, false) ?></span>
                     <?php endif; ?>
+                    <?php if ((string) $person->getExternalId() !== '') : ?>
+                    <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
+                    <?php endif; ?>
                     <?php if ($sEnvelope !== gettext('Not assigned')) : ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $sEnvelope ?></span>
                     <?php endif; ?>
@@ -174,9 +178,29 @@ if ($person->isMale()) {
                 <i class="fa-solid fa-circle-question me-1"></i><?= gettext("Why Came") ?>
             </button>
             <?php } ?>
+            <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) { ?>
+            <?php $canRecordGift = SystemConfig::getBooleanValue('bFinanceShowGivenBy') || $fam_ID !== ''; ?>
             <div class="dropdown">
-                <button class="btn btn-ghost-secondary dropdown-toggle" id="person-actions-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
-                    <i class="fa-solid fa-ellipsis-vertical me-1"></i><?= gettext("Actions") ?>
+                <button class="btn btn-ghost-warning dropdown-toggle" id="person-finance-dropdown" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                    <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Finance") ?>
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="#giving" data-open-tab="giving"><i class="fa-solid fa-list me-2"></i><?= gettext('View Giving History') ?></a>
+                    <?php if ($canRecordGift) { ?>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
+                        <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
+                    </a>
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                        <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
+                    </a>
+                    <?php } ?>
+                </div>
+            </div>
+            <?php } ?>
+            <div class="dropdown ms-auto">
+                <button class="btn btn-ghost-secondary dropdown-toggle" id="person-actions-dropdown" aria-label="<?= gettext('Actions') ?>" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                    <i class="fa-solid fa-ellipsis-vertical me-sm-1"></i><span class="d-none d-sm-inline"><?= gettext("Actions") ?></span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/view/<?= (int) $iPersonID ?>/emails"><i class="fa-solid fa-envelope-open-text me-2"></i><?= gettext('Email History') ?></a>
@@ -186,6 +210,12 @@ if ($person->isMale()) {
                     <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) { ?>
                         <a class="dropdown-item" id="addGroup"><i class="fa-solid fa-users me-2"></i><?= gettext("Assign New Group") ?></a>
+                    <?php } ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+                        <a class="dropdown-item" id="mergeDuplicatePerson" href="<?= SystemURLs::getRootPath() ?>/admin/people/merge?winner=<?= (int) $iPersonID ?>"><i class="fa-solid fa-code-merge me-2"></i><?= gettext('Merge a Duplicate') ?></a>
+                    <?php } ?>
+                    <?php if ($convertToFamilyCsrfToken !== null) { ?>
+                        <a class="dropdown-item" href="#" id="convertToFamily" data-person-id="<?= (int) $iPersonID ?>" data-csrf-token="<?= InputUtils::escapeAttribute($convertToFamilyCsrfToken) ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('Convert to Family') ?></a>
                     <?php } ?>
                     <?php if ($fam_ID !== '' && $familyHasCoords) { ?>
                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Find Neighbors") ?></a>
@@ -305,7 +335,7 @@ if ($person->isMale()) {
                                     </div>
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($familyMember->getFamilyRoleName()) ?></span>
+                                    <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($familyMember->getFamilyRoleName())) ?></span>
                                 </td>
                                 <td class="d-none d-md-table-cell text-nowrap"><?= $familyMember->getFormattedBirthDate(); ?></td>
                                 <td class="d-none d-md-table-cell text-nowrap">
@@ -514,7 +544,7 @@ if ($person->isMale()) {
                             <i class="fa-solid fa-calendar-check me-1"></i><?= gettext('Attendance') ?>
                         </a>
                     </li>
-                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled() && !empty($fam_ID)) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <li class="nav-item">
                         <a class="nav-link" id="nav-item-giving" href="#giving" data-bs-toggle="tab">
                             <i class="fa-solid fa-circle-dollar-to-slot me-1"></i><?= gettext("Giving History") ?>
@@ -642,28 +672,9 @@ if ($person->isMale()) {
                                                 <span class="badge bg-info-lt text-info ms-2"><?= InputUtils::escapeHTML($groupTypeName) ?></span>
                                                 <?php } ?>
                                                 <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML(gettext($roleName)) ?></span>
-                                                <?php
-                                                if ($grp_hasSpecialProps) {
-                                                    $grp_ID_int = (int)$grp_ID;
-                                                    $sSQL = 'SELECT groupprop_master.* FROM groupprop_master WHERE grp_ID = ' . $grp_ID_int . " AND prop_PersonDisplay = 'true' ORDER BY prop_ID";
-                                                    $rsPropList = RunQuery($sSQL);
-                                                    $sSQL = 'SELECT * FROM groupprop_' . $grp_ID_int . ' WHERE per_ID = ' . $iPersonID;
-                                                    $rsPersonProps = RunQuery($sSQL);
-                                                    $aPersonProps = mysqli_fetch_array($rsPersonProps, MYSQLI_BOTH);
-                                                    while ($aProps = mysqli_fetch_array($rsPropList)) {
-                                                        $prop_Name    = $aProps['prop_Name'];
-                                                        $prop_Field   = $aProps['prop_Field'];
-                                                        $type_ID      = $aProps['type_ID'];
-                                                        $prop_Special = $aProps['prop_Special'] ?? null;
-                                                        $currentData  = isset($aPersonProps[$prop_Field]) ? trim($aPersonProps[$prop_Field]) : '';
-                                                        if (strlen($currentData) > 0) {
-                                                            if ((int)$type_ID === 11) {
-                                                                $prop_Special = null;
-                                                            }
-                                                            echo '<br><small class="text-body-secondary"><strong>' . InputUtils::escapeHTML($prop_Name) . '</strong>: ' . InputUtils::escapeHTML(CustomFieldUtils::display($type_ID, $currentData, $prop_Special)) . '</small>';
-                                                        }
-                                                    }
-                                                } ?>
+                                                <?php foreach ($aRow['specialProps'] as $specialProp) { ?>
+                                                    <br><small class="text-body-secondary"><strong><?= InputUtils::escapeHTML($specialProp['name']) ?></strong>: <?= InputUtils::escapeHTML($specialProp['value']) ?></small>
+                                                <?php } ?>
                                             </div>
                                             <?php if (AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) { ?>
                                             <div class="dropdown">
@@ -771,7 +782,7 @@ if ($person->isMale()) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <?php if (!empty($person->getEmail()) || !empty($person->getWorkEmail())) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled() && (!empty($person->getEmail()) || !empty($person->getWorkEmail()))) : ?>
                     <div class="tab-pane d-none" id="mailchimp">
                         <table class="table">
                             <tr>
@@ -797,11 +808,12 @@ if ($person->isMale()) {
                     </div>
                     <?php endif; ?>
 
-                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled() && !empty($fam_ID)) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <div class="tab-pane" id="giving">
-        <div id="giving-history-card">
+        <div id="giving-history-card" data-person-id="<?= (int) $iPersonID ?>" data-family-id="<?= (int) $fam_ID ?>" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
             <span id="person-ytd-total-badge" class="badge bg-green-lt text-green mb-2 d-none"></span>
             <div>
+                <div id="person-family-change"></div>
                 <div id="giving-history-loading" class="text-muted">
                     <i class="fa-solid fa-spinner fa-spin me-1"></i> <?= gettext("Loading...") ?>
                 </div>
@@ -809,16 +821,28 @@ if ($person->isMale()) {
                     <ul class="list-unstyled mb-3">
                         <li class="mb-2">
                             <i class="fa-solid fa-calendar-check me-2 text-muted icon-fixed-width"></i>
-                            <strong><?= gettext("YTD Paid") ?>:</strong> <span id="person-giving-ytd" class="text-success fw-bold">$0.00</span>
+                            <strong><?= gettext("YTD Paid") ?>:</strong> <span id="person-giving-ytd" class="text-success fw-bold">—</span>
                         </li>
+                        <?php if (!empty($fam_ID)) : ?>
+                        <li class="mb-2">
+                            <i class="fa-solid fa-people-roof me-2 text-muted icon-fixed-width"></i>
+                            <strong><?= gettext("Household YTD Paid") ?>:</strong> <span id="household-giving-ytd">—</span>
+                        </li>
+                        <?php endif; ?>
                         <li class="mb-2" id="person-last-gift-row">
                             <i class="fa-solid fa-hand-holding-dollar me-2 text-muted icon-fixed-width"></i>
                             <strong><?= gettext("Last Gift") ?>:</strong> <span id="person-last-gift">—</span>
                         </li>
                     </ul>
+                    <div id="person-pledges" class="mb-3 d-none">
+                        <div class="fw-bold mb-1"><?= gettext("Pledges this year") ?></div>
+                        <ul class="list-unstyled mb-0" id="person-pledge-list"></ul>
+                    </div>
+                    <?php if (!empty($fam_ID)) : ?>
                     <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= (int)$fam_ID ?>#giving-history" class="btn btn-sm btn-outline-primary">
                         <i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext("View Full Family Giving") ?>
                     </a>
+                    <?php endif; ?>
                 </div>
                 <div id="giving-history-empty" class="d-none text-muted">
                     <i class="fa-solid fa-circle-info me-1"></i> <?= gettext("No giving history found.") ?>
@@ -853,7 +877,7 @@ if ($person->isMale()) {
                     </div>
 
                     <div class="modal-body">
-                        <p><?= gettext('You are about to delete the profile photo, this procedure is irreversible.') ?></p>
+                        <p><?= gettext('You are about to delete the profile photo. This cannot be undone.') ?></p>
 
                         <p><?= gettext('Do you want to proceed?') ?></p>
                     </div>

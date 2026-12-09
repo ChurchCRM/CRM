@@ -27,6 +27,13 @@ describe("Finance Statement Settings", () => {
             cy.wait("@saveSigner").its("response.statusCode").should("eq", 200);
         });
 
+        it("says which statements stay per household under Statements go to", () => {
+            cy.visit("/finance/statements/settings");
+            cy.get("label[for='sGivingStatementMode'] .setting-hint")
+                .should("have.attr", "aria-label")
+                .and("include", "Emailed statements and Canadian receipts are always per household.");
+        });
+
         it("saves and reloads each renamed wording setting", () => {
             for (const key of ["sGivingStatementOpening", "sGivingStatementClosing", "sGivingStatementQuestions"]) {
                 cy.getSystemConfig(key).then((original) => {
@@ -114,24 +121,17 @@ describe("Finance Statement Settings", () => {
                 .its("status")
                 .should("eq", 403);
         });
-
-        it("keeps statement settings out of System Settings", () => {
-            cy.visit("/SystemSettings.php");
-            for (const key of ["sGivingStatementOpening", "sGivingStatementClosing", "sGivingStatementQuestions", "sTaxSigner", "sChurchTaxId", "iPDFOutputType"]) {
-                cy.get(`[name='new_value[${key}]']`).should("not.exist");
-            }
-        });
     });
 
     describe("Finance-only user (not admin)", () => {
         beforeEach(() => cy.setupFinanceOnlySession());
 
-        it("can access the finance statement settings page", () => {
-            cy.visit("/finance/statements/settings");
-            cy.url().should("include", "/finance/statements/settings");
-            cy.contains("Statement Settings");
-            cy.get("#statementTax textarea[name='sCharityRegisteredAddress']").should("be.visible");
-            cy.get("#statementTax input[name='sCharityLegalName']").should("be.visible");
+        it("cannot open or save statement settings, which are admin-only", () => {
+            cy.visit("/finance/statements/settings", { failOnStatusCode: false });
+            cy.url().should("not.include", "/finance/statements/settings");
+            cy.request({ method: "POST", url: "/finance/api/config/sTaxSigner", body: { value: "Nope" }, failOnStatusCode: false })
+                .its("status")
+                .should("be.oneOf", [401, 403]);
         });
     });
 

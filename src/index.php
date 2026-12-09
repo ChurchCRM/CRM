@@ -7,6 +7,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
+use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\PathUtils;
 use ChurchCRM\Utils\RedirectUtils;
@@ -54,17 +55,28 @@ $shortName = str_starts_with($_idx_requestPath, $_idx_rootPrefix)
     ? substr($_idx_requestPath, strlen($_idx_rootPrefix))
     : substr($_idx_requestPath, 1);
 
+if ('/' . $shortName === DashboardLandingService::ENTRY_PATH && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+    if (AuthenticationManager::validateUserSessionIsActive(false)) {
+        DashboardLandingService::redirect(AuthenticationManager::getCurrentUser());
+    }
+    RedirectUtils::redirect('/session');
+}
+
 $_idx_isWebRoot = $shortName === '' || strtolower($shortName) === 'index.php';
 $_idx_safeShortPath = PathUtils::resolveSafeRequirePath($shortName);
 
-// The web root: a member session goes to the portal. Signed out, more than one
-// door (member sign-in, self-registration, staff) goes to the chooser at /session/.
-// A single door goes straight there.
+// The web root: a member session goes to the portal. Signed out, it goes where
+// sWebRootLanding points while member sign-in is on, and otherwise to the chooser
+// at /session/, which sends a single door straight there.
 if ($_idx_isWebRoot && !AuthenticationManager::validateUserSessionIsActive(false)) {
     if (PortalSessionStore::has()) {
         RedirectUtils::redirect('portal/');
     }
-    RedirectUtils::redirect('session/');
+    RedirectUtils::redirect(match (MemberSignInSettingsService::webRootLanding()) {
+        MemberSignInSettingsService::WEB_ROOT_PORTAL => 'portal/login',
+        MemberSignInSettingsService::WEB_ROOT_STAFF => 'session/begin',
+        default => 'session/',
+    });
 }
 
 // Only a real page is remembered for after sign-in.

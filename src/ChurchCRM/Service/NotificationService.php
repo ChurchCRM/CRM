@@ -6,17 +6,17 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Notification\UiNotification;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Generic notification registry.
  *
- * On login, AuthenticationManager sets session state:
- *  - $_SESSION['systemUpdateAvailable'] (system upgrade check)
- *  - $_SESSION['SystemNotifications']   (remote GitHub JSON fetch)
+ * On login, AuthenticationManager refreshes the shared release cache and stores
+ * $_SESSION['SystemNotifications'] (remote GitHub JSON fetch).
  *
  * On every page load, Header.php calls loadSessionNotifications() which
- * hydrates the in-memory registry from both session sources.
+ * hydrates the in-memory registry from both sources.
  * No external HTTP calls happen in the render path.
  */
 class NotificationService
@@ -69,16 +69,19 @@ class NotificationService
     }
 
     /**
-     * Hydrate the registry from all session-cached notification sources.
-     * Called on every page load from Header.php — reads session only, no HTTP.
+     * Hydrate the registry from all cached notification sources.
+     * Called on every page load from Header.php — reads caches only, no HTTP.
      */
-    public static function loadSessionNotifications(): void
+    public static function loadSessionNotifications(bool $includeRemote = false): void
     {
         self::loadUpgradeNotification();
-        self::loadRemoteNotifications();
+        self::loadDatabaseSupportNotification();
+        if ($includeRemote) {
+            self::loadRemoteNotifications();
+        }
     }
 
-    // ─── Source 1: System upgrade (session set at login) ────────────────
+    // ─── Source 1: System upgrade (shared release cache) ────────────────
 
     /**
      * Show the system upgrade notification to every logged-in user.
@@ -86,23 +89,20 @@ class NotificationService
      */
     private static function loadUpgradeNotification(): void
     {
-        if (($_SESSION['systemUpdateAvailable'] ?? false) !== true
-            || ($_SESSION['systemUpdateNoticeDismissed'] ?? false) === true) {
+        if (($_SESSION['systemUpdateNoticeDismissed'] ?? false) === true) {
             return;
         }
 
-        $currentUser = AuthenticationManager::getCurrentUser();
-        $version = isset($_SESSION['systemUpdateVersion'])
-            ? (string) $_SESSION['systemUpdateVersion']
-            : '';
-        $isAdmin = $currentUser->isAdmin();
+        $update = ChurchCRMReleaseManager::getCachedUpdate();
+        if ($update === null) {
+            return;
+        }
+
+        $version = (string) $update;
+        $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
         $message = $isAdmin
-            ? ($version !== ''
-                ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
-                : gettext('A system update is available. Please upgrade your installation.'))
-            : ($version !== ''
-                ? sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version)
-                : gettext('A system update is available. Please ask your administrator to upgrade your installation.'));
+            ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
+            : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
 
         $id = 'system-update-available';
         self::add(new UiNotification(
@@ -113,6 +113,58 @@ class NotificationService
             SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
             'warning',
             'refresh',
+        ));
+    }
+
+    /**
+     * The database support warning for the current user, or null when the
+     * database is on a supported version or the user is not an admin.
+     * 'dismissed' is the current user's per-user dismissal state: while false
+     * the warning shows in the notification center (Header.php) with the red
+     * badge; once dismissed it no longer renders for that user. It clears for
+     * everyone when the database reaches a supported version.
+     *
+     * @return array{title: string, message: string, dismissed: bool}|null
+     */
+    public static function getDatabaseSupportWarning(): ?array
+    {
+        $currentUser = AuthenticationManager::getCurrentUser();
+        if (!$currentUser->isAdmin()) {
+            return null;
+        }
+        $message = DatabaseVersionService::getSecurityRiskMessage();
+        if ($message === null) {
+            return null;
+        }
+
+        return [
+            'title'     => gettext('Database out of support'),
+            'message'   => $message,
+            'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey('database-out-of-support')) === 'true',
+        ];
+    }
+
+    /**
+     * Dismissible per user (#11942): the warning renders in the notification
+     * center with the red badge (it is a security risk); dismissal removes it
+     * for that user. It clears for everyone when the database is moved to a
+     * supported version.
+     */
+    private static function loadDatabaseSupportNotification(): void
+    {
+        $warning = self::getDatabaseSupportWarning();
+        if ($warning === null) {
+            return;
+        }
+
+        self::add(new UiNotification(
+            'database-out-of-support',
+            self::dismissalSettingKey('database-out-of-support'),
+            $warning['title'],
+            $warning['message'],
+            '',
+            'danger',
+            'database',
         ));
     }
 
@@ -175,9 +227,22 @@ class NotificationService
                 $message->message ?? '',
                 $message->link ?? '',
                 $message->type ?? 'info',
-                $message->icon ?? 'circle-info',
+                self::iconForRemote($message->icon ?? ''),
             ));
         }
+    }
+
+    /**
+     * Remote notices name a Font Awesome icon. Names the bundled Font Awesome
+     * build does not define render as an empty box, so map them to a defined
+     * icon; anything unknown falls back to circle-info.
+     */
+    private static function iconForRemote(string $icon): string
+    {
+        $aliases = ['message-circle' => 'message'];
+        $icon = $aliases[$icon] ?? $icon;
+
+        return preg_match('/^[a-z0-9-]+$/', $icon) === 1 ? $icon : 'circle-info';
     }
 
     /**

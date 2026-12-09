@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -9,7 +10,6 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\ConfirmReportService;
 use ChurchCRM\Service\FinancialService;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -40,14 +40,10 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $familiesInCart = [];
 
         // Check if cart has items
-        if (!empty($_SESSION['aPeopleCart'])) {
-            $cartPersonIDs = $_SESSION['aPeopleCart'];
-
+        if (Cart::hasPeople()) {
             // Optimized query: Query people by IDs in cart, get their families
             // This only loads people in cart (efficient) instead of all families
-            $people = PersonQuery::create()
-                ->filterById($cartPersonIDs)
-                ->find();
+            $people = Cart::getCartPeople();
 
             // Collect unique family IDs from the people in cart
             $uniqueFamilyIds = [];
@@ -107,7 +103,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         }
 
         return SlimUtils::renderJSON($response, ['count' => count($familiesWithoutEmails), 'families' => $familiesWithoutEmails]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-families-without-email'));
+    });
 
     /**
      * @OA\Get(
@@ -201,7 +197,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         unset($row);
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-self-registered-families'));
+    });
 
     /**
      * @OA\Get(
@@ -231,8 +227,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         }
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-self-verified-families'))
-        ->add(new EditRecordsRoleAuthMiddleware());
+    })->add(new EditRecordsRoleAuthMiddleware());
 
     /**
      * @OA\Get(

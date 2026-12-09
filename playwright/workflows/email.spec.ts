@@ -110,7 +110,7 @@ test.describe('Email composer', () => {
     name: 'email-composer-form',
     title: 'Write an Email',
     category: 'Communication',
-    purpose: 'Show the composer with a subject, the message and the pre-filled closing, for the email page of the user guide',
+    purpose: 'Show the composer with a subject, the message and the pre-filled closing',
     usedIn: ['docs'],
   });
 
@@ -194,7 +194,7 @@ test.describe('Email composer', () => {
     name: 'email-person-view-send-button',
     title: 'Email a Person from Their Page',
     category: 'Communication',
-    purpose: 'Show the paper-plane button next to the email address on the Person View, for the email page of the user guide',
+    purpose: 'Show the paper-plane button next to the email address on the Person View',
     usedIn: ['docs'],
   });
 
@@ -210,7 +210,7 @@ test.describe('Email composer', () => {
     name: 'email-person-view-family-send-buttons',
     title: 'Email Family Members from the Person View',
     category: 'Communication',
-    purpose: "Show the paper-plane buttons on the other family members' rows of the family card on the Person View, for the email page of the user guide",
+    purpose: "Show the paper-plane buttons on the other family members' rows of the family card on the Person View",
     usedIn: ['docs'],
   });
 
@@ -251,7 +251,7 @@ async function openEmailHistoryModal(page: Page, row: Locator): Promise<void> {
 
 /** Dismisses the header notices (for example a security notice from churchcrm.io) for this admin, then reloads. */
 async function dismissHeaderNotices(page: Page): Promise<void> {
-  const notices = page.locator('.crm-system-notification[data-dismiss-key]');
+  const notices = page.locator('.crm-notification-item[data-dismiss-key]');
   if ((await notices.count()) === 0) return;
   const userId = await page.evaluate(() => window.CRM?.userId);
   const keys = await notices.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.dismissKey ?? ''));
@@ -349,7 +349,7 @@ test.describe('Email history', () => {
     name: 'email-dashboard-recent-sends',
     title: 'Email History on the Email Page',
     category: 'Communication',
-    purpose: 'Show the Email History table on the Email page with the recent sends, for the email page of the user guide',
+    purpose: 'Show the Email History table on the Email page with the recent sends',
     usedIn: ['docs'],
   });
 

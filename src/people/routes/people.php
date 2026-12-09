@@ -1,10 +1,10 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\ConfirmReportEmailResult;
@@ -206,8 +206,6 @@ function listPeople(Request $request, Response $response, array $args): Response
 
     (new ClassificationService())->filterByActiveStatus($members, $personActiveStatus);
 
-    $members->find();
-
     $filterByClsId = '';
     $filterByClsOptionId = '';
     if (isset($_GET['Classification'])) {
@@ -218,7 +216,7 @@ function listPeople(Request $request, Response $response, array $args): Response
             $filterByClsId = gettext('Unassigned');
             $sMode = $filterByClsId;
         } else {
-            $filterByClsId = $option->getOptionName();
+            $filterByClsId = gettext($option->getOptionName());
             $sMode = $filterByClsId;
         }
     }
@@ -234,7 +232,7 @@ function listPeople(Request $request, Response $response, array $args): Response
             $filterByFmrId = gettext('Unassigned');
             $sMode = $filterByFmrId;
         } else {
-            $filterByFmrId = $option->getOptionName();
+            $filterByFmrId = gettext($option->getOptionName());
             $sMode = $filterByFmrId;
         }
     }
@@ -268,6 +266,8 @@ function listPeople(Request $request, Response $response, array $args): Response
     }
 
     $personService = new PersonService();
+    $members = $members->find();
+    Person::loadPhotoGuids($members);
 
     $pageArgs = [
         'sMode'                           => $sMode,
@@ -319,7 +319,7 @@ function viewPeoplePhotoGallery(Request $request, Response $response, array $arg
         ->orderByLastName()
         ->orderByFirstName();
 
-    (new ClassificationService())->excludeInactive($peopleQuery);
+    $peopleQuery->filterByActiveClassification();
 
     if ($filterUnassigned) {
         $peopleQuery->where('Person.ClsId IS NULL OR Person.ClsId = 0');
@@ -329,10 +329,10 @@ function viewPeoplePhotoGallery(Request $request, Response $response, array $arg
 
     if ($showOnlyWithPhotos) {
         $allPeople     = $peopleQuery->find();
+        Person::loadPhotoGuids($allPeople);
         $allPeopleData = [];
         foreach ($allPeople as $person) {
-            $photo = new Photo('Person', $person->getId());
-            if ($photo->hasUploadedPhoto()) {
+            if ($person->getPhoto()->hasUploadedPhoto()) {
                 $allPeopleData[] = ['person' => $person, 'hasPhoto' => true];
             }
         }
@@ -343,10 +343,10 @@ function viewPeoplePhotoGallery(Request $request, Response $response, array $arg
         $totalMatched = (clone $peopleQuery)->count();
         $totalPages   = ($limit === 0) ? 1 : (int) ceil($totalMatched / $limit);
         $people       = ($limit === 0) ? $peopleQuery->find() : $peopleQuery->limit($limit)->offset(($page - 1) * $limit)->find();
+        Person::loadPhotoGuids($people);
         $peopleData   = [];
         foreach ($people as $person) {
-            $photo = new Photo('Person', $person->getId());
-            $peopleData[] = ['person' => $person, 'hasPhoto' => $photo->hasUploadedPhoto()];
+            $peopleData[] = ['person' => $person, 'hasPhoto' => $person->getPhoto()->hasUploadedPhoto()];
         }
     }
 

@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
+use ChurchCRM\Utils\VersionUtils;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+function curl_init(string $url): object { return new \stdClass(); }
+function curl_setopt_array(object $handle, array $options): bool
+{
+    $GLOBALS['startedPayloads'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
+    return true;
+}
+function curl_exec(object $handle): string { return 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return 200; }
+
+putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
+putenv('PHP_TEST_DISPOSABLE_DB');
+SystemURLs::init('', [], APP_ROOT);
+$value = static fn (string $value) => new class($value) {
+    public function __construct(private string $value) {}
+    public function getValue(): string { return $this->value; }
+};
+$configs = new \ReflectionProperty(SystemConfig::class, 'configs');
+$seed = static function (string $profile) use ($configs, $value): void {
+    $configs->setValue(null, [
+        'sLanguage' => $value('en_US'),
+        'sTelemetryLevel' => $value('default'),
+        'sSystemID' => $value('install-id'),
+        'sInstallDataProfile' => $value($profile),
+    ]);
+    $GLOBALS['startedPayloads'] = [];
+};
+$installed = VersionUtils::getInstalledVersion();
+
+$seed('production');
+TelemetryService::captureUpgradeStarted('99.0.0');
+Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));
+$properties = $GLOBALS['startedPayloads'][0]['properties'];
+Assert::same($installed, $properties['from_version']);
+Assert::same('99.0.0', $properties['to_version']);
+Assert::same(
+    ['from_version', 'to_version', '$process_person_profile'],
+    array_values(array_diff(array_keys($properties), array_keys(TelemetryService::baseProperties())))
+);
+
+$seed('production');
+TelemetryService::captureUpgradeStarted($installed);
+Assert::same([], $GLOBALS['startedPayloads']);
+
+$seed('test');
+TelemetryService::captureUpgradeStarted('99.0.0');
+Assert::same([], $GLOBALS['startedPayloads']);
+
+// Applying a downloaded release reports the start once. The wrong hash stops the run before any file changes.
+$root = sys_get_temp_dir() . '/crm-upgrade-started-' . bin2hex(random_bytes(6));
+mkdir($root . '/logs', 0700, true);
+$archive = $root . '/release.zip';
+file_put_contents($archive, 'not a release');
+SystemURLs::init('', [], $root);
+$seed('production');
+$_SESSION['upgrade_target_version'] = [$archive => '99.0.0'];
+Assert::exception(
+    static fn () => ChurchCRMReleaseManager::doUpgrade($archive, 'wrong'),
+    \Exception::class,
+    'hash validation failure'
+);
+Assert::count(1, array_keys(array_column($GLOBALS['startedPayloads'], 'event'), 'upgrade_started', true));
+Assert::same('99.0.0', $GLOBALS['startedPayloads'][0]['properties']['to_version']);

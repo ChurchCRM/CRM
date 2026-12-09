@@ -24,8 +24,6 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $dashboardService = new DashboardService();
-    $familyCount      = $dashboardService->getFamilyCount();
-    $groupStats       = $dashboardService->getGroupStats();
     $dashboardStats   = $dashboardService->getDashboardStats();
 
     $personCount         = $dashboardStats['personCount'];
@@ -42,10 +40,6 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
         && MemberSignInRule::idList(SystemConfig::getValue('sMemberSignInClassifications')) !== [];
 
     $dashboardCounts = $dashboardService->getOverviewCounts();
-    if ($isAdmin && $dashboardCounts['People'] === 1) {
-        return $response->withStatus(302)->withHeader('Location', SystemURLs::getRootPath() . '/admin');
-    }
-
     $savedDays = (int) $currentUser->getSettingValue('ui.dashboard.people.days');
     $peopleDays = in_array($savedDays, [7, 14, 30, 60, 90, 180], true) ? $savedDays : 30;
 
@@ -72,8 +66,6 @@ $app->get('/dashboard', function (Request $request, Response $response): Respons
         'notesEnabled'       => $currentUser->canReadNotes(),
         'peopleDays'         => $peopleDays,
         'latestNotes'        => (new NoteService())->latestNotesFor($currentUser, 200, $peopleDays),
-        'familyCount'        => $familyCount,
-        'groupStats'         => $groupStats,
         'personCount'        => $personCount,
         'classificationStats' => $classificationStats,
         'simpleGenderStats'  => $simpleGenderStats,

@@ -26,6 +26,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
  *     total:           float,
  *     funds:           array of {fundId, fundName, amount, nonDeductible, comment}
  *   }
+ * @var array $history FinanceHistoryPresenter::present() entries, oldest first
  */
 
 $isPledge   = ($pledge['pledgeOrPayment'] === 'Pledge');
@@ -74,11 +75,23 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                         <a href="<?= $sRootPath ?>/people/family/<?= (int) $pledge['familyId'] ?>">
                             <?= InputUtils::escapeHTML($pledge['familyName']) ?>
                         </a>
+                        <?php elseif (!empty($pledge['personId'])): ?>
+                        <?= gettext('No family') ?>
                         <?php else: ?>
                         <?= gettext('Anonymous') ?>
                         <?php endif; ?>
                     </div>
                 </div>
+
+                <?php if (!empty($pledge['personId'])): ?>
+                <div class="col-sm-6 col-lg-3" id="pledge-given-by">
+                    <div class="text-muted small mb-1"><?= gettext('Given by') ?></div>
+                    <div class="fw-bold">
+                        <a href="<?= $sRootPath ?>/people/view/<?= (int) $pledge['personId'] ?>"><?= InputUtils::escapeHTML((string) $pledge['personName']) ?></a>
+                        <?php if (!empty($pledge['personDeceased'])): ?><span class="badge bg-secondary-lt text-secondary ms-1" data-cy="pledge-given-by-deceased"><?= gettext('Deceased') ?></span><?php endif; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
 
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Date') ?></div>
@@ -139,6 +152,8 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
         <div><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['firstInstallment'])) ?> – <?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['lastInstallment'])) ?></div>
         <div><?= gettext('Reports and reminders use the full commitment shown above. The remaining balance is not an overdue installment calculation.') ?></div>
     </div>
+    <?php elseif ($isPledge && $pledge['lastInstallment'] !== null): ?>
+    <p><?= gettext('Pledge End') ?> <strong><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($pledge['lastInstallment'])) ?></strong></p>
     <?php endif; ?>
 
     <!-- Fund Breakdown Card -->
@@ -194,6 +209,31 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
             </div>
         </div>
     </div>
+
+    <?php if ($history !== []): ?>
+    <div class="card mb-3" id="pledge-history">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left me-2"></i><?= gettext('History') ?></h3>
+        </div>
+        <div class="list-group list-group-flush">
+            <?php foreach ($history as $entry): ?>
+            <div class="list-group-item">
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="fw-bold"><?= InputUtils::escapeHTML($entry['label']) ?></span>
+                    <span class="text-body-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('%1$s by %2$s'), $entry['date'], $entry['actor'])) ?></span>
+                </div>
+                <?php if ($entry['lines'] !== []): ?>
+                <ul class="list-unstyled small mb-0 mt-1">
+                    <?php foreach ($entry['lines'] as $line): ?>
+                    <li><?= InputUtils::escapeHTML($line) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Action Buttons -->
     <div class="card mb-3">

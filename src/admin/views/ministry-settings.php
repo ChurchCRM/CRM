@@ -6,7 +6,7 @@
  * precedent). Two cards: the settings panel and the health of the background
  * jobs — the daily schedule top-up (D31) and the notification outbox.
  *
- * Markup only: the settings panel (`window.CRM.settingsPanel`, U8) renders and
+ * Markup only: the settings panel (`window.CRM.SettingsPanel`, U8) renders and
  * saves the five ConfigItems through POST /admin/api/system/config/{name}.
  */
 
@@ -156,14 +156,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/ministries-settings.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 $(document).ready(function () {
-    window.CRM.settingsPanel.init({
+    new window.CRM.SettingsPanel().init({
         container: '#ministrySettingsPanel',
         title: <?= InputUtils::jsonEncodeForScript(gettext('Settings')) ?>,
         icon: 'fa-solid fa-sliders',
         headerClass: 'bg-info-lt',
         // These items deliberately carry no System Settings category, so a link
         // to that page would be a dead end.
-        showAllSettingsLink: false,
         columns: 2,
         settings: [
             {

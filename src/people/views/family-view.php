@@ -186,6 +186,9 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <?php if (!SystemConfig::getBooleanValue("bHideFamilyNewsletter")) { ?>
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
+                    <?php if ((string) $family->getExternalId() !== '') { ?>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
                     <?php } ?>
@@ -220,7 +223,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
                     <?php } ?>
-                    <?php if ($familyMailRecipient !== null) { ?>
+                    <?php if ($familyMailRecipient !== null && $currentUser->isEmailEnabled()) { ?>
                     <span class="d-none text-body-secondary" id="mailchimp-status-container">
                         <i class="fa-brands fa-mailchimp me-1"></i>Mailchimp: <span id="mailchimp-status">... <?= gettext("loading")?> ...</span>
                     </span>
@@ -452,10 +455,10 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                                             <a href="<?= $person->getViewURI() ?>"><?= InputUtils::escapeHTML($person->getTitle()) ?> <?= InputUtils::escapeHTML($person->getFullName()) ?></a>
                                             <?php renderMemberStatus($person); ?>
                                         </div>
-                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
+                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
                                     </td>
                                     <td class="text-center d-none d-md-table-cell">
-                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?></span>
+                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?></span>
                                     </td>
                                     <td class="d-none d-md-table-cell"><?= $person->getFormattedBirthDate() ?></td>
                                     <td class="member-email-cell"><?php renderMemberEmail($person, $canSendEmail, $portalStatuses); ?></td>
@@ -661,7 +664,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
         <?php
         $recordPerson = static function (?int $personId): string {
             if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self Registration'); }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
             $editor = PersonQuery::create()->findPk($personId);
 
             return $editor !== null ? $editor->getFullName() : '';
@@ -785,7 +788,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
                 <?php } ?>
                 <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Deactivated') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
                 <?php } ?>
             </div>
         </div>
@@ -858,7 +861,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <tbody></tbody>
                     <tfoot>
                         <tr id="giving-summary-row" class="d-none">
-                            <td colspan="7" class="border-top">
+                            <td colspan="9" class="border-top">
                                 <div class="d-flex gap-4 justify-content-end py-3 pe-2">
                                     <span><strong><?= gettext("Pledged") ?>:</strong> <span id="giving-total-pledged" class="text-primary fw-bold">—</span></span>
                                     <span><strong><?= gettext("Paid") ?>:</strong> <span id="giving-total-paid" class="text-success fw-bold">—</span></span>
@@ -886,7 +889,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
             </div>
             <div class="modal-body">
-                <form method="post" id="assign-family-property-form" onsubmit="return false;">
+                <form method="post" id="assign-family-property-form">
                     <div class="mb-3">
                         <select name="PropertyId" id="input-family-properties" class="form-select" data-placeholder="<?= gettext('Choose a property...') ?>">
                                     <option value=""></option>
@@ -991,7 +994,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
 
             <div class="modal-body">
-                <p><?= gettext("You are about to delete the profile photo, this procedure is irreversible.") ?></p>
+                <p><?= gettext("You are about to delete the profile photo. This cannot be undone.") ?></p>
 
                 <p><?= gettext("Do you want to proceed?") ?></p>
             </div>

@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
 use ChurchCRM\Emails\users\ResetPasswordTokenEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Token;
@@ -14,11 +15,14 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\model\ChurchCRM\UserSettingQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Propel;
 
 class UserService
 {
@@ -26,6 +30,22 @@ class UserService
      * Matches the usr_UserName column width in orm/schema.xml / Install.sql.
      */
     public const MAX_USERNAME_LENGTH = 50;
+
+    public static function saveLocale(int $userId, string $locale, bool $onlyIfUnset = false): void
+    {
+        $connection = Propel::getWriteConnection(UserSettingTableMap::DATABASE_NAME);
+        $connection->transaction(function () use ($connection, $userId, $locale, $onlyIfUnset): void {
+            // Lock the user row so the first preference and an explicit choice can be saved in either order.
+            UserQuery::create()->filterByPersonId($userId)->select(['PersonId'])->lockForUpdate()->findOne($connection);
+            $setting = UserSettingQuery::create()->findPk([$userId, UserSetting::UI_LOCALE], $connection);
+            if ($setting !== null && $onlyIfUnset) {
+                return;
+            }
+
+            $setting ??= (new UserSetting())->setUserId($userId)->setName(UserSetting::UI_LOCALE);
+            $setting->setValue($locale)->save($connection);
+        });
+    }
 
     /**
      * Get all users
@@ -178,22 +198,38 @@ class UserService
      */
     public function getUserSettingsConfig(): array
     {
-        // Define user-related settings that should appear in the admin panel
-        $userSettings = [
-            'iSessionTimeout',
-            'iMaxFailedLogins',
-            'iLoginLockoutMinutes',
-            'iMaxFailedLoginsPerIP',
-            'bEnableLostPassword',
-            'bSendUserDeletedEmail',
-            'iMinPasswordLength',
-            'iMinPasswordChange',
-            'aDisallowedPasswords',
-            'bRequire2FA',
-            'i2FAGracePeriodDays',
+        $groups = [
+            gettext('Accounts & Sign-in') => [
+                'iSessionTimeout' => gettext('Session Timeout (seconds)'),
+                'iMaxFailedLogins' => gettext('Failed Sign-ins Before Lockout'),
+                'iLoginLockoutMinutes' => gettext('Lockout Period (minutes)'),
+                'iMaxFailedLoginsPerIP' => gettext('Failed Sign-ins per IP Address'),
+                'bSendUserDeletedEmail' => gettext('Email Users When Their Account Is Deleted'),
+            ],
+            gettext('Passwords') => [
+                'iMinPasswordLength' => gettext('Minimum Password Length'),
+                'iMinPasswordChange' => gettext('Minimum Characters Changed'),
+                'aDisallowedPasswords' => gettext('Disallowed Passwords'),
+            ],
+            gettext('Two-Factor Authentication') => [
+                'bRequire2FA' => gettext('Require Two-Factor Authentication'),
+                'i2FAGracePeriodDays' => gettext('Grace Period (days)'),
+            ],
         ];
 
-        return SystemConfig::getSettingsConfig($userSettings);
+        $settings = [];
+        foreach ($groups as $heading => $labels) {
+            $settings[] = ['name' => 'heading' . count($settings), 'type' => 'heading', 'label' => $heading];
+            foreach (SystemConfig::getSettingsConfig(array_keys($labels)) as $setting) {
+                $setting['label'] = $labels[$setting['name']];
+                if ($setting['name'] === 'i2FAGracePeriodDays') {
+                    $setting['dependsOn'] = 'bRequire2FA';
+                }
+                $settings[] = $setting;
+            }
+        }
+
+        return $settings;
     }
 
     /**
@@ -577,11 +613,10 @@ class UserService
             // Filter value by type (mirrors legacy input filtering)
             $rawVal = $newValue[$id] ?? '';
             $value  = match ($currentType) {
-                'text', 'textarea' => InputUtils::legacyFilterInput($rawVal),
                 'number'           => InputUtils::legacyFilterInput($rawVal, 'float'),
                 'date'             => InputUtils::legacyFilterInput($rawVal, 'date'),
                 'boolean'          => ($rawVal != '1') ? '' : '1',
-                default            => InputUtils::legacyFilterInput($rawVal),
+                default            => InputUtils::sanitizeText($rawVal),
             };
 
             $permission = ($newPermission[$id] ?? '') === 'TRUE' ? 'TRUE' : 'FALSE';

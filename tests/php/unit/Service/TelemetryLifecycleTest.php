@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Logging\PostHogLogHandler;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -27,10 +29,15 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+// Running these tests inside Docker or Podman adds the container property.
+$containerKey = (new \ReflectionMethod(TelemetryService::class, 'container'))->invoke(null) === null ? [] : ['container'];
+$_SESSION = [];
+$registryCache = new \ReflectionProperty(ApprovedPluginRegistry::class, 'cache');
+$registryCache->setValue(null, []);
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
-Assert::same('install', TelemetryService::getLevel());
-Assert::same(['none', 'install', 'errors', 'full'], array_map(
+Assert::same('default', TelemetryService::getLevel());
+Assert::same(['default', 'full'], array_map(
     static fn (string $choice): string => substr($choice, strrpos($choice, ':') + 1),
     SystemConfig::getTelemetryLevelChoices()['Choices']
 ));
@@ -71,9 +78,10 @@ foreach (['production', 'demo', 'test'] as $profile) {
             'sTelemetryLifecycleVersion' => $value('7.8.2'),
             'sChurchCountry' => $value('US'),
             'sLanguage' => $value('en_US'),
+            'sTimeZone' => $value('Asia/Kathmandu'),
         ]);
         $GLOBALS['lifecyclePayloads'] = [];
-        $normalized = $level === 'warnings' ? 'errors' : $level;
+        $normalized = $level === 'full' ? 'full' : 'default';
         Assert::same($normalized, TelemetryService::getLevel());
         foreach (['', '7.8.2'] as $covered) {
             $event = TelemetryService::buildLifecycleEvent($normalized, 'church-guid', $covered, '7.8.4');
@@ -82,12 +90,15 @@ foreach (['production', 'demo', 'test'] as $profile) {
             }
         }
         TelemetryService::captureUpgradeFailure('7.8.4', 'PrivateException');
-        $expected = $profile === 'test' ? 0 : ($level === 'none' ? 1 : 3);
+        $expected = $profile === 'test' ? 0 : 3;
         Assert::count($expected, $GLOBALS['lifecyclePayloads']);
         foreach ($GLOBALS['lifecyclePayloads'] as $payload) {
             Assert::same('church-guid', $payload['distinct_id']);
             $properties = $payload['properties'];
-            $keys = ['crm_version', 'install_profile', 'church_country', 'database_engine', 'database_version'];
+            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', ...$containerKey, 'database_engine', 'database_version'];
+            if ($payload['event'] !== 'upgrade_failed') {
+                array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
+            }
             if ($payload['event'] !== 'install_observed') {
                 $keys[] = 'from_version';
                 Assert::same('7.8.2', $properties['from_version']);
@@ -100,15 +111,17 @@ foreach (['production', 'demo', 'test'] as $profile) {
                 Assert::false(array_key_exists('error_detail', $properties));
                 Assert::false(array_key_exists('upgrade_script', $properties));
             }
-            $keys = array_merge($keys, ['$process_person_profile', '$geoip_disable']);
+            $keys[] = '$process_person_profile';
             Assert::same($keys, array_keys($properties));
             Assert::true($properties['$geoip_disable']);
             Assert::false($properties['$process_person_profile']);
             Assert::same('US', $properties['church_country']);
+            Assert::same('Asia/Kathmandu', $properties['timezone']);
             Assert::same($profile, $properties['install_profile']);
             Assert::same($payload['event'] === 'upgrade_failed' ? VersionUtils::getInstalledVersion() : '7.8.4', $properties['crm_version']);
             Assert::same('mariadb', $properties['database_engine']);
             Assert::same('10.11', $properties['database_version']);
+            Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $properties['php_version']);
         }
 
         $GLOBALS['lifecyclePayloads'] = [];
@@ -117,9 +130,12 @@ foreach (['production', 'demo', 'test'] as $profile) {
         $handler->handle(new LogRecord(new \DateTimeImmutable(), 'app', Level::Warning, 'Warning'));
         $handler->handle(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
         TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Direct error'));
-        $events = $profile === 'test' || in_array($level, ['none', 'install'], true)
+        $events = $profile === 'test'
             ? [] : ($level === 'full' ? ['page_view', 'log_error', 'log_error', 'log_error'] : ['log_error', 'log_error', 'log_error']);
         Assert::same($events, array_column($GLOBALS['lifecyclePayloads'], 'event'));
+        if (in_array('page_view', $events, true)) {
+            Assert::same('Asia/Kathmandu', $GLOBALS['lifecyclePayloads'][0]['properties']['timezone']);
+        }
         TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Direct error'));
         Assert::same($events, array_column($GLOBALS['lifecyclePayloads'], 'event'));
     }
@@ -132,7 +148,8 @@ $mutable = static fn (string $v) => new class($v) {
     public function getType(): string { return 'internal'; }
 };
 $configs->setValue(null, [
-    'sTelemetryLevel' => $mutable('install'),
+    'sTelemetryLevel' => $mutable('default'),
+    'sLanguage' => $mutable('en_US'),
     'sInstallDataProfile' => $mutable('production'),
     'sSystemID' => $mutable('church-guid'),
     'sTelemetryLifecycleVersion' => $mutable('7.8.2'),
@@ -147,7 +164,7 @@ Assert::same(['no_upgrade_path', 'other'], array_column(array_column($GLOBALS['l
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureUpgradeSqlError('7.8.4', 10, "Duplicate entry 'secret@example.org' for key 'person.email'");
 TelemetryService::captureUpgradeInterruption('7.8.4', 10);
-Assert::same(['upgrade_failed', 'upgrade_failed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same(['upgrade_failed', 'upgrade_sql_failed', 'upgrade_failed', 'upgrade_script_interrupted'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
 Assert::same(['sql_error', 'script_interrupted'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
 Assert::same('7.8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['upgrade_version']);
 Assert::false(array_key_exists('error_detail', $GLOBALS['lifecyclePayloads'][0]['properties']));
@@ -159,14 +176,53 @@ TelemetryService::captureInstallFailure('schema_import_failed');
 TelemetryService::captureInstallFailure('SQLSTATE[42000] church data');
 Assert::same(['install_failed', 'install_failed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
 Assert::same(['schema_import_failed', 'other'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
-Assert::match('install-%h%', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
+Assert::same('church-guid', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
 Assert::same($GLOBALS['lifecyclePayloads'][0]['distinct_id'], $GLOBALS['lifecyclePayloads'][1]['distinct_id']);
 Assert::false(array_key_exists('database_error', $GLOBALS['lifecyclePayloads'][0]['properties']));
 
-$configs->setValue(null, ['sTelemetryLevel' => $value('none'), 'sInstallDataProfile' => $value('production')]);
+$configs->setValue(null, ['sTelemetryLevel' => $value('none'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::match('install-%h%', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
+Assert::same('church-guid', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
+
+// With the fake connection live, base properties carry its database identity.
+// baseProperties() reads sLanguage, so give it a complete config map first.
+$configs->setValue(null, [
+    'sTelemetryLevel' => $value('install'),
+    'sInstallDataProfile' => $value('production'),
+    'sSystemID' => $value('church-guid'),
+    'sTelemetryLifecycleVersion' => $value('7.8.2'),
+    'sChurchCountry' => $value('US'),
+    'sLanguage' => $value('en_US'),
+]);
+$baseProperties = new \ReflectionMethod(TelemetryService::class, 'baseProperties');
+$base = $baseProperties->invoke(null);
+Assert::same('mariadb', $base['database_engine']);
+Assert::same('10.11', $base['database_version']);
+Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $base['php_version']);
+
+// A caller-supplied server version wins over the connection's own version.
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureInstallFailure('other', '8.4.5-private-host');
+Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_engine']);
+Assert::same('8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['database_version']);
+Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePayloads'][0]['properties']['php_version']);
+
+$configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+Assert::same([], $GLOBALS['lifecyclePayloads']);
+
+$filesystemCheck = 'Images directory is writeable - Family';
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+
+$GLOBALS['lifecyclePayloads'] = [];
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(
@@ -187,7 +243,7 @@ foreach (['install', 'errors', 'full', 'none'] as $choice) {
     $request->getBody()->write(json_encode(['level' => $choice], JSON_THROW_ON_ERROR));
     $response = $app->handle($request);
     Assert::same(200, $response->getStatusCode());
-    Assert::same($choice, SystemConfig::getValue('sTelemetryLevel'));
+    Assert::same($choice === 'full' ? 'full' : 'default', SystemConfig::getValue('sTelemetryLevel'));
     Assert::same(VersionUtils::getInstalledVersion(), SystemConfig::getValue('sTelemetryAskedVersion'));
 }
 $sent = 0;
@@ -197,15 +253,120 @@ Assert::same(0, $sent);
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1');
 $demoConfig = json_decode(file_get_contents(APP_ROOT . '/admin/demo/config.json'), true, 512, JSON_THROW_ON_ERROR);
 $demoSettings = [];
-foreach (array_unique(array_merge(array_keys($demoConfig), ['sInstallDataProfile', 'sTelemetryLevel', 'bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bPortalShowVolunteer', 'sLogLevel'])) as $key) {
+foreach (array_unique(array_merge(array_keys($demoConfig), ['sInstallDataProfile', 'sTelemetryLevel', 'bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer', 'sLogLevel'])) as $key) {
     $demoSettings[$key] = $value('');
 }
 $configs->setValue(null, $demoSettings);
 $demoImport = new \ReflectionMethod(DemoDataService::class, 'importSystemConfig');
 $demoService = new DemoDataService();
 $demoImport->invoke($demoService);
-Assert::same('', SystemConfig::getValue('sTelemetryLevel'));
+Assert::same('full', SystemConfig::getValue('sTelemetryLevel'));
 SystemConfig::setValue('sInstallDataProfile', 'demo');
 Assert::same('test', TelemetryService::installProfile());
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 Assert::same('demo', TelemetryService::installProfile());
+
+$fixtureRoot = sys_get_temp_dir() . '/crm-telemetry-plugins-' . bin2hex(random_bytes(6));
+$pluginDirs = [];
+register_shutdown_function(static function () use ($fixtureRoot, &$pluginDirs): void {
+    foreach ($pluginDirs as $dir) {
+        unlink($dir . '/plugin.json');
+        rmdir($dir);
+    }
+    rmdir($fixtureRoot . '/plugins/community');
+    rmdir($fixtureRoot . '/plugins');
+    rmdir($fixtureRoot);
+});
+
+SystemURLs::init('', [], $fixtureRoot);
+$registry = [];
+$pluginConfigs = [
+    'sTelemetryLevel' => $value('full'),
+    'sLanguage' => $value('en_US'),
+    'sSystemID' => $value('church-guid'),
+];
+$writePlugin = static function (string $id) use ($fixtureRoot, &$pluginDirs): void {
+    $dir = $fixtureRoot . '/plugins/community/' . $id;
+    mkdir($dir, 0700, true);
+    file_put_contents($dir . '/plugin.json', json_encode([
+        'id' => $id,
+        'name' => 'private-plugin-display-name',
+        'mainClass' => 'ExamplePlugin',
+        'settings' => ['private-setting-key' => ['type' => 'password']],
+    ], JSON_THROW_ON_ERROR));
+    $pluginDirs[] = $dir;
+};
+foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) {
+    $writePlugin($id);
+    if ($id !== 'custom-private-id') {
+        $registry[$id] = ['id' => $id];
+    }
+    $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', $id === 'approved-disabled' ? '0' : '1');
+}
+$pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
+$configs->setValue(null, $pluginConfigs);
+$registryCache->setValue(null, $registry);
+
+$GLOBALS['lifecyclePayloads'] = [];
+$event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
+$capture->invoke(null, $event['event'], $event['properties']);
+TelemetryService::capturePageView('/people/person');
+[$lifecyclePayload, $pageViewPayload] = $GLOBALS['lifecyclePayloads'];
+Assert::same('install_observed', $lifecyclePayload['event']);
+$installed = $lifecyclePayload['properties']['plugins_installed'];
+sort($installed);
+Assert::same(['approved-disabled', 'approved-enabled'], $installed);
+Assert::same(['approved-enabled'], $lifecyclePayload['properties']['plugins_active']);
+Assert::same(1, $lifecyclePayload['properties']['plugins_custom_count']);
+$serialized = json_encode($lifecyclePayload, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+foreach (['custom-private-id', 'private-plugin-display-name', 'private-setting-key', 'private-setting-value', $fixtureRoot] as $privateValue) {
+    Assert::notContains($privateValue, $serialized);
+}
+Assert::same('page_view', $pageViewPayload['event']);
+foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key) {
+    Assert::false(array_key_exists($key, $pageViewPayload['properties']));
+}
+
+for ($index = 0; $index < 101; $index++) {
+    $id = "approved-extra-$index";
+    $writePlugin($id);
+    $registry[$id] = ['id' => $id];
+    $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
+}
+$configs->setValue(null, $pluginConfigs);
+$registryCache->setValue(null, $registry);
+$properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::count(100, $properties['plugins_installed']);
+Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));
+Assert::same(1, $properties['plugins_custom_count']);
+
+// When the approved registry cannot be loaded, omit registry-derived plugin properties
+// rather than reporting every installed plugin as custom.
+$registryFile = $fixtureRoot . '/registry.json';
+file_put_contents($registryFile, 'not-valid-json');
+putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtureRoot);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$unavailableProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::false(ApprovedPluginRegistry::isAvailable());
+foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key) {
+    Assert::false(array_key_exists($key, $unavailableProps));
+}
+
+// A genuinely empty approved registry is still distinct from a failed fetch.
+file_put_contents($registryFile, json_encode(['plugins' => []], JSON_THROW_ON_ERROR));
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$emptyRegistryProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::true(ApprovedPluginRegistry::isAvailable());
+Assert::same([], $emptyRegistryProps['plugins_installed']);
+Assert::same([], $emptyRegistryProps['plugins_active']);
+Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
+
+@unlink($registryFile);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+@rmdir($fixtureRoot . '/Include/cache');
+@rmdir($fixtureRoot . '/Include');
+putenv('CHURCHCRM_PLUGIN_FIXTURES');

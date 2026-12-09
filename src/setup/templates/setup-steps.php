@@ -9,8 +9,16 @@ $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SER
 $scheme = $isHttps ? 'https' : 'http';
 $normalizedRootPath = rtrim($rootPath, '/');
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$URL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
-$sPageTitle = 'ChurchCRM – Setup';
+$detectedURL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
+$formValue = static fn (string $field, string $default = ''): string => is_string($formValues[$field] ?? null)
+    ? $formValues[$field]
+    : $default;
+$URL = $formValue('URL', $detectedURL);
+$folder = $formValue('ROOT_PATH', $rootPath);
+$advancedOpen = $URL !== $detectedURL || $folder !== $rootPath;
+// Preserve literal backslashes in form entries, especially database passwords.
+$escapeValue = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$sPageTitle = InputUtils::escapeHTML(gettext('Setup'));
 
 // Get version from composer.json
 $composerFile = file_get_contents(__DIR__ . '/../../composer.json');
@@ -24,10 +32,25 @@ require_once __DIR__ . '/header.php';
     <div class="setup-hero">
         <img src="<?= $rootPath ?>/Images/churchcrm-logo-ink-blue.svg" alt="ChurchCRM" class="setup-logo">
         <h1 class="setup-title"><?= gettext('Install ChurchCRM') ?></h1>
-        <p class="setup-lead"><?= gettext('Have the database details from your web host ready. It takes about two minutes.') ?></p>
+        <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
-    <form id="setup-form" novalidate>
+    <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate>
+        <div class="card setup-card">
+            <div class="card-body">
+                <div class="mb-0">
+                    <label for="LOCALE" class="form-label"><?= gettext('Language') ?></label>
+                    <select id="LOCALE" name="LOCALE" class="form-select">
+                        <?php foreach ($locales as $name => $locale): ?>
+                            <option value="<?= InputUtils::escapeAttribute($locale['locale']) ?>"<?= $locale['locale'] === $selectedLocale ? ' selected' : '' ?>>
+                                <?= InputUtils::escapeHTML($locale['nativeName'] ?? $name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="invalid-feedback"></div>
+                </div>
+            </div>
+        </div>
         <div class="card setup-summary">
             <section id="step-prerequisites" class="setup-row">
                 <div id="status-banner" class="setup-row-main status-checking" role="status" aria-live="polite">
@@ -87,24 +110,24 @@ require_once __DIR__ . '/header.php';
                 <div class="setup-row-main">
                     <span class="status-icon text-success"><i class="fa-solid fa-circle-check"></i></span>
                     <span class="setup-row-label"><?= gettext('Web address') ?></span>
-                    <span class="status-text"><strong id="setup-url-display"><?= htmlspecialchars($URL, ENT_QUOTES, 'UTF-8') ?></strong></span>
-                    <button type="button" class="btn btn-link setup-row-action" data-bs-toggle="collapse" data-bs-target="#advanced-settings-collapse" aria-expanded="false" aria-controls="advanced-settings-collapse"><?= gettext('Change') ?></button>
+                    <span class="status-text"><strong id="setup-url-display" dir="ltr"><?= $escapeValue($URL) ?></strong></span>
+                    <button type="button" class="btn btn-link setup-row-action" data-bs-toggle="collapse" data-bs-target="#advanced-settings-collapse" aria-expanded="<?= $advancedOpen ? 'true' : 'false' ?>" aria-controls="advanced-settings-collapse"><?= gettext('Change') ?></button>
                 </div>
-                <div id="advanced-settings-collapse" class="collapse">
+                <div id="advanced-settings-collapse" class="collapse<?= $advancedOpen ? ' show' : '' ?>">
                     <div class="setup-row-body">
                         <p class="small text-secondary"><?= gettext('This is where people will open ChurchCRM. Change it only if they will use a different address than this page.') ?></p>
                         <div class="mb-3">
                             <label class="form-label required" for="URL"><?= gettext('Web address') ?></label>
-                            <input type="url" name="URL" id="URL" value="<?= $URL ?>" class="form-control" aria-describedby="URL_HELP" required>
+                            <input type="url" name="URL" id="URL" dir="ltr" value="<?= $escapeValue($URL) ?>" class="form-control" aria-describedby="URL_HELP" required>
                             <div class="invalid-feedback"></div>
-                            <small id="URL_HELP" class="form-text"><?= sprintf(gettext('Starts with %1$s or %2$s and ends with %3$s.'), '<code>http://</code>', '<code>https://</code>', '<code>/</code>') ?></small>
+                            <small id="URL_HELP" class="form-text"><?= sprintf(gettext('Starts with %1$s or %2$s and ends with %3$s.'), '<code dir="ltr">http://</code>', '<code dir="ltr">https://</code>', '<code dir="ltr">/</code>') ?></small>
                         </div>
                         <div class="mb-0">
                             <label class="form-label" for="ROOT_PATH"><?= gettext('Folder') ?></label>
-                            <input type="text" name="ROOT_PATH" id="ROOT_PATH" value="<?= $rootPath ?>" class="form-control"
+                            <input type="text" name="ROOT_PATH" id="ROOT_PATH" dir="ltr" value="<?= $escapeValue($folder) ?>" class="form-control"
                                    aria-describedby="ROOT_PATH_HELP" pattern="^(|\/[a-zA-Z0-9_\-\.\/]*)$" maxlength="64">
                             <div class="invalid-feedback"></div>
-                            <small id="ROOT_PATH_HELP" class="form-text"><?= sprintf(gettext('Empty when ChurchCRM is at the top of the site. Otherwise the folder, like %s.'), '<code>/churchcrm</code>') ?></small>
+                            <small id="ROOT_PATH_HELP" class="form-text"><?= sprintf(gettext('Empty when ChurchCRM is at the top of the site. Otherwise the folder, like %s.'), '<code dir="ltr">/churchcrm</code>') ?></small>
                         </div>
                     </div>
                 </div>
@@ -114,67 +137,58 @@ require_once __DIR__ . '/header.php';
         <section id="step-database" class="card setup-card">
             <div class="card-body">
                 <h2 class="setup-card-title"><?= gettext('Connect your database') ?></h2>
-                <p class="text-secondary"><?= sprintf(gettext('Create a MySQL or MariaDB database in your hosting control panel first (in cPanel: %s), then copy its details here. ChurchCRM supports MySQL 8.4+ and MariaDB 10.11+ (the LTS releases).'), '<strong>MySQL Databases</strong>') ?></p>
+                <p class="text-secondary mb-1"><?= gettext('ChurchCRM stores your church\'s information in a database. Create an empty database first, then enter its details below.') ?>
+                    <a href="<?= SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting#creating-the-database-and-user', 'setup_database_create') ?>" target="_blank" rel="noopener noreferrer"><?= gettext('How do I create a database?') ?></a></p>
+                <p class="small text-secondary"><?= gettext('Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.') ?></p>
 
                 <div class="row">
                     <div class="col-sm-8 mb-3">
-                        <label class="form-label required" for="DB_SERVER_NAME"><?= gettext('Database host') ?></label>
-                        <input type="text" name="DB_SERVER_NAME" id="DB_SERVER_NAME" value="<?= $DB_SERVER_NAME ?? '' ?>"
+                        <label class="form-label required" for="DB_SERVER_NAME"><?= gettext('Database server address') ?></label>
+                        <input type="text" name="DB_SERVER_NAME" id="DB_SERVER_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_SERVER_NAME')) ?>"
                                class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_SERVER_NAME_HELP">
                         <div class="invalid-feedback"></div>
-                        <small id="DB_SERVER_NAME_HELP" class="form-text"><?= sprintf(gettext('Often %1$s. Some hosts give an address like %2$s.'), '<code>localhost</code>', '<code>mysql.example.com</code>') ?></small>
+                        <small id="DB_SERVER_NAME_HELP" class="form-text"><?= gettext('The server address from your web host.') ?></small>
                     </div>
                     <div class="col-sm-4 mb-3">
                         <label class="form-label required" for="DB_SERVER_PORT"><?= gettext('Port') ?></label>
-                        <input type="text" name="DB_SERVER_PORT" id="DB_SERVER_PORT" value="<?= $DB_SERVER_PORT ?? '3306' ?>"
+                        <input type="text" name="DB_SERVER_PORT" id="DB_SERVER_PORT" dir="ltr" value="<?= $escapeValue($formValue('DB_SERVER_PORT', '3306')) ?>"
                                class="form-control" pattern="[0-9]+" maxlength="16" inputmode="numeric" required aria-describedby="DB_SERVER_PORT_HELP">
                         <div class="invalid-feedback"></div>
-                        <small id="DB_SERVER_PORT_HELP" class="form-text"><?= gettext('Usually 3306.') ?></small>
+                        <small id="DB_SERVER_PORT_HELP" class="form-text"><?= gettext('Leave 3306 unless you were given a different number.') ?></small>
                     </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_NAME"><?= gettext('Database name') ?></label>
-                    <input type="text" name="DB_NAME" id="DB_NAME" value="<?= $DB_NAME ?? '' ?>"
+                    <input type="text" name="DB_NAME" id="DB_NAME" dir="ltr" value="<?= $escapeValue($formValue('DB_NAME')) ?>"
                            class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_NAME_HELP">
                     <div class="invalid-feedback"></div>
-                    <small id="DB_NAME_HELP" class="form-text"><?= sprintf(gettext('The name you gave the database. Shared hosts often add your account name in front, like %s.'), '<code>account_churchcrm</code>') ?></small>
+                    <small id="DB_NAME_HELP" class="form-text"><?= gettext('The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.') ?></small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_USER"><?= gettext('Database user') ?></label>
-                    <input type="text" name="DB_USER" id="DB_USER" value="<?= $DB_USER ?? '' ?>"
+                    <input type="text" name="DB_USER" id="DB_USER" dir="ltr" value="<?= $escapeValue($formValue('DB_USER')) ?>"
                            class="form-control" maxlength="64" required autocomplete="off" aria-describedby="DB_USER_HELP">
                     <div class="invalid-feedback"></div>
-                    <small id="DB_USER_HELP" class="form-text"><?= gettext('The user you added to that database. Not your hosting login.') ?></small>
+                    <small id="DB_USER_HELP" class="form-text"><?= gettext('The user name for the database. This is not the name you use to sign in to your web host.') ?></small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label required" for="DB_PASSWORD"><?= gettext('Database password') ?></label>
                     <div class="input-group">
-                        <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" value=""
+                        <input type="password" name="DB_PASSWORD" id="DB_PASSWORD" dir="ltr" value="<?= $escapeValue($formValue('DB_PASSWORD')) ?>"
                                class="form-control" maxlength="255" autocomplete="new-password" aria-describedby="DB_PASSWORD_HELP">
-                        <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false"><?= gettext('Show') ?></button>
+                        <button type="button" class="btn btn-outline-secondary" id="toggle-db-password" aria-controls="DB_PASSWORD" aria-pressed="false" data-hide-label="<?= InputUtils::escapeAttribute(gettext('Hide')) ?>"><?= gettext('Show') ?></button>
                     </div>
                     <div class="invalid-feedback"></div>
-                    <small id="DB_PASSWORD_HELP" class="form-text"><?= gettext('The password for that database user. ChurchCRM checks these details when you click Install.') ?></small>
+                    <small id="DB_PASSWORD_HELP" class="form-text"><?= gettext('The password for that database user. ChurchCRM tests the connection before saving anything.') ?></small>
                 </div>
 
                 <div id="db-connection-result" class="alert alert-danger d-none" role="status" aria-live="polite"></div>
-                <div class="alert alert-danger d-none" id="db-version-warning" role="alert">
-                    <h4 class="alert-title"><?= gettext('Unsupported database server') ?></h4>
-                    <p id="db-version-message"></p>
-                    <ul>
-                        <li><?= gettext('This database no longer receives security fixes from its vendor.') ?></li>
-                        <li><?= gettext('You can install now: ChurchCRM will install and run.') ?></li>
-                        <li><?= gettext('Upgrades will be blocked until the database is moved to a supported version.') ?></li>
-                    </ul>
-                    <p><?= gettext('We recommend asking your host to switch before you install, while there is no data to move. MariaDB 10.11 is a fine target.') ?></p>
-                    <label class="form-check mb-0">
-                        <input class="form-check-input" type="checkbox" id="db-version-ack" name="ACKNOWLEDGE_UNSUPPORTED_DB" value="1">
-                        <span class="form-check-label"><?= gettext('I understand this database is unsupported and upgrades will be blocked') ?></span>
-                    </label>
-                </div>
+                <p id="db-connection-help" class="small d-none mt-2 mb-0">
+                    <a href="<?= SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'setup_database_help') ?>" target="_blank" rel="noopener noreferrer"><?= gettext('How to fix database connection problems') ?></a>
+                </p>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result">
+                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
                     <?= gettext('Install ChurchCRM') ?>
                 </button>
             </div>
@@ -205,8 +219,16 @@ require_once __DIR__ . '/header.php';
                         <i class="fa-solid fa-circle-check text-success" style="font-size: 4rem;"></i>
                     </div>
                     <h3 class="mb-4"><?= gettext('Installation Complete!') ?></h3>
-                    <p class="text-body-secondary small"><?= gettext('Your data is yours. To count installs, ChurchCRM reports that it was installed or upgraded and whether that worked, a once-a-day check-in while it is in use, plus the version number, your country, the type of database, and a random installation ID. It never reports member, giving, or other church records, your church name, your web address or server name, or email addresses. You can turn this off at any time in Admin → Telemetry; a failed install or upgrade is still reported. Warnings, error details, and page views are only shared if you choose.') ?></p>
-                    <div class="card bg-light mb-4">
+                    <div class="alert alert-danger text-start d-none" id="db-version-warning" role="alert">
+                        <h4 class="alert-title"><?= gettext('Database security risk') ?></h4>
+                        <p id="db-version-message"></p>
+                        <p class="mb-0"><?= gettext('Administrators will see this warning on every page until the database is moved to a version that still gets security fixes. Moving now, while there is little data, is easiest.') ?></p>
+                    </div>
+                    <p class="text-body-secondary small"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
+                    <p class="text-body-secondary small"><?= gettext('A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs.') ?></p>
+                    <p class="text-body-secondary small"><?= gettext('In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views.') ?></p>
+                    <p class="text-body-secondary small"><?= gettext('No tier sends people, donors, giving, content, church contact details, your web address or server name.') ?></p>
+                    <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
                             <p class="text-body-secondary mb-2"><?= gettext('Sign in with your admin account') ?>:</p>
                             <div class="d-flex justify-content-center align-items-center mb-2">

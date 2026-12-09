@@ -19,7 +19,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-lg-6">
                     <div class="mb-3">
                         <label for="filterCity"><?= gettext('City') ?></label>
-                        <input type="text" class="form-control family-filter-field" id="filterCity" name="City" value="<?= InputUtils::escapeAttribute($filterCity ?? '') ?>" placeholder="<?= gettext('City') ?>">
+                        <input type="text" class="form-control family-filter-field" id="filterCity" name="City" value="<?= htmlspecialchars($filterCity ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= gettext('City') ?>">
                     </div>
                     <div class="mb-3">
                         <label for="familyActiveStatus"><?= gettext('Status') ?></label>
@@ -33,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-lg-6">
                     <div class="mb-3">
                         <label for="filterState"><?= gettext('State') ?></label>
-                        <input type="text" class="form-control family-filter-field" id="filterState" name="State" value="<?= InputUtils::escapeAttribute($filterState ?? '') ?>" placeholder="<?= gettext('State') ?>">
+                        <input type="text" class="form-control family-filter-field" id="filterState" name="State" value="<?= htmlspecialchars($filterState ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= gettext('State') ?>">
                     </div>
                     <div class="mb-3">
                         <label for="filterGeocoded"><?= gettext('Address Status') ?></label>
@@ -79,18 +79,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     $familyMembers = $family->getPeople();
                     $memberCount = count($familyMembers);
                     
-                    // Check if all family members are in cart
-                    $isInCart = false;
-                    if (isset($_SESSION['aPeopleCart']) && $memberCount > 0) {
-                        $allInCart = true;
-                        foreach ($familyMembers as $member) {
-                            if (!in_array($member->getId(), $_SESSION['aPeopleCart'], false)) {
-                                $allInCart = false;
-                                break;
-                            }
-                        }
-                        $isInCart = $allInCart;
-                    }
+                    $isInCart = $family->checkAgainstCart();
                 ?>
                 <tr>
                     
@@ -219,7 +208,7 @@ $(document).ready(function() {
 
 <?php
 // Load compiled webpack asset for family list interactions
-echo '<script src="' . SystemURLs::getRootPath() . '/skin/v2/people-family-list.min.js"></script>';
+echo '<script src="' . SystemURLs::assetVersioned('/skin/v2/people-family-list.min.js') . '"></script>';
 ?>
 <?php
 require SystemURLs::getDocumentRoot() .  '/Include/Footer.php';
