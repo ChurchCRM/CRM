@@ -1,37 +1,53 @@
 {
-  "%1$s must be text of at most %2$d characters.": [
-    "src/ChurchCRM/Service/LocationService.php:161"
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:209"
   ],
-  "%s must be true or false.": [
-    "src/ChurchCRM/Service/LocationService.php:181"
+  "Import batch removed.": [
+    "src/admin/routes/import.php:56"
   ],
-  "Choose a valid time zone.": [
-    "src/ChurchCRM/Service/LocationService.php:174"
+  "Import Batches": [
+    "src/admin/routes/import.php:27",
+    "src/admin/routes/import.php:113",
+    "src/admin/routes/import.php:115"
   ],
-  "Enter a place name.": [
-    "src/ChurchCRM/Service/LocationService.php:168"
+  "Import Date": [
+    "src/admin/views/import-batches.php:57"
   ],
-  "Help us choose what's next": [
-    "src/v2/templates/root/community-feedback.php:41",
-    "src/v2/templates/root/community-feedback.php:55"
+  "No import batches yet.": [
+    "src/admin/views/import-batches.php:49"
   ],
-  "See the work": [
-    "src/v2/templates/root/community-feedback.php:57"
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:190"
   ],
-  "Selected for build": [
-    "src/v2/templates/root/community-feedback.php:24",
-    "src/v2/templates/root/community-feedback.php:56"
+  "Property Assignments": [
+    "src/ChurchCRM/Service/ImportBatchService.php:117"
   ],
-  "Send the place fields as an object.": [
-    "src/api/routes/locations.php:173"
+  "Records Created": [
+    "src/admin/views/import-batches.php:58"
   ],
-  "Used by %d records. Deactivate it instead, or reassign them first.": [
-    "src/ChurchCRM/Service/LocationService.php:94"
+  "Remove Import Batch": [
+    "src/admin/views/import-batches.php:44"
   ],
-  "User must have Manage places permission": [
-    "src/ChurchCRM/Slim/Middleware/Request/Auth/ManagePlacesRoleAuthMiddleware.php:18"
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": [
+    "src/admin/views/import-batches.php:20"
   ],
-  "What we are building comes first. Ideas that still need a vote are under that.": [
-    "src/v2/routes/root.php:60"
+  "Review Batch": [
+    "src/admin/routes/import.php:115",
+    "src/admin/views/import-batches.php:82"
+  ],
+  "Source File": [
+    "src/admin/views/import-batches.php:56"
+  ],
+  "The import batch could not be removed. Try again.": [
+    "src/admin/routes/import.php:62"
+  ],
+  "The records in this import batch changed. Review the updated counts before removing it.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:77"
+  ],
+  "There are no records left to delete from this batch.": [
+    "src/admin/views/import-batches.php:36"
+  ],
+  "These records will be permanently deleted.": [
+    "src/admin/views/import-batches.php:28"
   ]
 }

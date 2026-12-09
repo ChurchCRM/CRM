@@ -17,6 +17,12 @@ $downloadUrl = SystemURLs::getRootPath() . '/finance/reports/zero-givers/downloa
     </div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'zero-givers';
+$presetForm = 'zeroGiversForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="get" action="<?= InputUtils::escapeAttribute($downloadUrl) ?>" id="zeroGiversForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Filters') ?></h3></div>

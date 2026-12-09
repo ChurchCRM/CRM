@@ -93,7 +93,7 @@ describe("Directory report - remember options (#11465)", () => {
             expect(response.headers["content-type"]).to.include("application/pdf");
         });
 
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.get('select[name="sDirClassifications[]"]').invoke("val").should("deep.equal", ["0"]);
         cy.get("#bExcludeInactive").should("not.be.checked");
         cy.get("#bDirBirthday").should("not.be.checked");
@@ -112,12 +112,12 @@ describe("Directory report - remember options (#11465)", () => {
     it("Reset Options clears stored preferences back to form defaults", () => {
         cy.request(directoryPost()).its("status").should("eq", 200);
 
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
         cy.get("#bExcludeInactive").should("not.be.checked");
         cy.get("#bDirBirthday").should("not.be.checked");
 
         cy.get("#resetDirectoryOptions").click();
-        cy.location("pathname").should("match", /DirectoryReports\.php$/);
+        cy.location("pathname").should("match", /people\/reports\/directory$/);
 
         cy.get("#bExcludeInactive").should("be.checked");
         cy.get("#bDirBirthday").should("be.checked");
@@ -125,7 +125,7 @@ describe("Directory report - remember options (#11465)", () => {
     });
 
     it("restores long classification lists without truncation (#11587)", () => {
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
 
         getUnselectedOptionValue('select[name="sDirClassifications[]"]').then(
             (sentinelId) => {
@@ -146,7 +146,7 @@ describe("Directory report - remember options (#11465)", () => {
                             "application/pdf",
                         );
                     })
-                    .then(() => cy.visit("DirectoryReports.php"))
+                    .then(() => cy.visit("/people/reports/directory"))
                     .then(() => {
                         cy.get(
                             `select[name="sDirClassifications[]"] option[value="${sentinelId}"]`,
@@ -157,7 +157,7 @@ describe("Directory report - remember options (#11465)", () => {
     });
 
     it("preserves saved options when an oversized group list is submitted (#11587)", () => {
-        cy.visit("DirectoryReports.php");
+        cy.visit("/people/reports/directory");
 
         cy.get('select[name="sDirClassifications[]"]').then(($select) => {
             const availableClassifications = Array.from($select[0].options).filter(
@@ -214,7 +214,7 @@ describe("Directory report - remember options (#11465)", () => {
                             "application/pdf",
                         );
                     })
-                    .then(() => cy.visit("DirectoryReports.php"))
+                    .then(() => cy.visit("/people/reports/directory"))
                     .then(() => {
                         // Neither the classification nor group preference may be partially saved.
                         cy.get(

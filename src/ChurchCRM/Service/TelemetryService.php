@@ -822,7 +822,14 @@ class TelemetryService
 
         try {
             $plugins = PluginManager::getDiscoveredPluginMetadata(SystemURLs::getDocumentRoot() . '/plugins');
-            $approved = $plugins === [] ? [] : ApprovedPluginRegistry::all();
+            if ($plugins === []) {
+                $approved = [];
+            } else {
+                $approved = ApprovedPluginRegistry::all();
+                if (!ApprovedPluginRegistry::isAvailable()) {
+                    return [];
+                }
+            }
         } catch (\Throwable) {
             return [];
         }

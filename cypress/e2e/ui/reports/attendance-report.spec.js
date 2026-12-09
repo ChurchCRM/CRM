@@ -13,9 +13,10 @@ const HALF = 3;
 const ONCE = 4;
 const NEVER = 5;
 const MEMBERS = [ALWAYS, HALF, ONCE, NEVER];
+const VISITOR = 6;
 
 const SUNDAYS = [
-    { date: "2001-03-04", attendees: [ALWAYS, HALF, ONCE] },
+    { date: "2001-03-04", attendees: [ALWAYS, HALF, ONCE, VISITOR] },
     { date: "2001-03-11", attendees: [ALWAYS, HALF] },
     { date: "2001-03-18", attendees: [ALWAYS] },
     { date: "2001-03-25", attendees: [ALWAYS] },
@@ -127,7 +128,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [ONCE, NEVER]);
         cy.get("#attendanceEvents").should("have.text", "4");
         cy.get("#attendanceAttendedOnce").should("have.text", "3 / 4");
-        cy.get("#attendanceAverage").should("have.text", "44%");
+        cy.get("#attendanceAverage").should("have.text", "43%");
         cy.get("#attendanceBelow").should("have.text", "2");
 
         cy.get("#reportResults tbody tr[data-person-id]").then(($rows) => {

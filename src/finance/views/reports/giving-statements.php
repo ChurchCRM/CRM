@@ -124,8 +124,8 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     <div class="card-body">
         <div class="row g-3 align-items-center">
             <div class="col-6 col-md-2">
-                <div class="text-secondary"><?= gettext('Families') ?></div>
-                <div class="h2 mb-0" id="previewFamilies"><?= (int) $summary['families'] ?></div>
+                <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
+                <div class="h2 mb-0" id="previewStatements"><?= (int) $summary['statements'] ?></div>
             </div>
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -147,6 +147,12 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     </div>
 </div>
 <?php endif; ?>
+
+<?php
+$presetReport = 'giving-statements';
+$presetForm = 'givingReportForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
 
 <form method="get" action="<?= InputUtils::escapeAttribute($base) ?>" id="givingReportForm" data-preview-url="<?= InputUtils::escapeAttribute($base . '/preview') ?>">
     <input type="hidden" name="preview" value="1">
@@ -281,8 +287,8 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <div class="modal-body">
                 <div class="row g-3" id="modalSummary">
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Families') ?></div>
-                        <div class="h2 mb-0" id="modalFamilies"></div>
+                        <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
+                        <div class="h2 mb-0" id="modalStatements"></div>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Payments') ?></div>
