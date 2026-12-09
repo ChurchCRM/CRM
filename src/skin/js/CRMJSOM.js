@@ -415,6 +415,7 @@ window.CRM.system = {
   handlejQAJAXError: (jqXHR, textStatus, errorThrown, suppressErrorDialog) => {
     if (jqXHR.status === 401 && !window.CRM.keepPageOnSignOut) {
       window.location = window.CRM.root + "/session/begin";
+      return;
     }
     if (textStatus === "abort" || suppressErrorDialog) {
       return;
@@ -461,124 +462,9 @@ window.CRM.dashboard = {
 // ─────────────────────────────────────────────────────────────────────────────
 // Row action menus.
 //
-// `buildActionMenu()` owns the dropdown scaffold and all escaping; the three
-// entity renderers below only describe their item lists. Wrapped in an IIFE so
-// the shared cart-item helper stays private to this block.
+// The entity renderers describe item lists for the shared action menu builder.
 // ─────────────────────────────────────────────────────────────────────────────
 (function setupActionMenuBuilders() {
-  /**
-   * One entry in the item list `window.CRM.buildActionMenu()` accepts.
-   *
-   * @typedef {Object} CRMActionMenuItem
-   * @property {"link"|"button"|"divider"} type
-   * @property {string} [href] - `link` only.
-   * @property {string} [icon] - Font Awesome classes, e.g. "fa-solid fa-eye"; `me-2` is appended.
-   * @property {string} [label] - Visible text.
-   * @property {string} [className] - Extra classes appended to `dropdown-item`.
-   * @property {boolean} [danger] - Prefixes `text-danger`; use for destructive items.
-   * @property {string} [labelClass] - Wraps the label in a `<span>` carrying this class.
-   * @property {Object} [data] - `data-*` attributes, keyed without the `data-` prefix.
-   * @property {boolean} [classBeforeType] - `button` only; emit `class=` before `type=`.
-   * @property {string} [disabledReason] - Greys the item out (`aria-disabled`) with this text as its title.
-   */
-
-  /**
-   * Build the canonical Tabler row-action dropdown.
-   *
-   * This is the single place the scaffold is written: the wrapper, the
-   * `btn-ghost-secondary` trigger (including `data-bs-display="static"`, which is
-   * load-bearing — without it the menu is clipped inside a scrolling table
-   * container, see #9373), the `fa-ellipsis-vertical` icon and the
-   * `dropdown-menu dropdown-menu-end` container.
-   *
-   * It is also the single place menu content is escaped: everything landing in an
-   * attribute (`href`, classes, every `data-*` value) goes through
-   * `window.CRM.escapeAttribute()`, and every label goes through
-   * `window.CRM.escapeHtml()`. Callers pass raw strings and must not pre-escape.
-   *
-   * @param {Array<CRMActionMenuItem|null|false|undefined>} items - Falsy entries are
-   *   skipped, so callers can write `condition && item` inline.
-   * @param {Object} [opts]
-   * @param {string} [opts.wrapperClass="dropdown"]
-   * @param {string} [opts.menuClass="dropdown-menu dropdown-menu-end"]
-   * @returns {string} HTML string
-   */
-  window.CRM.buildActionMenu = (items, opts) => {
-    const options = opts || {};
-    const escapeAttribute = window.CRM.escapeAttribute;
-    const escapeHtml = window.CRM.escapeHtml;
-
-    // ` data-foo="a" data-bar="b"` — the one place data-* values are escaped.
-    // GHSA-hm7v-jrhm-fmfx: escapeAttribute (encodes quotes) for data-* attribute context.
-    const dataAttributes = (data) =>
-      data
-        ? Object.keys(data)
-            .map((key) => " data-" + key + '="' + escapeAttribute(data[key]) + '"')
-            .join("")
-        : "";
-
-    const classAttribute = (item) => {
-      const extra = ((item.danger ? "text-danger " : "") + (item.className || "")).trim();
-      return 'class="dropdown-item' + (extra ? " " + escapeAttribute(extra) : "") + '"';
-    };
-
-    const disabledAttributes = (item) =>
-      item.disabledReason ? ' aria-disabled="true" title="' + escapeAttribute(item.disabledReason) + '"' : "";
-
-    const itemBody = (item) => {
-      const icon = item.icon ? '<i class="' + escapeAttribute(item.icon) + ' me-2"></i>' : "";
-      const label = escapeHtml(item.label || "");
-      return (
-        icon + (item.labelClass ? '<span class="' + escapeAttribute(item.labelClass) + '">' + label + "</span>" : label)
-      );
-    };
-
-    const renderItem = (item) => {
-      if (!item) {
-        return "";
-      }
-      if (item.type === "divider") {
-        return '<div class="dropdown-divider"></div>';
-      }
-      if (item.type === "link") {
-        return (
-          "<a " +
-          classAttribute(item) +
-          ' href="' +
-          escapeAttribute(item.href || "") +
-          '"' +
-          dataAttributes(item.data) +
-          disabledAttributes(item) +
-          ">" +
-          itemBody(item) +
-          "</a>"
-        );
-      }
-      // classBeforeType keeps the cart button's historical attribute order, so the
-      // markup is unchanged from the hand-written renderers this replaced.
-      const leading = item.classBeforeType
-        ? classAttribute(item) + ' type="button"'
-        : 'type="button" ' + classAttribute(item);
-      return (
-        "<button " + leading + dataAttributes(item.data) + disabledAttributes(item) + ">" + itemBody(item) + "</button>"
-      );
-    };
-
-    return (
-      '<div class="' +
-      escapeAttribute(options.wrapperClass || "dropdown") +
-      '">' +
-      '<button class="btn btn-sm btn-ghost-secondary" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">' +
-      '<i class="fa-solid fa-ellipsis-vertical"></i>' +
-      "</button>" +
-      '<div class="' +
-      escapeAttribute(options.menuClass || "dropdown-menu dropdown-menu-end") +
-      '">' +
-      items.map(renderItem).join("") +
-      "</div></div>"
-    );
-  };
-
   /**
    * The Add/Remove-from-Cart item the person and family menus share verbatim.
    * cart.js's delegated `.AddToCart` / `.RemoveFromCart` handlers and its
