@@ -145,6 +145,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
+        $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version']);
+        if ($databaseBlock !== null) {
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'database_below_minimum',
+                'message' => $databaseBlock,
+            ]);
+        }
+
         $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
 
         $template = file_get_contents($docRoot . '/Include/Config.php.example');

@@ -20,10 +20,14 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  *   CYPRESS_UPGRADE_ADMIN_PASS            — admin password in the restored database (default: changeme)
  *   CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE — set to "true" when the restored source forces a
  *                                           mandatory password change after the first post-migration login
- *   CYPRESS_UPGRADE_EXPECT_DB_WARNING     — set to "true" when the job's database is below the
- *                                           supported floor (warning and unsupported tiers, #12746):
+ *   CYPRESS_UPGRADE_EXPECT_DB_WARNING     — set to "true" when the job's database is in the
+ *                                           warning tier (MySQL 8.0–8.3, MariaDB 10.6–10.10):
  *                                           the setup completion screen must show the database
  *                                           security-risk warning. Otherwise it must stay hidden.
+ *   CYPRESS_UPGRADE_EXPECT_DB_BLOCK       — set to "true" when the job's database is below the
+ *                                           minimum (MySQL older than 8.0, MariaDB older than 10.6):
+ *                                           install stops with a message that names the detected
+ *                                           version and the minimum, and no schema change runs.
  *
  * Password hash formats supported after migration:
  *   - bcrypt ($2y$)   — current format (all new hashes)
@@ -57,9 +61,13 @@ describe('Upgrade via Restore', () => {
     // which migrates SHA-256 → bcrypt silently without requiring a change.
     let forcesPasswordChange = false;
 
-    // Whether this job's database is below the supported floor, so the setup
+    // Whether this job's database is in the warning tier, so the setup
     // completion screen must show the database security-risk warning (#12746).
     let expectDbWarning = false;
+
+    // Whether this job's database is below the minimum, so install must stop
+    // before Config.php or any schema change (#12917).
+    let expectDbBlock = false;
 
     // Password configured for the post-forced-change login (ChurchInfo 1.x / MD5 path only).
     let postUpgradePassword = 'PostMigrateP@ss9012!';
@@ -90,6 +98,7 @@ describe('Upgrade via Restore', () => {
             'admin.new.password',
             'UPGRADE_FORCE_PASSWORD_CHANGE',
             'UPGRADE_EXPECT_DB_WARNING',
+            'UPGRADE_EXPECT_DB_BLOCK',
             'admin.post.upgrade.password',
         ]).then(() => {
             dbConfig = {
@@ -109,12 +118,62 @@ describe('Upgrade via Restore', () => {
             newAdminPassword = Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
             forcesPasswordChange = String(Cypress.testEnv('UPGRADE_FORCE_PASSWORD_CHANGE')).toLowerCase() === 'true';
             expectDbWarning = String(Cypress.testEnv('UPGRADE_EXPECT_DB_WARNING')).toLowerCase() === 'true';
+            expectDbBlock = String(Cypress.testEnv('UPGRADE_EXPECT_DB_BLOCK')).toLowerCase() === 'true';
             postUpgradePassword = Cypress.testEnv('admin.post.upgrade.password') || 'PostMigrateP@ss9012!';
             verifyPassword = forcesPasswordChange ? postUpgradePassword : upgradeAdminPass;
         });
     });
 
+    describe('Database below the minimum', () => {
+        before(function () {
+            if (!expectDbBlock) {
+                this.skip();
+            }
+        });
+
+        it('stops the install before any schema change', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'en_US');
+            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.get('#DB_SERVER_NAME').clear().type(dbConfig.host);
+            cy.get('#DB_SERVER_PORT').clear().type(dbConfig.port);
+            cy.get('#DB_NAME').clear().type(dbConfig.name);
+            cy.get('#DB_USER').clear().type(dbConfig.user);
+            cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('response.body').should((body) => {
+                expect(body.correct).to.eq(false);
+                expect(body.reason).to.eq('database_below_minimum');
+                expect(body.message).to.match(/MySQL 5\.|MariaDB 10\.5/);
+                expect(body.message).to.include('MySQL 8.0');
+                expect(body.message).to.include('MariaDB 10.6');
+                expect(body.message).to.include('unchanged');
+            });
+
+            cy.get('#db-connection-result').should('be.visible').and('contain.text', 'unchanged');
+            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#setupModal').should('not.be.visible');
+            cy.get('#setup-success').should('not.be.visible');
+            cy.get('#php-extensions').should('contain.text', 'MySQL 8.0').and('contain.text', 'MariaDB 10.6');
+
+            cy.visit('/setup/');
+            cy.contains('h1', 'Install ChurchCRM').should('be.visible');
+            cy.request({ url: '/', followRedirect: false }).then((response) => {
+                expect(response.status).to.be.oneOf([301, 302]);
+                expect(response.headers.location).to.match(/\/setup\/?$/);
+            });
+        });
+    });
+
     describe('Step 1: Fresh Install via Setup Wizard', () => {
+        before(function () {
+            if (expectDbBlock) {
+                this.skip();
+            }
+        });
+
         it('installs with the default US English locale', () => {
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
@@ -205,6 +264,12 @@ describe('Upgrade via Restore', () => {
     });
 
     describe('Step 2: Restore Old Database', () => {
+        before(function () {
+            if (expectDbBlock) {
+                this.skip();
+            }
+        });
+
         it('should have a SQL file configured for restore', () => {
             expect(upgradeSqlFile, 'CYPRESS_UPGRADE_SQL_FILE must be set').to.be.a('string').and.not.be.empty;
             cy.log('Will restore: ' + upgradeSqlFile);
@@ -272,6 +337,12 @@ describe('Upgrade via Restore', () => {
     // Checked right after the upgrade, before any signed-in page loads a photo (showing a
     // photo is what heals it), so only the upgrade itself could have moved these files.
     describe('Step 2.1: Photo file names after the upgrade (lazy heal)', () => {
+        before(function () {
+            if (expectDbBlock) {
+                this.skip();
+            }
+        });
+
         it('renames nothing: legacy photos keep their names and records keep empty GUIDs', () => {
             legacyPhotos().forEach(([type, id, extension]) => {
                 const file = `${type}/${id}.${extension}`;
@@ -294,7 +365,7 @@ describe('Upgrade via Restore', () => {
 
     describe('Step 2.5: Complete Forced Password Change (MD5 Migration)', () => {
         before(function () {
-            if (!forcesPasswordChange) {
+            if (expectDbBlock || !forcesPasswordChange) {
                 this.skip();
             }
         });
@@ -321,6 +392,12 @@ describe('Upgrade via Restore', () => {
     });
 
     describe('Step 3: Verify Upgraded System', () => {
+        before(function () {
+            if (expectDbBlock) {
+                this.skip();
+            }
+        });
+
         // Establish (and cache) a login session with the upgraded admin credentials.
         // Uses the post-forced-change password for MD5-migration sources, or the original
         // restored password for sources with silent migration (e.g. ChurchCRM 6.0.0).
