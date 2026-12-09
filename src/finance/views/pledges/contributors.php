@@ -206,6 +206,7 @@ $statusClasses = [
                                     <?php else: ?>
                                     <?= InputUtils::escapeHTML($contributor['family_name']) ?>
                                     <?php endif; ?>
+                                    <?php $personLines = $contributor['people']; $pledgedKey = 'pledged'; $givenKey = 'paid'; require __DIR__ . '/_person-lines.php'; ?>
                                 </td>
                                 <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')): ?>
                                 <td class="text-body-secondary small">
