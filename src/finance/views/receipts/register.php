@@ -55,12 +55,12 @@ require __DIR__ . '/_flash.php';
             <thead>
                 <tr>
                     <th><?= gettext('Receipt No.') ?></th>
-                    <th><?= gettext('Year') ?></th>
+                    <th class="d-none d-md-table-cell"><?= gettext('Year') ?></th>
                     <th><?= gettext('Donor') ?></th>
-                    <th><?= gettext('Issue Date') ?></th>
-                    <th class="text-end"><?= gettext('Eligible Amount') ?></th>
+                    <th class="d-none d-sm-table-cell"><?= gettext('Issue Date') ?></th>
                     <th><?= gettext('State') ?></th>
-                    <th><?= gettext('Replacement Chain') ?></th>
+                    <th class="text-end"><?= gettext('Eligible Amount') ?></th>
+                    <th class="d-none d-lg-table-cell"><?= gettext('Replacement Chain') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -74,12 +74,12 @@ require __DIR__ . '/_flash.php';
                         <?php if ($receipt->getOrigin() === 'imported') : ?><span class="badge bg-secondary-lt text-secondary"><?= gettext('Imported') ?></span><?php endif; ?>
                         <?php if (isset($flags[$receipt->getId()])) : ?><span class="badge bg-warning-lt text-warning" title="<?= InputUtils::escapeAttribute(implode(' ', $flags[$receipt->getId()])) ?>"><?= gettext('Review') ?></span><?php endif; ?>
                     </td>
-                    <td><?= (int) $receipt->getYear() ?></td>
+                    <td class="d-none d-md-table-cell"><?= (int) $receipt->getYear() ?></td>
                     <td><?= InputUtils::escapeHTML($receipt->getDonorName()) ?></td>
-                    <td><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($receipt->getIssueDate('Y-m-d'))) ?></td>
-                    <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getEligibleCents())) ?></td>
+                    <td class="d-none d-sm-table-cell"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($receipt->getIssueDate('Y-m-d'))) ?></td>
                     <td><?= $badge($receipt) ?></td>
-                    <td class="text-secondary small">
+                    <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getEligibleCents())) ?></td>
+                    <td class="text-secondary small d-none d-lg-table-cell">
                         <?php if ($receipt->getReplacesId() !== null) : ?><?= InputUtils::escapeHTML(sprintf(gettext('Replaces %s'), $serials[$receipt->getReplacesId()] ?? '')) ?><br><?php endif; ?>
                         <?php if (isset($replacedBy[$receipt->getId()])) : ?><?= InputUtils::escapeHTML(sprintf(gettext('Replaced by %s'), $replacedBy[$receipt->getId()])) ?><?php endif; ?>
                     </td>
