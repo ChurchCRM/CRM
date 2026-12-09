@@ -5,6 +5,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+function shipPlugins(app) {
+    fs.mkdirSync(path.join(app, 'plugins', 'community'), { recursive: true });
+    fs.writeFileSync(path.join(app, 'plugins', 'community', '.htaccess'), 'Require all denied\n');
+    fs.writeFileSync(path.join(app, 'plugins', 'community', 'README.md'), 'shipped readme');
+}
+
 function fixture(t) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-persistence-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -19,6 +25,7 @@ function fixture(t) {
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n');
         fs.writeFileSync(path.join(app, 'Images', kind, '.gitkeep'), '');
     }
+    shipPlugins(app);
     fs.writeFileSync(path.join(app, 'Include', 'Functions.php'), 'new application code');
     fs.writeFileSync(path.join(app, 'Include', 'LoadConfigs.php'), 'current bootstrap');
     fs.writeFileSync(path.join(bin, 'docker-php-entrypoint'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
@@ -37,9 +44,13 @@ test('fresh setup writes config and photos to disk across container replacement'
     fs.writeFileSync(path.join(app, 'Include', 'Config.php'), '<?php // wizard config');
     fs.writeFileSync(path.join(app, 'Images', 'Person', 'photo.jpg'), 'person photo');
     fs.writeFileSync(path.join(app, 'Images', 'Family', 'photo.jpg'), 'family photo');
-    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family']) {
+    fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
+    fs.mkdirSync(path.join(app, 'plugins', 'community', 'demo'));
+    fs.writeFileSync(path.join(app, 'plugins', 'community', 'demo', 'plugin.json'), 'plugin');
+    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'plugins/community']) {
         fs.unlinkSync(path.join(app, relative));
     }
+    shipPlugins(app);
     for (const kind of ['Person', 'Family']) {
         fs.mkdirSync(path.join(app, 'Images', kind));
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n# refreshed');
@@ -48,6 +59,8 @@ test('fresh setup writes config and photos to disk across container replacement'
     assert.equal(fs.readFileSync(path.join(data, 'Config.php'), 'utf8'), '<?php // wizard config');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Person/photo.jpg'), 'utf8'), 'person photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Family/photo.jpg'), 'utf8'), 'family photo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'plugins/community/demo/plugin.json'), 'utf8'), 'plugin');
     assert.match(fs.readFileSync(path.join(data, 'Person/.htaccess'), 'utf8'), /refreshed/);
     assert.equal(fs.readFileSync(path.join(app, 'Include/Functions.php'), 'utf8'), 'new application code');
     assert.equal(fs.realpathSync(path.join(data, 'LoadConfigs.php')), fs.realpathSync(path.join(app, 'Include/LoadConfigs.php')));
@@ -129,4 +142,14 @@ test('environment configuration requires the full database connection', (t) => {
     const result = run('0', { CHURCHCRM_DB_HOST: 'db' });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /CHURCHCRM_DB_NAME/);
+});
+
+test('a restored church logo moves to the persistent disk', (t) => {
+    const { app, data, run } = fixture(t);
+    assert.equal(run().status, 0);
+    fs.unlinkSync(path.join(app, 'Images/church-logo.png'));
+    fs.writeFileSync(path.join(app, 'Images/church-logo.png'), 'restored logo');
+    assert.equal(run().status, 0);
+    assert.equal(fs.lstatSync(path.join(app, 'Images/church-logo.png')).isSymbolicLink(), true);
+    assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'restored logo');
 });

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../../support/cookie-jar";
+
 // Personas, signed in as members by emailed code: in the Campbell family (1) Alice (901)
 // is head of household and Darren (4) is another relative; Lena Black (100) is in family 20.
 // Every active fund is offered. The pledges here use two funds the spec creates, so no seeded gift counts toward them.
@@ -12,6 +14,8 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
     const stamp = Date.now();
     const fundA = { name: `Pledge Spec A ${stamp}` };
     const fundB = { name: `Pledge Spec B ${stamp}` };
+    const fundC = { name: `Pledge Spec C ${stamp}` };
+    const givenGrants = [];
     let savedShowGiving;
     let today;
 
@@ -50,7 +54,7 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
             .then(({ body }) => createdKeys.push(body.groupKey));
 
     before(() => {
-        [fundA, fundB].forEach((fund) =>
+        [fundA, fundB, fundC].forEach((fund) =>
             cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fund.name }, 201).then(({ body }) => {
                 fund.id = body.fund.id;
             }),
@@ -64,12 +68,21 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
         });
     });
 
+    const removeGrants = (status) =>
+        inOwnCookieJar(() =>
+            givenGrants
+                .splice(0)
+                .forEach((grantId) => cy.makePrivateAdminAPICall("POST", `/admin/api/person/${MEMBER}/sign-in/grants/${grantId}/remove`, null, status)),
+        );
+
+    afterEach(() => removeGrants([200, 404]));
+
     after(() => {
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
         [1, 20].forEach((familyId) =>
             cy.makePrivateAdminAPICall("GET", `/api/payments/family/${familyId}/list?fyid=0`, null, 200).then(({ body }) => {
                 body.data
-                    .filter((row) => [fundA.name, fundB.name].includes(row.Fund))
+                    .filter((row) => [fundA.name, fundB.name, fundC.name].includes(row.Fund))
                     .forEach((row) => createdKeys.push(row.GroupKey));
             }),
         );
@@ -78,7 +91,7 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]),
             ),
         );
-        cy.then(() => [fundA, fundB].forEach((fund) => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404])));
+        cy.then(() => [fundA, fundB, fundC].forEach((fund) => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404])));
     });
 
     it("is closed to API keys, and to everyone while Giving is off", () => {
@@ -130,6 +143,24 @@ describe("Member Portal pledges API — /api/portal/giving/pledges", () => {
             send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundA.id, 1)] }), 404);
             send("DELETE", `${API}/${card.id}`, {}, 404);
             cy.request({ url: `${API}/${card.id}/gifts`, failOnStatusCode: false }).its("status").should("eq", 404);
+        });
+    });
+
+    it("lets a member pledge for the household while an administrator's grant lasts", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            `/admin/api/person/${MEMBER}/sign-in/grants`,
+            { capability: "portal.giving.household", scopeId: 1, endsOn: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), reason: "Cypress" },
+            201,
+        ).then(({ body }) => givenGrants.push(body.grantId));
+        portalLogin(MEMBER);
+        cy.request(API).its("body").should("deep.include", { canPledgeForHousehold: true });
+        send("POST", API, pledge({ owner: "household", funds: [line(fundC.id, 15)] }), 201).then(({ pledge: card }) => {
+            expect(card).to.include({ owner: "household", canEdit: true });
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundC.id, 20)] }), 200).its("pledge.lines.0.amountPerGift").should("eq", 20);
+            removeGrants(200);
+            send("PUT", `${API}/${card.id}`, pledge({ funds: [line(fundC.id, 25)] }), 404);
+            send("POST", API, pledge({ owner: "household", funds: [line(fundC.id, 5)] }), 403);
         });
     });
 

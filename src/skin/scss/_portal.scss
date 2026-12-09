@@ -1985,6 +1985,11 @@ textarea.portal-input {
     color: var(--portal-muted);
 }
 
+.portal-history-date {
+    flex: 1;
+    min-inline-size: 0;
+}
+
 .portal-history-funds {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
 }
