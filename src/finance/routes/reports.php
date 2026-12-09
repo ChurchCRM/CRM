@@ -177,15 +177,13 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $groups = GivingStatementService::paymentsByStatement($criteria);
         $csv = ($input['output'] ?? 'pdf') === 'csv';
         // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
-        if ($csv && ($anonymous = GivingStatementService::anonymousPayments($criteria)) !== []) {
-            $groups['anonymous'] = $anonymous;
-        }
-        if ($groups === []) {
+        $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];
+        if ($groups === [] && $anonymous === []) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
         if ($csv) {
-            [$headers, $rows] = GivingStatementService::csv($groups);
+            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
             CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
 
             return $response;

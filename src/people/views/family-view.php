@@ -223,7 +223,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
                     <?php } ?>
-                    <?php if ($familyMailRecipient !== null) { ?>
+                    <?php if ($familyMailRecipient !== null && $currentUser->isEmailEnabled()) { ?>
                     <span class="d-none text-body-secondary" id="mailchimp-status-container">
                         <i class="fa-brands fa-mailchimp me-1"></i>Mailchimp: <span id="mailchimp-status">... <?= gettext("loading")?> ...</span>
                     </span>
