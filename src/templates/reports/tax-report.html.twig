@@ -1,5 +1,6 @@
 {% extends "_letter.html.twig" %}
 {% set show_tax_id = not canadian|default(false) %}
+{% set summary = summary|default(false) %}
 {% block letter_body %}
   {% if canadian|default(false) %}
     {% for family in families %}
@@ -62,7 +63,7 @@
       {% if family.envelope %}<br><span class="muted">{{ gettext('Envelope') }}: {{ family.envelope }}</span>{% endif %}
     </div>
 
-    <p>{{ opening }}</p>
+    {% if not summary %}<p>{{ opening }}</p>{% endif %}
 
     {% if family.gifts is empty %}
       <p class="empty">{{ empty_message|default(gettext('No contributions were recorded for this period.')) }}</p>
@@ -91,10 +92,11 @@
       </table>
 
       <table class="totals">
-        <tr>
+        <tr{% if summary %} class="final"{% endif %}>
           <td class="label">{{ gettext('Total contributions') }}</td>
           <td class="amount">{{ family.total }}</td>
         </tr>
+        {% if not summary %}
         <tr>
           <td class="label">{{ gettext('Goods and services') }}</td>
           <td class="amount">{{ family.goods_services }}</td>
@@ -103,18 +105,21 @@
           <td class="label">{{ gettext('Tax-deductible amount') }}</td>
           <td class="amount">{{ family.deductible|default(family.total) }}</td>
         </tr>
+        {% endif %}
       </table>
     {% endif %}
 
     {% set disclosure_text = family.disclosure is defined ? family.disclosure : disclosure %}
-    {% if disclosure_text %}<p class="disclosure">{{ disclosure_text }}</p>{% endif %}
+    {% if disclosure_text and not summary %}<p class="disclosure">{{ disclosure_text }}</p>{% endif %}
 
     <div class="closing">
-      <p>{{ closing }}</p>
+      {% if not summary %}<p>{{ closing }}</p>{% endif %}
       {% if questions %}<p>{{ questions }}</p>{% endif %}
+      {% if not summary %}
       {% if sincerely %}<p>{{ sincerely }},</p>{% endif %}
       {% if signature %}<img src="{{ signature }}" style="max-width: 50mm; max-height: 20mm;" alt="{{ gettext('Authorized Signature') }}">{% endif %}
       {% if signer %}<p>{{ signer }}</p>{% endif %}
+      {% endif %}
     </div>
 
     {% if remittance %}

@@ -29,7 +29,7 @@ Theme authors: https://docs.churchcrm.io/administration/member-portal-theme-guid
 | P11 | Every portal API derives the acting person from the portal principal (`PortalContext`). No route accepts a `personId` naming the actor. |
 | P12 | Family scope is the member's own family, through `User::canViewFamily()` / `canEditPerson()`. |
 | P13 | The administrator chooses which calendars the portal shows (section "Calendar"). |
-| P14 | Giving is not part of the portal; the nav reserves no page for it until a payment-gateway design exists. |
+| P14 | Giving holds the member's pledges (`docs/decisions/0004-portal-giving-pledges.md`); no money moves through the portal. Online gifts are RFC 0005. |
 | P15 | The volunteer member pages are portal Twig templates around the `webpack/portal/` volunteer bundles and `/api/ministries/me/*`. |
 | P16 | Member-facing volunteer functionality exists only in the portal; the admin shell keeps "Ministries". |
 | P17 | Volunteer scopes count for members: a team leader manages their own team in the portal (`volunteer.team.manage`). Coordinators and managers are staff accounts. |
