@@ -208,7 +208,10 @@ The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works on
   - **Confirmed.** The main table is capped (10,000 rows by default). At the cap, a new confirmation evicts the church-wide row with the oldest `dev_LastSeen`; it is never refused. Rows with a personal link are never evicted.
     - An evicted device learns at its next app open, when the server answers that its registration is unknown, and registers again.
     - Sustained evictions raise an admin alert.
-  - Re-registering a known token replaces its row instead of adding one.
+  - **A known token never adds a row, and a repeat `POST` for it changes the row only with proof:**
+    - **With the current device secret** (`Authorization: Bearer <secret>`): the server refreshes `dev_LastSeen` and may rotate the secret. The person link and confirmed state stay as they are, with no new nonce round trip.
+    - **Without it, or with a wrong one:** the row is left unchanged. The server sends a nonce push to that token, as for a new registration. Only if the nonce comes back within 15 minutes does it issue a new secret, and then it clears `dev_per_ID` and the link columns.
+    - So whoever learns a token, the relay operator included, can't change or delete the registration or read personal text. A device that lost its secret proves it holds the token and starts over signed out.
   - A nightly timer job deletes church-wide rows whose `dev_LastSeen` is older than 90 days. The app refreshes `dev_LastSeen` when it opens.
   - **Remaining risk.** Someone who mints real push tokens in bulk can still confirm rows. The global rate limit sets how fast that can evict real devices, and an evicted device recovers on its next open.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
@@ -345,7 +348,7 @@ The push relay (§3.6) is a third piece. If the project runs it, it gets a small
 - **Trusting an address.** The confirm screen shows the ChurchCRM host. The verified mark needs the church's website and its ChurchCRM to point at each other. There's no JavaScript bridge to abuse.
 - **Sign-in.** Codes are PKCE-bound, single-use and expire after 60 seconds. They go only to a verified HTTPS return link that the OS hands to the real app, and only after the member confirms (§3.5). Passwords and passkeys are never typed into the app's WebView.
 - **Device registry.**
-  - Registrations need a per-device secret to change.
+  - Registrations need a per-device secret to change. A repeat registration without it changes nothing unless a push round trip proves the token, and even then the person link is cleared (§3.6).
   - A registration counts only after a push round trip proves its token. Registering is rate-limited per IP and globally. A full table evicts the oldest church-wide row rather than refusing a device (§3.6).
   - A person link exists only while that person is signed in, and lapses with the portal session's idle time. Revoking the person's sessions clears it, and every personal send and text fetch rechecks it (§3.6).
   - Notification text is served only to the device it was sent to, authorized by that device's secret (§3.6).
