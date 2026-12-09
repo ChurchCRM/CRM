@@ -81,7 +81,7 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
     // "Pledge again" for next year is offered in the last month of the fiscal year (D19).
     $pledgeAgain = (new \DateTimeImmutable($years[0]['endDate']))->modify('-1 month') < new \DateTimeImmutable($today);
 
-    return PortalTwig::render($response, 'giving/index.html.twig', [
+    return PortalTwig::render($response, 'giving/pledges.html.twig', [
         'pageTitle'             => gettext('My Pledges'),
         'pledges'               => $pledges,
         'funds'                 => $service->funds(),
@@ -151,24 +151,26 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
 
     $yearValues = [$currentYear => true];
-    $familyGiving = [];
+    $givingYears = [];
     if ($householdStatement) {
         $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
         for ($value = $currentYear; $value >= $firstYear; --$value) {
             $yearValues[$value] = true;
         }
         foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $familyGiving[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
+            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
         }
     }
-    foreach ($history?->years() ?? [] as $option) {
-        $yearValues[$option['value']] = true;
+    foreach ($history?->giftYears() ?? [] as $value) {
+        $yearValues[$value] = true;
+        $givingYears[$value] = true;
     }
     krsort($yearValues);
     $years = array_map(static fn (int $value): array => [
         'value'     => $value,
         'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
-        'noGiving'  => $householdStatement && !isset($familyGiving[$value]),
+        'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
+        'hasGiving' => isset($givingYears[$value]),
     ], array_keys($yearValues));
 
     // A statement for the year just ended, as master's page did; with the gifts list, this year.
@@ -178,7 +180,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         $year = $default;
     }
 
-    $data = $history?->year($year);
+    $data = $history?->year($year, $householdStatement);
     $own = $data !== null && $data['rows'] !== [] ? $history->statement($year) : null;
     // Under household statements a head's own statement is the household's: offer it once.
     $ownIsHousehold = $own !== null && $householdStatement
@@ -188,13 +190,14 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
 
     return PortalTwig::render(
         $response,
-        'giving/history.html.twig',
+        'giving/index.html.twig',
         [
             'pageTitle'          => gettext('My Giving'),
             'showGifts'          => $showGifts,
             'years'              => $years,
             'year'               => $year,
-            'isHousehold'        => $history?->isHousehold() ?? false,
+            'isHousehold'        => $householdStatement,
+            'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
@@ -233,11 +236,15 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
         throw new HttpNotFoundException($request);
     }
     $statements = GivingStatementService::families($found['groups']);
-    $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
-    if ($found['summary']) {
-        $document['title'] = gettext('Giving summary (not a tax statement)');
-    }
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
+        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
+        if ($found['summary']) {
+            $document['title'] = gettext('Giving summary (not a tax statement)');
+            $document['summary'] = true;
+        }
+
+        return $document;
+    });
 
     return PdfResponse::create($response, $pdf, GivingStatementService::fileLabel($year, $statements[0]['salutation']));
 })->add(RequirePortalCapability::any(CorePortalCapabilities::GIVING_PLEDGES));

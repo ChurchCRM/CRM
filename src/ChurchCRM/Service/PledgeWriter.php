@@ -167,6 +167,7 @@ final class PledgeWriter
             if ($existing->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
             }
+            $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $onClosedDeposit = PledgeQuery::create()
                 ->filterByGroupKey($groupKey)
                 ->useDepositQuery()
@@ -415,7 +416,8 @@ final class PledgeWriter
             ->setFirstInstallment($input->firstInstallment)
             ->setLastInstallment($input->lastInstallment)
             ->setDateLastEdited(date('Y-m-d'))
-            ->setEditedBy($this->actorPersonId);
+            ->setEditedBy($this->actorPersonId)
+            ->setImportBatchId($input->importBatchId);
     }
 
     /**

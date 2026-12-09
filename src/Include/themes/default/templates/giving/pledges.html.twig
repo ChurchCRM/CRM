@@ -1,0 +1,59 @@
+{% extends "layout.html.twig" %}
+
+{#
+  The Pledges tab (RFC 0004 §2.1).
+
+  Variables: `pledges` (cards, see giving/partials/pledge-card.html.twig), `funds`
+  (the church's active funds), `canPledgeForHousehold`, `showHouseholdNote`, `pledgeAgain`
+  (next fiscal year, offered in the last month of this one, or null), `scheduleLabels`.
+#}
+
+{% block content %}
+<div class="portal-giving" id="portal-giving">
+
+    {% include 'giving/partials/tabs.html.twig' with { active: 'pledges' } %}
+
+    <section class="portal-card">
+        <div class="portal-giving-heading">
+            <div>
+                <h1 class="portal-page-title">{{ gettext('My Pledges') }}</h1>
+                <p class="portal-card-text">{{ gettext('Your pledges: what you plan to give, and what you have given toward it.') }}</p>
+            </div>
+            {% if funds is not empty %}
+            <button type="button" class="portal-button" id="portal-pledge-add">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>{{ gettext('Add a pledge') }}</span>
+            </button>
+            {% endif %}
+        </div>
+        {% if funds is empty %}
+        <p class="portal-card-text" data-cy="no-funds">{{ gettext('Contact the church office to make a pledge.') }}</p>
+        {% endif %}
+        {% if showHouseholdNote %}
+        <p class="portal-card-text portal-giving-note">{{ gettext('Pledges you make are also visible to your head of household.') }}</p>
+        {% endif %}
+    </section>
+
+    {% if pledges is empty %}
+    <section class="portal-card" data-cy="no-pledges">
+        <p class="portal-card-text">{{ gettext('No pledges yet.') }}</p>
+    </section>
+    {% else %}
+    {% for pledge in pledges %}
+        {% include 'giving/partials/pledge-card.html.twig' %}
+    {% endfor %}
+    {% endif %}
+
+</div>
+
+{% include 'giving/partials/pledge-form.html.twig' %}
+{% endblock %}
+
+{% block scripts_extra %}
+{% set json_flags = constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') %}
+<script nonce="{{ nonce() }}">
+    window.CRM = window.CRM || {};
+    window.CRM.portalGiving = {{ givingConfig|json_encode(json_flags)|raw }};
+</script>
+<script src="{{ asset('/skin/v2/portal-giving.min.js') }}"></script>
+{% endblock %}

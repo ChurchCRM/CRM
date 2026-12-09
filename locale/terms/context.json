@@ -1,0 +1,53 @@
+{
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:209"
+  ],
+  "Import batch removed.": [
+    "src/admin/routes/import.php:56"
+  ],
+  "Import Batches": [
+    "src/admin/routes/import.php:27",
+    "src/admin/routes/import.php:113",
+    "src/admin/routes/import.php:115"
+  ],
+  "Import Date": [
+    "src/admin/views/import-batches.php:57"
+  ],
+  "No import batches yet.": [
+    "src/admin/views/import-batches.php:49"
+  ],
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:190"
+  ],
+  "Property Assignments": [
+    "src/ChurchCRM/Service/ImportBatchService.php:117"
+  ],
+  "Records Created": [
+    "src/admin/views/import-batches.php:58"
+  ],
+  "Remove Import Batch": [
+    "src/admin/views/import-batches.php:44"
+  ],
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": [
+    "src/admin/views/import-batches.php:20"
+  ],
+  "Review Batch": [
+    "src/admin/routes/import.php:115",
+    "src/admin/views/import-batches.php:82"
+  ],
+  "Source File": [
+    "src/admin/views/import-batches.php:56"
+  ],
+  "The import batch could not be removed. Try again.": [
+    "src/admin/routes/import.php:62"
+  ],
+  "The records in this import batch changed. Review the updated counts before removing it.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:77"
+  ],
+  "There are no records left to delete from this batch.": [
+    "src/admin/views/import-batches.php:36"
+  ],
+  "These records will be permanently deleted.": [
+    "src/admin/views/import-batches.php:28"
+  ]
+}

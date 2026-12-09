@@ -246,3 +246,37 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.get('[data-cy="no-statement"]').should("not.exist");
     });
 });
+
+describe("A church theme that overrides My Giving with the 7.8 template keeps the household statement", () => {
+    const themeDir = "src/Include/themes/cypressgiving78";
+    const saved = {};
+
+    before(() => {
+        ["bPortalShowGiving", "sMemberPortalTheme"].forEach((name) =>
+            cy.getSystemConfig(name).then((value) => {
+                saved[name] = value;
+            }),
+        );
+        cy.readFile("cypress/fixtures/portal-themes/giving-index-7.8.8.html.twig").then((template) => {
+            cy.writeFile(`${themeDir}/templates/giving/index.html.twig`, template);
+        });
+        cy.setSystemConfig("sMemberPortalTheme", "cypressgiving78");
+    });
+
+    after(() => {
+        Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
+        cy.exec(`rm -rf ${themeDir}`, { failOnNonZeroExit: false });
+    });
+
+    ["0", "1"].forEach((showGiving) => {
+        it(`offers a household adult the statement form and labels the years with Show giving ${showGiving === "1" ? "on" : "off"}`, () => {
+            cy.setSystemConfig("bPortalShowGiving", showGiving);
+            cy.signInAsMember(100);
+            cy.visit("/portal/giving");
+            cy.get("#portal-giving").should("contain", "This is the household statement");
+            cy.get('#portal-giving form[action$="/portal/giving/statement"] button[type="submit"]').should("be.visible");
+            cy.get('#year option[value="2018"]').should("not.contain.text", "No contributions");
+            cy.get('#year option[value="2025"]').should("contain.text", "No contributions");
+        });
+    });
+});
