@@ -2,13 +2,18 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authorization\Scope;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Utils\DateTimeUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Which pledges and gifts a member sees (D3, A10): a head of household sees
@@ -72,6 +77,35 @@ final class GivingScope
         $headRoles = array_map('intval', explode(',', (string) SystemConfig::getValue('sDirRoleHead')));
 
         return PledgeWriter::familyOf($person) !== null && in_array((int) $person->getFmrId(), $headRoles, true);
+    }
+
+    /**
+     * Whether the person may write the household's pledges, read from rows the
+     * caller locks in its transaction: a head-of-household role, or a
+     * `portal.giving.household` grant an administrator gave on their own family
+     * that has not ended. A grant removed meanwhile waits for this write.
+     */
+    public static function holdsHouseholdRight(Person $person, ConnectionInterface $con): bool
+    {
+        if (self::holdsHeadRole($person)) {
+            return true;
+        }
+        $familyId = PledgeWriter::familyOf($person);
+        if ($familyId === null) {
+            return false;
+        }
+        $now = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+
+        return PortalGrantQuery::create()
+            ->filterByPersonId((int) $person->getId())
+            ->filterByCapability(CorePortalCapabilities::GIVING_HOUSEHOLD)
+            ->filterByScopeType(Scope::FAMILY)
+            ->filterByScopeId($familyId)
+            ->condition('noEnd', 'PortalGrant.EndsAt IS NULL')
+            ->condition('notEnded', 'PortalGrant.EndsAt > ?', $now->format('Y-m-d H:i:s'))
+            ->where(['noEnd', 'notEnded'], Criteria::LOGICAL_OR)
+            ->lockForShare()
+            ->findOne($con) !== null;
     }
 
     public function filter(PledgeQuery $query): PledgeQuery

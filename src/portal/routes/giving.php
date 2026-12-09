@@ -81,7 +81,7 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
     // "Pledge again" for next year is offered in the last month of the fiscal year (D19).
     $pledgeAgain = (new \DateTimeImmutable($years[0]['endDate']))->modify('-1 month') < new \DateTimeImmutable($today);
 
-    return PortalTwig::render($response, 'giving/index.html.twig', [
+    return PortalTwig::render($response, 'giving/pledges.html.twig', [
         'pageTitle'             => gettext('My Pledges'),
         'pledges'               => $pledges,
         'funds'                 => $service->funds(),
@@ -170,6 +170,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         'value'     => $value,
         'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
         'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
+        'hasGiving' => isset($givingYears[$value]),
     ], array_keys($yearValues));
 
     // A statement for the year just ended, as master's page did; with the gifts list, this year.
@@ -189,13 +190,14 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
 
     return PortalTwig::render(
         $response,
-        'giving/history.html.twig',
+        'giving/index.html.twig',
         [
             'pageTitle'          => gettext('My Giving'),
             'showGifts'          => $showGifts,
             'years'              => $years,
             'year'               => $year,
-            'isHousehold'        => $history?->isHousehold() ?? false,
+            'isHousehold'        => $householdStatement,
+            'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
@@ -238,6 +240,7 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
         $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
         if ($found['summary']) {
             $document['title'] = gettext('Giving summary (not a tax statement)');
+            $document['summary'] = true;
         }
 
         return $document;
