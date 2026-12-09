@@ -21,6 +21,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\UploadedFileInterface;
+use Slim\Psr7\Stream;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
@@ -98,12 +99,16 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return $back($response);
     })->add(new CSRFMiddleware('canadian_receipts'));
 
-    $group->get('/export', function (Request $request, Response $response): Response {
-        $path = CanadianDonationReceiptService::export();
-        $response->getBody()->write((string) file_get_contents($path));
+    $group->get('/export', function (Request $request, Response $response) use ($failed): Response {
+        try {
+            $path = CanadianDonationReceiptService::export();
+        } catch (RuntimeException $error) {
+            return $failed($response, $error);
+        }
+        $stream = fopen($path, 'rb');
         @unlink($path);
 
-        return $response
+        return $response->withBody(new Stream($stream))
             ->withHeader('Content-Type', 'application/zip')
             ->withHeader('Cache-Control', 'private, no-store')
             ->withHeader('X-Content-Type-Options', 'nosniff')
