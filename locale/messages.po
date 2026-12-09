@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:44+0000\n"
+"POT-Creation-Date: 2026-12-08 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -230,7 +230,7 @@ msgid "%d files will be permanently deleted."
 msgstr ""
 
 #, php-format
-msgid "%d gifts have no family. They cannot be on a statement."
+msgid "%d gifts have no giver. They cannot be on a statement."
 msgstr ""
 
 #, php-format
@@ -768,6 +768,9 @@ msgstr ""
 
 #, php-format
 msgid "A passkey was added to your Member Portal sign-in at %1$s on %2$s."
+msgstr ""
+
+msgid "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch."
 msgstr ""
 
 msgid "A payment has a non-deductible amount. Canadian receipts here support gifts with no advantage only."
@@ -4740,6 +4743,9 @@ msgstr ""
 msgid "Create today's class event and link it to this class for kiosk check-in"
 msgstr ""
 
+msgid "Create, edit, and remove places used by the church."
+msgstr ""
+
 msgid "Created"
 msgstr ""
 
@@ -6818,7 +6824,7 @@ msgstr ""
 msgid "Every email ChurchCRM sent, newest first"
 msgstr ""
 
-msgid "Every gift belongs to a family."
+msgid "Every gift has a giver."
 msgstr ""
 
 msgid "Every kind"
@@ -8442,6 +8448,12 @@ msgstr ""
 msgid "Gifts moved"
 msgstr ""
 
+msgid "Gifts recorded as yours."
+msgstr ""
+
+msgid "Gifts recorded for your household, with who gave each."
+msgstr ""
+
 msgid "Girls"
 msgstr ""
 
@@ -8535,6 +8547,9 @@ msgid "Giving statement email failed to send. Please check your email server set
 msgstr ""
 
 msgid "Giving statement — not an official donation receipt"
+msgstr ""
+
+msgid "Giving summary (not a tax statement)"
 msgstr ""
 
 msgid "Giving, pledges, deposits and statements."
@@ -9089,6 +9104,9 @@ msgstr ""
 msgid "Household YTD Paid"
 msgstr ""
 
+msgid "Household statement"
+msgstr ""
+
 msgid "Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own."
 msgstr ""
 
@@ -9361,10 +9379,16 @@ msgstr ""
 msgid "Import Another File"
 msgstr ""
 
+msgid "Import Batches"
+msgstr ""
+
 msgid "Import Complete"
 msgstr ""
 
 msgid "Import Data"
+msgstr ""
+
+msgid "Import Date"
 msgstr ""
 
 msgid "Import Demo Data"
@@ -9377,6 +9401,9 @@ msgid "Import Group Rosters"
 msgstr ""
 
 msgid "Import People"
+msgstr ""
+
+msgid "Import batch removed."
 msgstr ""
 
 msgid "Import data from external sources"
@@ -10874,6 +10901,9 @@ msgstr ""
 msgid "Manage person, family, and group property types"
 msgstr ""
 
+msgid "Manage places"
+msgstr ""
+
 msgid "Manage properties from the"
 msgstr ""
 
@@ -11653,6 +11683,9 @@ msgstr ""
 msgid "My Teams"
 msgstr ""
 
+msgid "My gifts"
+msgstr ""
+
 msgid "My ministries and teams"
 msgstr ""
 
@@ -12203,6 +12236,9 @@ msgid "No help available for this plugin."
 msgstr ""
 
 msgid "No history for this pledge or payment"
+msgstr ""
+
+msgid "No import batches yet."
 msgstr ""
 
 msgid "No issues found. You may proceed with the upgrade."
@@ -13391,6 +13427,9 @@ msgstr ""
 msgid "Other Settings"
 msgstr ""
 
+msgid "Other records still use data from this import. Remove the dependent import batches or reassign those records first."
+msgstr ""
+
 msgid "Our household"
 msgstr ""
 
@@ -14057,6 +14096,9 @@ msgstr ""
 msgid "Pitcairn Islands"
 msgstr ""
 
+msgid "Places"
+msgstr ""
+
 msgid "Plan runtime support"
 msgstr ""
 
@@ -14646,6 +14688,9 @@ msgstr ""
 msgid "Property"
 msgstr ""
 
+msgid "Property Assignments"
+msgstr ""
+
 msgid "Property Editor"
 msgstr ""
 
@@ -14940,6 +14985,9 @@ msgstr ""
 msgid "Records"
 msgstr ""
 
+msgid "Records Created"
+msgstr ""
+
 msgid "Records to Import"
 msgstr ""
 
@@ -15142,6 +15190,9 @@ msgstr ""
 msgid "Remove Emails"
 msgstr ""
 
+msgid "Remove Import Batch"
+msgstr ""
+
 msgid "Remove Property"
 msgstr ""
 
@@ -15206,6 +15257,9 @@ msgid "Removed from: {{names}}"
 msgstr ""
 
 msgid "Removed. {{qualifications}} qualifications, {{assignments}} upcoming assignments, {{defaults}} schedule defaults."
+msgstr ""
+
+msgid "Removing an import batch deletes the records it created. Changes to existing records stay in place."
 msgstr ""
 
 msgid "Rename"
@@ -15461,6 +15515,9 @@ msgid "Review"
 msgstr ""
 
 msgid "Review & Delete"
+msgstr ""
+
+msgid "Review Batch"
 msgstr ""
 
 msgid "Review Family Information"
@@ -15842,6 +15899,9 @@ msgid "Save changes to this category name"
 msgstr ""
 
 msgid "Save failed"
+msgstr ""
+
+msgid "Save role"
 msgstr ""
 
 msgid "Save the file and refresh this page"
@@ -17131,6 +17191,9 @@ msgstr ""
 msgid "Source Date Order"
 msgstr ""
 
+msgid "Source File"
+msgstr ""
+
 msgid "Source directory does not exist. The upgrade archive may not have extracted correctly. Please check file permissions and disk space."
 msgstr ""
 
@@ -18051,6 +18114,12 @@ msgstr ""
 msgid "The External Backup plugin allows you to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services. This includes popular services like Nextcloud, ownCloud, or any server supporting WebDAV protocol."
 msgstr ""
 
+msgid "The Manage places role was added to your ChurchCRM account."
+msgstr ""
+
+msgid "The Manage places role was removed from your ChurchCRM account."
+msgstr ""
+
 msgid "The Member Portal and the emails it sends you use this language."
 msgstr ""
 
@@ -18361,6 +18430,9 @@ msgstr ""
 msgid "The head of household and spouse both have their own email"
 msgstr ""
 
+msgid "The import batch could not be removed. Try again."
+msgstr ""
+
 msgid "The import could not be completed. Try again or contact your ChurchCRM administrator."
 msgstr ""
 
@@ -18624,6 +18696,9 @@ msgid "The reason can be at most %d characters long."
 msgstr ""
 
 msgid "The record could not be found."
+msgstr ""
+
+msgid "The records in this import batch changed. Review the updated counts before removing it."
 msgstr ""
 
 msgid "The recurrence must say how the events repeat"
@@ -18899,6 +18974,9 @@ msgstr ""
 msgid "There are no payments in the selected calendar year."
 msgstr ""
 
+msgid "There are no records left to delete from this batch."
+msgstr ""
+
 msgid "There are no report options to save."
 msgstr ""
 
@@ -19002,6 +19080,9 @@ msgid "These records can't be merged"
 msgstr ""
 
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview."
+msgstr ""
+
+msgid "These records will be permanently deleted."
 msgstr ""
 
 msgid "These scheduled positions still need someone."
@@ -21606,9 +21687,6 @@ msgstr ""
 msgid "Year-End Giving"
 msgstr ""
 
-msgid "Year-end statement"
-msgstr ""
-
 msgid "Yearly"
 msgstr ""
 
@@ -21888,6 +21966,9 @@ msgid "Your GA4 Measurement ID (G-XXXXXXXXXX)"
 msgstr ""
 
 msgid "Your MailChimp account does not have any audiences (lists) configured."
+msgstr ""
+
+msgid "Your Manage places role changed"
 msgstr ""
 
 msgid "Your Member Portal sign-in code"

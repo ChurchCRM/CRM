@@ -56,8 +56,10 @@ CREATE TABLE `donationfund_fun` (
   `fun_Description` varchar(100) default NULL,
   `fun_Order` int(11) NOT NULL DEFAULT 0,
   `fun_Category` varchar(50) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`fun_ID`),
-  UNIQUE KEY `fun_Name_unique` (`fun_Name`)
+  UNIQUE KEY `fun_Name_unique` (`fun_Name`),
+  KEY `donationfund_fun_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --
@@ -165,8 +167,10 @@ CREATE TABLE `event_attend` (
   `checkin_id` int(11) default NULL,
   `checkout_date` datetime default NULL,
   `checkout_id` int(11) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`attend_id`),
-  UNIQUE KEY `event_id` (`event_id`,`person_id`)
+  UNIQUE KEY `event_id` (`event_id`,`person_id`),
+  KEY `event_attend_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -311,9 +315,11 @@ CREATE TABLE `family_fam` (
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
   `fam_ExternalID` varchar(50) default NULL,
   `fam_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`fam_ID`),
   UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
-  INDEX `idx_fam_ExternalID` (`fam_ExternalID`)
+  INDEX `idx_fam_ExternalID` (`fam_ExternalID`),
+  KEY `family_fam_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -380,8 +386,10 @@ CREATE TABLE `group_grp` (
   `grp_active` BOOLEAN NOT NULL default 1,
   `grp_include_email_export` BOOLEAN NOT NULL default 1,
   `grp_ministry_id` int(11) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`grp_ID`),
-  KEY `grp_ministry_idx` (`grp_ministry_id`)
+  KEY `grp_ministry_idx` (`grp_ministry_id`),
+  KEY `group_grp_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -400,7 +408,9 @@ CREATE TABLE `list_lst` (
   `lst_OptionID` mediumint(8) unsigned NOT NULL default '0',
   `lst_OptionSequence` tinyint(3) unsigned NOT NULL default '0',
   `lst_OptionName` varchar(50) NOT NULL default '',
-  PRIMARY KEY (`lst_ID`, `lst_OptionID`)
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`lst_ID`, `lst_OptionID`),
+  KEY `list_lst_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -498,8 +508,10 @@ CREATE TABLE `person2group2role_p2g2r` (
   `p2g2r_per_ID` mediumint(8) unsigned NOT NULL default '0',
   `p2g2r_grp_ID` mediumint(8) unsigned NOT NULL default '0',
   `p2g2r_rle_ID` mediumint(8) unsigned NOT NULL default '0',
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`p2g2r_per_ID`,`p2g2r_grp_ID`),
-  KEY `p2g2r_per_ID` (`p2g2r_per_ID`,`p2g2r_grp_ID`,`p2g2r_rle_ID`)
+  KEY `p2g2r_per_ID` (`p2g2r_per_ID`,`p2g2r_grp_ID`,`p2g2r_rle_ID`),
+  KEY `person2group2role_p2g2r_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -592,13 +604,15 @@ CREATE TABLE `person_per` (
   `per_GeocodeTriedAt` timestamp NULL default NULL,
   `per_ExternalID` varchar(50) default NULL,
   `per_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`per_ID`),
   UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
   INDEX `idx_per_grd_ID` (`per_grd_ID`),
-  INDEX `idx_per_ExternalID` (`per_ExternalID`)
+  INDEX `idx_per_ExternalID` (`per_ExternalID`),
+  KEY `person_per_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --
@@ -640,13 +654,15 @@ CREATE TABLE `pledge_plg` (
   `plg_aut_ResultID` mediumint(9) NOT NULL default '0',
   `plg_NonDeductible` decimal(8,2) NOT NULL,
   `plg_GroupKey` VARCHAR( 64 ) NOT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`plg_plgID`),
   INDEX `idx_plg_FamID` (`plg_FamID`),
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
   INDEX `idx_plg_PerID` (`plg_PerID`),
-  INDEX `idx_plg_GroupKey` (`plg_GroupKey`)
+  INDEX `idx_plg_GroupKey` (`plg_GroupKey`),
+  KEY `pledge_plg_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -711,7 +727,9 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 CREATE TABLE `record2property_r2p` (
   `r2p_pro_ID` mediumint(8) unsigned NOT NULL default '0',
   `r2p_record_ID` mediumint(8) unsigned NOT NULL default '0',
-  `r2p_Value` text NOT NULL
+  `r2p_Value` text NOT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
+  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -1440,6 +1458,14 @@ CREATE TABLE `volunteer_calendar_vcal` (
       REFERENCES `volunteer_ministry_vmin` (`vmin_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `import_batch` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `source_file` varchar(255) NOT NULL,
+  `record_counts` text DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `finance_import_receipt_fir` (
   `fir_id` varchar(32) NOT NULL,
   `fir_user_id` mediumint(9) unsigned NOT NULL,
@@ -1706,6 +1732,12 @@ CREATE TABLE `role_audit_rau` (
   `rau_Time`           datetime              NOT NULL,
   PRIMARY KEY (`rau_ID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)
+VALUES ('places-manager', 'Manage places', 'builtin');
+
+INSERT INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`)
+SELECT `rol_ID`, 'places.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'places-manager';
 
 CREATE TABLE `finance_audit_faud` (
   `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,

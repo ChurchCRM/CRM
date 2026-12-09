@@ -173,7 +173,7 @@ final class FinanceImportService
         return $result;
     }
 
-    public function commit(string $id, array $records, array $matches, array $funds, array $overrides): array
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, string $filename): array
     {
         AuthService::requireUserGroupMembership('bAdmin');
         AuthService::requireUserGroupMembership('bFinance');
@@ -200,13 +200,14 @@ final class FinanceImportService
             $result = $this->preview($records, $matches, $funds, $overrides, $connection);
             $fundService = new DonationFundService();
             $financialService = new FinancialService();
+            $batchId = ImportBatchService::start($filename, $connection);
             $created = [];
             foreach ($result['included'] as $number) {
                 $record = $records[$number];
                 $fund = $funds[$record['fund']];
                 $nameKey = mb_strtolower($fund['name']);
                 try {
-                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '')->getId());
+                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '', batchId: $batchId)->getId());
                     $financialService->recordPledgeOrPayment((object) [
                         'type' => $record['type'],
                         'FamilyID' => $matches[$number],
@@ -224,7 +225,7 @@ final class FinanceImportService
                             'NonDeductible' => $record['deductible'] ? 0 : $record['cents'] / 100,
                             'Comment' => $record['note'],
                         ]],
-                    ], historical: true);
+                    ], historical: true, batchId: $batchId);
                 } catch (InvalidArgumentException | UnexpectedValueException $error) {
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %1$d: %2$s'), $number, $error->getMessage()), previous: $error);
                 } catch (Throwable $error) {
@@ -235,6 +236,7 @@ final class FinanceImportService
             unset($result['included'], $result['duplicates']);
             $result['fundsCreated'] = count($created);
             $this->saveReceipt($id, $userId, $result, $connection);
+            ImportBatchService::finish($batchId, $connection);
             $connection->commit();
 
             return $result;
