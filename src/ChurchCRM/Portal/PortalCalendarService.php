@@ -224,11 +224,16 @@ class PortalCalendarService
      * and none is editable.
      *
      * @param array<string, bool>|null $only `"<type>:<id>"` keys to limit to; null for all
+     * @param bool $externalFeed true for a calendar subscription, which another app stores and shows
      *
      * @return array<int, array<string, mixed>>
      */
-    public static function eventsBetween(DateTimeInterface $from, DateTimeInterface $to, ?array $only = null): array
-    {
+    public static function eventsBetween(
+        DateTimeInterface $from,
+        DateTimeInterface $to,
+        ?array $only = null,
+        bool $externalFeed = false
+    ): array {
         $entries = self::visible();
         if ($only !== null) {
             $entries = array_filter(
@@ -258,7 +263,7 @@ class PortalCalendarService
                     continue;
                 }
                 foreach (self::churchCalendarEvents($calendar, $from, $to) as $event) {
-                    $events[] = self::shape($event, $calendar, self::TYPE_CALENDAR, (int) $calendar->getId(), $calendar->getName());
+                    $events[] = self::shape($event, $calendar, self::TYPE_CALENDAR, (int) $calendar->getId(), $calendar->getName(), $externalFeed);
                 }
                 continue;
             }
@@ -274,7 +279,8 @@ class PortalCalendarService
                     $propelCalendar,
                     self::TYPE_SYSTEM,
                     (int) $systemCalendar->getId(),
-                    $systemCalendar->getName()
+                    $systemCalendar->getName(),
+                    $externalFeed
                 );
             }
         }
@@ -489,7 +495,8 @@ class PortalCalendarService
         Calendar $calendar,
         string $sourceType,
         int $sourceId,
-        string $sourceName
+        string $sourceName,
+        bool $externalFeed
     ): array {
         $shaped = (array) FullCalendarEvent::createFromEvent($event, $calendar);
 
@@ -502,7 +509,8 @@ class PortalCalendarService
         $extendedProps['calendarType'] = $sourceType;
         $extendedProps['calendarId'] = $sourceId;
         $extendedProps['calendarName'] = $sourceName;
-        $extendedProps['location'] = $event->getPlaceLabel();
+        // A subscription is copied into a member's external calendar, so a hidden address gets the contact note, not the room.
+        $extendedProps['location'] = $externalFeed ? $event->getFeedLocation() : $event->getPlaceLabel();
 
         $shaped['id'] = $sourceType . '-' . $sourceId . '-' . $event->getId();
         $shaped['title'] = self::displayTitle($event, $sourceType, $sourceId);

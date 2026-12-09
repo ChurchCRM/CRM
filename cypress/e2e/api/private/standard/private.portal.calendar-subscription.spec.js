@@ -300,6 +300,50 @@ describe("Member Portal calendar subscription", () => {
             });
         });
 
+        it("gives a subscriber the contact note for a hidden address, not the place or its room", () => {
+            const random = Cypress._.random(0, 1e6);
+            const placeName = `Feed Hidden Hall ${random}`;
+            const title = `Feed Hidden Place Event ${random}`;
+
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/locations",
+                { Name: placeName, Address: "5 Elm St", ShowAddress: false },
+                201
+            ).then(({ body: place }) => {
+                cy.makePrivateAdminAPICall(
+                    "POST",
+                    "/api/events",
+                    {
+                        Title: title,
+                        Type: 1,
+                        PinnedCalendars: [CHURCH_CALENDAR_ID],
+                        Start: `${dayInWindow(4)}T19:00:00`,
+                        End: `${dayInWindow(4)}T20:30:00`,
+                        LocationId: place.Id,
+                        Room: "Den Annex 7",
+                    },
+                    200
+                );
+                createdEventTitles.push(title);
+
+                setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+                loginAsMember();
+                withCsrfToken((token) => {
+                    putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
+                        fetchFeed(saved.body.url).then((response) => {
+                            const ics = unfold(response.body);
+                            expect(ics).to.include(`SUMMARY:${title}`);
+                            expect(ics).to.include("LOCATION:Contact the leader for more info");
+                            expect(ics).to.not.include(placeName);
+                            expect(ics).to.not.include("Den Annex 7");
+                            expect(ics).to.not.include("5 Elm St");
+                        });
+                    });
+                });
+            });
+        });
+
         it("drops a calendar the administrator stops sharing, without the member touching anything", () => {
             const inWindow = dayInWindow(2);
             const privateEvent = `Feed Unshared Event ${Cypress._.random(0, 1e6)}`;
