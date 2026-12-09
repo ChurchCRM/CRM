@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:38+0000\n"
+"POT-Creation-Date: 2026-12-09 18:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4982,6 +4982,9 @@ msgstr ""
 msgid "Database Upgrade Failed"
 msgstr ""
 
+msgid "Database below the minimum"
+msgstr ""
+
 msgid "Database engine and major/minor version"
 msgstr ""
 
@@ -5010,6 +5013,9 @@ msgid "Database server address"
 msgstr ""
 
 msgid "Database user"
+msgstr ""
+
+msgid "Database version"
 msgstr ""
 
 msgid "Database-only (.sql) or full archive (.tar.gz)"
@@ -22068,6 +22074,10 @@ msgstr ""
 
 #, php-format
 msgid "Your database (%1$s %2$s) is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %3$s+ or MySQL %4$s+."
+msgstr ""
+
+#, php-format
+msgid "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged."
 msgstr ""
 
 msgid "Your database already contains data"
