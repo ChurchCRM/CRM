@@ -406,7 +406,7 @@ if ($person->isMale()) {
                 <div class="row g-4">
                     <div class="col-12 <?= $personMapConfig !== null ? 'col-lg-5' : '' ?>">
                         <?php if (!empty($formattedMailingAddress)) : ?>
-                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($plaintextMailingAddress) ?>" target="_blank" rel="noopener noreferrer"><?= $formattedMailingAddress ?></a>
+                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($plaintextMailingAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($formattedMailingAddress) ?></a>
                         <div class="mt-3 d-flex flex-wrap gap-2 d-print-none">
                             <?php if (!empty($personDirectionsUrl) || !empty($personAppleDirectionsUrl)) : ?>
                             <div class="btn-group directions-btn-group">
