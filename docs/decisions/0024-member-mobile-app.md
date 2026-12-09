@@ -8,7 +8,7 @@
 **Date:** 2026-12-08
 **Owner:** @cwhorton
 **Proposal issue:** [#12915](https://github.com/ChurchCRM/CRM/issues/12915) · **Depends on:** [RFC 0005](0005-online-payments.md) (public give page), [member sign-in design](../design/member-sign-in.md) · **Related:** [#9953](https://github.com/ChurchCRM/CRM/issues/9953) (church identity API), [#10660](https://github.com/ChurchCRM/CRM/issues/10660), [RFC 0006](0006-places.md), [RFC 0020](0020-multi-campus.md), [#10550](https://github.com/ChurchCRM/CRM/issues/10550)
-**Numbering:** `0024` is provisional (0022 and 0023 are open PRs). A maintainer assigns the final number on merge.
+**Numbering:** `0024` is provisional. Master has `0022-docker-hardened-php.md`, and open PRs #11873 and #12695 claim 0022 and 0023. A maintainer assigns the final numbers on merge.
 
 ## Summary
 
@@ -155,6 +155,7 @@ The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works on
 
 1. The app creates a random `verifier` and its SHA-256 `challenge` (PKCE).
 2. The app opens the system sheet at `/portal/app/authorize?challenge=<c>&redirect=churchmember://signed-in`. Branded builds can use an HTTPS universal-link redirect instead.
+   - **Redirect allowlist.** The server accepts exactly `churchmember://signed-in`, plus `https://<host>/…` for the universal-link host set on the Mobile App page for a branded build. It refuses any other `redirect` before sign-in starts, and never sends a code to it.
 3. The portal runs its normal sign-in: email code, password or passkey, with remembered devices and any 2FA.
 4. Once the member is signed in, the portal issues a single-use code. The code expires after 60 seconds and is tied to the challenge and the redirect. The portal then redirects to `churchmember://signed-in?code=<code>`.
 5. The app loads `/portal/app/session` in its WebView with a POST of `code` and `verifier`. The portal checks both, starts a portal session and sets its cookie in the WebView.
@@ -190,7 +191,10 @@ Without the verifier, a code caught by another app registered for the same custo
 | `dev_Created`, `dev_LastSeen` | timestamps |
 
 **Endpoints.**
-- `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP.
+- `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP, and the table is capped:
+  - Re-registering a known token replaces its row instead of adding one.
+  - A nightly timer job deletes church-wide rows whose `dev_LastSeen` is older than 90 days. The app refreshes `dev_LastSeen` when it opens.
+  - Above a global cap (10,000 rows by default), new registrations get `503` and the admin gets an alert, so many IPs can't grow the table without bound.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
 - The portal links `dev_per_ID`, `dev_SessionVersion`, `dev_LinkId` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` and `dev_LinkId` in that portal session.
 - **One session owns the link.** `PortalSessionMiddleware` updates `dev_LinkActivity` only when the session's `dev_LinkId` equals the device row's. Sign-out clears the link only under the same condition.
@@ -252,7 +256,7 @@ Without the verifier, a code caught by another app registered for the same custo
   - theme color
   - ticked public calendars
   - store links for a branded build
-  - push transport, and APNs/FCM credentials for a branded build (stored encrypted)
+  - push transport, and APNs/FCM credentials for a branded build. They're stored the way plugin passwords are today, until the per-install key-safety RFC set aside in RFC 0008 decides where an encryption key lives. That key must not sit in the database that holds the ciphertext.
 
 ### 3.10 The Mobile App admin page
 
@@ -319,10 +323,10 @@ The push relay (§3.6) is a third piece. If the project runs it, it gets a small
 
 - **No project directory, no telemetry.** The app sends nothing to the project except push tokens through the relay. It has no analytics SDK, and its store privacy labels say so.
 - **Trusting an address.** The confirm screen shows the ChurchCRM host. The verified mark needs the church's website and its ChurchCRM to point at each other. There's no JavaScript bridge to abuse.
-- **Sign-in.** Codes are PKCE-bound, single-use and expire after 60 seconds. Passwords and passkeys are never typed into the app's WebView.
+- **Sign-in.** Codes are PKCE-bound, single-use and expire after 60 seconds. They go only to an allowlisted redirect (§3.5). Passwords and passkeys are never typed into the app's WebView.
 - **Device registry.**
   - Registrations need a per-device secret to change.
-  - Registering is rate-limited.
+  - Registering is rate-limited per IP, capped globally, and stale church-wide rows are pruned (§3.6).
   - A person link exists only while that person is signed in, and lapses with the portal session's idle time. Revoking the person's sessions clears it, and every personal send and text fetch rechecks it (§3.6).
   - Notification text is served only to the device it was sent to, authorized by that device's secret (§3.6).
   - Invalid tokens reported by APNs or FCM are deleted.
