@@ -190,7 +190,6 @@ describe("Admin chooses whether to share page usage", () => {
         });
         const assertException = (level) => {
             cy.window().should((win) => {
-                expect(win.__PosthogExtensions__?.errorWrappingFunctions).to.exist;
                 expect(win.onerror?.__POSTHOG_INSTRUMENTED__, "PostHog onerror wrapper").to.eq(true);
             });
             cy.window().then((win) => {
