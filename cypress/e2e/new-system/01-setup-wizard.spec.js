@@ -550,6 +550,16 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it('should start with Do Not Email selected as the exclusion property', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            cy.visit('/admin/email');
+            cy.get('#iDoNotEmailPropertyId option:selected').should('have.text', 'Do Not Email');
+        });
+
         it('should reset admin password back to changeme for subsequent specs', () => {
             // A password set in this spec does not carry into specs 02-04, so specs 02-04
             // cannot know the password set here. Reset to the default 'changeme'

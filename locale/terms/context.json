@@ -1,169 +1,53 @@
 {
-  "A fund allocation does not belong to this payment.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:202"
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:209"
   ],
-  "Ask us for help getting your files on Discord.": [
-    "src/admin/views/import-source-guide.php:62"
+  "Import batch removed.": [
+    "src/admin/routes/import.php:56"
   ],
-  "Ask us for help with group rosters on Discord.": [
-    "src/admin/views/import-source-guide.php:51"
+  "Import Batches": [
+    "src/admin/routes/import.php:27",
+    "src/admin/routes/import.php:113",
+    "src/admin/routes/import.php:115"
   ],
-  "Calendar ready to print.": [
-    "webpack/common/fc-strict-month.ts:90"
+  "Import Date": [
+    "src/admin/views/import-batches.php:57"
   ],
-  "Check the Column Matches": [
-    "src/admin/views/csv-import.php:196",
-    "src/admin/views/finance-import.php:23"
+  "No import batches yet.": [
+    "src/admin/views/import-batches.php:49"
   ],
-  "Check where each column will go in ChurchCRM. You can change any match for this import.": [
-    "src/admin/views/csv-import.php:201",
-    "src/admin/views/finance-import.php:128"
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:190"
   ],
-  "Choose who made this pledge.": [
-    "src/ChurchCRM/Service/GivingAttributionService.php:59",
-    "src/ChurchCRM/Service/PledgeWriter.php:313"
+  "Property Assignments": [
+    "src/ChurchCRM/Service/ImportBatchService.php:117"
   ],
-  "Delete Preset": [
-    "webpack/report-presets.ts:208"
+  "Records Created": [
+    "src/admin/views/import-batches.php:58"
   ],
-  "Each amount must be between %s and %s.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:300"
+  "Remove Import Batch": [
+    "src/admin/views/import-batches.php:44"
   ],
-  "Enter a preset name of up to 100 characters.": [
-    "src/ChurchCRM/Service/ReportPresetService.php:67"
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": [
+    "src/admin/views/import-batches.php:20"
   ],
-  "For a different church system, ask us for help getting your files.": [
-    "src/admin/views/import-source-guide.php:58"
+  "Review Batch": [
+    "src/admin/routes/import.php:115",
+    "src/admin/views/import-batches.php:82"
   ],
-  "Get Your Files Ready": [
-    "src/admin/views/import-source-guide.php:34"
+  "Source File": [
+    "src/admin/views/import-batches.php:56"
   ],
-  "If you have an Excel file, open it and use Save As to save a spreadsheet file in CSV format before uploading it.": [
-    "src/admin/views/import-source-guide.php:64"
+  "The import batch could not be removed. Try again.": [
+    "src/admin/routes/import.php:62"
   ],
-  "If your information is already in a spreadsheet, use separate files for people and families, giving history, and group members. Keep the column names in the first row.": [
-    "src/admin/views/import-source-guide.php:57"
+  "The records in this import batch changed. Review the updated counts before removing it.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:77"
   ],
-  "In Financial Reports, open Transaction Detail, pick the dates, and save as a spreadsheet file (CSV). For gifts in Pushpay Giving, choose Export Transactions there.": [
-    "src/admin/views/import-source-guide.php:26"
+  "There are no records left to delete from this batch.": [
+    "src/admin/views/import-batches.php:36"
   ],
-  "In Giving Reports, open Category Detail by Date. Save the report as a spreadsheet file (CSV).": [
-    "src/admin/views/import-source-guide.php:21"
-  ],
-  "In Giving, open the By Donation report and export it as a spreadsheet file (CSV).": [
-    "src/admin/views/import-source-guide.php:10"
-  ],
-  "In Groups, export the groups list as a spreadsheet file (CSV). For the people in a group, open that group and export its member list as a CSV file.": [
-    "src/admin/views/import-source-guide.php:11"
-  ],
-  "In Groups, open Reports and choose Export All Groups to save the list of groups and their leaders.": [
-    "src/admin/views/import-source-guide.php:27"
-  ],
-  "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours.": [
-    "src/admin/views/import-source-guide.php:9"
-  ],
-  "Invalid Date": [
-    "src/ChurchCRM/Service/FinancialService.php:258",
-    "src/ChurchCRM/Service/PledgeWriter.php:289"
-  ],
-  "Invalid value for %s.": [
-    "src/ChurchCRM/Service/ReportPresetService.php:107",
-    "src/ChurchCRM/Slim/Middleware/InputSanitizationMiddleware.php:264"
-  ],
-  "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system.": [
-    "src/admin/views/import-source-guide.php:55"
-  ],
-  "Load": [
-    "src/ChurchCRM/Config/ConfigLoader.php:8",
-    "src/ChurchCRM/Config/ConfigLoader.php:16",
-    "src/ChurchCRM/Config/ConfigLoader.php:20"
-  ],
-  "Member photos will no longer appear if you restore a SQL-only backup made before ChurchCRM changed how it names photo files.": [
-    "src/admin/views/restore.php:64"
-  ],
-  "Must select a valid fund": [
-    "src/ChurchCRM/Service/FinancialService.php:294",
-    "src/ChurchCRM/Service/PledgeWriter.php:296"
-  ],
-  "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file.": [
-    "src/admin/views/import-source-guide.php:20"
-  ],
-  "On the same Export screen, choose Contributions. If a large download fails, export one year at a time.": [
-    "src/admin/views/import-source-guide.php:15"
-  ],
-  "On the same Export screen, choose Tags to save your tags in an Excel file.": [
-    "src/admin/views/import-source-guide.php:16"
-  ],
-  "Open Account Settings, then Manage Account, then Export. Choose People to download your people and family details as an Excel file.": [
-    "src/admin/views/import-source-guide.php:14"
-  ],
-  "Open Reports & Metrics, then System Reports, then People. Choose Export Individuals for people or family details. You can also export a people list from People Search as a spreadsheet file (CSV).": [
-    "src/admin/views/import-source-guide.php:25"
-  ],
-  "Preparing the calendar for printing…": [
-    "webpack/common/fc-strict-month.ts:89"
-  ],
-  "Preset": [
-    "src/ChurchCRM/Service/GradePresetChangedException.php:9",
-    "src/ChurchCRM/Service/GradeService.php:5",
-    "src/ChurchCRM/Service/GradeService.php:21"
-  ],
-  "Preset loaded. Check the options, then run the report.": [
-    "webpack/report-presets.ts:190"
-  ],
-  "Preset Name": [
-    "src/Include/ReportPresets.php:29"
-  ],
-  "Preset not found": [
-    "src/api/routes/system/report-presets.php:91"
-  ],
-  "Preset saved": [
-    "webpack/report-presets.ts:197"
-  ],
-  "Save Preset": [
-    "src/Include/ReportPresets.php:32"
-  ],
-  "Save your files before you cancel your old account.": [
-    "src/admin/views/import-source-guide.php:39"
-  ],
-  "Saved Presets": [
-    "src/Include/ReportPresets.php:15"
-  ],
-  "Saves the options on this page. An existing name is replaced.": [
-    "src/Include/ReportPresets.php:34"
-  ],
-  "Select a preset": [
-    "src/Include/ReportPresets.php:22"
-  ],
-  "Spreadsheet or Other System": [
-    "src/ChurchCRM/Service/ImportSourceProfiles.php:24"
-  ],
-  "The person giving is not in that family.": [
-    "src/ChurchCRM/Service/GivingAttributionService.php:183",
-    "src/ChurchCRM/Service/PledgeWriter.php:334"
-  ],
-  "There are no report options to save.": [
-    "src/ChurchCRM/Service/ReportPresetService.php:110"
-  ],
-  "This gift is credited to a person. Change who gave it to move it to another family.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:354"
-  ],
-  "This person has gifts recorded with no family. Credit them to someone else before deleting the person.": [
-    "src/ChurchCRM/Service/GivingAttributionService.php:151"
-  ],
-  "This person just moved to another family. Try again.": [
-    "src/ChurchCRM/Service/PledgeWriter.php:92"
-  ],
-  "This preset uses options that are no longer available.": [
-    "webpack/report-presets.ts:184"
-  ],
-  "This report has too many saved presets. Delete one first.": [
-    "src/ChurchCRM/Service/ReportPresetService.php:75"
-  ],
-  "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files.": [
-    "src/admin/views/restore.php:63"
-  ],
-  "Where Is Your Data Now?": [
-    "src/admin/views/import-source-select.php:10"
+  "These records will be permanently deleted.": [
+    "src/admin/views/import-batches.php:28"
   ]
 }

@@ -21,6 +21,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 
@@ -327,6 +328,12 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+               data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
+               data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
+               data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
+              <i class="fa-solid fa-signs-post me-2"></i><?= gettext('Quick tour') ?>
+            </a>
             <a href="<?= InputUtils::escapeAttribute(SystemURLs::getSupportURL('', (string) ($sPageTitle ?? ''))) ?>" target="help" class="dropdown-item"
                title="<?= gettext('Documentation') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Documentation') ?>
@@ -626,6 +633,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     </div><!-- /.page-header -->
     <div class="page-body" id="main-content" tabindex="-1">
       <div class="container-xl">
+<?php require __DIR__ . '/partials/first-walk.php'; ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/first-walk.min.js') ?>"></script>
 <?php
 require __DIR__ . '/PageTelemetry.php';
 
