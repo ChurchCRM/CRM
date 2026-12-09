@@ -1854,6 +1854,7 @@ paths:
       tags:
         - Email
       summary: 'One email history row with its stored body'
+      description: 'An administrator may open any row. A user with the Email permission may open only the mail they queued.'
       parameters:
         -
           name: id
@@ -1867,7 +1868,7 @@ paths:
         '401':
           description: Unauthorized
         '403':
-          description: "Not allowed to view this record's history"
+          description: 'The Email permission is missing, or the mail was queued by someone else'
         '404':
           description: 'No such row'
       security:
@@ -12363,7 +12364,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Possible duplicate people, new groups, unresolved rows, and group matches'
+          description: 'Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
