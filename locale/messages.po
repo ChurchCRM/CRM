@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:39+0000\n"
+"POT-Creation-Date: 2026-12-09 14:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -707,6 +707,9 @@ msgid "A fund allocation does not belong to this payment."
 msgstr ""
 
 msgid "A geocoding error occurred — try again later"
+msgstr ""
+
+msgid "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement."
 msgstr ""
 
 msgid "A group"
@@ -4776,6 +4779,9 @@ msgstr ""
 msgid "Credit Card"
 msgstr ""
 
+msgid "Credited to one person. Turn on Show Given by in the finance settings to change it."
+msgstr ""
+
 msgid "Critical Configuration Error"
 msgstr ""
 
@@ -6204,6 +6210,9 @@ msgid "Email/Username"
 msgstr ""
 
 msgid "Emailed sign-in code and link canceled"
+msgstr ""
+
+msgid "Emailed statements and Canadian receipts are always per household."
 msgstr ""
 
 msgid "Emailed verification link"
@@ -11591,10 +11600,16 @@ msgstr ""
 msgid "Move down"
 msgstr ""
 
+msgid "Move gifts"
+msgstr ""
+
 msgid "Move them to {{className}}"
 msgstr ""
 
 msgid "Move them to {{family}}"
+msgstr ""
+
+msgid "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?"
 msgstr ""
 
 msgid "Move to Group"
@@ -13023,6 +13038,14 @@ msgid "On the same Export screen, choose Contributions. If a large download fail
 msgstr ""
 
 msgid "On the same Export screen, choose Tags to save your tags in an Excel file."
+msgstr ""
+
+#, php-format
+msgid "On the statement for %s"
+msgstr ""
+
+#, php-format
+msgid "On the statement for the %s household"
 msgstr ""
 
 msgid "Once"
@@ -19474,6 +19497,9 @@ msgid "This person has no unconfirmed email."
 msgstr ""
 
 msgid "This person has signed in to the Member Portal. Changing this email signs them out everywhere, and the new address cannot be used to sign in until it is confirmed."
+msgstr ""
+
+msgid "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's."
 msgstr ""
 
 msgid "This person is deceased."
