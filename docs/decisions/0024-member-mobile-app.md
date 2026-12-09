@@ -163,7 +163,7 @@ The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works on
 3. The portal runs its normal sign-in: email code, password or passkey, with remembered devices and any 2FA.
 4. **The member confirms.** Even when the browser's cookies would sign the member in without a prompt, the portal shows a confirm page in the sheet: "Open Grace Community Church in Church Member as Jane Smith?", with Continue and Cancel. No code is issued without that tap.
 5. The portal issues a single-use code. The code expires after 60 seconds and is tied to the challenge and the return link. The portal redirects to the return link with the code in the fragment (`#code=<code>`). If the OS doesn't hand the link to the app and a browser opens it instead, the code never reaches the host's server.
-6. The app loads `/portal/app/session` in its WebView with a POST of `code` and `verifier`. The portal checks both, starts a portal session and sets its cookie in the WebView.
+6. The app loads `/portal/app/session` in its WebView with a POST of `code` and `verifier`, plus its device registration's `dev_ID` and device secret when it has one. The portal checks the code and verifier, starts a portal session and sets its cookie in the WebView. It links the device only as §3.6 **Linking a device at sign-in** allows. Without a valid device, the member is signed in with no personal push.
 
 **Why another app can't get a session.** Another app could start its own request with its own verifier, so PKCE alone doesn't stop that app; the return link does:
 - **Another app using the system sheet.** It can't receive the code: iOS refuses an HTTPS callback for a host that isn't the calling app's associated domain, and Android delivers a verified App Link only to the app it names.
@@ -211,7 +211,7 @@ The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works on
   - **A known token never adds a row, and a repeat `POST` for it changes the row only with the current device secret:**
     - **With the current device secret** (`Authorization: Bearer <secret>`): the server refreshes `dev_LastSeen` and may rotate the secret. The person link and confirmed state stay as they are, with no new nonce round trip.
     - **Without it, or with a wrong one:** refused with `409`, and the row is left unchanged. There is no recovery by push, because in the generic build every push passes through the relay, so a nonce proves nothing against the relay operator.
-    - **A device that lost its secret starts over.** The app keeps the secret where it survives a reinstall: the iOS Keychain, or Android's Block Store. If it is lost anyway, the app asks the push service for a new token (FCM `deleteToken`, then a new one; on iOS, registering again) and registers that as a new device.
+    - **A device that lost its secret, or whose first registration got `409` because the token was already registered, starts over.** The app keeps the secret where it survives a reinstall: the iOS Keychain, or Android's Block Store. If it is lost anyway, the app asks the push service for a new token (FCM `deleteToken`, then a new one; on iOS, registering again) and registers that as a new device.
       - The old token then becomes invalid. APNs or FCM reports it on the next send, and the old row is deleted.
       - If iOS returns the same token, the device stays refused until the old row is pruned: `dev_LastSeen` moves only with the secret, so that row ages out after 90 days.
     - So knowing a token, as the relay operator does, gets nobody a secret: a registration can't be changed, deleted or read without the secret its device holds.
@@ -219,7 +219,11 @@ The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works on
   - A nightly timer job deletes church-wide rows whose `dev_LastSeen` is older than 90 days. The app refreshes `dev_LastSeen` when it opens.
   - **Remaining risk.** Someone who mints real push tokens in bulk can still confirm rows. The global rate limit sets how fast that can evict real devices, and an evicted device recovers on its next open.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
-- The portal links `dev_per_ID`, `dev_SessionVersion`, `dev_LinkId` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` and `dev_LinkId` in that portal session.
+- **Linking a device at sign-in.** At step 6 of §3.5 the portal sets `dev_per_ID`, `dev_SessionVersion`, `dev_LinkId` and `dev_LinkActivity`, and stores `dev_ID` and `dev_LinkId` in the portal session. It does so only when all of these hold:
+  - **Selector:** the row is chosen by the `dev_ID` the app sends, never by push token.
+  - **Proof:** the app presents that row's device secret, and the row is confirmed.
+  - **Why the relay can't produce the proof:** the church server returns a device secret over HTTPS, only to the caller that created the row. A row the app created carries a secret the relay has never seen. A row the relay created carries a secret the app doesn't have.
+  - **A row the relay registered** (or anyone else did first) answers the app's own first registration with `409`, just as for a lost secret. The app never receives that row's secret, so it can't link it. It gets a new push token and registers that instead, as §3.6 describes for a lost secret. The planted row is never linked to a person, so it only ever gets church-wide notices.
 - **One session owns the link.** `PortalSessionMiddleware` updates `dev_LinkActivity` only when the session's `dev_LinkId` equals the device row's. Sign-out clears the link only under the same condition.
   - A new sign-in on the device replaces `dev_LinkId`. An older session that still holds the device's ID no longer updates the activity and can't clear the new link.
   - The new link's idle time is counted from its own session alone.
