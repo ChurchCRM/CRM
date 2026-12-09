@@ -407,6 +407,8 @@ $(document).ready(() => {
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
         $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
+        const $check = $("#summary-check-import");
+        $check.attr("href", $check.data("batch-url") + Number(data.batchId));
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {

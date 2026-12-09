@@ -831,6 +831,7 @@
         <column name="id" phpName="Id" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="source_file" phpName="SourceFile" type="VARCHAR" size="255" required="true"/>
         <column name="record_counts" phpName="RecordCounts" type="LONGVARCHAR"/>
+        <column name="report" phpName="Report" type="LONGVARCHAR"/>
         <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
     </table>
 

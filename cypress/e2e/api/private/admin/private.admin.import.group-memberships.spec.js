@@ -186,7 +186,7 @@ describe("Admin API group membership imports", () => {
                 });
                 post("roster/execute", csrf, request, 400).its("success").should("eq", false);
                 post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
-                post("roster/execute", csrf, request).should("deep.eq", {
+                post("roster/execute", csrf, request).should("deep.include", {
                     groupsCreated: 1, membershipsAdded: 1, membershipsSkipped: 0, unresolvedGroupRows: 0,
                     unmatchedPeopleRows: [3], blockedTeachers: [],
                 });

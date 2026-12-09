@@ -426,7 +426,12 @@ $revision = $draft['revision'] ?? '';
                         </button>
                     </form>
                 <?php elseif ($step === 7): ?>
-                    <a class="btn btn-primary" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
+                    <div class="btn-list">
+                        <?php if (isset($result['batchId'])): ?>
+                            <a class="btn btn-primary" id="finance-import-check" href="<?= $attr(SystemURLs::getRootPath() . '/admin/import/batches/' . (int) $result['batchId']) ?>"><?= gettext('Check Import') ?></a>
+                        <?php endif; ?>
+                        <a class="btn" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>

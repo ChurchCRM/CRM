@@ -205,6 +205,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
     <div class="card-footer">
+        <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
+            <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>
+        </a>
         <?php if ($rosterImport): ?>
         <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-success">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View Groups') ?>
