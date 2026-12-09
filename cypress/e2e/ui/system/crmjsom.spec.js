@@ -48,4 +48,18 @@ describe("Staff shell requests", () => {
         cy.location("pathname").should("match", /\/session\/begin$/);
         cy.get("@notify").should("not.have.been.called");
     });
+
+    it("returns the created group to its caller without refreshing the cart", () => {
+        const group = { Id: 12, Name: "Default Name Group" };
+        cy.intercept("POST", "**/api/groups/", { body: group }).as("createGroup");
+        cy.window().then((win) => {
+            cy.spy(win.CRM.cartManager, "refreshCartCount").as("refreshCart");
+            const onCreated = cy.stub().as("onCreated");
+            win.CRM.groups.addGroup(onCreated);
+        });
+        cy.contains(".bootbox.show button", "OK").click();
+        cy.wait("@createGroup").its("request.body").should("deep.equal", { groupName: group.Name });
+        cy.get("@onCreated").should("have.been.calledOnceWithExactly", group);
+        cy.get("@refreshCart").should("not.have.been.called");
+    });
 });
