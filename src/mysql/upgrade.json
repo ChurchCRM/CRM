@@ -174,13 +174,16 @@
       "/mysql/upgrade/7.9.0-family-external-id.sql",
       "/mysql/upgrade/7.9.0-user-sundayschool-dates.sql",
       "/mysql/upgrade/7.9.0-finance-import-receipts.sql",
-      "/mysql/upgrade/7.9.0-person-family-guids.php",
+      "/mysql/upgrade/7.9.0-import-batches.sql",
+      "/mysql/upgrade/7.9.0-person-family-guids.sql",
       "/mysql/upgrade/7.9.0-giving-anonymous-normalize.sql",
       "/mysql/upgrade/7.9.0-finance-audit.sql",
       "/mysql/upgrade/7.9.0-places.sql",
-      "/mysql/upgrade/7.9.0-photo-guid-names.php",
+      "/mysql/upgrade/7.9.0-places-role.sql",
       "/mysql/upgrade/7.9.0-report-presets.sql",
-      "/mysql/upgrade/7.9.0-giving-person-attribution.sql"
+      "/mysql/upgrade/7.9.0-giving-person-attribution.sql",
+      "/mysql/upgrade/7.9.0-first-walk.sql",
+      "/mysql/upgrade/7.9.0-do-not-email.sql"
     ],
     "dbVersion": "7.9.0"
   }

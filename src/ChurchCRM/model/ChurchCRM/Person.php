@@ -204,17 +204,15 @@ class Person extends BasePerson implements PhotoInterface
         return null;
     }
 
-    public function getFormattedBirthDate()
+    public function getFormattedBirthDate(bool $translateMonth = true)
     {
         $birthDate = $this->getBirthDate();
         if (!$birthDate) {
             return false;
         }
-        if ($this->hideAge()) {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatNoYear'));
-        } else {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatLong'));
-        }
+        $format = SystemConfig::getValue($this->hideAge() ? 'sDateFormatNoYear' : 'sDateFormatLong');
+
+        return $translateMonth ? DateTimeUtils::formatWithMonthNames($birthDate, $format) : $birthDate->format($format);
     }
 
     public static function getViewURIForId(int $id): string
@@ -344,6 +342,8 @@ class Person extends BasePerson implements PhotoInterface
 
     public function postUpdate(?ConnectionInterface $con = null): void
     {
+        $this->assignMissingGuid($con);
+
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
             $this->createTimeLineNote('edit');
         }
@@ -617,7 +617,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getPhoto(): Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Person', $this->getId(), $this->getGuidForPhoto());
+            $this->photo = $this->newPhoto('Person');
         }
 
         return $this->photo;

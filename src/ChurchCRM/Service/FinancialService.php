@@ -32,16 +32,6 @@ use Propel\Runtime\Propel;
 
 class FinancialService
 {
-    public function deletePayment(string $groupKey): void
-    {
-        AuthService::requireUserGroupMembership('bFinance');
-        $pledge = PledgeQuery::create()->findOneByGroupKey($groupKey);
-        if ($pledge === null) {
-            return;
-        }
-        $pledge->delete();
-    }
-
     public function getPayments(?string $depID = null): array
     {
         $query = PledgeQuery::create();
@@ -189,6 +179,7 @@ class FinancialService
                     'familyName'      => $family ? $family->getFamilyString() : '',
                     'personId'        => $pledge->getPerId() === null ? null : (int) $pledge->getPerId(),
                     'personName'      => $pledge->getDonor()?->getFullName(),
+                    'personDeceased'  => (bool) $pledge->getDonor()?->isDeceased(),
                     'date'            => $pledge->getDate('Y-m-d'),
                     'fyId'            => (int) $pledge->getFyId(),
                     'method'          => $pledge->getMethod() ?? '',
@@ -231,9 +222,6 @@ class FinancialService
 
     /**
      * Delete ALL pledge rows sharing a GroupKey (multi-fund aware).
-     *
-     * Unlike deletePayment() which only removes the first match, this method
-     * deletes every row with the given GroupKey.
      *
      * @param string $groupKey
      * @throws \InvalidArgumentException when the group key does not exist
@@ -341,12 +329,18 @@ class FinancialService
     }
 
     /**
-     * The family a payment will be recorded for: the one sent, else the giving
-     * person's. An edit keeps the group's family when it sends no family, or
-     * when it keeps the person a row is credited to (PledgeWriter::replace()).
+     * The family a payment will be recorded for, as PledgeWriter::replace()
+     * decides it: an edit that names or keeps the person a group is credited to,
+     * or sends no family, keeps the group's family; otherwise the family sent,
+     * else the giving person's.
      */
     private function checkFamilyId(object $payment, ?string $groupKey): ?int
     {
+        $row = $groupKey === null ? null : PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
+        if (!empty($payment->PersonID) && $row !== null && (int) $row['PerId'] === (int) $payment->PersonID
+            && (empty($payment->FamilyID) || (int) $payment->FamilyID === (int) $row['FamId'])) {
+            return (int) $row['FamId'] > 0 ? (int) $row['FamId'] : null;
+        }
         if (!empty($payment->FamilyID)) {
             return (int) $payment->FamilyID;
         }
@@ -355,10 +349,6 @@ class FinancialService
 
             return $person === null ? null : PledgeWriter::familyOf($person);
         }
-        if ($groupKey === null) {
-            return null;
-        }
-        $row = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->select(['FamId', 'PerId'])->findOne();
         if ($row === null) {
             return null;
         }
@@ -398,7 +388,7 @@ class FinancialService
         return $this->getPledgeorPayment($this->recordPledgeOrPayment($payment));
     }
 
-    public function recordPledgeOrPayment(object $payment, bool $historical = false): string
+    public function recordPledgeOrPayment(object $payment, bool $historical = false, ?int $batchId = null): string
     {
         AuthService::requireUserGroupMembership('bFinance');
         $this->normalizeFundSplit($payment);
@@ -413,6 +403,8 @@ class FinancialService
             $input->firstInstallment = empty($payment->firstInstallment) ? null : (string) $payment->firstInstallment;
             $input->lastInstallment = empty($payment->lastInstallment) ? null : (string) $payment->lastInstallment;
         }
+
+        $input->importBatchId = $batchId;
 
         return PledgeWriter::forCurrentUser()->create($input, historical: $historical);
     }
@@ -429,13 +421,14 @@ class FinancialService
         $this->normalizeFundSplit($payment);
         $this->validatePledgeHasNoDeposit($payment);
         $this->validateFund($payment);
-        $this->validateChecks($payment, $groupKey);
         $this->validateDate($payment);
 
         $con = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
         $writer = PledgeWriter::forCurrentUser();
         $con->transaction(function () use ($payment, $groupKey, $con, $writer): void {
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
+            // Checked under the group lock, so a family-change move cannot land between the check and the save.
+            $this->validateChecks($payment, $groupKey);
             foreach ($rows as $row) {
                 if (!isset($payment->amountBasis) && $row->getInstallmentAmount() !== null) {
                     throw new \DomainException(gettext('Specify the amount basis when editing a recurring pledge.'));
@@ -445,6 +438,7 @@ class FinancialService
             $input = PledgeGroupInput::fromPayload($payment);
             // A pledge with a period but no per-installment amounts (an imported one) keeps its period.
             $existing = $rows->getFirst();
+            $input->importBatchId = $existing?->getImportBatchId();
             if ($existing !== null && $input->firstInstallment === null && $input->type === Pledge::TYPE_PLEDGE
                 && $existing->getPledgeOrPayment() === Pledge::TYPE_PLEDGE && $existing->getInstallmentAmount() === null) {
                 $input->firstInstallment = $existing->getFirstInstallment('Y-m-d');

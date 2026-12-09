@@ -355,7 +355,7 @@ function exportChMeetings(Request $request, Response $response, array $args): Re
             '',
             $anniversary,
             '',
-            $person->getFormattedBirthDate(),
+            $person->getFormattedBirthDate(false),
             $person->getCellPhone(),
             $person->getHomePhone(),
             $person->getEmail(),

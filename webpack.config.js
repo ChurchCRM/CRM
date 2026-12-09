@@ -95,6 +95,7 @@ module.exports = {
     'sidebar-toggle': './webpack/sidebar-toggle.js',
     'churchcrm-rtl': './webpack/skin-rtl',
     'photo-uploader': './webpack/photo-uploader-entry',
+    'dropdown-manager': './webpack/dropdown-manager.js',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
     'setup-rtl': './webpack/setup-rtl',
@@ -108,6 +109,7 @@ module.exports = {
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
     'first-run': './webpack/first-run',
+    'first-walk': './webpack/first-walk',
     'telemetry-consent': './webpack/telemetry-consent',
     // Admin → Member Portal (#9864): theme picker, portal settings, statistics.
     'admin-member-portal': './webpack/admin-member-portal.ts',
@@ -178,6 +180,8 @@ module.exports = {
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
+    'portal-giving': './webpack/portal/portal-giving.ts',
+    'portal-giving-history': './webpack/portal/portal-giving-history.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own
     // entry so the tiny `portal` bundle every page loads stays tiny.
     'portal-calendar': './webpack/portal/portal-calendar.ts',
@@ -192,6 +196,8 @@ module.exports = {
     'finance-dashboard': './webpack/finance-dashboard',
     'finance-deposit-editor': './webpack/finance-deposit-editor',
     'finance-deposit-search': './webpack/finance-deposit-search',
+    // The feedback page list. The nav badge stays in CRMJSOM.js.
+    'community-feedback': './webpack/community-feedback',
   },
   output: {
     path: path.resolve('./src/skin/v2'),

@@ -39,8 +39,17 @@ const assertAdjacentDays = (grid) => {
 
 const openMonthView = (afterNavigation) => {
     cy.visit("/event/calendars");
+    // Settle before navigating: CRM.fullcalendar is assigned when the Calendar
+    // is constructed, but it only renders (and starts its first feed fetch)
+    // after an async locale step. A changeView issued in that window can be
+    // lost, so the target month's feed request never occurs and a following
+    // cy.wait on that feed times out with "No request ever occurred"
+    // (master run 47740676790). Wait until the grid has rendered and the
+    // initial load has settled before changing the view.
     cy.window({ timeout: 20000 }).should((win) => {
         expect(win.CRM.fullcalendar, "calendar").to.exist;
+        expect(win.document.querySelectorAll('#calendar [data-date]').length, "calendar rendered").to.be.greaterThan(0);
+        expect(win.CRM.isCalendarLoading, "calendar load settled").to.eq(false);
     });
     cy.get(".calendarSelectionBox").should("exist");
     cy.window().then((win) => {
@@ -132,7 +141,6 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
             releaseFeed = resolve;
         });
         const calendarFeed = { method: "GET", pathname: "**/api/calendars/1/fullcalendar" };
-        cy.intercept({ ...calendarFeed, query: { start: `${MONTH}-01*` } }).as("monthEvents");
         cy.intercept({
             ...calendarFeed,
             query: { start: `${LEADING_DAY.slice(0, 7)}-*` },
@@ -141,9 +149,8 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
         openMonthView((win) => {
             win.dispatchEvent(new win.Event("beforeprint"));
         });
-        cy.wait("@monthEvents").its("response.statusCode").should("eq", 200);
-        cy.window().its("CRM.isCalendarLoading").should("eq", false);
-        // Let both the month change and the feed completion attempt their preload during print.
+        // FullCalendar may drop the month-only request for the wider print range, so
+        // the test waits on the print preview, not on a particular feed request.
         cy.window().then((win) => new Cypress.Promise((resolve) => win.setTimeout(resolve, 0)));
         cy.get(PRINT_STATUS).should("contain.text", PREPARING);
         day("#calendar", TRAILING_DAY).should("exist");

@@ -160,6 +160,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('bUseScannedChecks',''),
 ('iChurchLatitude','39.1111974'),
 ('iChurchLongitude','-94.5838009'),
+('iDoNotEmailPropertyId','31'),
 ('iMaxFailedLoginsPerIP','1000'),
 ('iMemberSignInRequestsPerIP','1000'),
 ('IncludeDataInNewPersonNotifications',''),
@@ -1770,7 +1771,8 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (27,'f',2,'Test','Who','What do you want'),
 (28,'p',1,'Test','Who','What do you want'),
 (29,'f',2,'Test','Who','What do you want'),
-(30,'p',1,'Test','Who','What do you want');
+(30,'p',1,'Test','Who','What do you want'),
+(31,'p',1,'Do Not Email','does not receive email.','');
 
 INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
 (2,'f','General','General Family Properties'),
@@ -1814,6 +1816,24 @@ INSERT INTO `tokens` (`token`, `type`, `reference_id`, `valid_until_date`, `rema
 ('63ae25e2b31a7','password',3,'2022-12-30 18:42:26',1);
 
 INSERT INTO `user_settings` (`user_id`, `setting_name`, `setting_value`) VALUES (1,'finance.FY','23'),
+(7,'ui.first.walk','skipped'),
+(8,'ui.first.walk','skipped'),
+(27,'ui.first.walk','skipped'),
+(95,'ui.first.walk','skipped'),
+(96,'ui.first.walk','skipped'),
+(900,'ui.first.walk','skipped'),
+(901,'ui.first.walk','skipped'),
+(902,'ui.first.walk','skipped'),
+(903,'ui.first.walk','skipped'),
+(904,'ui.first.walk','skipped'),
+(905,'ui.first.walk','skipped'),
+(906,'ui.first.walk','skipped'),
+(907,'ui.first.walk','skipped'),
+(910,'ui.first.walk','skipped'),
+(911,'ui.first.walk','skipped'),
+(912,'ui.first.walk','skipped'),
+(913,'ui.first.walk','skipped'),
+(914,'ui.first.walk','skipped'),
 (1,'finance.show.payments','true'),
 (1,'finance.show.pledges','true'),
 (1,'finance.show.since','2016-01-01'),
