@@ -29,7 +29,11 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
-$_SESSION['RemotePluginRegistry'] = [];
+// Running these tests inside Docker or Podman adds the container property.
+$containerKey = (new \ReflectionMethod(TelemetryService::class, 'container'))->invoke(null) === null ? [] : ['container'];
+$_SESSION = [];
+$registryCache = new \ReflectionProperty(ApprovedPluginRegistry::class, 'cache');
+$registryCache->setValue(null, []);
 SystemURLs::init('', [], APP_ROOT);
 SystemConfig::init();
 Assert::same('default', TelemetryService::getLevel());
@@ -91,7 +95,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
         foreach ($GLOBALS['lifecyclePayloads'] as $payload) {
             Assert::same('church-guid', $payload['distinct_id']);
             $properties = $payload['properties'];
-            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', 'database_engine', 'database_version'];
+            $keys = ['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'church_country', ...$containerKey, 'database_engine', 'database_version'];
             if ($payload['event'] !== 'upgrade_failed') {
                 array_push($keys, 'plugins_installed', 'plugins_active', 'plugins_custom_count');
             }
@@ -301,8 +305,7 @@ foreach (['approved-enabled', 'approved-disabled', 'custom-private-id'] as $id) 
 }
 $pluginConfigs['plugin.approved-enabled.private-setting-key'] = $value('private-setting-value');
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 
 $GLOBALS['lifecyclePayloads'] = [];
 $event = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', '7.9.0');
@@ -331,9 +334,39 @@ for ($index = 0; $index < 101; $index++) {
     $pluginConfigs["plugin.$id.enabled"] = new ConfigItem("plugin.$id.enabled", 'boolean', '1');
 }
 $configs->setValue(null, $pluginConfigs);
-$_SESSION['RemotePluginRegistry'] = $registry;
-ApprovedPluginRegistry::reset();
+$registryCache->setValue(null, $registry);
 $properties = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
 Assert::count(100, $properties['plugins_installed']);
 Assert::same([], array_diff($properties['plugins_active'], $properties['plugins_installed']));
 Assert::same(1, $properties['plugins_custom_count']);
+
+// When the approved registry cannot be loaded, omit registry-derived plugin properties
+// rather than reporting every installed plugin as custom.
+$registryFile = $fixtureRoot . '/registry.json';
+file_put_contents($registryFile, 'not-valid-json');
+putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtureRoot);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$unavailableProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::false(ApprovedPluginRegistry::isAvailable());
+foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key) {
+    Assert::false(array_key_exists($key, $unavailableProps));
+}
+
+// A genuinely empty approved registry is still distinct from a failed fetch.
+file_put_contents($registryFile, json_encode(['plugins' => []], JSON_THROW_ON_ERROR));
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+ApprovedPluginRegistry::reset();
+
+$emptyRegistryProps = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.4', '7.9.0')['properties'];
+Assert::true(ApprovedPluginRegistry::isAvailable());
+Assert::same([], $emptyRegistryProps['plugins_installed']);
+Assert::same([], $emptyRegistryProps['plugins_active']);
+Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
+
+@unlink($registryFile);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+@rmdir($fixtureRoot . '/Include/cache');
+@rmdir($fixtureRoot . '/Include');
+putenv('CHURCHCRM_PLUGIN_FIXTURES');

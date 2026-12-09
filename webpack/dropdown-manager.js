@@ -1,6 +1,7 @@
 /**
  * Dropdown Manager - Centralized country/state dropdown initialization
- * Used across PersonEditor, CartToFamilyForm, CSVImport, FamilyEditor, and FamilyRegister
+ * Used across PersonEditor, CartToFamilyForm, FamilyEditor, and FamilyRegister, whose page
+ * scripts read it as window.DropdownManager.
  */
 
 /**
@@ -77,7 +78,7 @@ class DropdownManager {
       if (config.initTomSelect) {
         const el = countrySelect[0];
         if (el && !el.tomselect) {
-          new TomSelect(el, FULL_LIST_TOM_SELECT_OPTIONS);
+          new window.TomSelect(el, FULL_LIST_TOM_SELECT_OPTIONS);
         }
       }
     });
@@ -160,6 +161,10 @@ class DropdownManager {
           // Country has states - populate dropdown
           stateSelect.empty();
 
+          if (config.userSelected === "" && config.systemDefault === "") {
+            stateSelect.append(new Option("", "", true, true));
+          }
+
           let userSelectedMatched = false;
           $.each(data, function (code, name) {
             let selected = false;
@@ -185,7 +190,7 @@ class DropdownManager {
           if (config.initTomSelect) {
             const stateEl = stateSelect[0];
             if (stateEl && !stateEl.tomselect) {
-              new TomSelect(stateEl, FULL_LIST_TOM_SELECT_OPTIONS);
+              new window.TomSelect(stateEl, FULL_LIST_TOM_SELECT_OPTIONS);
             }
           }
 
@@ -211,7 +216,7 @@ class DropdownManager {
       })
       .fail(function (jqXHR, textStatus, errorThrown) {
         window.CRM.notify(
-          i18next.t("Unable to load state list. Please check your network connection or try again later."),
+          window.i18next.t("Unable to load state list. Please check your network connection or try again later."),
           { type: "error", delay: 5000 },
         );
         // Optionally, show textbox fallback if config.stateInputDivId is set
@@ -292,7 +297,7 @@ class DropdownManager {
       countrySelect.change();
       const el = countrySelect[0];
       if (el && !el.tomselect) {
-        new TomSelect(el, FULL_LIST_TOM_SELECT_OPTIONS);
+        new window.TomSelect(el, FULL_LIST_TOM_SELECT_OPTIONS);
       }
     });
 
@@ -319,7 +324,7 @@ class DropdownManager {
           });
 
           stateContainer.html($select);
-          new TomSelect($select[0], FULL_LIST_TOM_SELECT_OPTIONS);
+          new window.TomSelect($select[0], FULL_LIST_TOM_SELECT_OPTIONS);
         } else {
           // Country has no states - show text input
           const $input = $(
@@ -349,3 +354,5 @@ $.fn.initializeStateDropdown = function (countryCode, options) {
   });
   return this;
 };
+
+window.DropdownManager = DropdownManager;

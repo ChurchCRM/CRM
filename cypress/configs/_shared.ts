@@ -109,7 +109,13 @@ function refuseUnlisted({ spec, fixture, sql, upgradeBlock = false }: { spec?: s
 
 // Held between steps of a spec, so it cannot use a per-query connection.
 let rebuildPause: any = null;
-const REBUILD_LOCK = "CONCAT('churchcrm-rebuild-', SHA1(DATABASE()))";
+
+// Must match SchemaRebuildLock in PHP: 'churchcrm-rebuild-' plus sha1(database) hex.
+function rebuildLockName(): string {
+  const { createHash } = require('crypto');
+  const database = process.env.MYSQL_DATABASE || 'churchcrm';
+  return 'churchcrm-rebuild-' + createHash('sha1').update(database).digest('hex').slice(0, 40);
+}
 
 async function openRebuildPause() {
   await rebuildTasks['rebuild:resume']();
@@ -128,7 +134,7 @@ export const rebuildTasks = {
   },
   async 'rebuild:waitUntilStarted'() {
     for (let attempt = 0; attempt < 300; attempt++) {
-      const [rows] = await rebuildPause.query(`SELECT IS_USED_LOCK(${REBUILD_LOCK}) AS holder`);
+      const [rows] = await rebuildPause.query('SELECT IS_USED_LOCK(?) AS holder', [rebuildLockName()]);
       if (rows[0].holder !== null) {
         return null;
       }
@@ -139,7 +145,7 @@ export const rebuildTasks = {
   /** Stands in for a rebuild that is running. */
   async 'rebuild:hold'() {
     const connection = await openRebuildPause();
-    const [rows] = await connection.query(`SELECT GET_LOCK(${REBUILD_LOCK}, 0) AS taken`);
+    const [rows] = await connection.query('SELECT GET_LOCK(?, 0) AS taken', [rebuildLockName()]);
     if (Number(rows[0].taken) !== 1) {
       throw new Error('rebuild:hold: another request holds the rebuild lock');
     }
@@ -185,6 +191,27 @@ export const dbTasks = {
       }
       return response.text();
     }));
+  },
+  /**
+   * Sends every edit while another connection holds the group's rows, then lets go,
+   * so the edits contend for the group instead of running one after the other.
+   */
+  async 'pledgeGroup:concurrentEdits'({ groupKey, url, apiKey, bodies }: { groupKey: string; url: string; apiKey: string; bodies: object[] }) {
+    const connection = await openDbConnection(false);
+    try {
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT plg_plgID FROM pledge_plg WHERE plg_GroupKey = ? FOR UPDATE', [groupKey]);
+      const responses = bodies.map((body) => fetch(url, {
+        method: 'PUT',
+        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then((response) => response.status));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await connection.query('COMMIT');
+      return await Promise.all(responses);
+    } finally {
+      await closeDbConnection(connection);
+    }
   },
   async 'db:query'({ sql, params, spec = null, fixture = null }: { sql: string; params?: unknown[]; spec?: string | null; fixture?: string | null }) {
     refuseUnlisted({ spec, fixture, sql });
@@ -555,7 +582,7 @@ export const mailTasks = {
   }
 };
 
-export function setupCommonNodeEvents(on: any, config: any) {
+export function setupCommonNodeEvents(on: any, config: any, extraTasks = {}) {
   // cypress-terminal-report logs printer for CI debugging
   try {
     const installLogsPrinter = require('cypress-terminal-report/src/installLogsPrinter');
@@ -574,7 +601,7 @@ export function setupCommonNodeEvents(on: any, config: any) {
 
   // Every task must be registered in a single on('task', ...) call — a second
   // registration replaces the first rather than merging with it.
-  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks };
+  const tasks: Record<string, any> = { ...dbTasks, ...rebuildTasks, ...mailTasks, ...htaccessTasks, ...pluginFixtureTasks, ...gateCoverageTasks, ...extraTasks };
 
   // Register download verification tasks if available
   try {

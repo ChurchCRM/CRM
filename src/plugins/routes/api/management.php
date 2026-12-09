@@ -732,7 +732,7 @@ $group->delete('/plugins/{pluginId}/quarantine', function (Request $request, Res
  *     path="/plugins/api/registry/refresh",
  *     operationId="refreshPluginRegistry",
  *     summary="Re-fetch the remote approved-plugin registry",
- *     description="Pulls the latest approved-plugins.json from the remote source and updates the session cache. Returns the merged list immediately so the UI can refresh without a page reload.",
+ *     description="Pulls the latest approved-plugins.json from the remote source and updates the shared cache. Returns the merged list immediately so the UI can refresh without a page reload.",
  *     tags={"Plugins"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Response(response=200, description="Registry refreshed — returns current approved list"),

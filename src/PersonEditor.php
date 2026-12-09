@@ -517,6 +517,10 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $wasActiveMember = null;
         if ($personAlreadyExist) {
             $person = PersonQuery::create()->findOneById($iPersonID);
+            // The country list is filled by script; a select it never filled posts no Country.
+            if (!array_key_exists('Country', $_POST)) {
+                $sCountry = $person->getCountry() ?? '';
+            }
             $wasActiveMember = $familyStatus->isActiveMember($person);
             $person
                 ->setDateLastEdited(date('YmdHis'))
@@ -1047,12 +1051,23 @@ require_once __DIR__ . '/Include/Header.php';
     <?php } ?>
 
     <!-- Card 2: Address -->
-    <?php if (!SystemConfig::getBooleanValue('bHidePersonAddress') && $iFamily === 0) { /* Only show address for unaffiliated persons - General Settings */ ?>
-        <div class="card clearfix">
+    <?php
+    // A family member uses the family's address. One who kept their own address from before
+    // joining is mailed there, so staff always see it to correct or clear it; bHidePersonAddress
+    // covers only people without a family.
+    $bOwnAddressInFamily = $iFamily !== 0 && trim((string) $sAddress1) !== '';
+    // A saved record keeps a blank state or country blank; only a new person starts on the defaults.
+    $sDefaultState = $isNewPerson ? SystemConfig::getValue('sDefaultState') : '';
+    $sDefaultCountry = $isNewPerson ? SystemConfig::getValue('sDefaultCountry') : '';
+    if ($bOwnAddressInFamily || ($iFamily === 0 && !SystemConfig::getBooleanValue('bHidePersonAddress'))) { ?>
+        <div class="card clearfix" id="person-editor-address-card">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title"><?= gettext('Address') ?></h3>
             </div>
             <div class="card-body">
+                <?php if ($bOwnAddressInFamily) { ?>
+                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.") ?></p>
+                <?php } ?>
                 <div class="row">
                     <div class="mb-3 col-12 col-md-6">
                         <label for="Address1">
@@ -1095,7 +1110,7 @@ require_once __DIR__ . '/Include/Header.php';
                             <?= gettext('State') ?>:
                             <?= $bFamilyState ? '</span>' : '' ?>
                         </label>
-                        <select id="State" name="State" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sState) ?>" data-system-default="<?= InputUtils::escapeAttribute(SystemConfig::getValue('sDefaultState')) ?>">
+                        <select id="State" name="State" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sState) ?>" data-system-default="<?= InputUtils::escapeAttribute($sDefaultState) ?>">
                         </select>
                     </div>
                     <div id="stateInputDiv" class="mb-3 col-12 col-sm-6 col-md-3 d-none">
@@ -1120,7 +1135,7 @@ require_once __DIR__ . '/Include/Header.php';
                             <?= gettext('Country') ?>:
                             <?= $bFamilyCountry ? '</span>' : '' ?>
                         </label>
-                        <select id="Country" name="Country" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sCountry) ?>" data-system-default="<?= InputUtils::escapeAttribute(SystemConfig::getValue('sDefaultCountry')) ?>">
+                        <select id="Country" name="Country" class="form-select" data-user-selected="<?= InputUtils::escapeAttribute($sCountry) ?>" data-system-default="<?= InputUtils::escapeAttribute($sDefaultCountry) ?>">
                         </select>
                     </div>
                 </div>
@@ -1477,7 +1492,7 @@ require_once __DIR__ . '/Include/Header.php';
     });
 </script>
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/PersonEditor.js') ?>"></script>
 
 <?php

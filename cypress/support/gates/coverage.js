@@ -17,7 +17,7 @@ export const COVERAGE = {
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
-    "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
@@ -94,4 +94,5 @@ export const COVERAGE = {
     "src/plugins/index.php": { spec: "cypress/e2e/ui/plugins/plugin-management.spec.js" },
     "src/plugins/core/custom-links/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
     "src/plugins/core/external-backup/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
+    "src/plugins/core/mailchimp/routes/routes.php": { spec: "cypress/e2e/api/private/plugins/mailchimp.email-role.spec.js" },
 };

@@ -64,6 +64,7 @@
         <div class="portal-container">
             <div class="portal-layout">
                 <div class="portal-content">
+                    {% if portal.firstWalk %}{% include 'partials/first-walk.html.twig' %}{% endif %}
                     {% if portal.passkeyOffer %}{% include 'partials/passkey-offer.html.twig' %}{% endif %}
                     {% block content %}{% endblock %}
                 </div>
