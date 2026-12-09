@@ -1,6 +1,15 @@
 {
+  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  ],
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
     "src/ChurchCRM/Service/ImportBatchService.php:209"
+  ],
+  "Credited to one person. Turn on Show Given by in the finance settings to change it.": [
+    "src/finance/views/pledges/editor.php:109"
+  ],
+  "Emailed statements and Canadian receipts are always per household.": [
+    "src/finance/routes/statements.php:42"
   ],
   "Import batch removed.": [
     "src/admin/routes/import.php:56"
@@ -13,8 +22,21 @@
   "Import Date": [
     "src/admin/views/import-batches.php:57"
   ],
+  "Move gifts": [
+    "webpack/people/person-giving-card.js:45"
+  ],
+  "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?": [
+    "webpack/people/person-giving-card.js:48"
+  ],
   "No import batches yet.": [
     "src/admin/views/import-batches.php:49"
+  ],
+  "On the statement for %s": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161",
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:162"
+  ],
+  "On the statement for the %s household": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161"
   ],
   "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
     "src/ChurchCRM/Service/ImportBatchService.php:190"
@@ -49,5 +71,8 @@
   ],
   "These records will be permanently deleted.": [
     "src/admin/views/import-batches.php:28"
+  ],
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": [
+    "src/PersonEditor.php:1069"
   ]
 }
