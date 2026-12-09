@@ -144,10 +144,10 @@ if (!$cartDirectory) {
         <div class="col-md-4">
           <label class="form-label"><?= gettext('Columns per Page') ?>:</label>
           <div class="d-flex gap-3">
-            <?php foreach ([1 => '1 col', 2 => '2 cols', 3 => '3 cols'] as $val => $label) : ?>
+            <?php foreach ([1, 2, 3] as $val) : ?>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="NumCols" value="<?= $val ?>" id="NumCols<?= $val ?>" <?= $val === 2 ? 'checked' : '' ?>>
-                <label class="form-check-label" for="NumCols<?= $val ?>"><?= $label ?></label>
+                <label class="form-check-label" for="NumCols<?= $val ?>"><?= $val ?></label>
               </div>
             <?php endforeach; ?>
           </div>
@@ -156,10 +156,10 @@ if (!$cartDirectory) {
         <div class="col-md-4">
           <label class="form-label"><?= gettext('Paper Size') ?>:</label>
           <div class="d-flex gap-3">
-            <?php foreach (['letter' => 'Letter (8.5x11)', 'legal' => 'Legal (8.5x14)', 'a4' => 'A4'] as $val => $label) : ?>
+            <?php foreach (['letter' => gettext('Letter (8.5x11)'), 'legal' => gettext('Legal (8.5x14)'), 'a4' => gettext('A4')] as $val => $label) : ?>
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="PageSize" value="<?= $val ?>" id="PageSize<?= $val ?>" <?= $val === 'letter' ? 'checked' : '' ?>>
-                <label class="form-check-label" for="PageSize<?= $val ?>"><?= $label ?></label>
+                <label class="form-check-label" for="PageSize<?= $val ?>"><?= InputUtils::escapeHTML($label) ?></label>
               </div>
             <?php endforeach; ?>
           </div>

@@ -83,7 +83,7 @@ class DonationFundService
      * @return DonationFund The newly created fund
      * @throws \InvalidArgumentException if name is empty or already exists, or category is too long
      */
-    public function createFund(string $name, string $desc, bool $active = true, ?string $category = null): DonationFund
+    public function createFund(string $name, string $desc, bool $active = true, ?string $category = null, ?int $batchId = null): DonationFund
     {
         $name = InputUtils::sanitizeText($name);
         if (strlen($name) === 0) {
@@ -106,6 +106,7 @@ class DonationFundService
         $fund->setActive($active ? 'true' : 'false');
         $fund->setCategory($this->normalizeCategory($category));
         $fund->setOrder($nextOrder);
+        $fund->setImportBatchId($batchId);
         $fund->save();
 
         return $fund;
