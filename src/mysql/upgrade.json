@@ -183,7 +183,8 @@
       "/mysql/upgrade/7.9.0-report-presets.sql",
       "/mysql/upgrade/7.9.0-giving-person-attribution.sql",
       "/mysql/upgrade/7.9.0-first-walk.sql",
-      "/mysql/upgrade/7.9.0-do-not-email.sql"
+      "/mysql/upgrade/7.9.0-do-not-email.sql",
+      "/mysql/upgrade/7.9.0-canadian-receipt-register.sql"
     ],
     "dbVersion": "7.9.0"
   }
