@@ -95,6 +95,7 @@ module.exports = {
     'sidebar-toggle': './webpack/sidebar-toggle.js',
     'churchcrm-rtl': './webpack/skin-rtl',
     'photo-uploader': './webpack/photo-uploader-entry',
+    'dropdown-manager': './webpack/dropdown-manager.js',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
     'setup-rtl': './webpack/setup-rtl',
