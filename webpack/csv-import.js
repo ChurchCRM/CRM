@@ -336,6 +336,7 @@ $(document).ready(() => {
       showPeopleReview({
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
+        newNamesakes: data.newNamesakes ?? [],
       });
       showDuplicateReview(duplicates);
     }
