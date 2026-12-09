@@ -68,6 +68,14 @@ foreach ($ListItem as $element) {
     $PropertyList[] = $element->getProName();
 }
 
+$filterByPropertyIndex = '';
+if (!empty($filterByPropertyName)) {
+    $propertyPosition = array_search($filterByPropertyName, $PropertyList, true);
+    if ($propertyPosition !== false) {
+        $filterByPropertyIndex = (string) $propertyPosition;
+    }
+}
+
 $option_name = fn (string $t1, string $t2): string => $t1 . ':' . $t2;
 
 $allPersonCustomFields = PersonCustomMasterQuery::create()->find();
@@ -846,6 +854,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             DeceasedStatusList: <?= InputUtils::jsonEncodeForScript([gettext('Living'), gettext('Deceased')]) ?>,
             filterByGender: <?= InputUtils::jsonEncodeForScript($filterByGender) ?>,
             filterByGradeId: <?= InputUtils::jsonEncodeForScript($filterByGradeId) ?>,
+            filterByPropertyIndex: <?= InputUtils::jsonEncodeForScript($filterByPropertyIndex) ?>,
             filterByClsId: <?= InputUtils::jsonEncodeForScript($filterByClsOptionId) ?>,
             filterByFmrId: <?= InputUtils::jsonEncodeForScript($filterByFmrOptionId) ?>,
             familyActiveStatus: <?= InputUtils::jsonEncodeForScript($familyActiveStatus) ?>
@@ -1022,6 +1031,10 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 tomSelectInstances['Grade'].ts.setValue(String(serverVars.filterByGradeId), false);
             }
 
+            if (serverVars.filterByPropertyIndex !== '' && tomSelectInstances['Properties']) {
+                tomSelectInstances['Properties'].ts.setValue(String(serverVars.filterByPropertyIndex), false);
+            }
+
             // Set Role filter if specified
             if (shouldTriggerRoleFilter && tomSelectInstances['Role']) {
                 // filterByFmrOptionId comes from the route and is an integer
@@ -1037,8 +1050,9 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 }
             }
 
-            // Default: hide deceased — only show Living persons unless filter is cleared
-            if (tomSelectInstances['Deceased Status']) {
+            // Default: hide deceased — only show Living persons unless filter is cleared.
+            // Skipped when arriving from a property count link: that count includes deceased people.
+            if (serverVars.filterByPropertyIndex === '' && tomSelectInstances['Deceased Status']) {
                 tomSelectInstances['Deceased Status'].ts.setValue(serverVars.DeceasedStatusList[0], false);
             }
         }, 100);

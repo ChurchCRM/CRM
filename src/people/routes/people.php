@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\ConfirmReportEmailResult;
 use ChurchCRM\Service\ConfirmReportService;
@@ -265,6 +266,17 @@ function listPeople(Request $request, Response $response, array $args): Response
         }
     }
 
+    $filterByPropertyName = '';
+    if (isset($_GET['Property'])) {
+        $property = PropertyQuery::create()
+            ->filterByProClass('p')
+            ->findOneByProId(InputUtils::filterInt($_GET['Property']));
+        if ($property !== null) {
+            $filterByPropertyName = $property->getProName();
+            $sMode = $sMode . ' - ' . $filterByPropertyName;
+        }
+    }
+
     $personService = new PersonService();
     $members = $members->find();
     Person::loadPhotoGuids($members);
@@ -286,6 +298,7 @@ function listPeople(Request $request, Response $response, array $args): Response
         'filterByFmrOptionId'             => $filterByFmrOptionId,
         'filterByGender'                  => $filterByGender,
         'filterByGradeId'                 => $filterByGradeId,
+        'filterByPropertyName'            => $filterByPropertyName,
         'familyActiveStatus'              => $familyActiveStatus,
         'genderDataCheckCount'            => $personService->getMissingGenderDataCount(),
         'roleDataCheckCount'              => $personService->getMissingRoleDataCount(),
