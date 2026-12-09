@@ -94,7 +94,7 @@ describe("Admin import batches", () => {
         cy.get("#execute-group-import").click();
         cy.wait("@importPeople", { responseTimeout: 120000 }).its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should(($count) => expect(Number($count.text())).to.equal(247));
-        cy.get("#summary-families").invoke("text").as("importedFamilies");
+        cy.get("#summary-families").invoke("text").as("importedFamilies", { type: "static" });
         cy.get("#summary-check-import").click();
         cy.get("#importBatchRows").should("contain.text", "247");
         cy.get("#importBatchMatches").should("be.visible");
