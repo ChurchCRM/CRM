@@ -18,6 +18,8 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use InvalidArgumentException;
 use PDO;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\ActiveQuery\ModelCriteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 /**
@@ -129,6 +131,58 @@ class CustomFieldService
             $values[$field->getField()] = $record?->getVirtualColumn($field->getField()) ?? '';
         }
         return $values;
+    }
+
+    /**
+     * Stored person custom values for these people, as [person id, column] pairs.
+     *
+     * Every defined field counts, including ones the signed-in user cannot see,
+     * because the stored row is removed as a whole.
+     *
+     * @param int[] $personIds
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    public function storedPersonValueKeys(array $personIds, ?ConnectionInterface $connection = null): array
+    {
+        $personIds = self::positiveIds($personIds);
+        if ($personIds === []) {
+            return [];
+        }
+
+        return $this->storedValueKeys(
+            PersonCustomMasterQuery::create(),
+            static fn (PersonCustomMaster $field): string => $field->getId(),
+            PersonCustomQuery::create()->filterByPerId($personIds, Criteria::IN),
+            'getPerId',
+            $connection,
+        );
+    }
+
+    /**
+     * Stored family custom values for these families, as [family id, column] pairs.
+     *
+     * Every defined field counts, including ones the signed-in user cannot see,
+     * because the stored row is removed as a whole.
+     *
+     * @param int[] $familyIds
+     *
+     * @return list<array{0: int, 1: string}>
+     */
+    public function storedFamilyValueKeys(array $familyIds, ?ConnectionInterface $connection = null): array
+    {
+        $familyIds = self::positiveIds($familyIds);
+        if ($familyIds === []) {
+            return [];
+        }
+
+        return $this->storedValueKeys(
+            FamilyCustomMasterQuery::create(),
+            static fn (FamilyCustomMaster $field): string => $field->getField(),
+            FamilyCustomQuery::create()->filterByFamId($familyIds, Criteria::IN),
+            'getFamId',
+            $connection,
+        );
     }
 
     /**
@@ -490,6 +544,59 @@ class CustomFieldService
         }
 
         $select->doUpdate($update, Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    private static function positiveIds(array $ids): array
+    {
+        return array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0,
+        )));
+    }
+
+    /**
+     * @return list<array{0: int, 1: string}>
+     */
+    private function storedValueKeys(
+        ModelCriteria $fieldQuery,
+        callable $columnName,
+        ModelCriteria $valueQuery,
+        string $idGetter,
+        ?ConnectionInterface $connection,
+    ): array {
+        $columns = [];
+        foreach ($fieldQuery->find($connection) as $field) {
+            $name = $columnName($field);
+            $this->assertColumn($name);
+            $columns[] = $name;
+            $valueQuery->addAsColumn($name, $name);
+        }
+        if ($columns === []) {
+            return [];
+        }
+
+        $keys = [];
+        foreach ($valueQuery->find($connection) as $row) {
+            $id = (int) $row->{$idGetter}();
+            foreach ($columns as $name) {
+                if (!$row->hasVirtualColumn($name)) {
+                    continue;
+                }
+                $value = $row->getVirtualColumn($name);
+                if ($value === null || trim((string) $value) === '') {
+                    continue;
+                }
+                $keys[] = [$id, $name];
+            }
+        }
+        usort($keys, static fn (array $left, array $right): int => $left[0] <=> $right[0] ?: strcmp($left[1], $right[1]));
+
+        return $keys;
     }
 
     private function assertTable(string $table): void

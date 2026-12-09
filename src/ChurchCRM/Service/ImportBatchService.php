@@ -20,7 +20,9 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -60,7 +62,7 @@ final class ImportBatchService
             return null;
         }
 
-        return ['batch' => $batch] + self::summary($id, self::records($id, $connection));
+        return ['batch' => $batch] + self::summary($id, self::records($id, $connection), $connection);
     }
 
     public function remove(int $id, string $confirmation): void
@@ -73,7 +75,7 @@ final class ImportBatchService
             }
 
             $records = self::records($id, $connection, lock: true);
-            if (!hash_equals(self::summary($id, $records)['confirmation'], $confirmation)) {
+            if (!hash_equals(self::summary($id, $records, $connection)['confirmation'], $confirmation)) {
                 throw new DomainException(gettext('The records in this import batch changed. Review the updated counts before removing it.'));
             }
 
@@ -148,7 +150,7 @@ final class ImportBatchService
         return $records;
     }
 
-    private static function summary(int $id, array $records): array
+    private static function summary(int $id, array $records, ConnectionInterface $connection): array
     {
         $counts = [];
         $keys = [];
@@ -157,7 +159,101 @@ final class ImportBatchService
             $keys[$kind] = $rows->getPrimaryKeys(false);
         }
 
-        return ['counts' => $counts, 'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR))];
+        $attached = self::attached($id, $records, $connection);
+        $keys['logins'] = array_map(
+            static fn (array $login): array => [$login['personId'], $login['userName']],
+            $attached['logins'],
+        );
+        $keys['custom_people'] = $attached['customPeople'];
+        $keys['custom_families'] = $attached['customFamilies'];
+        $keys['later_properties'] = $attached['laterProperties'];
+
+        return [
+            'counts' => $counts,
+            'confirmation' => hash('sha256', json_encode([$id, $keys], JSON_THROW_ON_ERROR)),
+            'attached' => [
+                'logins' => array_map(
+                    static fn (array $login): array => [
+                        'userName' => $login['userName'],
+                        'personName' => $login['personName'],
+                    ],
+                    $attached['logins'],
+                ),
+                'customValues' => count($attached['customPeople']) + count($attached['customFamilies']),
+                'properties' => count($attached['laterProperties']),
+            ],
+        ];
+    }
+
+    /**
+     * Rows that deleting these people and families removes, other than rows this batch created.
+     *
+     * A login is never part of an import. Custom field values have no batch id.
+     * Person property assignments from a later edit, or from another batch, are deleted
+     * with the person and are not in the batch counts.
+     *
+     * @return array{
+     *     logins: list<array{personId: int, userName: string, personName: string}>,
+     *     customPeople: list<array{0: int, 1: string}>,
+     *     customFamilies: list<array{0: int, 1: string}>,
+     *     laterProperties: list<array{0: int, 1: int}>
+     * }
+     */
+    private static function attached(int $id, array $records, ConnectionInterface $connection): array
+    {
+        $personIds = array_map(static fn ($personId): int => (int) $personId, $records['people']->getPrimaryKeys(false));
+        $familyIds = array_map(static fn ($familyId): int => (int) $familyId, $records['families']->getPrimaryKeys(false));
+        $names = [];
+        foreach ($records['people'] as $person) {
+            $names[(int) $person->getId()] = $person->getFullName();
+        }
+
+        $logins = [];
+        if ($personIds !== []) {
+            foreach (
+                UserQuery::create()
+                    ->filterByPersonId($personIds, Criteria::IN)
+                    ->orderByUserName()
+                    ->select(['PersonId', 'UserName'])
+                    ->find($connection) as $user
+            ) {
+                $personId = (int) $user['PersonId'];
+                $logins[] = [
+                    'personId' => $personId,
+                    'userName' => (string) $user['UserName'],
+                    'personName' => $names[$personId] ?? '',
+                ];
+            }
+        }
+
+        $customFields = new CustomFieldService();
+        $personPropertyIds = [];
+        foreach (PropertyQuery::create()->filterByProClass('p')->select(['ProId'])->find($connection) as $propertyId) {
+            $personPropertyIds[] = (int) $propertyId;
+        }
+
+        $laterProperties = [];
+        if ($personIds !== [] && $personPropertyIds !== []) {
+            foreach (
+                self::outsideBatch(
+                    RecordPropertyQuery::create()
+                        ->filterByRecordId($personIds, Criteria::IN)
+                        ->filterByPropertyId($personPropertyIds, Criteria::IN)
+                        ->orderByPropertyId()
+                        ->orderByRecordId(),
+                    $id,
+                )->select(['PropertyId', 'RecordId'])->find($connection) as $row
+            ) {
+                $laterProperties[] = [(int) $row['PropertyId'], (int) $row['RecordId']];
+            }
+        }
+
+        return [
+            'logins' => $logins,
+            'customPeople' => $customFields->storedPersonValueKeys($personIds, $connection),
+            'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection),
+            'laterProperties' => $laterProperties,
+        ];
     }
 
     private static function assertIndependent(array $records, int $id, ConnectionInterface $connection): void
