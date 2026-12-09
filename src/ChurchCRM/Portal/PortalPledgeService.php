@@ -444,7 +444,7 @@ final class PortalPledgeService
         }
         if ($owner === self::OWNER_HOUSEHOLD) {
             $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
-            if ($member === null || !GivingScope::holdsHeadRole($member)) {
+            if ($member === null || !GivingScope::holdsHouseholdRight($member, $con)) {
                 throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
             }
         }

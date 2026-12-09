@@ -46,6 +46,7 @@ window.CRM.onLocalesReady(() => {
   }
 
   const familyNameEl = document.getElementById("FamilyName");
+  const giverLocked = familyNameEl?.disabled === true;
   let latestQuery = "";
   if (familyNameEl && !familyNameEl.tomselect) {
     if (familyNameEl.value.startsWith("person:")) setGiver(familyNameEl.value);
@@ -87,6 +88,7 @@ window.CRM.onLocalesReady(() => {
   }
 
   function givenBy() {
+    if (giverLocked) return {};
     if (SHOW_GIVEN_BY && personId) return { FamilyID: null, PersonID: personId };
     const familyId = parseInt(familyIdEl.value, 10) || null;
     return SHOW_GIVEN_BY ? { FamilyID: familyId, PersonID: null } : { FamilyID: familyId };
@@ -347,7 +349,7 @@ window.CRM.onLocalesReady(() => {
     }
 
     const giver = givenBy();
-    if (PLEDGE_TYPE === "Pledge" && !giver.FamilyID && !giver.PersonID) {
+    if (PLEDGE_TYPE === "Pledge" && !giverLocked && !giver.FamilyID && !giver.PersonID) {
       window.CRM.notify(window.CRM.escapeHtml(i18next.t("Choose who made this pledge.")), {
         type: "danger",
         delay: 4000,
