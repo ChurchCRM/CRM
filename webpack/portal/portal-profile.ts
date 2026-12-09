@@ -67,6 +67,11 @@ function wireProfileForm(): void {
     return;
   }
 
+  let languageChanged = false;
+  form.querySelector("#portal-language")?.addEventListener("change", () => {
+    languageChanged = true;
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     clearFieldErrors(form);
@@ -80,9 +85,13 @@ function wireProfileForm(): void {
       saveButton.disabled = true;
     }
 
+    const values = collectFormValues(form);
+    if (!languageChanged) {
+      delete values.language;
+    }
     void postPortalJSON<{ profile: PortalProfile; updated: string[]; pendingEmail?: string }>(
       `${root()}/api/portal/me`,
-      collectFormValues(form),
+      values,
       getCsrfToken(form),
     )
       .then((result) => {
@@ -92,6 +101,7 @@ function wireProfileForm(): void {
           return;
         }
 
+        languageChanged = false;
         const updated = result.data.updated ?? [];
         if (updated.includes("language")) {
           window.location.reload();

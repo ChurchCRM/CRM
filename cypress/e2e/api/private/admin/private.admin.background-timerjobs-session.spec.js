@@ -31,7 +31,7 @@ describe("API Private Admin - Background Timer Jobs release the session", () => 
             }
         });
         cy.setupAdminSession();
-        cy.visit("/v2/dashboard");
+        cy.visit("/people/dashboard");
 
         inOwnCookieJar(() => {
             writeConfig("bEnabledEmail", "1");
@@ -40,6 +40,14 @@ describe("API Private Admin - Background Timer Jobs release the session", () => 
             writeConfig("iSMTPTimeout", "2");
             cy.makePrivateAdminAPICall("POST", "/api/email/send", { personIds: [2], subject: `crm-11176-${Date.now()}`, body: "Slow" }, 200);
         });
+
+        // The cookie-jar swap above clears the browser session while the
+        // dashboard is loaded; its background polling then answers 401 and
+        // can navigate the page to the sign-in screen, aborting the timed
+        // fetches below ("Failed to fetch"). Re-settle on a fresh,
+        // authenticated dashboard before starting the race.
+        cy.visit("/people/dashboard");
+        cy.location("pathname").should("include", "/people/dashboard");
 
         cy.window().then({ timeout: 60000 }, (win) => {
             const timed = (path, init = {}) =>

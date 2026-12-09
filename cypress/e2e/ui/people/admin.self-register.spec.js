@@ -64,11 +64,11 @@ describe("Self Registrations review page", () => {
     describe("Navigation", () => {
         beforeEach(() => cy.setupAdminSession());
 
-        it("shows a review action on the home dashboard when registrations are waiting", () => {
+        it("shows a pending-registrations card on the home dashboard when registrations are waiting", () => {
             registerPerson();
-            cy.visit("v2/dashboard");
-            cy.get("#selfRegisterDashboardAlert", { timeout: 10000 }).should("be.visible").and("contain", "waiting for review");
-            cy.get("#selfRegisterDashboardAlert a").should("have.attr", "href").and("include", "/people/self-register");
+            cy.visit("people/dashboard");
+            cy.get("#selfRegisterDashboardCard").should("be.visible").and("have.attr", "href").and("include", "/people/self-register");
+            cy.get("#selfRegisterDashboardCount", { timeout: 10000 }).should("not.have.text", "0");
         });
 
         it("shows a pending badge in the menu when registrations are waiting", () => {
@@ -81,10 +81,10 @@ describe("Self Registrations review page", () => {
     describe("Status and counters", () => {
         beforeEach(() => cy.setupAdminSession());
 
-        it("shows the registration status, a People Settings link and the counters", () => {
+        it("shows the registration status, a Feature Toggles link and the counters", () => {
             cy.visit("people/self-register");
             cy.contains(".alert", "Self-registration is enabled");
-            cy.contains(".alert a", "Change in People Settings").should("have.attr", "href").and("include", "/admin/people");
+            cy.contains(".alert a", "Feature Toggles").should("have.attr", "href").and("include", "/admin/system/feature-toggles");
             cy.contains(".card-sm", "Pending review");
             cy.contains(".card-sm", "Approved");
             cy.contains(".card-sm", "Total registrations");
@@ -98,8 +98,11 @@ describe("Self Registrations review page", () => {
             registerPerson().then(({ lastName }) => {
                 cy.visit("people/self-register");
                 row(lastName);
-                const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric" });
-                cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                cy.getSystemConfig("sTimeZone").then((value) => {
+                    const timeZone = value || "America/Detroit";
+                    const month = new Date().toLocaleString("en-US", { month: "long", year: "numeric", timeZone });
+                    cy.get("#selfRegistrations tr.month-group").should("contain", month);
+                });
                 row(lastName).find("td").eq(4).invoke("text").should("match", /\d{4}/);
             });
         });
@@ -230,13 +233,13 @@ describe("Self Registrations review page", () => {
                 cy.get("#families tbody", { timeout: 15000 }).should("contain", name).and("contain", "Pending review");
 
                 cy.visit(`people/family/${id}`);
-                cy.contains(".alert", "pending review");
+                cy.get("#family-profile-header").contains(".badge", "Pending review");
             });
         });
 
         it("does not mark staff-created people as pending", () => {
             cy.visit("people/family/1");
-            cy.contains(".alert", "pending review").should("not.exist");
+            cy.get("#family-profile-header").contains(".badge", "Pending review").should("not.exist");
         });
     });
 });
@@ -260,11 +263,11 @@ describe("Self Registrations review page without EditRecords", () => {
         cy.get("#selectAll").should("not.exist");
         cy.get("#bulkBar").should("have.class", "d-none");
         cy.get(".approve-review").should("not.exist");
-        cy.contains(".alert a", "Change in People Settings").should("not.exist");
+        cy.contains(".alert a", "Feature Toggles").should("not.exist");
     });
 
     it("does not show the review action on the home dashboard", () => {
-        cy.visit("v2/dashboard");
-        cy.get("#selfRegisterDashboardAlert").should("not.exist");
+        cy.visit("people/dashboard");
+        cy.get("#selfRegisterDashboardCard").should("not.exist");
     });
 });

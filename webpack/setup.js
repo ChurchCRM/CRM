@@ -14,15 +14,21 @@ function getModal(id) {
 
 const i18next = require("i18next");
 window.i18next = i18next;
-
-const JustValidate = require("just-validate");
-window.JustValidate = JustValidate;
+const renderedLanguage = document.documentElement.lang;
+i18next.init({
+  lng: renderedLanguage,
+  resources: {},
+  nsSeparator: false,
+  keySeparator: false,
+  pluralSeparator: false,
+  contextSeparator: false,
+  fallbackLng: false,
+  interpolation: { escapeValue: false },
+  initAsync: false,
+});
 
 const moment = require("moment");
 window.moment = moment;
-
-const Stepper = require("bs-stepper");
-window.Stepper = Stepper;
 
 (() => {
   // Get root path from global CRM config and ensure it's properly formatted
@@ -41,10 +47,13 @@ window.Stepper = Stepper;
   console.log("Setup.js - Processed rootPath:", rootPath);
   console.log("Setup.js - Will use URL:", `${rootPath}/setup/SystemPrerequisiteCheck`);
 
+  const renderedLocale = renderedLanguage.replaceAll("-", "_");
+  // The checks answer in the language the page is rendered in.
+  const checkUrl = (check) => `${rootPath}/setup/${check}?${new URLSearchParams({ locale: renderedLocale })}`;
+
   // Setup state
   const state = {
     prerequisites: {},
-    prerequisitesStatus: false,
     checksComplete: false, // Track if all checks are done
     validatedNavigation: null, // Track validated navigation to prevent loops
   };
@@ -64,32 +73,16 @@ window.Stepper = Stepper;
       table: "#integrity-checks",
       status: "#integrity-status",
       collapse: "#integrity-collapse",
+      warning: true,
     },
     orphaned: {
       table: "#orphaned-checks",
       status: "#orphaned-status",
       collapse: "#orphaned-collapse",
       section: "#orphaned-files-section",
+      warning: true,
     },
   };
-
-  let setupStepper;
-  const validators = {};
-
-  function skipCheck() {
-    $("#prerequisites-war").hide();
-    $("#prerequisites-next-btn").prop("disabled", false);
-    $("#prerequisites-force-btn").hide();
-    state.prerequisitesStatus = true;
-
-    // Update status banner
-    updateStatusBanner("success", "All checks passed", "Your server meets all requirements.");
-
-    // Automatically advance to next step
-    if (setupStepper) {
-      setupStepper.next();
-    }
-  }
 
   function updateStatusBanner(status, title, detail) {
     const $banner = $("#status-banner");
@@ -117,46 +110,32 @@ window.Stepper = Stepper;
   }
 
   function updatePrerequisitesUI() {
-    // Recalculate prerequisites status based on actual checks
-    if (state.checksComplete) {
-      let allPassed = true;
-      for (const key in state.prerequisites) {
-        if (Object.hasOwn(state.prerequisites, key)) {
-          if (state.prerequisites[key] !== true) {
-            allPassed = false;
-            break;
-          }
-        }
-      }
-      state.prerequisitesStatus = allPassed;
+    if (!state.checksComplete) {
+      return;
     }
-
-    if (state.prerequisitesStatus) {
-      $("#prerequisites-war").hide();
-      $("#prerequisites-next-btn").prop("disabled", false);
-      $("#prerequisites-force-btn").hide();
-      if (state.checksComplete) {
-        updateStatusBanner(
-          "success",
-          "System check passed!",
-          "Your server meets all requirements. Click Continue to proceed.",
-        );
-      }
-    } else if (state.checksComplete) {
-      // All checks are done but some failed
-      $("#prerequisites-war").show();
-      $("#prerequisites-next-btn").prop("disabled", true);
-      $("#prerequisites-force-btn").show();
+    const checks = Object.entries(state.prerequisites);
+    const failed = checks.filter(([, { status }]) => status !== true && status !== "warning");
+    const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
+    if (failed.length === 0) {
+      const hasWarnings = checks.some(([, { status }]) => status === "warning");
+      updateStatusBanner(
+        hasWarnings ? "warning" : "success",
+        i18next.t("Ready"),
+        hasWarnings ? i18next.t("Warnings") : "",
+      );
+    } else if (blocking) {
+      updateStatusBanner(
+        "error",
+        i18next.t("Your web host needs to fix something"),
+        i18next.t("Send them the list below."),
+      );
+      bootstrap.Collapse.getOrCreateInstance(document.getElementById("server-details"), { toggle: false }).show();
+    } else {
       updateStatusBanner(
         "warning",
-        "Some requirements not met",
-        "Review the issues below. You can force install, but some features may not work.",
+        i18next.t("Ready"),
+        i18next.t("Some ChurchCRM files are missing or changed. Upload ChurchCRM again if a page does not load."),
       );
-    } else {
-      // Checks still running
-      $("#prerequisites-war").hide();
-      $("#prerequisites-next-btn").prop("disabled", true);
-      $("#prerequisites-force-btn").hide();
     }
   }
 
@@ -173,6 +152,7 @@ window.Stepper = Stepper;
         html: '<i class="fa-solid fa-spinner fa-spin"></i>',
       },
       false: { class: "text-danger", html: "&#x2717;" },
+      soft: { class: "text-warning", html: "&#9888;" },
     };
 
     let normalizedStatus = "pending";
@@ -185,8 +165,13 @@ window.Stepper = Stepper;
       storedValue = false;
     }
 
-    const td =
-      normalizedStatus === true
+    const isSoftMiss = normalizedStatus === false && prerequisite.Soft === true;
+    if (isSoftMiss) {
+      storedValue = "warning";
+    }
+    const td = isSoftMiss
+      ? statusConfig.soft
+      : normalizedStatus === true
         ? statusConfig.true
         : normalizedStatus === false
           ? statusConfig.false
@@ -195,11 +180,15 @@ window.Stepper = Stepper;
     const sanitizedName = prerequisite.Name ? prerequisite.Name.replace(/[^A-Za-z0-9]/g, "") : "Prerequisite";
     const rowId = `${group}-${sanitizedName}`;
 
-    state.prerequisites[rowId] = storedValue;
+    state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
 
     const $prerequisiteRow = $("<tr>", { id: rowId })
       .append($("<td>", { text: prerequisite.Name }))
-      .append($("<td>", td));
+      .append(
+        isSoftMiss
+          ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
+          : $("<td>", td),
+      );
 
     const $existing = $(`#${rowId}`);
     if ($existing.length) {
@@ -241,28 +230,46 @@ window.Stepper = Stepper;
       return;
     }
 
-    const items = payload.files
-      .filter((file) => typeof file === "string" && file.trim().length > 0)
-      .map((file) => file.trim());
-
-    if (items.length === 0) {
+    const missing = fileList(payload.missingFiles);
+    const changed = fileList(payload.changedFiles);
+    const combined = missing.length + changed.length > 0 ? [] : fileList(payload.files);
+    if (missing.length + changed.length + combined.length === 0) {
       return;
     }
 
     const detailRow = $("<tr>", { id: detailRowId, class: "integrity-details-row" });
     const detailCell = $("<td>", { colspan: 2 });
-    const heading = $("<div>")
-      .addClass("integrity-details-header")
-      .html('<i class="fa-solid fa-file-circle-exclamation me-2"></i>Files with issues');
-    const list = $("<ul>").addClass("integrity-files-list");
-
-    items.forEach((fileName) => {
-      list.append($("<li>").text(fileName));
-    });
-
-    detailCell.append(heading).append(list);
+    const maxFiles = 8;
+    const addList = (heading, items) => {
+      if (items.length === 0) {
+        return;
+      }
+      detailCell.append($("<div>").addClass("integrity-details-header").text(`${heading} (${items.length})`));
+      const list = $("<ul>").addClass("integrity-files-list");
+      items.slice(0, maxFiles).forEach((fileName) => {
+        list.append($("<li>").text(fileName));
+      });
+      if (items.length > maxFiles) {
+        list.append(
+          $("<li>")
+            .addClass("integrity-files-more")
+            .text(i18next.t("and {{count}} more", { count: items.length - maxFiles })),
+        );
+      }
+      detailCell.append(list);
+    };
+    addList(i18next.t("These files were not uploaded"), missing);
+    addList(i18next.t("These files do not match the release"), changed);
+    addList(i18next.t("Files to review"), combined);
     detailRow.append(detailCell);
     $(tableSelector).append(detailRow);
+  }
+
+  function fileList(files) {
+    if (!Array.isArray(files)) {
+      return [];
+    }
+    return files.filter((file) => typeof file === "string" && file.trim().length > 0).map((file) => file.trim());
   }
 
   function renderOrphanedFiles(payload) {
@@ -322,11 +329,14 @@ window.Stepper = Stepper;
 
     let allPassed = true;
     let anyPending = false;
+    let anyWarning = false;
 
     $rows.each(function () {
       const statusCell = $(this).find("td:last");
       if (statusCell.hasClass("text-danger")) {
         allPassed = false;
+      } else if (statusCell.hasClass("text-warning") && statusCell.find(".fa-spinner").length === 0) {
+        anyWarning = true;
       } else if (statusCell.find(".fa-spinner").length > 0) {
         anyPending = true;
       }
@@ -335,11 +345,18 @@ window.Stepper = Stepper;
     if (anyPending) {
       $status.html('<i class="fa-solid fa-spinner fa-spin text-muted"></i>');
       toggleCollapse(group, "show");
+    } else if (allPassed && anyWarning) {
+      $status.html('<i class="fa-solid fa-exclamation-triangle text-warning"></i>');
+      toggleCollapse(group, "show");
     } else if (allPassed) {
       $status.html('<i class="fa-solid fa-check-circle text-success"></i>');
       toggleCollapse(group, "hide");
     } else {
-      $status.html('<i class="fa-solid fa-exclamation-circle text-danger"></i>');
+      $status.html(
+        config.warning
+          ? '<i class="fa-solid fa-exclamation-triangle text-warning"></i>'
+          : '<i class="fa-solid fa-exclamation-circle text-danger"></i>',
+      );
       toggleCollapse(group, "show");
     }
   }
@@ -360,15 +377,16 @@ window.Stepper = Stepper;
 
     // Show pending state
     const pendingRow = $("<tr>", { id: rowId })
-      .append($("<td>", { text: "Signature Validation" }))
+      .append($("<td>", { text: i18next.t("Release check") }))
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    state.prerequisites[rowId] = "pending";
+    const check = { name: "Release check", status: "pending" };
+    state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
     $.ajax({
-      url: `${rootPath}/setup/SystemIntegrityCheck`,
+      url: checkUrl("SystemIntegrityCheck"),
       method: "GET",
     })
       .done((data) => {
@@ -379,17 +397,17 @@ window.Stepper = Stepper;
           data && typeof data === "object" && data.message
             ? data.message
             : satisfied
-              ? "Integrity check passed"
-              : "Integrity check failed";
+              ? i18next.t("Integrity check passed")
+              : i18next.t("Integrity check failed");
 
         const resultRow = $("<tr>", {
           id: rowId,
         })
-          .append($("<td>", { text: "Signature Validation" }))
+          .append($("<td>", { text: i18next.t("Release check") }))
           .append(buildStatusCell(statusInfo, message));
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = satisfied;
+        check.status = satisfied;
 
         appendIntegrityDetails(config.table, rowId, data);
 
@@ -405,13 +423,16 @@ window.Stepper = Stepper;
         const resultRow = $("<tr>", {
           id: rowId,
         })
-          .append($("<td>", { text: "Signature Validation" }))
+          .append($("<td>", { text: i18next.t("Release check") }))
           .append(
-            buildStatusCell(statusConfig.false, "Unable to contact integrity endpoint. Check web server error logs."),
+            buildStatusCell(
+              statusConfig.false,
+              i18next.t("ChurchCRM could not check its files. Ask your web host to look at the server error log."),
+            ),
           );
 
         $(`#${rowId}`).replaceWith(resultRow);
-        state.prerequisites[rowId] = false;
+        check.status = false;
         appendIntegrityDetails(config.table, rowId, null);
 
         // Mark checks as complete even on failure
@@ -423,7 +444,6 @@ window.Stepper = Stepper;
 
   function checkPrerequisites() {
     state.prerequisites = {};
-    state.prerequisitesStatus = false;
     state.checksComplete = false;
 
     Object.keys(GROUP_CONFIG).forEach((key) => {
@@ -433,7 +453,7 @@ window.Stepper = Stepper;
     });
 
     $.ajax({
-      url: `${rootPath}/setup/SystemPrerequisiteCheck`,
+      url: checkUrl("SystemPrerequisiteCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -446,7 +466,7 @@ window.Stepper = Stepper;
       .fail(() => {
         renderPrerequisite(
           {
-            Name: "Unable to load PHP prerequisite checks",
+            Name: i18next.t("ChurchCRM could not check the server software"),
             Satisfied: false,
           },
           "php",
@@ -457,7 +477,7 @@ window.Stepper = Stepper;
 
   function checkFilesystem() {
     $.ajax({
-      url: `${rootPath}/setup/SystemFilesystemCheck`,
+      url: checkUrl("SystemFilesystemCheck"),
       method: "GET",
       contentType: "application/json",
     })
@@ -470,7 +490,7 @@ window.Stepper = Stepper;
       .fail(() => {
         renderPrerequisite(
           {
-            Name: "Unable to verify filesystem permissions",
+            Name: i18next.t("ChurchCRM could not check folder permissions"),
             Satisfied: false,
           },
           "filesystem",
@@ -481,252 +501,93 @@ window.Stepper = Stepper;
 
   function checkLocales() {
     $.ajax({
-      url: `${rootPath}/setup/SystemLocaleCheck`,
+      url: checkUrl("SystemLocaleCheck"),
       method: "GET",
       contentType: "application/json",
-    })
-      .done((data) => {
-        renderLocaleInfo(data);
-        checkIntegrity();
-      })
-      .fail(() => {
-        renderLocaleInfoError();
-        checkIntegrity();
-      });
+    }).always(checkIntegrity);
   }
 
-  function renderLocaleInfo(localeData) {
-    const $table = $("#locale-support-table");
-    const $summary = $("#locale-support-summary");
-    const $status = $("#locale-support-status");
+  const SETUP_VALUE_FIELDS = [
+    "DB_SERVER_NAME",
+    "DB_SERVER_PORT",
+    "DB_NAME",
+    "DB_USER",
+    "DB_PASSWORD",
+    "URL",
+    "ROOT_PATH",
+  ];
+  const installButton = document.getElementById("submit-setup");
+  const installLabel = installButton?.textContent.trim();
 
-    $table.empty();
+  // One install request at a time: field edits cannot re-enable Install while one is in flight.
+  let installInFlight = false;
 
-    // Display summary
-    const summary = localeData.systemLocaleSupportSummary || "System locale support unknown";
-    const summaryClass =
-      localeData.systemLocaleDetected && localeData.supportedLocales ? "alert-success" : "alert-warning";
+  function setInstalling(installing) {
+    installInFlight = installing;
+    installButton.disabled = installing;
+    document.getElementById("LOCALE").disabled = installing;
+    installButton.textContent = installing ? installButton.dataset.connectingLabel : installLabel;
+  }
 
-    $summary.attr("class", `alert ${summaryClass} mb-2`);
-    $summary.html(`<i class="fa-solid fa-check-circle"></i> ${summary}`);
+  const FIELDS_FOR_FAILURE = {
+    database_host_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT"],
+    database_login_rejected: ["DB_USER", "DB_PASSWORD"],
+    database_not_found: ["DB_NAME"],
+  };
 
-    // Update status icon
-    $status.html(
-      localeData.systemLocaleDetected
-        ? '<i class="fa-solid fa-check text-success"></i>'
-        : '<i class="fa-solid fa-exclamation-triangle text-warning"></i>',
-    );
+  function showSetupProblem(message) {
+    const box = document.getElementById("db-connection-result");
+    box.textContent = message;
+    box.classList.remove("d-none");
+    document.getElementById("db-connection-help").classList.remove("d-none");
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
-    // Render locale table
-    if (localeData.supportedLocales && localeData.supportedLocales.length > 0) {
-      const locales = localeData.supportedLocales;
-
-      // Create table header
-      const $thead = $("<thead>").append(
-        $("<tr>")
-          .append($("<th>").text("ChurchCRM Supported Locales"))
-          .append($("<th style='text-align: center; width: 100px;'>").text("System Support")),
-      );
-      $table.append($thead);
-
-      // Create table body
-      const $tbody = $("<tbody>");
-      locales.forEach((locale) => {
-        const statusBadge = locale.systemAvailable
-          ? `<span class="badge bg-success text-white"><i class="fa-solid fa-check me-1"></i>Available</span>`
-          : `<span class="badge bg-secondary text-white"><i class="fa-solid fa-xmark me-1"></i>Not Available</span>`;
-
-        const $row = $("<tr>")
-          .append(
-            $("<td>").html(
-              `<div style="font-weight: 500;">${locale.name}</div>` +
-                `<small class="text-muted" style="display: block; font-size: 0.85em; margin-top: 2px;">${locale.locale}</small>`,
-            ),
-          )
-          .append($("<td style='text-align: center; vertical-align: middle;'>").html(statusBadge));
-
-        $tbody.append($row);
-      });
-      $table.append($tbody);
-    } else {
-      const $row = $("<tr>").append(
-        $("<td colspan='2'>").html(
-          `<i class='fa-solid fa-exclamation-triangle text-warning me-2'></i>Unable to determine available locales`,
-        ),
-      );
-      $table.append($row);
+  // The answer belonged to the values that were submitted; editing them clears it.
+  function clearSetupProblem() {
+    document.getElementById("db-connection-result").classList.add("d-none");
+    document.getElementById("db-connection-help").classList.add("d-none");
+    document.getElementById("submit-setup").disabled = installInFlight;
+    for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
+      field.classList.remove("is-invalid");
+    }
+    for (const feedback of document.querySelectorAll("#setup-form .invalid-feedback.d-block")) {
+      feedback.classList.remove("d-block");
     }
   }
 
-  function renderLocaleInfoError() {
-    const $table = $("#locale-support-table");
-    const $summary = $("#locale-support-summary");
-    const $status = $("#locale-support-status");
-
-    $table.empty();
-    $summary.attr("class", "alert alert-danger mb-2");
-    $summary.html(`<i class='fa-solid fa-circle-xmark'></i> Unable to detect system locales`);
-    $status.html('<i class="fa-solid fa-xmark text-danger"></i>');
-
-    const $errorRow = $("<tr>").append(
-      $("<td>").html(
-        `<i class='fa-solid fa-exclamation-circle text-danger me-2'></i>Unable to load locale information`,
-      ),
-    );
-    $table.append($errorRow);
-  }
-
-  function initializeStepValidation(stepId) {
-    const stepElement = document.getElementById(stepId);
-    if (!stepElement) return null;
-
-    const validator = new window.JustValidate(`#${stepId}`, {
-      errorFieldCssClass: "is-invalid",
-      successFieldCssClass: "is-valid",
-      errorLabelCssClass: "invalid-feedback",
-      focusInvalidField: true,
-      lockForm: false,
-      errorFieldStyle: {
-        border: "1px solid #dc3545",
-      },
-    });
-
-    let hasFields = false;
-
-    // Process all input fields and build validation rules
-    stepElement.querySelectorAll("input, select, textarea").forEach((field) => {
-      if (!field.id || !field.name) return;
-
-      const errorContainer = field.parentElement.querySelector(".invalid-feedback");
-      const rules = [];
-
-      // Add required rule
-      if (field.hasAttribute("required")) {
-        let errorMessage;
-        switch (field.name) {
-          case "DB_SERVER_NAME":
-            errorMessage = "Database server hostname or IP address is required (e.g., localhost or 127.0.0.1)";
-            break;
-          case "DB_SERVER_PORT":
-            errorMessage = "Database server port is required (e.g., 3306)";
-            break;
-          case "DB_NAME":
-            errorMessage = "Database name is required";
-            break;
-          case "DB_USER":
-            errorMessage = "Database username is required";
-            break;
-          case "URL":
-            errorMessage = "Base URL is required";
-            break;
-          default:
-            errorMessage = "This field is required";
-        }
-
-        rules.push({
-          rule: "required",
-          errorMessage: errorMessage,
-        });
+  // Outline each field the server rejected, open the web address fields if one is there, and list the fixes.
+  function showFieldErrors(errors) {
+    for (const [id, message] of Object.entries(errors)) {
+      const field = document.getElementById(id);
+      const feedback = field?.closest(".mb-3, .mb-0")?.querySelector(".invalid-feedback");
+      field?.classList.add("is-invalid");
+      if (feedback) {
+        feedback.textContent = message;
+        feedback.classList.add("d-block");
       }
-
-      // Add URL validation for name="URL"
-      if (field.name === "URL") {
-        // Simple URL validation that requires http:// or https:// and a host
-        rules.push({
-          rule: "customRegexp",
-          value: /^https?:\/\/.+/,
-          errorMessage: i18next.t(
-            "Must be a valid URL starting with http:// or https:// (e.g., http://localhost or https://domain.com)",
-          ),
-        });
-      }
-
-      // Add pattern validation
-      if (field.getAttribute("pattern")) {
-        let errorMessage;
-        if (field.name === "ROOT_PATH") {
-          errorMessage = i18next.t(
-            "Must start with / if not empty; no trailing slash. Only letters, numbers, underscore, dash, dot and / allowed.",
-          );
-        } else if (field.name === "DB_SERVER_PORT") {
-          errorMessage = i18next.t("Must be a valid port number (e.g., 3306)");
-        } else {
-          errorMessage = field.getAttribute("title") || i18next.t("Invalid format");
-        }
-
-        rules.push({
-          rule: "customRegexp",
-          value: new RegExp(field.getAttribute("pattern")),
-          errorMessage: errorMessage,
-        });
-      }
-
-      // Add password matching validation for DB_PASSWORD_CONFIRM
-      if (field.name === "DB_PASSWORD_CONFIRM") {
-        const matchField = field.getAttribute("data-match");
-        if (matchField) {
-          rules.push({
-            validator: (value) => {
-              const password = document.querySelector(matchField);
-              return value === password?.value;
-            },
-            errorMessage: i18next.t("Passwords do not match"),
-          });
-        }
-      }
-
-      // Add URL validation for Base URL field
-      if (field.name === "URL") {
-        rules.push({
-          validator: (value) => {
-            try {
-              const url = new URL(value);
-              return url.protocol === "http:" || url.protocol === "https:";
-            } catch (_e) {
-              return false;
-            }
-          },
-          errorMessage: i18next.t("Must be a valid URL starting with http:// or https://"),
-        });
-      }
-
-      // Add number pattern validation for numeric fields
-      if (field.getAttribute("pattern") === "[0-9]+") {
-        rules.push({
-          rule: "number",
-          errorMessage: i18next.t("Please enter a valid number"),
-        });
-      }
-
-      // If we have any rules, add the field to validation
-      if (rules.length > 0) {
-        if (errorContainer) {
-          validator.addField(`#${field.id}`, rules, {
-            errorsContainer: errorContainer,
-          });
-        } else {
-          validator.addField(`#${field.id}`, rules);
-        }
-        hasFields = true;
-      }
-    });
-
-    return hasFields ? validator : null;
+    }
+    if (errors.URL || errors.ROOT_PATH) {
+      bootstrap.Collapse.getOrCreateInstance(document.getElementById("advanced-settings-collapse"), {
+        toggle: false,
+      }).show();
+    }
+    document.getElementById(Object.keys(errors)[0])?.focus();
   }
 
   function submitSetupData() {
-    const form = document.getElementById("setup-form");
     const formData = {};
-
-    // Use native FormData API
-    const data = new FormData(form);
-    for (const [key, value] of data.entries()) {
+    for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
       formData[key] = value || "";
     }
+    const failedChecks = Object.values(state.prerequisites)
+      .filter(({ status }) => status === false)
+      .map(({ name }) => name);
+    if (failedChecks.length > 0) {
+      formData.FAILED_SYSTEM_CHECKS = failedChecks;
+    }
 
-    // Show the setup modal
-    getModal("setupModal").show();
-
+    setInstalling(true);
     $.ajax({
       url: `${rootPath}/setup/`,
       method: "POST",
@@ -734,235 +595,93 @@ window.Stepper = Stepper;
       contentType: "application/json",
     })
       .done((response) => {
-        // Check if response contains errors (backend bug workaround)
-        if (response?.errors) {
-          // Treat as failure
-          $("#setup-progress").addClass("d-none");
-          $("#setup-error").removeClass("d-none");
-          $("#setup-footer").removeClass("d-none");
-
-          let errorMessage = "<ul class='mb-0'>";
-          for (const [field, error] of Object.entries(response.errors)) {
-            errorMessage += `<li><strong>${field}:</strong> ${error}</li>`;
+        setInstalling(false);
+        if (response?.correct === false) {
+          showSetupProblem(
+            response.message ||
+              i18next.t(
+                "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.",
+              ),
+          );
+          for (const id of FIELDS_FOR_FAILURE[response.reason] ?? []) {
+            document.getElementById(id)?.classList.add("is-invalid");
           }
-          errorMessage += "</ul>";
-          $("#setup-error-message").html(errorMessage);
-
-          $("#continue-to-login")
-            .text("Close")
-            .off("click")
-            .on("click", () => {
-              bootstrap.Modal.getInstance(document.getElementById("setupModal"))?.hide();
-              setTimeout(() => {
-                $("#setup-progress").removeClass("d-none");
-                $("#setup-success").addClass("d-none");
-                $("#setup-error").addClass("d-none");
-                $("#setup-footer").addClass("d-none");
-              }, 500);
-            });
+          return;
+        }
+        if (response?.errors) {
+          showFieldErrors(response.errors);
           return;
         }
 
-        // Hide progress, show success
-        $("#setup-progress").addClass("d-none");
-        $("#setup-success").removeClass("d-none");
-        $("#setup-footer").removeClass("d-none");
-
-        // Handle Continue to Login button
+        installInFlight = true;
+        document.getElementById("submit-setup").disabled = true;
+        if (response?.databaseWarning) {
+          document.getElementById("db-version-message").textContent = response.databaseWarning;
+          document.getElementById("db-version-warning").classList.remove("d-none");
+        }
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
-            location.replace(`${rootPath}/admin/`);
+            location.replace(`${rootPath}/session/begin`);
           });
+        getModal("setupModal").show();
       })
       .fail((xhr) => {
-        // Hide progress, show error
-        $("#setup-progress").addClass("d-none");
-        $("#setup-error").removeClass("d-none");
-        $("#setup-footer").removeClass("d-none");
-
-        // Parse error message
-        let errorMessage = "An unknown error occurred.";
+        setInstalling(false);
         if (xhr.responseJSON?.errors) {
-          errorMessage = "<ul class='mb-0'>";
-          for (const [field, error] of Object.entries(xhr.responseJSON.errors)) {
-            errorMessage += `<li><strong>${field}:</strong> ${error}</li>`;
-          }
-          errorMessage += "</ul>";
-        } else if (xhr.responseText) {
-          errorMessage = xhr.responseText;
-        } else if (xhr.statusText) {
-          errorMessage = xhr.statusText;
+          showFieldErrors(xhr.responseJSON.errors);
+          return;
         }
-
-        $("#setup-error-message").html(errorMessage);
-
-        // Change button to "Try Again"
-        $("#continue-to-login")
-          .text("Close")
-          .off("click")
-          .on("click", () => {
-            bootstrap.Modal.getInstance(document.getElementById("setupModal"))?.hide();
-            // Reset modal state for next attempt
-            setTimeout(() => {
-              $("#setup-progress").removeClass("d-none");
-              $("#setup-success").addClass("d-none");
-              $("#setup-error").addClass("d-none");
-              $("#setup-footer").addClass("d-none");
-            }, 500);
-          });
+        showSetupProblem(
+          i18next.t(
+            "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log.",
+          ),
+        );
       });
   }
 
-  // Note: skipCheck is intentionally NOT exposed globally to prevent accidental calls
-  // It should only be called via the Force Install confirmation flow
-
   document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("setup-form");
-    const stepperElement = document.getElementById("setup-stepper");
+    if (!form) return;
 
-    // Prevent form submission (we handle it via AJAX)
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      return false;
+    document.getElementById("LOCALE").addEventListener("change", () => {
+      form.submit();
     });
 
-    // Real-time password matching validation
-    const passwordField = document.getElementById("DB_PASSWORD");
-    const confirmPasswordField = document.getElementById("DB_PASSWORD_CONFIRM");
+    // Reserve full-page form submission for the language selector.
+    form.addEventListener("submit", (event) => event.preventDefault());
 
-    function validatePasswordMatch() {
-      const password = passwordField.value;
-      const confirmPassword = confirmPasswordField.value;
-      const mismatch = password && confirmPassword && password !== confirmPassword;
-
-      // Update visual feedback on confirm password field
-      if (mismatch) {
-        confirmPasswordField.classList.add("is-invalid");
-        confirmPasswordField.classList.remove("is-valid");
-      } else if (confirmPassword) {
-        confirmPasswordField.classList.remove("is-invalid");
-        confirmPasswordField.classList.add("is-valid");
-      } else {
-        confirmPasswordField.classList.remove("is-invalid", "is-valid");
-      }
-
-      return !mismatch;
+    for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
+      document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
 
-    // Add listeners for real-time validation
-    if (passwordField && confirmPasswordField) {
-      passwordField.addEventListener("input", validatePasswordMatch);
-      confirmPasswordField.addEventListener("input", validatePasswordMatch);
-    }
-
-    setupStepper = new Stepper(stepperElement, {
-      linear: true,
-      animation: true,
-      selectors: {
-        steps: ".step",
-        trigger: ".step-trigger",
-        stepper: ".bs-stepper",
-      },
+    const passwordToggle = document.getElementById("toggle-db-password");
+    const showPasswordLabel = passwordToggle.textContent;
+    passwordToggle.addEventListener("click", () => {
+      const field = document.getElementById("DB_PASSWORD");
+      const showing = field.type === "text";
+      field.type = showing ? "password" : "text";
+      passwordToggle.textContent = showing ? showPasswordLabel : passwordToggle.dataset.hideLabel;
+      passwordToggle.setAttribute("aria-pressed", String(!showing));
     });
 
-    // Store globally for onclick handlers
-    window.setupStepper = setupStepper;
-
-    // Initialize validators for steps that need validation
-    validators["step-database"] = initializeStepValidation("step-database");
-
-    // Custom navigation logic with validation
-    stepperElement.addEventListener("show.bs-stepper", (event) => {
-      const currentStep = event.detail.from;
-      const nextStep = event.detail.to;
-
-      // Only validate when moving forward
-      if (nextStep <= currentStep) {
-        return; // Allow backward navigation
-      }
-
-      // Check prerequisites when leaving step 0
-      if (currentStep === 0 && !state.prerequisitesStatus) {
-        event.preventDefault();
-        window.CRM.notify("Please ensure all prerequisites are met before continuing.", {
-          type: "warning",
-          delay: 3000,
-        });
-        return;
-      }
+    document.getElementById("URL").addEventListener("input", (event) => {
+      document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
-    // Update UI when steps are shown (after navigation completes)
-    stepperElement.addEventListener("shown.bs-stepper", (event) => {
-      const shownStep = event.detail.to;
-
-      // If returning to prerequisites step, update UI
-      if (shownStep === 0) {
-        updatePrerequisitesUI();
-        updateGroupStatus();
-      }
-    });
-
-    // Handle finish button
     document.getElementById("submit-setup").addEventListener("click", (event) => {
-      event.preventDefault(); // Prevent any default behavior
-
-      // Validate database step before submission
-      if (validators["step-database"]) {
-        validators["step-database"].revalidate().then((isValid) => {
-          if (isValid) {
-            submitSetupData();
-          } else {
-            window.CRM.notify("Please fill in all required fields correctly.", {
-              type: "danger",
-              delay: 3000,
-            });
-          }
-        });
-      } else {
+      event.preventDefault();
+      if (!installInFlight) {
         submitSetupData();
       }
     });
 
-    // Handle prerequisites Next button
-    document.getElementById("prerequisites-next-btn").addEventListener("click", () => {
-      if (setupStepper) {
-        setupStepper.next();
-      }
-    });
-
-    // Handle database step Previous button
-    document.getElementById("database-prev-btn").addEventListener("click", () => {
-      if (setupStepper) {
-        setupStepper.previous();
-      }
-    });
-
-    // Handle Force Install button click - show confirmation modal
-    const forceBtn = document.getElementById("prerequisites-force-btn");
-    if (forceBtn) {
-      forceBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        getModal("forceInstallModal").show();
-      });
+    if (renderedLocale === "en_US") {
+      checkPrerequisites();
+    } else {
+      $.getJSON(`${rootPath}/locale/i18n/${renderedLocale}.json`)
+        .done((translations) => i18next.addResourceBundle(renderedLanguage, "translation", translations))
+        .always(checkPrerequisites);
     }
-
-    // Handle Force Install confirmation
-    const confirmBtn = document.getElementById("confirm-force-install");
-    if (confirmBtn) {
-      confirmBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        bootstrap.Modal.getInstance(document.getElementById("forceInstallModal"))?.hide();
-        // Wait for modal to hide before proceeding
-        setTimeout(() => {
-          skipCheck();
-        }, 300);
-      });
-    }
-
-    // Initialize prerequisite checks - integrity check will run after prerequisites load
-    checkPrerequisites();
   });
 })();

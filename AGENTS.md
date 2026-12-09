@@ -10,6 +10,8 @@ Feature Proposals and RFC Reviews Discussions: [`docs/decisions/0003-rfc-communi
 
 Read [the AI operating model](docs/contributing/ai-operating-model.md) for task owners, handoffs and approval boundaries.
 
+Before touching an issue or PR with an `agent:*` label, read [the AI factory protocol](.agents/ai-factory.md).
+
 ## Token economics
 
 Follow [Token economics](docs/contributing/ai-operating-model.md): lowest model tier that clears the bar, one task per session with a fresh session (`/clear`) between PR reviews and between issues, subagents only for isolation or real parallelism on the cheapest tier.
@@ -50,8 +52,9 @@ Run `npm run env:check -- php` before PHP work, or
 `npm run env:check -- integration --services` before integration tests.
 Prepare dependencies, browsers, and service images while network access is
 available. The readiness check uses installed tools and never installs packages.
-Use the existing Compose stacks; Playwright captures still require the separate
-worktree/project described in `marketing-visuals-pipeline.md`.
+Run one stack at a time and default to the main one (`git-workflow.md`, "Local Docker
+stack"). Playwright captures use the worktree/project in
+`marketing-visuals-pipeline.md`, with the main stack stopped.
 
 ## Updating a skill
 
@@ -79,7 +82,7 @@ Before triaging or implementing an issue, read [`docs/contributing/issue-readine
 - After a push that fixes review comments, resolve every thread it fixed before you report done: check each against the pushed code, reply with the SHA when unclear, leave unfixed threads open (`git-workflow.md`)
 - Do not merge or close issues unless the maintainer answers yes to a direct question
 - User-visible behavior: open a docs tracking issue in ChurchCRM/docs.churchcrm.io (link it from the CRM issue when one exists). It does not block feature merge. Docs PRs wait for the release. See `docs/contributing/pr-review.md`
-- Behavior changes: one PR carries the code and the Cypress specs. When the diff removes an element id that `playwright/` selects, update that capture in the same PR; `npm run lint` (`pr gates`) fails the push until it does. Add a new Playwright capture spec (`playwright/workflows/`) only when it passes the value test in `marketing-visuals-pipeline.md`; a standard click-through flow earns none. Images, videos and the manifest are generated artifacts, never committed to this repo; visuals publishes them to cdn.churchcrm.io. Check captures in a git worktree on its own compose project, never on the dev checkout: the pipeline deletes `src/Include/Config.php`
+- Behavior changes: one PR carries the code and the Cypress specs. When the diff removes an element id that `playwright/` selects, update that capture in the same PR; `npm run lint` (`pr gates`) fails the push until it does. Add a new Playwright capture spec (`playwright/workflows/`) only when it passes the value test in `marketing-visuals-pipeline.md`; a standard click-through flow earns none. Images, videos and the manifest are generated artifacts, never committed to this repo; visuals publishes them to cdn.churchcrm.io. Check captures in a git worktree on its own compose project, never on the dev checkout, with the main stack stopped (one stack at a time: `git-workflow.md`): the pipeline deletes `src/Include/Config.php`
 - Follow the human-first writing rules in [`docs/contributing/issue-readiness.md`](docs/contributing/issue-readiness.md): BLUF first, concise goals and outcomes, details only when they help a decision.
 - Write the current state: positive instructions, no history, no negating comments, migrate a legacy page when you touch it (`skill-architecture.md`)
 - Write little. Names and tests carry intent. Comment only to explain intent or a non-obvious constraint; do not narrate the code.

@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Authorization;
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\RoleQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Portal\Auth\PortalMemberUser;
+use ChurchCRM\Utils\VersionUtils;
+use WeakMap;
+
+/**
+ * Staff access from role grants, module flags and resource scope.
+ */
+final class AuthorizationService
+{
+    /** @var WeakMap<User, list<string>>|null */
+    private static ?WeakMap $assignedRoleKeys = null;
+
+    private static ?bool $roleSchemaAvailable = null;
+
+    public function can(User $user, string $permission): bool
+    {
+        $definition = PermissionRegistry::get($permission);
+        if ($user instanceof PortalMemberUser || $definition === null) {
+            return false;
+        }
+
+        $module = $definition->module;
+        $modules = match ($module) {
+            null => [],
+            'sVolunteerVersion' => [$module => 'v2'], // V2 is the only installed volunteer system.
+            default => [$module => SystemConfig::getBooleanValue($module)],
+        };
+        $staffDefault = $permission === 'directory.read' || $permission === 'events.read';
+        $principal = new AccessPrincipal(
+            false,
+            !$staffDefault && $this->isOwner($user),
+            $staffDefault ? [] : $this->roleKeysFor($user),
+            [], // This compatibility seam asks only for whole-church grants.
+            $modules,
+        );
+
+        return $this->decide($principal, $permission)->allowed;
+    }
+
+    public function canUseSecuritySetting(User $user, string $name): bool
+    {
+        $permission = match ($name) {
+            'bAll' => 'directory.read',
+            'bAdmin', '' => 'system.admin',
+            'bAddRecords' => 'people.create',
+            'bEditRecords' => 'people.update',
+            'bDeleteRecords' => 'people.delete',
+            'bManageGroups' => 'groups.manage',
+            'bFinance' => 'finance.deposits.manage',
+            'bNotes' => 'notes.read',
+            'bAddEvent' => 'events.create',
+            'bEmailMailto' => 'email.mailto',
+            default => null,
+        };
+
+        if ($permission !== null) {
+            return $this->can($user, $permission);
+        }
+
+        // Plugin menu items can name a per-user permission from userconfig_ucfg.
+        return !$user instanceof PortalMemberUser
+            && ($this->isOwner($user)
+                || in_array('legacy-administrator', $this->roleKeysFor($user), true)
+                || $this->hasUserConfigGrant($user, $name));
+    }
+
+    public function decide(AccessPrincipal $principal, string $permission): Decision
+    {
+        if (PermissionRegistry::get($permission) === null) {
+            return Decision::deny(Decision::UNKNOWN_CAPABILITY);
+        }
+        if ($principal->portal) {
+            return Decision::deny(Decision::STAFF_BOUNDARY);
+        }
+        if (!$this->moduleAllows($principal, $permission)) {
+            return Decision::deny(Decision::FEATURE_OFF);
+        }
+        if ($permission === 'directory.read' || $permission === 'events.read'
+            || $principal->owner || $this->holds($principal, $permission, Scope::ALL)
+        ) {
+            return Decision::allow($this->grant($permission, new Scope(Scope::ALL, 0)));
+        }
+        if ($this->holds($principal, $permission, Scope::MY_MINISTRIES)) {
+            if ($principal->ministryIds === []) {
+                return Decision::deny(Decision::SCOPE_REQUIRED);
+            }
+
+            return Decision::allow($this->grant($permission, new Scope(Scope::MY_MINISTRIES, $principal->ministryIds[0])));
+        }
+
+        return Decision::deny(Decision::NO_GRANT);
+    }
+
+    public function canReadDirectory(AccessPrincipal $principal): bool
+    {
+        return $this->decide($principal, 'directory.read')->allowed;
+    }
+
+    /** @return list<string> */
+    private function roleKeysFor(User $user): array
+    {
+        $assigned = [];
+        if (!$user->isNew() && self::hasRoleSchema()) {
+            self::$assignedRoleKeys ??= new WeakMap();
+            $assigned = self::$assignedRoleKeys[$user] ??= RoleQuery::create()
+                ->filterByKind('builtin')
+                ->useUserRoleQuery()
+                    ->filterByUserId($user->getId())
+                ->endUse()
+                ->select(['Key'])
+                ->find()
+                ->toArray();
+            // The Places role can coexist with V1 permissions before role conversion.
+            if (array_diff($assigned, [BuiltinRoles::PLACES_MANAGER]) !== []) {
+                return $assigned;
+            }
+        }
+
+        // Until conversion assigns roles, the current staff editor still writes V1 switches.
+        if ($user->getAdmin()) {
+            return [...$assigned, 'legacy-administrator'];
+        }
+
+        return [...$assigned, ...array_keys(array_filter([
+            'people.add' => $user->isAddRecords(),
+            'people.edit' => $user->isEditRecords(),
+            'people.delete' => $user->isDeleteRecords(),
+            'groups.manage' => $user->isManageGroups(),
+            'finance' => $user->isFinance(),
+            'fundraisers.manage' => $user->isManageFundraisers(),
+            'ministries.manage-all' => $user->isManageMinistries(),
+            'ministries.manage-mine' => $user->isManageMyMinistries(),
+            'notes' => $user->isNotes(),
+            'events.add' => $this->hasUserConfigGrant($user, 'bAddEvent'),
+            'email' => $this->hasUserConfigGrant($user, 'bEmailMailto'),
+        ]))];
+    }
+
+    private static function hasRoleSchema(): bool
+    {
+        return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
+    }
+
+    private function isOwner(User $user): bool
+    {
+        return ($user->isNew() || self::hasRoleSchema()) && (bool) $user->getIsOwner();
+    }
+
+    private function hasUserConfigGrant(User $user, string $name): bool
+    {
+        foreach ($user->getUserConfigs() as $config) {
+            if ($config->getName() === $name) {
+                return $config->getPermission() === 'TRUE';
+            }
+        }
+
+        return false;
+    }
+
+    private function moduleAllows(AccessPrincipal $principal, string $permission): bool
+    {
+        $module = PermissionRegistry::get($permission)?->module;
+        if ($module === null) {
+            return true;
+        }
+        $value = $principal->modules[$module] ?? false;
+        if ($module === 'sVolunteerVersion') {
+            return $value === 'v2' || $value === 'both';
+        }
+
+        return $value === true;
+    }
+
+    private function holds(AccessPrincipal $principal, string $permission, string $scope): bool
+    {
+        $roles = BuiltinRoles::all();
+        foreach ($principal->roleKeys as $role) {
+            foreach ($roles[$role] ?? [] as $grant) {
+                if ($grant['permission'] === $permission && $grant['scope'] === $scope) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function grant(string $permission, Scope $scope): EffectiveGrant
+    {
+        return new EffectiveGrant($permission, $scope, EffectiveGrant::SOURCE_GIVEN, $permission);
+    }
+}

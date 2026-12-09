@@ -36,7 +36,7 @@ $app->map(['GET', 'POST'], '/{fundraiserId}/reports/statement', function (Reques
         }
     }
 
-    $pdf = (new MpdfRenderer())->renderToString('fundraiser-statement', FundRaiserStatementService::document($fundraiserId, $paddleIds));
+    $pdf = (new MpdfRenderer())->renderToString('fundraiser-statement', fn (): array => FundRaiserStatementService::document($fundraiserId, $paddleIds));
 
     $fileLabel = 'FundraiserStatement-' . date(SystemConfig::getValue('sDateFilenameFormat'));
     return PdfResponse::create($response, $pdf, $fileLabel);

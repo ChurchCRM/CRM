@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\EventDeleteRefusedException;
 use ChurchCRM\model\ChurchCRM\Base\EventQuery;
@@ -16,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\EventCounts;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
@@ -263,7 +263,7 @@ function getEvent(Request $request, Response $response, $args): Response
 // three functions are its entire implementation — nothing else may re-derive it.
 //
 //     allowed = canManageEvents()                                  // the global right, unchanged
-//            || (rollout on && event.MinistryId !== null
+//            || (event.MinistryId !== null
 //                           && canManageMinistry(user, event.MinistryId))
 //
 // `AddEventsOrMinistryRoleAuthMiddleware` has already let the caller in the door (§4.5 layer
@@ -756,6 +756,10 @@ function newEvent(Request $request, Response $response, array $args): Response
         return $audienceRefusal;
     }
 
+    if (!eventDatesAreValid($input['Start'] ?? null, $input['End'] ?? null)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid date format'), [], 400);
+    }
+
     // InputSanitizationMiddleware already sanitizes the HTML fields.
     $event = (new EventService())->createEvent($type, [
         'title' => $input['Title'],
@@ -1010,11 +1014,26 @@ function setEventTime(Request $request, Response $response, array $args): Respon
         return $guard;
     }
 
+    if (!eventDatesAreValid($input['startTime'] ?? null, $input['endTime'] ?? null)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid date format'), [], 400);
+    }
+
     $event->setStart($input['startTime']);
     $event->setEnd($input['endTime']);
     $event->save();
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+function eventDatesAreValid(mixed $start, mixed $end): bool
+{
+    foreach ([$start, $end] as $dateTime) {
+        if (!is_string($dateTime) || DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) === '') {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**
@@ -1391,9 +1410,10 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
     $membersArray = [];
     $checkedInCount = 0;
     $checkedOutCount = 0;
+    Person::loadPhotoGuids($members);
 
     foreach ($members as $person) {
-        $photo = new Photo('Person', $person->getId());
+        $photo = $person->getPhoto();
         $status = $person->getVirtualColumn('AttendStatus');
         if ($status === 'checked_in') {
             $checkedInCount++;

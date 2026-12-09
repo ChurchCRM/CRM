@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -9,7 +10,6 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\ConfirmReportService;
 use ChurchCRM\Service\FinancialService;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -40,14 +40,10 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $familiesInCart = [];
 
         // Check if cart has items
-        if (!empty($_SESSION['aPeopleCart'])) {
-            $cartPersonIDs = $_SESSION['aPeopleCart'];
-
+        if (Cart::hasPeople()) {
             // Optimized query: Query people by IDs in cart, get their families
             // This only loads people in cart (efficient) instead of all families
-            $people = PersonQuery::create()
-                ->filterById($cartPersonIDs)
-                ->find();
+            $people = Cart::getCartPeople();
 
             // Collect unique family IDs from the people in cart
             $uniqueFamilyIds = [];
@@ -107,7 +103,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         }
 
         return SlimUtils::renderJSON($response, ['count' => count($familiesWithoutEmails), 'families' => $familiesWithoutEmails]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-families-without-email'));
+    });
 
     /**
      * @OA\Get(
@@ -201,7 +197,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         unset($row);
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-self-registered-families'));
+    });
 
     /**
      * @OA\Get(
@@ -231,8 +227,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         }
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-self-verified-families'))
-        ->add(new EditRecordsRoleAuthMiddleware());
+    })->add(new EditRecordsRoleAuthMiddleware());
 
     /**
      * @OA\Get(
@@ -321,10 +316,12 @@ function getFamiliesWithAnniversaries(Request $request, Response $response, arra
 {
     // Get anniversaries for 14-day range: 7 days before to 7 days after today
     // Use start of today (midnight) for consistent day-boundary calculations
+    $span = (int) ($request->getQueryParams()['days'] ?? 7);
+    $span = in_array($span, [7, 14, 30, 60, 90, 180], true) ? $span : 7;
     $today = DateTimeUtils::getStartOfToday();
     $conditions = [];
 
-    for ($i = -7; $i <= 7; $i++) {
+    for ($i = -7; $i <= $span; $i++) {
         $date = (clone $today)->modify("{$i} days");
         $month = (int)$date->format('m');
         $day = (int)$date->format('d');
@@ -364,10 +361,9 @@ function getFamiliesWithAnniversaries(Request $request, Response $response, arra
  */
 function getLatestFamilies(Request $request, Response $response, array $args): Response
 {
-    $families = FamilyQuery::create()
-        ->orderByDateEntered('DESC')
-        ->limit(10)
-        ->find();
+    $days = (int) ($request->getQueryParams()['days'] ?? 0);
+    $query = FamilyQuery::create()->orderByDateEntered('DESC');
+    $families = ($days > 0 ? $query->filterByDateEntered(['min' => (new \DateTimeImmutable("-{$days} days"))->format('Y-m-d H:i:s')])->limit(50) : $query->limit(10))->find();
 
     return SlimUtils::renderJSON($response, buildFormattedFamilies($families));
 }
@@ -391,10 +387,9 @@ function getLatestFamilies(Request $request, Response $response, array $args): R
  */
 function getUpdatedFamilies(Request $request, Response $response, array $args): Response
 {
-    $families = FamilyQuery::create()
-        ->orderByDateLastEdited('DESC')
-        ->limit(10)
-        ->find();
+    $days = (int) ($request->getQueryParams()['days'] ?? 0);
+    $query = FamilyQuery::create()->orderByDateLastEdited('DESC');
+    $families = ($days > 0 ? $query->filterByDateLastEdited(['min' => (new \DateTimeImmutable("-{$days} days"))->format('Y-m-d H:i:s')])->limit(50) : $query->limit(10))->find();
 
     return SlimUtils::renderJSON($response, buildFormattedFamilies($families));
 }

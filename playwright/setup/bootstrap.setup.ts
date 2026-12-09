@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { captureScreen } from '../support/capture';
 import { ADMIN_INITIAL_PASSWORD, ADMIN_USERNAME, ADMIN_WORKING_PASSWORD, CHURCH_NAME, DB } from '../support/env';
+import { skipFirstWalk } from '../support/first-walk';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
 import { applyLocale } from '../support/locale-session';
 import { dismissSystemNotifications } from '../support/marketing-clean';
@@ -19,53 +20,42 @@ const STORAGE_STATE_PATH = path.join(__dirname, '..', '.auth', 'admin.json');
 // initials — upload one directly via the same API the app's own
 // photo-uploader widget calls.
 const ADMIN_PERSON_ID = 1;
-const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'andrew.adams.jpg');
+const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'adult-male-1.jpg');
 
 /**
- * These two tests are real, recorded workflows — not plumbing — because
- * they're the videos this pipeline exists to produce first: how setup and
- * church info work, and how to load the sample data. They run once (the
- * "setup" project in playwright.config.ts), before the desktop/tablet/mobile
- * projects, which declare a dependency on this project and reuse the
- * storage state saved at the end of the second test.
+ * One recorded workflow: install, first sign-in, church info, demo import,
+ * then the module dashboards with that data on screen. It runs once (the
+ * "setup" project), before every other project, and saves the storage state
+ * those projects reuse.
+ *
+ * The summed waits (prerequisites, migration, first sign-in, import) can
+ * exceed the suite's 300s test timeout, so this test sets its own.
  */
-setup('setup-church-info', async ({ page }, testInfo) => {
+setup('setup-demo-dashboards', async ({ page }, testInfo) => {
+  setup.setTimeout(600000);
   await page.goto('/');
   await expect(page).toHaveURL(/\/setup/);
   await expect(page.locator('.setup-logo')).toBeVisible();
-  // Let the viewer actually see the welcome screen before the system-check
-  // busy-state takes over — otherwise the video jumps straight into
-  // "checking system requirements" with no chance to read it.
-  await humanPause(page, 3000);
+  await humanPause(page, 1500);
 
-  const prereqNext = page.locator('#prerequisites-next-btn');
-  await prereqNext.waitFor({ state: 'visible', timeout: 30000 });
-  // Stays disabled until the page's own async system-check AJAX calls
-  // finish ("Checking system requirements...") — visible isn't enough, and
-  // that check can take well past the 15s action timeout under load.
-  // System checks may take 2+ minutes on slower systems, matching the
-  // database setup migration timeout.
-  await expect(prereqNext).toBeEnabled({ timeout: 120000 });
+  // The server check can take 2+ minutes on slower systems.
+  await expect(page.locator('#status-banner')).not.toHaveClass(/status-checking/, { timeout: 120000 });
   await humanPause(page, 600);
-  await humanClick(prereqNext);
-
-  await expect(page.locator('#step-database')).toHaveClass(/active/);
-  await humanPause(page, 400);
 
   await humanType(page.locator('#DB_SERVER_NAME'), DB.host);
   await humanType(page.locator('#DB_SERVER_PORT'), String(DB.port));
   await humanType(page.locator('#DB_NAME'), DB.name);
   await humanType(page.locator('#DB_USER'), DB.user);
   await humanType(page.locator('#DB_PASSWORD'), DB.password);
-  await humanType(page.locator('#DB_PASSWORD_CONFIRM'), DB.password);
 
-  await humanPause(page, 500);
+  await humanPause(page, 1200);
   await humanClick(page.locator('#submit-setup'));
 
   await page.locator('#setup-success').waitFor({ state: 'visible', timeout: 120000 });
   await humanPause(page, 800);
   await humanClick(page.locator('#continue-to-login'));
-  await page.waitForURL(/\/admin\/$/, { timeout: 30000 });
+  await expect(page.locator('input[name=User]')).toBeVisible({ timeout: 30000 });
+  await settle(page, 1500);
 
   // First admin login — forced password change.
   await page.goto('/session/begin');
@@ -84,13 +74,14 @@ setup('setup-church-info', async ({ page }, testInfo) => {
   await humanPause(page, 400);
   await humanClick(page.locator('button[type=submit]'));
 
-  // ChurchInfoRequiredMiddleware redirects here while sChurchName is empty.
-  // The demo data import (next test) overwrites this with its own fixture
-  // ("Main St. Cathedral") — expected, not a bug; this save only needs to
-  // satisfy the required-fields gate so we can move on.
-  await page.waitForURL(/\/admin\/system\/church-info/, { timeout: 15000 });
+  // With no church name yet, the admin lands on the Setup Dashboard and picks
+  // Set Up Your Church. The demo data import (next test) overwrites this with
+  // its own fixture ("Main St. Cathedral") — expected, not a bug.
+  await page.waitForURL(/\/admin\/setup$/, { timeout: 15000 });
   await dismissSystemNotifications(page);
-  await page.reload();
+  await humanPause(page, 800);
+  await humanClick(page.locator('#startChurchSetup'));
+  await page.waitForURL(/\/admin\/system\/church-info/, { timeout: 15000 });
   await humanPause(page, 500);
 
   await humanType(page.locator('#sChurchName'), CHURCH_NAME);
@@ -110,55 +101,42 @@ setup('setup-church-info', async ({ page }, testInfo) => {
   await page.getByText(/Church information saved/).first().waitFor({ state: 'visible', timeout: 10000 });
   await settle(page, 800);
 
-  await captureScreen(page, testInfo, {
-    name: 'setup-church-info',
-    title: 'Setup - Church Info',
-    category: 'Setup',
-    purpose: 'Show first-run setup: prerequisites, database configuration, and church info',
-    usedIn: ['website'],
-  });
-});
-
-setup('demo-data-import', async ({ page }, testInfo) => {
-  await page.goto('/session/begin');
-  await humanType(page.locator('input[name=User]'), ADMIN_USERNAME);
-  await humanType(page.locator('input[name=Password]'), ADMIN_WORKING_PASSWORD);
-  await humanPause(page, 300);
-  // An administrator's first full sign-in checks GitHub for releases and fetches the remote
-  // notifications before it redirects, which can take well past the 15s action timeout on a runner.
-  await page.locator('input[name=Password]').press('Enter', { timeout: 60000 });
-  // An administrator signed in at /admin/ stays there, on the Admin Dashboard.
-  await expect(page.locator('input[name=Password]')).toHaveCount(0, { timeout: 60000 });
-
+  await page.goto('/admin/setup');
+  await page.waitForURL(/\/admin\/setup$/, { timeout: 30000 });
   await uploadDemoPhoto(page, 'person', ADMIN_PERSON_ID, ADMIN_PHOTO);
-
-  await page.goto('/admin/get-started');
   await humanPause(page, 500);
 
-  const importCard = page.locator('#importDemoDataV2');
-  await importCard.waitFor({ state: 'visible', timeout: 10000 });
-  await humanClick(importCard);
+  const importButton = page.locator('#importDemoDataSetup');
+  await importButton.waitFor({ state: 'visible', timeout: 10000 });
+  await humanClick(importButton);
 
   await page.locator('#demoImportModal').waitFor({ state: 'visible', timeout: 5000 });
   await humanPause(page, 500);
   await humanClick(page.locator('#demoImportConfirmBtn'));
 
-  // The modal shows its progress state while the import runs and closes when done.
-  await page.locator('#demoImportModal').waitFor({ state: 'hidden', timeout: 120000 });
-  await humanPause(page, 800);
+  // The import ends on the People dashboard, populated with the demo data.
+  await page.waitForURL(/\/people\/dashboard$/, { timeout: 120000 });
+  // The unified dashboard renders several h2s (page title, Insights, ...);
+  // a bare 'h2' locator is a strict-mode violation now. Wait on the title.
+  await page.locator('h2.page-title').waitFor({ state: 'visible', timeout: 15000 });
+  // The fresh install started the first-walk tour for this account at
+  // sign-in, and its panel auto-opens over ordinary pages. Settle it now
+  // (see support/first-walk.ts) so it never opens over the dashboard
+  // captures below or in any downstream project.
+  await skipFirstWalk(page);
+  await humanPause(page, 2000);
 
-  // Show the payoff, not just the click — end on the People (members)
-  // dashboard, populated by the import, rather than leaving the video on
-  // the get-started page.
-  await page.goto('/people/dashboard');
-  await page.locator('h2').waitFor({ state: 'visible', timeout: 15000 });
-  await settle(page, 600);
+  for (const dashboard of ['/groups/dashboard', '/groups/sundayschool/dashboard', '/event/dashboard', '/finance/']) {
+    await page.goto(dashboard);
+    await expect(page.locator('h2').first()).toBeVisible({ timeout: 15000 });
+    await humanPause(page, 2000);
+  }
 
   await captureScreen(page, testInfo, {
-    name: 'demo-data-import',
-    title: 'Demo Data Import',
+    name: 'setup-demo-dashboards',
+    title: 'From Setup to Demo Dashboards',
     category: 'Setup',
-    purpose: 'Show importing the sample data set and the resulting seeded families',
+    purpose: 'Install ChurchCRM, set the church, import the sample data, and show that data on the module dashboards',
     usedIn: ['website'],
   });
 

@@ -35,7 +35,6 @@
  * refuses to back-fill (§2.9), so there is no API that can make one.
  */
 
-const SETTING_URL = "/admin/api/system/config/sVolunteerVersion";
 const VOLUNTEER_URL = "/api/ministries";
 const MINISTRIES_URL = "/ministries";
 
@@ -80,7 +79,7 @@ function freshAdminLogin() {
     // One retry: under CI load the submit occasionally lands back on the login
     // page although the server logged the login (a lost cookie on the redirect).
     cy.url().then((url) => {
-        if (/\/admin\/$/.test(new URL(url).pathname)) {
+        if (/\/admin\/$|\/session\/begin$/.test(new URL(url).pathname)) {
             cy.get("input[name=User]").clear().type(Cypress.testEnv("admin.username"));
             cy.get("input[name=Password]").clear().type(Cypress.testEnv("admin.password") + "{enter}");
         }
@@ -90,10 +89,6 @@ function freshAdminLogin() {
 
 function adminApi(method, url, body, expectedStatus = 200) {
     return cy.makePrivateAdminAPICall(method, url, body, expectedStatus);
-}
-
-function setVersion(value) {
-    adminApi("POST", SETTING_URL, { value }, 200);
 }
 
 function isoDate(offsetDays) {
@@ -251,7 +246,6 @@ after(() => {
 
 describe("Volunteer v2 ministry page, round three (#9701)", () => {
     before(() => {
-        setVersion("v2");
         cleanupFixtures();
 
         adminApi(
@@ -340,7 +334,6 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
 
     after(() => {
         cleanupFixtures();
-        setVersion("v1");
     });
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -358,7 +351,7 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
             cy.visit(ministryUrl());
             openVolunteersTab();
 
-            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Ticks save as you make them.");
+            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Checkmarks save as you make them.");
             cy.get("#volunteers button").each(($button) => {
                 expect($button.text().trim()).to.not.eq("Save");
             });
@@ -504,7 +497,7 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
 
             cy.wait("@addPool").its("response.statusCode").should("be.oneOf", [200, 201]);
             cy.get("#addVolunteerModal").should("not.be.visible");
-            cy.get("#crm-toasts .toast[data-type='success']").should("contain", "now tick the positions they can serve");
+            cy.get("#crm-toasts .toast[data-type='success']").should("contain", "now check the positions they can serve");
 
             // Force-refreshed, so the new person is a ROW — with no ticks on it.
             cy.get(

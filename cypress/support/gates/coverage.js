@@ -17,9 +17,12 @@ export const COVERAGE = {
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
-    "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/import.php": { rows: ["import-batches"] },
+    "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
+    "src/finance/routes/api/statement-config-api.php": { rows: ["finance-statement-settings"] },
+    "src/finance/routes/statements.php": { rows: ["finance-statement-settings"] },
     "src/api/routes/finance/finance-deposits.php": { rows: ["finance-deposits-api"] },
     "src/api/routes/finance/finance-donation-funds.php": { rows: ["finance-donation-funds-api"] },
     "src/api/routes/finance/finance-fiscalyear.php": { rows: ["finance-fiscalyear-api"] },
@@ -54,13 +57,17 @@ export const COVERAGE = {
     "src/api/routes/people/people-sign-in-email.php": { rows: ["sign-in-email-api"] },
     "src/api/routes/people/people-persons.php": { rows: ["persons-duplicate-emails-api", "persons-self-register-approve-api", "people-emails-api"] },
     "src/api/routes/map.php": { spec: "cypress/e2e/api/private/standard/private.map.geocode-all.spec.js" },
+    "src/api/routes/system/report-presets.php": { spec: "cypress/e2e/ui/reports/report-presets.spec.js" },
     "src/api/routes/cart.php": { rows: ["cart-emails-api"] },
     "src/api/routes/email.php": { rows: ["email-send-api", "email-preview-api", "email-batch-api", "email-batch-send-api"] },
     "src/people/routes/properties.php": { rows: ["people-property-lists"] },
     "src/people/routes/email.php": { rows: ["people-email-page"] },
     "src/people/routes/text.php": { rows: ["people-text-page"] },
     "src/people/routes/sign-in-email.php": { rows: ["sign-in-email-page"] },
-    "src/people/routes/reports.php": { spec: "cypress/e2e/ui/reports/people-reports.staff-access.spec.js" },
+    "src/people/routes/reports.php": {
+        rows: ["status-mismatches-page"],
+        spec: "cypress/e2e/ui/reports/people-reports.staff-access.spec.js",
+    },
     "src/people/routes/labels.php": { spec: "cypress/e2e/ui/people/labels.spec.js" },
 
     "src/event/index.php": { rows: ["event-app"] },
@@ -72,6 +79,7 @@ export const COVERAGE = {
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 
     "src/api/routes/ministries/ministries-assignment.php": { spec: `${VOLUNTEER}.assignment.spec.js` },
     "src/api/routes/ministries/ministries-dashboard.php": { spec: `${VOLUNTEER}.dashboard.spec.js` },
@@ -86,4 +94,5 @@ export const COVERAGE = {
     "src/plugins/index.php": { spec: "cypress/e2e/ui/plugins/plugin-management.spec.js" },
     "src/plugins/core/custom-links/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
     "src/plugins/core/external-backup/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
+    "src/plugins/core/mailchimp/routes/routes.php": { spec: "cypress/e2e/api/private/plugins/mailchimp.email-role.spec.js" },
 };

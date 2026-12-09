@@ -17,7 +17,7 @@
 
 import DOMPurify from "dompurify";
 import { initializeQuillEditor } from "./quill-editor.js";
-import { escapeHtml } from "./utils/escape-html";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 const t = (key) => (window.i18next ? window.i18next.t(key) : key);
 
@@ -183,7 +183,7 @@ function renderTitleFieldInline(event) {
   return `
     <div class="mb-3">
       <label class="form-label" for="event-title-input">${t("Event Title")}<span class="text-danger ms-1">*</span></label>
-      <input id="event-title-input" name="Title" value="${escapeHtml(event.Title || "")}"
+      <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}" class="form-control" required>
       <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
     </div>`;
@@ -193,7 +193,7 @@ function renderTitleFieldInHeader(event) {
   return `
     <div class="w-100 me-3 pt-1">
       <label class="form-label text-muted small mb-1" for="event-title-input">${t("Event Title")}</label>
-      <input id="event-title-input" name="Title" value="${escapeHtml(event.Title || "")}"
+      <input id="event-title-input" name="Title" value="${escapeAttribute(event.Title || "")}"
         placeholder="${t("e.g. Sunday Service")}"
         class="form-control form-control-lg fw-bold border-0 border-bottom rounded-0 px-0 shadow-none">
       <div class="invalid-feedback" id="titleFeedback"><i class="fas fa-exclamation-circle me-1"></i>${t("This field is required")}</div>
@@ -208,7 +208,7 @@ function renderTitleFieldInHeader(event) {
  * filters by the caller's explicit grants — so no `?manageable=1` filter is needed and the
  * options are exactly the values `POST /api/events` will accept from this caller.
  *
- * Any failure (rollout flag off, no coordinator rights, endpoint unavailable) simply leaves
+ * Any failure (no coordinator rights, endpoint unavailable) simply leaves
  * the field hidden. The control is an optional extra on an existing form: a broken fetch must
  * not stop somebody editing an event.
  */
@@ -277,7 +277,7 @@ function renderAdvancedSection(event, groups) {
       <div class="col-sm-6 col-md-4 mb-2">
         <label class="form-label" for="attCount_${idx}">${escapeHtml(c.name)}</label>
         <input type="number" id="attCount_${idx}" class="form-control attendance-count"
-               data-count-id="${c.id}" data-count-name="${escapeHtml(c.name)}"
+               data-count-id="${c.id}" data-count-name="${escapeAttribute(c.name)}"
                min="0" value="${Number(c.count) || 0}">
       </div>`,
     ).join("");
@@ -324,7 +324,7 @@ function renderAdvancedSection(event, groups) {
           <div class="mb-3">
             <label class="form-label" for="linkedGroupSelect">${t("Linked Group")}</label>
             <select id="linkedGroupSelect" class="form-select">
-              <option value="0">${t("No group")}</option>
+              <option value="0">${t("No Group")}</option>
               ${groupOptions}
             </select>
             <small class="form-text text-secondary">${t("Ties this event to a class or ministry roster — used by the Kiosk check-in flow.")}</small>
@@ -334,7 +334,7 @@ function renderAdvancedSection(event, groups) {
             Volunteer v2 (#9713): the owning volunteer ministry. Rendered hidden and filled in
             asynchronously by loadVolunteerMinistries() below — the options are the ministries
             THIS caller may administer, which only the server knows. Stays hidden when the
-            Volunteer v2 rollout flag is off, when the caller coordinates nothing, or when no
+            caller coordinates nothing, or when no
             ministry exists yet, so nobody sees an empty control they cannot use.
           -->
           <div class="mb-3 d-none" id="eventMinistryField">

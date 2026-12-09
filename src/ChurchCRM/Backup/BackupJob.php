@@ -4,6 +4,7 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
@@ -19,11 +20,20 @@ class BackupJob extends JobBase
     private string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
+    public bool $ExceedsUploadLimit = false;
+
+    private string $tempDir;
 
     public function __construct(string $BaseName, string $BackupType)
     {
         $this->BackupType = $BackupType;
-        $this->BackupFileBaseName = sys_get_temp_dir() . '/' . $BaseName;
+        // Private per-job temp directory (0700) with random name
+        $this->tempDir = sys_get_temp_dir() . '/churchcrm_backup_' . bin2hex(random_bytes(8));
+        if (!mkdir($this->tempDir, 0700, true) && !is_dir($this->tempDir)) {
+            throw new Exception('Failed to create private temp directory for backup');
+        }
+        $this->BackupFileBaseName = $this->tempDir . '/' . $BaseName;
+        $_SESSION['backup_job_temp_dir'] = $this->tempDir;
         LoggerUtils::getAppLogger()->debug(
             "Backup job created; ready to execute: Type: '" .
                 $this->BackupType .
@@ -126,35 +136,40 @@ class BackupJob extends JobBase
         return $ImageFile->isFile() && !$isExtraneousFile;
     }
 
-    private function createFullArchive(): void
+    // Entries keep their Images/ path, so a linked file or folder restores where the app reads it.
+    private function addImages(PharData $phar): void
     {
         $imagesAddedToArchive = [];
         $directoriesAddedToArchive = [];
-        $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.tar');
-        $phar = new PharData($this->BackupFile->getPathname());
-        LoggerUtils::getAppLogger()->debug('Archive opened at: ' . $this->BackupFile->getPathname());
-
-        $SqlFile = new \SplFileInfo(sys_get_temp_dir() . '/ChurchCRM-Database.sql');
-        $this->captureSQLFile($SqlFile);
-        $phar->addFile($SqlFile, 'ChurchCRM-Database.sql');
-        LoggerUtils::getAppLogger()->debug('Database added to archive');
         $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
         foreach ($imageFiles as $imageFile) {
+            $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
             if ($imageFile->isDir()) {
                 // Add directories to preserve structure, even if empty
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
-                if ($localName != 'Images' && $imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
+                if ($imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
                     $phar->addEmptyDir($localName);
                     $directoriesAddedToArchive[] = $localName;
                 }
             } elseif ($this->shouldBackupImageFile($imageFile)) {
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
                 $phar->addFile($imageFile->getRealPath(), $localName);
-                $imagesAddedToArchive[] = $imageFile->getRealPath();
+                $imagesAddedToArchive[] = $localName;
             }
         }
         LoggerUtils::getAppLogger()->debug('Directories added to archive: ' . join(';', $directoriesAddedToArchive));
         LoggerUtils::getAppLogger()->debug('Images files added to archive: ' . join(';', $imagesAddedToArchive));
+    }
+
+    private function createFullArchive(): void
+    {
+        $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.tar');
+        $phar = new PharData($this->BackupFile->getPathname());
+        LoggerUtils::getAppLogger()->debug('Archive opened at: ' . $this->BackupFile->getPathname());
+
+        $SqlFile = new \SplFileInfo($this->tempDir . '/ChurchCRM-Database.sql');
+        $this->captureSQLFile($SqlFile);
+        $phar->addFile($SqlFile, 'ChurchCRM-Database.sql');
+        LoggerUtils::getAppLogger()->debug('Database added to archive');
+        $this->addImages($phar);
         LoggerUtils::getAppLogger()->debug('Finished creating archive.  Beginning to compress');
         $phar->compress(\Phar::GZ);
         LoggerUtils::getAppLogger()->debug('Archive compressed; should now be a .gz file');
@@ -169,13 +184,14 @@ class BackupJob extends JobBase
 
     private function createGZSql(): void
     {
-        $SqlFile = new \SplFileInfo(sys_get_temp_dir() . '/ChurchCRM-Database.sql');
+        $SqlFile = new \SplFileInfo($this->tempDir . '/ChurchCRM-Database.sql');
         $this->captureSQLFile($SqlFile);
         $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.sql.gz');
-        $gzf = gzopen($this->BackupFile->getPathname(), 'w6');
-        gzwrite($gzf, file_get_contents($SqlFile->getPathname()));
-        gzclose($gzf);
-        unlink($SqlFile->getPathname());
+        try {
+            GzipFile::compress($SqlFile->getPathname(), $this->BackupFile->getPathname());
+        } finally {
+            unlink($SqlFile->getPathname());
+        }
     }
 
     public function execute(): bool
@@ -198,6 +214,11 @@ class BackupJob extends JobBase
             LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time (' . ini_get('max_execution_time') . ').  Consider increasing this time to avoid a failure');
         }
         $this->BackupDownloadFileName = $this->BackupFile->getFilename();
+        $this->ExceedsUploadLimit = filesize($this->BackupFile->getPathname()) > SystemService::getMaxUploadFileSize(false);
+        if (!isset($_SESSION['backup_job_files']) || !is_array($_SESSION['backup_job_files'])) {
+            $_SESSION['backup_job_files'] = [];
+        }
+        $_SESSION['backup_job_files'][] = $this->BackupDownloadFileName;
 
         return true;
     }

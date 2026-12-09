@@ -12,6 +12,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugins\MailChimp\MailChimpPlugin;
+use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -37,14 +38,14 @@ $app->get('/mailchimp/dashboard', function (Request $request, Response $response
     
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('MailChimp Dashboard'),
+        'sPageTitle' => gettext('Mailchimp Dashboard'),
         'isMailChimpActive' => $mailchimpPlugin->isActive(),
         'mailChimpLists' => $mailchimpPlugin->getLists(),
         'accountInfo' => $mailchimpPlugin->getAccountInfo(),
     ];
 
     return $renderer->render($response, 'dashboard.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // ============================================================================
 // MVC List Detail Routes
@@ -55,7 +56,7 @@ $app->get('/mailchimp/list/{listId}/unsubscribed', function (Request $request, R
     $list = $mailchimpPlugin->getList($args['listId']);
     
     if ($list === null) {
-        throw new HttpNotFoundException($request, gettext('Invalid List id') . ': ' . $args['listId']);
+        throw new HttpNotFoundException($request, gettext('Invalid list ID') . ': ' . $args['listId']);
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -66,14 +67,14 @@ $app->get('/mailchimp/list/{listId}/unsubscribed', function (Request $request, R
     ];
 
     return $renderer->render($response, 'list-unsubscribed.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // People in MailChimp list but not in CRM
 $app->get('/mailchimp/list/{listId}/missing', function (Request $request, Response $response, array $args) use ($mailchimpPlugin): Response {
     $list = $mailchimpPlugin->getList($args['listId']);
     
     if ($list === null) {
-        throw new HttpNotFoundException($request, gettext('Invalid List id') . ': ' . $args['listId']);
+        throw new HttpNotFoundException($request, gettext('Invalid list ID') . ': ' . $args['listId']);
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -84,7 +85,7 @@ $app->get('/mailchimp/list/{listId}/missing', function (Request $request, Respon
     ];
 
     return $renderer->render($response, 'list-missing.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // ============================================================================
 // API Routes - All JSON endpoints are under /mailchimp/api/
@@ -259,4 +260,4 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
 
         return SlimUtils::renderJSON($response, $emailToLists);
     });
-});
+})->add(EmailRoleAuthMiddleware::class);

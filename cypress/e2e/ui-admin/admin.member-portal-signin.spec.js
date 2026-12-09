@@ -239,6 +239,26 @@ describe("Admin → Member Portal → Sign-in", () => {
         cy.get("#bMemberSignIn").should("not.be.checked");
     });
 
+    it("saves where the home page opens, and offers it only while member sign-in is on", () => {
+        cy.makePrivateAdminAPICall("POST", SETTINGS_URL, { bMemberSignIn: true, sWebRootLanding: "chooser" }, 200);
+        openSignInTab();
+        cy.get("#sWebRootLanding").should("not.be.disabled").and("have.value", "chooser");
+        cy.get("#sWebRootLanding option").then((options) => {
+            expect([...options].map((option) => option.value)).to.deep.eq(["chooser", "portal", "staff"]);
+        });
+        cy.get("#sWebRootLanding").select("portal");
+        expectSave("sWebRootLanding", "portal");
+        cy.reload();
+        cy.get("#sWebRootLanding").should("have.value", "portal");
+
+        cy.get("#bMemberSignIn").click();
+        answerConfirm("accept");
+        expectSave("bMemberSignIn", false);
+        cy.get("#sWebRootLanding").should("be.disabled").and("have.value", "portal");
+        cy.reload();
+        cy.get("#sWebRootLanding").should("be.disabled");
+    });
+
     it("switches member sign-in back off when the server refuses it", () => {
         openSignInTab();
         cy.request({ method: "POST", url: "/admin/api/system/config/bEnabledEmail", body: { value: "0" } });
@@ -260,7 +280,7 @@ describe("Admin → Member Portal → Sign-in", () => {
 
     it("lets an administrator disable and enable a person's sign-in from the person page", () => {
         cy.freshAdminFormLogin();
-        cy.visit(`/people/view/${PERSON_ID}`);
+        cy.visit(`/people/view/${PERSON_ID}#portal-signin-card`);
         cy.get("#portal-signin-card").should("be.visible");
         cy.get("#portal-signin-disabled").should("not.exist");
 
@@ -283,7 +303,7 @@ describe("Admin → Member Portal → Sign-in", () => {
     it("shows staff with Edit Records the card without its controls", () => {
         cy.makePrivateAdminAPICall("POST", `/admin/api/person/${PERSON_ID}/sign-in/disable`, { reason: "Edit Records view" }, 200);
         cy.setupNoFinanceSession();
-        cy.visit(`/people/view/${PERSON_ID}`);
+        cy.visit(`/people/view/${PERSON_ID}#portal-signin-card`);
         cy.get("#portal-signin-disabled").should("contain.text", "Sign-in is disabled");
         cy.get("#portal-signin-disabled-reason").should("not.exist");
         cy.get("#portal-signin-disable").should("not.exist");

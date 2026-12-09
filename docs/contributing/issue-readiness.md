@@ -3,7 +3,7 @@
 > **TL;DR / BLUF**
 > Maintainers make work ready; contributors report the problem. Before coding, check existing work, agree on the outcome and acceptance checks, resolve blocking design/security decisions, and claim the issue visibly. Split by independently reviewable user outcomes when that reduces risk. Humans own decisions and approval; agents execute.
 
-**Use this page for issue readiness and decomposition.** For merge requirements, follow the [PR review gates](./pr-review.md). See [How to Contribute](../../CONTRIBUTING.md) for onboarding.
+**Use this page for issue readiness and decomposition.** For how work moves from report to release — and what approved, ready, and scheduled each mean — see the [feature lifecycle](./feature-lifecycle.md). For merge requirements, follow the [PR review gates](./pr-review.md). See [How to Contribute](../../CONTRIBUTING.md) for onboarding.
 
 ## The fast path
 
@@ -32,6 +32,11 @@ Two checks make "bounded" concrete:
 
 - **One task.** The issue is a single outcome that lands in one PR. If the body needs three or more distinct tasks, it is not one issue — split it first (native sub-issues when the parts are independent) and apply the label to the split issues, not the bundle.
 - **Spec'd enough to start cold.** The body states the current behavior, the wanted behavior, and a starting path (where the work lives). A one-line feature wish is not a good first issue until a maintainer writes it up.
+
+`good first issue` sits inside a wider label, `help wanted`. Help wanted is the umbrella: it marks agreed work the project wants outside help on, where some experience helps and a maintainer will shepherd the pull request. A good first issue is the newcomer end of that umbrella, bounded and spec'd to start cold, and it carries both labels.
+
+- An issue with `help wanted` alone is open to any contributor with the experience the task needs; claim it the normal way.
+- An epic can carry `help wanted` too. One contributor may claim the whole epic and work its child issues in order; until then, the children stay claimable one by one.
 
 ## Review for church value and simple UX
 

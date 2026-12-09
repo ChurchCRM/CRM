@@ -1,0 +1,305 @@
+<?php
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\FinanceImportReceipt;
+use ChurchCRM\model\ChurchCRM\FinanceImportReceiptQuery;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
+use InvalidArgumentException;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
+use Throwable;
+use UnexpectedValueException;
+
+final class FinanceImportService
+{
+    public function families(): array
+    {
+        return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope', 'ExternalId', 'DateDeactivated'])->find()->getData();
+    }
+
+    public function matchFamilies(array $records, array $families): array
+    {
+        $byExternalId = $byEnvelope = $byName = [];
+        foreach ($families as $family) {
+            $externalId = (string) $family['ExternalId'];
+            if ($externalId !== '') {
+                $byExternalId[$externalId][] = $family['Id'];
+            }
+            if ($family['Envelope'] > 0) {
+                $byEnvelope[$family['Envelope']][] = $family['Id'];
+            }
+            if ($family['Name'] !== '') {
+                $byName[$family['Name']][] = $family['Id'];
+            }
+        }
+
+        $matches = [];
+        foreach ($records as $number => $record) {
+            $value = $record['family'];
+            $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
+            $found = array_filter([
+                'externalId' => $byExternalId[$value] ?? [],
+                'envelope' => $byEnvelope[$envelope] ?? [],
+                'name' => $byName[$value] ?? [],
+            ]);
+            $via = array_key_first($found);
+            $id = $via !== null && count($found[$via]) === 1 ? (int) $found[$via][0] : null;
+            $overlaps = [];
+            if ($id !== null && $via === 'externalId') {
+                foreach (['envelope', 'name'] as $other) {
+                    $others = array_values(array_diff($found[$other] ?? [], [$id]));
+                    if ($others !== []) {
+                        $overlaps[$other] = $others;
+                    }
+                }
+            }
+            $matches[$number] = ['id' => $id, 'via' => $id === null ? null : $via, 'overlaps' => $overlaps];
+        }
+
+        return $matches;
+    }
+
+    public function resolveFamilies(array $matches, array $supplied, array $families): array
+    {
+        $familyIds = array_fill_keys(array_column($families, 'Id'), true);
+        $resolved = [];
+        foreach ($matches as $number => ['id' => $match, 'overlaps' => $overlaps]) {
+            $selection = $match === null || $overlaps !== [] ? ($supplied[$number] ?? $match ?? '') : $match;
+            if ($selection === 'skip') {
+                $resolved[$number] = null;
+                continue;
+            }
+            $id = filter_var($selection, FILTER_VALIDATE_INT);
+            if ($id === false || !isset($familyIds[$id])) {
+                throw new InvalidArgumentException(sprintf(gettext('Choose an existing family or skip CSV record %d.'), $number));
+            }
+            $resolved[$number] = $id;
+        }
+
+        return $resolved;
+    }
+
+    public function sourceFunds(array $records, array $matches): array
+    {
+        $values = array_values(array_unique(array_column(array_intersect_key($records, array_filter($matches)), 'fund')));
+        sort($values, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $values;
+    }
+
+    public function mapFunds(array $sources, array $choices, array $names): array
+    {
+        $funds = DonationFundQuery::create()->select(['Id', 'Name'])->find();
+        $existing = array_column($funds->getData(), 'Name', 'Id');
+        $mapped = [];
+        foreach ($sources as $index => $source) {
+            $selection = $choices[$index] ?? '';
+            if ($selection === 'create') {
+                $name = InputUtils::sanitizeText(is_string($names[$index] ?? null) ? $names[$index] : '');
+                if ($name === '' || mb_strlen($name) > 30) {
+                    throw new InvalidArgumentException(gettext('Enter a name of 1 to 30 characters for each new fund.'));
+                }
+                if (DonationFundQuery::create()->filterByName($name)->exists()) {
+                    throw new InvalidArgumentException(sprintf(gettext('Choose the existing fund named %s.'), $name));
+                }
+                $mapped[$source] = ['id' => null, 'name' => $name];
+                continue;
+            }
+            $id = filter_var($selection, FILTER_VALIDATE_INT);
+            if ($id === false || !isset($existing[$id])) {
+                throw new InvalidArgumentException(gettext('Choose an existing fund or create one for each source value.'));
+            }
+            $mapped[$source] = ['id' => $id, 'name' => $existing[$id]];
+        }
+
+        return $mapped;
+    }
+
+    public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null): array
+    {
+        $familyIds = array_values(array_unique(array_filter($matches)));
+        $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
+        $seen = [];
+        if ($familyIds !== [] && $fundIds !== []) {
+            $query = PledgeQuery::create()
+                ->filterByFamId($familyIds)
+                ->filterByFundId($fundIds)
+                ->filterByDate(array_values(array_unique(array_column($records, 'date'))));
+            if ($connection !== null) {
+                $query->lockForUpdate();
+            }
+            foreach ($query->select(['PledgeOrPayment', 'FamId', 'Date', 'Amount', 'FundId'])->find($connection) as $existing) {
+                $key = self::duplicateKey($existing['PledgeOrPayment'], (int) $existing['FamId'], (string) $existing['Date'], (int) round((float) $existing['Amount'] * 100), 'id:' . $existing['FundId']);
+                $seen[$key] = true;
+            }
+        }
+
+        $overrideRows = array_fill_keys($overrides, true);
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
+        foreach ($records as $number => $record) {
+            $familyId = $matches[$number];
+            if ($familyId === null) {
+                $result['unmatched']++;
+                $result['skipped'][$number] = 'unmatched';
+                continue;
+            }
+            $result['matched']++;
+            $fund = $funds[$record['fund']];
+            $fundKey = $fund['id'] === null ? 'new:' . mb_strtolower($fund['name']) : 'id:' . $fund['id'];
+            $key = self::duplicateKey($record['type'], $familyId, $record['date'], $record['cents'], $fundKey);
+            if (isset($seen[$key])) {
+                $result['duplicates'][] = $number;
+                if (!isset($overrideRows[$number])) {
+                    $result['skipped'][$number] = 'duplicate';
+                    continue;
+                }
+            }
+            $seen[$key] = true;
+            $result['included'][] = $number;
+            $result['imported']++;
+            $year = substr($record['date'], 0, 4);
+            self::addTotal($result['byFund'][$record['type']][$fundKey], $fund['name'], $record['cents']);
+            self::addTotal($result['byYear'][$record['type']][$year], $year, $record['cents']);
+        }
+
+        return $result;
+    }
+
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, string $filename): array
+    {
+        AuthService::requireUserGroupMembership('bAdmin');
+        AuthService::requireUserGroupMembership('bFinance');
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $connection = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $familyIds = array_values(array_unique(array_filter($matches)));
+            if ($familyIds !== [] && FamilyQuery::create()->filterById($familyIds)->orderById()->lockForUpdate()->select(['Id'])->find($connection)->count() !== count($familyIds)) {
+                throw new InvalidArgumentException(gettext('A matched family was removed. Match the families again before importing.'));
+            }
+
+            $existing = $this->receipt($id, $userId, $connection);
+            if ($existing !== null) {
+                $connection->commit();
+
+                return $existing;
+            }
+
+            $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
+            if ($fundIds !== [] && DonationFundQuery::create()->filterById($fundIds)->orderById()->lockForUpdate()->select(['Id'])->find($connection)->count() !== count($fundIds)) {
+                throw new InvalidArgumentException(gettext('A selected fund was removed. Map the funds again before importing.'));
+            }
+            $result = $this->preview($records, $matches, $funds, $overrides, $connection);
+            $fundService = new DonationFundService();
+            $financialService = new FinancialService();
+            $batchId = ImportBatchService::start($filename, $connection);
+            $created = [];
+            foreach ($result['included'] as $number) {
+                $record = $records[$number];
+                $fund = $funds[$record['fund']];
+                $nameKey = mb_strtolower($fund['name']);
+                try {
+                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '', batchId: $batchId)->getId());
+                    $financialService->recordPledgeOrPayment((object) [
+                        'type' => $record['type'],
+                        'FamilyID' => $matches[$number],
+                        'Date' => $record['date'],
+                        'FYID' => FiscalYearUtils::getFiscalYearIdForDate($record['date']),
+                        'DepositID' => null,
+                        'iMethod' => $record['method'],
+                        'iCheckNo' => $record['check'],
+                        'schedule' => $record['schedule'],
+                        'firstInstallment' => $record['date'],
+                        'lastInstallment' => $record['end'],
+                        'FundSplit' => [(object) [
+                            'FundID' => $fundId,
+                            'Amount' => $record['cents'] / 100,
+                            'NonDeductible' => $record['deductible'] ? 0 : $record['cents'] / 100,
+                            'Comment' => $record['note'],
+                        ]],
+                    ], historical: true, batchId: $batchId);
+                } catch (InvalidArgumentException | UnexpectedValueException $error) {
+                    throw new InvalidArgumentException(sprintf(gettext('CSV record %1$d: %2$s'), $number, $error->getMessage()), previous: $error);
+                } catch (Throwable $error) {
+                    LoggerUtils::getAppLogger()->error('Finance import row failed', ['record' => $number, 'exception' => $error::class]);
+                    throw new InvalidArgumentException(sprintf(gettext('CSV record %d could not be saved. Check its fund and payment details.'), $number), previous: $error);
+                }
+            }
+            unset($result['included'], $result['duplicates']);
+            $result['fundsCreated'] = count($created);
+            $this->saveReceipt($id, $userId, $result, $connection);
+            ImportBatchService::finish($batchId, $connection);
+            $connection->commit();
+
+            return $result;
+        } catch (Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    public function recordRefusal(array $preview, string $reason): string
+    {
+        $id = bin2hex(random_bytes(16));
+        $userId = AuthenticationManager::getCurrentUser()->getId();
+        $skipped = $preview['skipped'] + array_fill_keys($preview['included'], 'refused');
+        ksort($skipped);
+        $this->saveReceipt($id, $userId, [
+            'matched' => $preview['matched'],
+            'unmatched' => $preview['unmatched'],
+            'imported' => 0,
+            'fundsCreated' => 0,
+            'skipped' => $skipped,
+            'byFund' => [],
+            'byYear' => [],
+            'refusal' => $reason,
+        ]);
+
+        return $id;
+    }
+
+    public function receipt(string $id, int $userId, ?ConnectionInterface $connection = null): ?array
+    {
+        $receipt = FinanceImportReceiptQuery::create()->filterById($id)->filterByUserId($userId)->findOne($connection);
+
+        return $receipt === null ? null : json_decode($receipt->getSummary(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function recentReceipts(int $userId): iterable
+    {
+        return FinanceImportReceiptQuery::create()->filterByUserId($userId)
+            ->orderByCreatedAt('desc')->orderById('desc')->limit(20)->find();
+    }
+
+    private function saveReceipt(string $id, int $userId, array $summary, ?ConnectionInterface $connection = null): void
+    {
+        (new FinanceImportReceipt())
+            ->setId($id)
+            ->setUserId($userId)
+            ->setCreatedAt(new \DateTimeImmutable())
+            ->setSummary(json_encode($summary, JSON_THROW_ON_ERROR))
+            ->save($connection);
+    }
+
+    private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string
+    {
+        return implode('|', [$type, $familyId, $date, $cents, $fund]);
+    }
+
+    private static function addTotal(?array &$total, string $label, int $cents): void
+    {
+        $total ??= ['label' => $label, 'count' => 0, 'cents' => 0];
+        $total['count']++;
+        $total['cents'] += $cents;
+    }
+}

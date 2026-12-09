@@ -1,5 +1,7 @@
 <?php
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -21,13 +23,13 @@ $roleDescriptions = [
 
 $roleDescription = isset($roleDescriptions[$missingRole])
     ? $roleDescriptions[$missingRole]
-    : gettext('Required permission');
+    : gettext('Required Permission');
 
 // Prepare variables for shared error partial
 $code = 403;
 $title = gettext('Permission Required');
 $message = gettext('The page you tried to visit requires special permissions that your account does not currently have.');
-$returnUrl = SystemURLs::getRootPath() . '/v2/dashboard';
+$returnUrl = DashboardLandingService::urlFor(AuthenticationManager::getCurrentUser());
 $returnText = gettext('Go to Dashboard');
 
 // Add role callout as extra HTML when a role is present

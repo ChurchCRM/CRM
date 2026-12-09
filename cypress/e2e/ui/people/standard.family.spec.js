@@ -130,7 +130,7 @@ describe("Standard Family", () => {
 describe("Family Wedding Date Edit Workflow", () => {
     // The legacy FamilyEditor and the family profile are the heaviest page
     // loads in this file; on a loaded runner their load event can exceed
-    // the project's 30s pageLoadTimeout (nightly run 44298284457). The
+    // the project's 30s pageLoadTimeout (full CI run 44298284457). The
     // timeout also orphaned the family this suite creates — its id is only
     // tracked after the landing completes — which tripped the row-count
     // guard at the end of the file. Give this suite's navigations more
@@ -179,7 +179,7 @@ describe("Family Wedding Date Edit Workflow", () => {
         cy.contains("Family Profile");
         cy.get("i.fa-ring").should("be.visible");
         cy.contains(`${weddingMonth}/${weddingDay}/${weddingYear}`).should("be.visible");
-        cy.get("li").contains(`${weddingMonth}/${weddingDay}/${weddingYear}`).find("i.fa-ring").should("be.visible");
+        cy.get("#family-profile-header").contains(`${weddingMonth}/${weddingDay}/${weddingYear}`).find("i.fa-ring").should("be.visible");
     });
 });
 

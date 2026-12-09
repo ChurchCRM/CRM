@@ -4,16 +4,20 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Map\FamilyCustomMasterTableMap;
 use ChurchCRM\model\ChurchCRM\Map\FamilyCustomTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonCustomMasterTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonCustomTableMap;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
+use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
 /**
- * Orders and removes person and family custom field definitions.
+ * Defines, orders and removes person and family custom fields.
  *
  * A definition is a `person_custom_master` / `family_custom_master` row keyed by its value
  * column name (`c1`, `c2`, ...). Its values live in that column of `person_custom` /
@@ -24,7 +28,12 @@ class CustomFieldDefinitionService
 {
     public const DIRECTIONS = ['up', 'down'];
 
+    private const GROUP_MEMBER_TYPE_ID = 9;
+
     private const CUSTOM_LIST_TYPE_ID = 12;
+
+    // List ids 0-9 are reserved for the built-in lists.
+    private const LAST_RESERVED_LIST_ID = 9;
 
     /**
      * @param string $recordType 'person' or 'family'
@@ -39,7 +48,178 @@ class CustomFieldDefinitionService
     }
 
     /**
+     * Adds a person custom field and its value column. A custom drop-down field also gets a
+     * new list with one example option. An unknown type adds nothing.
+     *
+     * @return string|null why the name was refused
+     */
+    public function addPersonField(string $name, int $typeId, int $fieldSecurity): ?string
+    {
+        $name = InputUtils::sanitizeText($name);
+        if ($name === '') {
+            return gettext('You must enter a name');
+        }
+        if (!isset(CustomFieldService::COLUMN_TYPES[$typeId])) {
+            return null;
+        }
+        if (PersonCustomMasterQuery::create()->filterByName($name)->count() > 0) {
+            return gettext('That field name already exists.');
+        }
+
+        $customFieldService = new CustomFieldService();
+        ['column' => $column, 'order' => $order] = $customFieldService->getNextFieldColumn(PersonCustomTableMap::TABLE_NAME);
+        $customFieldService->addFieldColumn(PersonCustomTableMap::TABLE_NAME, $column, $typeId);
+
+        (new PersonCustomMaster())
+            ->setOrder($order)
+            ->setId($column)
+            ->setName($name)
+            ->setSpecial($typeId === self::CUSTOM_LIST_TYPE_ID ? $this->createOptionList() : null)
+            ->setFieldSecurity($fieldSecurity)
+            ->setTypeId($typeId)
+            ->save();
+
+        return null;
+    }
+
+    /**
+     * Saves the name, security option and group of the submitted person custom fields.
+     * Nothing is saved when any of them is refused.
+     *
+     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
+     *
+     * @return array<string, array{name?: string, special?: string}> errors keyed by field id
+     */
+    public function savePersonFields(array $submitted): array
+    {
+        $changes = [];
+        $errors = [];
+        foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            $id = $field->getId();
+            if (!isset($submitted[$id])) {
+                continue;
+            }
+            $values = $submitted[$id];
+            if ((int) $field->getTypeId() !== self::GROUP_MEMBER_TYPE_ID) {
+                unset($values['special']);
+            }
+            $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($values['name'] === '') {
+                $errors[$id]['name'] = gettext('You must enter a name');
+            }
+            if (($values['special'] ?? null) === 0) {
+                $errors[$id]['special'] = gettext('You must select a group.');
+            }
+            $changes[] = [$field, $values];
+        }
+
+        if ($errors !== []) {
+            return $errors;
+        }
+
+        foreach ($changes as [$field, $values]) {
+            $field->setName($values['name'])->setFieldSecurity($values['fieldSecurity']);
+            if (isset($values['special'])) {
+                $field->setSpecial($values['special']);
+            }
+            $field->save();
+        }
+
+        return [];
+    }
+
+/**
+     * Adds a family custom field and its value column. A custom drop-down field also gets a
+     * new list with one example option. An unknown type adds nothing.
+     *
+     * @return string|null why the name was refused
+     */
+    public function addFamilyField(string $name, int $typeId, int $fieldSecurity): ?string
+    {
+        $name = InputUtils::sanitizeText($name);
+        if ($name === '') {
+            return gettext('You must enter a name');
+        }
+        if (!isset(CustomFieldService::COLUMN_TYPES[$typeId])) {
+            return null;
+        }
+        if (FamilyCustomMasterQuery::create()->filterByName($name)->count() > 0) {
+            return gettext('That field name already exists.');
+        }
+
+        $customFieldService = new CustomFieldService();
+        ['column' => $column, 'order' => $order] = $customFieldService->getNextFieldColumn(FamilyCustomTableMap::TABLE_NAME);
+        $customFieldService->addFieldColumn(FamilyCustomTableMap::TABLE_NAME, $column, $typeId);
+
+        (new FamilyCustomMaster())
+            ->setOrder($order)
+            ->setField($column)
+            ->setName($name)
+            ->setCustomSpecial($typeId === self::CUSTOM_LIST_TYPE_ID ? $this->createOptionList() : null)
+            ->setFieldSecurity($fieldSecurity)
+            ->setTypeId($typeId)
+            ->save();
+
+        return null;
+    }
+
+    /**
+     * Saves the name, security option and group of the submitted family custom fields.
+     * Nothing is saved when any of them is refused.
+     *
+     * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
+     *
+     * @return array<string, array{name?: string, special?: string}> errors keyed by field id
+     */
+    public function saveFamilyFields(array $submitted): array
+    {
+        $changes = [];
+        $errors = [];
+        foreach (FamilyCustomMasterQuery::create()->orderByOrder()->find() as $field) {
+            $id = (string) $field->getPrimaryKey();
+            if (!isset($submitted[$id])) {
+                continue;
+            }
+            $values = $submitted[$id];
+            if ((int) $field->getTypeId() !== self::GROUP_MEMBER_TYPE_ID) {
+                unset($values['special']);
+            }
+            $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($values['name'] === '') {
+                $errors[$id]['name'] = gettext('You must enter a name');
+            }
+            if (($values['special'] ?? null) === 0) {
+                $errors[$id]['special'] = gettext('You must select a group.');
+            }
+            $changes[] = [$field, $values];
+        }
+
+        if ($errors !== []) {
+            return $errors;
+        }
+
+        foreach ($changes as [$field, $values]) {
+            $field->setName($values['name'])->setFieldSecurity($values['fieldSecurity']);
+            if (isset($values['special'])) {
+                $field->setCustomSpecial($values['special']);
+            }
+            $field->save();
+        }
+
+        return [];
+    }
+
+    /**
      * Swaps a field with the one directly above ('up') or below ('down') it.
+     *
+     * The definition row is re-read under a write lock inside the transaction:
+     * the object passed in may have been fetched before a concurrent move
+     * changed its order, and the neighbour lookup must use the current order,
+     * not the stale in-memory one. Propel's instance pool would hand the
+     * locked re-read back as the object already in memory without hydrating
+     * it, so the definition is dropped from the pool first. Locking both
+     * rows serializes concurrent moves on the same pair, so two swaps cannot
+     * interleave and duplicate an order (#11602).
      *
      * @return bool false when no field sits in that direction
      */
@@ -49,23 +229,46 @@ class CustomFieldDefinitionService
             throw new \InvalidArgumentException('Direction must be "up" or "down"');
         }
 
-        $order = (int) $definition->getOrder();
-        $neighbourOrder = $direction === 'up' ? $order - 1 : $order + 1;
-        $neighbour = $this->createQuery($definition)->filterByOrder($neighbourOrder)->findOne();
-        if ($neighbour === null) {
-            return false;
-        }
-
         $connection = Propel::getWriteConnection($this->valuesTableMap($definition)::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            // Drop the definition from Propel's instance pool first: without
+            // this, the locked re-read below returns the pooled object as-is
+            // and getOrder() still reports the order from before the lock.
+            $this->definitionTableMap($definition)::removeInstanceFromPool($definition);
+            $current = $this->createQuery($definition)
+                ->filterByPrimaryKey($definition->getPrimaryKey())
+                ->lockForUpdate()
+                ->findOne($connection);
+            if ($current === null) {
+                $connection->rollBack();
+
+                return false;
+            }
+
+            $order = (int) $current->getOrder();
+            $neighbourOrder = $direction === 'up' ? $order - 1 : $order + 1;
+            $neighbour = $this->createQuery($definition)
+                ->filterByOrder($neighbourOrder)
+                ->lockForUpdate()
+                ->findOne($connection);
+            if ($neighbour === null) {
+                $connection->rollBack();
+
+                return false;
+            }
+
             $neighbour->setOrder($order)->save($connection);
-            $definition->setOrder($neighbourOrder)->save($connection);
+            $current->setOrder($neighbourOrder)->save($connection);
             $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();
             throw $e;
         }
+
+        // Keep the object the caller holds in step with the row just moved,
+        // as the previous implementation did by saving through it.
+        $definition->setOrder($neighbourOrder);
 
         return true;
     }
@@ -91,10 +294,19 @@ class CustomFieldDefinitionService
         $tableMap = $this->valuesTableMap($definition);
         $connection = Propel::getWriteConnection($tableMap::DATABASE_NAME);
         // `DROP ... IF EXISTS` for a column is MariaDB-only syntax: MySQL rejects it
-        // with a 1064 syntax error (nightly run 44435504066, both MySQL regression
-        // jobs; the MariaDB jobs passed). Check information_schema first, then issue
+        // with a 1064 syntax error. Check information_schema first, then issue
         // a plain DROP COLUMN, which both servers accept. The table name is a class
         // constant and $column is validated against /^c\d+$/ above.
+        $tableExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $tableMap::TABLE_NAME . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($tableExists === 0) {
+            // A missing value table is a failure, not an already-dropped column:
+            // throwing here leaves the definition in place (the DROP-first ordering
+            // above), instead of silently deleting a definition whose values were
+            // never dropped. A missing column on an existing table stays a no-op.
+            throw new \RuntimeException('Custom field value table does not exist: ' . $tableMap::TABLE_NAME);
+        }
         $columnExists = (int) $connection->query(
             "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $tableMap::TABLE_NAME . "' AND COLUMN_NAME = '" . $column . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
         )->fetchColumn();
@@ -114,11 +326,34 @@ class CustomFieldDefinitionService
         }
     }
 
+    private function createOptionList(): int
+    {
+        $lastList = ListOptionQuery::create()->orderById(Criteria::DESC)->findOne();
+        $listId = max((int) ($lastList?->getId() ?? 0), self::LAST_RESERVED_LIST_ID) + 1;
+
+        (new ListOption())
+            ->setId($listId)
+            ->setOptionId(1)
+            ->setOptionSequence(1)
+            ->setOptionName(gettext('Default Option'))
+            ->save();
+
+        return $listId;
+    }
+
     private function createQuery(PersonCustomMaster|FamilyCustomMaster $definition): PersonCustomMasterQuery|FamilyCustomMasterQuery
     {
         return $definition instanceof PersonCustomMaster
             ? PersonCustomMasterQuery::create()
             : FamilyCustomMasterQuery::create();
+    }
+
+    /**
+     * @return class-string<PersonCustomMasterTableMap|FamilyCustomMasterTableMap>
+     */
+    private function definitionTableMap(PersonCustomMaster|FamilyCustomMaster $definition): string
+    {
+        return $definition instanceof PersonCustomMaster ? PersonCustomMasterTableMap::class : FamilyCustomMasterTableMap::class;
     }
 
     /**

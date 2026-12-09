@@ -5,8 +5,8 @@ namespace ChurchCRM\model\ChurchCRM;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Portal\Auth\PortalMemberUser;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -43,8 +43,8 @@ class User extends BaseUser
      *
      * STATIC on purpose: the logged-in User object is serialized into the PHP
      * session, and an instance property would be serialized with it — so an
-     * answer computed while the rollout flag was still 'v1' would follow the
-     * session until the next login. A static is never serialized and lives for
+     * answer computed before an administrator changed the login's permissions would
+     * follow the session until the next login. A static is never serialized and lives for
      * exactly one request (#9706, found in review).
      *
      * @var array<int, bool>
@@ -81,122 +81,64 @@ class User extends BaseUser
         return $this->getPerson()->getFullName();
     }
 
-    // ── Consolidated Permission Checks ─────────────────────────────
-    //
-    // Every permission method follows the same contract:
-    //   1. Admin users ALWAYS return true (admin bypasses everything).
-    //   2. Non-admins need the specific per-user flag (from user_usr
-    //      column or userconfig_ucfg row) AND, for module-gated
-    //      permissions, the system-wide feature flag to be enabled.
-    //
-    // The naming convention is `isXxxEnabled()` for all permissions,
-    // regardless of which storage layer backs the raw flag.
-    //
-    // ── Two-tier storage architecture ───────────────────────────────
-    //
-    // Permissions are stored in two places:
-    //
-    //   TIER 1 — user_usr boolean columns (fast, indexed, ORM-generated getters):
-    //     usr_Admin, usr_AddRecords, usr_EditRecords,
-    //     usr_DeleteRecords, usr_ManageGroups,
-    //     usr_Finance, usr_ManageFundraisers, usr_Notes.
-    //     These are the "core" record permissions accessible via isXxx() getters
-    //     (e.g. isAddRecords(), isFinance()) or the corresponding isXxxEnabled()
-    //     helper that applies the administrator bypass.
-    //
-    //   TIER 2 — userconfig_ucfg rows (per-user config table, name/value pairs):
-    //     bAddEvent    → isAddEventEnabled() / canManageEvents()
-    //     bEmailMailto → isEmailEnabled()
-    //     These are read via isEnabledSecurity('bXxx') which scans the user's
-    //     UserConfig collection. They appear in the UserEditor under the
-    //     Permissions card (AddEvent) or the User Config table (bEmailMailto).
-    //
+    public function isAdmin(): bool
+    {
+        return $this->can('system.admin');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isAddRecords();
+        return $this->can('people.create');
     }
 
     public function isEditRecordsEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isEditRecords();
+        return $this->can('people.update');
     }
 
     public function isDeleteRecordsEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isDeleteRecords();
+        return $this->can('people.delete');
     }
 
     public function isManageGroupsEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isManageGroups();
+        return $this->can('groups.manage');
     }
 
     public function isNotesEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isNotes();
+        return $this->can('notes.read');
     }
-
-    // -- Module-gated permissions (backed by userconfig_ucfg) --
-    //    These require a system-wide feature flag to be ON for all users,
-    //    regardless of role or admin status. The flag gates access; permissions gate specific features.
 
     public function isFinanceEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return SystemConfig::getBooleanValue('bEnabledFinance') && ($this->isAdmin() || $this->isFinance());
+        return $this->can('finance.deposits.manage');
     }
 
     public function isManageFundraisersEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return SystemConfig::getBooleanValue('bEnabledFundraiser') && ($this->isAdmin() || $this->isManageFundraisers());
+        return $this->can('fundraisers.manage');
     }
 
     public function isAddEventEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isEnabledSecurity('bAddEvent');
+        return $this->can('events.create');
     }
 
     public function isEmailEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return $this->isAdmin() || $this->isEnabledSecurity('bEmailMailto');
+        return $this->can('email.mailto');
     }
-
-    // -- Module view/manage permissions (combine feature flag + per-user) --
 
     public function canViewEvents(): bool
     {
-        return $this->isAdmin() || self::isEventsEnabled();
+        return $this->can('events.read');
     }
 
     public function canManageEvents(): bool
     {
-        return $this->isAdmin() || (self::isEventsEnabled() && $this->isEnabledSecurity('bAddEvent'));
+        return $this->isAddEventEnabled();
     }
 
     /**
@@ -232,66 +174,14 @@ class User extends BaseUser
         return SystemConfig::getBooleanValue('bEnabledEvents');
     }
 
-    /**
-     * The Volunteer Management rollout state (#9704): 'v1', 'v2' or 'both'.
-     *
-     * Pure system check — no per-user permission gate, mirroring
-     * isEventsEnabled(). Anything not in the choice list degrades to 'v1',
-     * so a hand-edited or half-migrated config_cfg row can never expose V2.
-     */
-    public static function getVolunteerVersion(): string
-    {
-        $version = SystemConfig::getValue('sVolunteerVersion');
-
-        return in_array($version, ['v1', 'v2', 'both'], true) ? $version : 'v1';
-    }
-
-    /**
-     * Whether the V2 Volunteer Management experience is active ('v2' or 'both').
-     */
-    public static function isVolunteerV2Enabled(): bool
-    {
-        return in_array(self::getVolunteerVersion(), ['v2', 'both'], true);
-    }
-
-    /**
-     * Whether the legacy V1 Volunteer Opportunities experience is active ('v1' or 'both').
-     */
-    public static function isVolunteerV1Enabled(): bool
-    {
-        return in_array(self::getVolunteerVersion(), ['v1', 'both'], true);
-    }
-
     public function isManageMinistriesEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return self::isVolunteerV2Enabled() && ($this->isAdmin() || $this->isManageMinistries());
+        return $this->can('ministries.manage');
     }
 
-    /**
-     * Manage My Ministries (2026-09-18, product owner) — the permission an administrator
-     * gives a ministry coordinator.
-     *
-     * It opens the admin shell's coordinator area — the Ministries heading, the Ministry
-     * Dashboard and the ministry pages — for the ministries the login holds a scope for,
-     * and for nothing else. Which ministries is still `volunteer_scope_vscp`'s answer:
-     * this flag decides whether the area opens at all, the scope rows decide what is in
-     * it. A global manager (Manage Ministries) and an administrator hold it implicitly.
-     *
-     * Before this flag existed a scope row alone opened the area, so the only way to
-     * give a coordinator a login that reached their ministry was the global tier — which
-     * let them create, deactivate and delete every ministry in the church. That is the
-     * defect this permission exists to close.
-     */
     public function isManageMyMinistriesEnabled(): bool
     {
-        if ($this instanceof PortalMemberUser) {
-            return false;
-        }
-        return self::isVolunteerV2Enabled()
-            && ($this->isAdmin() || $this->isManageMinistries() || $this->isManageMyMinistries());
+        return $this->can('ministries.access');
     }
 
     public function isVolunteerCoordinatorEnabled(): bool
@@ -319,10 +209,6 @@ class User extends BaseUser
             return self::$volunteerTeamLeaderMemo[$key];
         }
 
-        if (!self::isVolunteerV2Enabled()) {
-            return self::$volunteerTeamLeaderMemo[$key] = false;
-        }
-
         return self::$volunteerTeamLeaderMemo[$key] =
             (new VolunteerAuthorizationService())->getOwnTeamScopeIds($this) !== [];
     }
@@ -340,7 +226,7 @@ class User extends BaseUser
      */
     public function canReadFamily(int $familyId = 0): bool
     {
-        return true; // read is a default capability for all authenticated users
+        return $this->can('directory.read');
     }
 
     /**
@@ -356,7 +242,7 @@ class User extends BaseUser
      */
     public function canReadPerson(int $personId): bool
     {
-        return true; // read is a default capability for all authenticated users
+        return $this->can('directory.read');
     }
 
     /**
@@ -369,7 +255,7 @@ class User extends BaseUser
 
     /**
      * Returns true if the current user may read non-private notes on the given object.
-     * Requires the Notes role (or Admin via isNotesEnabled()).
+     * Requires the notes read permission.
      *
      * $personId / $familyId are reserved for future row-level security (e.g.
      * pastoral-confidentiality flags). Pass them at every call site so that
@@ -404,14 +290,14 @@ class User extends BaseUser
 
     /**
      * Returns true if the current user may create a note on the given family.
-     * Notes=1 or Admin currently grants cross-family write (intentional, see #9036/#9003).
+     * The notes create permission grants cross-family write.
      * Parameter is reserved as the ABAC hook for future per-family privacy holds.
      *
      * @param int|null $familyId Reserved for future ABAC use
      */
     public function canWriteNoteOnFamily(?int $familyId = null): bool
     {
-        return $this->isNotesEnabled();
+        return $this->can('notes.create');
     }
 
     /**
@@ -514,8 +400,6 @@ class User extends BaseUser
         return (bool) preg_match('/^[a-f0-9]{32}$/', $hash);
     }
 
-    // isAddEvent() is kept as an alias for isAddEventEnabled() since it's
-    // called by isEnabledSecurity('bAddEvent') checks elsewhere in the codebase
     public function isAddEvent(): bool
     {
         return $this->isAddEventEnabled();
@@ -660,47 +544,12 @@ class User extends BaseUser
 
     public function isEnabledSecurity($securityConfigName): bool
     {
-        if ($this->isAdmin()) {
-            return true;
-        } elseif ($securityConfigName == 'bAdmin') {
-            return false;
-        }
+        return (new AuthorizationService())->canUseSecuritySetting($this, (string) $securityConfigName);
+    }
 
-        if ($securityConfigName == 'bAll') {
-            return true;
-        }
-
-        if ($securityConfigName == 'bAddRecords' && $this->isAddRecordsEnabled()) {
-            return true;
-        }
-
-        if ($securityConfigName == 'bEditRecords' && $this->isEditRecordsEnabled()) {
-            return true;
-        }
-
-        if ($securityConfigName == 'bDeleteRecords' && $this->isDeleteRecordsEnabled()) {
-            return true;
-        }
-
-        if ($securityConfigName == 'bManageGroups' && $this->isManageGroupsEnabled()) {
-            return true;
-        }
-
-        if ($securityConfigName == 'bFinance' && $this->isFinanceEnabled()) {
-            return true;
-        }
-
-        if ($securityConfigName == 'bNotes' && $this->isNotesEnabled()) {
-            return true;
-        }
-
-        foreach ($this->getUserConfigs() as $userConfig) {
-            if ($userConfig->getName() == $securityConfigName) {
-                return $userConfig->getPermission() == 'TRUE';
-            }
-        }
-
-        return false;
+    private function can(string $permission): bool
+    {
+        return (new AuthorizationService())->can($this, $permission);
     }
 
     public function getUserConfigString($userConfigName)

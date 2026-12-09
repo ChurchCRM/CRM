@@ -9,6 +9,7 @@ import "fullcalendar/themes/forma/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
+import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
 window.moveEventModal = {
@@ -149,7 +150,7 @@ function deleteCalendar() {
 
 /**
  * Volunteer v2 D25: the church calendar's "Ministries that may add events". The server sends
- * the ministries only when the rollout is on and this user may change the grants, so an empty
+ * the ministries only when this user may change the grants, so an empty
  * list means the field is not shown at all.
  */
 function grantMinistries() {
@@ -650,8 +651,12 @@ function initializeCalendar() {
     return new Date(`${get("year")}-${get("month")}-${get("day")}T${hh}:${get("minute")}:${get("second")}`);
   })();
 
-  window.CRM.fullcalendar = new Calendar(document.getElementById("calendar"), {
+  const grid = document.getElementById("calendar");
+  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs);
+  window.CRM.fullcalendar = new Calendar(grid, {
+    ...printSettings.callbacks,
     plugins: [formaTheme],
+    ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,
@@ -709,8 +714,10 @@ function initializeCalendar() {
     },
     loading: (isLoading) => {
       window.CRM.isCalendarLoading = isLoading;
+      printSettings.callbacks.loading(isLoading);
     },
   });
+  printSettings.attach(window.CRM.fullcalendar);
 
   // FullCalendar v7 removed the windowResize option. Replicate the debounced
   // resize behavior with a native event listener. Clean up the old handler
@@ -786,7 +793,7 @@ function getCalendarFilterElement(calendar, type) {
 
   const publicBadge = calendar.AccessToken
     ? '<span class="badge bg-azure-lt ms-1" title="' +
-      i18next.t("Public calendar") +
+      i18next.t("Public Calendar") +
       '"><i class="fa-solid fa-globe fa-xs"></i></span>'
     : "";
 
@@ -1114,6 +1121,28 @@ function initializeNewCalendarButton() {
   }
 }
 
+/** The print view opens on the month and the calendars the user is looking at. */
+function initializePrintLink() {
+  const link = document.getElementById("calendarPrintLink");
+  if (!link) return;
+  link.addEventListener("click", () => {
+    const calendar = window.CRM.fullcalendar;
+    const { view } = calendar;
+    const shown = view.type === "dayGridMonth" || view.type === "listMonth" ? view.currentStart : calendar.getDate();
+    const url = new URL(link.href);
+    url.searchParams.set("month", calendar.formatIso(shown, true).slice(0, 7));
+    const boxes = Array.from(document.querySelectorAll(".calendarSelectionBox"));
+    if (boxes.length > 0) {
+      const selected = boxes.filter((box) => box.checked);
+      url.searchParams.set(
+        "calendars",
+        selected.map((box) => GetCalendarSourceId(box.dataset.calendartype, box.dataset.calendarid)).join(","),
+      );
+    }
+    link.href = url.toString();
+  });
+}
+
 function displayAccessTokenAPITest() {
   if (
     window.CRM.calendarJSArgs.countCalendarAccessTokens > 0 &&
@@ -1130,19 +1159,9 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeNewCalendarButton();
     registerCalendarSelectionEvents();
     displayAccessTokenAPITest();
+    initializePrintLink();
 
     await applyFcLocale(window.CRM.fullcalendar);
     window.CRM.fullcalendar.render();
   });
-
-  // Initialize the system settings panel for admins (config provided inline by view)
-  if (window.CRM.calendarSettingsPanel && window.CRM.settingsPanel) {
-    const cfg = window.CRM.calendarSettingsPanel;
-    window.CRM.settingsPanel.init({
-      ...cfg,
-      onSave: () => {
-        setTimeout(() => window.location.reload(), 1500);
-      },
-    });
-  }
 });

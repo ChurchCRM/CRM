@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Volunteer\Service\VolunteerCalendarService;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -18,9 +19,10 @@ $app->get('/calendars', function (Request $request, Response $response) {
 
     $headerButtons = [
         ['label' => gettext('Calendars'), 'icon' => 'fa-layer-group', 'offcanvas' => '#calendarSidebar', 'adminOnly' => false],
+        ['label' => gettext('Print'), 'icon' => 'fa-print', 'id' => 'calendarPrintLink', 'url' => '/event/calendars/print', 'adminOnly' => false],
     ];
     if ($isAdmin) {
-        $headerButtons[] = ['label' => gettext('Calendar Settings'), 'icon' => 'fa-sliders', 'collapse' => '#calendarSettings', 'adminOnly' => true];
+        $headerButtons[] = ['label' => gettext('Calendar Settings'), 'icon' => 'fa-sliders', 'url' => '/admin/settings#publicCalendarSettings', 'adminOnly' => true];
         $headerButtons[] = ['label' => gettext('Holiday Settings'), 'icon' => 'fa-calendar-days', 'url' => '/plugins/management/holidays', 'adminOnly' => true];
     }
 
@@ -30,6 +32,8 @@ $app->get('/calendars', function (Request $request, Response $response) {
         'countCalendarAccessTokens'  => CalendarQuery::create()->filterByAccessToken(null, Criteria::NOT_EQUAL)->count(),
         'bEnableExternalCalendarAPI' => SystemConfig::getBooleanValue('bEnableExternalCalendarAPI'),
         'sTimeZone'                  => SystemConfig::getValue('sTimeZone'),
+        'strictMonth'                => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
+        'strictPrint'                => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
     ];
 
     return $renderer->render($response, 'calendar.php', [
@@ -40,8 +44,45 @@ $app->get('/calendars', function (Request $request, Response $response) {
             [gettext('Calendar')],
         ]),
         'sPageHeaderButtons'   => PageHeader::buttons($headerButtons),
-        'sSettingsCollapseId'  => $isAdmin ? 'calendarSettings' : '',
         'isAdmin'              => $isAdmin,
         'calendarJSArgs'       => $calendarJSArgs,
+    ]);
+});
+
+// GET /event/calendars/print?month=YYYY-MM&calendars=user-1,system-0 — one month on a clean sheet.
+// Without `calendars` the sheet carries every calendar the user can see.
+$app->get('/calendars/print', function (Request $request, Response $response) {
+    $query = $request->getQueryParams();
+
+    $firstDay = DateTimeUtils::parseIsoDate(($query['month'] ?? '') . '-01')
+        ?: DateTimeUtils::getToday()->format('Y-m-01');
+    $month = new DateTimeImmutable($firstDay);
+
+    $calendars = null;
+    if (isset($query['calendars']) && is_string($query['calendars'])) {
+        $calendars = array_values(preg_grep('/^(user|system)-\d+$/', explode(',', $query['calendars'])));
+    }
+
+    $monthUrl = static function (string $modifier) use ($month, $calendars): string {
+        $params = ['month' => $month->modify($modifier)->format('Y-m')];
+        if ($calendars !== null) {
+            $params['calendars'] = implode(',', $calendars);
+        }
+
+        return SystemURLs::getRootPath() . '/event/calendars/print?' . http_build_query($params);
+    };
+
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+    return $renderer->render($response, 'calendar-print.php', [
+        'sPageTitle'       => gettext('Calendar'),
+        'previousMonthUrl' => $monthUrl('-1 month'),
+        'nextMonthUrl'     => $monthUrl('+1 month'),
+        'printArgs'        => [
+            'month'     => $month->format('Y-m'),
+            'calendars' => $calendars,
+            'timeZone'  => DateTimeUtils::getConfiguredTimezone()->getName(),
+            'strict'    => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
+        ],
     ]);
 });

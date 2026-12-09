@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -48,7 +49,7 @@ function listFamilies(Request $request, Response $response, array $args): Respon
 
     $familyActiveStatus = 'active';
     if (!empty($queryParams['mode'])) {
-        $modeVal = strtolower(InputUtils::legacyFilterInput($queryParams['mode']));
+        $modeVal = strtolower(InputUtils::sanitizeText($queryParams['mode']));
         if ($modeVal === 'inactive') {
             $familyActiveStatus = 'inactive';
         } elseif ($modeVal === 'all') {
@@ -58,24 +59,24 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         }
     }
     if (isset($queryParams['familyActiveStatus'])) {
-        $familyActiveStatus = strtolower(InputUtils::legacyFilterInput($queryParams['familyActiveStatus']));
+        $familyActiveStatus = strtolower(InputUtils::sanitizeText($queryParams['familyActiveStatus']));
     } elseif (isset($queryParams['active'])) {
         $familyActiveStatus = ($queryParams['active'] === '0' || $queryParams['active'] === 'false') ? 'inactive' : 'active';
     }
 
     $filterCity = '';
     if (!empty($queryParams['City'])) {
-        $filterCity = InputUtils::legacyFilterInput($queryParams['City']);
+        $filterCity = InputUtils::sanitizeText($queryParams['City']);
     }
 
     $filterState = '';
     if (!empty($queryParams['State'])) {
-        $filterState = InputUtils::legacyFilterInput($queryParams['State']);
+        $filterState = InputUtils::sanitizeText($queryParams['State']);
     }
 
     $filterGeocoded = '';
     if (!empty($queryParams['geocoded'])) {
-        $filterGeocoded = InputUtils::legacyFilterInput($queryParams['geocoded']);
+        $filterGeocoded = InputUtils::sanitizeText($queryParams['geocoded']);
     }
 
     $familiesQuery = FamilyQuery::create()->orderByName();
@@ -91,12 +92,12 @@ function listFamilies(Request $request, Response $response, array $args): Respon
     }
 
     if ($filterCity !== '') {
-        $familiesQuery->filterByCity('%' . $filterCity . '%', Criteria::LIKE);
+        $familiesQuery->filterByCity('%' . str_replace('\\', '\\\\', $filterCity) . '%', Criteria::LIKE);
         $sMode = $sMode . ' - ' . $filterCity;
     }
 
     if ($filterState !== '') {
-        $familiesQuery->filterByState('%' . $filterState . '%', Criteria::LIKE);
+        $familiesQuery->filterByState('%' . str_replace('\\', '\\\\', $filterState) . '%', Criteria::LIKE);
         $sMode = $sMode . ' - ' . $filterState;
     }
 
@@ -107,6 +108,7 @@ function listFamilies(Request $request, Response $response, array $args): Respon
     }
 
     $families = $familiesQuery->find();
+    Family::loadPhotoGuids($families);
     $pageArgs = [
         'sMode' => $sMode,
         'sRootPath' => SystemURLs::getRootPath(),
@@ -241,6 +243,11 @@ function viewFamily(Request $request, Response $response, array $args): Response
         $maxTaxYears = SystemConfig::getIntValue('iMaxTaxYears');
         $pageArgs['taxYears'] = $finService->getFamilyPaymentYears($familyId, $maxTaxYears > 0 ? $maxTaxYears : 0);
     }
+
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+    $pageArgs['sGlobalMessage'] = $sGlobalMessage ?? '';
+    $pageArgs['sGlobalMessageClass'] = $sGlobalMessageClass ?? 'success';
 
     return $renderer->render($response, 'family-view.php', $pageArgs);
 }

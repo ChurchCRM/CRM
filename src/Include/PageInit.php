@@ -4,9 +4,9 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
-use ChurchCRM\Utils\FunctionsUtils;
 use ChurchCRM\Utils\RedirectUtils;
 
 $personService = new PersonService();
@@ -15,6 +15,11 @@ $systemService = new SystemService();
 // Basic security checks:
 if (empty($bSuppressSessionTests)) {  // This is used for the login page only.
     AuthenticationManager::ensureAuthentication();
+
+    // Legacy pages get the same gate ChurchInfoRequiredMiddleware gives the MVC apps.
+    if (AuthenticationManager::getCurrentUser()->isAdmin() && InstallSetupService::needsChurchSetup()) {
+        RedirectUtils::redirect('admin/setup');
+    }
 
     // Boot plugins early so hook listeners are registered before any ORM saves.
     // Legacy pages process form submissions before including Header.php, so without
@@ -68,13 +73,9 @@ if (isset($_POST['BulkAddToCart'])) {
     $aItemsToProcess = explode(',', $_POST['BulkAddToCart']);
 
     if (isset($_POST['AndToCartSubmit'])) {
-        if (isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = array_intersect($_SESSION['aPeopleCart'], $aItemsToProcess);
-        }
+        Cart::intersectArrayWithPeopleCart($aItemsToProcess);
     } elseif (isset($_POST['NotToCartSubmit'])) {
-        if (isset($_SESSION['aPeopleCart'])) {
-            $_SESSION['aPeopleCart'] = array_diff($_SESSION['aPeopleCart'], $aItemsToProcess);
-        }
+        Cart::removePersonArray($aItemsToProcess);
     } else {
         for ($iCount = 0; $iCount < count($aItemsToProcess); $iCount++) {
             Cart::addPerson(str_replace(',', '', $aItemsToProcess[$iCount]));
@@ -82,25 +83,4 @@ if (isset($_POST['BulkAddToCart'])) {
         $sGlobalMessage = sprintf(ngettext('%d Person added to the Cart.', '%d People added to the Cart.', $iCount), $iCount);
         $sGlobalMessageClass = 'success';
     }
-}
-
-//
-// Global function shim — delegates to FunctionsUtils::runQuery().
-// Legacy pages call RunQuery() directly; actual implementation lives in the Utils class.
-// Call sites can be updated over time to use FunctionsUtils::runQuery() directly.
-//
-function RunQuery(string $sSQL, bool $bStopOnError = true)
-{
-    return FunctionsUtils::runQuery($sSQL, $bStopOnError);
-}
-
-//
-// Global function shim for parameterized prepared statements.
-// Use in place of RunQuery() when user-supplied values must be bound as parameters
-// rather than string-concatenated into the SQL. Returns a mysqli_result for SELECTs
-// and true for write queries, preserving compatibility with mysqli_fetch_array().
-//
-function RunPreparedQuery(string $sSQL, string $types = '', array $params = [], bool $bStopOnError = true)
-{
-    return FunctionsUtils::runPreparedQuery($sSQL, $types, $params, $bStopOnError);
 }

@@ -28,6 +28,8 @@
     <div class="portal-signin-welcome">
         <h1 class="portal-signin-title">{{ gettext('Register your family') }}</h1>
         <p class="portal-signin-lead">{{ gettext("We're so glad you're here! It takes about three minutes.") }}</p>
+        {% include 'partials/back-to-session.html.twig' %}
+        {% include 'partials/church-contact.html.twig' %}
     </div>
 
     <section class="portal-card portal-register-done" id="registration-success" hidden>
@@ -81,7 +83,7 @@
 
                         <div class="portal-field">
                             <label class="portal-field-label" for="familyAddress1">{{ gettext('Address') }} <span class="portal-required" aria-hidden="true">*</span></label>
-                            <input class="portal-input" id="familyAddress1" name="familyAddress1" type="text" autocomplete="address-line1" placeholder="{{ gettext('Street address') }}" required>
+                            <input class="portal-input" id="familyAddress1" name="familyAddress1" type="text" autocomplete="address-line1" placeholder="{{ gettext('Street Address') }}" required>
                             <p class="portal-field-error" role="alert"></p>
                         </div>
 
@@ -98,7 +100,7 @@
                                 </div>
                             </div>
                             <div class="portal-field">
-                                <label class="portal-field-label" for="familyZip">{{ gettext('Zip Code') }} <span class="portal-required" aria-hidden="true">*</span></label>
+                                <label class="portal-field-label" for="familyZip">{{ gettext('ZIP Code') }} <span class="portal-required" aria-hidden="true">*</span></label>
                                 <input class="portal-input" id="familyZip" name="familyZip" type="text" autocomplete="postal-code" value="{{ defaults.zip }}" required>
                                 <p class="portal-field-error" role="alert"></p>
                             </div>
@@ -297,6 +299,6 @@
 {% endblock %}
 
 {% block scripts_extra %}
-<script src="{{ asset('/skin/js/DropdownManager.js') }}"></script>
+<script src="{{ asset('/skin/v2/dropdown-manager.min.js') }}"></script>
 <script src="{{ asset('/skin/js/FamilyRegister.js') }}"></script>
 {% endblock %}

@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 /**
- * Fails when a V1 permission answer changes.
+ * Compares RBAC predicates with the recorded V1 answers.
  */
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Map\RoleTableMap;
+use ChurchCRM\model\ChurchCRM\Map\UserRoleTableMap;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerScopeTableMap;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
@@ -54,23 +56,67 @@ const OTHER_PERSON_ID = 1;
 $snapshotPath = __DIR__ . '/fixtures/v1-permission-answers.json';
 $actual = recordFixtures();
 
-if (getenv('UPDATE_PARITY_SNAPSHOT') === '1') {
-    $directory = dirname($snapshotPath);
-    if (!is_dir($directory)) {
-        mkdir($directory, 0775, true);
-    }
-    file_put_contents(
-        $snapshotPath,
-        json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n",
-    );
-}
-
 Assert::true(is_file($snapshotPath), 'Committed snapshot is missing: ' . $snapshotPath);
 $expected = json_decode((string) file_get_contents($snapshotPath), true, 512, JSON_THROW_ON_ERROR);
+$rbacDenials = [
+    'portal' => [
+        'canReadFamily', 'canReadPerson', 'canViewEvents', 'canManageEvents', 'canWriteEvents',
+    ],
+    'module-off-events' => [
+        'isAddEventEnabled', 'isAddEvent', 'canViewEvents', 'canManageEvents', 'canWriteEvents',
+    ],
+];
+$rbacSecurityDenials = [
+    'portal' => ['bAll', 'bAddEvent', 'bEmailMailto'],
+    'module-off-events' => ['bAddEvent'],
+    'module-off-finance' => ['bFinance'],
+];
 Assert::same(array_column($expected, 'name'), array_column($actual, 'name'), 'fixture names');
 foreach ($actual as $index => $fixture) {
-    Assert::same(normalize($expected[$index]), normalize($fixture), $fixture['name']);
+    $name = $fixture['name'];
+    $baseline = $expected[$index];
+    foreach ($rbacDenials[$name] ?? [] as $predicate) {
+        Assert::true($baseline['answers'][$predicate], $name . ' V1 ' . $predicate);
+        $baseline['answers'][$predicate] = false;
+    }
+    foreach ($rbacSecurityDenials[$name] ?? [] as $setting) {
+        Assert::true($baseline['answers']['isEnabledSecurity'][$setting], $name . ' V1 ' . $setting);
+        $baseline['answers']['isEnabledSecurity'][$setting] = false;
+    }
+    Assert::same(normalize($baseline), normalize($fixture), $name);
 }
+
+applyModules(['bEnabledFinance' => true]);
+$connection = Propel::getConnection('default');
+$connection->exec("CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)");
+$connection->exec("INSERT INTO version_ver VALUES (1, '7.8.8')");
+$connection->exec("CREATE TABLE role_rol (rol_ID INTEGER, rol_Key TEXT, rol_Kind TEXT)");
+$connection->exec("INSERT INTO role_rol VALUES (1, 'administrator', 'builtin'), (2, 'people.edit', 'builtin')");
+$connection->exec("CREATE TABLE user_role_uro (uro_usr_ID INTEGER, uro_rol_ID INTEGER)");
+$connection->exec("INSERT INTO user_role_uro VALUES (100, 1), (101, 1), (101, 2)");
+
+$coreAdmin = (new User())->setPersonId(100)->setAdmin(true)->setIsOwner(false)->setFinance(true);
+$coreAdmin->setNew(false);
+Assert::true($coreAdmin->isAdmin());
+Assert::false($coreAdmin->isFinanceEnabled());
+Assert::false($coreAdmin->isEnabledSecurity('bFinance'));
+Assert::false($coreAdmin->isEditRecordsEnabled());
+
+$editor = (new User())->setPersonId(101)->setIsOwner(false);
+$editor->setNew(false);
+Assert::true($editor->isAdmin());
+Assert::true($editor->isEditRecordsEnabled());
+Assert::true($editor->isEnabledSecurity('bEditRecords'));
+Assert::false($editor->isAddRecordsEnabled());
+
+$owner = (new User())->setPersonId(102)->setIsOwner(true);
+Assert::true($owner->isAdmin());
+Assert::true($owner->isFinanceEnabled());
+Assert::true($owner->isEnabledSecurity('bPluginExample'));
+Assert::false(PortalMemberUser::forPerson(103)->setIsOwner(true)->isEnabledSecurity('bPluginExample'));
+applyModules(['bEnabledFinance' => false]);
+Assert::false($owner->isFinanceEnabled());
+Assert::false($owner->isEnabledSecurity('bFinance'));
 
 /**
  * @param array<mixed> $value
@@ -95,11 +141,10 @@ function recordFixtures(): array
 {
     prepareScopeStore();
 
-    $on = static fn (bool $finance = true, bool $fundraiser = true, bool $events = true, string $volunteer = 'v2'): array => [
+    $on = static fn (bool $finance = true, bool $fundraiser = true, bool $events = true): array => [
         'bEnabledFinance' => $finance,
         'bEnabledFundraiser' => $fundraiser,
         'bEnabledEvents' => $events,
-        'sVolunteerVersion' => $volunteer,
         'bPortalShowVolunteer' => false,
     ];
 
@@ -124,7 +169,6 @@ function recordFixtures(): array
     $specs[] = spec('module-off-finance', true, [], $on(finance: false));
     $specs[] = spec('module-off-fundraiser', true, [], $on(fundraiser: false));
     $specs[] = spec('module-off-events', true, [], $on(events: false));
-    $specs[] = spec('module-off-volunteer-v1', true, [], $on(volunteer: 'v1'));
 
     $recorded = [];
     foreach ($specs as $index => $spec) {
@@ -210,8 +254,6 @@ function record(array $spec, int $personId): array
         'canManageEvents' => $user->canManageEvents(),
         'canWriteEvents' => $user->canWriteEvents(),
         'isEventsEnabled' => User::isEventsEnabled(),
-        'isVolunteerV1Enabled' => User::isVolunteerV1Enabled(),
-        'isVolunteerV2Enabled' => User::isVolunteerV2Enabled(),
         'isVolunteerCoordinatorEnabled' => $user->isVolunteerCoordinatorEnabled(),
         'isVolunteerTeamLeaderEnabled' => $user->isVolunteerTeamLeaderEnabled(),
         'canReadFamily' => $user->canReadFamily(OTHER_PERSON_ID),
@@ -277,7 +319,7 @@ function prepareScopeStore(): void
     $container->setConnectionManager($manager);
     $container->setDefaultDatasource('default');
     $container->initDatabaseMaps([
-        'default' => [VolunteerScopeTableMap::class],
+        'default' => [RoleTableMap::class, UserRoleTableMap::class, VolunteerScopeTableMap::class],
     ]);
 
     Propel::getConnection('default')->exec(

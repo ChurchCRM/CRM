@@ -5,6 +5,8 @@ use ChurchCRM\dto\SystemURLs;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
+<?php require __DIR__ . '/partials/backup-download-form.php'; ?>
+
 <!-- Danger banner -->
 <div class="alert alert-danger" role="alert">
     <div class="d-flex">
@@ -44,14 +46,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <label class="form-label"><?= gettext('Backup Type') ?></label>
                     <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column gap-2">
                         <label class="form-selectgroup-item flex-fill">
-                            <input type="radio" name="archiveType" value="2" class="form-selectgroup-input" checked>
+                            <input type="radio" name="archiveType" value="0" class="form-selectgroup-input" checked>
                             <div class="form-selectgroup-label d-flex align-items-center p-3">
                                 <div class="me-3">
                                     <span class="form-selectgroup-check"></span>
                                 </div>
                                 <div>
                                     <strong><?= gettext('SQL Only') ?></strong>
-                                    <div class="text-secondary"><?= gettext('Database dump only (.sql)') ?></div>
+                                    <div class="text-secondary"><?= gettext('Database Only') ?> (.sql.gz)</div>
                                 </div>
                             </div>
                         </label>
@@ -181,7 +183,9 @@ $(document).ready(function () {
 
         $("#downloadBackup").on("click", function () {
             var filename = $(this).data("filename");
-            window.location = window.CRM.root + "/admin/api/database/download/" + filename;
+            var downloadForm = document.getElementById("backup-download-form");
+            downloadForm.action = window.CRM.root + "/admin/api/database/download/" + encodeURIComponent(filename);
+            downloadForm.submit();
             $(this).prop("disabled", true).removeClass("btn-success").addClass("btn-secondary");
             $("#backupCompleteMessage").text(i18next.t("Backup downloaded."));
         });

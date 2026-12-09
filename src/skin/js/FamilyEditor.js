@@ -71,33 +71,33 @@ $(document).ready(function () {
       rowCount++;
 
       // Build role options
-      let roleOptions = '<option value="0">' + window.CRM.i18n.selectRole + "</option>";
+      let roleOptions = '<option value="0">-</option>';
       window.CRM.familyRoles.forEach(function (role) {
-        roleOptions += '<option value="' + role.id + '">' + role.name + "</option>";
+        roleOptions += '<option value="' + role.id + '">' + window.CRM.escapeHtml(role.name) + "</option>";
       });
 
       // Build month options
-      let monthOptions = '<option value="0">' + window.CRM.i18n.unknown + "</option>";
+      let monthOptions = '<option value="0">-</option>';
       for (let m = 1; m <= 12; m++) {
         let monthVal = m < 10 ? "0" + m : m;
         monthOptions += '<option value="' + monthVal + '">' + window.CRM.i18n.months[m - 1] + "</option>";
       }
 
       // Build day options
-      let dayOptions = '<option value="0">' + window.CRM.i18n.unknown + "</option>";
+      let dayOptions = '<option value="0">-</option>';
       for (let d = 1; d <= 31; d++) {
         let dayVal = d < 10 ? "0" + d : d;
         dayOptions += '<option value="' + dayVal + '">' + d + "</option>";
       }
 
       // Build classification options
-      let classOptions = '<option value="0">' + window.CRM.i18n.unassigned + "</option>";
+      let classOptions = '<option value="0">-</option>';
       classOptions += '<option value="" disabled>-----------------------</option>';
       window.CRM.classifications.forEach(function (cls) {
-        classOptions += '<option value="' + cls.id + '">' + cls.name + "</option>";
+        classOptions += '<option value="' + cls.id + '">' + window.CRM.escapeHtml(cls.name) + "</option>";
       });
 
-      let gradeOptions = '<option value="">' + window.CRM.i18n.unassigned + "</option>";
+      let gradeOptions = '<option value="">-</option>';
       (window.CRM.grades || []).forEach(function (grade) {
         gradeOptions += '<option value="' + Number(grade.id) + '">' + window.CRM.escapeHtml(grade.name) + "</option>";
       });
@@ -113,7 +113,7 @@ $(document).ready(function () {
                     <td><input name="Suffix${rowCount}" type="text" value="" class="form-control form-control-sm family-suffix-input"></td>
                     <td>
                         <select name="Gender${rowCount}" class="form-control form-control-sm">
-                            <option value="0">${window.CRM.i18n.selectGender}</option>
+                            <option value="0">-</option>
                             <option value="1">${window.CRM.i18n.male}</option>
                             <option value="2">${window.CRM.i18n.female}</option>
                         </select>

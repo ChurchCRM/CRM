@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\Photo;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
@@ -10,7 +11,7 @@ use ChurchCRM\Portal\PortalApiMiddleware;
 use ChurchCRM\Portal\PortalExtension;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Portal\PortalSelfServiceException;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -70,7 +71,6 @@ $portalFamilyFields = [
     'zip' => 'text',
     'country' => 'text',
     'homePhone' => 'text',
-    'email' => 'text',
     'weddingDate' => 'text',
 ];
 
@@ -310,9 +310,7 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *     tags={"Member Portal"},
      *     @OA\Response(response=200, description="The member's family",
      *         @OA\JsonContent(type="object",
-     *             @OA\Property(property="family", type="object", nullable=true,
-     *                 @OA\Property(property="email", type="string", readOnly=true, deprecated=true, description="Deprecated in 7.8.3: the head of household's email, else the spouse's, empty unless the member may see it. Removed with the family email column.")
-     *             ),
+     *             @OA\Property(property="family", type="object", nullable=true),
      *             @OA\Property(property="members", type="array", @OA\Items(type="object")),
      *             @OA\Property(property="canEdit", type="boolean", description="portal.family.edit: an adult of the family"),
      *             @OA\Property(property="canConfirm", type="boolean", description="portal.family.confirm: an adult of the family"),
@@ -325,8 +323,7 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      */
     $group->get('/family', function (Request $request, Response $response) use ($portalActor): Response {
         return SlimUtils::renderJSON($response, PortalSelfService::getFamilyView($portalActor($request)));
-    })->add(new FamilyEmailDeprecationMiddleware('private/get-portal-family'))
-        ->add(RequirePortalCapability::onOwnFamily(CorePortalCapabilities::FAMILY_VIEW));
+    })->add(RequirePortalCapability::onOwnFamily(CorePortalCapabilities::FAMILY_VIEW));
 
     /**
      * @OA\Post(
@@ -344,16 +341,13 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
      *             @OA\Property(property="zip", type="string"),
      *             @OA\Property(property="country", type="string"),
      *             @OA\Property(property="homePhone", type="string"),
-     *             @OA\Property(property="email", type="string", deprecated=true, description="Deprecated in 7.8.3 and ignored: families have no email. A member changes their own email on their profile."),
      *             @OA\Property(property="weddingDate", type="string", example="2004-06-12")
      *         )
      *     ),
      *     @OA\Response(response=200, description="The saved family",
      *         @OA\JsonContent(
      *             @OA\Property(property="success", type="boolean", example=true),
-     *             @OA\Property(property="family", type="object",
-     *                 @OA\Property(property="email", type="string", readOnly=true, deprecated=true, description="Deprecated in 7.8.3: the head of household's email, else the spouse's, empty unless the member may see it. Removed with the family email column.")
-     *             ),
+     *             @OA\Property(property="family", type="object"),
      *             @OA\Property(property="updated", type="array", @OA\Items(type="string"))
      *         )
      *     ),
@@ -370,8 +364,7 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
         }
 
         return SlimUtils::renderJSON($response, array_merge(['success' => true], $result));
-    })->add(new FamilyEmailDeprecationMiddleware('private/update-portal-family', 'email'))
-        ->add(new InputSanitizationMiddleware($portalFamilyFields))
+    })->add(new InputSanitizationMiddleware($portalFamilyFields))
         ->add(RequirePortalCapability::onOwnFamily(
             CorePortalCapabilities::FAMILY_EDIT,
             gettext('Only an adult of your family can change these details. Please contact the church office.')
@@ -486,4 +479,34 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
             CorePortalCapabilities::FAMILY_EDIT,
             gettext('Only an adult of your family can change these details. Please contact the church office.')
         ));
+
+    /**
+     * @OA\Post(
+     *     path="/portal/walk",
+     *     operationId="savePortalWalk",
+     *     summary="Save the signed-in member's place in the welcome tour",
+     *     description="A step number while the tour runs, then finished or skipped. 0 starts it again. Member sessions only: a staff session and Login as Person are refused.",
+     *     tags={"Member Portal"},
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(@OA\Property(property="value", type="string", example="skipped"))
+     *     ),
+     *     @OA\Response(response=200, description="Saved",
+     *         @OA\JsonContent(@OA\Property(property="value", type="string"))
+     *     ),
+     *     @OA\Response(response=400, description="Not a step number, finished or skipped"),
+     *     @OA\Response(response=403, description="Not a member session, or a missing CSRF token")
+     * )
+     */
+    $group->post('/walk', function (Request $request, Response $response) use ($portalActor): Response {
+        if (!PortalContext::principal()?->method->appliesMemberRule()) {
+            return SlimUtils::renderErrorJSON($response, gettext('The welcome tour belongs to a member sign-in.'), [], 403);
+        }
+        $value = ((array) $request->getParsedBody())['value'] ?? null;
+        if (!is_string($value) || !FirstWalkService::isValidValue($value)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid setting name or value'), [], 400);
+        }
+        FirstWalkService::saveForPerson((int) $portalActor($request)->getId(), $value);
+
+        return SlimUtils::renderJSON($response, ['value' => $value]);
+    });
 })->add(new CSRFMiddleware())->add(new PortalApiMiddleware())->add(new PortalSessionMiddleware());

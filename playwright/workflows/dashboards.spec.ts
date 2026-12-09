@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
 import { type CaptureOptions, captureScreen, defineCapture } from '../support/capture';
+import { LOCALE, LOCALE_UI_VALUE } from '../support/env';
 import { settle } from '../support/human';
 
 /**
  * One shot per module dashboard, all populated by the demo data import —
- * distinct from dashboard-hero (`/v2/dashboard`, the main landing page).
+ * distinct from dashboard-hero (the default landing page reached via `/dashboard`).
  * `/people/email` and `/people/text` are deliberately excluded:
  * both only ever show a "disabled" warning banner on this demo instance
  * (no real SMTP/SMS server configured — see communication.spec.ts's
@@ -50,16 +53,23 @@ test.describe('Module Dashboards', () => {
       locales: 'all',
       title: 'Admin Dashboard',
       path: '/admin/',
-      purpose: 'Show the Admin dashboard — setup wizard, onboarding checklist',
+      purpose: 'Show the Admin dashboard — church overview, plugins and system health',
       usedIn: ['website'],
     },
   ];
 
-  for (const { name, title, path, purpose, usedIn, locales } of dashboards) {
+  for (const { name, title, path: dashboardPath, purpose, usedIn, locales } of dashboards) {
     const capture = defineCapture({ name, title, category: 'Dashboards', purpose, usedIn, locales });
     test(name, capture, async ({ page }, testInfo) => {
-      await page.goto(path);
-      await expect(page.locator('h2')).toBeVisible({ timeout: 15000 });
+      await page.goto(dashboardPath);
+      await expect(page.locator('h2').first()).toBeVisible({ timeout: 15000 });
+      if (name === 'dashboard-people' && LOCALE !== 'en' && LOCALE_UI_VALUE) {
+        const catalogPath = path.join(__dirname, '../../src/locale/i18n', `${LOCALE_UI_VALUE}.json`);
+        const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
+        await expect(page.locator('#sidebar').getByText(catalog.People, { exact: true })).toBeVisible();
+        await expect(page.locator('h2.page-title')).toContainText(catalog['Welcome to'].trim());
+        await expect(page.locator('a.btn[href$="/people/verify"]')).toHaveText(catalog['Verify People']);
+      }
       if (name === 'dashboard-finance') {
         await expect(page.locator('#payments-by-fund-chart .apexcharts-svg')).toBeVisible();
       }

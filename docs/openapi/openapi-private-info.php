@@ -27,6 +27,7 @@
  * )
  *
  * @OA\Tag(name="Calendar", description="Calendar and event management")
+ * @OA\Tag(name="Places", description="Place management (places.manage permission required)")
  * @OA\Tag(name="People", description="Person records")
  * @OA\Tag(name="Families", description="Family records")
  * @OA\Tag(name="Groups", description="Group management")
@@ -41,7 +42,7 @@
  * @OA\Tag(name="Map", description="Geographic map data")
  * @OA\Tag(name="Kiosk", description="Kiosk device management (Admin role required)")
  * @OA\Tag(name="Plugins", description="Plugin management (Admin role required)")
- * @OA\Tag(name="Volunteer", description="Volunteer Management v2 (requires the sVolunteerVersion rollout state to include v2)")
+ * @OA\Tag(name="Volunteer", description="Volunteer Management: ministries, teams, positions and schedules")
  */
 
 /**
@@ -114,7 +115,6 @@
  *     @OA\Property(property="SecondCountry", type="string", nullable=true),
  *     @OA\Property(property="SecondIsMailing", type="boolean"),
  *     @OA\Property(property="HomePhone", type="string", nullable=true),
- *     @OA\Property(property="Email", type="string", readOnly=true, deprecated=true, description="Deprecated in 7.8.3: the head of household's email, else the spouse's. Removed with the family email column."),
  *     @OA\Property(property="Weddingdate", type="string", format="date", nullable=true),
  *     @OA\Property(property="DateEntered", type="string", format="date-time", nullable=true),
  *     @OA\Property(property="DateLastEdited", type="string", format="date-time", nullable=true),

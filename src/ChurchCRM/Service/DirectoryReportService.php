@@ -2,9 +2,9 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -102,6 +102,11 @@ class DirectoryReportService
      */
     public function pdf(array $options, array $layout): string
     {
+        return Bootstrapper::inChurchLocale(fn (): string => $this->buildPdf($options, $layout));
+    }
+
+    private function buildPdf(array $options, array $layout): string
+    {
         [$format, $sheetWidth, $sheetHeight] = self::PAPER[$layout['paper']] ?? self::PAPER['legal'];
         $booklet = !empty($layout['booklet']);
         // A booklet page is half a sheet turned landscape: the sheet's long edge halved by its short edge.
@@ -144,7 +149,7 @@ class DirectoryReportService
             'footer_date' => date(SystemConfig::getValue('sDateTimeFormat')),
             'title_page' => !empty($layout['titlePage']),
             'title' => $titleData,
-            'letterhead' => $this->letterhead(),
+            'letterhead' => MpdfRenderer::graphicLetterhead(),
         ], false, [
             'format' => $booklet ? [$pageWidth, $pageHeight] : $format,
             'margin_left' => 13,
@@ -156,19 +161,6 @@ class DirectoryReportService
         ]);
 
         return $booklet ? PdfBookletImposer::impose($pdf, $format . '-L', $pageWidth, $pageHeight) : $pdf;
-    }
-
-    /** The configured letterhead image when it is a file inside the installation. */
-    private function letterhead(): string
-    {
-        $configured = (string) SystemConfig::getValue('bDirLetterHead');
-        if ($configured === '') {
-            return '';
-        }
-        $root = realpath(SystemURLs::getDocumentRoot());
-        $path = realpath(str_starts_with($configured, '/') ? $configured : SystemURLs::getDocumentRoot() . '/' . $configured);
-
-        return $root !== false && $path !== false && str_starts_with($path, $root . DIRECTORY_SEPARATOR) && is_file($path) ? $path : '';
     }
 
     /**
@@ -284,7 +276,7 @@ class DirectoryReportService
             ['personalWork', gettext('Work'), $person->getWorkPhone()],
             ['personalCell', gettext('Cell'), $person->getCellPhone()],
             ['personalEmail', gettext('Email'), $person->getEmail()],
-            ['personalWorkEmail', gettext('Work/Other Email'), $person->getWorkEmail()],
+            ['personalWorkEmail', gettext('Work / Other Email'), $person->getWorkEmail()],
         ] as [$option, $label, $value]) {
             if ($this->on($option) && (string) $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];
@@ -349,7 +341,7 @@ class DirectoryReportService
             [$this->on('familyWork') || $this->on('personalWork'), gettext('Work'), (string) $person->getWorkPhone()],
             [$this->on('familyCell') || $this->on('personalCell'), gettext('Cell'), (string) $person->getCellPhone()],
             [$this->on('personalEmail'), gettext('Email'), (string) $person->getEmail()],
-            [$this->on('personalWorkEmail'), gettext('Work/Other Email'), (string) $person->getWorkEmail()],
+            [$this->on('personalWorkEmail'), gettext('Work / Other Email'), (string) $person->getWorkEmail()],
         ] as [$enabled, $label, $value]) {
             if ($enabled && $value !== '') {
                 $lines[] = ['text' => $label . ': ' . $value, 'level' => 1];

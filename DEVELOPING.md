@@ -2,6 +2,29 @@
 
 This guide is the starting point for contributors changing the ChurchCRM core application. User and administrator instructions belong on [docs.churchcrm.io](https://docs.churchcrm.io).
 
+## Get the code (fast clone)
+
+The full Git history is over 3 GB, mostly old screenshots and compiled translation
+files. The current code is under 100 MB. Don't use a plain `git clone`. Use one
+of these instead:
+
+```bash
+# Recommended: complete commit history, old file versions download only when needed
+git clone --filter=blob:none https://github.com/ChurchCRM/CRM.git
+
+# Fastest: latest commit only
+git clone --depth 1 https://github.com/ChurchCRM/CRM.git
+```
+
+If you're contributing from a fork, use the same flags with your fork's URL.
+Both kinds of clone work normally for branching, committing, pushing, and opening
+pull requests. To fill in the full history of a `--depth 1` clone later, run
+`git fetch --unshallow`.
+
+Just installing ChurchCRM? You don't need Git. Download the
+[latest release](https://github.com/ChurchCRM/CRM/releases/latest) or follow the
+[installation guide](https://docs.churchcrm.io).
+
 ## Shared environment setup
 
 Humans, CI, and coding agents use the same commands. Run setup while network
@@ -37,7 +60,7 @@ using [docker/Config.php](docker/Config.php). The local placeholders in
 `changeme`, host `database:3306` inside Docker. They are development fixtures.
 
 PHP requirements come from [src/composer.json](src/composer.json): PDO, bcmath,
-curl, fileinfo, filter, gd, gettext, iconv, mbstring, mysqli, session, zip, zlib.
+curl, fileinfo, filter, gd, gettext, iconv, mbstring, session, zip, zlib.
 The [installer](src/ChurchCRM/Service/AppIntegrityService.php) also checks UTF-8
 PCRE, Phar, SimpleXML, GD functions, rewriting, and writable Include/Images
 (including Person/Family) directories. The image supplies pdo_mysql for the ORM,
@@ -105,6 +128,7 @@ new online setup. No readiness check fetches missing packages.
 database. Stop with `npm run docker:test:stop`; `docker:test:down` removes volumes.
 For Playwright captures, use the separate worktree/project in
 [marketing-visuals-pipeline.md](.agents/skills/churchcrm/marketing-visuals-pipeline.md)
+with the main stack stopped (one ChurchCRM stack runs at a time),
 and prepare Chromium plus OS libraries online with `npm run marketing:install`.
 
 ## Services
@@ -117,6 +141,8 @@ After `npm run docker:test:start`, the test environment provides:
 | Mailpit | `http://localhost:8025` | Captured test email |
 
 The default ChurchCRM login is `admin` / `changeme`. Change it in any real deployment.
+
+After a demo import, use the [demo member credentials](README.md#demo-member-portal) at `/portal/login`.
 
 ## Typical development loop
 
@@ -158,9 +184,11 @@ Use the smallest relevant test while developing, then run the broader required c
 | `npm run build:php` | Validate PHP and install Composer dependencies |
 | `npm run build:frontend` | Build JavaScript and CSS assets |
 | `npm run docker:test:start` | Start the local test services |
+| `npm run docker:test:setup` | Start the test services as a new install: empty database, no `Config.php` |
 | `npm run docker:test:logs` | Follow test-service logs |
 | `npm run docker:test:login:web` | Open a shell in the web container |
 | `npm run docker:test:reset:db` | Rebuild the test database: `Install.sql`, then `cypress/data/seed.sql` |
+| `npm run docker:test:reset:db:clear` | Empty the test database and remove `Config.php`, so `http://localhost` opens the setup wizard (database host `crm-database`, name and login from `docker/.env`). `docker:test:start`, then `docker:test:reset:db`, restores the seeded site |
 | `npm run docker:dev:start` | Start the development stack (PHP/Composer/Node all available in-container) |
 | `npm run docker:dev:build` | Run `composer install` + the full `npm run build` inside the development container |
 | `npm run docker:dev:watch` | Run `webpack --watch` inside the development container |

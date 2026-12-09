@@ -6,14 +6,14 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\model\ChurchCRM\PersonVolunteerOpportunityQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
-use ChurchCRM\model\ChurchCRM\VolunteerOpportunityQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
@@ -40,7 +40,7 @@ class PeopleReportService
     /**
      * A report with 'labelGrouping' addresses its labels itself (each row carries a LabelMode);
      * on the others the user picks one label per person or per household.
-     * Missing People reads event attendance, so only users who can open Events get it.
+     * Reports that read event attendance are only for users who can open Events.
      *
      * @return array<string, array{name: string, description: string, params: array<string, array<string, mixed>>, columns: array<string, string>, labelGrouping?: string}>
      */
@@ -71,30 +71,11 @@ class PeopleReportService
                 'params' => ['month' => $month, 'classification' => $classification],
                 'columns' => ['Day' => gettext('Day'), 'Date' => gettext('Date'), 'Name' => gettext('Name')],
             ],
-            'volunteers' => [
-                'name' => gettext('Volunteers'),
-                'description' => gettext('Find volunteers for a particular opportunity'),
-                'params' => [
-                    'opportunity' => ['type' => 'opportunity', 'label' => gettext('Volunteer Opportunity'), 'required' => true],
-                    'classification' => $classification,
-                ],
-                'columns' => ['Name' => gettext('Name')],
-            ],
             'recent-friends' => [
                 'name' => gettext('Recent Friends'),
                 'description' => gettext('Friends who signed up in previous months'),
                 'params' => [
                     'months' => ['type' => 'number', 'label' => gettext('Months'), 'help' => gettext('Number of months since becoming a friend'), 'default' => 1, 'min' => 1, 'max' => 24],
-                    'classification' => $classification,
-                ],
-                'columns' => ['Name' => gettext('Name')],
-            ],
-            'volunteers-two-opportunities' => [
-                'name' => gettext('Volunteers for Two Opportunities'),
-                'description' => gettext('Find volunteers who match two specific opportunity codes'),
-                'params' => [
-                    'opportunity1' => ['type' => 'opportunity', 'label' => gettext('First Volunteer Opportunity'), 'required' => true],
-                    'opportunity2' => ['type' => 'opportunity', 'label' => gettext('Second Volunteer Opportunity'), 'required' => true],
                     'classification' => $classification,
                 ],
                 'columns' => ['Name' => gettext('Name')],
@@ -107,6 +88,19 @@ class PeopleReportService
                     'classification' => $classification,
                 ],
                 'columns' => ['Name' => gettext('Name'), 'LastName' => gettext('Last Name')],
+            ],
+            'attendance' => [
+                'name' => gettext('Attendance Report'),
+                'description' => gettext('Who attended over a date range, with the attendance percentage of each person'),
+                'params' => [
+                    'eventType' => ['type' => 'eventType', 'label' => gettext('Event Type'), 'placeholder' => gettext('All Event Types')],
+                    'from' => ['type' => 'date', 'label' => gettext('From Date'), 'default' => DateTimeUtils::getRelativeDate('-3 months +1 day')],
+                    'to' => ['type' => 'date', 'label' => gettext('To Date'), 'default' => DateTimeUtils::getTodayDate()],
+                    'group' => ['type' => 'group', 'label' => gettext('Group'), 'placeholder' => gettext('All Groups'), 'help' => gettext('With a group chosen, events linked only to other groups are not counted.')],
+                    'classification' => $classification,
+                    'threshold' => ['type' => 'number', 'label' => gettext('Highlight Below (%)'), 'default' => 50, 'min' => 0, 'max' => 100],
+                ],
+                'columns' => ['Name' => gettext('Name'), 'Attended' => gettext('Events Attended'), 'Total' => gettext('Total Events'), 'Percentage' => gettext('Attendance %')],
             ],
             'wedding-anniversaries' => [
                 'name' => gettext('Wedding Anniversaries'),
@@ -135,10 +129,7 @@ class PeopleReportService
         ];
 
         if (!AuthenticationManager::getCurrentUser()->canViewEvents()) {
-            unset($reports['missing-people']);
-        }
-        if (!VolunteerV1Service::isInUse()) {
-            unset($reports['volunteers'], $reports['volunteers-two-opportunities']);
+            unset($reports['missing-people'], $reports['attendance']);
         }
 
         return $reports;
@@ -197,11 +188,11 @@ class PeopleReportService
     /**
      * @return array<int, string>
      */
-    public function getVolunteerOpportunityOptions(): array
+    public function getEventOptions(): array
     {
         $options = [];
-        foreach (VolunteerOpportunityQuery::create()->orderByName()->find() as $opportunity) {
-            $options[(int) $opportunity->getId()] = (string) $opportunity->getName();
+        foreach (EventQuery::create()->orderByStart(Criteria::DESC)->find() as $event) {
+            $options[(int) $event->getId()] = $event->getTitle() . ' (' . $event->getStart('Y-m-d') . ')';
         }
 
         return $options;
@@ -210,11 +201,24 @@ class PeopleReportService
     /**
      * @return array<int, string>
      */
-    public function getEventOptions(): array
+    public function getEventTypeOptions(): array
     {
         $options = [];
-        foreach (EventQuery::create()->orderByStart(Criteria::DESC)->find() as $event) {
-            $options[(int) $event->getId()] = $event->getTitle() . ' (' . $event->getStart('Y-m-d') . ')';
+        foreach (EventTypeQuery::create()->orderByName()->find() as $type) {
+            $options[(int) $type->getId()] = $type->getName();
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getGroupOptions(): array
+    {
+        $options = [];
+        foreach (GroupQuery::create()->orderByName()->find() as $group) {
+            $options[(int) $group->getId()] = $group->getName();
         }
 
         return $options;
@@ -231,8 +235,9 @@ class PeopleReportService
             'month' => $this->getMonthNames(),
             'classification' => $this->getClassificationOptions(),
             'property' => $this->getPropertyOptions(),
-            'opportunity' => $this->getVolunteerOpportunityOptions(),
             'events' => $this->getEventOptions(),
+            'eventType' => $this->getEventTypeOptions(),
+            'group' => $this->getGroupOptions(),
             'grade' => GradeService::names(),
             default => [],
         };
@@ -260,6 +265,9 @@ class PeopleReportService
                     $month = (int) ($raw ?? 0);
                     $values[$key] = ($month >= 1 && $month <= 12) ? $month : $this->getNextMonth();
                     break;
+                case 'date':
+                    $values[$key] = DateTimeUtils::parseIsoDate($raw) ?: $param['default'];
+                    break;
                 case 'number':
                     $number = is_numeric($raw) ? (int) $raw : (int) $param['default'];
                     $values[$key] = max((int) $param['min'], min((int) $param['max'], $number));
@@ -282,6 +290,10 @@ class PeopleReportService
             }
         }
 
+        if (isset($values['from'], $values['to']) && $values['from'] > $values['to']) {
+            [$values['from'], $values['to']] = [$values['to'], $values['from']];
+        }
+
         return ['values' => $values, 'missing' => $missing];
     }
 
@@ -297,15 +309,90 @@ class PeopleReportService
             'person-by-property' => $this->personByProperty((int) $values['property'], $classifications),
             'birthdays' => $this->birthdays((int) $values['month'], $classifications),
             'membership-anniversaries' => $this->membershipAnniversaries((int) $values['month'], $classifications),
-            'volunteers' => $this->volunteers([(int) $values['opportunity']], $classifications),
             'recent-friends' => $this->recentFriends((int) $values['months'], $classifications),
-            'volunteers-two-opportunities' => $this->volunteers([(int) $values['opportunity1'], (int) $values['opportunity2']], $classifications),
             'missing-people' => $this->missingPeople($values['events'], $classifications),
+            'attendance' => $this->attendance($values, false)['rows'],
             'wedding-anniversaries' => $this->weddingAnniversaries((int) $values['month'], $classifications),
             'birthdays-anniversaries' => $this->birthdaysAndAnniversaries((int) $values['month'], $classifications),
             'people-by-grade' => $this->peopleByGrade((int) $values['gradeFrom'], $values['gradeTo'], $classifications),
             default => [],
         };
+    }
+
+    /**
+     * The attendance report with its totals and weekly counts. Everyone active and living who
+     * matches the group and classification gets a row, including those who never attended.
+     *
+     * @param array<string, mixed> $values resolved by resolveParams()
+     *
+     * @return array{rows: array<int, array<string, mixed>>, totalEvents: int, attendedOnce: int, average: int, belowThreshold: int, weeks: list<array{start: string, attendees: int}>}
+     */
+    public function attendance(array $values, bool $withWeeks = true): array
+    {
+        $query = PersonQuery::create()->filterByLiving()->orderByLastName()->orderByFirstName();
+        if (($values['group'] ?? null) !== null) {
+            $query->usePerson2group2roleP2g2rQuery()
+                    ->filterByGroupId($values['group'])
+                ->endUse();
+        }
+        $people = $this->applyClassification($query, $values['classification'] ?? [])->find();
+
+        $personIds = [];
+        foreach ($people as $person) {
+            $personIds[] = (int) $person->getId();
+        }
+        $summary = (new AttendanceService())->summarize($values['from'], $values['to'], $values['eventType'] ?? null, $values['group'] ?? null, $personIds, $withWeeks);
+        $total = $summary['totalEvents'];
+
+        $rows = [];
+        $attendances = 0;
+        $attendedOnce = 0;
+        $belowThreshold = 0;
+        foreach ($total > 0 ? $people : [] as $person) {
+            $attended = $summary['attendedByPerson'][(int) $person->getId()] ?? 0;
+            $percentage = self::attendancePercentage($attended, $total);
+            $below = $percentage < $values['threshold'];
+            $attendances += $attended;
+            $attendedOnce += $attended > 0 ? 1 : 0;
+            $belowThreshold += $below ? 1 : 0;
+            $rows[] = $this->row($person, [
+                'Attended' => $attended,
+                'Total' => $total,
+                'Percentage' => $percentage . '%',
+                'BelowThreshold' => $below,
+            ]);
+        }
+
+        return [
+            'rows' => $rows,
+            'totalEvents' => $total,
+            'attendedOnce' => $attendedOnce,
+            'average' => $rows === [] ? 0 : self::averageAttendancePercentage($attendances, count($rows), $total),
+            'belowThreshold' => $belowThreshold,
+            'weeks' => $summary['weeks'],
+        ];
+    }
+
+    /**
+     * Whole-number attendance percentage, rounded down so the shown percentage
+     * and the below-threshold badge always agree.
+     */
+    public static function attendancePercentage(int $attended, int $total): int
+    {
+        return intdiv($attended * 100, $total);
+    }
+
+    /**
+     * Average attendance across everyone in the report, rounded down like each row so the
+     * tile never shows 100% while someone is still missing an event.
+     */
+    public static function averageAttendancePercentage(int $attendances, int $people, int $totalEvents): int
+    {
+        if ($people === 0 || $totalEvents === 0) {
+            return 0;
+        }
+
+        return self::attendancePercentage($attendances, $people * $totalEvents);
     }
 
     /**
@@ -341,7 +428,7 @@ class PeopleReportService
         // The classification filter picks the couples; the label names both spouses even
         // when the filter matched only one of them.
         if ($anniversaryFamilies !== []) {
-            $couple = PersonQuery::create()
+            $couple = PersonQuery::create()->filterByActive()
                 ->filterByFamId(array_keys($anniversaryFamilies), Criteria::IN)
                 ->filterByFmrId([self::FAMILY_ROLE_HEAD, self::FAMILY_ROLE_SPOUSE])
                 ->select(['Id'])
@@ -433,32 +520,6 @@ class PeopleReportService
         return $rows;
     }
 
-    /**
-     * People signed up for every one of the given opportunities.
-     *
-     * @param int[] $opportunityIds
-     */
-    private function volunteers(array $opportunityIds, array $classifications): array
-    {
-        $personIds = null;
-        foreach ($opportunityIds as $opportunityId) {
-            $ids = PersonVolunteerOpportunityQuery::create()
-                ->filterByVolunteerOpportunityId($opportunityId)
-                ->select('PersonId')
-                ->find()
-                ->toArray();
-            $ids = array_map('intval', $ids);
-            $personIds = $personIds === null ? $ids : array_intersect($personIds, $ids);
-        }
-        if (empty($personIds)) {
-            return [];
-        }
-
-        $query = PersonQuery::create()->filterById(array_values($personIds))->orderByLastName()->orderByFirstName();
-
-        return $this->rows($this->applyClassification($query, $classifications)->find());
-    }
-
     private function recentFriends(int $months, array $classifications): array
     {
         $cutoff = DateTimeUtils::getToday()->modify('-' . $months . ' months');
@@ -482,14 +543,17 @@ class PeopleReportService
             ->toArray();
         $attended = array_values(array_unique(array_map('intval', $attended)));
 
-        $query = PersonQuery::create()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($attended !== []) {
             $query->filterById($attended, Criteria::NOT_IN);
         }
 
         $rows = [];
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
-            $rows[] = $this->row($person, ['LastName' => $person->getLastName()]);
+            $rows[] = $this->row($person, [
+                'LastName' => $person->getLastName(),
+                'InactiveFamily' => $person->getFamily()?->isActive() === false,
+            ]);
         }
 
         return $rows;
@@ -559,7 +623,7 @@ class PeopleReportService
             $query->filterByClsId($classifications, Criteria::IN);
         }
 
-        return $query;
+        return $query->filterByActive();
     }
 
     /**

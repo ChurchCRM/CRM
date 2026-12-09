@@ -60,11 +60,11 @@ describe("Page requests stay inside the install path", () => {
     context("leaving a report page", () => {
         beforeEach(() => cy.setupAdminSession());
 
-        ["/DirectoryReports.php", "/FinancialReports.php", "/people/reports/letters-and-labels"].forEach((page) => {
+        ["/people/reports/directory", "/people/reports/letters-and-labels"].forEach((page) => {
             it(`${page} Cancel returns to the dashboard of its own install`, () => {
                 cy.visit(page);
                 cy.contains("a.btn", "Cancel").click();
-                cy.location("pathname").should("eq", `${installPath()}/v2/dashboard`);
+                cy.location("pathname").should("eq", `${installPath()}/people/dashboard`);
             });
         });
     });

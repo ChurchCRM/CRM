@@ -6,11 +6,16 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
+<?php
+$presetReport = 'letters-and-labels';
+$presetForm = 'lettersLabelsForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
 <div class="card">
   <div class="card-header">
     <h3 class="card-title"><?= gettext('Family Labels') ?></h3>
   </div>
-  <form method="get" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/newsletter') ?>" target="_blank">
+  <form method="get" id="lettersLabelsForm" action="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/newsletter') ?>" target="_blank">
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-6 col-lg-3">
@@ -49,7 +54,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-footer d-flex flex-wrap gap-2">
       <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Newsletter labels') ?></button>
       <button type="submit" class="btn btn-secondary" formaction="<?= InputUtils::escapeAttribute($sRootPath . '/people/labels/confirm') ?>"><i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Confirm data labels') ?></button>
-      <a class="btn btn-link ms-auto" href="<?= InputUtils::escapeAttribute($sRootPath . '/v2/dashboard') ?>"><?= gettext('Cancel') ?></a>
+      <a class="btn btn-link ms-auto" href="<?= InputUtils::escapeAttribute($sRootPath . '/people/dashboard') ?>"><?= gettext('Cancel') ?></a>
     </div>
   </form>
 </div>

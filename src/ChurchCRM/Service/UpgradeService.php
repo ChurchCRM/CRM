@@ -11,6 +11,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Version;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -21,6 +22,8 @@ use Propel\Runtime\Propel;
 
 class UpgradeService
 {
+    private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
     {
         $logger = LoggerUtils::getAppLogger();
@@ -68,9 +71,9 @@ class UpgradeService
             return true;
         }
 
-        $databaseNotice = DatabaseVersionService::getUpgradeWarningMessage();
+        $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
-            $logger->warning('Upgrading a database below the supported minimum: ' . $databaseNotice);
+            $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice);
         }
 
         // An older release manager may still be loaded during deployment. Its
@@ -82,20 +85,21 @@ class UpgradeService
         $oneScriptPerRequest ??= false;
 
         //the database isn't at the current version.  Start the upgrade
-        $lockName = null;
+        $locked = false;
         $failureReason = 'other';
         try {
             $connection = Propel::getConnection();
-            $lockName = 'churchcrm-upgrade-' . sha1((string) $connection->query('SELECT DATABASE()')->fetchColumn());
-            $lock = $connection->prepare('SELECT GET_LOCK(?, 0)');
-            $lock->execute([$lockName]);
-            if ((int) $lock->fetchColumn() !== 1) {
-                $lockName = null;
+            $locked = SchemaRebuildLock::acquire();
+            if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
+            if ($progressRepository->find($installed_version, self::ZERO_DATE_REPAIR) === null) {
+                LegacyZeroDateRepair::run($connection);
+                $progressRepository->recordComplete($installed_version, self::ZERO_DATE_REPAIR);
+            }
 
             $dbUpdatesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/mysql/upgrade.json');
             MiscUtils::throwIfFailed($dbUpdatesFile);
@@ -203,18 +207,11 @@ class UpgradeService
             }
 
             // Mark session to avoid immediate redirect loop while bootstrapper re-reads DB version.
-            // Also clear update-notification session variables so the notification disappears
-            // immediately after upgrade without requiring the user to log out and back in.
             if (session_status() !== PHP_SESSION_ACTIVE) {
                 @session_start();
             }
             try {
                 $_SESSION['dbUpgradeJustRan'] = true;
-                $_SESSION['systemUpdateAvailable'] = false;
-                $_SESSION['systemUpdateVersion'] = null;
-                $_SESSION['systemLatestVersion'] = null;
-                unset($_SESSION['ChurchCRMReleases']);
-                unset($_SESSION['ChurchCRMAllStableReleases']);
             } catch (\Exception $e) {
                 // ignore session write failures - not critical
             }
@@ -235,9 +232,8 @@ class UpgradeService
 
             throw $exc; //allow the method requesting the upgrade to handle this failure also.
         } finally {
-            if ($lockName !== null) {
-                $release = $connection->prepare('SELECT RELEASE_LOCK(?)');
-                $release->execute([$lockName]);
+            if ($locked) {
+                SchemaRebuildLock::release();
             }
         }
     }

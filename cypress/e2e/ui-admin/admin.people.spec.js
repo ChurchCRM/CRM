@@ -127,17 +127,12 @@ describe("Admin People", () => {
     });
 
     it("Custom Family Fields Editor", () => {
-        cy.visit("FamilyCustomFieldsEditor.php");
+        cy.visit("/admin/people/family-custom-fields");
         cy.contains("Custom Family Fields Editor");
     });
 
     it("Custom Person Fields Editor", () => {
-        cy.visit("PersonCustomFieldsEditor.php");
+        cy.visit("/admin/people/custom-fields");
         cy.contains("Custom Person Fields Editor");
-    });
-
-    it("Volunteer Opportunity Editor", () => {
-        cy.visit("VolunteerOpportunityEditor.php");
-        cy.contains("Volunteer Opportunity Editor");
     });
 });

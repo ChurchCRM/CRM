@@ -81,9 +81,14 @@ Core plugins are the directories under `src/plugins/core/`; read each `plugin.js
             "permission": "bEmailMailto"
         }
     ],
-    "hooks": ["person.created", "person.updated", "person.deleted"]
+    "hooks": ["person.created", "person.updated", "person.deleted"],
+    "cspCompatible": true
 }
 ```
+
+### Content Security Policy
+
+ChurchCRM enforces CSP by default (`bEnforceCSP`). Set `"cspCompatible": true` only after every plugin page runs with no CSP violations in the browser console. Without it, Plugin Management shows community plugins as **Not CSP-ready**. To pass: every inline `<script>` carries `nonce="<?= SystemURLs::getCSPNonce() ?>"`, there are no `onclick=` style attributes or `javascript:` URLs, and third-party scripts ship inside the plugin (no CDN origins are allowed).
 
 ### Menu item permission
 
@@ -380,7 +385,7 @@ Constants live in `src/ChurchCRM/Plugin/Hooks.php`; each has a docblock with its
 
 The `array` payloads are keyed by Propel phpName (`FirstName`, `Email`). The old-data snapshot is taken only when a listener is registered.
 
-Other hooks: `DONATION_RECEIVED`, `DEPOSIT_CLOSED`, `EVENT_CHECKIN`, `EVENT_CHECKOUT`, `SYSTEM_CALENDARS_REGISTER`, `GROUP_MEMBER_ADDED`, `GROUP_MEMBER_REMOVED`, `MENU_BUILDING`, `CRON_RUN`.
+Other hooks: `DONATION_RECEIVED` (per new row), `GIFT_RECORDED` (once per new payment group), `DEPOSIT_CLOSED`, `EVENT_CHECKIN`, `EVENT_CHECKOUT`, `SYSTEM_CALENDARS_REGISTER`, `GROUP_MEMBER_ADDED`, `GROUP_MEMBER_REMOVED`, `MENU_BUILDING`, `CRON_RUN`.
 
 ## Registering Hooks
 

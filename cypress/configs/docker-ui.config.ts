@@ -15,7 +15,7 @@ import base from './base.config'
  * zero matching ui specs in that shard, causing exit-code 1.
  *
  * CI jobs: test-type.name == "ui-shard-{0,1,2}" in test-root / test-subdir
- * matrices (build-test-package.yml, nightly.yml).
+ * matrices (build-test-package.yml, build-test-full.yml).
  */
 export default defineConfig({
   chromeWebSecurity: false,
@@ -55,6 +55,12 @@ export default defineConfig({
     'standard.password': 'basicjoe',
     'nofinance.username': 'judith.matthews@example.com',
     'nofinance.password': 'noMoney$',
+    'adminnofinance.api.key': 'adminNoFinanceApiKeyForTesting12345678901',
+    'adminnofinance.username': 'ada.admin.nofinance@example.com',
+    'adminnofinance.password': 'changeme',
+    'allbutfinance.api.key': 'allButFinanceApiKeyForTesting123456789012',
+    'allbutfinance.username': 'owen.allbutfinance@example.com',
+    'allbutfinance.password': 'changeme',
   },
   retries: 0,
   numTestsKeptInMemory: 0,

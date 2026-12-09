@@ -190,6 +190,12 @@ declare namespace Cypress {
     sendComposerEmailNow(body: Record<string, unknown>): Chainable<any>;
 
     /**
+     * Read the session CSRF token from a staff page that renders a form.
+     * @param pageUrl - Page to read; defaults to the backup page
+     */
+    sessionCsrfToken(pageUrl?: string): Chainable<string>;
+
+    /**
      * Restore a SystemConfig key to a value captured with getSystemConfig and verify it.
      * Does nothing when value is undefined (the capture never ran).
      * @param name - Config key
@@ -214,7 +220,7 @@ declare namespace Cypress {
     shareMemberPortalCalendars(visible: Array<{ type: string; id: number }>): Chainable<any>;
 
     /**
-     * Clear the directory report "saved" user setting so DirectoryReports.php form defaults
+     * Clear the directory report "saved" user setting so directory options form defaults
      * are not overridden by a prior people/reports/directory POST (#11465).
      * @param userId - Person/user id (admin is 1)
      */
@@ -316,7 +322,7 @@ declare namespace Cypress {
      * emailed code (cypress/support/member-session.js). The member rule is
      * opened to everyone for the spec.
      */
-    signInAsMember(who: number | string, options?: { rememberDevice?: boolean }): Chainable<any>;
+    signInAsMember(who: number | string, options?: { rememberDevice?: boolean; acceptLanguage?: string }): Chainable<any>;
 
     /** Put the member's session back in the browser, signing in the first time. */
     useMemberSession(who: number | string): Chainable<any>;

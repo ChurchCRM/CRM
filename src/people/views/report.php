@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
@@ -10,8 +11,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $reportUrl = $sRootPath . '/people/reports/' . InputUtils::escapeAttribute($slug);
 $canEdit = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 $canDelete = AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled();
-$cart = $_SESSION['aPeopleCart'] ?? [];
 $missingLabels = array_map(static fn (string $key): string => $report['params'][$key]['label'], $missing);
+?>
+<?php
+if ($report['params'] !== []) {
+    $presetReport = 'people-' . $slug;
+    $presetForm = 'reportFilters';
+    require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+}
 ?>
 <div class="card mb-3">
     <div class="card-header">
@@ -31,9 +38,11 @@ $missingLabels = array_map(static fn (string $key): string => $report['params'][
                     <?php if ($param['type'] === 'number') : ?>
                     <input type="number" class="form-control" id="<?= $id ?>" name="<?= $id ?>"
                            min="<?= (int) $param['min'] ?>" max="<?= (int) $param['max'] ?>" value="<?= (int) $value ?>">
+                    <?php elseif ($param['type'] === 'date') : ?>
+                    <input type="date" class="form-control" id="<?= $id ?>" name="<?= $id ?>" value="<?= InputUtils::escapeAttribute((string) $value) ?>">
                     <?php elseif ($param['type'] === 'classification' || $param['type'] === 'events') : ?>
                     <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $id ?>[]" multiple
-                            data-placeholder="<?= InputUtils::escapeAttribute($param['type'] === 'classification' ? gettext('All classifications') : gettext('Choose events')) ?>">
+                            data-placeholder="<?= InputUtils::escapeAttribute($param['type'] === 'classification' ? gettext('All Classifications') : gettext('Choose events')) ?>">
                         <?php foreach ($options[$key] as $optionId => $label) : ?>
                         <option value="<?= (int) $optionId ?>"<?= in_array((int) $optionId, (array) $value, true) ? ' selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
                         <?php endforeach; ?>
@@ -41,7 +50,7 @@ $missingLabels = array_map(static fn (string $key): string => $report['params'][
                     <?php else : ?>
                     <select class="form-select<?= $invalid ?>" id="<?= $id ?>" name="<?= $id ?>">
                         <?php if ($param['type'] !== 'month') : ?>
-                        <option value=""><?= gettext('Choose...') ?></option>
+                        <option value=""><?= InputUtils::escapeHTML($param['placeholder'] ?? gettext('Choose...')) ?></option>
                         <?php endif; ?>
                         <?php foreach ($options[$key] as $optionId => $label) : ?>
                         <option value="<?= (int) $optionId ?>"<?= (int) $optionId === (int) $value && $value !== null ? ' selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
@@ -69,6 +78,9 @@ $missingLabels = array_map(static fn (string $key): string => $report['params'][
     <?= InputUtils::escapeHTML(sprintf(gettext('Choose %s to run this report.'), implode(', ', $missingLabels))) ?>
 </div>
 <?php else : ?>
+<?php if ($attendance !== null) {
+    require __DIR__ . '/partials/attendance-summary.php';
+} ?>
 <div class="card">
     <div class="card-header d-flex align-items-center flex-wrap gap-2">
         <h3 class="card-title mb-0">
@@ -100,17 +112,28 @@ $missingLabels = array_map(static fn (string $key): string => $report['params'][
             <tbody>
                 <?php if ($rows === []) : ?>
                 <tr>
-                    <td colspan="<?= count($report['columns']) + 1 ?>" class="text-secondary"><?= gettext('No people match these filters.') ?></td>
+                    <td colspan="<?= count($report['columns']) + 1 ?>" class="text-secondary"><?= $attendance !== null && $attendance['totalEvents'] === 0 ? gettext('No events match these filters.') : gettext('No people match these filters.') ?></td>
                 </tr>
                 <?php endif; ?>
                 <?php foreach ($rows as $row) :
                     $personId = (int) $row['Id'];
-                    $inCart = in_array($personId, $cart, false);
+                    $inCart = Cart::hasPerson($personId);
                     ?>
-                <tr data-person-id="<?= $personId ?>">
+                <tr data-person-id="<?= $personId ?>"<?= !empty($row['BelowThreshold']) ? ' data-below-threshold="true"' : '' ?>>
                     <?php foreach (array_keys($report['columns']) as $column) : ?>
                     <?php if ($column === 'Name') : ?>
-                    <td><a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a></td>
+                    <td>
+                        <a href="<?= $sRootPath ?>/people/view/<?= $personId ?>"><?= InputUtils::escapeHTML($row['Name']) ?></a>
+                        <?php if (!empty($row['InactiveFamily'])) : ?>
+                        <span class="badge bg-warning-lt text-warning ms-1"><?= gettext('This Family is Inactive') ?></span>
+                        <?php endif; ?>
+                    </td>
+                    <?php elseif ($column === 'Percentage' && $row['BelowThreshold']) : ?>
+                    <td>
+                        <span class="badge bg-danger-lt text-danger" title="<?= InputUtils::escapeAttribute(gettext('Below Threshold')) ?>">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML($row[$column]) ?>
+                        </span>
+                    </td>
                     <?php else : ?>
                     <td><?= InputUtils::escapeHTML((string) ($row[$column] ?? '')) ?></td>
                     <?php endif; ?>
@@ -194,5 +217,8 @@ require __DIR__ . '/partials/labels-modal.php';
         });
     });
 </script>
+<?php if ($attendance !== null) : ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/people-attendance-report.min.js') ?>"></script>
+<?php endif; ?>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

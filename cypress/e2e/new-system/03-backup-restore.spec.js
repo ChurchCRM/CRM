@@ -45,8 +45,8 @@ describe('03 - Backup and Restore', () => {
         it('should create a database backup', () => {
             cy.visit('/admin/system/backup');
             
-            // Select Database Only option (archiveType=2)
-            cy.get('#archiveType2').should('be.checked');
+            // Database Only is compressed by default
+            cy.get('#archiveType0').should('be.checked');
             
             // Click backup button
             cy.get('#doBackup').click();
@@ -56,7 +56,7 @@ describe('03 - Backup and Restore', () => {
             cy.get('#statusComplete', { timeout: 60000 }).should('be.visible');
             
             // Download button should appear
-            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible');
+            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible').and('contain', '.sql.gz');
         });
 
         it('should verify backup file can be downloaded via API', () => {
@@ -75,16 +75,18 @@ describe('03 - Backup and Restore', () => {
                 cy.log('Backup created: ' + backupFile);
                 
                 // Verify download endpoint works
-                cy.request({
-                    method: 'GET',
+                cy.sessionCsrfToken().then((csrfToken) => cy.request({
+                    method: 'POST',
                     url: '/admin/api/database/download/' + backupFile,
+                    form: true,
+                    body: { csrf_token: csrfToken },
                     encoding: 'binary',
                     timeout: 30000
                 }).then((downloadResponse) => {
                     expect(downloadResponse.status).to.equal(200);
                     // SQL file should start with comment or SQL commands
                     expect(downloadResponse.body.length).to.be.greaterThan(1000);
-                });
+                }));
             });
         });
     });
@@ -97,17 +99,19 @@ describe('03 - Backup and Restore', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/database/backup',
-                body: { BackupType: 2 },
+                body: { BackupType: 0 },
                 timeout: 60000
             }).then((response) => {
                 const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');
                 restoreFile = `${Cypress.config('downloadsFolder')}/${backupName}`;
-                cy.request({
-                    method: 'GET',
+                cy.sessionCsrfToken().then((csrfToken) => cy.request({
+                    method: 'POST',
                     url: '/admin/api/database/download/' + backupName,
+                    form: true,
+                    body: { csrf_token: csrfToken },
                     encoding: 'binary',
                     timeout: 30000
-                }).then((download) => cy.writeFile(restoreFile, download.body, 'binary'));
+                }).then((download) => cy.writeFile(restoreFile, download.body, 'binary')));
             });
             // /login answers 404 for a signed-in session; beforeEach logs in from a clean one
             cy.clearCookies();
@@ -149,8 +153,22 @@ describe('03 - Backup and Restore', () => {
             cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
 
             // Should eventually redirect to login page
-            cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/$/);
+            cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+        });
+
+        it('restores photos only when their extension is allowed', () => {
+            cy.visit('/admin/system/restore');
+            cy.task('backup:withPhotoFixtures', restoreFile).then((archivePath) => {
+                cy.get('#restoreFile').selectFile(archivePath, { force: true });
+            });
+            cy.get('#submitRestore').click();
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+
+            cy.readFile('cypress/data/images/people/2.png', 'base64').then((photo) => {
+                cy.readFile('src/Images/Person/cypress-restore-photo.PNG', 'base64').should('equal', photo);
+            });
+            cy.readFile('src/Images/Person/cypress-restore-photo.bin', null, { timeout: 1000 }).should('not.exist');
         });
     });
 
@@ -224,14 +242,12 @@ describe('03 - Backup and Restore', () => {
     });
 
     describe('Step 9: Verify Backup API Functionality', () => {
-        let backupFilename = '';
-
         beforeEach(() => {
             loginAsAdmin();
         });
 
-        it('should create a new backup before testing restore cycle', () => {
-            // Create a fresh backup to test restore
+        it('should create a backup and download it in the same session', () => {
+            // Download is limited to files this session's backup job recorded.
             cy.request({
                 method: 'POST',
                 url: '/admin/api/database/backup',
@@ -240,28 +256,18 @@ describe('03 - Backup and Restore', () => {
             }).then((response) => {
                 expect(response.status).to.equal(200);
                 expect(response.body).to.have.property('BackupDownloadFileName');
-                
-                backupFilename = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');
-                cy.log('Created backup for restore test: ' + backupFilename);
-            });
-        });
 
-        it('should verify backup download works', () => {
-            const savedBackup = backupFilename;
-            if (!savedBackup) {
-                cy.log('No backup filename saved, skipping download test');
-                return;
-            }
-            
-            // Verify we can download the backup we created
-            cy.request({
-                method: 'GET',
-                url: '/admin/api/database/download/' + savedBackup,
-                encoding: 'binary',
-            }).then((downloadResponse) => {
-                expect(downloadResponse.status).to.equal(200);
-                expect(downloadResponse.body.length).to.be.greaterThan(1000);
-                cy.log('Backup download verified: ' + savedBackup);
+                const backupFilename = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');
+                cy.sessionCsrfToken().then((csrfToken) => cy.request({
+                    method: 'POST',
+                    url: '/admin/api/database/download/' + backupFilename,
+                    form: true,
+                    body: { csrf_token: csrfToken },
+                    encoding: 'binary',
+                }).then((downloadResponse) => {
+                    expect(downloadResponse.status).to.equal(200);
+                    expect(downloadResponse.body.length).to.be.greaterThan(1000);
+                }));
             });
         });
 

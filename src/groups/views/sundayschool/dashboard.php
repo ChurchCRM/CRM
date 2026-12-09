@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -9,6 +10,9 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$dashboardSwitchActive = 'sundayschool';
+include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php';
 
 ?>
 
@@ -335,7 +339,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         LoggerUtils::getAppLogger()->error("Failed to retrieve student's age", ['exception' => $ex]);
                     }
 
-                    $inCart = isset($_SESSION['aPeopleCart']) && in_array($kidId, $_SESSION['aPeopleCart'], false);
+                    $inCart = Cart::hasPerson($kidId);
                     ?>
                     <tr>
                         <td>
@@ -423,6 +427,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <?php } ?>
 
-<script src="<?= SystemURLs::getRootPath() ?>/skin/v2/groups-sundayschool-dashboard.min.js"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/groups-sundayschool-dashboard.min.js') ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

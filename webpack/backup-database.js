@@ -3,6 +3,8 @@
  * Handles the database backup workflow
  */
 
+import { downloadBackupFile } from "./backup-download";
+
 $(document).ready(() => {
   // Bind backup button handlers
   $("#doBackup").on("click", (event) => {
@@ -57,6 +59,7 @@ function doBackup(isRemote) {
 
   setStatus("running");
   $("#resultFiles").empty();
+  $("#uploadLimitWarning").addClass("d-none");
 
   window.CRM.AdminAPIRequest({
     method: "POST",
@@ -65,6 +68,8 @@ function doBackup(isRemote) {
   })
     .done((data) => {
       setStatus("complete");
+      const exceedsUploadLimit = isRemote ? data.copyStatus?.exceedsUploadLimit : data.ExceedsUploadLimit;
+      $("#uploadLimitWarning").toggleClass("d-none", !exceedsUploadLimit);
       if (isRemote) {
         $("#statusCompleteMessage").text(i18next.t("Backup generated and copied to remote server"));
       } else {
@@ -89,7 +94,7 @@ function doBackup(isRemote) {
  * @param {string} filename - The backup filename to download
  */
 function downloadBackup(filename) {
-  window.location = `${window.CRM.root}/admin/api/database/download/${filename}`;
+  downloadBackupFile(filename);
   $("#statusCompleteMessage").text(i18next.t("Backup downloaded. Server copy removed."));
   $("#downloadbutton").prop("disabled", true).removeClass("btn-success").addClass("btn-secondary");
 }

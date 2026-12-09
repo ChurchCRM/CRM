@@ -157,7 +157,14 @@ class SlimUtils
                 $logContext['ip'] = $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown';
                 $logContext['user_agent'] = $request->getHeaderLine('User-Agent');
             }
-            $logger->error($msg, $logContext);
+            // Expected client errors (4xx) are the API working as designed,
+            // not failures: log them at info, matching the MVC error handler,
+            // so they stay out of the error stream.
+            if ($status >= 500) {
+                $logger->error($msg, $logContext);
+            } else {
+                $logger->info($msg, $logContext);
+            }
         } catch (\Throwable $logEx) {
             // If logging fails, do not expose details to the client; fail silently
         }
@@ -261,20 +268,6 @@ class SlimUtils
             bool $logErrors,
             bool $logErrorDetails
         ) use ($logger) {
-            // Log full error details to disk for debugging (includes sensitive info)
-            // This is only visible to administrators, not to users
-            $requestContext = [
-                'exception' => $exception,
-                'method' => $request->getMethod(),
-                'path' => $request->getUri()->getPath(),
-                'query' => $request->getUri()->getQuery(),
-                'ip' => $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown',
-                'user_agent' => $request->getHeaderLine('User-Agent')
-            ];
-            $logger->error('Uncaught exception: ' . $exception->getMessage(), $requestContext);
-
-            $response = new Psr7Response();
-
             // Determine appropriate HTTP status code based on exception type
             $statusCode = 500;
             if ($exception instanceof HttpNotFoundException) {
@@ -288,6 +281,26 @@ class SlimUtils
             } elseif ($exception instanceof HttpBadRequestException) {
                 $statusCode = 400;
             }
+
+            // Log full error details to disk for debugging (includes sensitive info)
+            // This is only visible to administrators, not to users.
+            // Expected client errors (4xx) are logged at info, matching the
+            // MVC error handler: a 404 for a missing record is not a failure.
+            $requestContext = [
+                'exception' => $exception,
+                'method' => $request->getMethod(),
+                'path' => $request->getUri()->getPath(),
+                'query' => $request->getUri()->getQuery(),
+                'ip' => $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown',
+                'user_agent' => $request->getHeaderLine('User-Agent')
+            ];
+            if ($statusCode >= 500) {
+                $logger->error('Uncaught exception: ' . $exception->getMessage(), $requestContext);
+            } else {
+                $logger->info('Uncaught exception: ' . $exception->getMessage(), $requestContext);
+            }
+
+            $response = new Psr7Response();
 
             // Sanitize error message to prevent credential disclosure
             $sanitizedMessage = self::sanitizeErrorMessage($exception);
@@ -317,7 +330,7 @@ class SlimUtils
                     default => gettext('Not Found'),
                 };
                 $message = $statusCode === 404 ? self::notFoundMessage() : $sanitizedMessage;
-                $returnUrl = SystemURLs::getRootPath() . '/v2/dashboard';
+                $returnUrl = SystemURLs::getRootPath() . '/people/dashboard';
                 $returnText = gettext('Return to Dashboard');
                 $extraHtml = '';
                 // This handler never requires Header.php/Footer.php (it serves

@@ -33,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="card card-sm">
                     <div class="card-body">
                         <h3 class="card-title text-warning"><i class="fa-solid fa-copy me-2"></i><?= gettext('Multiple Copies') ?></h3>
-                        <p class="text-secondary"><?= gettext('Keep one copy in a fire-proof safe on-site and another off-site.') ?></p>
+                        <p class="text-secondary"><?= gettext('Keep one copy in a fireproof safe on-site and another off-site.') ?></p>
                     </div>
                 </div>
             </div>
@@ -62,14 +62,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <label class="form-label"><?= gettext('Backup Type') ?></label>
                 <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-md-row gap-3">
                     <label class="form-selectgroup-item flex-fill">
-                        <input type="radio" id="archiveType2" name="archiveType" value="2" class="form-selectgroup-input" checked>
+                        <input type="radio" id="archiveType0" name="archiveType" value="0" class="form-selectgroup-input" checked>
                         <div class="form-selectgroup-label d-flex align-items-center p-3">
                             <div class="me-3">
                                 <i class="fa-solid fa-file-code admin-icon-sm"></i>
                             </div>
                             <div>
                                 <strong><?= gettext('Database Only') ?></strong>
-                                <span class="badge bg-light text-dark ms-1">.sql</span>
+                                <span class="badge bg-light text-dark ms-1">.sql.gz</span>
                                 <div class="text-secondary small"><?= gettext('Exports database structure and data. Smaller file size.') ?></div>
                             </div>
                         </div>
@@ -100,7 +100,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-md-6 mb-2">
                     <?php if ($externalBackupEnabled && $externalBackupConfigured): ?>
                         <button type="button" class="btn btn-outline-secondary w-100" id="doRemoteBackup">
-                            <i class="fa-solid fa-cloud-upload-alt me-2"></i><?= gettext('Backup to External Storage Now') ?>
+                            <i class="fa-solid fa-cloud-upload-alt me-2"></i><?= gettext('Back Up to External Storage Now') ?>
                         </button>
                         <small class="form-text text-secondary d-block text-center mt-1">
                             <?= gettext('Also runs automatically via WebDAV based on your configured interval.') ?>
@@ -159,6 +159,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
                 <p class="empty-title text-success" id="statusCompleteMessage"><?= gettext('Backup completed successfully!') ?></p>
                 <div id="resultFiles" class="mt-3"></div>
+                <?php require __DIR__ . '/partials/upload-limit-warning.php'; ?>
             </div>
         </div>
         <div id="statusError" class="d-none">
@@ -172,6 +173,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<?php require __DIR__ . '/partials/backup-download-form.php'; ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/backup.min.js') ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

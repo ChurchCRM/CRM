@@ -7,7 +7,8 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:hover,
-  &.dragover {
+  &.dragover,
+  &:focus-within {
     background-color: var(--tblr-bg-surface);
     border-color: var(--tblr-primary);
   }
@@ -55,7 +56,8 @@
 
 // Table wrapper that contains horizontal overflow while letting row dropdown
 // menus escape vertically. `clip` (unlike auto/scroll) keeps overflow-y visible.
-.table-clip-x {
+.table-clip-x,
+.card-body.table-clip-x {
   overflow-x: clip;
   overflow-y: visible;
 }

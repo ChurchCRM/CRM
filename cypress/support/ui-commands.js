@@ -12,8 +12,10 @@
 // layout down. Dismiss it the way a user does so it is saved per user and never rendered again.
 Cypress.Commands.add('dismissSystemNotifications', () => {
     cy.window().its('CRM.userId').should('exist');
+    // Footer.js attaches the dismiss handlers once locales load; a click before that is lost.
+    cy.window().its('CRM.localesLoaded').should('eq', true);
     cy.get('body').then($body => {
-        const $buttons = $body.find('.crm-system-notification .js-dismiss-notification');
+        const $buttons = $body.find('#notificationCenterMenuItem .js-dismiss-notification');
         if ($buttons.length === 0) {
             return;
         }
@@ -28,9 +30,10 @@ Cypress.Commands.add('dismissSystemNotifications', () => {
             cy.intercept('POST', '**/v2/releases/dismiss-update-notice').as('dismissUpdateNotice');
             aliases.push(...Array($session.length).fill('@dismissUpdateNotice'));
         }
-        cy.wrap($buttons).click({ multiple: true });
+        // The buttons sit in the closed notification-center dropdown.
+        cy.wrap($buttons).click({ multiple: true, force: true });
         cy.wait(aliases);
-        cy.get('.crm-system-notification').should('not.exist');
+        cy.get('#notificationCenterMenuItem .js-dismiss-notification').should('not.exist');
     });
 });
 
@@ -350,7 +353,7 @@ Cypress.Commands.add('createPeopleViaCSV', (peopleData) => {
     // Write file and import via new Slim 4 CSV import UI
     cy.writeFile('cypress/downloads/test_birthday_people.csv', csvContent);
 
-    cy.visit('/admin/import/csv');
+    cy.visit('/admin/import/people');
     cy.get('#csvFile').selectFile('cypress/downloads/test_birthday_people.csv', { force: true });
     cy.get('#csv-import-form').submit();
 

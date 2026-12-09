@@ -5,11 +5,11 @@
  * Release locale step: one command that drives the locale pipeline to "done" before a release.
  *
  *   npm run locale:release            status only: what is running, open, missing, and the next step
- *   npm run locale:release -- --go    run it: extract terms now (skips and cancels the wait), stop for the
+ *   npm run locale:release -- --go    run it: extract terms now, stop for the
  *                                     terms PR review if there is one, otherwise report what is still
  *                                     untranslated in the repo
  *
- * Translations live in the repo (src/locale/i18n, src/locale/textdomain); there is no outside service
+ * Translations live in the repo (src/locale/i18n; the .po/.mo compile from it at build time); there is no outside service
  * to sync. Run it from an up-to-date master checkout, as yourself (gh auth). It never merges the terms
  * PR: merge that after review, pull, and run the command again. Exit code 0 = locales are release-ready.
  */
@@ -96,7 +96,7 @@ function main() {
     if (behind) console.log(`⚠️  This checkout is ${behind} commits behind origin/master; run git pull --ff-only for an accurate untranslated list.\n`);
 
     if (go) {
-        console.log('1. Extract terms now (cancels any running wait)…');
+        console.log('1. Extract terms now…');
         const terms = dispatchAndWatch(TERMS);
         if (terms !== 'success') return finish(`Locale: extract terms ended ${terms}.`);
         if (openPrs().terms.length) return finish(null);

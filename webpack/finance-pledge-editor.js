@@ -9,36 +9,89 @@ window.CRM.onLocalesReady(() => {
   const LINK_BACK_TARGET = window.CRM.pledgeEditor.linkBackTarget;
   const REQUIRE_CHECK_NO = window.CRM.pledgeEditor.requireCheckNumber;
 
-  // ---- Family TomSelect ----
+  function getDepositPaymentDefaults(depositId) {
+    if (!depositId) return null;
+
+    try {
+      const saved = window.sessionStorage.getItem("churchcrm_deposit_payment_defaults_" + depositId);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setDepositPaymentDefaults(depositId, date, method) {
+    try {
+      window.sessionStorage.setItem(
+        "churchcrm_deposit_payment_defaults_" + depositId,
+        JSON.stringify({ date, method }),
+      );
+    } catch {
+      // Storage may be unavailable even after the payment has been saved.
+    }
+  }
+
+  // ---- Giver: a family (the whole household), a person (their family follows), or no one ----
+  const SHOW_GIVEN_BY = window.CRM.pledgeEditor.showGivenBy;
+  const familyIdEl = document.getElementById("FamilyID");
+  const anonymousNoteEl = document.getElementById("anonymousGiverNote");
+  let personId = null;
+
+  function setGiver(value) {
+    const [type, id] = String(value || "").split(":");
+    const numericId = parseInt(id, 10) || null;
+    familyIdEl.value = type === "family" && numericId ? String(numericId) : "";
+    personId = type === "person" ? numericId : null;
+    anonymousNoteEl?.classList.toggle("d-none", Boolean(numericId));
+  }
+
   const familyNameEl = document.getElementById("FamilyName");
+  const giverLocked = familyNameEl?.disabled === true;
   let latestQuery = "";
   if (familyNameEl && !familyNameEl.tomselect) {
+    if (familyNameEl.value.startsWith("person:")) setGiver(familyNameEl.value);
+
     new TomSelect(familyNameEl, {
       valueField: "id",
       labelField: "text",
       searchField: [],
+      optgroupField: "type",
+      optgroups: [
+        { value: "family", label: i18next.t("Families") },
+        { value: "person", label: i18next.t("People") },
+      ],
       load: function (query, callback) {
         this.clearOptions();
         latestQuery = query;
         if (query.length < 2 && !/^\d+$/.test(query)) return callback();
-        fetch(ROOT + "/api/families/search/" + encodeURIComponent(query))
+        fetch(`${ROOT}/api/payments/givers/search/${encodeURIComponent(query)}`)
           .then((res) => res.json())
           .then((data) => {
             if (query !== latestQuery) return callback();
-            var families = data && data.Families ? data.Families : [];
-            callback(families.map((obj) => ({ id: String(obj.Id), text: obj.displayName })));
+            callback(
+              (data.givers || []).map((giver) => ({
+                id: giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`,
+                type: giver.type,
+                text: giver.text,
+              })),
+            );
           })
           .catch(() => {
             callback();
           });
       },
-      onChange: (value) => {
-        document.getElementById("FamilyID").value = value;
-      },
+      onChange: setGiver,
     });
     if (!GROUP_KEY && !familyNameEl.value) {
       familyNameEl.tomselect.focus();
     }
+  }
+
+  function givenBy() {
+    if (giverLocked) return {};
+    if (SHOW_GIVEN_BY && personId) return { FamilyID: null, PersonID: personId };
+    const familyId = parseInt(familyIdEl.value, 10) || null;
+    return SHOW_GIVEN_BY ? { FamilyID: familyId, PersonID: null } : { FamilyID: familyId };
   }
 
   const basisEl = document.getElementById("AmountBasis");
@@ -139,47 +192,90 @@ window.CRM.onLocalesReady(() => {
   const methodEl = document.getElementById("Method");
   const checkGroup = document.getElementById("checkNumberGroup");
   const checkEl = document.getElementById("CheckNo");
-  if (methodEl && checkGroup && checkEl) {
-    function toggleCheckGroup() {
-      if (methodEl.value === "CHECK") {
-        checkGroup.style.display = "";
-        if (REQUIRE_CHECK_NO) {
-          checkEl.required = true;
-        }
-      } else {
-        checkGroup.style.display = "none";
-        checkEl.value = "";
-        checkEl.required = false;
-      }
+  function toggleCheckGroup() {
+    if (!methodEl || !checkGroup || !checkEl) return;
+
+    if (methodEl.value === "CHECK") {
+      checkGroup.style.display = "";
+      checkEl.required = REQUIRE_CHECK_NO;
+    } else {
+      checkGroup.style.display = "none";
+      checkEl.value = "";
+      checkEl.required = false;
     }
-    methodEl.addEventListener("change", toggleCheckGroup);
-    toggleCheckGroup();
   }
+
+  methodEl?.addEventListener("change", toggleCheckGroup);
 
   // ---- Date → auto-resolve FYID via FiscalYearUtils (/api/fiscalyear) ----
   const dateEl = document.getElementById("Date");
   const fyEl = document.getElementById("FYID");
+  let resolvedFiscalYearDate = dateEl?.value;
+  let fiscalYearLookup;
 
-  if (dateEl && fyEl) {
-    dateEl.addEventListener("change", async function () {
-      if (!this.value) {
-        return;
-      }
-      const res = await fetch(ROOT + "/api/fiscalyear?date=" + encodeURIComponent(this.value));
-      if (!res.ok) {
-        return;
-      }
-      const data = await res.json();
-      if (data.fyId) {
-        fyEl.value = String(data.fyId);
-        updateInstallments();
-      }
-    });
+  function syncFiscalYearForDate(dateValue, restore = false) {
+    const lookup = { date: dateValue, restore, originalDate: dateEl?.value };
+    fiscalYearLookup = lookup;
+    resolvedFiscalYearDate = null;
+    lookup.promise = resolveFiscalYear(dateValue, lookup);
+    return lookup.promise;
   }
+
+  async function resolveFiscalYear(dateValue, lookup) {
+    if (!dateValue || !fyEl) return false;
+
+    try {
+      const res = await fetch(ROOT + "/api/fiscalyear?date=" + encodeURIComponent(dateValue));
+      if (!res.ok) return false;
+
+      const data = await res.json();
+      const expectedDate = lookup.restore ? lookup.originalDate : dateValue;
+      if (data.fyId && dateEl.value === expectedDate && fiscalYearLookup === lookup) {
+        if (lookup.restore) dateEl.value = dateValue;
+        fyEl.value = String(data.fyId);
+        resolvedFiscalYearDate = dateValue;
+        updateInstallments();
+        return true;
+      }
+    } catch {
+      return false;
+    } finally {
+      if (lookup.restore && fiscalYearLookup === lookup && resolvedFiscalYearDate === null) {
+        resolvedFiscalYearDate = lookup.originalDate;
+      }
+    }
+    return false;
+  }
+
+  dateEl?.addEventListener("change", () => {
+    void syncFiscalYearForDate(dateEl.value);
+  });
+
+  if (!GROUP_KEY && PLEDGE_TYPE === "Payment") {
+    const initialDepositId = document.getElementById("DepositID")?.value;
+    const savedDefaults = getDepositPaymentDefaults(initialDepositId);
+
+    if (dateEl && savedDefaults?.date) {
+      const candidateDate = dateEl.cloneNode();
+      candidateDate.value = savedDefaults.date;
+      if (candidateDate.value) {
+        void syncFiscalYearForDate(candidateDate.value, true);
+      }
+    }
+
+    if (
+      methodEl &&
+      savedDefaults?.method &&
+      Array.from(methodEl.options).some((option) => option.value === savedDefaults.method)
+    ) {
+      methodEl.value = savedDefaults.method;
+    }
+  }
+
+  toggleCheckGroup();
 
   // ---- Collect form data for API submission ----
   function collectPayload() {
-    const familyId = parseInt(document.getElementById("FamilyID").value, 10);
     const date = document.getElementById("Date").value;
     const fyid = parseInt(fyEl ? fyEl.value : "0", 10);
     const methodEl2 = document.getElementById("Method");
@@ -235,12 +331,9 @@ window.CRM.onLocalesReady(() => {
       }
       if (amount > 0) hasAmount = true;
 
-      fundSplit.push({
-        FundID: fundId,
-        Amount: amount,
-        NonDeductible: nd,
-        Comment: comment,
-      });
+      // A row keeps its saved id only while it still points at the fund it was saved with; 0 asks for a new row.
+      const id = row.dataset.rowId && row.dataset.fundId === fundId ? Number(row.dataset.rowId) : 0;
+      fundSplit.push({ Id: id, FundID: fundId, Amount: amount, NonDeductible: nd, Comment: comment });
     });
 
     if (validationError) {
@@ -255,8 +348,18 @@ window.CRM.onLocalesReady(() => {
       return null;
     }
 
+    const giver = givenBy();
+    if (PLEDGE_TYPE === "Pledge" && !giverLocked && !giver.FamilyID && !giver.PersonID) {
+      window.CRM.notify(window.CRM.escapeHtml(i18next.t("Choose who made this pledge.")), {
+        type: "danger",
+        delay: 4000,
+      });
+      familyNameEl?.tomselect?.focus();
+      return null;
+    }
+
     return {
-      FamilyID: familyId || null,
+      ...giver,
       Date: date,
       FYID: fyid,
       type: PLEDGE_TYPE,
@@ -285,11 +388,28 @@ window.CRM.onLocalesReady(() => {
 
   async function savePledge(redirectAfter) {
     if (saving) return;
-    const payload = collectPayload();
-    if (!payload) return;
-
     setSaving(true);
     try {
+      while (dateEl?.value && resolvedFiscalYearDate !== dateEl.value) {
+        const dateValue = dateEl.value;
+        const pending =
+          fiscalYearLookup?.date === dateValue ||
+          (fiscalYearLookup?.restore && fiscalYearLookup.originalDate === dateValue)
+            ? fiscalYearLookup.promise
+            : syncFiscalYearForDate(dateValue);
+        const resolved = await pending;
+        if (!resolved && dateEl.value === dateValue) {
+          fiscalYearLookup = null;
+          throw new Error("Fiscal year lookup failed");
+        }
+      }
+
+      const payload = collectPayload();
+      if (!payload) {
+        setSaving(false);
+        return;
+      }
+
       const isEditMode = !!GROUP_KEY;
       const url = isEditMode ? ROOT + "/api/payments/" + encodeURIComponent(GROUP_KEY) : ROOT + "/api/payments/pledges";
       const res = await fetch(url, {
@@ -304,6 +424,10 @@ window.CRM.onLocalesReady(() => {
         window.CRM.notify(window.CRM.escapeHtml(msg), { type: "danger", delay: 4000 });
         setSaving(false);
         return;
+      }
+
+      if (!isEditMode && PLEDGE_TYPE === "Payment" && payload.DepositID) {
+        setDepositPaymentDefaults(payload.DepositID, payload.Date, payload.iMethod);
       }
 
       window.CRM.notify(window.CRM.escapeHtml(i18next.t("Saved successfully")), { type: "success", delay: 4000 });

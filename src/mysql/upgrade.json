@@ -138,14 +138,53 @@
       "/mysql/upgrade/7.8.5-user-settings-cascade.sql",
       "/mysql/upgrade/7.8.5-giving-statement-wording.sql",
       "/mysql/upgrade/7.8.5-drop-editself.sql",
-      "/mysql/upgrade/7.8.5-email-log-cascade.sql",
-      "/mysql/upgrade/7.8.5-recurring-pledges.sql"
+      "/mysql/upgrade/7.8.5-email-log-cascade.sql"
     ],
     "dbVersion": "7.8.5"
   },
-  "current": {
+  "pre-7.8.6": {
     "versions": ["7.8.5"],
-    "scripts": ["/mysql/upgrade/7.8.6-remove-event-notes.sql", "/mysql/upgrade/7.8.6-per-user-2fa.sql"],
+    "scripts": [
+      "/mysql/upgrade/7.8.6-remove-event-notes.sql",
+      "/mysql/upgrade/7.8.6-per-user-2fa.sql",
+      "/mysql/upgrade/7.8.6-volunteer-v1-removal.php",
+      "/mysql/upgrade/7.8.6-people-utf8mb4.sql"
+    ],
     "dbVersion": "7.8.6"
+  },
+  "pre-7.8.7": {
+    "versions": ["7.8.6"],
+    "scripts": [
+      "/mysql/upgrade/7.8.7-recurring-pledges.sql",
+      "/mysql/upgrade/7.8.7-remaining-utf8mb4.sql",
+      "/mysql/upgrade/7.8.7-custom-tables-utf8mb4.php"
+    ],
+    "dbVersion": "7.8.7"
+  },
+  "pre-7.8.8": {
+    "versions": ["7.8.7"],
+    "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql"],
+    "dbVersion": "7.8.8"
+  },
+  "current": {
+    "versions": ["7.8.8"],
+    "scripts": [
+      "/mysql/upgrade/7.9.0-drop-fam-email.sql",
+      "/mysql/upgrade/7.9.0-person-external-id.sql",
+      "/mysql/upgrade/7.9.0-family-external-id.sql",
+      "/mysql/upgrade/7.9.0-user-sundayschool-dates.sql",
+      "/mysql/upgrade/7.9.0-finance-import-receipts.sql",
+      "/mysql/upgrade/7.9.0-import-batches.sql",
+      "/mysql/upgrade/7.9.0-person-family-guids.sql",
+      "/mysql/upgrade/7.9.0-giving-anonymous-normalize.sql",
+      "/mysql/upgrade/7.9.0-finance-audit.sql",
+      "/mysql/upgrade/7.9.0-places.sql",
+      "/mysql/upgrade/7.9.0-places-role.sql",
+      "/mysql/upgrade/7.9.0-report-presets.sql",
+      "/mysql/upgrade/7.9.0-giving-person-attribution.sql",
+      "/mysql/upgrade/7.9.0-first-walk.sql",
+      "/mysql/upgrade/7.9.0-do-not-email.sql"
+    ],
+    "dbVersion": "7.9.0"
   }
 }

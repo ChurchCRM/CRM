@@ -10,7 +10,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="col-12 d-flex align-items-center">
         <nav aria-label="breadcrumb" class="flex-grow-1">
             <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/v2/dashboard"><i class="fa-solid fa-home"></i></a></li>
+                <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/people/dashboard"><i class="fa-solid fa-home"></i></a></li>
                 <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/plugins/management"><?= gettext('Plugins') ?></a></li>
                 <li class="breadcrumb-item active" aria-current="page">Mailchimp</li>
             </ol>
@@ -55,7 +55,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
             <?php if ($latestCampaignDate) : ?>
             <div class="text-end text-body-secondary small">
-                <i class="fa-solid fa-paper-plane me-1"></i><?= gettext('Last campaign') ?>: 
+                <i class="fa-solid fa-paper-plane me-1"></i><?= gettext('Last Campaign') ?>: 
                 <strong><?= date('M j, Y', strtotime($latestCampaignDate)) ?></strong>
             </div>
             <?php endif; ?>
