@@ -156,19 +156,19 @@ final class GroupImportService
         return $plan;
     }
 
-    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary): bool
+    public function add(array $plannedGroup, int $personId, string $roleName, array &$summary, int $batchId): bool
     {
         $name = $plannedGroup['name'];
         $key = self::key($name);
         $group = $this->existing[$key][0] ?? null;
         if ($group === null) {
             $group = (new Group())->setName($name)->setType($this->groupType);
-            $group->save($this->connection);
+            $group->setImportBatchId($batchId)->save($this->connection);
             $this->existing[$key] = [$group];
             $summary['groupsCreated']++;
         }
 
-        $added = $this->groupService->addMembership($group, $personId, $this->roleId($group, $roleName), $this->connection);
+        $added = $this->groupService->addMembership($group, $personId, $this->roleId($group, $roleName), $this->connection, $batchId);
         $summary[$added ? 'membershipsAdded' : 'membershipsSkipped']++;
         return $added;
     }

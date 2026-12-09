@@ -91,7 +91,11 @@ class CsvExportService
         // If our source is the cart contents, we don't need to build a WHERE filter string.
         // Cart IDs come from the session (trusted), so no parameterisation needed here.
         if ($sSource === 'cart') {
-            $sWhereExt = 'AND per_ID IN (' . Cart::getCartIdString() . ')';
+            $cartIdString = Cart::getCartIdString();
+            if ($cartIdString === '') {
+                throw new \InvalidArgumentException(gettext('Your cart is empty. Add people to your cart first.'));
+            }
+            $sWhereExt = 'AND per_ID IN (' . $cartIdString . ')';
         } else {
             // If we're filtering by groups, include the p2g2r table
             if (!empty($input['GroupID'])) {
@@ -239,7 +243,7 @@ class CsvExportService
      *
      * @return array{headers: list<string>, rows: list<list<string>>}
      *
-     * @throws \InvalidArgumentException when a date filter is not a valid date
+     * @throws \InvalidArgumentException when a date filter is not a valid date or the cart source is empty
      */
     public function export(array $input): array
     {
@@ -283,7 +287,11 @@ class CsvExportService
         // If our source is the cart contents, we don't need to build a WHERE filter string.
         // Cart IDs come from the session (trusted), so no parameterisation needed here.
         if ($sSource === 'cart') {
-            $sWhereExt = 'AND per_ID IN (' . Cart::getCartIdString() . ')';
+            $cartIdString = Cart::getCartIdString();
+            if ($cartIdString === '') {
+                throw new \InvalidArgumentException(gettext('Your cart is empty. Add people to your cart first.'));
+            }
+            $sWhereExt = 'AND per_ID IN (' . $cartIdString . ')';
         } else {
             // If we're filtering by groups, include the p2g2r table
             if (!empty($input['GroupID'])) {

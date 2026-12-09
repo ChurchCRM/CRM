@@ -1140,7 +1140,7 @@ require_once __DIR__ . '/Include/Header.php';
     };
 </script>
 <?php } ?>
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/FamilyEditor.js') ?>"></script>
 <?php
 require_once __DIR__ . '/Include/Footer.php';

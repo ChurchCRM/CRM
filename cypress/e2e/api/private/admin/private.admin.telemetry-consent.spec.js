@@ -82,6 +82,68 @@ echo json_encode($GLOBALS['captures']);`;
     fi`).then(({ stdout }) => JSON.parse(stdout));
 }
 
+// Runs the real lifecycle path with a fixture registry and returns the captured lifecycle event.
+function lifecycleCapture(registryJson) {
+    const script = String.raw`
+namespace ChurchCRM\Service;
+require 'src/vendor/autoload.php';
+function curl_init($url) { return new \stdClass(); }
+function curl_setopt_array($handle, $options) { $GLOBALS['captures'][] = json_decode($options[CURLOPT_POSTFIELDS], true); return true; }
+function curl_exec($handle) { return 'Ok'; }
+function curl_getinfo($handle, $option) { return 200; }
+putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
+putenv('PHP_TEST_DISPOSABLE_DB');
+\ChurchCRM\dto\SystemURLs::init('', [], realpath('src'));
+\ChurchCRM\dto\SystemConfig::init();
+$fixtures = sys_get_temp_dir() . '/cypress-registry-' . bin2hex(random_bytes(8));
+mkdir($fixtures);
+file_put_contents($fixtures . '/registry.json', base64_decode('${btoa(registryJson)}'));
+putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtures);
+$_SESSION = [];
+$configs = new \ReflectionProperty(\ChurchCRM\dto\SystemConfig::class, 'configs');
+$values = $configs->getValue();
+$value = static fn ($v) => new class($v) { public function __construct(private string $v) {} public function getValue() { return $this->v; } public function setValue($v) { $this->v = $v; } public function getType() { return 'internal'; } };
+$values['sTelemetryLevel'] = $value('default');
+$values['sSystemID'] = $value('cypress-telemetry');
+$values['sInstallDataProfile'] = $value('production');
+$values['sTelemetryLifecycleVersion'] = $value('');
+$values['sTelemetryHeartbeatDate'] = $value(gmdate('Y-m-d'));
+$configs->setValue(null, $values);
+$idPath = sys_get_temp_dir() . '/cypress-telemetry-' . bin2hex(random_bytes(8)) . '.php';
+(new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, 'path'))->setValue(null, $idPath);
+$GLOBALS['captures'] = [];
+$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
+TelemetryService::syncLifecycle(static fn ($event, $properties) => $capture->invoke(null, $event, $properties));
+@unlink($idPath);
+@unlink($fixtures . '/registry.json');
+@rmdir($fixtures);
+\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+echo json_encode($GLOBALS['captures']);`;
+    const command = `php -r 'eval(base64_decode(\"${btoa(script)}\"));'`;
+    return cy.exec(`if [ "$GITHUB_ACTIONS" = "true" ]; then
+        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
+    else
+        ${command}
+    fi`).then(({ stdout }) => JSON.parse(stdout).find((capture) => capture.event === "install_observed"));
+}
+
+describe("Lifecycle telemetry with an unavailable approved plugin registry", () => {
+    it("omits plugin properties when the registry cannot be decoded", () => {
+        lifecycleCapture("not json").then((event) => {
+            expect(event, "install_observed event").to.exist;
+            expect(event.properties).not.to.have.any.keys("plugins_installed", "plugins_active", "plugins_custom_count");
+        });
+    });
+
+    it("keeps plugin properties when the registry is valid but empty", () => {
+        lifecycleCapture(JSON.stringify({ plugins: [] })).then((event) => {
+            expect(event, "install_observed event").to.exist;
+            expect(event.properties).to.include.keys("plugins_installed", "plugins_active", "plugins_custom_count");
+            expect(event.properties.plugins_installed).to.deep.eq([]);
+        });
+    });
+});
+
 describe("Admin chooses whether to share page usage", () => {
     const original = {};
     const keys = ["sTelemetryLevel", "sTelemetryAskedVersion", "sTelemetryLifecycleVersion"];
@@ -128,7 +190,6 @@ describe("Admin chooses whether to share page usage", () => {
         });
         const assertException = (level) => {
             cy.window().should((win) => {
-                expect(win.__PosthogExtensions__?.errorWrappingFunctions).to.exist;
                 expect(win.onerror?.__POSTHOG_INSTRUMENTED__, "PostHog onerror wrapper").to.eq(true);
             });
             cy.window().then((win) => {

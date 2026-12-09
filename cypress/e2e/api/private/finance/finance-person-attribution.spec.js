@@ -192,11 +192,23 @@ describe("Gifts credited to a person (#9313)", () => {
                 expect(givers).to.deep.include({ type: "family", familyId: 9, personId: null, text: givers.find((giver) => giver.type === "family" && giver.familyId === 9).text });
                 expect(givers.filter((giver) => giver.type === "person" && giver.familyId === 9).map((giver) => giver.personId)).to.include.members([43, 44]);
             });
+        cy.makePrivateAdminAPICall("GET", `/api/payments/givers/search/${encodeURIComponent("Rhonda Diaz")}`, null, 200)
+            .its("body.givers")
+            .then((givers) => expect(givers.filter((giver) => giver.type === "person").map((giver) => giver.personId)).to.deep.equal([44]));
         cy.makePrivateAdminAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 9 }, 400);
         cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
             .its("body")
             .should("deep.include", { currentFamily: { familyId: 9, name: "Diaz" } });
         cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/list", null, 403);
+    });
+
+    it("refuses the giver search and the family-change move to a user without Finance", () => {
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/givers/search/Diaz", null, 403);
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/family-change", null, 403);
+        cy.makePrivateNoFinanceAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 1 }, 403);
+        cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
+            .its("body.currentFamily.familyId")
+            .should("eq", 9);
     });
 
     it("keeps a moved giver's gift in the family it was recorded in when an edit names the same person", () => {
