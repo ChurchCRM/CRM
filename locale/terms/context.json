@@ -1,0 +1,109 @@
+{
+  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:92"
+  ],
+  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:94"
+  ],
+  "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:116"
+  ],
+  "Ambiguous match in ChurchCRM. Row will be skipped.": [
+    "webpack/csv-import.js:205"
+  ],
+  "Check Import": [
+    "src/admin/routes/import.php:115",
+    "src/admin/views/csv-import.php:209",
+    "src/admin/views/finance-import.php:431"
+  ],
+  "Class teacher rows, which are managed in Ministries": [
+    "src/ChurchCRM/Service/ImportBatchService.php:206"
+  ],
+  "Everything this import added is in ChurchCRM.": [
+    "src/admin/views/import-batches.php:36"
+  ],
+  "Existing Records": [
+    "src/admin/views/import-batches.php:75"
+  ],
+  "Gifts already in ChurchCRM or repeated in the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:202"
+  ],
+  "Gifts with no matching family": [
+    "src/ChurchCRM/Service/ImportBatchService.php:201"
+  ],
+  "Group memberships already in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:205"
+  ],
+  "Import Added": [
+    "src/admin/views/import-batches.php:55"
+  ],
+  "In ChurchCRM Now": [
+    "src/admin/views/import-batches.php:56"
+  ],
+  "Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.": [
+    "src/admin/views/csv-import.php:356"
+  ],
+  "Name already in ChurchCRM. A new person will be added.": [
+    "webpack/csv-import.js:206"
+  ],
+  "Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.": [
+    "src/admin/views/csv-import.php:355"
+  ],
+  "Name repeated in the file. Row will be skipped.": [
+    "webpack/csv-import.js:204"
+  ],
+  "Open these families and compare them with your old system.": [
+    "src/admin/views/import-batches.php:102"
+  ],
+  "Payment Total": [
+    "src/ChurchCRM/Service/ImportBatchService.php:99"
+  ],
+  "People already in ChurchCRM, updated from the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:207"
+  ],
+  "Pledge Total": [
+    "src/ChurchCRM/Service/ImportBatchService.php:99"
+  ],
+  "Possible duplicates you kept as separate people": [
+    "src/ChurchCRM/Service/ImportBatchService.php:208"
+  ],
+  "Possible duplicates you matched to an existing person": [
+    "src/ChurchCRM/Service/ImportBatchService.php:198"
+  ],
+  "Rows for a person already in ChurchCRM or earlier in the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:199"
+  ],
+  "Rows for a person who was removed or is deceased": [
+    "src/ChurchCRM/Service/ImportBatchService.php:200"
+  ],
+  "Rows in the file: %d": [
+    "src/admin/views/import-batches.php:32"
+  ],
+  "Rows Not Imported": [
+    "src/admin/views/import-batches.php:74"
+  ],
+  "Rows that matched more than one person in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:197"
+  ],
+  "Rows that matched no person in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:203"
+  ],
+  "Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.": [
+    "src/admin/views/csv-import.php:357"
+  ],
+  "Rows with no first or last name": [
+    "src/ChurchCRM/Service/ImportBatchService.php:196"
+  ],
+  "Rows with no group to add the person to": [
+    "src/ChurchCRM/Service/ImportBatchService.php:204"
+  ],
+  "Some records changed after the import": [
+    "src/admin/views/import-batches.php:40"
+  ],
+  "Spot-Check a Few Families": [
+    "src/admin/views/import-batches.php:99"
+  ],
+  "To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.": [
+    "src/admin/views/csv-import.php:354"
+  ]
+}
