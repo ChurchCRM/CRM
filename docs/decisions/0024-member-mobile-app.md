@@ -25,7 +25,7 @@
 ## Questions for the maintainer
 
 1. **Push relay (§3.6).** The generic app can receive push only through credentials held by its publisher. Does the project run a small relay service that church servers send through? Without it, only branded builds get push.
-2. **Organizational identity (§4.1).** Apple and Google organization accounts need a legal entity, and Apple's also needs a D-U-N-S number. Which entity publishes Church Member? Who holds the signing keys and the push credentials?
+2. **Organizational identity (§4.1).** Apple and Google organization accounts need a legal entity, and Apple's also needs a D-U-N-S number. Which entity publishes Church Member? Who holds the signing keys and the push credentials, and who runs the sign-in return host (`app.churchcrm.io`, §3.5)? That host serves only two association files and never receives a sign-in code.
 3. **Existing mobile work.** [#9953](https://github.com/ChurchCRM/CRM/issues/9953) mentions a ChurchCRM mobile app (`ChurchCRM/mobile-app`). Is it a staff client, and should this app share its code or stay separate?
 4. **One identity endpoint (§3.2).** #9953 proposes `GET /api/public/system-info` (church name, address, logo, timezone). Should this RFC's endpoint replace it or extend it, so clients have a single public identity call?
 5. **Android giving risk (§3.7).** Google Play exempts "tax exempt donations" from Play billing, but Google has asked at least one app for tax-exempt documentation. Many churches never get a determination letter. Is the risk acceptable for v1, given the fallback to Custom Tabs?
@@ -79,6 +79,7 @@
 | Sign-in handoff | core, portal | Member Login |
 | Device registry and notification model | core | push |
 | Push relay | project-hosted service (Question 1) | push in the generic build |
+| Sign-in return host | project-owned domain serving two association files (Question 2) | sign-in in the generic build |
 | Church Member app | new repository (§3.11) | everything on the phone |
 
 The app needs no change to the portal's pages. The portal recognizes the app by a user-agent suffix (`ChurchMemberApp/<version>`) for one thing only: the sign-out redirect (§3.5).
@@ -154,13 +155,21 @@ The Mobile App admin page shows the `.well-known` file and the `<link>` tag read
 The app's WebView can't use passkeys. On iOS, WebAuthn in a `WKWebView` works only for domains listed in the app's associated-domains entitlement, and the server has to publish a matching `apple-app-site-association` file. A generic app can't list every church. Sign-in therefore runs in the system sign-in sheet, which shares the system browser's passkeys and cookies.
 
 1. The app creates a random `verifier` and its SHA-256 `challenge` (PKCE).
-2. The app opens the system sheet at `/portal/app/authorize?challenge=<c>&redirect=churchmember://signed-in`. Branded builds can use an HTTPS universal-link redirect instead.
-   - **Redirect allowlist.** The server accepts exactly `churchmember://signed-in`, plus `https://<host>/…` for the universal-link host set on the Mobile App page for a branded build. It refuses any other `redirect` before sign-in starts, and never sends a code to it.
+2. The app opens the system sheet at `/portal/app/authorize?challenge=<c>&redirect=<return link>`. The return link is a verified HTTPS link, never a custom scheme:
+   - **Generic build:** `https://app.churchcrm.io/signed-in`, on a host the project owns. Its `apple-app-site-association` and `assetlinks.json` files name only Church Member, so the OS gives the link to that app and no other (Question 2 covers who runs the host).
+   - **Branded build:** the universal-link host set on the Mobile App page, whose association files name only that church's app.
+   - iOS receives the link through `ASWebAuthenticationSession`'s HTTPS callback (iOS 17.4+). Android receives it as a verified App Link from Custom Tabs.
+   - **Redirect allowlist.** The server accepts exactly those return links. It refuses any other `redirect`, custom schemes included, before sign-in starts, and never sends a code to it.
 3. The portal runs its normal sign-in: email code, password or passkey, with remembered devices and any 2FA.
-4. Once the member is signed in, the portal issues a single-use code. The code expires after 60 seconds and is tied to the challenge and the redirect. The portal then redirects to `churchmember://signed-in?code=<code>`.
-5. The app loads `/portal/app/session` in its WebView with a POST of `code` and `verifier`. The portal checks both, starts a portal session and sets its cookie in the WebView.
+4. **The member confirms.** Even when the browser's cookies would sign the member in without a prompt, the portal shows a confirm page in the sheet: "Open Grace Community Church in Church Member as Jane Smith?", with Continue and Cancel. No code is issued without that tap.
+5. The portal issues a single-use code. The code expires after 60 seconds and is tied to the challenge and the return link. The portal redirects to the return link with the code in the fragment (`#code=<code>`). If the OS doesn't hand the link to the app and a browser opens it instead, the code never reaches the host's server.
+6. The app loads `/portal/app/session` in its WebView with a POST of `code` and `verifier`. The portal checks both, starts a portal session and sets its cookie in the WebView.
 
-Without the verifier, a code caught by another app registered for the same custom scheme is useless.
+**Why another app can't get a session.** Another app could start its own request with its own verifier, so PKCE alone doesn't stop that app; the return link does:
+- **Another app using the system sheet.** It can't receive the code: iOS refuses an HTTPS callback for a host that isn't the calling app's associated domain, and Android delivers a verified App Link only to the app it names.
+- **Another app using its own web view.** The web view doesn't share the browser's sign-in, so the app gets nothing unless the member types their sign-in into it. That is ordinary phishing, which no redirect rule prevents.
+- **Silent sign-in.** The confirm page stops a remembered browser session from issuing a code without the member's tap.
+- **Interception in transit.** PKCE still covers a code seen on the way: without the verifier it is useless.
 
 **Session ends.** When the WebView is sent to the portal's sign-in page (the session expired), the app goes back to Start and opens the system sheet again. It never shows the sign-in form inside the WebView.
 
@@ -191,10 +200,17 @@ Without the verifier, a code caught by another app registered for the same custo
 | `dev_Created`, `dev_LastSeen` | timestamps |
 
 **Endpoints.**
-- `POST /api/public/app/devices` registers a token and returns the device secret. It's rate-limited per IP, and the table is capped:
+- `POST /api/public/app/devices` registers a token and returns the device secret. Admission happens in two stages, so a flood can't lock out real devices:
+  - **Pending.** A new row is pending until the token proves it is real. The server sends one silent push carrying a nonce, and the app posts the nonce back with its device secret.
+    - Pending rows sit in their own pool (1,000 by default) and expire after 15 minutes. They receive nothing but the nonce push.
+    - New registrations are rate-limited per IP and across all addresses (60 a minute by default). A full pending pool refuses with `503` and frees itself within 15 minutes.
+    - A fake token never confirms, so it never reaches the main table.
+  - **Confirmed.** The main table is capped (10,000 rows by default). At the cap, a new confirmation evicts the church-wide row with the oldest `dev_LastSeen`; it is never refused. Rows with a personal link are never evicted.
+    - An evicted device learns at its next app open, when the server answers that its registration is unknown, and registers again.
+    - Sustained evictions raise an admin alert.
   - Re-registering a known token replaces its row instead of adding one.
   - A nightly timer job deletes church-wide rows whose `dev_LastSeen` is older than 90 days. The app refreshes `dev_LastSeen` when it opens.
-  - Above a global cap (10,000 rows by default), new registrations get `503` and the admin gets an alert, so many IPs can't grow the table without bound.
+  - **Remaining risk.** Someone who mints real push tokens in bulk can still confirm rows. The global rate limit sets how fast that can evict real devices, and an evicted device recovers on its next open.
 - `DELETE /api/public/app/devices/{id}` removes it, authorized by the secret.
 - The portal links `dev_per_ID`, `dev_SessionVersion`, `dev_LinkId` and `dev_LinkActivity` at the end of §3.5, and stores `dev_ID` and `dev_LinkId` in that portal session.
 - **One session owns the link.** `PortalSessionMiddleware` updates `dev_LinkActivity` only when the session's `dev_LinkId` equals the device row's. Sign-out clears the link only under the same condition.
@@ -242,7 +258,7 @@ Without the verifier, a code caught by another app registered for the same custo
 ### 3.8 Navigation and WebView rules
 
 - The WebView loads only two origins: the church's ChurchCRM, and the church website's origin for **Learn More**. Every other link opens in the system browser.
-- There's no JavaScript bridge. The app reacts only to URLs it intercepts: `/portal/app/signed-out`, the portal sign-in page, and the `churchmember://` scheme.
+- There's no JavaScript bridge. The app reacts only to URLs it intercepts: `/portal/app/signed-out`, the portal sign-in page, the sign-in return link (§3.5), and `churchmember://add` (§3.4). The custom scheme only adds a church and never carries a secret.
 - Each saved church keeps its cookies under its own host. Removing a church clears its cookies, its cached profile and its device registration.
 
 ### 3.9 Data and settings
@@ -256,7 +272,11 @@ Without the verifier, a code caught by another app registered for the same custo
   - theme color
   - ticked public calendars
   - store links for a branded build
-  - push transport, and APNs/FCM credentials for a branded build. They're stored the way plugin passwords are today, until the per-install key-safety RFC set aside in RFC 0008 decides where an encryption key lives. That key must not sit in the database that holds the ciphertext.
+  - push transport
+- **Push credentials for a branded build** (the APNs key and the FCM service account) are never stored in the database. Plugin passwords sit in `config_cfg` as plaintext, so a database dump would expose them.
+  - They go in `Include/Config.php` or environment variables, next to the database password.
+  - The Mobile App page shows only whether they're set, with a test-send button.
+  - They can move to a protected store once the per-install key-safety RFC set aside in RFC 0008 decides where an encryption key lives, outside the database that holds the ciphertext.
 
 ### 3.10 The Mobile App admin page
 
@@ -323,10 +343,10 @@ The push relay (§3.6) is a third piece. If the project runs it, it gets a small
 
 - **No project directory, no telemetry.** The app sends nothing to the project except push tokens through the relay. It has no analytics SDK, and its store privacy labels say so.
 - **Trusting an address.** The confirm screen shows the ChurchCRM host. The verified mark needs the church's website and its ChurchCRM to point at each other. There's no JavaScript bridge to abuse.
-- **Sign-in.** Codes are PKCE-bound, single-use and expire after 60 seconds. They go only to an allowlisted redirect (§3.5). Passwords and passkeys are never typed into the app's WebView.
+- **Sign-in.** Codes are PKCE-bound, single-use and expire after 60 seconds. They go only to a verified HTTPS return link that the OS hands to the real app, and only after the member confirms (§3.5). Passwords and passkeys are never typed into the app's WebView.
 - **Device registry.**
   - Registrations need a per-device secret to change.
-  - Registering is rate-limited per IP, capped globally, and stale church-wide rows are pruned (§3.6).
+  - A registration counts only after a push round trip proves its token. Registering is rate-limited per IP and globally. A full table evicts the oldest church-wide row rather than refusing a device (§3.6).
   - A person link exists only while that person is signed in, and lapses with the portal session's idle time. Revoking the person's sessions clears it, and every personal send and text fetch rechecks it (§3.6).
   - Notification text is served only to the device it was sent to, authorized by that device's secret (§3.6).
   - Invalid tokens reported by APNs or FCM are deleted.
