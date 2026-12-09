@@ -13,7 +13,7 @@ $steps = [
         'why' => gettext('Your church name, address and contact details print on reports, giving statements and emails.'),
         'buttons' => [[gettext('Church Information'), '/admin/system/church-info', 'id="startChurchSetup"']]],
     ['id' => 'stepLocalization', 'title' => gettext('Check language and formats'),
-        'why' => gettext('Dates, phone numbers and money are shown and read in these formats, including in the file you import.'),
+        'why' => gettext('Dates, phone numbers and amounts are shown in these formats. Spreadsheet amounts always use a dot, like 12.50.'),
         'buttons' => [[gettext('Localization & Formats'), '/admin/system/localization']]],
     ['id' => 'stepImportFields', 'title' => gettext('Get ready to import'),
         'why' => gettext('Bringing a spreadsheet? If it has extra columns, like a background check date, add a matching field first so that info comes along. No spreadsheet? Skip this.'),
