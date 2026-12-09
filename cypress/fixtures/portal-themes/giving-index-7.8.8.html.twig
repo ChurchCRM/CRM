@@ -1,18 +1,7 @@
 {% extends "layout.html.twig" %}
 
-{#
-  My Giving (/portal/giving): the Giving tab, and the whole page while the tabs are off.
-
-  Variables: `showTabs` (the Giving and Pledges tabs), `isHousehold` (a household adult,
-  who gets the household statement), `years` (value, label, hasGiving), `year`.
-#}
-
 {% block content %}
 <div class="portal-giving" id="portal-giving">
-
-    {% if showTabs %}
-        {% include 'giving/partials/tabs.html.twig' with { active: 'history' } %}
-    {% endif %}
 
     <section class="portal-card">
         <h1 class="portal-page-title">{{ gettext('My Giving') }}</h1>

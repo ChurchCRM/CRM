@@ -1,206 +1,78 @@
 {
-  "{{given}} of {{pledged}} given": [
-    "src/ChurchCRM/Authorization/EffectiveGrant.php:11",
-    "src/ChurchCRM/Authorization/EffectiveGrant.php:18",
-    "src/ChurchCRM/Dashboard/EventsMenuItems.php:35"
+  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:92"
   ],
-  "{{total}} for {{year}}: {{gifts}} gifts of {{amount}}, {{from}} to {{to}}": [
-    "webpack/portal/portal-giving.ts:194"
+  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:209"
   ],
-  "%1$s pledged, %2$s given": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:702",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:707",
-    "src/ChurchCRM/Service/GivingByPersonService.php:13"
+  "Credited to one person. Turn on Show Given by in the finance settings to change it.": [
+    "src/finance/views/pledges/editor.php:109"
   ],
-  "%1$s: %2$s removed": [
-    "src/ChurchCRM/Authentication/AuthenticationProviders/LocalAuthentication.php:119",
-    "src/ChurchCRM/Backup/RestoreJob.php:200",
-    "src/ChurchCRM/Backup/RestoreJob.php:203"
+  "Emailed statements and Canadian receipts are always per household.": [
+    "src/finance/routes/statements.php:42"
   ],
-  "%s household": [
-    "src/ChurchCRM/Portal/Auth/DemoMemberSignIn.php:65",
-    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:24",
-    "src/ChurchCRM/Portal/Auth/MemberSignInRule.php:32"
+  "Import batch removed.": [
+    "src/admin/routes/import.php:56"
   ],
-  "Add a pledge": [
-    "src/Include/themes/default/templates/giving/index.html.twig:25",
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:9",
-    "src/api/routes/portal/portal-giving.php:71"
+  "Import Batches": [
+    "src/admin/routes/import.php:27",
+    "src/admin/routes/import.php:113",
+    "src/admin/routes/import.php:115"
   ],
-  "Add another fund": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:29"
+  "Import Date": [
+    "src/admin/views/import-batches.php:57"
   ],
-  "Amount per gift": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:20",
-    "src/api/routes/portal/portal-giving.php:77"
+  "Move gifts": [
+    "webpack/people/person-giving-card.js:45"
   ],
-  "Contact the church office to make a pledge.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:30"
+  "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?": [
+    "webpack/people/person-giving-card.js:48"
   ],
-  "Delete this pledge?": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:94"
+  "No import batches yet.": [
+    "src/admin/views/import-batches.php:49"
   ],
-  "End": [
-    "src/ChurchCRM/Authentication/AuthenticationManager.php:165",
-    "src/ChurchCRM/Authentication/AuthenticationManager.php:181",
-    "src/ChurchCRM/Authentication/AuthenticationManager.php:387"
+  "On the statement for %s": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161",
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:162"
   ],
-  "End date (optional)": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:53"
+  "On the statement for the %s household": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161"
   ],
-  "End pledge": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:83"
+  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:190"
   ],
-  "End this pledge": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:73"
+  "Property Assignments": [
+    "src/ChurchCRM/Service/ImportBatchService.php:117"
   ],
-  "Funds and amount per gift": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:11"
+  "Records Created": [
+    "src/admin/views/import-batches.php:58"
   ],
-  "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports.": [
-    "src/finance/views/reports/giving-by-person.php:46"
+  "Remove Import Batch": [
+    "src/admin/views/import-batches.php:44"
   ],
-  "Given": [
-    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:318",
-    "src/ChurchCRM/Portal/Permissions/PortalAuthorizationService.php:321",
-    "src/ChurchCRM/Portal/PortalPledgeService.php:364"
+  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": [
+    "src/admin/views/import-batches.php:20"
   ],
-  "Given by changed": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:49"
+  "Review Batch": [
+    "src/admin/routes/import.php:115",
+    "src/admin/views/import-batches.php:82"
   ],
-  "Given toward this pledge": [
-    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:60"
+  "Source File": [
+    "src/admin/views/import-batches.php:56"
   ],
-  "Giver deleted": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:52"
+  "The import batch could not be removed. Try again.": [
+    "src/admin/routes/import.php:62"
   ],
-  "Giving": [
-    "src/ChurchCRM/Config/Menu/Menu.php:458",
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:8",
-    "src/ChurchCRM/Emails/GivingStatementEmail.php:16"
+  "The records in this import batch changed. Review the updated counts before removing it.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:77"
   ],
-  "Giving by Person": [
-    "src/ChurchCRM/Service/GivingByPersonService.php:13",
-    "src/finance/routes/giving-by-person.php:18",
-    "src/finance/routes/giving-by-person.php:22"
+  "There are no records left to delete from this batch.": [
+    "src/admin/views/import-batches.php:36"
   ],
-  "Giving is not available in the Member Portal.": [
-    "src/api/routes/portal/portal-giving.php:193"
+  "These records will be permanently deleted.": [
+    "src/admin/views/import-batches.php:28"
   ],
-  "Hide gifts": [
-    "webpack/portal/portal-giving.ts:382"
-  ],
-  "History": [
-    "src/ChurchCRM/Portal/PortalNav.php:16",
-    "src/ChurchCRM/Service/AttendanceService.php:154",
-    "src/ChurchCRM/Service/DemoDataService.php:1565"
-  ],
-  "Moved to the giver's new family": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:51"
-  ],
-  "Moved with a family merge": [
-    "src/ChurchCRM/view/FinanceHistoryPresenter.php:50"
-  ],
-  "My Pledges": [
-    "src/Include/themes/default/templates/giving/index.html.twig:19",
-    "src/portal/routes/giving.php:82"
-  ],
-  "No family": [
-    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:326",
-    "src/ChurchCRM/Service/FamilyPledgeSummaryService.php:343",
-    "src/ChurchCRM/Service/FundContributorsService.php:268"
-  ],
-  "No gifts recorded toward this pledge yet.": [
-    "webpack/portal/portal-giving.ts:367"
-  ],
-  "No pledges yet.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:39"
-  ],
-  "Nothing has been given toward it yet. This cannot be undone.": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:95"
-  ],
-  "Nothing is credited to a person in this fiscal year.": [
-    "src/finance/views/reports/giving-by-person.php:54"
-  ],
-  "Our household": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:37"
-  ],
-  "Per gift": [
-    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:42"
-  ],
-  "Pledge again for %s": [
-    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:92"
-  ],
-  "Pledge as": [
-    "src/ChurchCRM/Service/FinanceImportCsv.php:143",
-    "src/ChurchCRM/model/ChurchCRM/Pledge.php:5",
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:35"
-  ],
-  "Pledge deleted": [
-    "webpack/portal/portal-giving.ts:321"
-  ],
-  "Pledge ended": [
-    "webpack/portal/portal-giving.ts:291"
-  ],
-  "Pledge for the household": [
-    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:53"
-  ],
-  "Pledge saved": [
-    "webpack/portal/portal-giving.ts:219"
-  ],
-  "Pledges cannot be changed while you are signed in as another person.": [
-    "src/api/routes/portal/portal-giving.php:196"
-  ],
-  "Pledges this year": [
-    "src/people/views/person-view.php:838"
-  ],
-  "Pledges you make are also visible to your head of household.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:33"
-  ],
-  "Record my pledges": [
-    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:52"
-  ],
-  "Recorded": [
-    "src/ChurchCRM/Service/DemoGivingService.php:154",
-    "src/ChurchCRM/Service/DemoGivingService.php:178",
-    "src/ChurchCRM/Service/PersonDeletionService.php:102"
-  ],
-  "See the pledges and gifts recorded to the whole family, and pledge for it.": [
-    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:53"
-  ],
-  "See their pledges and the gifts toward them, and record, change or end a pledge.": [
-    "src/ChurchCRM/Portal/Permissions/CorePortalCapabilities.php:52"
-  ],
-  "Show gifts": [
-    "src/Include/themes/default/templates/giving/partials/pledge-card.html.twig:87",
-    "webpack/portal/portal-giving.ts:358"
-  ],
-  "Show giving": [
-    "src/ChurchCRM/Service/PortalGrantService.php:393",
-    "webpack/admin-member-portal.ts:328"
-  ],
-  "Show pledges on the Giving page, where members record and follow them. Needs the Finance module.": [
-    "webpack/admin-member-portal.ts:329"
-  ],
-  "Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.": [
-    "src/ChurchCRM/dto/SystemConfig.php:251"
-  ],
-  "Something went wrong. Please try again.": [
-    "webpack/portal/portal-giving.ts:100"
-  ],
-  "What each person pledged and gave, by fund, for a fiscal year.": [
-    "src/finance/routes/giving-by-person.php:19"
-  ],
-  "What each person pledged and gave, by fund: top contributors and pledge progress per person.": [
-    "src/finance/views/reports.php:42"
-  ],
-  "What you have given stays. The pledge shrinks to the gifts scheduled up to the end date.": [
-    "src/Include/themes/default/templates/giving/partials/pledge-form.html.twig:74"
-  ],
-  "You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.": [
-    "src/ChurchCRM/Portal/PortalPledgeService.php:482"
-  ],
-  "Your pledges: what you plan to give, and what you have given toward it.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:20"
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": [
+    "src/PersonEditor.php:1069"
   ]
 }

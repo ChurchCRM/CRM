@@ -108,7 +108,7 @@ class GroupService
         return $this->getGroupMembers($iGroupID, $iPersonID);
     }
 
-    public function addMembership(Group $group, int $personId, int $roleId, ConnectionInterface $connection): bool
+    public function addMembership(Group $group, int $personId, int $roleId, ConnectionInterface $connection, ?int $batchId = null): bool
     {
         AuthService::requireUserGroupMembership('bManageGroups');
 
@@ -127,6 +127,7 @@ class GroupService
                 ->setPersonId($personId)
                 ->setGroupId($group->getId())
                 ->setRoleId($roleId)
+                ->setImportBatchId($batchId)
                 ->save($connection);
         }
 
