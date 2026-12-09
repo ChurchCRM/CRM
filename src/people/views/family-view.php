@@ -223,7 +223,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
                     <?php } ?>
-                    <?php if ($familyMailRecipient !== null) { ?>
+                    <?php if ($familyMailRecipient !== null && $currentUser->isEmailEnabled()) { ?>
                     <span class="d-none text-body-secondary" id="mailchimp-status-container">
                         <i class="fa-brands fa-mailchimp me-1"></i>Mailchimp: <span id="mailchimp-status">... <?= gettext("loading")?> ...</span>
                     </span>
@@ -861,7 +861,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <tbody></tbody>
                     <tfoot>
                         <tr id="giving-summary-row" class="d-none">
-                            <td colspan="7" class="border-top">
+                            <td colspan="9" class="border-top">
                                 <div class="d-flex gap-4 justify-content-end py-3 pe-2">
                                     <span><strong><?= gettext("Pledged") ?>:</strong> <span id="giving-total-pledged" class="text-primary fw-bold">—</span></span>
                                     <span><strong><?= gettext("Paid") ?>:</strong> <span id="giving-total-paid" class="text-success fw-bold">—</span></span>

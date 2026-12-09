@@ -8,6 +8,11 @@ use ChurchCRM\Utils\LoggerUtils;
 /**
  * Curated community-feedback topics for the "We Need Your Help" page.
  *
+ * Items carry a stage: "voting" topics are open for votes on their
+ * Discussion; "selected" topics are locked decisions being built and
+ * link to their tracking issue instead. The page renders the two
+ * stages as separate sections.
+ *
  * The header badge and the page load this through GET /api/community-feedback.
  * The first call in a session fetches External/feedback.json; later calls
  * reuse that result for CACHE_SECONDS. Sign-in does not call this.
@@ -21,8 +26,10 @@ class CommunityFeedbackService
 
     private const DISCUSSION_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/discussions\/\d+$/';
 
+    private const TRACKING_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/(issues|pull)\/\d+$/';
+
     /**
-     * @return array{count: int, items: array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: string, expiresAt: ?string}>}
+     * @return array{count: int, items: array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: ?string, stage: string, trackingUrl: ?string, statusNote: ?string, expiresAt: ?string}>}
      */
     public static function getPayload(): array
     {
@@ -48,7 +55,7 @@ class CommunityFeedbackService
     }
 
     /**
-     * @return array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: string, expiresAt: ?string}>
+     * @return array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: ?string, stage: string, trackingUrl: ?string, statusNote: ?string, expiresAt: ?string}>
      */
     private static function fetchRemoteItems(): array
     {
@@ -77,12 +84,16 @@ class CommunityFeedbackService
     }
 
     /**
-     * Keep only well-formed, unexpired topics: non-empty id/title/summary,
-     * a ChurchCRM Discussion URL, and an expiresAt that is null or today
-     * or later. Dedupes by id and caps the list at MAX_ITEMS.
+     * Keep only well-formed, unexpired topics: non-empty id/title/summary
+     * and an expiresAt that is null or today or later. A voting topic
+     * (stage absent or "voting") also needs a ChurchCRM Discussion URL;
+     * a "selected" topic needs a ChurchCRM issue/PR tracking URL and a
+     * non-empty status note, and its discussionUrl is ignored. Any other
+     * stage drops the item. Dedupes by id and caps the combined list at
+     * MAX_ITEMS.
      *
      * @param array<int, mixed> $items
-     * @return array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: string, expiresAt: ?string}>
+     * @return array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: ?string, stage: string, trackingUrl: ?string, statusNote: ?string, expiresAt: ?string}>
      */
     private static function validateItems(array $items): array
     {
@@ -101,15 +112,36 @@ class CommunityFeedbackService
             $id = isset($item['id']) && is_string($item['id']) ? trim($item['id']) : '';
             $title = isset($item['title']) && is_string($item['title']) ? trim($item['title']) : '';
             $summary = isset($item['summary']) && is_string($item['summary']) ? trim($item['summary']) : '';
-            $discussionUrl = isset($item['discussionUrl']) && is_string($item['discussionUrl']) ? trim($item['discussionUrl']) : '';
-            if ($id === '' || $title === '' || $summary === '' || $discussionUrl === '') {
+            if ($id === '' || $title === '' || $summary === '') {
                 continue;
             }
             if (isset($seenIds[$id])) {
                 continue;
             }
-            if (preg_match(self::DISCUSSION_URL_PATTERN, $discussionUrl) !== 1) {
+
+            $stage = $item['stage'] ?? 'voting';
+            if (!is_string($stage)) {
                 continue;
+            }
+            $stage = trim($stage);
+            if ($stage !== 'voting' && $stage !== 'selected') {
+                continue;
+            }
+
+            $discussionUrl = null;
+            $trackingUrl = null;
+            $statusNote = null;
+            if ($stage === 'selected') {
+                $trackingUrl = isset($item['trackingUrl']) && is_string($item['trackingUrl']) ? trim($item['trackingUrl']) : '';
+                $statusNote = isset($item['statusNote']) && is_string($item['statusNote']) ? trim($item['statusNote']) : '';
+                if ($trackingUrl === '' || $statusNote === '' || preg_match(self::TRACKING_URL_PATTERN, $trackingUrl) !== 1) {
+                    continue;
+                }
+            } else {
+                $discussionUrl = isset($item['discussionUrl']) && is_string($item['discussionUrl']) ? trim($item['discussionUrl']) : '';
+                if ($discussionUrl === '' || preg_match(self::DISCUSSION_URL_PATTERN, $discussionUrl) !== 1) {
+                    continue;
+                }
             }
 
             $expiresAt = $item['expiresAt'] ?? null;
@@ -126,6 +158,9 @@ class CommunityFeedbackService
                 'summary' => $summary,
                 'category' => isset($item['category']) && is_string($item['category']) ? trim($item['category']) : '',
                 'discussionUrl' => $discussionUrl,
+                'stage' => $stage,
+                'trackingUrl' => $trackingUrl,
+                'statusNote' => $statusNote,
                 'expiresAt' => $expiresAt,
             ];
 

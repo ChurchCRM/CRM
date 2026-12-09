@@ -10,7 +10,6 @@ interface StrictableCalendar {
   getDate(): Date;
   gotoDate(date: Date): void;
   on(name: "datesSet", handler: (info: { view: { type: string }; startStr: string; endStr: string }) => void): void;
-  on(name: "loading", handler: (isLoading: boolean) => void): void;
 }
 
 interface StrictSettings {
@@ -18,70 +17,126 @@ interface StrictSettings {
   strictPrint?: boolean;
 }
 
-/**
- * Make the browser's own print of an on-screen calendar follow the print setting, then put the screen back.
- * Call it before the calendar renders.
- */
-export function followPrintSetting(calendar: StrictableCalendar, settings: StrictSettings): void {
+interface PrintCallbacks {
+  loading(isLoading: boolean): void;
+  eventSourceFailure?: () => void;
+}
+
+/** Track loading from construction, when FullCalendar can start fetching its initial sources. */
+export function calendarPrintSettings(grid: HTMLElement, settings: StrictSettings) {
   const screen = Boolean(settings.strictMonth);
   const print = Boolean(settings.strictPrint);
-  if (screen === print) {
-    return;
-  }
+  const preloadPrintGrid = screen && !print;
+  let loading = false;
+  let failed = false;
+  let schedulePreload: (() => void) | undefined;
 
-  const apply = (strict: boolean) => {
-    for (const [name, value] of Object.entries(strictMonthOptions(strict))) {
-      calendar.setOption(name as "showNonCurrentDates" | "fixedWeekCount", value);
-    }
+  const callbacks: PrintCallbacks = {
+    loading(isLoading) {
+      loading = isLoading;
+      if (isLoading) {
+        failed = false;
+      }
+      schedulePreload?.();
+    },
+    ...(preloadPrintGrid && {
+      eventSourceFailure() {
+        if (loading) {
+          failed = true;
+        }
+      },
+    }),
   };
 
-  let printing = false;
-  window.addEventListener("beforeprint", () => {
-    printing = true;
-    apply(print);
-  });
-  window.addEventListener("afterprint", () => {
-    printing = false;
-    apply(screen);
-  });
-
-  if (print) {
-    return;
-  }
-
-  // A browser cannot hold printing back for a request, so a strict screen fetches the print grid's
-  // days itself. Only a date change fetches (setOption does not). It replaces a request still in
-  // flight, so the screen never shows a loaded month before the print grid's events are here too.
-  let pending = false;
-  let preloading = false;
-  const preload = () => {
-    if (pending || preloading) {
+  const attach = (calendar: StrictableCalendar) => {
+    if (screen === print) {
       return;
     }
-    pending = true;
-    setTimeout(() => {
-      pending = false;
-      if (!printing && calendar.view.type === "dayGridMonth") {
-        preloading = true;
-        calendar.batchRendering(() => {
-          apply(print);
-          calendar.gotoDate(calendar.getDate());
-          apply(screen);
-        });
-        preloading = false;
+
+    const apply = (strict: boolean) => {
+      const { showNonCurrentDates, fixedWeekCount } = strictMonthOptions(strict);
+      calendar.setOption("showNonCurrentDates", showNonCurrentDates);
+      calendar.setOption("fixedWeekCount", fixedWeekCount);
+    };
+
+    let printing = false;
+    let retryAfterPrint = false;
+    window.addEventListener("beforeprint", () => {
+      printing = true;
+      apply(print);
+    });
+    window.addEventListener("afterprint", () => {
+      apply(screen);
+      printing = false;
+      if (retryAfterPrint) {
+        retryAfterPrint = false;
+        schedulePreload?.();
+      }
+    });
+
+    if (!preloadPrintGrid) {
+      return;
+    }
+
+    const status = document.createElement("p");
+    status.className = "small px-2 mb-2 d-print-none";
+    status.dataset.calendarPrintStatus = "";
+    status.setAttribute("role", "status");
+    status.hidden = true;
+    grid.before(status);
+
+    const messages = {
+      loading: i18next.t("Preparing the calendar for printing…"),
+      ready: i18next.t("Calendar ready to print."),
+      failed: i18next.t("Some events could not be loaded. Reload the page before printing."),
+    };
+
+    let pending = false;
+    let preloading = false;
+    const updateStatus = () => {
+      status.hidden = calendar.view.type !== "dayGridMonth";
+      const message =
+        pending || loading || retryAfterPrint ? messages.loading : failed ? messages.failed : messages.ready;
+      if (status.textContent !== message) {
+        status.textContent = message;
+      }
+    };
+
+    schedulePreload = () => {
+      if (pending || preloading) {
+        return;
+      }
+      pending = true;
+      updateStatus();
+      setTimeout(() => {
+        pending = false;
+        if (printing) {
+          retryAfterPrint = true;
+          return;
+        }
+        if (calendar.view.type === "dayGridMonth") {
+          // Changing the date fetches the wider range. Keep it out of the on-screen render.
+          preloading = true;
+          calendar.batchRendering(() => {
+            apply(print);
+            calendar.gotoDate(calendar.getDate());
+            apply(screen);
+          });
+          preloading = false;
+        }
+        updateStatus();
+      });
+    };
+
+    let shown = "";
+    calendar.on("datesSet", (info) => {
+      const range = `${info.view.type} ${info.startStr} ${info.endStr}`;
+      if (!printing && range !== shown) {
+        shown = range;
+        schedulePreload?.();
       }
     });
   };
 
-  let shown = "";
-  calendar.on("datesSet", (info) => {
-    const range = `${info.view.type} ${info.startStr} ${info.endStr}`;
-    if (range !== shown) {
-      shown = range;
-      preload();
-    }
-  });
-  // A new or refetched source asks for the on-screen days only: widen it as it starts, and once
-  // more when loading ends for any source added in the meantime.
-  calendar.on("loading", preload);
+  return { callbacks, attach };
 }

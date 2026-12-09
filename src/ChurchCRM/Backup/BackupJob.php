@@ -136,10 +136,31 @@ class BackupJob extends JobBase
         return $ImageFile->isFile() && !$isExtraneousFile;
     }
 
-    private function createFullArchive(): void
+    // Entries keep their Images/ path, so a linked file or folder restores where the app reads it.
+    private function addImages(PharData $phar): void
     {
         $imagesAddedToArchive = [];
         $directoriesAddedToArchive = [];
+        $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($imageFiles as $imageFile) {
+            $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
+            if ($imageFile->isDir()) {
+                // Add directories to preserve structure, even if empty
+                if ($imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
+                    $phar->addEmptyDir($localName);
+                    $directoriesAddedToArchive[] = $localName;
+                }
+            } elseif ($this->shouldBackupImageFile($imageFile)) {
+                $phar->addFile($imageFile->getRealPath(), $localName);
+                $imagesAddedToArchive[] = $localName;
+            }
+        }
+        LoggerUtils::getAppLogger()->debug('Directories added to archive: ' . join(';', $directoriesAddedToArchive));
+        LoggerUtils::getAppLogger()->debug('Images files added to archive: ' . join(';', $imagesAddedToArchive));
+    }
+
+    private function createFullArchive(): void
+    {
         $this->BackupFile = new \SplFileInfo($this->BackupFileBaseName . '.tar');
         $phar = new PharData($this->BackupFile->getPathname());
         LoggerUtils::getAppLogger()->debug('Archive opened at: ' . $this->BackupFile->getPathname());
@@ -148,23 +169,7 @@ class BackupJob extends JobBase
         $this->captureSQLFile($SqlFile);
         $phar->addFile($SqlFile, 'ChurchCRM-Database.sql');
         LoggerUtils::getAppLogger()->debug('Database added to archive');
-        $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
-        foreach ($imageFiles as $imageFile) {
-            if ($imageFile->isDir()) {
-                // Add directories to preserve structure, even if empty
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
-                if ($localName != 'Images' && $imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
-                    $phar->addEmptyDir($localName);
-                    $directoriesAddedToArchive[] = $localName;
-                }
-            } elseif ($this->shouldBackupImageFile($imageFile)) {
-                $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getRealPath()), 1);
-                $phar->addFile($imageFile->getRealPath(), $localName);
-                $imagesAddedToArchive[] = $imageFile->getRealPath();
-            }
-        }
-        LoggerUtils::getAppLogger()->debug('Directories added to archive: ' . join(';', $directoriesAddedToArchive));
-        LoggerUtils::getAppLogger()->debug('Images files added to archive: ' . join(';', $imagesAddedToArchive));
+        $this->addImages($phar);
         LoggerUtils::getAppLogger()->debug('Finished creating archive.  Beginning to compress');
         $phar->compress(\Phar::GZ);
         LoggerUtils::getAppLogger()->debug('Archive compressed; should now be a .gz file');
