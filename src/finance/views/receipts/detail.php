@@ -11,6 +11,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var CanadianDonationReceipt $receipt
  * @var array $snapshot what the receipt prints, frozen at preparation
  * @var CanadianDonationReceipt[] $chain oldest first
+ * @var ?CanadianDonationReceipt $replacement the replacement that was issued for this receipt
  * @var \ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent[] $events
  * @var string[] $flags review warnings
  * @var ?\ChurchCRM\model\ChurchCRM\Family $family
@@ -27,6 +28,7 @@ require __DIR__ . '/_flash.php';
 <?php if ($state === CanadianDonationReceipt::STATE_CANCELLED) : ?>
 <div class="alert alert-danger" role="alert" id="receiptCancelled">
     <strong class="fs-3"><?= gettext('CANCELLED / ANNULÉ') ?></strong>
+    <?php if ($replacement !== null) : ?><div><?= InputUtils::escapeHTML(sprintf(gettext('Replaced by receipt No. %s.'), $replacement->getSerial())) ?></div><?php endif; ?>
     <div><?= InputUtils::escapeHTML(sprintf(gettext('Cancelled on %1$s: %2$s'), DateTimeUtils::formatDate($receipt->getCancelledAt('Y-m-d')), (string) $receipt->getCancelReason())) ?></div>
     <div><?= gettext('This receipt is not valid. Its number is never reused, and its original stays in the archive for the records.') ?></div>
 </div>
@@ -64,7 +66,7 @@ require __DIR__ . '/_flash.php';
                     <?php if ($receipt->getSigner() !== '') : ?><dt class="col-sm-4"><?= gettext('Signer') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML($receipt->getSigner()) ?></dd><?php endif; ?>
                     <?php if ($receipt->getEvidence() !== null) : ?><dt class="col-sm-4"><?= gettext('Evidence') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML($receipt->getEvidence()) ?></dd><?php endif; ?>
                     <?php if ($receipt->getReplaceReason() !== null) : ?><dt class="col-sm-4"><?= gettext('Replacement Reason') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML($receipt->getReplaceReason()) ?></dd><?php endif; ?>
-                    <?php if ($receipt->getPdfSha256() !== null) : ?><dt class="col-sm-4"><?= gettext('Original SHA-256') ?></dt><dd class="col-sm-8 text-break font-monospace small" id="originalSha"><?= InputUtils::escapeHTML($receipt->getPdfSha256()) ?></dd><?php endif; ?>
+                    <?php if ($receipt->getPdfSha256() !== null) : ?><dt class="col-sm-4"><?= gettext('PDF SHA-256') ?></dt><dd class="col-sm-8 text-break font-monospace small" id="originalSha"><?= InputUtils::escapeHTML($receipt->getPdfSha256()) ?></dd><?php endif; ?>
                 </dl>
             </div>
         </div>

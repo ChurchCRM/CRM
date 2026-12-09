@@ -36,7 +36,7 @@ require __DIR__ . '/_flash.php';
                 <label class="form-label" for="importYearChoose"><?= gettext('Gift Calendar Year') ?></label>
                 <input class="form-control" type="number" id="importYearChoose" name="year" min="1991" max="<?= $thisYear ?>" value="<?= $year > 0 ? $year : $thisYear - 1 ?>" required>
             </div>
-            <div class="col-6 col-md-3"><button class="btn btn-outline-primary w-100" type="submit"><?= gettext('Show Gifts') ?></button></div>
+            <div class="col-6 col-md-3"><button class="btn btn-outline-primary w-100" type="submit"><?= gettext('Show gifts') ?></button></div>
         </form>
     </div>
 </div>
@@ -50,11 +50,11 @@ require __DIR__ . '/_flash.php';
     <div class="card mb-3"><div class="card-body">
         <div class="row g-3">
             <div class="col-12 col-md-6">
-                <label class="form-label" for="importSerial"><?= gettext('Original Receipt No.') ?></label>
+                <label class="form-label" for="importSerial"><?= gettext('Receipt No.') ?></label>
                 <input class="form-control" id="importSerial" name="serial" maxlength="40" required>
             </div>
             <div class="col-12 col-md-6">
-                <label class="form-label" for="importIssueDate"><?= gettext('Original Issue Date') ?></label>
+                <label class="form-label" for="importIssueDate"><?= gettext('Issue Date') ?></label>
                 <input class="form-control" type="date" id="importIssueDate" name="issueDate" min="<?= $year ?>-01-01" max="<?= DateTimeUtils::getTodayDate() ?>" required>
             </div>
             <div class="col-12">
@@ -85,7 +85,7 @@ require __DIR__ . '/_flash.php';
                 <div class="form-text"><?= gettext('Who issued the receipt, and where the original record is kept.') ?></div>
             </div>
             <div class="col-12">
-                <label class="form-label" for="importOriginal"><?= gettext('Original PDF (optional)') ?></label>
+                <label class="form-label" for="importOriginal"><?= gettext('Receipt PDF (optional)') ?></label>
                 <input class="form-control" type="file" id="importOriginal" name="original" accept="application/pdf,.pdf">
                 <div class="form-text"><?= gettext('Attach only the PDF the donor actually received. Without it, the register records that no original is kept; it never makes one.') ?></div>
             </div>
@@ -108,6 +108,9 @@ require __DIR__ . '/_flash.php';
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        </div>
+        <div class="card-footer">
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="giftsOutsideLedger" value="1" id="importOutsideLedger"><span class="form-check-label"><?= gettext('This receipt covered gifts that are not recorded in ChurchCRM.') ?></span></label>
         </div>
     </div>
     <button class="btn btn-primary" type="submit" id="importSubmit"><?= gettext('Add to Register') ?></button>

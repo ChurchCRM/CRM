@@ -8,10 +8,11 @@ use RuntimeException;
 
 /**
  * Private storage for the original PDFs of issued Canadian receipts. The folder
- * must be outside the ChurchCRM folder, so no web server rule can serve it; files
+ * must be outside the ChurchCRM folder and the web server's document root, so no
+ * web server rule can serve it; files
  * are only read back through the authorized Finance download, which checks each
  * file against the SHA-256 the register stored. Nothing here deletes or rewrites
- * a stored original.
+ * a registered original.
  */
 class CanadianReceiptArchiveService
 {
@@ -92,6 +93,31 @@ class CanadianReceiptArchiveService
         return $bytes !== false && hash_equals($sha256, hash('sha256', $bytes)) ? $bytes : null;
     }
 
+    /** Copies a stored original to $destination, only when the copy still matches the register's SHA-256. */
+    public static function copyVerified(string $ref, string $sha256, string $destination): bool
+    {
+        $path = self::path($ref, false);
+        if (!is_file($path) || is_link($path) || !@copy($path, $destination)) {
+            return false;
+        }
+        if (hash_equals($sha256, (string) hash_file('sha256', $destination))) {
+            return true;
+        }
+        @unlink($destination);
+
+        return false;
+    }
+
+    /** Removes a file written for a receipt that was never issued, so no unregistered PDF stays in the archive. */
+    public static function discard(string $ref): void
+    {
+        $path = self::path($ref, false);
+        if (is_file($path) && !is_link($path)) {
+            @chmod($path, 0600);
+            @unlink($path);
+        }
+    }
+
     public static function isIntact(string $ref, string $sha256): bool
     {
         return self::read($ref, $sha256) !== null;
@@ -103,11 +129,19 @@ class CanadianReceiptArchiveService
             throw new RuntimeException(gettext('Invalid receipt archive reference.'));
         }
         $folder = self::directory() . '/' . substr($ref, 0, 4);
+        if (is_link($folder)) {
+            throw new RuntimeException(gettext('The receipt archive folder cannot be a symbolic link.'));
+        }
         if ($create && !is_dir($folder) && !@mkdir($folder, 0700) && !is_dir($folder)) {
             throw new RuntimeException(gettext('The receipt archive folder is not writable by the web server.'));
         }
 
         return self::directory() . '/' . $ref;
+    }
+
+    private static function isInside(string $path, string $folder): bool
+    {
+        return str_starts_with($path . DIRECTORY_SEPARATOR, rtrim($folder, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
     }
 
     private static function directory(): string
@@ -128,8 +162,12 @@ class CanadianReceiptArchiveService
         }
         $resolved = realpath($configured);
         $root = realpath(SystemURLs::getDocumentRoot());
-        if ($resolved === false || $root === false || str_starts_with($resolved . DIRECTORY_SEPARATOR, $root . DIRECTORY_SEPARATOR)) {
+        if ($resolved === false || $root === false || self::isInside($resolved, $root)) {
             throw new RuntimeException(gettext('The receipt archive folder must be outside the ChurchCRM folder.'));
+        }
+        $webRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($webRoot !== false && ($_SERVER['DOCUMENT_ROOT'] ?? '') !== '' && self::isInside($resolved, $webRoot)) {
+            throw new RuntimeException(gettext('The receipt archive folder must be outside the folder the web server publishes.'));
         }
         clearstatcache(true, $resolved);
         if (!is_writable($resolved)) {

@@ -56,7 +56,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             $serials[(int) $row['Id']] = $row['Serial'];
         }
         $replacedBy = [];
-        foreach (CanadianDonationReceiptQuery::create()->filterByReplacesId(null, Criteria::ISNOTNULL)->select(['Serial', 'ReplacesId'])->find() as $row) {
+        foreach (CanadianDonationReceiptQuery::create()->filterByReplacesId(null, Criteria::ISNOTNULL)->filterByIssuedAt(null, Criteria::ISNOTNULL)->select(['Serial', 'ReplacesId'])->find() as $row) {
             $replacedBy[(int) $row['ReplacesId']] = $row['Serial'];
         }
 
@@ -66,8 +66,8 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             'sPageSubtitle' => gettext('Every Canadian official receipt number: issued, cancelled and imported, with the retained originals.'),
             'aBreadcrumbs' => $breadcrumbs(),
             'sPageHeaderButtons' => PageHeader::buttons([
-                ['label' => gettext('Import a Receipt'), 'url' => '/finance/receipts/import', 'icon' => 'fa-file-import'],
-                ['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements?template=canadian', 'icon' => 'fa-file-invoice-dollar'],
+                ['label' => gettext('Import a Receipt'), 'url' => '/finance/receipts/import', 'icon' => 'fa-file-import', 'adminOnly' => false],
+                ['label' => gettext('Giving Statements'), 'url' => '/finance/reports/giving-statements?template=canadian', 'icon' => 'fa-file-invoice-dollar', 'adminOnly' => false],
             ]),
             'receipts' => $receipts,
             'flags' => CanadianDonationReceiptService::reviewFlags($receipts),
@@ -189,6 +189,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             'receipt' => $receipt,
             'snapshot' => $receipt->getSnapshotData(),
             'chain' => CanadianDonationReceiptService::chain($receipt),
+            'replacement' => CanadianDonationReceiptService::replacement($receipt),
             'events' => CanadianDonationReceiptService::events($receipt),
             'flags' => CanadianDonationReceiptService::reviewFlags([$receipt])[$receipt->getId()] ?? [],
             'family' => $receipt->getFamId() !== null ? FamilyQuery::create()->findPk($receipt->getFamId()) : null,

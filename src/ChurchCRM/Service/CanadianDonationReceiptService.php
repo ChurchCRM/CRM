@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
@@ -12,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptYear;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptYearQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\CanadianDonationReceiptTableMap;
+use ChurchCRM\model\ChurchCRM\Map\CanadianDonationReceiptYearTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -174,19 +176,21 @@ class CanadianDonationReceiptService
         }
 
         $snapshot = self::snapshot($batch, $familyId) + ['replaces' => $predecessor->getSerial()];
+        $reserved = false;
         try {
-            $receipt = self::atomically(function (ConnectionInterface $con) use ($batch, $familyId, $snapshot, $predecessor, $reason, $key): CanadianDonationReceipt {
+            $receipt = self::atomically(function (ConnectionInterface $con) use ($batch, $familyId, $snapshot, $predecessor, $reason, $key, &$reserved): CanadianDonationReceipt {
                 self::lockYear($batch['year'], $con);
                 $existing = CanadianDonationReceiptQuery::create()->filterByIdempotencyKey($key)->findOne($con);
                 if ($existing !== null) {
                     return $existing;
                 }
-                $current = CanadianDonationReceiptQuery::create()->lockForUpdate()->findPk($predecessor->getId(), $con);
+                $current = self::lockReceipt($predecessor->getId(), $con);
                 if ($current === null || $current->getState() !== CanadianDonationReceipt::STATE_ISSUED) {
                     throw new InvalidArgumentException(gettext('This receipt is no longer active. Open the register to see what replaced it.'));
                 }
                 $receipt = self::prepare($batch, $familyId, $snapshot, $key, $con, $current, $reason);
                 self::log('prepare', $receipt, sprintf('Replacement %s reserved for %s', $receipt->getSerial(), $current->getSerial()), $con);
+                $reserved = true;
 
                 return $receipt;
             });
@@ -194,7 +198,7 @@ class CanadianDonationReceiptService
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => $error->getMessage()];
         }
 
-        return self::finalize($receipt, $batch['signature'], $reason);
+        return $reserved ? self::finalize($receipt, $batch['signature'], $reason) : self::result($receipt, true);
     }
 
     /** Finishes a receipt a crash left prepared, from its own snapshot. */
@@ -219,7 +223,7 @@ class CanadianDonationReceiptService
         $reason = self::reason($reason, gettext('Enter the reason for the cancellation.'));
 
         return self::atomically(function (ConnectionInterface $con) use ($receiptId, $reason): CanadianDonationReceipt {
-            $receipt = CanadianDonationReceiptQuery::create()->lockForUpdate()->findPk($receiptId, $con);
+            $receipt = self::lockReceipt($receiptId, $con);
             if ($receipt === null) {
                 throw new InvalidArgumentException(gettext('Receipt not found.'));
             }
@@ -315,16 +319,20 @@ class CanadianDonationReceiptService
             }
             $payments[] = $available[$id];
         }
+        $outsideLedger = $active && $kind === CanadianDonationReceipt::KIND_INDIVIDUAL && $payments === [];
+        if ($outsideLedger && ($input['giftsOutsideLedger'] ?? '') !== '1') {
+            throw new InvalidArgumentException(gettext('Choose the payments this receipt covered, or confirm that its gifts are not recorded in ChurchCRM.'));
+        }
         if (CanadianDonationReceiptQuery::create()->filterBySerial($serial)->exists()) {
             throw new InvalidArgumentException(sprintf(gettext('Receipt No. %s is already in the register.'), $serial));
         }
         $stored = $pdf !== null ? CanadianReceiptArchiveService::store($year, $serial, $pdf) : null;
         $schedule = array_map(static fn (Pledge $payment): array => self::scheduleRow($payment, false), $payments);
-        $snapshot = ['imported' => true, 'year' => $year, 'family_id' => (int) $family->getId(), 'donor' => ['name' => $name, 'address' => ''], 'schedule' => $schedule];
+        $snapshot = ['imported' => true, 'year' => $year, 'family_id' => (int) $family->getId(), 'donor' => ['name' => $name, 'address' => ''], 'schedule' => $schedule, 'gifts_outside_ledger' => $outsideLedger];
         $cents = self::scheduleCents($snapshot);
 
         try {
-            return self::atomically(function (ConnectionInterface $con) use ($serial, $family, $year, $kind, $name, $snapshot, $cents, $issueDate, $active, $cancelReason, $stored, $key, $evidence, $payments): CanadianDonationReceipt {
+            return self::atomically(function (ConnectionInterface $con) use ($serial, $family, $year, $kind, $name, $snapshot, $cents, $issueDate, $active, $cancelReason, $stored, $key, $evidence, $payments, $outsideLedger): CanadianDonationReceipt {
                 $now = new \DateTimeImmutable();
                 $actor = FinanceAuditService::currentActorId();
                 $receipt = (new CanadianDonationReceipt())
@@ -343,7 +351,7 @@ class CanadianDonationReceiptService
                 foreach ($payments as $payment) {
                     self::addSource($receipt, $payment, $active, $con);
                 }
-                self::log('import', $receipt, 'Imported ' . $serial . ($stored === null ? ' without its original PDF' : ' with its original PDF'), $con);
+                self::log('import', $receipt, 'Imported ' . $serial . ($stored === null ? ' without its original PDF' : ' with its original PDF') . ($outsideLedger ? '; its gifts are not recorded in ChurchCRM' : ''), $con);
 
                 return $receipt;
             });
@@ -414,6 +422,16 @@ class CanadianDonationReceiptService
             }
         }
 
+        $annual = array_filter($active, static fn (CanadianDonationReceipt $receipt): bool => $receipt->getKind() === CanadianDonationReceipt::KIND_ANNUAL && $receipt->getFamId() !== null);
+        $yearPayments = [];
+        if ($annual !== []) {
+            $years = array_map(static fn (CanadianDonationReceipt $receipt): int => (int) $receipt->getYear(), $annual);
+            $familyIds = array_values(array_unique(array_map(static fn (CanadianDonationReceipt $receipt): int => (int) $receipt->getFamId(), $annual)));
+            foreach (PledgeQuery::create()->filterForTaxReport(min($years) . '-01-01', max($years) . '-12-31', [], $familyIds)->find() as $payment) {
+                $yearPayments[(int) $payment->getFamId() . ':' . $payment->getDate('Y')][] = (int) $payment->getId();
+            }
+        }
+
         $flags = [];
         foreach ($active as $receipt) {
             foreach ($sources[$receipt->getId()] ?? [] as $source) {
@@ -422,14 +440,12 @@ class CanadianDonationReceiptService
                     $flags[$receipt->getId()][] = gettext('A payment on this receipt was deleted or re-entered.');
                 } elseif (self::paymentCents($payment) !== (int) $source->getCents() || $payment->getDate('Y-m-d') !== $source->getDate('Y-m-d')) {
                     $flags[$receipt->getId()][] = gettext('A payment on this receipt changed after it was issued.');
+                } elseif ($receipt->getFamId() !== null && (int) $payment->getFamId() !== (int) $receipt->getFamId()) {
+                    $flags[$receipt->getId()][] = gettext('A payment on this receipt now belongs to another family.');
                 }
             }
             if ($receipt->getKind() === CanadianDonationReceipt::KIND_ANNUAL && $receipt->getFamId() !== null) {
-                $year = (int) $receipt->getYear();
-                $yearIds = [];
-                foreach (PledgeQuery::create()->filterForTaxReport($year . '-01-01', $year . '-12-31', [], [(int) $receipt->getFamId()])->find() as $payment) {
-                    $yearIds[] = (int) $payment->getId();
-                }
+                $yearIds = $yearPayments[(int) $receipt->getFamId() . ':' . (int) $receipt->getYear()] ?? [];
                 $coveredIds = array_map(static fn ($source) => $source->getPledgeId(), $sources[$receipt->getId()] ?? []);
                 if (array_diff($yearIds, $coveredIds) !== []) {
                     $flags[$receipt->getId()][] = gettext('Gifts were recorded for this year after the receipt was issued.');
@@ -452,11 +468,17 @@ class CanadianDonationReceiptService
             array_unshift($chain, $cursor);
         }
         $cursor = $receipt;
-        while (($cursor = CanadianDonationReceiptQuery::create()->filterByReplacesId($cursor->getId())->findOne()) !== null) {
+        while (($cursor = self::replacement($cursor)) !== null) {
             $chain[] = $cursor;
         }
 
         return $chain;
+    }
+
+    /** The replacement that was issued for this receipt; failed attempts were never issued. */
+    public static function replacement(CanadianDonationReceipt $receipt): ?CanadianDonationReceipt
+    {
+        return CanadianDonationReceiptQuery::create()->filterByReplacesId($receipt->getId())->filterByIssuedAt(null, Criteria::ISNOTNULL)->findOne();
     }
 
     /**
@@ -467,10 +489,42 @@ class CanadianDonationReceiptService
     public static function export(): string
     {
         $path = tempnam(sys_get_temp_dir(), 'crm-receipts-');
+        $staging = $path === false ? false : $path . '-pdf';
         $zip = new ZipArchive();
-        if ($path === false || $zip->open($path, ZipArchive::OVERWRITE) !== true) {
+        if ($staging === false || !@mkdir($staging, 0700) || $zip->open($path, ZipArchive::OVERWRITE) !== true) {
+            self::removeExport($path, $staging);
             throw new RuntimeException(gettext('The receipt register export could not be created.'));
         }
+        $open = true;
+        try {
+            $count = self::writeExport($zip, $staging);
+            $open = false;
+            if (!$zip->close()) {
+                throw new RuntimeException('ZipArchive::close() failed');
+            }
+        } catch (Throwable $error) {
+            LoggerUtils::getAppLogger()->error('Canadian receipt register export failed', ['exception' => $error]);
+            if ($open) {
+                $zip->unchangeAll();
+                @$zip->close();
+            }
+            self::removeExport($path, $staging);
+            throw new RuntimeException(gettext('The receipt register export could not be created. No backup was made.'));
+        }
+        self::removeExport(null, $staging);
+        self::log('export', null, sprintf('Register exported: %d receipts, %d originals', $count['receipts'], $count['originals']));
+
+        return $path;
+    }
+
+    /** @return array{receipts: int, originals: int} */
+    private static function writeExport(ZipArchive $zip, string $staging): array
+    {
+        $add = static function (bool $ok): void {
+            if (!$ok) {
+                throw new RuntimeException('A ZIP entry could not be added');
+            }
+        };
         $receipts = [];
         $sums = [];
         $missing = [];
@@ -481,10 +535,14 @@ class CanadianDonationReceiptService
         foreach ($all as $receipt) {
             $serials[$receipt->getId()] = $receipt->getSerial();
         }
+        $sources = [];
+        foreach (CanadianDonationReceiptSourceQuery::create()->orderById()->find() as $source) {
+            $sources[$source->getReceiptId()][] = $source->toArray();
+        }
         foreach ($all as $receipt) {
             $row = $receipt->toArray();
             $row['Snapshot'] = $receipt->getSnapshotData();
-            $row['Sources'] = CanadianDonationReceiptSourceQuery::create()->filterByReceiptId($receipt->getId())->orderById()->find()->toArray();
+            $row['Sources'] = $sources[$receipt->getId()] ?? [];
             $receipts[] = $row;
             fputcsv($csv, [
                 $receipt->getSerial(), $receipt->getYear(), $receipt->getFamId(), $receipt->getDonorName(), $receipt->getKind(), $receipt->getOrigin(),
@@ -492,49 +550,60 @@ class CanadianDonationReceiptService
                 $serials[$receipt->getReplacesId()] ?? '', $receipt->getCancelReason(), $receipt->getPdfRef(), $receipt->getPdfSha256(),
             ], ',', '"', '');
             if ($receipt->hasRetainedOriginal()) {
-                $bytes = CanadianReceiptArchiveService::read((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256());
-                if ($bytes === null) {
+                $copy = $staging . '/' . $receipt->getId() . '.pdf';
+                if (!CanadianReceiptArchiveService::copyVerified((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256(), $copy)) {
                     $missing[] = $receipt->getSerial() . '  pdf/' . $receipt->getPdfRef();
                 } else {
-                    $zip->addFromString('pdf/' . $receipt->getPdfRef(), $bytes);
+                    $add($zip->addFile($copy, 'pdf/' . $receipt->getPdfRef()));
                     $sums[] = $receipt->getPdfSha256() . '  pdf/' . $receipt->getPdfRef();
                 }
             }
         }
         rewind($csv);
-        $zip->addFromString('register.csv', (string) stream_get_contents($csv));
+        $add($zip->addFromString('register.csv', (string) stream_get_contents($csv)));
         fclose($csv);
-        $zip->addFromString('register.json', json_encode(['exported' => DateTimeUtils::getToday()->format(DATE_ATOM), 'receipts' => $receipts, 'years' => CanadianDonationReceiptYearQuery::create()->orderByYear()->find()->toArray()], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $add($zip->addFromString('register.json', json_encode(['exported' => DateTimeUtils::getToday()->format(DATE_ATOM), 'receipts' => $receipts, 'years' => CanadianDonationReceiptYearQuery::create()->orderByYear()->find()->toArray()], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)));
         $events = fopen('php://temp', 'w+');
         fputcsv($events, ['id', 'receipt', 'year', 'date', 'actor', 'action', 'detail'], ',', '"', '');
         foreach (CanadianDonationReceiptEventQuery::create()->orderById()->find() as $event) {
             fputcsv($events, [$event->getId(), $serials[$event->getReceiptId()] ?? '', $event->getYear(), $event->getDate('Y-m-d H:i:s'), $event->getActorPerId(), $event->getAction(), $event->getDetail()], ',', '"', '');
         }
         rewind($events);
-        $zip->addFromString('events.csv', (string) stream_get_contents($events));
+        $add($zip->addFromString('events.csv', (string) stream_get_contents($events)));
         fclose($events);
-        $zip->addFromString('SHA256SUMS', implode("\n", $sums) . "\n");
+        $add($zip->addFromString('SHA256SUMS', implode("\n", $sums) . "\n"));
         if ($missing !== []) {
-            $zip->addFromString('MISSING.txt', implode("\n", $missing) . "\n");
+            $add($zip->addFromString('MISSING.txt', implode("\n", $missing) . "\n"));
         }
-        $zip->addFromString('README.txt', implode("\n", [
-            'ChurchCRM Canadian receipt register export',
+        $add($zip->addFromString('README.txt', implode("\n", [
+            gettext('ChurchCRM Canadian receipt register export'),
             '',
-            'register.csv / register.json  every receipt ever numbered, cancelled ones included, with snapshots and covered payments',
-            'events.csv                    the receipt event log',
-            'pdf/                          the retained original of each issued receipt',
-            'SHA256SUMS                    check the originals with: sha256sum -c SHA256SUMS',
-            'MISSING.txt                   originals that were missing or damaged when this export ran (only when there are any)',
+            'register.csv, register.json: ' . gettext('every receipt ever numbered, cancelled ones included, with snapshots and covered payments'),
+            'events.csv: ' . gettext('the receipt event log'),
+            'pdf/: ' . gettext('the retained original of each issued receipt'),
+            'SHA256SUMS: ' . gettext('fingerprints of the originals') . ' (sha256sum -c SHA256SUMS)',
+            'MISSING.txt: ' . gettext('originals that were missing or damaged when this export ran'),
             '',
-            'The register tables are also in every ChurchCRM database backup. To restore originals,',
-            'upload this zip on the receipt register page: each PDF is written back only when it matches',
-            'the SHA-256 the register recorded. Keep exports at the charity\'s Canadian records location.',
+            gettext('The register itself is in every database backup.'),
+            gettext('To restore originals, upload this export on the receipt register page. Each PDF is written back only when it matches the fingerprint the register recorded.'),
+            gettext('Keep exports at the charity’s Canadian records location.'),
             '',
-        ]));
-        $zip->close();
-        self::log('export', null, sprintf('Register exported: %d receipts, %d originals', count($receipts), count($sums)));
+        ])));
 
-        return $path;
+        return ['receipts' => count($receipts), 'originals' => count($sums)];
+    }
+
+    private static function removeExport(string|false|null $path, string|false $staging): void
+    {
+        if (is_string($path)) {
+            @unlink($path);
+        }
+        if (is_string($staging) && is_dir($staging)) {
+            foreach (glob($staging . '/*.pdf') ?: [] as $copy) {
+                @unlink($copy);
+            }
+            @rmdir($staging);
+        }
     }
 
     /**
@@ -608,8 +677,9 @@ class CanadianDonationReceiptService
             return self::result($existing, true);
         }
         $snapshot = self::snapshot($batch, $familyId);
+        $reserved = false;
         try {
-            $receipt = self::atomically(function (ConnectionInterface $con) use ($batch, $familyId, $snapshot, $key): CanadianDonationReceipt {
+            $receipt = self::atomically(function (ConnectionInterface $con) use ($batch, $familyId, $snapshot, $key, &$reserved): CanadianDonationReceipt {
                 self::lockYear($batch['year'], $con);
                 $existing = CanadianDonationReceiptQuery::create()->filterByIdempotencyKey($key)->findOne($con);
                 if ($existing !== null) {
@@ -621,6 +691,7 @@ class CanadianDonationReceiptService
                 }
                 $receipt = self::prepare($batch, $familyId, $snapshot, $key, $con);
                 self::log('prepare', $receipt, 'Serial ' . $receipt->getSerial() . ' reserved', $con);
+                $reserved = true;
 
                 return $receipt;
             });
@@ -634,7 +705,7 @@ class CanadianDonationReceiptService
             return ['ok' => false, 'repeated' => false, 'receiptId' => null, 'serial' => null, 'message' => gettext('Another request issued a receipt for this family or these payments first. Check the receipt register.')];
         }
 
-        return self::finalize($receipt, $batch['signature'], '');
+        return $reserved ? self::finalize($receipt, $batch['signature'], '') : self::result($receipt, true);
     }
 
     /**
@@ -687,25 +758,24 @@ class CanadianDonationReceiptService
      */
     private static function finalize(CanadianDonationReceipt $receipt, string $signature, string $reason): array
     {
-        $predecessor = $receipt->getReplacesId() !== null ? CanadianDonationReceiptQuery::create()->findPk($receipt->getReplacesId()) : null;
+        $stored = null;
         try {
-            $snapshot = $receipt->getSnapshotData();
             $pdf = self::render([[
                 'serial' => $receipt->getSerial(), 'issueDate' => $receipt->getIssueDate('Y-m-d'),
-                'snapshot' => $snapshot, 'grossCents' => (int) $receipt->getGrossCents(),
+                'snapshot' => $receipt->getSnapshotData(), 'grossCents' => (int) $receipt->getGrossCents(),
             ]], false, $signature);
             $stored = CanadianReceiptArchiveService::store((int) $receipt->getYear(), $receipt->getSerial(), $pdf);
-            self::atomically(function (ConnectionInterface $con) use ($receipt, $predecessor, $stored, $reason): void {
-                $current = CanadianDonationReceiptQuery::create()->lockForUpdate()->findPk($receipt->getId(), $con);
+            $issued = self::atomically(function (ConnectionInterface $con) use ($receipt, $stored, $reason): CanadianDonationReceipt {
+                $current = self::lockReceipt($receipt->getId(), $con);
                 if ($current === null || $current->getState() !== CanadianDonationReceipt::STATE_PREPARED) {
                     throw new RuntimeException(gettext('The receipt was cancelled while it was being prepared.'));
                 }
-                if ($predecessor !== null) {
-                    $old = CanadianDonationReceiptQuery::create()->lockForUpdate()->findPk($predecessor->getId(), $con);
+                if ($current->getReplacesId() !== null) {
+                    $old = self::lockReceipt($current->getReplacesId(), $con);
                     if ($old === null || $old->getState() !== CanadianDonationReceipt::STATE_ISSUED) {
                         throw new RuntimeException(gettext('The receipt being replaced is no longer active.'));
                     }
-                    self::markCancelled($old, mb_substr(sprintf('Replaced by receipt No. %s. %s', $current->getSerial(), $reason), 0, 500), $con);
+                    self::markCancelled($old, $reason, $con);
                     self::log('replace', $old, 'Replaced by ' . $current->getSerial(), $con);
                     $current->setActiveAnnualKey(self::annualKey((int) $current->getFamId(), (int) $current->getYear()));
                     foreach (CanadianDonationReceiptSourceQuery::create()->filterByReceiptId($current->getId())->find($con) as $source) {
@@ -719,27 +789,53 @@ class CanadianDonationReceiptService
                     ->setPdfSha256($stored['sha256'])
                     ->save($con);
                 self::log('issue', $current, 'Issued ' . $current->getSerial(), $con);
-                $receipt->reload(false, $con);
+
+                return $current;
             });
         } catch (Throwable $error) {
-            LoggerUtils::getAppLogger()->error('Canadian receipt ' . $receipt->getSerial() . ' could not be issued', ['exception' => $error]);
-            $message = $error instanceof RuntimeException || $error instanceof InvalidArgumentException ? $error->getMessage() : gettext('The receipt could not be rendered or stored.');
-            try {
-                self::atomically(function (ConnectionInterface $con) use ($receipt, $message): void {
-                    $current = CanadianDonationReceiptQuery::create()->lockForUpdate()->findPk($receipt->getId(), $con);
-                    if ($current !== null && $current->getState() === CanadianDonationReceipt::STATE_PREPARED) {
-                        self::markCancelled($current, mb_substr(gettext('Preparation failed') . ': ' . $message, 0, 500), $con);
-                        self::log('fail', $current, 'Preparation failed; serial ' . $current->getSerial() . ' cancelled', $con);
-                    }
-                });
-            } catch (Throwable $cancelError) {
-                LoggerUtils::getAppLogger()->error('Prepared Canadian receipt ' . $receipt->getSerial() . ' could not be cancelled after a failure', ['exception' => $cancelError]);
-            }
-
-            return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(), 'message' => sprintf(gettext('Receipt No. %s was cancelled because it could not be issued: %s'), $receipt->getSerial(), $message)];
+            return self::failed($receipt, $error, $stored['ref'] ?? null);
         }
 
-        return self::result($receipt, false);
+        return self::result($issued, false);
+    }
+
+    /**
+     * After a failed finalization: cancels the receipt if it is still prepared,
+     * so its serial is never reused, and removes the PDF written for it. When
+     * another request finished the receipt first, reports that receipt as it is.
+     *
+     * @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string}
+     */
+    private static function failed(CanadianDonationReceipt $receipt, Throwable $error, ?string $storedRef): array
+    {
+        LoggerUtils::getAppLogger()->error('Canadian receipt ' . $receipt->getSerial() . ' could not be issued', ['exception' => $error]);
+        $message = $error instanceof RuntimeException || $error instanceof InvalidArgumentException ? $error->getMessage() : gettext('The receipt could not be rendered or stored.');
+        $cancelled = false;
+        try {
+            $current = self::atomically(function (ConnectionInterface $con) use ($receipt, $message, &$cancelled): ?CanadianDonationReceipt {
+                $current = self::lockReceipt($receipt->getId(), $con);
+                if ($current !== null && $current->getState() === CanadianDonationReceipt::STATE_PREPARED) {
+                    self::markCancelled($current, mb_substr(gettext('Preparation failed') . ': ' . $message, 0, 500), $con);
+                    self::log('fail', $current, 'Preparation failed; serial ' . $current->getSerial() . ' cancelled', $con);
+                    $cancelled = true;
+                }
+
+                return $current;
+            });
+        } catch (Throwable $cancelError) {
+            LoggerUtils::getAppLogger()->error('Prepared Canadian receipt ' . $receipt->getSerial() . ' could not be cancelled after a failure', ['exception' => $cancelError]);
+
+            return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(),
+                'message' => sprintf(gettext('Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.'), $receipt->getSerial())];
+        }
+        if ($storedRef !== null && $current?->getPdfRef() !== $storedRef) {
+            CanadianReceiptArchiveService::discard($storedRef);
+        }
+        if (!$cancelled && $current !== null) {
+            return self::result($current, true);
+        }
+
+        return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(), 'message' => sprintf(gettext('Receipt No. %s was cancelled because it could not be issued: %s'), $receipt->getSerial(), $message)];
     }
 
     /** @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string} */
@@ -807,9 +903,18 @@ class CanadianDonationReceiptService
     /** Locks the reconciled year row, which serializes numbering for the year. */
     private static function lockYear(int $year, ConnectionInterface $con): void
     {
-        if (CanadianDonationReceiptYearQuery::create()->lockForUpdate()->findPk($year, $con) === null) {
+        CanadianDonationReceiptYearTableMap::removeInstanceFromPool((string) $year);
+        if (CanadianDonationReceiptYearQuery::create()->filterByYear($year)->lockForUpdate()->findOne($con) === null) {
             throw new InvalidArgumentException(sprintf(gettext('Reconcile %d in the receipt register before issuing: import every receipt made for that year outside the register, or confirm there are none.'), $year));
         }
+    }
+
+    /** The row as committed, read under FOR UPDATE: a pooled object would skip both the query and the lock. */
+    private static function lockReceipt(int $receiptId, ConnectionInterface $con): ?CanadianDonationReceipt
+    {
+        CanadianDonationReceiptTableMap::removeInstanceFromPool((string) $receiptId);
+
+        return CanadianDonationReceiptQuery::create()->filterById($receiptId)->lockForUpdate()->findOne($con);
     }
 
     /** Everything the receipt prints, frozen at preparation. */
@@ -833,6 +938,12 @@ class CanadianDonationReceiptService
             'questions' => $batch['questions'],
             'sincerely' => $batch['sincerely'],
             'signer' => $batch['legal']['signer'],
+            'currency' => [
+                'symbol' => CurrencyFormatter::symbol(),
+                'position' => CurrencyFormatter::position(),
+                'thousands' => (string) SystemConfig::getValue('sThousandsSeparator'),
+                'decimal' => (string) SystemConfig::getValue('sDecimalSeparator'),
+            ],
         ];
     }
 
@@ -885,12 +996,12 @@ class CanadianDonationReceiptService
                 'salutation' => $snapshot['donor']['name'],
                 'address' => $snapshot['donor']['address'],
                 'replaces' => $snapshot['replaces'] ?? '',
-                'total' => self::formatCents($entry['grossCents']),
+                'total' => self::money($entry['grossCents'], $snapshot),
                 'gifts' => array_map(static fn (array $row): array => [
                     'date' => DateTimeUtils::formatDate($row['date']),
                     'fund' => $row['fund'],
                     'memo' => $row['memo'],
-                    'amount' => self::formatCents((int) $row['cents']),
+                    'amount' => self::money((int) $row['cents'], $snapshot),
                 ], $snapshot['schedule']),
             ];
         }
@@ -907,7 +1018,7 @@ class CanadianDonationReceiptService
             'locality' => $first['charity']['locality'],
             'gift_year' => $first['year'],
             'issue_date' => DateTimeUtils::formatDate($entries[0]['issueDate']),
-            'advantage' => self::formatCents(0),
+            'advantage' => self::money(0, $first),
             'closing' => $first['closing'],
             'questions' => $first['questions'],
             'sincerely' => $first['sincerely'],
@@ -916,6 +1027,18 @@ class CanadianDonationReceiptService
             'remittance' => false,
             'families' => $families,
         ];
+    }
+
+    /** An amount in the currency format frozen in the snapshot, so a receipt never prints a later setting. */
+    private static function money(int $cents, array $snapshot): string
+    {
+        $currency = $snapshot['currency'] ?? null;
+        if (!is_array($currency)) {
+            return self::formatCents($cents);
+        }
+        $number = number_format($cents / 100, 2, (string) $currency['decimal'], (string) $currency['thousands']);
+
+        return $currency['position'] === 'after' ? $number . "\u{00A0}" . $currency['symbol'] : $currency['symbol'] . "\u{00A0}" . $number;
     }
 
     private static function log(string $action, ?CanadianDonationReceipt $receipt, string $detail, ?ConnectionInterface $con = null, ?int $year = null): void

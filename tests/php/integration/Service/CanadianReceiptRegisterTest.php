@@ -79,6 +79,7 @@ try {
     $refused(fn () => $import('2024-42', [2], $key('import-three')), 'already in the register');
     $second = $import('2024-42-02', [2], $key('import-four'), null, 'annual');
     $refused(fn () => $import('2024-42-03', [], $key('import-five'), null, 'annual'), 'already on an active receipt');
+    $refused(fn () => $import('2024-42-09', [], $key('import-nine')), 'not recorded in ChurchCRM');
 
     // The retained row and its history cannot be rewritten or removed.
     Assert::exception(fn () => CanadianDonationReceiptQuery::create()->findPk($first->getId())->setDonorName('Someone else')->save(), Throwable::class);
@@ -122,11 +123,12 @@ try {
     CanadianDonationReceiptService::reconcileYear(2023, '');
     CanadianDonationReceiptService::import(['serial' => '2023-77', 'year' => '2023', 'familyId' => '30', 'kind' => 'annual', 'donorName' => 'Dana Lee',
         'issueDate' => '2023-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => 'Spoiled'], [], null, $key('import-eight'));
-    $issue = static fn (string $name): array => CanadianDonationReceiptService::issue([
-        'template' => 'canadian', 'calendarYear' => '2023', 'family' => ['30'], 'donorNames' => [30 => 'Dana Lee'], 'donorVerified' => [30 => '1'],
-        'mixedDonors' => [30 => 'no'], 'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
-        'snapshot' => [30 => GivingStatementService::canadianReview(['year' => 2023, 'familyIds' => [30]])[0]['snapshot']],
-    ], $key($name))[0];
+    $answers = static fn (int $familyId, string $donor): array => [
+        'template' => 'canadian', 'calendarYear' => '2023', 'family' => [(string) $familyId], 'donorNames' => [$familyId => $donor], 'donorVerified' => [$familyId => '1'],
+        'mixedDonors' => [$familyId => 'no'], 'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
+        'snapshot' => [$familyId => GivingStatementService::canadianReview(['year' => 2023, 'familyIds' => [$familyId]])[0]['snapshot']],
+    ];
+    $issue = static fn (string $name): array => CanadianDonationReceiptService::issue($answers(30, 'Dana Lee'), $key($name))[0];
 
     touch($archive . '/2023');
     $failed = $issue('issue-one');
@@ -147,13 +149,47 @@ try {
     $bytes = CanadianDonationReceiptService::original($issued['receiptId'])['bytes'];
     Assert::true(str_starts_with($bytes, '%PDF-'));
 
+    // A covered gift moved to another household flags the receipt; the receipt stays as issued.
+    $db->exec('UPDATE pledge_plg SET plg_FamID = 10 WHERE plg_plgID = 3');
+    Assert::contains('now belongs to another family', implode(' ', CanadianDonationReceiptService::reviewFlags([CanadianDonationReceiptQuery::create()->findPk($issued['receiptId'])])[$issued['receiptId']] ?? []));
+    $db->exec('UPDATE pledge_plg SET plg_FamID = 30 WHERE plg_plgID = 3');
+    Assert::same([], CanadianDonationReceiptService::reviewFlags([CanadianDonationReceiptQuery::create()->findPk($issued['receiptId'])]));
+
+    // Two requests finish the same prepared receipt: the one that commits first issues it,
+    // the other sees the committed row under its lock, reports it as issued and leaves no file behind.
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_Address1, fam_City, fam_State, fam_Zip, fam_Country, fam_DateEntered, fam_Envelope)
+        VALUES (40, 'Roy', '8 Sample Road', 'Ottawa', 'ON', 'K1A 0A1', 'Canada', NOW(), 88)");
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_fmr_ID, per_DateEntered) VALUES (401, 'Sam', 'Roy', 40, 1, NOW())");
+    $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (4, 40, 28, '2023-07-01', 25.00, 'CASH', 'Payment', 1, 0, 'cash|4')");
+    $private = static fn (string $name): ReflectionMethod => new ReflectionMethod(CanadianDonationReceiptService::class, $name);
+    $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
+    $prepared = $private('prepare')->invoke(null, $batch, 40, $private('snapshot')->invoke(null, $batch, 40), hash('sha256', 'race'), Propel::getWriteConnection('default'));
+    Propel::enableInstancePooling();
+    $loser = CanadianDonationReceiptQuery::create()->findPk($prepared->getId());
+    $winner = CanadianReceiptArchiveService::store(2023, '2023-88', "%PDF-1.4\nwinner\n%%EOF");
+    $db->prepare("UPDATE canadian_receipt_cdr SET cdr_State = 'issued', cdr_IssuedAt = NOW(), cdr_PdfRef = ?, cdr_PdfSha256 = ? WHERE cdr_ID = ?")
+        ->execute([$winner['ref'], $winner['sha256'], $prepared->getId()]);
+    $db->prepare("INSERT INTO canadian_receipt_event_cdre (cdre_cdr_ID, cdre_Year, cdre_Date, cdre_ActorPerId, cdre_Action, cdre_Detail) VALUES (?, 2023, NOW(), 1, 'issue', 'Issued 2023-88')")
+        ->execute([$prepared->getId()]);
+    Assert::same(CanadianDonationReceipt::STATE_PREPARED, $loser->getState());
+    $late = $private('finalize')->invoke(null, $loser, TaxSignatureService::image(), '');
+    Propel::disableInstancePooling();
+    Assert::true($late['ok']);
+    Assert::false(str_contains($late['message'], 'cancelled'));
+    $raced = CanadianDonationReceiptQuery::create()->findPk($prepared->getId());
+    Assert::same(CanadianDonationReceipt::STATE_ISSUED, $raced->getState());
+    Assert::same($winner['ref'], $raced->getPdfRef());
+    Assert::same(1, CanadianDonationReceiptEventQuery::create()->filterByReceiptId($raced->getId())->filterByAction('issue')->count());
+    Assert::same([$winner['ref']], array_map(static fn (string $file): string => '2023/' . basename($file), glob($archive . '/2023/2023-88-*.pdf')));
+
     // Export and restore bring a lost original back byte for byte.
     $export = CanadianDonationReceiptService::export();
     $lost = $archive . '/' . CanadianDonationReceiptQuery::create()->findPk($issued['receiptId'])->getPdfRef();
     chmod($lost, 0600);
     unlink($lost);
     Assert::exception(fn () => CanadianDonationReceiptService::original($issued['receiptId']), RuntimeException::class);
-    Assert::same(['restored' => 1, 'intact' => 1, 'rejected' => 0, 'absent' => 0], CanadianDonationReceiptService::restore($export));
+    Assert::same(['restored' => 1, 'intact' => 2, 'rejected' => 0, 'absent' => 0], CanadianDonationReceiptService::restore($export));
     unlink($export);
     Assert::same($bytes, CanadianDonationReceiptService::original($issued['receiptId'])['bytes']);
 
