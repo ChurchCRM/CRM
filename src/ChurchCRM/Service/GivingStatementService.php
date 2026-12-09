@@ -833,7 +833,7 @@ class GivingStatementService
         }
         foreach (['signerAuthorized', 'monetaryOnly', 'receivedDatesVerified'] as $key) {
             if (($input[$key] ?? '') !== '1') {
-                throw new InvalidArgumentException(gettext('Complete every receipt acknowledgment before continuing.'));
+                throw new InvalidArgumentException(gettext('Complete every receipt acknowledgment before downloading.'));
             }
         }
         $currency = strtoupper(trim(SystemConfig::getValue('sCurrencySymbol')));

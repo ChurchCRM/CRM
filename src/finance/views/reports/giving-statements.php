@@ -23,7 +23,7 @@ $base = SystemURLs::getRootPath() . '/finance/reports/giving-statements';
 <?php endif; ?>
 <?php if ($canadianError !== '') : ?><div class="alert alert-danger" role="alert" id="canadianError"><?= InputUtils::escapeHTML($canadianError) ?></div><?php endif; ?>
 <?php if ($canadian) : ?>
-<div class="alert alert-info" role="note"><?= gettext('Issued receipts go into the receipt register. Each keeps its number and its original PDF, and a later download returns that same file. To correct a receipt, replace it from the register: the replacement gets a new number and the original is cancelled and kept.') ?> <?= gettext('A signature image is not a secure digital signature.') ?> <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/receipts') ?>"><?= gettext('Open the Receipt Register') ?></a></div>
+<div class="alert alert-info" role="note"><?= gettext('Issued receipts go into the receipt register. Each keeps its number and its original PDF, and a later download returns that same file.') ?> <?= gettext('To correct a receipt, replace it from the register: the replacement gets a new number and the original is cancelled and kept.') ?> <?= gettext('A signature image is not a secure digital signature.') ?> <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/receipts') ?>"><?= gettext('Open the Receipt Register') ?></a></div>
 <p><?= gettext('Mixed-donor family payment sets cannot be split here; handle them outside this feature.') ?></p>
 <?php
 $answer = static fn (string $key, string $default = ''): string => is_scalar($query[$key] ?? null) ? (string) $query[$key] : $default;

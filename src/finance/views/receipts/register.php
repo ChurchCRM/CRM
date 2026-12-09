@@ -95,7 +95,7 @@ require __DIR__ . '/_flash.php';
         <div class="card" id="reconcileCard">
             <div class="card-header"><h3 class="card-title"><?= gettext('Reconcile a Year') ?></h3></div>
             <div class="card-body">
-                <p><?= gettext('Before the register issues annual receipts for a year, import every receipt already made for that year outside the register: on paper, from another program, or from an earlier ChurchCRM PDF. Then confirm it here once.') ?></p>
+                <p><?= gettext('Before the register issues annual receipts for a year, import every receipt already made for that year outside the register.') ?> <?= gettext('Include paper receipts, receipts from another program and earlier ChurchCRM PDFs. Then confirm the year here once.') ?></p>
                 <?php $reconciled = []; foreach ($years as $row) { $reconciled[] = (int) $row->getYear(); } ?>
                 <?php if ($reconciled !== []) : ?>
                 <p class="text-secondary" id="reconciledYears"><?= InputUtils::escapeHTML(sprintf(gettext('Reconciled: %s'), implode(', ', $reconciled))) ?></p>
@@ -116,7 +116,7 @@ require __DIR__ . '/_flash.php';
         <div class="card" id="restoreCard">
             <div class="card-header"><h3 class="card-title"><?= gettext('Restore Originals') ?></h3></div>
             <div class="card-body">
-                <p><?= gettext('The register itself is in every database backup. If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded.') ?></p>
+                <p><?= gettext('The register itself is in every database backup.') ?> <?= gettext('If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded.') ?></p>
                 <form method="post" action="<?= InputUtils::escapeAttribute($base . '/restore') ?>" enctype="multipart/form-data" id="restoreForm">
                     <?= CSRFUtils::getTokenInputField('canadian_receipts') ?>
                     <input class="form-control mb-3" type="file" name="archive" accept=".zip,application/zip" required aria-label="<?= InputUtils::escapeAttribute(gettext('Register export (.zip)')) ?>">
