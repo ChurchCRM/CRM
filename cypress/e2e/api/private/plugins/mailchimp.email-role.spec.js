@@ -63,4 +63,14 @@ describe("MailChimp plugin routes require the Email role", () => {
         cy.makePrivateAdminAPICall("GET", "/plugins/mailchimp/api/list/abc123/not-subscribed", null, 404);
         pageRequest("/plugins/mailchimp/dashboard", "admin.api.key").its("status").should("eq", 200);
     });
+
+    it("lets a non-admin user with the Email role through", () => {
+        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/lists", null, 200).then((resp) => {
+            expect(resp.body.success).to.eq(true);
+        });
+        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/person/1", null, 200);
+        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/family/1", null, 200);
+        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/list/abc123/not-subscribed", null, 404);
+        pageRequest("/plugins/mailchimp/dashboard", "editrecords.api.key").its("status").should("eq", 200);
+    });
 });
