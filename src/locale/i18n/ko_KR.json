@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "이 내보내기가 실행될 때 없거나 손상된 원본",
   "the receipt event log": "영수증 이벤트 로그",
   "the retained original of each issued receipt": "발급된 각 영수증의 보관된 원본",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "장소 추가",
+  "Back to Places": "장소로 돌아가기",
+  "Buildings and addresses your church uses, most used first": "교회가 사용하는 건물과 주소, 가장 많이 사용하는 것부터",
+  "Church time zone": "교회 시간대",
+  "Delete Place": "장소 삭제",
+  "Do Not Email": "이메일 보내지 않기",
+  "Edit Place": "장소 편집",
+  "Hidden from members": "회원에게 숨김",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "비활성 장소는 장소 선택기에서 제외됩니다. 이미 사용 중인 기록은 그대로 유지합니다.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "이것이 켜져 있을 때만 회원이 도로 주소를 볼 수 있습니다. 이 장소를 편집할 수 있는 스태프는 항상 볼 수 있습니다.",
+  "No places yet. Add the buildings and addresses your church uses.": "아직 장소가 없습니다. 교회가 사용하는 건물과 주소를 추가하세요.",
+  "Show the street address to members": "회원에게 도로 주소 표시",
+  "Single Parent": "한부모",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "이 사람에게는 가족의 우편 주소 대신 사용되는 본인의 주소가 있습니다. Address 1을 지우고 저장하면 본인의 모든 주소 필드가 지워지고 가족의 주소를 사용합니다.",
+  "Uses": "사용 횟수",
+  "Youth": "청년"
 }

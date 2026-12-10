@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originaux manquants ou endommagés lors de cet export",
   "the receipt event log": "le journal des événements des reçus",
   "the retained original of each issued receipt": "l'original conservé de chaque reçu émis",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Ajouter un lieu",
+  "Back to Places": "Retour aux lieux",
+  "Buildings and addresses your church uses, most used first": "Bâtiments et adresses utilisés par votre église, les plus utilisés d'abord",
+  "Church time zone": "Fuseau horaire de l'église",
+  "Delete Place": "Supprimer le lieu",
+  "Do Not Email": "Ne pas envoyer d'e-mail",
+  "Edit Place": "Modifier le lieu",
+  "Hidden from members": "Masqué aux membres",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Les lieux inactifs sont exclus des sélecteurs de lieux. Les fiches qui les utilisent déjà les conservent.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Les membres voient l'adresse postale uniquement lorsque cette option est activée. Le personnel pouvant modifier ce lieu la voit toujours.",
+  "No places yet. Add the buildings and addresses your church uses.": "Aucun lieu pour le moment. Ajoutez les bâtiments et adresses utilisés par votre église.",
+  "Show the street address to members": "Afficher l'adresse postale aux membres",
+  "Single Parent": "Parent isolé",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Cette personne a sa propre adresse, utilisée à la place de l'adresse postale de la famille. Effacez Address 1 et enregistrez pour effacer tous ses champs d'adresse propres et utiliser celle de la famille.",
+  "Uses": "Utilisations",
+  "Youth": "Jeunesse"
 }

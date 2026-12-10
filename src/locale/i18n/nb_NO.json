@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originaler som manglet eller var skadet da denne eksporten kjørte",
   "the receipt event log": "hendelsesloggen for kvitteringer",
   "the retained original of each issued receipt": "den oppbevarte originalen til hver utstedt kvittering",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Legg til sted",
+  "Back to Places": "Tilbake til steder",
+  "Buildings and addresses your church uses, most used first": "Bygninger og adresser kirken din bruker, mest brukte først",
+  "Church time zone": "Kirkens tidssone",
+  "Delete Place": "Slett sted",
+  "Do Not Email": "Ikke send e-post",
+  "Edit Place": "Rediger sted",
+  "Hidden from members": "Skjult for medlemmer",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Inaktive steder utelates fra stedvelgere. Poster som allerede bruker dem, beholder dem.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Medlemmer ser gateadressen bare når dette er på. Ansatte som kan redigere dette stedet, ser den alltid.",
+  "No places yet. Add the buildings and addresses your church uses.": "Ingen steder ennå. Legg til bygningene og adressene kirken din bruker.",
+  "Show the street address to members": "Vis gateadressen til medlemmer",
+  "Single Parent": "Aleneforelder",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Denne personen har sin egen adresse, som brukes i stedet for familiens postadresse. Tøm Address 1 og lagre for å tømme alle vedkommendes egne adressefelt og bruke familiens.",
+  "Uses": "Bruker",
+  "Youth": "Ungdom"
 }

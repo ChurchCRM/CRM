@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originaalid, mis selle ekspordi käivitamisel puudusid või olid kahjustatud",
   "the receipt event log": "kviitungi sündmuste logi",
   "the retained original of each issued receipt": "iga väljastatud kviitungi säilitatud originaal",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Lisa koht",
+  "Back to Places": "Tagasi kohtade juurde",
+  "Buildings and addresses your church uses, most used first": "Hooned ja aadressid, mida teie kogudus kasutab, enim kasutatud eespool",
+  "Church time zone": "Koguduse ajavöönd",
+  "Delete Place": "Kustuta koht",
+  "Do Not Email": "Ära saada e-kirju",
+  "Edit Place": "Muuda kohta",
+  "Hidden from members": "Liikmete eest peidetud",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Mitteaktiivsed kohad jäetakse koha valijatest välja. Kirjed, mis neid juba kasutavad, säilitavad need.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Liikmed näevad tänavaaadressi ainult siis, kui see on sisse lülitatud. Töötajad, kes saavad seda kohta muuta, näevad seda alati.",
+  "No places yet. Add the buildings and addresses your church uses.": "Kohti veel ei ole. Lisage hooned ja aadressid, mida teie kogudus kasutab.",
+  "Show the street address to members": "Näita liikmetele tänavaaadressi",
+  "Single Parent": "Üksikvanem",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Sellel isikul on oma aadress, mida kasutatakse pere postiaadressi asemel. Tühjendage Address 1 ja salvestage, et tühjendada kõik tema enda aadressiväljad ja kasutada pere oma.",
+  "Uses": "Kasutused",
+  "Youth": "Noored"
 }

@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originelen die ontbraken of beschadigd waren toen deze export draaide",
   "the receipt event log": "het gebeurtenislogboek van kwitanties",
   "the retained original of each issued receipt": "het bewaarde origineel van elke uitgegeven kwitantie",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Plaats toevoegen",
+  "Back to Places": "Terug naar plaatsen",
+  "Buildings and addresses your church uses, most used first": "Gebouwen en adressen die uw kerk gebruikt, meest gebruikte eerst",
+  "Church time zone": "Tijdzone van de kerk",
+  "Delete Place": "Plaats verwijderen",
+  "Do Not Email": "Geen e-mail sturen",
+  "Edit Place": "Plaats bewerken",
+  "Hidden from members": "Verborgen voor leden",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Inactieve plaatsen worden weggelaten uit plaatskiezers. Records die ze al gebruiken, behouden ze.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Leden zien het straatadres alleen wanneer dit is ingeschakeld. Medewerkers die deze plaats kunnen bewerken, zien het altijd.",
+  "No places yet. Add the buildings and addresses your church uses.": "Nog geen plaatsen. Voeg de gebouwen en adressen toe die uw kerk gebruikt.",
+  "Show the street address to members": "Het straatadres aan leden tonen",
+  "Single Parent": "Alleenstaande ouder",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Deze persoon heeft een eigen adres, dat wordt gebruikt in plaats van het postadres van het gezin. Wis Address 1 en sla op om alle eigen adresvelden te wissen en dat van het gezin te gebruiken.",
+  "Uses": "Gebruik",
+  "Youth": "Jeugd"
 }

@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "このエクスポート実行時に見つからなかった、または破損していた原本",
   "the receipt event log": "領収書イベントログ",
   "the retained original of each issued receipt": "発行済み領収書ごとに保管された原本",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "場所を追加",
+  "Back to Places": "場所に戻る",
+  "Buildings and addresses your church uses, most used first": "教会が使用する建物と住所、使用頻度の高い順",
+  "Church time zone": "教会のタイムゾーン",
+  "Delete Place": "場所を削除",
+  "Do Not Email": "メールを送信しない",
+  "Edit Place": "場所を編集",
+  "Hidden from members": "メンバーには非表示",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "無効な場所は場所の選択肢から除外されます。すでに使用しているレコードはそのまま保持します。",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "これがオンのときのみ、メンバーに住所が表示されます。この場所を編集できるスタッフには常に表示されます。",
+  "No places yet. Add the buildings and addresses your church uses.": "場所はまだありません。教会が使用する建物と住所を追加してください。",
+  "Show the street address to members": "メンバーに住所を表示",
+  "Single Parent": "ひとり親",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "この人には家族の郵送先住所の代わりに使用される独自の住所があります。Address 1 をクリアして保存すると、本人の住所フィールドがすべてクリアされ、家族の住所が使用されます。",
+  "Uses": "使用回数",
+  "Youth": "青年"
 }

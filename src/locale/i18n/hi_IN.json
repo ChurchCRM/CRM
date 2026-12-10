@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "मूल प्रतियाँ जो इस निर्यात के चलने पर गुम या क्षतिग्रस्त थीं",
   "the receipt event log": "रसीद घटना लॉग",
   "the retained original of each issued receipt": "प्रत्येक जारी रसीद की रखी गई मूल प्रति",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "स्थान जोड़ें",
+  "Back to Places": "स्थानों पर वापस जाएं",
+  "Buildings and addresses your church uses, most used first": "आपके चर्च द्वारा उपयोग की जाने वाली इमारतें और पते, सबसे अधिक उपयोग किए गए पहले",
+  "Church time zone": "चर्च का समय क्षेत्र",
+  "Delete Place": "स्थान हटाएं",
+  "Do Not Email": "ईमेल न करें",
+  "Edit Place": "स्थान संपादित करें",
+  "Hidden from members": "सदस्यों से छिपा हुआ",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "निष्क्रिय स्थानों को स्थान चयनकर्ताओं से छोड़ दिया जाता है। जो रिकॉर्ड पहले से उनका उपयोग करते हैं, वे उन्हें रखते हैं।",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "सदस्य सड़क का पता केवल तभी देखते हैं जब यह चालू हो। जो कर्मचारी इस स्थान को संपादित कर सकते हैं, वे इसे हमेशा देखते हैं।",
+  "No places yet. Add the buildings and addresses your church uses.": "अभी कोई स्थान नहीं है। अपने चर्च द्वारा उपयोग की जाने वाली इमारतें और पते जोड़ें।",
+  "Show the street address to members": "सदस्यों को सड़क का पता दिखाएं",
+  "Single Parent": "एकल माता-पिता",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "इस व्यक्ति का अपना पता है, जो परिवार के डाक पते के बजाय उपयोग किया जाता है। उसके सभी अपने पता फ़ील्ड साफ़ करने और परिवार का पता उपयोग करने के लिए Address 1 साफ़ करें और सहेजें।",
+  "Uses": "उपयोग",
+  "Youth": "युवा"
 }

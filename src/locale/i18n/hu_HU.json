@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "eredetik, amelyek hiányoztak vagy sérültek, amikor ez az export futott",
   "the receipt event log": "a nyugtaesemény-napló",
   "the retained original of each issued receipt": "minden kiállított nyugta megőrzött eredetije",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Hely hozzáadása",
+  "Back to Places": "Vissza a helyekhez",
+  "Buildings and addresses your church uses, most used first": "Az egyházközségetek által használt épületek és címek, a leggyakrabban használtak elöl",
+  "Church time zone": "A gyülekezet időzónája",
+  "Delete Place": "Hely törlése",
+  "Do Not Email": "Ne küldjön e-mailt",
+  "Edit Place": "Hely szerkesztése",
+  "Hidden from members": "Rejtve a tagok elől",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Az inaktív helyek kimaradnak a helyválasztókból. Azok a rekordok, amelyek már használják őket, megtartják őket.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "A tagok csak akkor látják az utca címet, ha ez be van kapcsolva. Azok a munkatársak, akik szerkeszthetik ezt a helyet, mindig látják.",
+  "No places yet. Add the buildings and addresses your church uses.": "Még nincsenek helyek. Adjátok hozzá az épületeket és címeket, amelyeket az egyházközségetek használ.",
+  "Show the street address to members": "Az utca cím megjelenítése a tagoknak",
+  "Single Parent": "Egyedülálló szülő",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ennek a személynek saját címe van, amelyet a család postai címe helyett használunk. Törölje az Address 1 mezőt és mentse, hogy törölje az összes saját címmezőjét és a családét használja.",
+  "Uses": "Használatok",
+  "Youth": "Ifjúság"
 }

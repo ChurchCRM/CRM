@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "πρωτότυπα που έλειπαν ή είχαν καταστραφεί όταν εκτελέστηκε αυτή η εξαγωγή",
   "the receipt event log": "το αρχείο καταγραφής συμβάντων βεβαιώσεων",
   "the retained original of each issued receipt": "το φυλασσόμενο πρωτότυπο κάθε εκδοθείσας βεβαίωσης",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Προσθήκη μέρους",
+  "Back to Places": "Επιστροφή στα μέρη",
+  "Buildings and addresses your church uses, most used first": "Κτίρια και διευθύνσεις που χρησιμοποιεί η εκκλησία σας, τα πιο χρησιμοποιημένα πρώτα",
+  "Church time zone": "Ζώνη ώρας εκκλησίας",
+  "Delete Place": "Διαγραφή μέρους",
+  "Do Not Email": "Να μην αποστέλλονται email",
+  "Edit Place": "Επεξεργασία μέρους",
+  "Hidden from members": "Κρυφό από τα μέλη",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Τα ανενεργά μέρη παραλείπονται από τους επιλογείς μέρους. Οι εγγραφές που τα χρησιμοποιούν ήδη τα διατηρούν.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Τα μέλη βλέπουν τη διεύθυνση οδού μόνο όταν αυτό είναι ενεργό. Το προσωπικό που μπορεί να επεξεργαστεί αυτό το μέρος τη βλέπει πάντα.",
+  "No places yet. Add the buildings and addresses your church uses.": "Δεν υπάρχουν μέρη ακόμη. Προσθέστε τα κτίρια και τις διευθύνσεις που χρησιμοποιεί η εκκλησία σας.",
+  "Show the street address to members": "Εμφάνιση της διεύθυνσης οδού στα μέλη",
+  "Single Parent": "Μονογονέας",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Αυτό το άτομο έχει δική του διεύθυνση, που χρησιμοποιείται αντί για την ταχυδρομική διεύθυνση της οικογένειας. Καθαρίστε το Address 1 και αποθηκεύστε για να καθαρίσετε όλα τα δικά του πεδία διεύθυνσης και να χρησιμοποιηθεί της οικογένειας.",
+  "Uses": "Χρήσεις",
+  "Youth": "Νεολαία"
 }

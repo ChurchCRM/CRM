@@ -7670,5 +7670,21 @@
   "originals that were missing or damaged when this export ran": "originale care lipseau sau erau deteriorate când a rulat acest export",
   "the receipt event log": "jurnalul de evenimente al chitanțelor",
   "the retained original of each issued receipt": "originalul păstrat al fiecărei chitanțe emise",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Adaugă loc",
+  "Back to Places": "Înapoi la locuri",
+  "Buildings and addresses your church uses, most used first": "Clădiri și adrese pe care le folosește biserica ta, cele mai folosite primele",
+  "Church time zone": "Fusul orar al bisericii",
+  "Delete Place": "Șterge locul",
+  "Do Not Email": "Nu trimite e-mail",
+  "Edit Place": "Editează locul",
+  "Hidden from members": "Ascuns membrilor",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Locurile inactive sunt omise din selectoarele de locuri. Înregistrările care le folosesc deja le păstrează.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Membrii văd adresa străzii numai când aceasta este activată. Personalul care poate edita acest loc o vede întotdeauna.",
+  "No places yet. Add the buildings and addresses your church uses.": "Niciun loc încă. Adaugă clădirile și adresele pe care le folosește biserica ta.",
+  "Show the street address to members": "Afișează adresa străzii membrilor",
+  "Single Parent": "Părinte singur",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Această persoană are propria adresă, care este folosită în locul adresei poștale a familiei. Golește Address 1 și salvează pentru a goli toate câmpurile proprii de adresă și a o folosi pe cea a familiei.",
+  "Uses": "Utilizări",
+  "Youth": "Tineret"
 }

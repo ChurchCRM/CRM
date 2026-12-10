@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "oorspronklikes wat ontbreek of beskadig was toe hierdie uitvoer geloop het",
   "the receipt event log": "die kwitansiegebeurtenislog",
   "the retained original of each issued receipt": "die bewaarde oorspronklike van elke uitgereikte kwitansie",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Voeg plek by",
+  "Back to Places": "Terug na plekke",
+  "Buildings and addresses your church uses, most used first": "Geboue en adresse wat jou kerk gebruik, mees gebruikte eerste",
+  "Church time zone": "Kerktydsone",
+  "Delete Place": "Skrap plek",
+  "Do Not Email": "Moenie e-pos nie",
+  "Edit Place": "Wysig plek",
+  "Hidden from members": "Versteek vir lede",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Onaktiewe plekke word uit plek-kiesers gelaat. Rekords wat hulle reeds gebruik, behou hulle.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Lede sien die straatadres slegs wanneer dit aangeskakel is. Personeel wat hierdie plek kan wysig, sien dit altyd.",
+  "No places yet. Add the buildings and addresses your church uses.": "Nog geen plekke nie. Voeg die geboue en adresse by wat jou kerk gebruik.",
+  "Show the street address to members": "Wys die straatadres aan lede",
+  "Single Parent": "Enkelouer",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Hierdie persoon het hul eie adres, wat in plaas van die gesin se posadres gebruik word. Maak Address 1 leeg en stoor om alle eie adresvelde leeg te maak en die gesin s'n te gebruik.",
+  "Uses": "Gebruike",
+  "Youth": "Jeug"
 }

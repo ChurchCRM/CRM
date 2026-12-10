@@ -7670,5 +7670,21 @@
   "originals that were missing or damaged when this export ran": "originály, které při tomto exportu chyběly nebo byly poškozeny",
   "the receipt event log": "protokol událostí potvrzení",
   "the retained original of each issued receipt": "uchovávaný originál každého vydaného potvrzení",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Přidat místo",
+  "Back to Places": "Zpět na místa",
+  "Buildings and addresses your church uses, most used first": "Budovy a adresy, které vaše církev používá, nejpoužívanější první",
+  "Church time zone": "Časové pásmo církve",
+  "Delete Place": "Smazat místo",
+  "Do Not Email": "Neposílat e-maily",
+  "Edit Place": "Upravit místo",
+  "Hidden from members": "Skryto před členy",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Neaktivní místa se vynechávají z výběrů míst. Záznamy, které je již používají, si je ponechají.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Členové vidí adresu ulice pouze tehdy, když je toto zapnuté. Zaměstnanci, kteří mohou toto místo upravovat, ji vidí vždy.",
+  "No places yet. Add the buildings and addresses your church uses.": "Zatím žádná místa. Přidejte budovy a adresy, které vaše církev používá.",
+  "Show the street address to members": "Zobrazit členům adresu ulice",
+  "Single Parent": "Samoživitel",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Tato osoba má vlastní adresu, která se používá místo poštovní adresy rodiny. Vymazáním pole Address 1 a uložením vymažete všechna vlastní adresní pole a použije se adresa rodiny.",
+  "Uses": "Použití",
+  "Youth": "Mládež"
 }

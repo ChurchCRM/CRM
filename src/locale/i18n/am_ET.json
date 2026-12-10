@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "ይህ ወደ ውጭ መላክ ሲሰራ ጠፍተው ወይም ተበላሽተው የነበሩ ዋና ቅጂዎች",
   "the receipt event log": "የደረሰኝ ክስተት ምዝገባ",
   "the retained original of each issued receipt": "የእያንዳንዱ የተሰጠ ደረሰኝ የተቀመጠ ዋና ቅጂ",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "ቦታ አክል",
+  "Back to Places": "ወደ ቦታዎች ተመለስ",
+  "Buildings and addresses your church uses, most used first": "ቤተ ክርስቲያናችሁ የምትጠቀምባቸው ሕንፃዎችና አድራሻዎች፣ ብዙ ጊዜ የሚጠቀሙባቸው በመጀመሪያ",
+  "Church time zone": "የቤተ ክርስቲያን የሰዓት ዞን",
+  "Delete Place": "ቦታ ሰርዝ",
+  "Do Not Email": "ኢሜይል አትላክ",
+  "Edit Place": "ቦታ አርትዕ",
+  "Hidden from members": "ከአባላት የተደበቀ",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "ንቁ ያልሆኑ ቦታዎች ከቦታ መምረጫዎች ይወገዳሉ። ቀድሞውኑ የሚጠቀሙባቸው መዝገቦች ይጠብቋቸዋል።",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "ይህ ሲበራ አባላት የመንገድ አድራሻውን ብቻ ያያሉ። ይህን ቦታ ማርትዕ የሚችሉ ሠራተኞች ሁልጊዜ ያዩታል።",
+  "No places yet. Add the buildings and addresses your church uses.": "ገና ምንም ቦታዎች የሉም። ቤተ ክርስቲያናችሁ የምትጠቀምባቸውን ሕንፃዎችና አድራሻዎች አክሉ።",
+  "Show the street address to members": "የመንገድ አድራሻውን ለአባላት አሳይ",
+  "Single Parent": "ነጠላ ወላጅ",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "ይህ ሰው ከቤተሰቡ የፖስታ አድራሻ ይልቅ የሚጠቀምበት የራሱ አድራሻ አለው። የራሱን የአድራሻ መስኮች ሁሉ ለማጽዳት እና የቤተሰቡን ለመጠቀም Address 1ን አጽድተው ያስቀምጡ።",
+  "Uses": "አጠቃቀሞች",
+  "Youth": "ወጣቶች"
 }

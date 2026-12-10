@@ -7670,5 +7670,21 @@
   "originals that were missing or damaged when this export ran": "izvornici koji su nedostajali ili bili oštećeni kada se ovaj izvoz izvodio",
   "the receipt event log": "dnevnik događaja potvrda",
   "the retained original of each issued receipt": "sačuvani izvornik svake izdane potvrde",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Dodaj mjesto",
+  "Back to Places": "Natrag na mjesta",
+  "Buildings and addresses your church uses, most used first": "Zgrade i adrese koje vaša crkva koristi, najčešće korištene prve",
+  "Church time zone": "Vremenska zona crkve",
+  "Delete Place": "Izbriši mjesto",
+  "Do Not Email": "Ne šalji e-poštu",
+  "Edit Place": "Uredi mjesto",
+  "Hidden from members": "Skriveno od članova",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Neaktivna mjesta izostavljaju se iz birača mjesta. Zapisi koji ih već koriste zadržavaju ih.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Članovi vide uličnu adresu samo kada je ovo uključeno. Osoblje koje može uređivati ovo mjesto uvijek je vidi.",
+  "No places yet. Add the buildings and addresses your church uses.": "Još nema mjesta. Dodajte zgrade i adrese koje vaša crkva koristi.",
+  "Show the street address to members": "Prikaži uličnu adresu članovima",
+  "Single Parent": "Samohrani roditelj",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ova osoba ima vlastitu adresu, koja se koristi umjesto poštanske adrese obitelji. Ispraznite Address 1 i spremite kako biste ispraznili sva njezina vlastita polja adrese i koristili obiteljsku.",
+  "Uses": "Upotrebe",
+  "Youth": "Mladi"
 }

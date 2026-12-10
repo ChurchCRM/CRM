@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "asli yang hilang atau rusak saat ekspor ini berjalan",
   "the receipt event log": "log peristiwa kuitansi",
   "the retained original of each issued receipt": "asli yang disimpan dari setiap kuitansi yang diterbitkan",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Tambah tempat",
+  "Back to Places": "Kembali ke tempat",
+  "Buildings and addresses your church uses, most used first": "Gedung dan alamat yang digunakan gereja Anda, yang paling sering digunakan terlebih dahulu",
+  "Church time zone": "Zona waktu gereja",
+  "Delete Place": "Hapus tempat",
+  "Do Not Email": "Jangan kirim email",
+  "Edit Place": "Edit tempat",
+  "Hidden from members": "Tersembunyi dari anggota",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Tempat yang tidak aktif tidak ditampilkan dalam pemilih tempat. Catatan yang sudah menggunakannya tetap mempertahankannya.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Anggota melihat alamat jalan hanya ketika ini aktif. Staf yang dapat mengedit tempat ini selalu melihatnya.",
+  "No places yet. Add the buildings and addresses your church uses.": "Belum ada tempat. Tambahkan gedung dan alamat yang digunakan gereja Anda.",
+  "Show the street address to members": "Tampilkan alamat jalan kepada anggota",
+  "Single Parent": "Orang tua tunggal",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Orang ini memiliki alamatnya sendiri, yang digunakan sebagai pengganti alamat surat keluarga. Kosongkan Address 1 dan simpan untuk mengosongkan semua kolom alamatnya sendiri dan menggunakan milik keluarga.",
+  "Uses": "Penggunaan",
+  "Youth": "Pemuda"
 }

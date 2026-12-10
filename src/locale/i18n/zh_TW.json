@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "此匯出執行時遺失或損壞的正本",
   "the receipt event log": "收據事件記錄",
   "the retained original of each issued receipt": "每張已簽發收據的保留正本",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "新增場所",
+  "Back to Places": "返回場所列表",
+  "Buildings and addresses your church uses, most used first": "您教會使用的建築物和地址，最常用的排在前面",
+  "Church time zone": "教會時區",
+  "Delete Place": "刪除場所",
+  "Do Not Email": "請勿寄送電子郵件",
+  "Edit Place": "編輯場所",
+  "Hidden from members": "對成員隱藏",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "未啟用的場所不會出現在場所選擇器中。已在使用它們的記錄會保留它們。",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "只有開啟此項時，成員才能看到街道地址。可以編輯此場所的工作人員始終可以看到。",
+  "No places yet. Add the buildings and addresses your church uses.": "尚無場所。新增您教會使用的建築物和地址。",
+  "Show the street address to members": "向成員顯示街道地址",
+  "Single Parent": "單親家長",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "此人有自己的地址，用於代替家庭的郵寄地址。清空 Address 1 並儲存，即可清空其所有個人地址欄位並使用家庭的地址。",
+  "Uses": "使用次數",
+  "Youth": "青年"
 }

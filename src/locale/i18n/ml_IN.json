@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "ഈ കയറ്റുമതി നടക്കുമ്പോൾ കാണാതായ അല്ലെങ്കിൽ കേടായ ഒറിജിനലുകൾ",
   "the receipt event log": "രസീത് ഇവന്റ് ലോഗ്",
   "the retained original of each issued receipt": "നൽകിയ ഓരോ രസീതിന്റെയും സൂക്ഷിച്ച ഒറിജിനൽ",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "സ്ഥലം ചേർക്കുക",
+  "Back to Places": "സ്ഥലങ്ങളിലേക്ക് മടങ്ങുക",
+  "Buildings and addresses your church uses, most used first": "നിങ്ങളുടെ പള്ളി ഉപയോഗിക്കുന്ന കെട്ടിടങ്ങളും വിലാസങ്ങളും, ഏറ്റവും കൂടുതൽ ഉപയോഗിക്കുന്നവ ആദ്യം",
+  "Church time zone": "പള്ളിയുടെ സമയ മേഖല",
+  "Delete Place": "സ്ഥലം ഇല്ലാതാക്കുക",
+  "Do Not Email": "ഇമെയിൽ അയയ്ക്കരുത്",
+  "Edit Place": "സ്ഥലം എഡിറ്റ് ചെയ്യുക",
+  "Hidden from members": "അംഗങ്ങളിൽ നിന്ന് മറച്ചിരിക്കുന്നു",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "നിഷ്ക്രിയ സ്ഥലങ്ങൾ സ്ഥലം തിരഞ്ഞെടുക്കുന്നവയിൽ നിന്ന് ഒഴിവാക്കുന്നു. ഇതിനകം അവ ഉപയോഗിക്കുന്ന റെക്കോർഡുകൾ അവ നിലനിർത്തുന്നു.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "ഇത് ഓൺ ആയിരിക്കുമ്പോൾ മാത്രമേ അംഗങ്ങൾ തെരുവ് വിലാസം കാണൂ. ഈ സ്ഥലം എഡിറ്റ് ചെയ്യാൻ കഴിയുന്ന സ്റ്റാഫ് എപ്പോഴും അത് കാണുന്നു.",
+  "No places yet. Add the buildings and addresses your church uses.": "ഇതുവരെ സ്ഥലങ്ങളില്ല. നിങ്ങളുടെ പള്ളി ഉപയോഗിക്കുന്ന കെട്ടിടങ്ങളും വിലാസങ്ങളും ചേർക്കുക.",
+  "Show the street address to members": "അംഗങ്ങൾക്ക് തെരുവ് വിലാസം കാണിക്കുക",
+  "Single Parent": "ഏക രക്ഷിതാവ്",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "ഈ വ്യക്തിക്ക് കുടുംബത്തിന്റെ തപാൽ വിലാസത്തിന് പകരം ഉപയോഗിക്കുന്ന സ്വന്തം വിലാസമുണ്ട്. അദ്ദേഹത്തിന്റെ എല്ലാ സ്വന്തം വിലാസ ഫീൽഡുകളും മായ്ച്ച് കുടുംബത്തിന്റേത് ഉപയോഗിക്കാൻ Address 1 മായ്ച്ച് സംരക്ഷിക്കുക.",
+  "Uses": "ഉപയോഗങ്ങൾ",
+  "Youth": "യുവജനം"
 }

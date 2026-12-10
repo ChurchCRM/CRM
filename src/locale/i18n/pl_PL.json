@@ -7670,5 +7670,21 @@
   "originals that were missing or damaged when this export ran": "oryginały, których brakowało lub były uszkodzone podczas tego eksportu",
   "the receipt event log": "dziennik zdarzeń pokwitowań",
   "the retained original of each issued receipt": "zachowany oryginał każdego wystawionego pokwitowania",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Dodaj miejsce",
+  "Back to Places": "Powrót do miejsc",
+  "Buildings and addresses your church uses, most used first": "Budynki i adresy, których używa twój kościół, najczęściej używane na początku",
+  "Church time zone": "Strefa czasowa kościoła",
+  "Delete Place": "Usuń miejsce",
+  "Do Not Email": "Nie wysyłaj e-maili",
+  "Edit Place": "Edytuj miejsce",
+  "Hidden from members": "Ukryte przed członkami",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Nieaktywne miejsca są pomijane w wyborze miejsc. Rekordy, które już ich używają, zachowują je.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Członkowie widzą adres ulicy tylko wtedy, gdy jest to włączone. Pracownicy, którzy mogą edytować to miejsce, widzą go zawsze.",
+  "No places yet. Add the buildings and addresses your church uses.": "Brak miejsc. Dodaj budynki i adresy, których używa twój kościół.",
+  "Show the street address to members": "Pokaż adres ulicy członkom",
+  "Single Parent": "Samotny rodzic",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ta osoba ma własny adres, który jest używany zamiast adresu pocztowego rodziny. Wyczyść Address 1 i zapisz, aby wyczyścić wszystkie jej własne pola adresu i używać adresu rodziny.",
+  "Uses": "Użycia",
+  "Youth": "Młodzież"
 }

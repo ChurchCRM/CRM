@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "asili ambazo zilikuwa zimekosekana au kuharibika wakati uhamishaji huu ulipoendeshwa",
   "the receipt event log": "kumbukumbu ya matukio ya risiti",
   "the retained original of each issued receipt": "asili iliyohifadhiwa ya kila risiti iliyotolewa",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Ongeza mahali",
+  "Back to Places": "Rudi kwenye maeneo",
+  "Buildings and addresses your church uses, most used first": "Majengo na anwani ambazo kanisa lako linatumia, zinazotumika zaidi kwanza",
+  "Church time zone": "Saa za eneo la kanisa",
+  "Delete Place": "Futa mahali",
+  "Do Not Email": "Usitume barua pepe",
+  "Edit Place": "Hariri mahali",
+  "Hidden from members": "Imefichwa kwa wanachama",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Maeneo yasiyotumika huachwa nje ya vichagua maeneo. Rekodi ambazo tayari zinayatumia hubaki nayo.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Wanachama huona anwani ya mtaa tu wakati hii imewashwa. Wafanyakazi wanaoweza kuhariri mahali hapa huiona kila wakati.",
+  "No places yet. Add the buildings and addresses your church uses.": "Bado hakuna maeneo. Ongeza majengo na anwani ambazo kanisa lako linatumia.",
+  "Show the street address to members": "Onyesha anwani ya mtaa kwa wanachama",
+  "Single Parent": "Mzazi mmoja",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Mtu huyu ana anwani yake mwenyewe, ambayo hutumika badala ya anwani ya posta ya familia. Futa Address 1 na uhifadhi ili kufuta sehemu zake zote za anwani na kutumia ya familia.",
+  "Uses": "Matumizi",
+  "Youth": "Vijana"
 }

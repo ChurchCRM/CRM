@@ -7705,5 +7705,21 @@
   "originals that were missing or damaged when this export ran": "оригінали, яких бракувало або які були пошкоджені під час цього експорту",
   "the receipt event log": "журнал подій квитанцій",
   "the retained original of each issued receipt": "збережений оригінал кожної виданої квитанції",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Додати місце",
+  "Back to Places": "Назад до місць",
+  "Buildings and addresses your church uses, most used first": "Будівлі та адреси, які використовує ваша церква, найуживаніші спочатку",
+  "Church time zone": "Часовий пояс церкви",
+  "Delete Place": "Видалити місце",
+  "Do Not Email": "Не надсилати ел. пошту",
+  "Edit Place": "Редагувати місце",
+  "Hidden from members": "Приховано від учасників",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Неактивні місця пропускаються у виборі місць. Записи, які вже їх використовують, зберігають їх.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Учасники бачать адресу вулиці, лише коли це ввімкнено. Співробітники, які можуть редагувати це місце, бачать її завжди.",
+  "No places yet. Add the buildings and addresses your church uses.": "Місць ще немає. Додайте будівлі та адреси, які використовує ваша церква.",
+  "Show the street address to members": "Показувати адресу вулиці учасникам",
+  "Single Parent": "Одинокий батько/мати",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ця особа має власну адресу, яка використовується замість поштової адреси родини. Очистіть Address 1 і збережіть, щоб очистити всі її власні поля адреси та використовувати адресу родини.",
+  "Uses": "Використань",
+  "Youth": "Молодь"
 }

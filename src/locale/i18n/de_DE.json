@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "Originale, die fehlten oder beschädigt waren, als dieser Export lief",
   "the receipt event log": "das Ereignisprotokoll der Bescheinigungen",
   "the retained original of each issued receipt": "das aufbewahrte Original jeder ausgestellten Bescheinigung",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Ort hinzufügen",
+  "Back to Places": "Zurück zu Orten",
+  "Buildings and addresses your church uses, most used first": "Gebäude und Adressen, die Ihre Gemeinde nutzt, meistgenutzte zuerst",
+  "Church time zone": "Zeitzone der Gemeinde",
+  "Delete Place": "Ort löschen",
+  "Do Not Email": "Keine E-Mails senden",
+  "Edit Place": "Ort bearbeiten",
+  "Hidden from members": "Vor Mitgliedern verborgen",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Inaktive Orte werden in der Ortsauswahl ausgelassen. Datensätze, die sie bereits verwenden, behalten sie.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Mitglieder sehen die Straßenadresse nur, wenn dies aktiviert ist. Mitarbeitende, die diesen Ort bearbeiten können, sehen sie immer.",
+  "No places yet. Add the buildings and addresses your church uses.": "Noch keine Orte. Fügen Sie die Gebäude und Adressen hinzu, die Ihre Gemeinde nutzt.",
+  "Show the street address to members": "Die Straßenadresse Mitgliedern anzeigen",
+  "Single Parent": "Alleinerziehende Person",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Diese Person hat eine eigene Adresse, die anstelle der Postadresse der Familie verwendet wird. Leeren Sie Address 1 und speichern Sie, um alle eigenen Adressfelder zu leeren und die der Familie zu verwenden.",
+  "Uses": "Verwendungen",
+  "Youth": "Jugend"
 }

@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "origjinale që mungonin ose ishin dëmtuar kur u ekzekutua ky eksport",
   "the receipt event log": "regjistri i ngjarjeve të faturave",
   "the retained original of each issued receipt": "origjinali i ruajtur i çdo fature të lëshuar",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Shto vend",
+  "Back to Places": "Kthehu te vendet",
+  "Buildings and addresses your church uses, most used first": "Ndërtesat dhe adresat që përdor kisha juaj, më të përdorurat të parat",
+  "Church time zone": "Zona orare e kishës",
+  "Delete Place": "Fshi vendin",
+  "Do Not Email": "Mos dërgo email",
+  "Edit Place": "Ndrysho vendin",
+  "Hidden from members": "I fshehur nga anëtarët",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Vendet joaktive lihen jashtë zgjedhësve të vendeve. Regjistrimet që i përdorin tashmë i mbajnë ato.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Anëtarët e shohin adresën e rrugës vetëm kur kjo është e aktivizuar. Stafi që mund ta ndryshojë këtë vend e sheh gjithmonë.",
+  "No places yet. Add the buildings and addresses your church uses.": "Ende asnjë vend. Shtoni ndërtesat dhe adresat që përdor kisha juaj.",
+  "Show the street address to members": "Trego adresën e rrugës anëtarëve",
+  "Single Parent": "Prind i vetëm",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ky person ka adresën e vet, e cila përdoret në vend të adresës postare të familjes. Pastro Address 1 dhe ruaj për të pastruar të gjitha fushat e adresës së tij dhe për të përdorur atë të familjes.",
+  "Uses": "Përdorime",
+  "Youth": "Rinia"
 }

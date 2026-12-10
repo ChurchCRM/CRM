@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "bu dışa aktarım çalıştığında eksik veya hasarlı olan orijinaller",
   "the receipt event log": "makbuz olay günlüğü",
   "the retained original of each issued receipt": "düzenlenen her makbuzun saklanan orijinali",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Yer ekle",
+  "Back to Places": "Yerlere dön",
+  "Buildings and addresses your church uses, most used first": "Kilisenizin kullandığı binalar ve adresler, en çok kullanılanlar önce",
+  "Church time zone": "Kilisenin saat dilimi",
+  "Delete Place": "Yeri sil",
+  "Do Not Email": "E-posta gönderme",
+  "Edit Place": "Yeri düzenle",
+  "Hidden from members": "Üyelerden gizli",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Etkin olmayan yerler yer seçicilerde gösterilmez. Bunları zaten kullanan kayıtlar onları korur.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Üyeler sokak adresini yalnızca bu açıkken görür. Bu yeri düzenleyebilen personel onu her zaman görür.",
+  "No places yet. Add the buildings and addresses your church uses.": "Henüz yer yok. Kilisenizin kullandığı binaları ve adresleri ekleyin.",
+  "Show the street address to members": "Sokak adresini üyelere göster",
+  "Single Parent": "Tek ebeveyn",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Bu kişinin, ailenin posta adresi yerine kullanılan kendi adresi vardır. Kendi adres alanlarının tümünü temizlemek ve aileninkini kullanmak için Address 1 alanını temizleyip kaydedin.",
+  "Uses": "Kullanımlar",
+  "Youth": "Gençlik"
 }

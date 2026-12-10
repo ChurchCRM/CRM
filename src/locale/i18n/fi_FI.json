@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "alkuperäiset, jotka puuttuivat tai olivat vahingoittuneet, kun tämä vienti suoritettiin",
   "the receipt event log": "kuittien tapahtumaloki",
   "the retained original of each issued receipt": "jokaisen myönnetyn kuitin säilytetty alkuperäinen",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Lisää paikka",
+  "Back to Places": "Takaisin paikkoihin",
+  "Buildings and addresses your church uses, most used first": "Rakennukset ja osoitteet, joita seurakuntasi käyttää, käytetyimmät ensin",
+  "Church time zone": "Seurakunnan aikavyöhyke",
+  "Delete Place": "Poista paikka",
+  "Do Not Email": "Älä lähetä sähköpostia",
+  "Edit Place": "Muokkaa paikkaa",
+  "Hidden from members": "Piilotettu jäseniltä",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Ei-aktiiviset paikat jätetään pois paikanvalitsimista. Tietueet, jotka jo käyttävät niitä, säilyttävät ne.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Jäsenet näkevät katuosoitteen vain, kun tämä on käytössä. Henkilökunta, joka voi muokata tätä paikkaa, näkee sen aina.",
+  "No places yet. Add the buildings and addresses your church uses.": "Ei vielä paikkoja. Lisää rakennukset ja osoitteet, joita seurakuntasi käyttää.",
+  "Show the street address to members": "Näytä katuosoite jäsenille",
+  "Single Parent": "Yksinhuoltaja",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Tällä henkilöllä on oma osoite, jota käytetään perheen postiosoitteen sijaan. Tyhjennä Address 1 ja tallenna tyhjentääksesi kaikki hänen omat osoitekenttänsä ja käyttääksesi perheen osoitetta.",
+  "Uses": "Käyttökerrat",
+  "Youth": "Nuoret"
 }
