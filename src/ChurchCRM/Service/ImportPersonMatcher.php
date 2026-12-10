@@ -13,6 +13,7 @@ final class ImportPersonMatcher
     private array $ids = [];
     private array $names = [];
     private array $people = [];
+    private array $savedNames = [];
 
     private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
@@ -138,6 +139,11 @@ final class ImportPersonMatcher
         return $this->names[self::nameKey($value)] ?? null;
     }
 
+    public function hasSavedName(string $value): bool
+    {
+        return isset($this->savedNames[self::nameKey($value)]);
+    }
+
     public static function nameKey(string $value): string
     {
         return mb_convert_case(trim($value), MB_CASE_FOLD);
@@ -162,6 +168,9 @@ final class ImportPersonMatcher
         $name = self::nameKey($name);
         if ($name !== '') {
             $this->names[$name] = isset($this->names[$name]) ? 0 : $personId;
+            if ($personId > 0) {
+                $this->savedNames[$name] = true;
+            }
         }
     }
 }

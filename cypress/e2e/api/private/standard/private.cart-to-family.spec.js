@@ -167,4 +167,56 @@ describe("API — Cart to Family", () => {
             });
         });
     });
+    // ── T10: Markup in cart-created family fields is stripped on save ──────
+    it("T10 — markup in FamilyName is stripped when a family is created from the cart", () => {
+        freshStandardLogin();
+
+        // Add free person 36 to the cart in the browser session (same pattern as T9).
+        cy.request({
+            method: "POST",
+            url: "/api/cart/",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ Persons: [36] }),
+            failOnStatusCode: false,
+        });
+
+        // Create the family with markup in the name and address. Every other
+        // family writer strips tags on save; the cart path must do the same,
+        // because the stored name and address are rendered back to staff,
+        // for example in the people map popup.
+        cy.request({
+            method: "POST",
+            url: ROUTE,
+            form: true,
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            body: {
+                FamilyID: "0",
+                FamilyName: "Cart<b>Markup</b>Family",
+                Address1: "1 Main St <script>alert(1)</script>",
+                role36: "1",
+            },
+            failOnStatusCode: false,
+            followRedirect: true,
+        }).then((postResp) => {
+            expect(postResp.status).to.equal(200);
+        });
+
+        // The newest family is the one just created; its stored name must be
+        // plain text with the tags gone.
+        cy.request({
+            method: "GET",
+            url: "/api/families/latest",
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            failOnStatusCode: false,
+        }).then((resp) => {
+            const families = (resp.body && resp.body.families) ? resp.body.families : [];
+            expect(families.length, "latest families returned").to.be.greaterThan(0);
+            const created = families[0];
+            expect(created.Name).to.not.include("<");
+            expect(created.Name).to.include("CartMarkupFamily");
+            // Remove the created family without deleting its member, which
+            // returns person 36 to per_fam_ID = 0 for the other specs.
+            cy.makePrivateAdminAPICall("DELETE", `/api/family/${created.FamilyId}`, null, [200, 404]);
+        });
+    });
 });

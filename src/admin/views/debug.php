@@ -173,11 +173,11 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <?php else: ?>
             <?= InputUtils::escapeHTML($prerequisite->getName()) ?>
         <?php endif; ?>
-        <?php if (!$isOk && $prerequisite->isSoft()): ?>
-            <div class="small text-warning"><?= InputUtils::escapeHTML($prerequisite->getStatusText()) ?></div>
-            <?php if ($prerequisite->getWarningMessage() !== null): ?>
-                <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
+        <?php if (!$isOk && $prerequisite->getWarningMessage() !== null): ?>
+            <?php if ($prerequisite->isSoft()): ?>
+                <div class="small text-warning"><?= InputUtils::escapeHTML($prerequisite->getStatusText()) ?></div>
             <?php endif; ?>
+            <div class="small text-secondary"><?= InputUtils::escapeHTML($prerequisite->getWarningMessage()) ?></div>
         <?php endif; ?>
     </li>
     <?php
