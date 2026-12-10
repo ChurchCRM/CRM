@@ -126,18 +126,66 @@ function searchFragment(term) {
     return best.length >= 3 ? best.slice(0, 80) : '';
 }
 
+function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function isTranslationCallLine(line, term) {
+    const q = escapeRegExp(term);
+    return new RegExp(`(?:\\b(?:gettext|ngettext|dgettext|dngettext|pgettext|i18next\\.t|t)|_)\\s*\\([^;\\n]*?(?:'${q}'|"${q}")`).test(line);
+}
+
+/**
+ * Finds deduped "path:line" locations for a term via a `grep(fragment)` callback.
+ * Prefers hits where the whole term is a quoted string passed to a translation call,
+ * and falls back to substring search only when there are none.
+ * Terms made only of placeholders/punctuation (empty searchFragment) are searched by their quoted form.
+ */
+function findMatchingLocations(term, grep, maxLocations = Infinity) {
+    const seen = new Set();
+    const collect = (lines) => {
+        const out = [];
+        for (const line of lines) {
+            if (!line) continue;
+            const loc = line.split(':').slice(0, 2).join(':');
+            if (seen.has(loc)) continue;
+            seen.add(loc);
+            out.push(loc);
+            if (out.length >= maxLocations) break;
+        }
+        return out;
+    };
+
+    const fragment = searchFragment(term);
+    let rawLines = [];
+    if (fragment) {
+        rawLines = grep(fragment).split('\n').filter(Boolean);
+    } else if (!/[\r\n]/.test(term) && term.length > 0 && term.length <= 200) {
+        const quoted = [];
+        if (!term.includes("'")) quoted.push(`'${term}'`);
+        if (!term.includes('"')) quoted.push(`"${term}"`);
+        for (const q of quoted) {
+            rawLines.push(...grep(q).split('\n').filter(Boolean));
+        }
+    }
+
+    if (rawLines.length === 0) return [];
+    const callLines = rawLines.filter((line) => isTranslationCallLine(line, term));
+    if (callLines.length > 0) return collect(callLines);
+    return fragment ? collect(rawLines) : [];
+}
+
 function findSource(term, comments, git) {
     const plugin = comments.find(c => c.startsWith('plugin:'));
     if (plugin) return plugin;
-    const fragment = searchFragment(term);
-    if (!fragment) return '';
-    let out = '';
-    try {
-        out = git('grep', '-n', '-I', '-F', '--max-count=1', '-e', fragment, '--', ...SEARCH_PATHS);
-    } catch {
-        return ''; // git grep exits 1 when nothing matches
-    }
-    const hits = out.split('\n').filter(Boolean).map(l => l.split(':').slice(0, 2).join(':'));
+    const grep = (fragment) => {
+        try {
+            return git('grep', '-n', '-I', '-F', '-e', fragment, '--', ...SEARCH_PATHS);
+        } catch {
+            return ''; // git grep exits 1 when nothing matches
+        }
+    };
+    const hits = findMatchingLocations(term, grep);
     if (hits.length === 0) return '';
     return hits.length === 1 ? hits[0] : `${hits[0]} (+${hits.length - 1} more)`;
 }
@@ -274,4 +322,4 @@ if (require.main === module) {
     console.error(`${title(d, date)}; ${d.flagged.length + d.renames.length} flagged`);
 }
 
-module.exports = { diffTerms, suspicions, similar, normalize, renderReport, truncateBody, title, searchFragment };
+module.exports = { diffTerms, suspicions, similar, normalize, renderReport, truncateBody, title, searchFragment, findMatchingLocations, findSource };
