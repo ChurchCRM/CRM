@@ -23,6 +23,8 @@ use Slim\Views\PhpRenderer;
 
 class PublicCalendarMiddleware implements MiddlewareInterface
 {
+    public const DEFAULT_MAX_EVENTS = 100;
+
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $response = new Response();
@@ -167,6 +169,11 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             }
         }
 
+        if (!isset($params['start']) && !isset($params['end'])) {
+            $start_date = (new DateTime('now', $churchTz))->modify('-3 months')->setTime(0, 0, 0);
+            $end_date = (new DateTime('now', $churchTz))->modify('+1 year')->setTime(23, 59, 59);
+        }
+
         $events = EventQuery::create()
             ->joinCalendarEvent()
             ->useCalendarEventQuery()
@@ -194,10 +201,10 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             $events->filterByStart($end_date, Criteria::LESS_THAN);
         }
 
-        if (\array_key_exists('max', $params)) {
-            $max_events = InputUtils::filterInt($params['max']);
-            $events->limit($max_events);
-        }
+        $max_events = \array_key_exists('max', $params)
+            ? InputUtils::filterInt($params['max'])
+            : self::DEFAULT_MAX_EVENTS;
+        $events->limit($max_events);
 
         return $events->find();
     }

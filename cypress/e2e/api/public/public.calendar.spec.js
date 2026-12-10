@@ -265,3 +265,83 @@ describe("Public Calendar - Event Visibility (regression: PR #8981)", () => {
         });
     });
 });
+
+describe("Public Calendar Feed - Default window and limit", () => {
+    const DEFAULT_MAX = 100;
+    const TOTAL_EVENTS = 102;
+    let calendarId;
+    let accessToken;
+    let eventTypeId;
+    const createdEventIds = [];
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const nextYear = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+    const endWindow = `${nextYear.getFullYear()}-${pad(nextYear.getMonth() + 1)}-${pad(nextYear.getDate())}`;
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bEnableExternalCalendarAPI", { value: "1" }, 200);
+        cy.makePrivateAdminAPICall("GET", "/api/events/types", null, 200).then((resp) => {
+            eventTypeId = resp.body.EventTypes[0].Id;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/calendars", { Name: `BoundTest-${Date.now()}` }, 200)
+            .then((resp) => {
+                calendarId = resp.body.Id;
+                accessToken = resp.body.AccessToken;
+            })
+            .then(() => {
+                for (let i = 0; i < TOTAL_EVENTS; i++) {
+                    cy.makePrivateAdminAPICall(
+                        "POST",
+                        "/api/events/",
+                        {
+                            Title: `Bounded Event ${i}`,
+                            Type: eventTypeId,
+                            Desc: "",
+                            Text: "",
+                            Start: `${dateStr} 10:00:00`,
+                            End: `${dateStr} 11:00:00`,
+                            PinnedCalendars: [calendarId],
+                        },
+                        200,
+                    ).then((resp) => {
+                        if (resp.body?.Id) createdEventIds.push(resp.body.Id);
+                    });
+                }
+            });
+    });
+
+    after(() => {
+        if (!calendarId) return;
+        cy.then(() => {
+            createdEventIds.forEach((id) => {
+                cy.makePrivateAdminAPICall("DELETE", `/api/events/${id}`, null, 200);
+            });
+        }).then(() => {
+            cy.makePrivateAdminAPICall("DELETE", `/api/calendars/${calendarId}`, null, 200);
+        });
+    });
+
+    it("bounds parameter-free JSON and ICS feeds to the default maximum", () => {
+        cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(DEFAULT_MAX);
+        });
+        cy.request(`/api/public/calendar/${accessToken}/ics`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            const matches = resp.body.match(/BEGIN:VEVENT/g) || [];
+            expect(matches).to.have.length(DEFAULT_MAX);
+        });
+    });
+
+    it("honors explicit start, end, and max parameters", () => {
+        cy.request({
+            url: `/api/public/calendar/${accessToken}/events`,
+            qs: { start: dateStr, end: endWindow, max: TOTAL_EVENTS + 5 },
+        }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(TOTAL_EVENTS);
+        });
+    });
+});
