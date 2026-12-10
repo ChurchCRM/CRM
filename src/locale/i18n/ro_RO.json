@@ -7482,8 +7482,6 @@
   "Database below the minimum": "Baza de date sub minim",
   "Database version": "Versiunea bazei de date",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Baza dvs. de date (%1$s %2$s) este mai veche decât ceea ce ChurchCRM poate instala sau actualiza. Mutați-o mai întâi la MySQL %3$s sau mai nou, sau MariaDB %4$s sau mai nou. ChurchCRM a lăsat baza de date neschimbată.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d adăugate de acest import nu mai sunt în ChurchCRM. Au fost eliminate sau îmbinate după import.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: sunt cu %2$d mai multe în ChurchCRM decât a raportat acest import că a adăugat.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s adăugate de acest import, %3$s în ChurchCRM acum. Donațiile au fost editate sau eliminate după import.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Potrivire ambiguă în ChurchCRM. Rândul va fi omis.",
   "Check Import": "Verifică importul",

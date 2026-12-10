@@ -7447,8 +7447,6 @@
   "Database below the minimum": "ዳታቤዝ ከዝቅተኛው በታች",
   "Database version": "የዳታቤዝ ሥሪት",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "ዳታቤዝዎ (%1$s %2$s) ChurchCRM ሊጭን ወይም ሊያሻሽል ከሚችለው ያረጀ ነው። በመጀመሪያ ወደ MySQL %3$s ወይም አዲስ፣ ወይም MariaDB %4$s ወይም አዲስ ያዘውሩት። ChurchCRM ዳታቤዙን ሳይቀይር ቀርቷል።",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: በዚህ ማስመጣት የተጨመሩ %2$d ከአሁን በኋላ በChurchCRM ውስጥ የሉም። ከማስመጣቱ በኋላ ተወግደዋል ወይም ተዋህደዋል።",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ይህ ማስመጣት እንዳጨመረው ከዘገበው በላይ በ%2$d ተጨማሪ በChurchCRM ውስጥ አሉ።",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: በዚህ ማስመጣት የተጨመሩ %2$s፣ አሁን በChurchCRM ውስጥ %3$s። ልገሳዎች ከማስመጣቱ በኋላ ተስተካክለዋል ወይም ተወግደዋል።",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "በChurchCRM ውስጥ ግልጽ ያልሆነ ተዛማጅነት። ረድፉ ይዘለላል።",
   "Check Import": "ማስመጣቱን ቼክ አድርግ",

@@ -7482,8 +7482,6 @@
   "Database below the minimum": "Baza podataka ispod minimuma",
   "Database version": "Verzija baze podataka",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Vaša baza podataka (%1$s %2$s) starija je od one koju ChurchCRM može instalirati ili nadograditi. Najprije je premjestite na MySQL %3$s ili noviji, odnosno MariaDB %4$s ili noviji. ChurchCRM je bazu podataka ostavio nepromijenjenu.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d koje je dodao ovaj uvoz više nisu u ChurchCRM-u. Uklonjene su ili spojene nakon uvoza.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: u ChurchCRM-u ih je %2$d više nego što je ovaj uvoz prijavio da je dodao.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s dodanih ovim uvozom, %3$s sada u ChurchCRM-u. Darovi su uređeni ili uklonjeni nakon uvoza.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Dvosmisleno podudaranje u ChurchCRM-u. Redak će se preskočiti.",
   "Check Import": "Provjeri uvoz",

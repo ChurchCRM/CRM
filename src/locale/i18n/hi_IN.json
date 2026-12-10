@@ -7447,8 +7447,6 @@
   "Database below the minimum": "डेटाबेस न्यूनतम से नीचे",
   "Database version": "डेटाबेस संस्करण",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "आपका डेटाबेस (%1$s %2$s) उससे पुराना है जिसे ChurchCRM इंस्टॉल या अपग्रेड कर सकता है। पहले इसे MySQL %3$s या नए, या MariaDB %4$s या नए पर ले जाएं। ChurchCRM ने डेटाबेस को अपरिवर्तित छोड़ दिया।",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: इस आयात द्वारा जोड़े गए %2$d अब ChurchCRM में नहीं हैं। आयात के बाद उन्हें हटा दिया गया या विलय कर दिया गया।",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM में इस आयात द्वारा जोड़े जाने की सूचना से %2$d अधिक हैं।",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: इस आयात द्वारा जोड़े गए %2$s, अब ChurchCRM में %3$s। आयात के बाद दान संपादित या हटाए गए।",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM में अस्पष्ट मिलान। पंक्ति छोड़ दी जाएगी।",
   "Check Import": "आयात जांचें",
