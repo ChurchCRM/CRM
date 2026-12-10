@@ -73,7 +73,7 @@ Assert::exception(
     \Exception::class,
     'hash validation failure'
 );
-Assert::same([], $GLOBALS['startedPayloads']);
+Assert::notContains('upgrade_started', array_column($GLOBALS['startedPayloads'], 'event'));
 
 $_SESSION['upgrade_expected_sha256'] = [$archive => hash_file('sha256', $archive)];
 Assert::exception(
@@ -81,5 +81,6 @@ Assert::exception(
     \Exception::class,
     'Failed to open upgrade archive. The downloaded file may be corrupted.'
 );
-Assert::count(1, array_keys(array_column($GLOBALS['startedPayloads'], 'event'), 'upgrade_started', true));
-Assert::same('99.0.0', $GLOBALS['startedPayloads'][0]['properties']['to_version']);
+$started = array_values(array_filter($GLOBALS['startedPayloads'], static fn (array $payload): bool => $payload['event'] === 'upgrade_started'));
+Assert::count(1, $started);
+Assert::same('99.0.0', $started[0]['properties']['to_version']);

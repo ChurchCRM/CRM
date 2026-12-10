@@ -110,8 +110,12 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
             $input = $request->getParsedBody();
             $fullPath = $input['fullPath'] ?? null;
             $version = $input['version'] ?? null;
-            if (!is_string($fullPath) || $fullPath === '' || !is_string($version) || $version === '') {
-                return SlimUtils::renderErrorJSON($response, gettext('Missing required fields: fullPath and version'), [], 400, null, $request);
+            $missing = array_keys(array_filter(
+                ['fullPath' => $fullPath, 'version' => $version],
+                static fn ($value): bool => !is_string($value) || $value === ''
+            ));
+            if ($missing !== []) {
+                return SlimUtils::renderErrorJSON($response, sprintf(gettext('Missing required field: %s'), implode(', ', $missing)), [], 400, null, $request);
             }
             // Prevent path traversal: ensure the file is inside the system temp directory
             $realPath = PathUtils::resolveRealPathWithin($fullPath, sys_get_temp_dir());
