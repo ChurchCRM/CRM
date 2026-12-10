@@ -129,7 +129,7 @@
         "moment": "^2.31.0",
         "posthog-js": "^1.455.4",
         "quill": "2.0.2",
-        "temporal-polyfill": "^1.0.8",
+        "temporal-polyfill": "^1.0.9",
         "tom-select": "^2.7.0"
     },
     "devDependencies": {

@@ -406,7 +406,7 @@ if ($person->isMale()) {
                 <div class="row g-4">
                     <div class="col-12 <?= $personMapConfig !== null ? 'col-lg-5' : '' ?>">
                         <?php if (!empty($formattedMailingAddress)) : ?>
-                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($plaintextMailingAddress) ?>" target="_blank" rel="noopener noreferrer"><?= $formattedMailingAddress ?></a>
+                        <a class="fs-3 d-block lh-sm" href="https://maps.google.com/?q=<?= urlencode($plaintextMailingAddress) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($formattedMailingAddress) ?></a>
                         <div class="mt-3 d-flex flex-wrap gap-2 d-print-none">
                             <?php if (!empty($personDirectionsUrl) || !empty($personAppleDirectionsUrl)) : ?>
                             <div class="btn-group directions-btn-group">
@@ -492,7 +492,7 @@ if ($person->isMale()) {
                                         if (!empty($pro_Prompt)) {
                                             $attributes .= " data-pro_Prompt=\"" . InputUtils::escapeAttribute($pro_Prompt) . "\"";
                                         }
-                                        echo "<option {$attributes}>" . InputUtils::escapeHTML($prop->getProName()) . "</option>";
+                                        echo "<option {$attributes}>" . InputUtils::escapeHTML(gettext($prop->getProName())) . "</option>";
                                     } ?>
                                 </select>
                     </div>
@@ -602,7 +602,7 @@ if ($person->isMale()) {
                             $value    = $rp->getPropertyValue(); ?>
                             <div class="list-group-item px-0 d-flex align-items-center">
                                 <div class="me-auto">
-                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
+                                    <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -611,7 +611,7 @@ if ($person->isMale()) {
                                     <?php } ?>
                                 </div>
                                 <?php if ($bOkToEdit && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>
@@ -782,7 +782,7 @@ if ($person->isMale()) {
                             </div>
                         <?php endif; ?>
                     </div>
-                    <?php if (!empty($person->getEmail()) || !empty($person->getWorkEmail())) : ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled() && (!empty($person->getEmail()) || !empty($person->getWorkEmail()))) : ?>
                     <div class="tab-pane d-none" id="mailchimp">
                         <table class="table">
                             <tr>

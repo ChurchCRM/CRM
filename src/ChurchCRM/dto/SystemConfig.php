@@ -208,6 +208,7 @@ class   SystemConfig
             'sReceiptClosing' => new ConfigItem('sReceiptClosing', 'text', 'Sincerely', gettext('Closing printed before the signer on official receipts.')),
             'sTaxSignatureAsset'           => new ConfigItem('sTaxSignatureAsset', 'text', '', gettext('Private giving-statement signature asset identifier. Managed by signature upload.')),
             'sTaxSignatureStoragePath'             => new ConfigItem('sTaxSignatureStoragePath', 'text', '', gettext('Folder where the private giving-statement signature is stored. Leave blank to use the built-in private folder, Images/TaxSignatures, which blocks direct web access. To use another folder, enter an absolute path outside the ChurchCRM folder that the web server can write to.')),
+            'sCanadianReceiptArchivePath'          => new ConfigItem('sCanadianReceiptArchivePath', 'text', '', gettext('Folder for the original PDF of each issued Canadian official receipt. Use an absolute path the web server can write to but never serves, on backed-up storage. Required to issue receipts.')),
             'sTaxSigner'                           => new ConfigItem('sTaxSigner', 'text', '', ''),
             'sReminder1'                           => new ConfigItem('sReminder1', 'text', 'This letter shows our record of your pledge and payments for fiscal year', gettext('Opening paragraph of the pledge reminder letter.'), '', '', false),
             'sReminderSigner'                      => new ConfigItem('sReminderSigner', 'text', '', ''),
@@ -248,6 +249,7 @@ class   SystemConfig
             'bPortalDeveloperMode'                 => new ConfigItem('bPortalDeveloperMode', 'boolean', '0', gettext('Turn off the Member Portal template cache and print the name of each template in an HTML comment. For theme designers; leave off in normal use.')),
             'bPortalShowVolunteer'                 => new ConfigItem('bPortalShowVolunteer', 'boolean', '1', gettext('Show volunteering and team pages in the Member Portal.')),
             'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext('Let members change their own and their family members\' birthdays in the Member Portal.')),
+            'bPortalShowGiving'                    => new ConfigItem('bPortalShowGiving', 'boolean', '0', gettext('Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.')),
             // The calendars the Member Portal shows, as a JSON list of
             // {"type":"calendar"|"system","id":<int>} entries — church and
             // ministry calendars by `calendars.calendar_id`, system calendars

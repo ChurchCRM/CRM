@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -138,17 +139,17 @@ class GivingStatementService
      * family's own gifts go. A person with no family always gets their own statement; a deceased
      * one's is addressed to no one. Callers authorize: the Finance routes sit behind
      * FinanceRoleAuthMiddleware and the Member Portal only asks for the signed-in member's own scope.
+     * A `personId` in the criteria adds that person's gifts in any family to the families' gifts.
      *
      * @return array<string, Pledge[]>
      */
     public static function paymentsByStatement(array $criteria, ?string $mode = null): array
     {
-        $mode ??= self::mode();
         $groups = [];
-        $payments = self::paymentQuery($criteria)->find();
-        $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
+        $payments = iterator_to_array(self::paymentQuery($criteria)->find());
+        $keys = self::statementKeys($payments, $mode);
         foreach ($payments as $pledge) {
-            $key = self::statementKey($pledge, $mode, $recipients);
+            $key = $keys[(int) $pledge->getId()] ?? null;
             if ($key !== null) {
                 $groups[$key][] = $pledge;
             }
@@ -163,6 +164,28 @@ class GivingStatementService
         }
 
         return $groups;
+    }
+
+    /**
+     * The statement each payment is on, by payment id, as paymentsByStatement() groups them.
+     *
+     * @param Pledge[] $payments
+     *
+     * @return array<int, string>
+     */
+    public static function statementKeys(array $payments, ?string $mode = null): array
+    {
+        $mode ??= self::mode();
+        $recipients = $mode === self::MODE_HOUSEHOLD ? ['heads' => [], 'deceased' => []] : self::recipients($payments);
+        $keys = [];
+        foreach ($payments as $pledge) {
+            $key = self::statementKey($pledge, $mode, $recipients);
+            if ($key !== null) {
+                $keys[(int) $pledge->getId()] = $key;
+            }
+        }
+
+        return $keys;
     }
 
     /**
@@ -188,16 +211,26 @@ class GivingStatementService
     private static function paymentQuery(array $criteria): PledgeQuery
     {
         $byDeposit = $criteria['depositId'] > 0;
+        $personId = (int) ($criteria['personId'] ?? 0);
         $query = PledgeQuery::create()->filterForTaxReport(
             $byDeposit ? '' : $criteria['dateStart'],
             $byDeposit ? '' : $criteria['dateEnd'],
             $criteria['fundIds'],
-            $criteria['familyIds'],
+            $personId > 0 ? [] : $criteria['familyIds'],
             $criteria['classificationIds'],
             $criteria['byDepositDate']
         );
         if ($byDeposit) {
             $query->filterByDepId($criteria['depositId']);
+        }
+        if ($personId > 0) {
+            $query->condition('givenBy', PledgeTableMap::COL_PLG_PERID . ' = ?', $personId);
+            if ($criteria['familyIds'] === []) {
+                $query->where(['givenBy']);
+            } else {
+                $query->condition('family', PledgeTableMap::COL_PLG_FAMID . ' IN ?', $criteria['familyIds'])
+                    ->where(['givenBy', 'family'], Criteria::LOGICAL_OR);
+            }
         }
 
         return $query;
@@ -307,15 +340,9 @@ class GivingStatementService
     {
         $families = [];
         foreach ($groups as $key => $payments) {
-            $person = str_starts_with((string) $key, 'person-') ? PersonQuery::create()->findPk((int) substr((string) $key, 7)) : null;
-            // A deceased person with no family keeps their gifts on a statement, but it is
-            // addressed to no one, like any statement with no family.
-            if ($person !== null && $person->getDateDeceased() !== null) {
-                $person = null;
-            }
-            $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
+            $recipient = self::recipient((string) $key, $payments);
             $totals = self::totals($payments);
-            $showGivenBy = $person === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
+            $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
             $gifts = [];
             foreach ($payments as $pledge) {
@@ -328,20 +355,10 @@ class GivingStatementService
                 ];
             }
 
-            if ($person !== null) {
-                $salutation = $person->getFullName();
-                $address = self::personAddressLines($person, $family);
-                $envelope = (string) ($person->getEnvelope() ?? '');
-            } else {
-                $salutation = $family instanceof Family ? $family->getName() : gettext('Dear Friend');
-                $address = $family instanceof Family ? $family->getMailingAddressLines() : '';
-                $envelope = $family instanceof Family ? (string) $family->getEnvelope() : '';
-            }
-
             $families[] = [
-                'salutation' => $salutation,
-                'address' => $address,
-                'envelope' => $withEnvelope ? $envelope : '',
+                'salutation' => $recipient['salutation'],
+                'address' => Family::formatAddressBlock($recipient['address']),
+                'envelope' => $withEnvelope ? $recipient['envelope'] : '',
                 'show_given_by' => $showGivenBy,
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
@@ -355,22 +372,39 @@ class GivingStatementService
     }
 
     /**
-     * A person's own address, or their family's mailing address when they have none.
+     * Who a statement is addressed to, as its letter and its CSV rows show it. A person's statement
+     * goes to their own address, or their family's mailing address when they have none. A deceased
+     * person with no family keeps their gifts on a statement, but it is addressed to no one, like
+     * any statement with no family.
+     *
+     * @param Pledge[] $payments
+     *
+     * @return array{person: ?Person, salutation: string, address: array<string, string>, envelope: string}
      */
-    private static function personAddressLines(Person $person, ?Family $family): string
+    private static function recipient(string $key, array $payments): array
     {
-        if ((string) $person->getAddress1() === '' && $family instanceof Family) {
-            return $family->getMailingAddressLines();
+        $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
+        if ($person !== null && $person->getDateDeceased() !== null) {
+            $person = null;
+        }
+        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
+
+        if ($person !== null) {
+            $address = (string) $person->getAddress1() === '' && $family instanceof Family ? $family->getMailingAddressParts() : [
+                'Address1' => (string) $person->getAddress1(),
+                'Address2' => (string) $person->getAddress2(),
+                'City' => (string) $person->getCity(),
+                'State' => (string) $person->getState(),
+                'Zip' => (string) $person->getZip(),
+                'Country' => (string) $person->getCountry(),
+            ];
+
+            return ['person' => $person, 'salutation' => $person->getFullName(), 'address' => $address, 'envelope' => (string) ($person->getEnvelope() ?? '')];
         }
 
-        return Family::formatAddressBlock([
-            'Address1' => (string) $person->getAddress1(),
-            'Address2' => (string) $person->getAddress2(),
-            'City' => (string) $person->getCity(),
-            'State' => (string) $person->getState(),
-            'Zip' => (string) $person->getZip(),
-            'Country' => (string) $person->getCountry(),
-        ]);
+        return $family instanceof Family
+            ? ['person' => null, 'salutation' => $family->getName(), 'address' => $family->getMailingAddressParts(), 'envelope' => (string) $family->getEnvelope()]
+            : ['person' => null, 'salutation' => gettext('Dear Friend'), 'address' => [], 'envelope' => ''];
     }
 
     /**
@@ -424,13 +458,15 @@ class GivingStatementService
     }
 
     /**
-     * Rows for the CSV export. Address columns are the mailing address (the flagged
-     * second address when there is one) so the export matches the letter that is mailed.
+     * Rows for the CSV export, one per gift. The name, address and envelope columns are those of
+     * the gift's statement letter, so a mail merge matches the printed letters; fam_ID is the
+     * gift's family. Anonymous gifts, on no statement, follow as Anonymous with no address.
      *
      * @param array<string, Pledge[]> $groups
+     * @param Pledge[] $anonymous
      * @return array{0: string[], 1: array<int, array<int, string|int|float|null>>}
      */
-    public static function csv(array $groups): array
+    public static function csv(array $groups, array $anonymous = []): array
     {
         $headers = [
             'fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'fam_envelope',
@@ -438,24 +474,31 @@ class GivingStatementService
             'plg_PerID', 'given_by', 'statement',
         ];
 
-        $rows = [];
+        $sets = [];
         foreach ($groups as $key => $payments) {
             $statement = str_starts_with((string) $key, 'person-')
                 ? PersonQuery::create()->findPk((int) substr((string) $key, 7))?->getFullName()
                 : $payments[0]->getFamily()?->getName();
+            $sets[] = [$payments, self::recipient((string) $key, $payments), $statement];
+        }
+        if ($anonymous !== []) {
+            $sets[] = [$anonymous, ['salutation' => gettext('Anonymous'), 'address' => [], 'envelope' => ''], ''];
+        }
+
+        $rows = [];
+        foreach ($sets as [$payments, $recipient, $statement]) {
+            $mailing = $recipient['address'];
             foreach ($payments as $pledge) {
-                $family = $pledge->getFamily();
-                $mailing = $family instanceof Family ? $family->getMailingAddressParts() : [];
                 $rows[] = [
                     $pledge->getFamId(),
-                    $family?->getName() ?? gettext('Anonymous'),
+                    $recipient['salutation'],
                     $mailing['Address1'] ?? '',
                     $mailing['Address2'] ?? '',
                     $mailing['City'] ?? '',
                     $mailing['State'] ?? '',
                     $mailing['Zip'] ?? '',
                     $mailing['Country'] ?? '',
-                    $family?->getEnvelope() ?? '',
+                    $recipient['envelope'],
                     $pledge->getDate('Y-m-d'),
                     $pledge->getAmount(),
                     $pledge->getMethod(),
@@ -475,10 +518,11 @@ class GivingStatementService
     }
 
     /**
-     * Summary the preview page shows before anything is downloaded.
+     * Summary the preview page shows before anything is downloaded: how many statements the run
+     * makes (one per family or person, by the statement mode), its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{families: int, gifts: int, total: string}
+     * @return array{statements: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
@@ -489,7 +533,7 @@ class GivingStatementService
             $cents += self::totals($payments)['total'];
         }
 
-        return ['families' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
@@ -513,7 +557,7 @@ class GivingStatementService
             'registration' => '123456789RR0001', 'locality' => 'Ottawa',
             'gift_year' => 2025, 'issue_date' => DateTimeUtils::formatDate('2026-01-15'),
             'advantage' => CurrencyFormatter::format(0),
-            'duplicate' => false, 'signature' => null, 'sincerely' => gettext('Sincerely'),
+            'signature' => null, 'sincerely' => gettext('Sincerely'),
             'signer' => 'Sample Authorized Signer (fictional)',
             'setup_problems' => self::canadianSetupProblems(),
         ]);
@@ -589,20 +633,16 @@ class GivingStatementService
         if ($ids === []) {
             throw new InvalidArgumentException(gettext('Select the families to review.'));
         }
-        $copy = self::scalar($input['copyKind'] ?? 'original');
-        if (!in_array($copy, ['original', 'duplicate'], true)) {
-            throw new InvalidArgumentException(gettext('Choose original or duplicate.'));
-        }
-        return ['year' => $year, 'familyIds' => $ids, 'copyKind' => $copy];
+        return ['year' => $year, 'familyIds' => $ids];
     }
 
     /**
      * The selected families with everything the review step shows: the address,
      * a suggested donor name, the gift count and total, and any problem that
-     * would stop that family's receipt. The issue date is not known yet, so the
-     * date check waits for the download.
+     * would stop that family's receipt, receipts already in the register included.
+     * The date check waits for issuance.
      */
-    public static function canadianReview(array $options): array
+    public static function canadianReview(array $options, ?int $ignoreReceiptId = null): array
     {
         $groups = self::canadianPayments($options['year'], $options['familyIds']);
         $found = self::canadianFamilies($options['familyIds']);
@@ -622,6 +662,7 @@ class GivingStatementService
                     // canadianFamilyProblems() reports the invalid amount.
                 }
             }
+            $register = CanadianDonationReceiptService::conflicts($id, $options['year'], $payments, $ignoreReceiptId);
             $families[] = [
                 'id' => $id,
                 'name' => $family->getName(),
@@ -631,7 +672,8 @@ class GivingStatementService
                 'suggestedName' => self::canadianSuggestedName($family),
                 'gifts' => count($payments),
                 'total' => CurrencyFormatter::format($cents / 100),
-                'problems' => self::canadianFamilyProblems($family, $payments, null, $holders),
+                'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
+                'registerProblems' => $register,
             ];
         }
         return $families;
@@ -773,12 +815,15 @@ class GivingStatementService
         return $groups;
     }
 
-    public static function canadianDocument(array $input): array
-    {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildCanadianDocument($input));
-    }
-
-    private static function buildCanadianDocument(array $input): array
+    /**
+     * Everything an official receipt run needs, checked: the charity details and
+     * signature, and for each selected family the verified donor name, mailing
+     * address, envelope and the year's payments. Any problem with any family
+     * stops the whole run, so nothing is issued from a partly valid selection.
+     *
+     * @return array{year: int, issueDate: string, legal: array<string, string>, closing: string, questions: string, sincerely: string, signature: string, includeMemo: bool, families: array<int, array{family: Family, name: string, address: string, envelope: int, payments: Pledge[]}>}
+     */
+    public static function canadianBatch(array $input, ?int $ignoreReceiptId = null): array
     {
         $options = self::canadianOptions($input);
         foreach (['donorNames', 'donorVerified', 'mixedDonors'] as $key) {
@@ -786,17 +831,10 @@ class GivingStatementService
                 throw new InvalidArgumentException(gettext('Verify the full donor name and address for every family. Mixed-donor payment sets must be handled outside this feature.'));
             }
         }
-        $issueDate = DateTimeUtils::parseIsoDate(self::scalar($input['issueDate'] ?? ''), 1991);
-        if ($issueDate === '' || $issueDate > DateTimeUtils::getTodayDate()) {
-            throw new InvalidArgumentException(gettext('Supply an issue date no later than today.'));
-        }
-        foreach (['signerAuthorized', 'monetaryOnly', 'receivedDatesVerified', 'noOverlap', 'retainOriginal'] as $key) {
+        foreach (['signerAuthorized', 'monetaryOnly', 'receivedDatesVerified'] as $key) {
             if (($input[$key] ?? '') !== '1') {
                 throw new InvalidArgumentException(gettext('Complete every receipt acknowledgment before downloading.'));
             }
-        }
-        if ($options['copyKind'] === 'duplicate' && ($input['duplicateCompared'] ?? '') !== '1') {
-            throw new InvalidArgumentException(gettext('Compare the duplicate with the retained original and confirm all receipt information is unchanged.'));
         }
         $currency = strtoupper(trim(SystemConfig::getValue('sCurrencySymbol')));
         // canadianOptions() already requires a Canadian church, so a plain $ means CAD here.
@@ -816,11 +854,12 @@ class GivingStatementService
             throw new InvalidArgumentException(gettext('Upload the authorized tax signature in Report Settings.'));
         }
         $year = $options['year'];
+        $issueDate = DateTimeUtils::getTodayDate();
         $groups = self::canadianPayments($year, $options['familyIds']);
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
         $families = [];
-        foreach (self::canadianReview($options) as $review) {
+        foreach (self::canadianReview($options, $ignoreReceiptId) as $review) {
             $id = $review['id'];
             $name = trim(self::scalar($input['donorNames'][$id] ?? ''));
             if (!mb_check_encoding($name, 'UTF-8') || mb_strlen($name) < 1 || mb_strlen($name) > 300
@@ -832,35 +871,30 @@ class GivingStatementService
             if (!is_array($input['snapshot'] ?? null) || ($input['snapshot'][$id] ?? null) !== $review['snapshot']) {
                 throw new InvalidArgumentException(sprintf(gettext('%s: the gifts or mailing address changed since the review. Choose Check Again and confirm the donor again.'), $review['name']));
             }
-            $problems = self::canadianFamilyProblems($family, $payments, $issueDate, $holders);
+            $problems = array_merge(self::canadianFamilyProblems($family, $payments, $issueDate, $holders), $review['registerProblems']);
             if ($problems !== []) {
-                throw new InvalidArgumentException(sprintf(gettext('%s: %s No receipt was generated.'), $review['name'], implode(' ', $problems)));
+                throw new InvalidArgumentException(sprintf(gettext('%s: %s No receipt was generated.'), $review['name'], implode(' ', array_unique($problems))));
             }
-            $envelope = (int) $family->getEnvelope();
-            $total = 0;
-            $gifts = [];
-            foreach ($payments as $payment) {
-                $cents = self::exactCents($payment->getAmount());
-                $paidOn = $payment->getDate('Y-m-d');
-                $total += $cents;
-                $gifts[] = ['date' => DateTimeUtils::formatDate($paidOn),
-                    'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                    'memo' => ($input['includeMemo'] ?? '') === '1' ? $payment->getComment() : '',
-                    'amount' => CurrencyFormatter::format($cents / 100)];
-            }
-            $families[] = ['salutation' => $name, 'address' => $review['address'],
-                'serial' => $year . '-' . ($envelope > 0 ? $envelope : 'F' . $id),
-                'total' => CurrencyFormatter::format($total / 100), 'gifts' => $gifts];
+            $families[$id] = ['family' => $family, 'name' => $name, 'address' => $review['address'], 'envelope' => (int) $family->getEnvelope(), 'payments' => $payments];
         }
-        return array_merge(self::document($families, "$year-01-01", "$year-12-31"), [
-            'canadian' => true, 'title' => gettext('Official Receipt / Reçu officiel'),
-            'legal_name' => $legal['legal_name'], 'registered_address' => $legal['registered_address'],
-            'registration' => $legal['registration'], 'locality' => $legal['locality'],
-            'gift_year' => $year, 'issue_date' => DateTimeUtils::formatDate($issueDate),
-            'advantage' => CurrencyFormatter::format(0),
-            'duplicate' => $options['copyKind'] === 'duplicate', 'sincerely' => SystemConfig::getValue('sReceiptClosing'),
-            'signature' => 'data:image/png;base64,' . base64_encode($image), 'generated_on' => '',
-        ]);
+
+        return [
+            'year' => $year,
+            'issueDate' => $issueDate,
+            'legal' => $legal,
+            'closing' => SystemConfig::getValue('sGivingStatementClosing'),
+            'questions' => SystemConfig::getValue('sGivingStatementQuestions'),
+            'sincerely' => SystemConfig::getValue('sReceiptClosing'),
+            'signature' => $image,
+            'includeMemo' => ($input['includeMemo'] ?? '') === '1',
+            'families' => $families,
+        ];
+    }
+
+    /** Payment amounts as exact cents; an amount with more than two decimals is refused. */
+    public static function cents(mixed $value): int
+    {
+        return self::exactCents($value);
     }
 
     private static function exactCents(mixed $value): int

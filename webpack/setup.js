@@ -182,13 +182,15 @@ window.moment = moment;
 
     state.prerequisites[rowId] = { name: prerequisite.Name, status: storedValue };
 
+    const statusCell = isSoftMiss
+      ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
+      : normalizedStatus === false && prerequisite.WarningMessage
+        ? buildStatusCell(td, prerequisite.WarningMessage)
+        : $("<td>", td);
+
     const $prerequisiteRow = $("<tr>", { id: rowId })
       .append($("<td>", { text: prerequisite.Name }))
-      .append(
-        isSoftMiss
-          ? buildStatusCell(td, prerequisite.WarningMessage).prepend($("<span>", { text: `${i18next.t("Warning")} ` }))
-          : $("<td>", td),
-      );
+      .append(statusCell);
 
     const $existing = $(`#${rowId}`);
     if ($existing.length) {
@@ -535,11 +537,11 @@ window.moment = moment;
     database_not_found: ["DB_NAME"],
   };
 
-  function showSetupProblem(message) {
+  function showSetupProblem(message, showHelp = true) {
     const box = document.getElementById("db-connection-result");
     box.textContent = message;
     box.classList.remove("d-none");
-    document.getElementById("db-connection-help").classList.remove("d-none");
+    document.getElementById("db-connection-help").classList.toggle("d-none", !showHelp);
     box.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -597,6 +599,18 @@ window.moment = moment;
       .done((response) => {
         setInstalling(false);
         if (response?.correct === false) {
+          if (response.reason === "database_below_minimum") {
+            showSetupProblem(response.message, false);
+            renderPrerequisite({
+              Name: i18next.t("Database version"),
+              Satisfied: false,
+              WarningMessage: response.message,
+            });
+            bootstrap.Collapse.getOrCreateInstance(document.getElementById("server-details"), {
+              toggle: false,
+            }).show();
+            return;
+          }
           showSetupProblem(
             response.message ||
               i18next.t(

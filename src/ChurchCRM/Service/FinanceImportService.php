@@ -173,7 +173,7 @@ final class FinanceImportService
         return $result;
     }
 
-    public function commit(string $id, array $records, array $matches, array $funds, array $overrides): array
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, string $filename): array
     {
         AuthService::requireUserGroupMembership('bAdmin');
         AuthService::requireUserGroupMembership('bFinance');
@@ -200,13 +200,14 @@ final class FinanceImportService
             $result = $this->preview($records, $matches, $funds, $overrides, $connection);
             $fundService = new DonationFundService();
             $financialService = new FinancialService();
+            $batchId = ImportBatchService::start($filename, $connection);
             $created = [];
             foreach ($result['included'] as $number) {
                 $record = $records[$number];
                 $fund = $funds[$record['fund']];
                 $nameKey = mb_strtolower($fund['name']);
                 try {
-                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '')->getId());
+                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '', batchId: $batchId)->getId());
                     $financialService->recordPledgeOrPayment((object) [
                         'type' => $record['type'],
                         'FamilyID' => $matches[$number],
@@ -224,7 +225,7 @@ final class FinanceImportService
                             'NonDeductible' => $record['deductible'] ? 0 : $record['cents'] / 100,
                             'Comment' => $record['note'],
                         ]],
-                    ], historical: true);
+                    ], historical: true, batchId: $batchId);
                 } catch (InvalidArgumentException | UnexpectedValueException $error) {
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %1$d: %2$s'), $number, $error->getMessage()), previous: $error);
                 } catch (Throwable $error) {
@@ -234,7 +235,9 @@ final class FinanceImportService
             }
             unset($result['included'], $result['duplicates']);
             $result['fundsCreated'] = count($created);
+            $result['batchId'] = $batchId;
             $this->saveReceipt($id, $userId, $result, $connection);
+            ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
 
             return $result;
@@ -287,6 +290,23 @@ final class FinanceImportService
             ->setCreatedAt(new \DateTimeImmutable())
             ->setSummary(json_encode($summary, JSON_THROW_ON_ERROR))
             ->save($connection);
+    }
+
+    private static function batchReport(array $result, int $rows): array
+    {
+        $report = ['rows' => $rows, 'expected' => ['funds' => $result['fundsCreated']], 'cents' => []];
+        foreach (['Pledge' => 'pledges', 'Payment' => 'payments'] as $type => $kind) {
+            $totals = $result['byFund'][$type] ?? [];
+            $report['expected'][$kind] = array_sum(array_column($totals, 'count'));
+            $report['cents'][$kind] = array_sum(array_column($totals, 'cents'));
+        }
+        $reasons = array_count_values($result['skipped']);
+        $report['skipped'] = [
+            'unmatchedFamily' => $reasons['unmatched'] ?? 0,
+            'duplicateGift' => $reasons['duplicate'] ?? 0,
+        ];
+
+        return $report;
     }
 
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string

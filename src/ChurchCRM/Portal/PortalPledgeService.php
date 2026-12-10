@@ -444,7 +444,7 @@ final class PortalPledgeService
         }
         if ($owner === self::OWNER_HOUSEHOLD) {
             $member = PersonQuery::create()->filterById($actorId)->lockForUpdate()->findOne($con);
-            if ($member === null || !GivingScope::holdsHeadRole($member)) {
+            if ($member === null || !GivingScope::holdsHouseholdRight($member, $con)) {
                 throw new PortalSelfServiceException(gettext('Only the head of household can pledge for the household.'), [], 403);
             }
         }
@@ -478,7 +478,11 @@ final class PortalPledgeService
         $existing = $query->lockForUpdate()->findOne($con);
         if ($existing !== null) {
             throw new PortalSelfServiceException(
-                sprintf(gettext('You already have a pledge for %s this year. Edit that pledge instead.'), (string) $existing->getDonationFund()?->getName()),
+                sprintf(
+                    gettext('You already have a pledge for %1$s in the fiscal year %2$s. Edit that pledge instead.'),
+                    (string) $existing->getDonationFund()?->getName(),
+                    self::fiscalYear((int) $plan['fyId'])['label']
+                ),
                 [],
                 409
             );

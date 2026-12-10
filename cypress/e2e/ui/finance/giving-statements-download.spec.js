@@ -143,11 +143,10 @@ describe("Canadian reviewed receipts", () => {
     };
     const body = (overrides = {}) => ({
         template: "canadian", calendarYear: "2025", family: [String(familyId)],
-        issueDate: "2026-01-15", copyKind: "original",
         donorNames: { [familyId]: "Élodie Marie Tremblay" },
         donorVerified: { [familyId]: "1" }, mixedDonors: { [familyId]: "no" },
         signerAuthorized: "1", monetaryOnly: "1", receivedDatesVerified: "1",
-        noOverlap: "1", retainOriginal: "1", ...overrides,
+        ...overrides,
     });
     // A refused receipt renders the review page again (HTML), naming the family.
     // The review step fingerprints each family's gifts and address; the download must send them back.
@@ -204,35 +203,22 @@ describe("Canadian reviewed receipts", () => {
         cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200);
         Object.entries(saved).forEach(([key, value]) => cy.restoreSystemConfig(key, value));
     });
-    it("prints the verified annual 150 receipt in CAD with a plain $ symbol, without private memos", () => {
+    it("previews the verified annual 150 receipt as a draft in CAD with a plain $ symbol, without private memos", () => {
         receipt().then((response) => pdfText(response.body)).then((lines) => {
             const text = lines.join(" ");
-            ["2025-459", "Élodie Marie Tremblay", "150.00", "0.00", "CAD", "Reçu officiel", "123456789RR0001", "Authorized Treasurer"].forEach((value) => expect(text).to.include(value));
+            expect(text).to.include("DRAFT — NOT AN OFFICIAL RECEIPT").and.not.include("2025-459");
+            ["Élodie Marie Tremblay", "150.00", "0.00", "CAD", "123456789RR0001", "Authorized Treasurer"].forEach((value) => expect(text).to.include(value));
             expect(text).to.not.include("Private <memo>");
             expect(text).to.not.include("intangible religious benefits");
         });
-    });
-    it("keeps the serial across issue months, and marks a compared duplicate", () => {
-        receipt({ issueDate: "2026-02-01", copyKind: "duplicate", duplicateCompared: "1" })
-            .then((response) => pdfText(response.body)).then((lines) => {
-                expect(lines.join(" ")).to.include("2025-459").and.include("Duplicate copy / Copie duplicata");
-            });
-        receipt({ copyKind: "duplicate", issueDate: "", duplicateCompared: "1" }, 400);
     });
     it("blocks missing names, attestations, mixed donors, partial-year filters and CSRF failures", () => {
         refusal({ donorNames: {} }, "CanadianReceiptFixture", "verified full donor name");
         receipt({ signerAuthorized: "0" }, 400);
         refusal({ mixedDonors: { [familyId]: "yes" } }, "CanadianReceiptFixture");
         receipt({ DateStart: "2025-02-01" }, 400);
-        refusal({ issueDate: "2025-06-01" }, "CanadianReceiptFixture", "dated after the issue date");
         cy.request({ method: "POST", url: download, body: body(), failOnStatusCode: false }).its("status").should("eq", 403);
         cy.request({ url: `${download}?template=canadian`, failOnStatusCode: false }).its("status").should("eq", 403);
-    });
-    it("uses an unambiguous family fallback when the envelope is zero", () => {
-        later(() => setEnvelope(familyId, 459));
-        setEnvelope(familyId, 0);
-        cy.freshAdminFormLogin({ enabled: true });
-        receipt().then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include(`2025-F${familyId}`));
     });
     it("labels standard statements as non-official and keeps Canadian sample data fictional", () => {
         cy.request({ url: `${download}?familyId=${familyId}&year=2025`, encoding: "binary" })
@@ -326,7 +312,7 @@ describe("Canadian reviewed receipts", () => {
             receipt().then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include("160.00"));
         });
     });
-    it("keeps one-, forty- and 150-row schedules readable with literal memos and repeated serials", () => {
+    it("keeps one-, forty- and 150-row schedules readable with literal memos and a DRAFT mark on every page", () => {
         const addRows = (count, date) => addPayment({ Date: date },
             Array.from({ length: count }, () => ({ FundID: "1", Amount: 1, NonDeductible: 0, Comment: "Literal <b>donor-facing</b>" })));
         // Leave one base row: remove the 2025-12-31 gift for this test and restore it after.
@@ -346,7 +332,7 @@ describe("Canadian reviewed receipts", () => {
             return pdfText(response.body);
         }).then((lines) => {
             expect(lines.join(" ")).to.include("Literal <b>donor-facing</b>");
-            expect(lines.filter((line) => line.includes("2025-459")).length).to.be.greaterThan(1);
+            expect(lines.filter((line) => line.includes("DRAFT")).length).to.be.greaterThan(1);
         });
         addRows(110, "2025-04-01");
         cy.freshAdminFormLogin({ enabled: true });

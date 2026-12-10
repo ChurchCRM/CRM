@@ -95,6 +95,7 @@ module.exports = {
     'sidebar-toggle': './webpack/sidebar-toggle.js',
     'churchcrm-rtl': './webpack/skin-rtl',
     'photo-uploader': './webpack/photo-uploader-entry',
+    'dropdown-manager': './webpack/dropdown-manager.js',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
     'setup-rtl': './webpack/setup-rtl',
@@ -104,6 +105,7 @@ module.exports = {
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
     'finance-import': './webpack/finance-import',
+    'import-source-select': './webpack/import-source-select',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
@@ -179,6 +181,8 @@ module.exports = {
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
+    'portal-giving': './webpack/portal/portal-giving.ts',
+    'portal-giving-history': './webpack/portal/portal-giving-history.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own
     // entry so the tiny `portal` bundle every page loads stays tiny.
     'portal-calendar': './webpack/portal/portal-calendar.ts',

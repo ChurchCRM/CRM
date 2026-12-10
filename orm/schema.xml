@@ -70,6 +70,10 @@
         <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
         <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="person_per_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="per_guid_uidx">
             <unique-column name="per_Guid"/>
         </unique>
@@ -200,6 +204,10 @@
         <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
         <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
         <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="family_fam_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="fam_guid_uidx">
             <unique-column name="fam_Guid"/>
         </unique>
@@ -326,6 +334,10 @@
         <column name="grp_include_email_export" phpName="IncludeInEmailExport" type="BOOLEAN" size="1" required="true" description="Should members of this group be included in MailChimp Export"/>
         <column name="grp_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (D19): the volunteer ministry whose pool this group is (volunteer_ministry_vmin.vmin_ID). NULL = an ordinary group; the model hooks and the Groups module behave exactly as before."/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="group_grp_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="list_lst">
             <reference local="grp_RoleListID" foreign="lst_ID"/>
             <reference local="grp_Type" foreign="lst_OptionID"/>
@@ -377,6 +389,10 @@
                 primaryKey="true" required="true" defaultValue="0"/>
         <column name="p2g2r_rle_ID" phpName="RoleId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
                 required="true" defaultValue="0"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="person2group2role_p2g2r_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <index name="p2g2r_per_ID">
             <index-column name="p2g2r_per_ID"/>
             <index-column name="p2g2r_grp_ID"/>
@@ -442,6 +458,10 @@
         <column name="fun_Description" phpName="Description" type="VARCHAR" size="100"/>
         <column name="fun_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"/>
         <column name="fun_Category" phpName="Category" type="VARCHAR" size="50"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="donationfund_fun_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <unique name="fun_ID">
             <unique-column name="fun_ID"/>
         </unique>
@@ -460,6 +480,10 @@
         <column name="checkin_id" phpName="CheckinId" type="INTEGER"/>
         <column name="checkout_date" phpName="CheckoutDate" type="TIMESTAMP"/>
         <column name="checkout_id" phpName="CheckoutId" type="INTEGER"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="event_attend_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="events_event">
             <reference local="event_id" foreign="event_id"/>
         </foreign-key>
@@ -617,6 +641,10 @@
         <column name="plg_aut_ResultID" phpName="AutResultId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
         <column name="plg_NonDeductible" phpName="Nondeductible" type="DECIMAL" size="8" scale="2" required="true"/>
         <column name="plg_GroupKey" phpName="GroupKey" type="VARCHAR" size="64" required="true"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="pledge_plg_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <index name="idx_plg_FamID">
             <index-column name="plg_FamID"/>
         </index>
@@ -727,6 +755,10 @@
         <column name="lst_OptionID" phpName="OptionId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true" defaultValue="0" primaryKey="true" description="The ID of the option in this list.  ***List ID + List Option ID must be unique***"/>
         <column name="lst_OptionSequence" phpName="OptionSequence" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true" defaultValue="0" description="The order in which to display items in this list" />
         <column name="lst_OptionName" phpName="OptionName" type="VARCHAR" size="50" required="true" defaultValue="" description="The actual value for this list option"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="list_lst_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
@@ -793,6 +825,14 @@
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
+    </table>
+
+    <table name="import_batch" idMethod="native" phpName="ImportBatch">
+        <column name="id" phpName="Id" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="source_file" phpName="SourceFile" type="VARCHAR" size="255" required="true"/>
+        <column name="record_counts" phpName="RecordCounts" type="LONGVARCHAR"/>
+        <column name="report" phpName="Report" type="LONGVARCHAR"/>
+        <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
     </table>
 
     <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
@@ -924,6 +964,10 @@
         <column name="r2p_record_ID" phpName="RecordId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
         <column name="r2p_Value" phpName="PropertyValue" type="LONGVARCHAR" required="true" />
 
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="record2property_r2p_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
         <foreign-key foreignTable="property_pro" description="This contains the definition of all person, family, and group properties">
             <reference local="r2p_pro_ID" foreign="pro_ID"/>
         </foreign-key>
@@ -2117,6 +2161,116 @@
         <index name="idx_faud_Date">
             <index-column name="faud_Date"/>
         </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_cdr" idMethod="native" phpName="CanadianDonationReceipt" description="Canadian official donation receipt register: one row per serial ever reserved, issued, imported or cancelled. The snapshot, amounts, serial and retained-PDF hash never change once written; only issue and cancel transitions update a row, and nothing deletes one.">
+        <column name="cdr_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdr_Serial" phpName="Serial" type="VARCHAR" size="40" required="true" description="Globally unique receipt number, kept for ever, cancelled serials included"/>
+        <column name="cdr_FamID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Family the receipt was issued for; NULL once the family is deleted"/>
+        <column name="cdr_Year" phpName="Year" type="SMALLINT" size="6" required="true" description="Donation calendar year"/>
+        <column name="cdr_Kind" phpName="Kind" type="VARCHAR" size="10" required="true" description="annual or individual"/>
+        <column name="cdr_Origin" phpName="Origin" type="VARCHAR" size="10" required="true" description="register (issued here) or imported (made before the register)"/>
+        <column name="cdr_Revision" phpName="Revision" type="SMALLINT" size="6" required="true" defaultValue="1"/>
+        <column name="cdr_State" phpName="State" type="VARCHAR" size="10" required="true" description="prepared, issued or cancelled"/>
+        <column name="cdr_ActiveAnnualKey" phpName="ActiveAnnualKey" type="VARCHAR" size="24" description="family:year while an annual receipt is prepared or issued, else NULL; unique, so a family-year has one active annual receipt"/>
+        <column name="cdr_DonorName" phpName="DonorName" type="VARCHAR" size="300" required="true"/>
+        <column name="cdr_Snapshot" phpName="Snapshot" type="LONGVARCHAR" required="true" description="JSON of everything the receipt prints: charity, donor, address, envelope, schedule, signer"/>
+        <column name="cdr_GrossCents" phpName="GrossCents" type="BIGINT" required="true"/>
+        <column name="cdr_AdvantageCents" phpName="AdvantageCents" type="BIGINT" required="true" defaultValue="0"/>
+        <column name="cdr_EligibleCents" phpName="EligibleCents" type="BIGINT" required="true"/>
+        <column name="cdr_IssueDate" phpName="IssueDate" type="DATE" required="true"/>
+        <column name="cdr_Signer" phpName="Signer" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="cdr_SignatureSha256" phpName="SignatureSha256" type="CHAR" size="64" description="SHA-256 of the signature image the receipt was rendered with"/>
+        <column name="cdr_TemplateVersion" phpName="TemplateVersion" type="VARCHAR" size="20" required="true"/>
+        <column name="cdr_ReplacesID" phpName="ReplacesId" type="INTEGER" sqlType="int(11) unsigned" description="The receipt this one replaces"/>
+        <column name="cdr_ReplaceReason" phpName="ReplaceReason" type="VARCHAR" size="500"/>
+        <column name="cdr_PreparedBy" phpName="PreparedBy" type="INTEGER" required="true"/>
+        <column name="cdr_PreparedAt" phpName="PreparedAt" type="TIMESTAMP" required="true"/>
+        <column name="cdr_IssuedBy" phpName="IssuedBy" type="INTEGER"/>
+        <column name="cdr_IssuedAt" phpName="IssuedAt" type="TIMESTAMP"/>
+        <column name="cdr_CancelledBy" phpName="CancelledBy" type="INTEGER"/>
+        <column name="cdr_CancelledAt" phpName="CancelledAt" type="TIMESTAMP"/>
+        <column name="cdr_CancelReason" phpName="CancelReason" type="VARCHAR" size="500"/>
+        <column name="cdr_PdfRef" phpName="PdfRef" type="VARCHAR" size="120" description="File name of the retained original in the private receipt archive"/>
+        <column name="cdr_PdfSha256" phpName="PdfSha256" type="CHAR" size="64"/>
+        <column name="cdr_IdempotencyKey" phpName="IdempotencyKey" type="CHAR" size="64"/>
+        <column name="cdr_Evidence" phpName="Evidence" type="VARCHAR" size="1000" description="Operator note on the evidence for an imported receipt"/>
+        <foreign-key foreignTable="family_fam" onDelete="setnull">
+            <reference local="cdr_FamID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="canadian_receipt_cdr" phpName="Predecessor" refPhpName="Replacement" onDelete="restrict">
+            <reference local="cdr_ReplacesID" foreign="cdr_ID"/>
+        </foreign-key>
+        <unique name="cdr_Serial_uidx">
+            <unique-column name="cdr_Serial"/>
+        </unique>
+        <unique name="cdr_ActiveAnnualKey_uidx">
+            <unique-column name="cdr_ActiveAnnualKey"/>
+        </unique>
+        <unique name="cdr_IdempotencyKey_uidx">
+            <unique-column name="cdr_IdempotencyKey"/>
+        </unique>
+        <index name="cdr_FamYear_idx">
+            <index-column name="cdr_FamID"/>
+            <index-column name="cdr_Year"/>
+        </index>
+        <index name="cdr_Year_idx">
+            <index-column name="cdr_Year"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_source_cdrs" idMethod="native" phpName="CanadianDonationReceiptSource" description="Payments a Canadian receipt covers, with the cents and date it receipted. The row stays when the receipt is cancelled; only an active receipt fills ActivePlgID, which is unique.">
+        <column name="cdrs_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdrs_cdr_ID" phpName="ReceiptId" type="INTEGER" sqlType="int(11) unsigned" required="true"/>
+        <column name="cdrs_plg_ID" phpName="PledgeId" type="INTEGER" sqlType="mediumint(9)" required="true" description="pledge_plg row receipted; no foreign key, so deleting the payment keeps the evidence"/>
+        <column name="cdrs_ActivePlgID" phpName="ActivePledgeId" type="INTEGER" sqlType="mediumint(9)" description="Same as PledgeId while the receipt is active, else NULL"/>
+        <column name="cdrs_GroupKey" phpName="GroupKey" type="VARCHAR" size="64"/>
+        <column name="cdrs_Date" phpName="Date" type="DATE"/>
+        <column name="cdrs_Cents" phpName="Cents" type="BIGINT" required="true"/>
+        <foreign-key foreignTable="canadian_receipt_cdr" phpName="Receipt" refPhpName="Source" onDelete="restrict">
+            <reference local="cdrs_cdr_ID" foreign="cdr_ID"/>
+        </foreign-key>
+        <unique name="cdrs_ActivePlgID_uidx">
+            <unique-column name="cdrs_ActivePlgID"/>
+        </unique>
+        <index name="cdrs_plg_ID_idx">
+            <index-column name="cdrs_plg_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_event_cdre" idMethod="native" phpName="CanadianDonationReceiptEvent" description="Append-only log of Canadian receipt events: prepare, issue, download, cancel, replace, fail, import, reconcile, export, restore. Holds no signature bytes or donor details.">
+        <column name="cdre_ID" phpName="Id" type="BIGINT" sqlType="bigint(20) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdre_cdr_ID" phpName="ReceiptId" type="INTEGER" sqlType="int(11) unsigned"/>
+        <column name="cdre_Year" phpName="Year" type="SMALLINT" size="6"/>
+        <column name="cdre_Date" phpName="Date" type="TIMESTAMP" required="true"/>
+        <column name="cdre_ActorPerId" phpName="ActorPerId" type="INTEGER" required="true" description="Person who acted; 0 for the system"/>
+        <column name="cdre_Action" phpName="Action" type="VARCHAR" size="20" required="true"/>
+        <column name="cdre_Detail" phpName="Detail" type="VARCHAR" size="500"/>
+        <index name="cdre_cdr_ID_idx">
+            <index-column name="cdre_cdr_ID"/>
+        </index>
+        <index name="cdre_Date_idx">
+            <index-column name="cdre_Date"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_year_cdry" idMethod="native" phpName="CanadianDonationReceiptYear" description="Donation years whose receipts made outside the register have been reconciled. Annual issuance for a year needs its row, and locks it to serialize serial allocation.">
+        <column name="cdry_Year" phpName="Year" type="SMALLINT" size="6" primaryKey="true" required="true"/>
+        <column name="cdry_ReconciledBy" phpName="ReconciledBy" type="INTEGER" required="true"/>
+        <column name="cdry_ReconciledAt" phpName="ReconciledAt" type="TIMESTAMP" required="true"/>
+        <column name="cdry_Note" phpName="Note" type="VARCHAR" size="1000"/>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
         </vendor>

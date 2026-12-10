@@ -43,8 +43,8 @@ $steps = [
         'state' => $overview['unassigned'] === 0 ? 'ok' : 'info',
         'title' => gettext('Anonymous'),
         'text' => $overview['unassigned'] === 0
-            ? gettext('Every gift belongs to a family.')
-            : sprintf(gettext('%d gifts have no family. They cannot be on a statement.'), $overview['unassigned']),
+            ? gettext('Every gift has a giver.')
+            : sprintf(gettext('%d gifts have no giver. They cannot be on a statement.'), $overview['unassigned']),
         'url' => $root . '/finance/reports',
         'label' => gettext('Financial Reports'),
     ],
@@ -76,7 +76,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
 
     <div class="row row-cards mb-3" id="yearSummary">
         <?php foreach ([
-            [gettext('Families'), (string) $overview['statements']['families'], 'yearFamilies'],
+            [gettext('Giving Statements'), (string) $overview['statements']['statements'], 'yearStatements'],
             [gettext('Payments'), (string) $overview['statements']['gifts'], 'yearGifts'],
             [gettext('Total'), $overview['statements']['total'], 'yearTotal'],
             [gettext('Have an email'), (string) $overview['emailable'], 'yearEmailable'],
@@ -118,7 +118,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-pen-to-square me-2"></i>2. <?= gettext('Set up the statement') ?></h3></div>
                 <div class="card-body d-grid gap-2">
                     <?php if (GivingStatementService::isCanadianChurch()) : ?>
-                        <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?></div>
+                        <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?> <a href="<?= $root ?>/finance/receipts" id="receiptRegisterLink"><?= gettext('Receipt Register') ?></a></div>
                     <?php endif; ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
                     <a href="<?= $root ?>/finance/statements/settings" class="btn btn-outline-primary" id="statementSettingsLink"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Statement Settings') ?></a>

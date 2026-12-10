@@ -16,14 +16,14 @@ describe("Year-End Giving", () => {
             .then((text) => expect(Number(text)).to.be.greaterThan(0));
         cy.get("#yearPdf").should("have.attr", "href").and("include", "DateStart=2018-01-01");
         cy.get("#customStatements").click();
-        cy.get("#previewFamilies")
+        cy.get("#previewStatements")
             .invoke("text")
             .then((text) => expect(Number(text)).to.be.greaterThan(0));
     });
 
 });
 
-// Seed payments from June 2017 and March 2018 fall in 2017/18; the April 2021 gifts, which have no family, in 2021/22.
+// Seed payments from June 2017 and March 2018 fall in 2017/18; the April 2021 gifts, which have no giver, in 2021/22.
 describe("Year-End Giving with an April fiscal year", () => {
     let originalMonth;
 
@@ -60,7 +60,7 @@ describe("Year-End Giving with an April fiscal year", () => {
     it("a fiscal year that ends in the next calendar year covers its own dates", () => {
         cy.visit(`${yearEndPath}?year=2022`);
         cy.get("#year option:selected").should("have.value", "2022");
-        cy.get("#yearChecklist").should("contain", "gifts have no family");
+        cy.get("#yearChecklist").should("contain", "gifts have no giver");
         cy.get("#customStatements")
             .should("have.attr", "href")
             .and("include", "DateStart=2021-04-01")
@@ -97,7 +97,7 @@ describe("Year-End Giving keeps one year and saves the wording as it changes", (
     it("Review and Filter opens the filters with the totals and Back returns here", () => {
         cy.visit(`${yearEndPath}?year=2018`);
         cy.get("#customStatements").click();
-        cy.get("#previewFamilies").invoke("text").then((text) => expect(Number(text)).to.be.greaterThan(0));
+        cy.get("#previewStatements").invoke("text").then((text) => expect(Number(text)).to.be.greaterThan(0));
         cy.contains("a.btn", "Back").click();
         cy.location("pathname").should("include", yearEndPath);
     });
