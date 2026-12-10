@@ -364,6 +364,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
         $labels = [
             'sTaxSignatureStoragePath' => gettext('Signature storage folder'),
+            'sCanadianReceiptArchivePath' => gettext('Receipt archive folder'),
         ];
         $letterSettings = array_map(function (array $setting) use ($labels): array {
             $setting['label'] = $labels[$setting['name']];

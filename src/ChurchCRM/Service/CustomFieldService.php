@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\FamilyCustom;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonCustomTableMap;
@@ -18,6 +19,7 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use InvalidArgumentException;
 use PDO;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 /**
@@ -112,23 +114,38 @@ class CustomFieldService
         return $values;
     }
 
-    public function getFamilyValues(int $familyId): array
+    public function getFamilyValues(int $familyId, ?ConnectionInterface $con = null): array
     {
         $fields = $this->getVisibleFamilyFields();
         if ($fields === []) {
             return [];
         }
-        $query = FamilyCustomQuery::create();
+        $query = FamilyCustomQuery::create()->filterByFamId($familyId);
         foreach ($fields as $field) {
             $this->assertColumn($field->getField());
             $query->addAsColumn($field->getField(), $field->getField());
         }
-        $record = $query->findOneByFamId($familyId);
+        if ($con !== null && $con->inTransaction()) {
+            $query->lockForUpdate();
+        }
+        $record = $query->findOne($con);
         $values = [];
         foreach ($fields as $field) {
             $values[$field->getField()] = $record?->getVirtualColumn($field->getField()) ?? '';
         }
         return $values;
+    }
+
+    /**
+     * Holds the family_custom row for the rest of the transaction so a family editor
+     * save waits instead of changing values the merge has already confirmed.
+     */
+    public function lockFamilyValues(int $familyId, ConnectionInterface $con): void
+    {
+        if (!$con->inTransaction()) {
+            return;
+        }
+        FamilyCustomQuery::create()->filterByFamId($familyId)->lockForUpdate()->select(['FamId'])->find($con);
     }
 
     /**
@@ -317,19 +334,91 @@ class CustomFieldService
             }
         }
 
-        $this->ensureFamilyRow($familyId);
-        if ($values !== []) {
-            $this->updateColumns('family_custom', 'fam_ID', $familyId, $values);
+        $con = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        $con->beginTransaction();
+        try {
+            // Family row, then family_custom: the same order a family merge locks.
+            PersonDeletionService::lockFamily($familyId, $con);
+            if (!FamilyQuery::create()->filterById($familyId)->exists($con)) {
+                throw new InvalidArgumentException(gettext('That family no longer exists.'));
+            }
+            $this->ensureFamilyRow($familyId, $con);
+            if ($values !== []) {
+                $this->updateColumns('family_custom', 'fam_ID', $familyId, $values, $con);
+            }
+            $con->commit();
+        } catch (\Throwable $e) {
+            $con->rollBack();
+            throw $e;
         }
+    }
+
+    /**
+     * Compares two families' family custom field values, in display order. A value only the
+     * second family holds is a fill; two different values are a conflict.
+     *
+     * @return array{conflicts: list<array{id: string, name: string, winner: string, duplicate: string}>, fills: list<array{id: string, name: string, value: string}>}
+     */
+    public function compareFamilyValues(int $winnerId, int $duplicateId, ?ConnectionInterface $con = null): array
+    {
+        $winner = $this->getFamilyValues($winnerId, $con);
+        $duplicate = $this->getFamilyValues($duplicateId, $con);
+        $result = ['conflicts' => [], 'fills' => []];
+        foreach ($this->getVisibleFamilyFields() as $field) {
+            $id = $field->getField();
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            $duplicateValue = trim((string) ($duplicate[$id] ?? ''));
+            if ($duplicateValue === '' || $duplicateValue === $winnerValue) {
+                continue;
+            }
+            $display = fn (string $value): string => (string) CustomFieldUtils::display((int) $field->getTypeId(), $value, $field->getCustomSpecial());
+            if ($winnerValue === '') {
+                $result['fills'][] = ['id' => $id, 'name' => $field->getName(), 'value' => $display($duplicateValue)];
+            } else {
+                $result['conflicts'][] = ['id' => $id, 'name' => $field->getName(), 'winner' => $display($winnerValue), 'duplicate' => $display($duplicateValue)];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Gives the winning family each family custom field value it lacks from the duplicate
+     * family, and the duplicate's value for the conflicting fields listed in $takeFromDuplicate.
+     *
+     * @param string[] $takeFromDuplicate field ids (c1, c2, ...)
+     */
+    public function mergeFamilyValues(int $winnerId, int $duplicateId, array $takeFromDuplicate, ?ConnectionInterface $con = null): void
+    {
+        $winner = $this->getFamilyValues($winnerId, $con);
+        $duplicate = $this->getFamilyValues($duplicateId, $con);
+        $values = [];
+        foreach ($duplicate as $id => $value) {
+            $value = trim((string) $value);
+            $winnerValue = trim((string) ($winner[$id] ?? ''));
+            if ($value !== '' && ($winnerValue === '' || in_array($id, $takeFromDuplicate, true))) {
+                $values[$id] = $value;
+            }
+        }
+        if ($values === []) {
+            return;
+        }
+
+        $this->ensureFamilyRow($winnerId, $con);
+        $this->updateColumns('family_custom', 'fam_ID', $winnerId, $values, $con);
     }
 
     /**
      * Makes sure a family has a row for its custom field values.
      */
-    public function ensureFamilyRow(int $familyId): void
+    public function ensureFamilyRow(int $familyId, ?ConnectionInterface $con = null): void
     {
-        if (FamilyCustomQuery::create()->findOneByFamId($familyId) === null) {
-            (new FamilyCustom())->setFamId($familyId)->save();
+        $query = FamilyCustomQuery::create()->filterByFamId($familyId);
+        if ($con !== null && $con->inTransaction()) {
+            $query->lockForUpdate();
+        }
+        if ($query->findOne($con) === null) {
+            (new FamilyCustom())->setFamId($familyId)->save($con);
         }
     }
 
@@ -476,7 +565,7 @@ class CustomFieldService
     /**
      * @param array<string, ?string> $values column => value; NULL stores NULL
      */
-    private function updateColumns(string $table, string $keyColumn, int $key, array $values): void
+    private function updateColumns(string $table, string $keyColumn, int $key, array $values, ?ConnectionInterface $con = null): void
     {
         $this->assertTable($table);
 
@@ -489,7 +578,7 @@ class CustomFieldService
             $update->add($table . '.' . $column, $value);
         }
 
-        $select->doUpdate($update, Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
+        $select->doUpdate($update, $con ?? Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
     }
 
     private function assertTable(string $table): void

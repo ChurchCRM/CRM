@@ -29,6 +29,29 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (session_status() !== PHP_SESSION_ACTIVE) {
             @session_start();
         }
+        $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
+        if (is_string($blockedMessage) && $blockedMessage !== '') {
+            try {
+                $dbVersion = VersionUtils::getDBVersion();
+            } catch (\Throwable) {
+                $dbVersion = '';
+            }
+            try {
+                $softwareVersion = VersionUtils::getInstalledVersion();
+            } catch (\Throwable) {
+                $softwareVersion = '';
+            }
+
+            return $renderer->render($response, 'system-db-update.php', [
+                'sRootPath' => SystemURLs::getRootPath(),
+                'sPageTitle' => gettext('Database below the minimum'),
+                'dbVersion' => $dbVersion,
+                'softwareVersion' => $softwareVersion,
+                'errorMessage' => null,
+                'databaseNotice' => null,
+                'blockedMessage' => $blockedMessage,
+            ]);
+        }
         if (!empty($_SESSION['dbUpgradeError'])) {
             $errorMessage = $_SESSION['dbUpgradeError'];
             // Preserve the failure until an administrator repairs it; avoid automatic retry loops.

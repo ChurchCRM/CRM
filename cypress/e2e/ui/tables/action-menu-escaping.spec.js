@@ -246,6 +246,16 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
             });
         }
 
+        it("shows the reason for a blocked person delete", () => {
+            cy.window().then((win) => {
+                win.CRM.personDeleteBlocked[42] = HOSTILE;
+            });
+            withRenderedMenu("renderPersonActionMenu", [42, "Staff member", {}], ($root) => {
+                expect($root.find("button.delete-person").attr("aria-disabled")).to.equal("true");
+                expect($root.find("button.delete-person").attr("title")).to.equal(HOSTILE);
+            });
+        });
+
         it("person menu: documented shape and a name that round-trips", () => {
             withRenderedMenu("renderPersonActionMenu", [42, HOSTILE, {}], ($root) => {
                 assertMenuShape($root, PERSON_ITEMS, 2);
