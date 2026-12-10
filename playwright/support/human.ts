@@ -49,7 +49,12 @@ export async function humanClick(locator: Locator): Promise<void> {
 export async function humanType(locator: Locator, text: string): Promise<void> {
   await locator.click();
   await locator.clear();
-  await locator.pressSequentially(text, { delay: isRecording(locator.page()) ? jitter(90, 70) : 0 });
+  // On camera, typing runs 90-160ms per keystroke, so a long string can
+  // outlast Playwright's default 15s action timeout and fail mid-type
+  // (the register-visitor note, 102 characters, did exactly that). Budget
+  // the timeout to the text: worst-case typing time plus headroom.
+  const timeout = 30_000 + text.length * 200;
+  await locator.pressSequentially(text, { delay: isRecording(locator.page()) ? jitter(90, 70) : 0, timeout });
 }
 
 /**
