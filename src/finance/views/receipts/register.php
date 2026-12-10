@@ -44,7 +44,7 @@ require __DIR__ . '/_flash.php';
             </div>
             <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
                 <button class="btn btn-primary" type="submit"><?= gettext('Filter') ?></button>
-                <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute($base . '/export' . ($year > 0 ? '?year=' . $year : '')) ?>" id="registerExport"><i class="fa-solid fa-file-zipper me-1"></i><?= $year > 0 ? InputUtils::escapeHTML(sprintf(gettext('Export %d Register and Originals'), $year)) : gettext('Export Register and Originals') ?></a>
+                <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute($base . '/export' . ($year > 0 ? '?year=' . $year : '')) ?>" id="registerExport"><i class="fa-solid fa-file-zipper me-1"></i><?= gettext('Export Register and Originals') ?><?= $year > 0 ? ' · ' . $year : '' ?></a>
             </div>
         </form>
     </div>
