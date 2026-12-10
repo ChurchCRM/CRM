@@ -118,7 +118,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-pen-to-square me-2"></i>2. <?= gettext('Set up the statement') ?></h3></div>
                 <div class="card-body d-grid gap-2">
                     <?php if (GivingStatementService::isCanadianChurch()) : ?>
-                        <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?></div>
+                        <div class="alert alert-info mb-0" role="status" id="canadian-receipts-info"><?= gettext('Your church country is Canada, so Canadian official receipts are also available when you generate statements.') ?> <a href="<?= $root ?>/finance/receipts" id="receiptRegisterLink"><?= gettext('Receipt Register') ?></a></div>
                     <?php endif; ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) : ?>
                     <a href="<?= $root ?>/finance/statements/settings" class="btn btn-outline-primary" id="statementSettingsLink"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Statement Settings') ?></a>
