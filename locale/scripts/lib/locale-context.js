@@ -14,7 +14,7 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
-const { searchFragment } = require('./locale-terms-diff');
+const { findMatchingLocations } = require('./locale-terms-diff');
 
 const SEARCH_PATHS = ['src', 'webpack', ':!src/locale', ':!src/skin/external', ':!src/vendor', ':!*.min.js', ':!*.map'];
 const MAX_LOOKUPS = 400;
@@ -30,19 +30,7 @@ function gitGrep(fragment) {
 
 /** Up to MAX_LOCATIONS "path:line" locations for a term, [] when none are found. */
 function findTermLocations(term, grep = gitGrep) {
-    const fragment = searchFragment(term);
-    if (!fragment) return [];
-    const seen = new Set();
-    const locations = [];
-    for (const line of grep(fragment).split('\n')) {
-        if (!line) continue;
-        const loc = line.split(':').slice(0, 2).join(':');
-        if (seen.has(loc)) continue;
-        seen.add(loc);
-        locations.push(loc);
-        if (locations.length >= MAX_LOCATIONS) break;
-    }
-    return locations;
+    return findMatchingLocations(term, grep, MAX_LOCATIONS);
 }
 
 /** { term: [locations] } for the terms that have any; lookups are capped like the terms diff. */
