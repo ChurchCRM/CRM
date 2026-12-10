@@ -7409,7 +7409,6 @@
   "The import batch could not be removed. Try again.": "ไม่สามารถลบชุดข้อมูลนำเข้าได้ โปรดลองอีกครั้ง",
   "The records in this import batch changed. Review the updated counts before removing it.": "ระเบียนในชุดข้อมูลนำเข้านี้มีการเปลี่ยนแปลง โปรดตรวจสอบจำนวนที่อัปเดตก่อนลบ",
   "There are no records left to delete from this batch.": "ไม่มีระเบียนเหลือให้ลบจากชุดข้อมูลนี้แล้ว",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "บุคคลนี้มีที่อยู่ของตนเอง ซึ่งใช้แทนที่อยู่ไปรษณีย์ของครอบครัว ล้าง Address 1 เพื่อใช้ที่อยู่ของครอบครัว",
   "Database below the minimum": "ฐานข้อมูลต่ำกว่าขั้นต่ำ",
   "Database version": "เวอร์ชันฐานข้อมูล",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "ฐานข้อมูลของคุณ (%1$s %2$s) เก่ากว่าที่ ChurchCRM สามารถติดตั้งหรืออัปเกรดได้ โปรดย้ายไปยัง MySQL %3$s หรือใหม่กว่า หรือ MariaDB %4$s หรือใหม่กว่าเสียก่อน ChurchCRM ไม่ได้เปลี่ยนแปลงฐานข้อมูล",

@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Le lot d'importation n'a pas pu être supprimé. Veuillez réessayer.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Les enregistrements de ce lot d'importation ont changé. Vérifiez les nombres mis à jour avant de le supprimer.",
   "There are no records left to delete from this batch.": "Il ne reste aucun enregistrement à supprimer de ce lot.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Cette personne a sa propre adresse, qui est utilisée à la place de l'adresse postale de la famille. Effacez le champ Adresse 1 pour utiliser celle de la famille.",
   "Database below the minimum": "Base de données inférieure au minimum",
   "Database version": "Version de la base de données",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Votre base de données (%1$s %2$s) est plus ancienne que ce que ChurchCRM peut installer ou mettre à niveau. Migrez-la d'abord vers MySQL %3$s ou plus récent, ou MariaDB %4$s ou plus récent. ChurchCRM a laissé la base de données inchangée.",

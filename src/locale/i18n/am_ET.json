@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "የማስመጣት ባቹን ማስወገድ አልተቻለም። እንደገና ይሞክሩ።",
   "The records in this import batch changed. Review the updated counts before removing it.": "በዚህ የማስመጣት ባች ውስጥ ያሉ መዝገቦች ተቀይረዋል። ከማስወገድዎ በፊት የዘመኑትን ቁጥሮች ይገምግሙ።",
   "There are no records left to delete from this batch.": "ከዚህ ባች የሚሰረዙ መዝገቦች አልቀሩም።",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "ይህ ሰው የራሱ አድራሻ አለው፣ ይህም ከቤተሰቡ የፖስታ አድራሻ ይልቅ ይጠቀማል። የቤተሰቡን ለመጠቀም Address 1 ን ያጽዱ።",
   "Database below the minimum": "ዳታቤዝ ከዝቅተኛው በታች",
   "Database version": "የዳታቤዝ ሥሪት",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "ዳታቤዝዎ (%1$s %2$s) ChurchCRM ሊጭን ወይም ሊያሻሽል ከሚችለው ያረጀ ነው። በመጀመሪያ ወደ MySQL %3$s ወይም አዲስ፣ ወይም MariaDB %4$s ወይም አዲስ ያዘውሩት። ChurchCRM ዳታቤዙን ሳይቀይር ቀርቷል።",

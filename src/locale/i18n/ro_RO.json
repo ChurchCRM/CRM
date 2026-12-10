@@ -7479,7 +7479,6 @@
   "The import batch could not be removed. Try again.": "Lotul de import nu a putut fi eliminat. Încercați din nou.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Înregistrările din acest lot de import s-au schimbat. Revizuiți numărul actualizat înainte de a-l elimina.",
   "There are no records left to delete from this batch.": "Nu mai există înregistrări de șters din acest lot.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Această persoană are o adresă proprie, care este folosită în locul adresei poștale a familiei. Goliți câmpul Adresă 1 pentru a o folosi pe cea a familiei.",
   "Database below the minimum": "Baza de date sub minim",
   "Database version": "Versiunea bazei de date",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Baza dvs. de date (%1$s %2$s) este mai veche decât ceea ce ChurchCRM poate instala sau actualiza. Mutați-o mai întâi la MySQL %3$s sau mai nou, sau MariaDB %4$s sau mai nou. ChurchCRM a lăsat baza de date neschimbată.",

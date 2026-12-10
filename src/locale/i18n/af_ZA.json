@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Die invoerbondel kon nie verwyder word nie. Probeer weer.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Die rekords in hierdie invoerbondel het verander. Hersien die bygewerkte tellings voordat jy dit verwyder.",
   "There are no records left to delete from this batch.": "Daar is geen rekords meer oor om uit hierdie bondel te verwyder nie.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Hierdie persoon het sy eie adres, wat in plaas van die gesin se posadres gebruik word. Maak Adres 1 leeg om die gesin s'n te gebruik.",
   "Database below the minimum": "Databasis onder die minimum",
   "Database version": "Databasisweergawe",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Jou databasis (%1$s %2$s) is ouer as wat ChurchCRM kan installeer of opgradeer. Skuif dit eers na MySQL %3$s of nuwer, of MariaDB %4$s of nuwer. ChurchCRM het die databasis onveranderd gelaat.",

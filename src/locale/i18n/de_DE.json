@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Der Importstapel konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Die Datensätze in diesem Importstapel haben sich geändert. Prüfen Sie die aktualisierten Anzahlen, bevor Sie ihn entfernen.",
   "There are no records left to delete from this batch.": "Aus diesem Stapel sind keine Datensätze mehr zu löschen.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Diese Person hat eine eigene Adresse, die anstelle der Postanschrift der Familie verwendet wird. Leeren Sie Adresse 1, um die der Familie zu verwenden.",
   "Database below the minimum": "Datenbank unter dem Minimum",
   "Database version": "Datenbankversion",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Ihre Datenbank (%1$s %2$s) ist älter, als ChurchCRM installieren oder aktualisieren kann. Wechseln Sie zuerst zu MySQL %3$s oder neuer oder MariaDB %4$s oder neuer. ChurchCRM hat die Datenbank unverändert gelassen.",
