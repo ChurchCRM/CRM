@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:05+0000\n"
+"POT-Creation-Date: 2026-12-09 23:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -126,10 +126,22 @@ msgid "%1$s, who leads %2$s, added %3$s to the %4$s volunteer pool."
 msgstr ""
 
 #, php-format
+msgid "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import."
+msgstr ""
+
+#, php-format
 msgid "%1$s: %2$d deposit is still open. Close it so every gift is final before statements go out."
 msgid_plural "%1$s: %2$d deposits are still open. Close them so every gift is final before statements go out."
 msgstr[0] ""
 msgstr[1] ""
+
+#, php-format
+msgid "%1$s: %2$d more are in ChurchCRM than this import reported adding."
+msgstr ""
+
+#, php-format
+msgid "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import."
+msgstr ""
 
 #, php-format
 msgid "%1$s: %2$s removed"
@@ -1784,7 +1796,7 @@ msgstr ""
 msgid "Always granted"
 msgstr ""
 
-msgid "Ambiguous match. Row will be skipped."
+msgid "Ambiguous match in ChurchCRM. Row will be skipped."
 msgstr ""
 
 #. Context: countries
@@ -3366,6 +3378,9 @@ msgstr ""
 msgid "Check Again"
 msgstr ""
 
+msgid "Check Import"
+msgstr ""
+
 msgid "Check In"
 msgstr ""
 
@@ -3992,6 +4007,9 @@ msgid "Class List Export"
 msgstr ""
 
 msgid "Class must be one of p, f, or g"
+msgstr ""
+
+msgid "Class teacher rows, which are managed in Ministries"
 msgstr ""
 
 msgid "Classes"
@@ -6917,6 +6935,9 @@ msgstr ""
 msgid "Everything is correct"
 msgstr ""
 
+msgid "Everything this import added is in ChurchCRM."
+msgstr ""
+
 msgid "Everywhere"
 msgstr ""
 
@@ -6957,6 +6978,9 @@ msgid "Existing Memberships Skipped"
 msgstr ""
 
 msgid "Existing Options"
+msgstr ""
+
+msgid "Existing Records"
 msgstr ""
 
 msgid "Existing pledges keep their recorded totals. Choose amount per installment only when entering each scheduled gift."
@@ -8448,6 +8472,9 @@ msgstr ""
 msgid "Gift Designation"
 msgstr ""
 
+msgid "Gifts already in ChurchCRM or repeated in the file"
+msgstr ""
+
 msgid "Gifts and pledges credited to a person. Gifts to a family as a whole are in the family pledge reports."
 msgstr ""
 
@@ -8467,6 +8494,9 @@ msgid "Gifts recorded as yours."
 msgstr ""
 
 msgid "Gifts recorded for your household, with who gave each."
+msgstr ""
+
+msgid "Gifts with no matching family"
 msgstr ""
 
 msgid "Girls"
@@ -8812,6 +8842,9 @@ msgid "Group management access"
 msgstr ""
 
 msgid "Group membership lists and Sunday School class reports"
+msgstr ""
+
+msgid "Group memberships already in ChurchCRM"
 msgstr ""
 
 msgid "Group not found"
@@ -9391,6 +9424,9 @@ msgstr ""
 msgid "Images Root"
 msgstr ""
 
+msgid "Import Added"
+msgstr ""
+
 msgid "Import Another File"
 msgstr ""
 
@@ -9473,6 +9509,9 @@ msgid "Importing demo data..."
 msgstr ""
 
 msgid "In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views."
+msgstr ""
+
+msgid "In ChurchCRM Now"
 msgstr ""
 
 msgid "In Directory"
@@ -11747,6 +11786,12 @@ msgstr ""
 msgid "Name Format"
 msgstr ""
 
+msgid "Name already in ChurchCRM. A new person will be added."
+msgstr ""
+
+msgid "Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person."
+msgstr ""
+
 msgid "Name cannot be empty"
 msgstr ""
 
@@ -11758,6 +11803,12 @@ msgid "Name changes require saving. Reorder and delete actions in the action men
 msgstr ""
 
 msgid "Name printed under the closing of letters and emails"
+msgstr ""
+
+msgid "Name repeated in the file. Row will be skipped."
+msgstr ""
+
+msgid "Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs."
 msgstr ""
 
 msgid "Name this position on the page where members look for something to help with."
@@ -13303,6 +13354,9 @@ msgstr ""
 msgid "Open the occurrence"
 msgstr ""
 
+msgid "Open these families and compare them with your old system."
+msgstr ""
+
 msgid "Open this team"
 msgstr ""
 
@@ -13752,6 +13806,9 @@ msgstr ""
 msgid "Payment Schedule"
 msgstr ""
 
+msgid "Payment Total"
+msgstr ""
+
 msgid "Payment dates reflect gift-received dates, including documented mailed-check postmark treatment."
 msgstr ""
 
@@ -13801,6 +13858,9 @@ msgid "People Verify Dashboard"
 msgstr ""
 
 msgid "People Without Emails"
+msgstr ""
+
+msgid "People already in ChurchCRM, updated from the file"
 msgstr ""
 
 msgid "People and families in the church directory."
@@ -14337,6 +14397,9 @@ msgstr ""
 msgid "Pledge Summary By Family"
 msgstr ""
 
+msgid "Pledge Total"
+msgstr ""
+
 #, php-format
 msgid "Pledge again for %s"
 msgstr ""
@@ -14531,6 +14594,12 @@ msgid "Positions still short"
 msgstr ""
 
 msgid "Possible Causes"
+msgstr ""
+
+msgid "Possible duplicates you kept as separate people"
+msgstr ""
+
+msgid "Possible duplicates you matched to an existing person"
 msgstr ""
 
 msgid "Pre-flight"
@@ -15546,9 +15615,6 @@ msgstr ""
 msgid "Review & Delete"
 msgstr ""
 
-msgid "Review Batch"
-msgstr ""
-
 msgid "Review Family Information"
 msgstr ""
 
@@ -15671,10 +15737,29 @@ msgstr ""
 msgid "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d."
 msgstr ""
 
+msgid "Rows Not Imported"
+msgstr ""
+
+msgid "Rows for a person already in ChurchCRM or earlier in the file"
+msgstr ""
+
+msgid "Rows for a person who was removed or is deceased"
+msgstr ""
+
+#, php-format
+msgid "Rows in the file: %d"
+msgstr ""
+
 msgid "Rows per page"
 msgstr ""
 
 msgid "Rows shown per page in every table and dashboard card. Takes effect on next page load."
+msgstr ""
+
+msgid "Rows that matched more than one person in ChurchCRM"
+msgstr ""
+
+msgid "Rows that matched no person in ChurchCRM"
 msgstr ""
 
 msgid "Rows to skip because no person was matched: {{rows}}"
@@ -15684,6 +15769,15 @@ msgid "Rows with Unmatched People"
 msgstr ""
 
 msgid "Rows with Unresolved Groups"
+msgstr ""
+
+msgid "Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV."
+msgstr ""
+
+msgid "Rows with no first or last name"
+msgstr ""
+
+msgid "Rows with no group to add the person to"
 msgstr ""
 
 msgid "Rows with unresolved groups: {{rows}}"
@@ -17181,6 +17275,9 @@ msgstr ""
 msgid "Some payments could not be deleted"
 msgstr ""
 
+msgid "Some records changed after the import"
+msgstr ""
+
 msgid "Some settings could not be reset"
 msgstr ""
 
@@ -17286,6 +17383,9 @@ msgid "Special option"
 msgstr ""
 
 msgid "Specify the amount basis when editing a recurring pledge."
+msgstr ""
+
+msgid "Spot-Check a Few Families"
 msgstr ""
 
 #. Context: list_lst
@@ -19111,9 +19211,6 @@ msgstr ""
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund. Select any you intend to import and update the preview."
 msgstr ""
 
-msgid "These records will be permanently deleted."
-msgstr ""
-
 msgid "These scheduled positions still need someone."
 msgstr ""
 
@@ -19783,7 +19880,7 @@ msgstr ""
 msgid "To fix"
 msgstr ""
 
-msgid "To import ambiguous rows, add unique External Person IDs to the CSV and upload it again."
+msgid "To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows."
 msgstr ""
 
 msgid "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files."
