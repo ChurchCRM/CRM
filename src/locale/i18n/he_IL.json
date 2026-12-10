@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "לא ניתן היה להסיר את אצוות הייבוא. נסו שוב.",
   "The records in this import batch changed. Review the updated counts before removing it.": "הרשומות באצוות ייבוא זו השתנו. סקרו את הספירות המעודכנות לפני הסרתה.",
   "There are no records left to delete from this batch.": "לא נותרו רשומות למחיקה מאצווה זו.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "לאדם זה יש כתובת משלו, והיא משמשת במקום כתובת הדואר של המשפחה. נקו את כתובת 1 כדי להשתמש בכתובת המשפחה.",
   "Database below the minimum": "מסד הנתונים מתחת למינימום",
   "Database version": "גרסת מסד הנתונים",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "מסד הנתונים שלכם (%1$s %2$s) ישן יותר ממה ש-ChurchCRM יכול להתקין או לשדרג. העבירו אותו תחילה ל-MySQL %3$s או חדש יותר, או ל-MariaDB %4$s או חדש יותר. ChurchCRM השאיר את מסד הנתונים ללא שינוי.",

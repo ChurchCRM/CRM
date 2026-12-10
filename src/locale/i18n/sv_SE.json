@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Importbatchen kunde inte tas bort. Försök igen.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Posterna i denna importbatch har ändrats. Granska de uppdaterade antalen innan du tar bort den.",
   "There are no records left to delete from this batch.": "Det finns inga poster kvar att radera från denna batch.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Den här personen har en egen adress, som används i stället för familjens postadress. Rensa Adress 1 för att använda familjens.",
   "Database below the minimum": "Databasen är under minimikravet",
   "Database version": "Databasversion",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Din databas (%1$s %2$s) är äldre än vad ChurchCRM kan installera eller uppgradera. Flytta den först till MySQL %3$s eller nyare, eller MariaDB %4$s eller nyare. ChurchCRM lämnade databasen oförändrad.",

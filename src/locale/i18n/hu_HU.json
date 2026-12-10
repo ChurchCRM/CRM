@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Az importálási köteget nem sikerült eltávolítani. Próbálja újra.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Az importálási köteg rekordjai megváltoztak. Eltávolítás előtt tekintse át a frissített darabszámokat.",
   "There are no records left to delete from this batch.": "Nincs több törölhető rekord ebből a kötegből.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ennek a személynek saját címe van, amelyet a család levelezési címe helyett használunk. A család címének használatához törölje a Cím 1 mezőt.",
   "Database below the minimum": "Az adatbázis a minimum alatt van",
   "Database version": "Adatbázis-verzió",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Az Ön adatbázisa (%1$s %2$s) régebbi, mint amit a ChurchCRM telepíteni vagy frissíteni tud. Először állítsa át MySQL %3$s vagy újabb, illetve MariaDB %4$s vagy újabb verzióra. A ChurchCRM változatlanul hagyta az adatbázist.",

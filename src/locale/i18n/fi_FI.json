@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Tuontierää ei voitu poistaa. Yritä uudelleen.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Tämän tuontierän tietueet ovat muuttuneet. Tarkista päivitetyt määrät ennen sen poistamista.",
   "There are no records left to delete from this batch.": "Tästä erästä ei ole enää poistettavia tietueita.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Tällä henkilöllä on oma osoite, jota käytetään perheen postiosoitteen sijaan. Tyhjennä Osoite 1 käyttääksesi perheen osoitetta.",
   "Database below the minimum": "Tietokanta alle minimin",
   "Database version": "Tietokannan versio",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Tietokantasi (%1$s %2$s) on vanhempi kuin mitä ChurchCRM voi asentaa tai päivittää. Siirrä se ensin MySQL %3$s:een tai uudempaan tai MariaDB %4$s:een tai uudempaan. ChurchCRM jätti tietokannan muuttumattomaksi.",

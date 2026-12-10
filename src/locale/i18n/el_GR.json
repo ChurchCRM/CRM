@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "Δεν ήταν δυνατή η αφαίρεση της παρτίδας εισαγωγής. Δοκιμάστε ξανά.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Οι εγγραφές σε αυτήν την παρτίδα εισαγωγής άλλαξαν. Ελέγξτε τους ενημερωμένους αριθμούς πριν την αφαιρέσετε.",
   "There are no records left to delete from this batch.": "Δεν έχουν απομείνει εγγραφές για διαγραφή από αυτήν την παρτίδα.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Αυτό το πρόσωπο έχει τη δική του διεύθυνση, η οποία χρησιμοποιείται αντί για την ταχυδρομική διεύθυνση της οικογένειας. Εκκαθαρίστε το Διεύθυνση 1 για να χρησιμοποιήσετε αυτήν της οικογένειας.",
   "Database below the minimum": "Η βάση δεδομένων είναι κάτω από το ελάχιστο",
   "Database version": "Έκδοση βάσης δεδομένων",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Η βάση δεδομένων σας (%1$s %2$s) είναι παλαιότερη από αυτή που μπορεί να εγκαταστήσει ή να αναβαθμίσει το ChurchCRM. Μεταφέρετέ την πρώτα σε MySQL %3$s ή νεότερη, ή MariaDB %4$s ή νεότερη. Το ChurchCRM άφησε τη βάση δεδομένων αμετάβλητη.",
