@@ -531,6 +531,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
                 ->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
         }
 
+        $clearingFamilyMemberAddress = $personAlreadyExist && $iFamily > 0 && trim((string) $sAddress1) === '';
+        if ($clearingFamilyMemberAddress) {
+            $sAddress1 = '';
+            $sAddress2 = '';
+            $sCity = '';
+            $sState = '';
+            $sZip = '';
+            $sCountry = '';
+        }
+
         $person
             ->setTitle($sTitle)
             ->setFirstName($sFirstName)
@@ -541,9 +551,9 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setAddress1($sAddress1)
             ->setAddress2($sAddress2)
             ->setCity($sCity)
-            ->setState(States::keepStoredIfSame($sCountry, $person->getState(), $sState))
+            ->setState($clearingFamilyMemberAddress ? '' : States::keepStoredIfSame($sCountry, $person->getState(), $sState))
             ->setZip($sZip)
-            ->setCountry(Countries::keepStoredIfSame($person->getCountry(), $sCountry))
+            ->setCountry($clearingFamilyMemberAddress ? '' : Countries::keepStoredIfSame($person->getCountry(), $sCountry))
             ->setHomePhone($sHomePhone)
             ->setWorkPhone($sWorkPhone)
             ->setCellPhone($sCellPhone)
@@ -1066,7 +1076,7 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
             <div class="card-body">
                 <?php if ($bOwnAddressInFamily) { ?>
-                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.") ?></p>
+                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.") ?></p>
                 <?php } ?>
                 <div class="row">
                     <div class="mb-3 col-12 col-md-6">
