@@ -23,6 +23,7 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
@@ -599,6 +600,14 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            // Family row first, then the person row: the same order a family merge locks.
+            $destinationFamilyId = (int) $iFamily;
+            if ($destinationFamilyId > 0) {
+                PersonDeletionService::lockFamily($destinationFamilyId, $connection);
+                if (!FamilyQuery::create()->filterById($destinationFamilyId)->exists($connection)) {
+                    throw new InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                }
+            }
             $sOldEmail = $personAlreadyExist
                 ? (string) PersonQuery::create()->filterById($iPersonID)->lockForUpdate()->select(['Email'])->findOne($connection)
                 : null;
@@ -606,6 +615,10 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             $person->reload(false, $connection);
             $emailPolicy->recordChange($person, $sOldEmail, EmailChangeChannel::STAFF, AuthenticationManager::getCurrentUser());
             $connection->commit();
+        } catch (InvalidArgumentException $e) {
+            $connection->rollBack();
+            FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
+            RedirectUtils::redirect($iPersonID > 0 ? 'PersonEditor.php?PersonID=' . $iPersonID : 'PersonEditor.php');
         } catch (Throwable $e) {
             $connection->rollBack();
 
