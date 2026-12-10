@@ -12,6 +12,9 @@ import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
 
+// Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
+let calendarPrintSourceState;
+
 window.moveEventModal = {
   getOptions: (confirmLabel) => ({
     tone: "primary",
@@ -652,7 +655,8 @@ function initializeCalendar() {
   })();
 
   const grid = document.getElementById("calendar");
-  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs);
+  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs, true);
+  calendarPrintSourceState = printSettings;
   window.CRM.fullcalendar = new Calendar(grid, {
     ...printSettings.callbacks,
     plugins: [formaTheme],
@@ -767,6 +771,14 @@ function GetCalendarURL(calendarType, calendarID) {
  */
 function GetCalendarSourceId(calendarType, calendarID) {
   return `${calendarType}-${calendarID}`;
+}
+
+function calendarFeedRange(response) {
+  if (!response?.url) return undefined;
+  const url = new URL(response.url, window.location.href);
+  const start = Date.parse(url.searchParams.get("start") || "");
+  const end = Date.parse(url.searchParams.get("end") || "");
+  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : undefined;
 }
 
 /**
@@ -987,6 +999,8 @@ function pinnedEventContent(info) {
 function clearAllEventSources() {
   const sources = window.CRM.fullcalendar.getEventSources();
   for (let i = sources.length - 1; i >= 0; i--) {
+    // Rebuilding the source list must not leave failures from feeds that are no longer selected.
+    calendarPrintSourceState?.sourceRemoved(sources[i].id);
     sources[i].remove();
   }
 }
@@ -1001,6 +1015,9 @@ function addCalendarEventSource(calendarType, calendarID) {
     window.CRM.fullcalendar.addEventSource({
       id: sourceId,
       url: GetCalendarURL(calendarType, calendarID),
+      // A narrower success cannot clear a failure for the wider print range.
+      success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
+      failure: (error) => calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response)),
     });
   }
 }
@@ -1014,6 +1031,7 @@ function removeCalendarEventSource(calendarType, calendarID) {
   if (existing) {
     existing.remove();
   }
+  calendarPrintSourceState?.sourceRemoved(sourceId);
 }
 
 function registerCalendarSelectionEvents() {

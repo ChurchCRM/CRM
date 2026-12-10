@@ -7,9 +7,17 @@
  * escapes it; the person view must print the same text, so markup characters
  * in the address appear as characters and never become elements.
  *
- * `/people/cart/to-family` stores Address1 exactly as typed (no strip_tags).
+ * Seeding note: this spec types the markup address into the cart-to-family
+ * form. Since #12574 that path strips markup on save
+ * (FamilyService::createFamilyFromCartInput uses InputUtils::sanitizeText,
+ * like every other family writer), so the address is stored as plain text
+ * ("1 Main St & Co") and the person view must show exactly that text with no
+ * <b> element. The person view's own escaping still guards addresses stored
+ * by writers that do not strip tags (CSV import, portal self-service,
+ * legacy data).
  */
 const MARKUP_ADDRESS = "1 <b>Main</b> St & Co";
+const STRIPPED_ADDRESS = "1 Main St & Co";
 const PLAIN_ADDRESS = "2 Plain Street";
 const LAST_NAME = "Cr12785AddrEsc";
 
@@ -85,10 +93,10 @@ describe("Person view — mailing address escaping (#12785)", () => {
         cy.freshAdminFormLogin();
     });
 
-    it("shows markup characters in the family address as text", () => {
+    it("does not render markup typed into the family address as elements", () => {
         cy.visit(`/people/view/${people.markup}`);
         cy.get("#person-address-card a.fs-3")
-            .should("contain.text", MARKUP_ADDRESS)
+            .should("contain.text", STRIPPED_ADDRESS)
             .find("b")
             .should("not.exist");
     });
