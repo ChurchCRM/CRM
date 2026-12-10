@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAudit;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -97,7 +98,66 @@ class FinanceAuditService
             ->orderById(Criteria::ASC)
             ->find();
 
-        $actorIds = array_unique(array_map(static fn (FinanceAudit $e): int => (int) $e->getActorPerId(), iterator_to_array($entries)));
+        return $this->toHistory(iterator_to_array($entries));
+    }
+
+    /**
+     * Payment groups removed with a deposit that no longer exists, newest deletion first,
+     * one item per deleted deposit.
+     *
+     * @return array<int, array{depositId: int, date: string, actor: array{id: int, name: string}, payments: array<int, array{groupKey: string, rows: array<int, array<string, mixed>>}>}>
+     */
+    public function paymentsRemovedWithDeletedDeposits(?int $depositId = null): array
+    {
+        $entries = FinanceAuditQuery::create()
+            ->filterByEntityType(self::ENTITY_PLEDGE_GROUP)
+            ->filterByAction('payment.delete')
+            ->orderByDate(Criteria::DESC)
+            ->orderById(Criteria::DESC)
+            ->find();
+
+        $byDeposit = [];
+        foreach ($entries as $entry) {
+            $rows = json_decode((string) $entry->getBefore(), true) ?: [];
+            $entryDepositId = (int) ($rows[0]['depositId'] ?? 0);
+            if ($entryDepositId > 0 && ($depositId === null || $entryDepositId === $depositId)) {
+                $byDeposit[$entryDepositId][] = $entry;
+            }
+        }
+        if ($byDeposit === []) {
+            return [];
+        }
+
+        foreach (DepositQuery::create()->filterById(array_keys($byDeposit), Criteria::IN)->find() as $deposit) {
+            unset($byDeposit[(int) $deposit->getId()]);
+        }
+
+        $removed = [];
+        foreach ($byDeposit as $removedDepositId => $depositEntries) {
+            $history = $this->toHistory($depositEntries);
+            $removed[] = [
+                'depositId' => $removedDepositId,
+                'date'      => $history[0]['date'],
+                'actor'     => $history[0]['actor'],
+                'payments'  => array_map(
+                    static fn (FinanceAudit $entry, array $item): array => ['groupKey' => $entry->getEntityId(), 'rows' => $item['before']],
+                    $depositEntries,
+                    $history
+                ),
+            ];
+        }
+
+        return $removed;
+    }
+
+    /**
+     * @param FinanceAudit[] $entries
+     *
+     * @return array<int, array{date: string, actor: array{id: int, name: string}, action: string, before: mixed, after: mixed}>
+     */
+    private function toHistory(array $entries): array
+    {
+        $actorIds = array_unique(array_map(static fn (FinanceAudit $e): int => (int) $e->getActorPerId(), $entries));
         $names = [];
         foreach (PersonQuery::create()->filterById($actorIds, Criteria::IN)->find() as $person) {
             $names[(int) $person->getId()] = $person->getFullName();
