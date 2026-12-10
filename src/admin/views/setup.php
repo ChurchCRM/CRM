@@ -17,7 +17,7 @@ $steps = [
         'buttons' => [[gettext('Localization & Formats'), '/admin/system/localization']]],
     ['id' => 'stepImportFields', 'title' => gettext('Get ready to import'),
         'why' => gettext('Bringing a spreadsheet? If it has extra columns, like a background check date, add a matching field first so that info comes along. No spreadsheet? Skip this.'),
-        'buttons' => [[gettext('Person Custom Fields'), '/admin/people/custom-fields'], [gettext('Family Custom Fields'), '/FamilyCustomFieldsEditor.php'], [gettext('Properties'), '/people/properties/p']]],
+        'buttons' => [[gettext('Person Custom Fields'), '/admin/people/custom-fields'], [gettext('Family Custom Fields'), '/admin/people/family-custom-fields'], [gettext('Properties'), '/people/properties/p']]],
     ['id' => 'setupChoiceImport', 'done' => $hasExistingData, 'title' => gettext('Add your people'),
         'why' => gettext('Import your member list from a spreadsheet or another system, or add families by hand.'),
         'buttons' => [[gettext('Import Data'), '/admin/import'], [gettext('Add New Family'), '/FamilyEditor.php']]],
