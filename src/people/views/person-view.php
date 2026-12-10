@@ -492,7 +492,7 @@ if ($person->isMale()) {
                                         if (!empty($pro_Prompt)) {
                                             $attributes .= " data-pro_Prompt=\"" . InputUtils::escapeAttribute($pro_Prompt) . "\"";
                                         }
-                                        echo "<option {$attributes}>" . InputUtils::escapeHTML($prop->getProName()) . "</option>";
+                                        echo "<option {$attributes}>" . InputUtils::escapeHTML(gettext($prop->getProName())) . "</option>";
                                     } ?>
                                 </select>
                     </div>
@@ -602,7 +602,7 @@ if ($person->isMale()) {
                             $value    = $rp->getPropertyValue(); ?>
                             <div class="list-group-item px-0 d-flex align-items-center">
                                 <div class="me-auto">
-                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
+                                    <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -611,7 +611,7 @@ if ($person->isMale()) {
                                     <?php } ?>
                                 </div>
                                 <?php if ($bOkToEdit && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>

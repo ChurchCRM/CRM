@@ -934,7 +934,7 @@ class Person extends BasePerson implements PhotoInterface
 
         $PropertiesList = [];
         foreach ($personProperties as $element) {
-            $PropertiesList[] = $element->getProName();
+            $PropertiesList[] = gettext($element->getProName());
         }
 
         return $PropertiesList;

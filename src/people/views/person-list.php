@@ -65,7 +65,7 @@ foreach ($ListItem as $element) {
 $ListItem = PropertyQuery::create()->filterByProClass("p")->find();
 $PropertyList = [];
 foreach ($ListItem as $element) {
-    $PropertyList[] = $element->getProName();
+    $PropertyList[] = gettext($element->getProName());
 }
 
 // The route already narrowed $members to the property given by id; this URL drops that filter.
