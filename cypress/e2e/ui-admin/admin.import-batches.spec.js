@@ -1,3 +1,5 @@
+import { absoluteUrl, stripBasePath } from "../../support/urls";
+
 describe("Admin import batches", () => {
     const batchPage = "/admin/import/batches";
     const pack = "src/admin/demo/import-pack";
@@ -107,7 +109,8 @@ describe("Admin import batches", () => {
             });
         });
         cy.get("#importBatchFamilies a").should("have.length", 5).first().invoke("attr", "href").then((href) => {
-            cy.request(href).its("status").should("eq", 200);
+            // getViewURI() already includes the install path. cy.request would resolve that against baseUrl and double it.
+            cy.request(absoluteUrl(stripBasePath(href))).its("status").should("eq", 200);
         });
 
         importFinance("giving-detail.csv", "Payment");
