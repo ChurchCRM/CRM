@@ -268,3 +268,78 @@ describe("API recipient lists carry person ids for the composer", () => {
         cy.makePrivateAdminAPICall("DELETE", "/api/cart/", {});
     });
 });
+
+describe("inactive and do-not-email exclusions in both branches", () => {
+    const tag = `crm-12773-${Date.now()}`;
+    const registered = [];
+    let savedSelfReg;
+    let deactivatedPersonId;
+    let activeInDeactivatedFamilyId;
+    let deactivatedFamilyId;
+    let dneFamilyId;
+
+    const register = (name, people) =>
+        cy
+            .request({
+                method: "POST",
+                url: "/api/public/register/family",
+                body: { Name: name, Address1: "1 Test St", City: "Testville", State: "TS", Country: "US", Zip: "00000", people },
+            })
+            .then((resp) => {
+                registered.push(resp.body.Id);
+                return resp.body;
+            });
+
+    before(() => {
+        cy.getSystemConfig("bEnableSelfRegistration").then((value) => {
+            savedSelfReg = value;
+        });
+        cy.makePrivateAdminAPICall("POST", "admin/api/system/config/bEnableSelfRegistration", { value: "1" });
+        register("DeacPersonFam", [
+            { firstName: "Deac", lastName: "Person", gender: 1, role: 1, email: `deac.${tag}@example.com` },
+        ]).then((family) => {
+            deactivatedPersonId = family.People[0].Id;
+            cy.makePrivateAdminAPICall("POST", `/api/person/${deactivatedPersonId}/activate/false`, null, 200);
+        });
+        register("DeacFam", [
+            { firstName: "InFam", lastName: "Member", gender: 2, role: 1, email: `infam.${tag}@example.com` },
+        ]).then((family) => {
+            deactivatedFamilyId = family.Id;
+            activeInDeactivatedFamilyId = family.People[0].Id;
+            cy.makePrivateAdminAPICall("POST", `/api/family/${deactivatedFamilyId}/activate/false`, null, 200);
+        });
+        register("DneFam", [
+            { firstName: "Dne", lastName: "Head", gender: 1, role: 1, email: `dne.${tag}@example.com` },
+        ]).then((family) => {
+            dneFamilyId = family.Id;
+            const headId = family.People[0].Id;
+            cy.makePrivateAdminAPICall("POST", `/api/people/properties/person/${headId}/31`, { value: "" }, 200);
+        });
+    });
+
+    after(() => {
+        cy.cleanupFamilies(registered);
+        cy.restoreSystemConfig("bEnableSelfRegistration", savedSelfReg);
+    });
+
+    it("skips deactivated people, active people in deactivated families, and do-not-email family recipients while queuing ordinary ones", () => {
+        send({
+            personIds: [deactivatedPersonId, activeInDeactivatedFamilyId, 2],
+            familyIds: [deactivatedFamilyId, dneFamilyId, 2],
+            subject: `Exclusions ${tag}`,
+            body: "Hello",
+        }).then((resp) => {
+            const result = resp.body;
+            expect(result.counts).to.deep.include({ queued: 2, skipped: 4 });
+            expect(result.queued.map((r) => r.personId ?? `family-${r.familyId}`)).to.deep.equal([2, "family-2"]);
+
+            const skipped = Object.fromEntries(
+                result.skipped.map((r) => [r.personId ?? `family-${r.familyId}`, r]),
+            );
+            expect(skipped[deactivatedPersonId]).to.include({ reason: "inactive" });
+            expect(skipped[activeInDeactivatedFamilyId]).to.include({ reason: "inactive" });
+            expect(skipped[`family-${deactivatedFamilyId}`]).to.include({ reason: "inactive" });
+            expect(skipped[`family-${dneFamilyId}`]).to.include({ reason: "do-not-email" });
+        });
+    });
+});
