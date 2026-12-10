@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "దిగుమతి బ్యాచ్‌ను తీసివేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.",
   "The records in this import batch changed. Review the updated counts before removing it.": "ఈ దిగుమతి బ్యాచ్‌లోని రికార్డ్‌లు మారాయి. తీసివేయడానికి ముందు నవీకరించిన గణనలను సమీక్షించండి.",
   "There are no records left to delete from this batch.": "ఈ బ్యాచ్ నుండి తొలగించడానికి ఇక రికార్డ్‌లు ఏవీ మిగిలి లేవు.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "ఈ వ్యక్తికి స్వంత చిరునామా ఉంది, అది కుటుంబం యొక్క మెయిలింగ్ చిరునామాకు బదులుగా ఉపయోగించబడుతుంది. కుటుంబం చిరునామాను ఉపయోగించడానికి చిరునామా 1ని క్లియర్ చేయండి.",
   "Database below the minimum": "డేటాబేస్ కనిష్ట స్థాయి కంటే తక్కువగా ఉంది",
   "Database version": "డేటాబేస్ వెర్షన్",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "మీ డేటాబేస్ (%1$s %2$s) ChurchCRM ఇన్‌స్టాల్ చేయగల లేదా అప్‌గ్రేడ్ చేయగల దానికంటే పాతది. ముందుగా దాన్ని MySQL %3$s లేదా కొత్తదానికి, లేదా MariaDB %4$s లేదా కొత్తదానికి తరలించండి. ChurchCRM డేటాబేస్‌ను మార్చకుండా వదిలివేసింది.",

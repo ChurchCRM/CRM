@@ -7409,7 +7409,6 @@
   "The import batch could not be removed. Try again.": "インポートバッチを削除できませんでした。もう一度お試しください。",
   "The records in this import batch changed. Review the updated counts before removing it.": "このインポートバッチのレコードが変更されました。削除する前に、更新された件数を確認してください。",
   "There are no records left to delete from this batch.": "このバッチから削除できるレコードはもう残っていません。",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "この人には独自の住所があり、家族の郵送先住所の代わりに使用されます。家族の住所を使用するには「住所1」をクリアしてください。",
   "Database below the minimum": "データベースが最小要件未満です",
   "Database version": "データベースのバージョン",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "お使いのデータベース (%1$s %2$s) は、ChurchCRM がインストールまたはアップグレードできるバージョンより古いです。まず MySQL %3$s 以降、または MariaDB %4$s 以降に移行してください。ChurchCRM はデータベースを変更していません。",

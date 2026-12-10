@@ -7409,7 +7409,6 @@
   "The import batch could not be removed. Try again.": "Batch impor tidak dapat dihapus. Coba lagi.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Catatan dalam batch impor ini telah berubah. Tinjau jumlah yang diperbarui sebelum menghapusnya.",
   "There are no records left to delete from this batch.": "Tidak ada catatan yang tersisa untuk dihapus dari batch ini.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Orang ini memiliki alamat sendiri, yang digunakan sebagai pengganti alamat surat keluarga. Kosongkan Address 1 untuk menggunakan alamat keluarga.",
   "Database below the minimum": "Basis data di bawah minimum",
   "Database version": "Versi basis data",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Basis data Anda (%1$s %2$s) lebih lama dari yang dapat dipasang atau ditingkatkan oleh ChurchCRM. Pindahkan dulu ke MySQL %3$s atau yang lebih baru, atau MariaDB %4$s atau yang lebih baru. ChurchCRM membiarkan basis data tidak berubah.",

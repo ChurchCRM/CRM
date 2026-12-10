@@ -7444,7 +7444,6 @@
   "The import batch could not be removed. Try again.": "ഇറക്കുമതി ബാച്ച് നീക്കം ചെയ്യാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
   "The records in this import batch changed. Review the updated counts before removing it.": "ഈ ഇറക്കുമതി ബാച്ചിലെ റെക്കോർഡുകൾ മാറിയിരിക്കുന്നു. നീക്കം ചെയ്യുന്നതിന് മുമ്പ് പുതുക്കിയ എണ്ണങ്ങൾ അവലോകനം ചെയ്യുക.",
   "There are no records left to delete from this batch.": "ഈ ബാച്ചിൽ നിന്ന് ഇല്ലാതാക്കാൻ ഇനി റെക്കോർഡുകളൊന്നും ബാക്കിയില്ല.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "ഈ വ്യക്തിക്ക് സ്വന്തമായി ഒരു വിലാസമുണ്ട്, അത് കുടുംബത്തിന്റെ തപാൽ വിലാസത്തിന് പകരം ഉപയോഗിക്കുന്നു. കുടുംബത്തിന്റേത് ഉപയോഗിക്കാൻ വിലാസം 1 മായ്‌ക്കുക.",
   "Database below the minimum": "ഡാറ്റാബേസ് മിനിമത്തിന് താഴെയാണ്",
   "Database version": "ഡാറ്റാബേസ് പതിപ്പ്",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "നിങ്ങളുടെ ഡാറ്റാബേസ് (%1$s %2$s) ChurchCRM-ന് ഇൻസ്റ്റാൾ ചെയ്യാനോ അപ്‌ഗ്രേഡ് ചെയ്യാനോ കഴിയുന്നതിനേക്കാൾ പഴയതാണ്. ആദ്യം അത് MySQL %3$s അല്ലെങ്കിൽ പുതിയതിലേക്ക്, അല്ലെങ്കിൽ MariaDB %4$s അല്ലെങ്കിൽ പുതിയതിലേക്ക് മാറ്റുക. ChurchCRM ഡാറ്റാബേസ് മാറ്റമില്ലാതെ വിട്ടു.",

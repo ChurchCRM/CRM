@@ -7514,7 +7514,6 @@
   "The import batch could not be removed. Try again.": "Не удалось удалить пакет импорта. Попробуйте ещё раз.",
   "The records in this import batch changed. Review the updated counts before removing it.": "Записи в этом пакете импорта изменились. Перед удалением проверьте обновлённые количества.",
   "There are no records left to delete from this batch.": "В этом пакете больше нет записей для удаления.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "У этого человека есть собственный адрес, который используется вместо почтового адреса семьи. Очистите поле «Адрес 1», чтобы использовать адрес семьи.",
   "Database below the minimum": "База данных ниже минимума",
   "Database version": "Версия базы данных",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Ваша база данных (%1$s %2$s) старше той, которую ChurchCRM может установить или обновить. Сначала перенесите её на MySQL %3$s или новее либо MariaDB %4$s или новее. ChurchCRM оставил базу данных без изменений.",

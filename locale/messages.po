@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 01:12+0000\n"
+"POT-Creation-Date: 2026-12-10 14:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1232,6 +1232,9 @@ msgid "Add Note"
 msgstr ""
 
 msgid "Add Payment"
+msgstr ""
+
+msgid "Add Place"
 msgstr ""
 
 msgid "Add Pledge"
@@ -2541,6 +2544,9 @@ msgstr ""
 msgid "Back to Person"
 msgstr ""
 
+msgid "Back to Places"
+msgstr ""
+
 msgid "Back to Pledge Dashboard"
 msgstr ""
 
@@ -2902,6 +2908,9 @@ msgid "Brunei"
 msgstr ""
 
 msgid "Bug Fix"
+msgstr ""
+
+msgid "Buildings and addresses your church uses, most used first"
 msgstr ""
 
 #. Context: countries
@@ -3987,6 +3996,9 @@ msgid "Church name, address, or contact details"
 msgstr ""
 
 msgid "Church tax ID (EIN) printed on contribution statements"
+msgstr ""
+
+msgid "Church time zone"
 msgstr ""
 
 msgid "Church website"
@@ -5390,6 +5402,9 @@ msgstr ""
 msgid "Delete Photo"
 msgstr ""
 
+msgid "Delete Place"
+msgstr ""
+
 msgid "Delete Preset"
 msgstr ""
 
@@ -5711,6 +5726,7 @@ msgstr ""
 msgid "Disable sign-in"
 msgstr ""
 
+#. Context: person_property
 msgid "Disabled"
 msgstr ""
 
@@ -5759,6 +5775,10 @@ msgstr ""
 
 #. Context: countries
 msgid "Djibouti"
+msgstr ""
+
+#. Context: person_property
+msgid "Do Not Email"
 msgstr ""
 
 msgid "Do Not Email Property"
@@ -6047,6 +6067,9 @@ msgid "Edit Payment"
 msgstr ""
 
 msgid "Edit Person"
+msgstr ""
+
+msgid "Edit Place"
 msgstr ""
 
 msgid "Edit Pledge"
@@ -9149,6 +9172,9 @@ msgstr ""
 msgid "Here is your code to sign in to the Member Portal. Type it on the sign-in page, in the browser where you asked for it. Or press the button to sign in on this device."
 msgstr ""
 
+msgid "Hidden from members"
+msgstr ""
+
 msgid "Hide"
 msgstr ""
 
@@ -9684,6 +9710,9 @@ msgid "Inactive Groups"
 msgstr ""
 
 msgid "Inactive families are left out. Payments do not count as pledges."
+msgstr ""
+
+msgid "Inactive places are left out of place pickers. Records that already use them keep them."
 msgstr ""
 
 msgid "Inactive status can only be toggled for the classifications list"
@@ -11453,6 +11482,9 @@ msgstr ""
 msgid "Members see the Calendar page while at least one calendar is switched on."
 msgstr ""
 
+msgid "Members see the street address only when this is on. Staff who can edit this place always see it."
+msgstr ""
+
 #, php-format
 msgid "Members type at least %d letters of a name and see up to %d matches. The full list is never shown."
 msgstr ""
@@ -12615,6 +12647,9 @@ msgid "No photo has been uploaded for this person."
 msgstr ""
 
 msgid "No photo was sent."
+msgstr ""
+
+msgid "No places yet. Add the buildings and addresses your church uses."
 msgstr ""
 
 msgid "No pledge"
@@ -17253,6 +17288,9 @@ msgstr ""
 msgid "Show the next"
 msgstr ""
 
+msgid "Show the street address to members"
+msgstr ""
+
 msgid "Show the tour again"
 msgstr ""
 
@@ -17479,6 +17517,10 @@ msgid "Singapore"
 msgstr ""
 
 msgid "Single Pages"
+msgstr ""
+
+#. Context: family_property
+msgid "Single Parent"
 msgstr ""
 
 msgid "Single character used as the decimal point (e.g. . or ,). Default: ."
@@ -19990,7 +20032,7 @@ msgstr ""
 msgid "This person has signed in to the Member Portal. Changing this email signs them out everywhere, and the new address cannot be used to sign in until it is confirmed."
 msgstr ""
 
-msgid "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's."
+msgid "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's."
 msgstr ""
 
 msgid "This person is deceased."
@@ -21299,6 +21341,9 @@ msgid "Username or Email Address"
 msgstr ""
 
 msgid "Users"
+msgstr ""
+
+msgid "Uses"
 msgstr ""
 
 msgid "Uses saved settings and fictional sample gifts only."
@@ -22699,6 +22744,10 @@ msgid "Your teams: %s"
 msgstr ""
 
 msgid "Your web host needs to fix something"
+msgstr ""
+
+#. Context: group_property
+msgid "Youth"
 msgstr ""
 
 msgid "ZIP Code"
