@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "இந்த ஏற்றுமதி இயங்கும்போது காணாமல் போன அல்லது சேதமடைந்த அசல்கள்",
   "the receipt event log": "ரசீது நிகழ்வு பதிவு",
   "the retained original of each issued receipt": "வழங்கப்பட்ட ஒவ்வொரு ரசீதின் வைக்கப்பட்ட அசல்",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "இடத்தைச் சேர்",
+  "Back to Places": "இடங்களுக்குத் திரும்பு",
+  "Buildings and addresses your church uses, most used first": "உங்கள் திருச்சபை பயன்படுத்தும் கட்டிடங்கள் மற்றும் முகவரிகள், அதிகம் பயன்படுத்தப்படுபவை முதலில்",
+  "Church time zone": "திருச்சபையின் நேர மண்டலம்",
+  "Delete Place": "இடத்தை நீக்கு",
+  "Do Not Email": "மின்னஞ்சல் அனுப்ப வேண்டாம்",
+  "Edit Place": "இடத்தைத் திருத்து",
+  "Hidden from members": "உறுப்பினர்களிடமிருந்து மறைக்கப்பட்டது",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "செயலற்ற இடங்கள் இடத் தேர்விகளில் இருந்து விடப்படுகின்றன. ஏற்கனவே அவற்றைப் பயன்படுத்தும் பதிவுகள் அவற்றை வைத்திருக்கும்.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "இது இயக்கத்தில் இருக்கும்போது மட்டுமே உறுப்பினர்கள் தெரு முகவரியைக் காண்பார்கள். இந்த இடத்தைத் திருத்தக்கூடிய பணியாளர்கள் அதை எப்போதும் காண்பார்கள்.",
+  "No places yet. Add the buildings and addresses your church uses.": "இன்னும் இடங்கள் இல்லை. உங்கள் திருச்சபை பயன்படுத்தும் கட்டிடங்கள் மற்றும் முகவரிகளைச் சேர்க்கவும்.",
+  "Show the street address to members": "உறுப்பினர்களுக்குத் தெரு முகவரியைக் காட்டு",
+  "Single Parent": "ஒற்றைப் பெற்றோர்",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "இந்த நபருக்கு குடும்பத்தின் அஞ்சல் முகவரிக்குப் பதிலாகப் பயன்படுத்தப்படும் சொந்த முகவரி உள்ளது. அவரது சொந்த முகவரி புலங்கள் அனைத்தையும் அழித்து குடும்பத்தின் முகவரியைப் பயன்படுத்த Address 1 ஐ அழித்து சேமிக்கவும்.",
+  "Uses": "பயன்பாடுகள்",
+  "Youth": "இளைஞர்கள்"
 }

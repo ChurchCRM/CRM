@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "original som saknades eller var skadade när denna export kördes",
   "the receipt event log": "kvittots händelselogg",
   "the retained original of each issued receipt": "det bevarade originalet för varje utfärdat kvitto",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Lägg till plats",
+  "Back to Places": "Tillbaka till platser",
+  "Buildings and addresses your church uses, most used first": "Byggnader och adresser som din kyrka använder, mest använda först",
+  "Church time zone": "Kyrkans tidszon",
+  "Delete Place": "Ta bort plats",
+  "Do Not Email": "Skicka inte e-post",
+  "Edit Place": "Redigera plats",
+  "Hidden from members": "Dold för medlemmar",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Inaktiva platser utelämnas från platsväljare. Poster som redan använder dem behåller dem.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Medlemmar ser gatuadressen bara när detta är på. Personal som kan redigera den här platsen ser den alltid.",
+  "No places yet. Add the buildings and addresses your church uses.": "Inga platser än. Lägg till byggnaderna och adresserna som din kyrka använder.",
+  "Show the street address to members": "Visa gatuadressen för medlemmar",
+  "Single Parent": "Ensamstående förälder",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Den här personen har en egen adress, som används i stället för familjens postadress. Rensa Address 1 och spara för att rensa alla personens egna adressfält och använda familjens.",
+  "Uses": "Användningar",
+  "Youth": "Ungdom"
 }

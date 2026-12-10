@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originais que estavam em falta ou danificados quando esta exportação foi executada",
   "the receipt event log": "o registro de eventos de recibos",
   "the retained original of each issued receipt": "o original guardado de cada recibo emitido",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Adicionar local",
+  "Back to Places": "Voltar aos locais",
+  "Buildings and addresses your church uses, most used first": "Edifícios e endereços que a sua igreja usa, os mais usados primeiro",
+  "Church time zone": "Fuso horário da igreja",
+  "Delete Place": "Eliminar local",
+  "Do Not Email": "Não enviar e-mail",
+  "Edit Place": "Editar local",
+  "Hidden from members": "Oculto aos membros",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Os locais inativos são omitidos dos seletores de locais. Os registros que já os usam os mantêm.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Os membros veem a morada apenas quando isto está ativado. O pessoal que pode editar este local vê-a sempre.",
+  "No places yet. Add the buildings and addresses your church uses.": "Ainda não há locais. Adicione os edifícios e endereços que a sua igreja usa.",
+  "Show the street address to members": "Mostrar a morada aos membros",
+  "Single Parent": "Pai ou mãe solteiro/a",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Esta pessoa tem a sua própria morada, que é usada em vez do endereço postal da família. Limpe Address 1 e guarde para limpar todos os seus campos de endereço próprios e usar o da família.",
+  "Uses": "Utilizações",
+  "Youth": "Juventude"
 }

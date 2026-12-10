@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "ต้นฉบับที่สูญหายหรือเสียหายเมื่อการส่งออกนี้ทำงาน",
   "the receipt event log": "บันทึกเหตุการณ์ใบเสร็จ",
   "the retained original of each issued receipt": "ต้นฉบับที่เก็บไว้ของใบเสร็จแต่ละใบที่ออก",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "เพิ่มสถานที่",
+  "Back to Places": "กลับไปยังสถานที่",
+  "Buildings and addresses your church uses, most used first": "อาคารและที่อยู่ที่คริสตจักรของคุณใช้ ใช้บ่อยที่สุดก่อน",
+  "Church time zone": "เขตเวลาของคริสตจักร",
+  "Delete Place": "ลบสถานที่",
+  "Do Not Email": "ไม่ส่งอีเมล",
+  "Edit Place": "แก้ไขสถานที่",
+  "Hidden from members": "ซ่อนจากสมาชิก",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "สถานที่ที่ไม่ได้ใช้งานจะถูกเว้นออกจากตัวเลือกสถานที่ บันทึกที่ใช้อยู่แล้วจะเก็บไว้",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "สมาชิกจะเห็นที่อยู่ถนนเฉพาะเมื่อเปิดใช้งานสิ่งนี้เท่านั้น เจ้าหน้าที่ที่แก้ไขสถานที่นี้ได้จะเห็นเสมอ",
+  "No places yet. Add the buildings and addresses your church uses.": "ยังไม่มีสถานที่ เพิ่มอาคารและที่อยู่ที่คริสตจักรของคุณใช้",
+  "Show the street address to members": "แสดงที่อยู่ถนนให้สมาชิกเห็น",
+  "Single Parent": "พ่อแม่เลี้ยงเดี่ยว",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "บุคคลนี้มีที่อยู่ของตนเอง ซึ่งใช้แทนที่อยู่ไปรษณีย์ของครอบครัว ล้าง Address 1 แล้วบันทึกเพื่อล้างฟิลด์ที่อยู่ของตนเองทั้งหมดและใช้ของครอบครัว",
+  "Uses": "การใช้งาน",
+  "Youth": "เยาวชน"
 }

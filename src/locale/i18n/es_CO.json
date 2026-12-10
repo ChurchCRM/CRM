@@ -7670,5 +7670,21 @@
   "originals that were missing or damaged when this export ran": "originales que faltaban o estaban dañados cuando se realizó esta exportación",
   "the receipt event log": "el registro de eventos de recibos",
   "the retained original of each issued receipt": "el original conservado de cada recibo emitido",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Añadir lugar",
+  "Back to Places": "Volver a lugares",
+  "Buildings and addresses your church uses, most used first": "Edificios y direcciones que usa su iglesia, los más usados primero",
+  "Church time zone": "Zona horaria de la iglesia",
+  "Delete Place": "Eliminar lugar",
+  "Do Not Email": "No enviar correo electrónico",
+  "Edit Place": "Editar lugar",
+  "Hidden from members": "Oculto para los miembros",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Los lugares inactivos se omiten en los selectores de lugares. Los registros que ya los usan los conservan.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Los miembros ven la dirección postal solo cuando esto está activado. El personal que puede editar este lugar la ve siempre.",
+  "No places yet. Add the buildings and addresses your church uses.": "Aún no hay lugares. Añada los edificios y direcciones que usa su iglesia.",
+  "Show the street address to members": "Mostrar la dirección postal a los miembros",
+  "Single Parent": "Padre o madre soltero/a",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Esta persona tiene su propia dirección, que se usa en lugar de la dirección postal de la familia. Borre Address 1 y guarde para borrar todos sus campos de dirección propios y usar la de la familia.",
+  "Uses": "Usos",
+  "Youth": "Jóvenes"
 }

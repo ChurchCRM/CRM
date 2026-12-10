@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "ఈ ఎగుమతి నడుస్తున్నప్పుడు లేని లేదా దెబ్బతిన్న అసలులు",
   "the receipt event log": "రసీదు ఈవెంట్ లాగ్",
   "the retained original of each issued receipt": "జారీ చేసిన ప్రతి రసీదు యొక్క ఉంచిన అసలు",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "స్థలాన్ని జోడించండి",
+  "Back to Places": "స్థలాలకు తిరిగి వెళ్లండి",
+  "Buildings and addresses your church uses, most used first": "మీ చర్చి ఉపయోగించే భవనాలు మరియు చిరునామాలు, ఎక్కువగా ఉపయోగించేవి ముందు",
+  "Church time zone": "చర్చి సమయ మండలం",
+  "Delete Place": "స్థలాన్ని తొలగించండి",
+  "Do Not Email": "ఇమెయిల్ చేయవద్దు",
+  "Edit Place": "స్థలాన్ని సవరించండి",
+  "Hidden from members": "సభ్యుల నుండి దాచబడింది",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "క్రియారహిత స్థలాలు స్థల ఎంపికదారుల నుండి వదిలివేయబడతాయి. ఇప్పటికే వాటిని ఉపయోగిస్తున్న రికార్డులు వాటిని నిలుపుకుంటాయి.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "ఇది ఆన్‌లో ఉన్నప్పుడు మాత్రమే సభ్యులు వీధి చిరునామాను చూస్తారు. ఈ స్థలాన్ని సవరించగల సిబ్బంది దానిని ఎల్లప్పుడూ చూస్తారు.",
+  "No places yet. Add the buildings and addresses your church uses.": "ఇంకా స్థలాలు లేవు. మీ చర్చి ఉపయోగించే భవనాలు మరియు చిరునామాలను జోడించండి.",
+  "Show the street address to members": "సభ్యులకు వీధి చిరునామాను చూపండి",
+  "Single Parent": "ఒంటరి తల్లిదండ్రి",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "ఈ వ్యక్తికి కుటుంబం యొక్క మెయిలింగ్ చిరునామాకు బదులుగా ఉపయోగించే స్వంత చిరునామా ఉంది. అతని స్వంత చిరునామా ఫీల్డ్‌లన్నింటినీ క్లియర్ చేసి కుటుంబం చిరునామాను ఉపయోగించడానికి Address 1ని క్లియర్ చేసి సేవ్ చేయండి.",
+  "Uses": "ఉపయోగాలు",
+  "Youth": "యువత"
 }

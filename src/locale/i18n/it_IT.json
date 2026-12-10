@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "originali mancanti o danneggiati quando questa esportazione è stata eseguita",
   "the receipt event log": "il registro degli eventi delle ricevute",
   "the retained original of each issued receipt": "l'originale conservato di ogni ricevuta emessa",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Aggiungi luogo",
+  "Back to Places": "Torna ai luoghi",
+  "Buildings and addresses your church uses, most used first": "Edifici e indirizzi usati dalla tua chiesa, i più usati per primi",
+  "Church time zone": "Fuso orario della chiesa",
+  "Delete Place": "Elimina luogo",
+  "Do Not Email": "Non inviare e-mail",
+  "Edit Place": "Modifica luogo",
+  "Hidden from members": "Nascosto ai membri",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "I luoghi inattivi vengono esclusi dai selettori di luoghi. I record che li usano già li mantengono.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "I membri vedono l'indirizzo solo quando questa opzione è attiva. Il personale che può modificare questo luogo lo vede sempre.",
+  "No places yet. Add the buildings and addresses your church uses.": "Nessun luogo ancora. Aggiungi gli edifici e gli indirizzi usati dalla tua chiesa.",
+  "Show the street address to members": "Mostra l'indirizzo ai membri",
+  "Single Parent": "Genitore single",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Questa persona ha un proprio indirizzo, usato al posto dell'indirizzo postale della famiglia. Svuota Address 1 e salva per svuotare tutti i suoi campi indirizzo propri e usare quello della famiglia.",
+  "Uses": "Usi",
+  "Youth": "Giovani"
 }

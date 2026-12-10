@@ -7705,5 +7705,21 @@
   "originals that were missing or damaged when this export ran": "оригиналы, которых не хватало или которые были повреждены при этом экспорте",
   "the receipt event log": "журнал событий квитанций",
   "the retained original of each issued receipt": "сохранённый оригинал каждой выданной квитанции",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Добавить место",
+  "Back to Places": "Назад к местам",
+  "Buildings and addresses your church uses, most used first": "Здания и адреса, которые использует ваша церковь, сначала самые используемые",
+  "Church time zone": "Часовой пояс церкви",
+  "Delete Place": "Удалить место",
+  "Do Not Email": "Не отправлять эл. почту",
+  "Edit Place": "Изменить место",
+  "Hidden from members": "Скрыто от участников",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Неактивные места исключаются из выбора мест. Записи, которые уже их используют, сохраняют их.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Участники видят адрес улицы, только когда это включено. Сотрудники, которые могут редактировать это место, видят его всегда.",
+  "No places yet. Add the buildings and addresses your church uses.": "Мест пока нет. Добавьте здания и адреса, которые использует ваша церковь.",
+  "Show the street address to members": "Показывать адрес улицы участникам",
+  "Single Parent": "Одинокий родитель",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "У этого человека есть собственный адрес, который используется вместо почтового адреса семьи. Очистите Address 1 и сохраните, чтобы очистить все его собственные поля адреса и использовать адрес семьи.",
+  "Uses": "Использований",
+  "Youth": "Молодёжь"
 }

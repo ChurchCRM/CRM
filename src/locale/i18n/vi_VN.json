@@ -7600,5 +7600,21 @@
   "originals that were missing or damaged when this export ran": "các bản gốc bị thiếu hoặc hư hỏng khi bản xuất này chạy",
   "the receipt event log": "nhật ký sự kiện biên lai",
   "the retained original of each issued receipt": "bản gốc được giữ của mỗi biên lai đã phát hành",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Thêm địa điểm",
+  "Back to Places": "Quay lại danh sách địa điểm",
+  "Buildings and addresses your church uses, most used first": "Các tòa nhà và địa chỉ nhà thờ của bạn sử dụng, được dùng nhiều nhất trước",
+  "Church time zone": "Múi giờ của nhà thờ",
+  "Delete Place": "Xóa địa điểm",
+  "Do Not Email": "Không gửi email",
+  "Edit Place": "Sửa địa điểm",
+  "Hidden from members": "Ẩn với thành viên",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Các địa điểm không hoạt động sẽ bị bỏ khỏi trình chọn địa điểm. Các bản ghi đã dùng chúng sẽ giữ nguyên.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Thành viên chỉ thấy địa chỉ đường phố khi mục này bật. Nhân viên có thể sửa địa điểm này luôn thấy nó.",
+  "No places yet. Add the buildings and addresses your church uses.": "Chưa có địa điểm nào. Thêm các tòa nhà và địa chỉ nhà thờ của bạn sử dụng.",
+  "Show the street address to members": "Hiển thị địa chỉ đường phố cho thành viên",
+  "Single Parent": "Cha/mẹ đơn thân",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Người này có địa chỉ riêng, được dùng thay cho địa chỉ thư tín của gia đình. Xóa Address 1 và lưu để xóa mọi trường địa chỉ riêng của họ và dùng của gia đình.",
+  "Uses": "Lượt sử dụng",
+  "Youth": "Thanh niên"
 }

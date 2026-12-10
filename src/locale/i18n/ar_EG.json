@@ -7775,5 +7775,21 @@
   "originals that were missing or damaged when this export ran": "أصول كانت مفقودة أو تالفة عند تشغيل هذا التصدير",
   "the receipt event log": "سجل أحداث الإيصالات",
   "the retained original of each issued receipt": "الأصل المحفوظ لكل إيصال صادر",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "إضافة مكان",
+  "Back to Places": "عودة إلى الأماكن",
+  "Buildings and addresses your church uses, most used first": "المباني والعناوين التي تستخدمها كنيستك، الأكثر استخدامًا أولًا",
+  "Church time zone": "المنطقة الزمنية للكنيسة",
+  "Delete Place": "حذف المكان",
+  "Do Not Email": "لا ترسل بريدًا إلكترونيًا",
+  "Edit Place": "تعديل المكان",
+  "Hidden from members": "مخفي عن الأعضاء",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "تُستبعد الأماكن غير النشطة من منتقيات الأماكن. تحتفظ بها السجلات التي تستخدمها بالفعل.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "يرى الأعضاء عنوان الشارع فقط عندما يكون هذا مفعّلًا. يراه دائمًا الموظفون الذين يمكنهم تعديل هذا المكان.",
+  "No places yet. Add the buildings and addresses your church uses.": "لا توجد أماكن بعد. أضف المباني والعناوين التي تستخدمها كنيستك.",
+  "Show the street address to members": "إظهار عنوان الشارع للأعضاء",
+  "Single Parent": "والد وحيد",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "هذا الشخص لديه عنوانه الخاص، الذي يُستخدم بدلًا من العنوان البريدي للعائلة. امسح Address 1 واحفظ لمسح جميع حقول عنوانه الخاصة واستخدام عنوان العائلة.",
+  "Uses": "الاستخدامات",
+  "Youth": "الشباب"
 }

@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "mga orihinal na nawawala o nasira nang patakbuhin ang export na ito",
   "the receipt event log": "ang log ng mga pangyayari sa resibo",
   "the retained original of each issued receipt": "ang itinagong orihinal ng bawat inisyung resibo",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "Magdagdag ng lugar",
+  "Back to Places": "Bumalik sa mga lugar",
+  "Buildings and addresses your church uses, most used first": "Mga gusali at address na ginagamit ng inyong simbahan, pinakaginagamit muna",
+  "Church time zone": "Time zone ng simbahan",
+  "Delete Place": "Burahin ang lugar",
+  "Do Not Email": "Huwag mag-email",
+  "Edit Place": "I-edit ang lugar",
+  "Hidden from members": "Nakatago sa mga miyembro",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "Ang mga hindi aktibong lugar ay hindi isinasama sa mga tagapili ng lugar. Mananatili ang mga ito sa mga rekord na gumagamit na sa kanila.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "Nakikita lang ng mga miyembro ang address ng kalye kapag naka-on ito. Lagi itong nakikita ng staff na maaaring mag-edit ng lugar na ito.",
+  "No places yet. Add the buildings and addresses your church uses.": "Wala pang mga lugar. Idagdag ang mga gusali at address na ginagamit ng inyong simbahan.",
+  "Show the street address to members": "Ipakita ang address ng kalye sa mga miyembro",
+  "Single Parent": "Solong magulang",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "Ang taong ito ay may sariling address, na ginagamit sa halip na mailing address ng pamilya. I-clear ang Address 1 at i-save upang i-clear ang lahat ng sarili niyang field ng address at gamitin ang sa pamilya.",
+  "Uses": "Mga paggamit",
+  "Youth": "Kabataan"
 }

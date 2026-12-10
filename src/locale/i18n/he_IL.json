@@ -7635,5 +7635,21 @@
   "originals that were missing or damaged when this export ran": "מקורות שהיו חסרים או פגומים כאשר ייצוא זה הופעל",
   "the receipt event log": "יומן אירועי הקבלות",
   "the retained original of each issued receipt": "המקור השמור של כל קבלה שהונפקה",
-  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s",
+  "Add Place": "הוספת מקום",
+  "Back to Places": "חזרה למקומות",
+  "Buildings and addresses your church uses, most used first": "מבנים וכתובות שהקהילה שלכם משתמשת בהם, הנפוצים ביותר תחילה",
+  "Church time zone": "אזור הזמן של הקהילה",
+  "Delete Place": "מחיקת מקום",
+  "Do Not Email": "לא לשלוח דוא\"ל",
+  "Edit Place": "עריכת מקום",
+  "Hidden from members": "מוסתר מחברים",
+  "Inactive places are left out of place pickers. Records that already use them keep them.": "מקומות לא פעילים מושמטים מבוררי המקומות. רשומות שכבר משתמשות בהם שומרות אותם.",
+  "Members see the street address only when this is on. Staff who can edit this place always see it.": "חברים רואים את כתובת הרחוב רק כאשר זה מופעל. צוות שיכול לערוך מקום זה רואה אותה תמיד.",
+  "No places yet. Add the buildings and addresses your church uses.": "אין עדיין מקומות. הוסיפו את המבנים והכתובות שהקהילה שלכם משתמשת בהם.",
+  "Show the street address to members": "הצגת כתובת הרחוב לחברים",
+  "Single Parent": "הורה יחיד",
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.": "לאדם זה יש כתובת משלו, המשמשת במקום כתובת הדואר של המשפחה. נקו את Address 1 ושמרו כדי לנקות את כל שדות הכתובת שלו ולהשתמש בזו של המשפחה.",
+  "Uses": "שימושים",
+  "Youth": "נוער"
 }
