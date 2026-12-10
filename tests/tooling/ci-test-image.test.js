@@ -76,3 +76,12 @@ test('compose start reuses a local image and the build scripts still rebuild', (
         assert.match(scripts[name], / compose .* build$/);
     }
 });
+
+test('the shadow tests the published commit, or the selected ref, with a strict pull', () => {
+    const workflow = read('.github/workflows/ci-image-shadow.yml');
+    assert.match(workflow, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
+    assert.match(workflow, /workflow_run\.conclusion == 'success'/);
+    assert.match(workflow, /head_repository\.full_name == github\.repository/);
+    assert.match(workflow, /ci-test-image\.sh pull "\$\{\{ matrix\.php \}\}"/);
+    assert.equal(workflow.includes('ci-test-image.sh ensure'), false);
+});

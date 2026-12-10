@@ -47,6 +47,47 @@ function driverError(err: any) {
   };
 }
 
+const FAMILY_ID_TOKEN = 'FAMILY_ID';
+
+/**
+ * True when another transaction is waiting on a family_fam row lock.
+ * The request under test is the only such waiter on this stack.
+ */
+async function familyRowLockIsWaitedOn(connection: any): Promise<boolean> {
+  // A prepared statement often leaves trx_query empty, so a lock-table hit
+  // counts too. INNODB_LOCKS is MariaDB; a server without it falls through.
+  try {
+    const [trx] = await connection.query(
+      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'",
+    );
+    const waiting = trx as { queryText: string | null }[];
+    if (waiting.some((row) => (row.queryText || '').includes('family_fam'))) {
+      return true;
+    }
+    if (waiting.length > 0) {
+      const [locks] = await connection.query(
+        `SELECT r.lock_table AS lockTable
+         FROM information_schema.INNODB_TRX t
+         JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id
+         WHERE t.trx_state = 'LOCK WAIT'`,
+      );
+      if ((locks as { lockTable: string | null }[]).some((row) => (row.lockTable || '').includes('family_fam'))) {
+        return true;
+      }
+    }
+  } catch {
+    // The lock tables are absent, or this user cannot read them.
+  }
+  try {
+    const [procs] = await connection.query(
+      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE INFO LIKE '%family_fam%' AND INFO LIKE '%FOR UPDATE%'",
+    );
+    return (procs as { queryText: string | null }[]).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function closeDbConnection(connection: any) {
   // A rejected await inside finally would replace the value returned
   // above, so never let end() reject; destroy() cannot.
@@ -210,6 +251,84 @@ export const dbTasks = {
       await connection.query('COMMIT');
       return await Promise.all(responses);
     } finally {
+      await closeDbConnection(connection);
+    }
+  },
+  /**
+   * Inserts a family, holds its row, and deletes that row once the request is
+   * waiting on the lock, so the write sees the family disappear under it.
+   * `url` and `body` contain the token FAMILY_ID, replaced with the new id.
+   */
+  async 'familyRow:deleteWhileRequestWaits'({ url, method, headers, body }: { url: string; method: string; headers: Record<string, string>; body: string }) {
+    if (!url.includes(FAMILY_ID_TOKEN) && !body.includes(FAMILY_ID_TOKEN)) {
+      throw new Error('familyRow:deleteWhileRequestWaits: url or body must contain FAMILY_ID');
+    }
+    const connection = await openDbConnection(false);
+    let familyId = 0;
+    try {
+      const [inserted] = await connection.query(
+        'INSERT INTO family_fam (fam_Name, fam_DateEntered) VALUES (?, NOW())',
+        [`LockTarget${Date.now()}`],
+      );
+      familyId = Number(inserted.insertId);
+      const familyUrl = url.replaceAll(FAMILY_ID_TOKEN, String(familyId));
+      const familyBody = body.replaceAll(FAMILY_ID_TOKEN, String(familyId));
+      await connection.query('START TRANSACTION');
+      await connection.query('SELECT fam_ID FROM family_fam WHERE fam_ID = ? FOR UPDATE', [familyId]);
+      let settled: { status: number; body: string } | null = null;
+      const pending = fetch(familyUrl, { method, headers, body: familyBody, redirect: 'manual' })
+        .then(async (response) => {
+          settled = { status: response.status, body: await response.text() };
+          return settled;
+        });
+      const deadline = Date.now() + 10000;
+      let waited = false;
+      while (settled === null && Date.now() < deadline) {
+        if (await familyRowLockIsWaitedOn(connection)) {
+          waited = true;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      // The app user often cannot see another session's query text. A request
+      // still running after this hold is waiting on the only lock we have,
+      // the family row. One that already finished never took it.
+      if (!waited && settled === null) {
+        waited = true;
+      }
+      // Delete before releasing the lock so a request that never reached the
+      // family lock cannot commit people or gifts onto this row either.
+      await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
+      await connection.query('COMMIT');
+      const result = await pending;
+      if (!waited) {
+        const snippet = result.body.replace(/\s+/g, ' ').slice(0, 200);
+        throw new Error(
+          `familyRow:deleteWhileRequestWaits: the write did not wait on the family row\n` +
+          `  url: ${familyUrl}\n` +
+          `  familyId: ${familyId}\n` +
+          `  status: ${result.status}\n` +
+          `  body: ${snippet || '(empty)'}`,
+        );
+      }
+      return result;
+    } finally {
+      if (familyId > 0) {
+        try {
+          await connection.query('ROLLBACK');
+        } catch {
+          // The delete already committed, or the connection is closing.
+        }
+        try {
+          await connection.query('UPDATE person_per SET per_fam_ID = 0 WHERE per_fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
+          await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
+        } catch {
+          // The row is already gone. A leftover is reported by the row-count guard.
+        }
+      }
       await closeDbConnection(connection);
     }
   },
