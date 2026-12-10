@@ -61,10 +61,11 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="fileName", type="string"),
      *             @OA\Property(property="fullPath", type="string"),
      *             @OA\Property(property="releaseNotes", type="string"),
-     *             @OA\Property(property="sha1", type="string")
+     *             @OA\Property(property="version", type="string"),
+     *             @OA\Property(property="sha256", type="string", description="SHA-256 of the archive, matching the digest published with the release")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="Error downloading release"),
+     *     @OA\Response(response=400, description="Error downloading release, the release is older than the installed version, or the archive does not match its published digest"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing")
      * )
@@ -95,7 +96,7 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *         required=true,
      *         @OA\JsonContent(type="object",
      *             @OA\Property(property="fullPath", type="string", description="Full path to the upgrade file"),
-     *             @OA\Property(property="sha1", type="string", description="SHA1 hash for verification")
+     *             @OA\Property(property="version", type="string", description="Version the administrator chose; must match the version this session downloaded")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Upgrade applied successfully"),
@@ -108,9 +109,9 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
         try {
             $input = $request->getParsedBody();
             $fullPath = $input['fullPath'] ?? null;
-            $sha1 = $input['sha1'] ?? null;
-            if (!$fullPath || !$sha1) {
-                return SlimUtils::renderErrorJSON($response, gettext('Missing required fields: fullPath and sha1'), [], 400, null, $request);
+            $version = $input['version'] ?? null;
+            if (!is_string($fullPath) || $fullPath === '' || !is_string($version) || $version === '') {
+                return SlimUtils::renderErrorJSON($response, gettext('Missing required fields: fullPath and version'), [], 400, null, $request);
             }
             // Prevent path traversal: ensure the file is inside the system temp directory
             $realPath = PathUtils::resolveRealPathWithin($fullPath, sys_get_temp_dir());
@@ -124,7 +125,7 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
             // captured here is logged, never sent to the client.
             ob_start();
             try {
-                UpgradeAPIService::doUpgrade($realPath, $sha1);
+                UpgradeAPIService::doUpgrade($realPath, $version);
             } finally {
                 $strayOutput = ob_get_clean();
                 if ($strayOutput !== false && trim($strayOutput) !== '') {

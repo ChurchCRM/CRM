@@ -59,7 +59,7 @@ $seed('test');
 TelemetryService::captureUpgradeStarted('99.0.0');
 Assert::same([], $GLOBALS['startedPayloads']);
 
-// Applying a downloaded release reports the start once. The wrong hash stops the run before any file changes.
+// A verified archive reports the start once. A tampered archive stops the run before telemetry.
 $root = sys_get_temp_dir() . '/crm-upgrade-started-' . bin2hex(random_bytes(6));
 mkdir($root . '/logs', 0700, true);
 $archive = $root . '/release.zip';
@@ -67,10 +67,19 @@ file_put_contents($archive, 'not a release');
 SystemURLs::init('', [], $root);
 $seed('production');
 $_SESSION['upgrade_target_version'] = [$archive => '99.0.0'];
+$_SESSION['upgrade_expected_sha256'] = [$archive => hash('sha256', 'a different archive')];
 Assert::exception(
-    static fn () => ChurchCRMReleaseManager::doUpgrade($archive, 'wrong'),
+    static fn () => ChurchCRMReleaseManager::doUpgrade($archive, '99.0.0'),
     \Exception::class,
     'hash validation failure'
+);
+Assert::same([], $GLOBALS['startedPayloads']);
+
+$_SESSION['upgrade_expected_sha256'] = [$archive => hash_file('sha256', $archive)];
+Assert::exception(
+    static fn () => ChurchCRMReleaseManager::doUpgrade($archive, '99.0.0'),
+    \Exception::class,
+    'Failed to open upgrade archive. The downloaded file may be corrupted.'
 );
 Assert::count(1, array_keys(array_column($GLOBALS['startedPayloads'], 'event'), 'upgrade_started', true));
 Assert::same('99.0.0', $GLOBALS['startedPayloads'][0]['properties']['to_version']);

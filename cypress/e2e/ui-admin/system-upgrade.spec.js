@@ -34,7 +34,8 @@ const downloadFixture = {
     fileName: "ChurchCRM-test-5.0.0.zip",
     fullPath: "/tmp/ChurchCRM-test-5.0.0.zip",
     releaseNotes: "## What's New\n\n- **Feature 1**: Dashboard\n",
-    sha1: "abc123def456",
+    version: "5.0.0",
+    sha256: "abc123def456",
 };
 
 describe("System Upgrade Page", () => {
@@ -155,7 +156,7 @@ describe("System Upgrade Page", () => {
             cy.get("#downloadStatus .alert-success").should("be.visible");
             cy.get("#updateDetails").should("not.have.class", "d-none");
             cy.get("#updateFileName").should("contain", "ChurchCRM-test-5.0.0.zip");
-            cy.get("#updateSHA1").should("contain", "abc123def456");
+            cy.get("#updateSHA256").should("contain", "abc123def456");
 
             // Release notes rendered as markdown
             cy.get("#releaseNotes").within(() => {
@@ -626,7 +627,8 @@ describe("System Upgrade Page", () => {
                     fileName: "ChurchCRM-5.0.2.zip",
                     fullPath: "/tmp/ChurchCRM-5.0.2.zip",
                     releaseNotes: "## 5.0.2\n\n- Feature\n",
-                    sha1: "aabbcc112233",
+                    version: "5.0.2",
+                    sha256: "aabbcc112233",
                 },
             }).as("downloadSpecific");
 
