@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Selle impordipartii kirjed on muutunud. Vaadake enne selle eemaldamist uuendatud arvud üle.",
   "There are no records left to delete from this batch.": "Selles partiis ei ole enam ühtegi kustutatavat kirjet.",
   "These records will be permanently deleted.": "Need kirjed kustutatakse jäädavalt.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Sellel inimesel on oma aadress, mida kasutatakse perekonna postiaadressi asemel. Perekonna aadressi kasutamiseks tühjendage Aadress 1."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Sellel inimesel on oma aadress, mida kasutatakse perekonna postiaadressi asemel. Perekonna aadressi kasutamiseks tühjendage Aadress 1.",
+  "Database below the minimum": "Andmebaas alla miinimumi",
+  "Database version": "Andmebaasi versioon",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Sinu andmebaas (%1$s %2$s) on vanem, kui ChurchCRM installida või uuendada suudab. Vii see esmalt üle MySQL %3$s või uuemale või MariaDB %4$s või uuemale. ChurchCRM jättis andmebaasi muutmata."
 }

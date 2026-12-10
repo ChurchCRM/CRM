@@ -60,6 +60,16 @@ function listProperties(Request $request, Response $response, array $args): Resp
         ->orderByProName()
         ->find();
 
+    $counts = [];
+    $countRows = RecordPropertyQuery::create()
+        ->withColumn('COUNT(*)', 'RecordCount')
+        ->groupByPropertyId()
+        ->select(['PropertyId', 'RecordCount'])
+        ->find();
+    foreach ($countRows as $row) {
+        $counts[(int) $row['PropertyId']] = (int) $row['RecordCount'];
+    }
+
     $groups = [];
     foreach ($properties as $prop) {
         $prt = $prop->getPropertyType();
@@ -75,6 +85,7 @@ function listProperties(Request $request, Response $response, array $args): Resp
             'pro_Name' => $prop->getProName(),
             'pro_Description' => $prop->getProDescription(),
             'pro_Prompt' => $prop->getProPrompt(),
+            'count' => $counts[$prop->getProId()] ?? 0,
         ];
     }
 

@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Regjistrimet në këtë grup importi kanë ndryshuar. Shqyrtoni numrat e përditësuar përpara se ta hiqni.",
   "There are no records left to delete from this batch.": "Nuk kanë mbetur më regjistrime për t'u fshirë nga ky grup.",
   "These records will be permanently deleted.": "Këto regjistrime do të fshihen përgjithmonë.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ky person ka adresën e vet, e cila përdoret në vend të adresës postare të familjes. Pastroni Adresa 1 për të përdorur atë të familjes."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ky person ka adresën e vet, e cila përdoret në vend të adresës postare të familjes. Pastroni Adresa 1 për të përdorur atë të familjes.",
+  "Database below the minimum": "Baza e të dhënave nën minimumin",
+  "Database version": "Versioni i bazës së të dhënave",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Baza juaj e të dhënave (%1$s %2$s) është më e vjetër se sa mund të instalojë ose përmirësojë ChurchCRM. Zhvendoseni së pari në MySQL %3$s ose më të ri, ose MariaDB %4$s ose më të ri. ChurchCRM e la bazën e të dhënave të pandryshuar."
 }

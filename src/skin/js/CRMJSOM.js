@@ -122,6 +122,8 @@ window.CRM.VerifyThenLoadAPIContent = (url) => {
     });
 };
 
+let groupSelectionModalCount = 0;
+
 Object.assign(window.CRM.groups, {
   selectTypes: {
     Group: 1,
@@ -139,9 +141,6 @@ Object.assign(window.CRM.groups, {
       return;
     }
 
-    // Build a unique modal ID so multiple calls don't conflict
-    const modalId = "crm-group-select-modal-" + Date.now();
-
     // Build the modal body HTML
     let bodyHtml = "";
     if (isGroupOnly || isGroupAndRole) {
@@ -150,18 +149,18 @@ Object.assign(window.CRM.groups, {
         '<label class="form-label fw-semibold">' +
         i18next.t("Select Group") +
         "</label>" +
-        '<select id="crm-gs-group" class="form-select"></select>' +
+        '<select data-group-select="group" class="form-select"></select>' +
         "</div>";
     }
     if (isRoleOnly || isGroupAndRole) {
       bodyHtml +=
         '<div class="mb-3' +
         (isGroupAndRole ? " d-none" : "") +
-        '" id="crm-gs-role-wrapper">' +
+        '" data-group-select="role-wrapper">' +
         '<label class="form-label fw-semibold">' +
         i18next.t("Select Role") +
         "</label>" +
-        '<select id="crm-gs-role" class="form-select"></select>' +
+        '<select data-group-select="role" class="form-select"></select>' +
         "</div>";
     }
 
@@ -172,11 +171,8 @@ Object.assign(window.CRM.groups, {
 
     // Create a Bootstrap 5 modal programmatically
     // (avoids bootbox v6 / TomSelect incompatibilities with .init() and dropdownParent)
-    const existing = document.getElementById(modalId);
-    if (existing) existing.remove();
-
     const wrapper = document.createElement("div");
-    wrapper.id = modalId;
+    wrapper.id = "crm-group-select-modal-" + ++groupSelectionModalCount;
     wrapper.className = "modal fade";
     wrapper.setAttribute("tabindex", "-1");
     wrapper.setAttribute("aria-modal", "true");
@@ -196,10 +192,10 @@ Object.assign(window.CRM.groups, {
       bodyHtml +
       "</div>" +
       '<div class="modal-footer">' +
-      '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="crm-gs-cancel">' +
+      '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">' +
       i18next.t("Cancel") +
       "</button>" +
-      '<button type="button" class="btn btn-primary" id="crm-gs-confirm" disabled>' +
+      '<button type="button" class="btn btn-primary" data-group-select="confirm" disabled>' +
       i18next.t("OK") +
       "</button>" +
       "</div>" +
@@ -235,14 +231,23 @@ Object.assign(window.CRM.groups, {
 
     wrapper.addEventListener("hidden.bs.modal", cleanup, { once: true });
 
-    const confirmBtn = wrapper.querySelector("#crm-gs-confirm");
-    const roleWrapper = wrapper.querySelector("#crm-gs-role-wrapper");
+    const confirmBtn = wrapper.querySelector('[data-group-select="confirm"]');
+    const roleWrapper = wrapper.querySelector('[data-group-select="role-wrapper"]');
 
     let selectedGroupId = null;
     let selectedRoleId = null;
     let groupSelectInstance = null;
     let roleSelectInstance = null;
     let noRolesAvailable = false;
+    let request;
+
+    wrapper.addEventListener("hide.bs.modal", () => request?.abort(), { once: true });
+
+    const closeOnLoadFailure = (_xhr, status) => {
+      if (status !== "abort") {
+        bsModal.hide();
+      }
+    };
 
     // Helper: enable/disable the confirm button based on current selection state
     const updateConfirmState = () => {
@@ -262,10 +267,11 @@ Object.assign(window.CRM.groups, {
       "shown.bs.modal",
       () => {
         if (isGroupOnly || isGroupAndRole) {
-          const groupEl = wrapper.querySelector("#crm-gs-group");
+          const groupEl = wrapper.querySelector('[data-group-select="group"]');
 
           // Fetch all groups and populate the TomSelect
-          window.CRM.groups.get().done((rdata) => {
+          request = window.CRM.groups.get();
+          request.fail(closeOnLoadFailure).done((rdata) => {
             const groupOptions = rdata.map((item) => ({
               text: item.Name,
               id: String(item.Id),
@@ -287,9 +293,11 @@ Object.assign(window.CRM.groups, {
 
                 // Disable confirm while roles are loading to prevent premature submit
                 confirmBtn.disabled = true;
+                request?.abort();
+                roleWrapper.classList.add("d-none");
 
                 // When the user selects a group, load its roles
-                const roleEl = wrapper.querySelector("#crm-gs-role");
+                const roleEl = wrapper.querySelector('[data-group-select="role"]');
                 if (roleEl && roleEl.tomselect) {
                   roleEl.tomselect.destroy();
                   roleSelectInstance = null;
@@ -297,14 +305,13 @@ Object.assign(window.CRM.groups, {
                 selectedRoleId = null;
 
                 if (!value) {
-                  if (roleWrapper) roleWrapper.classList.add("d-none");
                   return;
                 }
 
-                window.CRM.groups.getRoles(value).done((roles) => {
+                request = window.CRM.groups.getRoles(value);
+                request.fail(closeOnLoadFailure).done((roles) => {
                   if (!roles || roles.length === 0) {
                     // Group has no roles — hide the role picker and allow confirm
-                    if (roleWrapper) roleWrapper.classList.add("d-none");
                     confirmBtn.disabled = false;
                     return;
                   }
@@ -312,13 +319,12 @@ Object.assign(window.CRM.groups, {
                   // Auto-select the only role when there is exactly one
                   if (roles.length === 1) {
                     selectedRoleId = String(roles[0].OptionId);
-                    if (roleWrapper) roleWrapper.classList.add("d-none");
                     confirmBtn.disabled = false;
                     return;
                   }
 
                   // Multiple roles — show the role picker
-                  if (roleWrapper) roleWrapper.classList.remove("d-none");
+                  roleWrapper.classList.remove("d-none");
 
                   const roleOptions = roles.map((r) => ({
                     // i18next-disable-next-line
@@ -347,8 +353,9 @@ Object.assign(window.CRM.groups, {
 
         if (isRoleOnly) {
           // Role-only: load roles for the pre-supplied GroupID
-          const roleEl = wrapper.querySelector("#crm-gs-role");
-          window.CRM.groups.getRoles(selectOptions.GroupID).done((roles) => {
+          const roleEl = wrapper.querySelector('[data-group-select="role"]');
+          request = window.CRM.groups.getRoles(selectOptions.GroupID);
+          request.fail(closeOnLoadFailure).done((roles) => {
             if (!roles || roles.length === 0) {
               // No roles configured — allow proceed; caller receives RoleID: null
               noRolesAvailable = true;

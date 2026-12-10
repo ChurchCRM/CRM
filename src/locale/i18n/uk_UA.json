@@ -7536,5 +7536,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Записи в цьому пакеті імпорту змінилися. Перед видаленням перегляньте оновлені кількості.",
   "There are no records left to delete from this batch.": "У цьому пакеті більше немає записів для видалення.",
   "These records will be permanently deleted.": "Ці записи буде видалено назавжди.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ця особа має власну адресу, яка використовується замість поштової адреси сім'ї. Очистіть поле «Адреса 1», щоб використовувати адресу сім'ї."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "Ця особа має власну адресу, яка використовується замість поштової адреси сім'ї. Очистіть поле «Адреса 1», щоб використовувати адресу сім'ї.",
+  "Database below the minimum": "База даних нижче мінімуму",
+  "Database version": "Версія бази даних",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Ваша база даних (%1$s %2$s) старіша за ту, яку ChurchCRM може встановити або оновити. Спочатку перенесіть її на MySQL %3$s або новішу чи MariaDB %4$s або новішу. ChurchCRM залишив базу даних без змін."
 }

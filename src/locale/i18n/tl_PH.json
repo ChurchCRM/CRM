@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "Nagbago ang mga rekord sa batch ng import na ito. Suriin ang mga na-update na bilang bago ito alisin.",
   "There are no records left to delete from this batch.": "Wala nang mga rekord na natitira upang burahin mula sa batch na ito.",
   "These records will be permanently deleted.": "Permanenteng buburahin ang mga rekord na ito.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "May sariling address ang taong ito, na ginagamit sa halip na mailing address ng pamilya. I-clear ang Address 1 upang gamitin ang sa pamilya."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "May sariling address ang taong ito, na ginagamit sa halip na mailing address ng pamilya. I-clear ang Address 1 upang gamitin ang sa pamilya.",
+  "Database below the minimum": "Database na mas mababa sa minimum",
+  "Database version": "Bersyon ng database",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Ang database mo (%1$s %2$s) ay mas luma kaysa sa mai-install o mai-upgrade ng ChurchCRM. Ilipat muna ito sa MySQL %3$s o mas bago, o MariaDB %4$s o mas bago. Iniwan ng ChurchCRM ang database nang walang pagbabago."
 }

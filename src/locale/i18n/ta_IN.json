@@ -7466,5 +7466,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "இந்த இறக்குமதி தொகுதியில் உள்ள பதிவுகள் மாறிவிட்டன. அகற்றுவதற்கு முன் புதுப்பிக்கப்பட்ட எண்ணிக்கைகளை மதிப்பாய்வு செய்யவும்.",
   "There are no records left to delete from this batch.": "இந்தத் தொகுதியிலிருந்து நீக்க இனி பதிவுகள் எதுவும் இல்லை.",
   "These records will be permanently deleted.": "இந்தப் பதிவுகள் நிரந்தரமாக நீக்கப்படும்.",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "இந்த நபருக்கு சொந்த முகவரி உள்ளது, அது குடும்பத்தின் அஞ்சல் முகவரிக்கு பதிலாகப் பயன்படுத்தப்படுகிறது. குடும்பத்தின் முகவரியைப் பயன்படுத்த முகவரி 1 ஐ அழிக்கவும்."
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "இந்த நபருக்கு சொந்த முகவரி உள்ளது, அது குடும்பத்தின் அஞ்சல் முகவரிக்கு பதிலாகப் பயன்படுத்தப்படுகிறது. குடும்பத்தின் முகவரியைப் பயன்படுத்த முகவரி 1 ஐ அழிக்கவும்.",
+  "Database below the minimum": "தரவுத்தளம் குறைந்தபட்சத்திற்குக் கீழே உள்ளது",
+  "Database version": "தரவுத்தளப் பதிப்பு",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "உங்கள் தரவுத்தளம் (%1$s %2$s) ChurchCRM நிறுவவோ மேம்படுத்தவோ முடிவதைவிடப் பழையது. முதலில் அதை MySQL %3$s அல்லது புதியதற்கு, அல்லது MariaDB %4$s அல்லது புதியதற்கு நகர்த்தவும். ChurchCRM தரவுத்தளத்தை மாற்றாமல் விட்டது."
 }

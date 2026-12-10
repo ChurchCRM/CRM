@@ -105,6 +105,7 @@ module.exports = {
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
     'finance-import': './webpack/finance-import',
+    'import-source-select': './webpack/import-source-select',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',

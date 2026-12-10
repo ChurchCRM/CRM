@@ -7431,5 +7431,8 @@
   "The records in this import batch changed. Review the updated counts before removing it.": "此导入批次中的记录已发生变化。移除前请查看更新后的数量。",
   "There are no records left to delete from this batch.": "此批次中已没有可删除的记录。",
   "These records will be permanently deleted.": "这些记录将被永久删除。",
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "此人有自己的地址，该地址将代替家庭的邮寄地址使用。清空“地址 1”即可使用家庭地址。"
+  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": "此人有自己的地址，该地址将代替家庭的邮寄地址使用。清空“地址 1”即可使用家庭地址。",
+  "Database below the minimum": "数据库低于最低要求",
+  "Database version": "数据库版本",
+  "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "您的数据库 (%1$s %2$s) 比 ChurchCRM 可以安装或升级的版本更旧。请先将其移至 MySQL %3$s 或更高版本，或 MariaDB %4$s 或更高版本。ChurchCRM 未更改数据库。"
 }
