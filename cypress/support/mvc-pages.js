@@ -30,6 +30,7 @@ export const MVC_PAGES = {
     event: ["/event/dashboard", "/event/types", "/event/audit", "/event/calendars"],
     fundraiser: ["/fundraiser/", "/fundraiser/editor"],
     ministries: ["/ministries/", "/ministries/dashboard"],
+    locations: ["/locations/", "/locations/new"],
     plugins: ["/plugins/management"],
     admin: [
         "/admin/",

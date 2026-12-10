@@ -75,7 +75,7 @@
     @cli path /cli /cli/*
     respond @cli 404
 
-    @internalPhp path_regexp internalphp (?i)^/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|account/views)/.*\.php(/|$)
+    @internalPhp path_regexp internalphp (?i)^/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|locations/views|account/views)/.*\.php(/|$)
     respond @internalPhp 404
 
     @portalRoutes path_regexp portalroutes (?i)^/portal/routes/.*\.php$
@@ -141,7 +141,7 @@
     }
 
     # Additional Slim applications: member portal, directory, groups,
-    # events, ministries and fundraisers. Preserve direct static assets
+    # events, ministries, places and fundraisers. Preserve direct static assets
     # (including portal theme CSS) before falling back to each index.php.
     handle /portal/* {
         try_files {path} /portal/index.php
@@ -165,6 +165,11 @@
 
     handle /ministries/* {
         try_files {path} /ministries/index.php
+        php_server
+    }
+
+    handle /locations/* {
+        try_files {path} /locations/index.php
         php_server
     }
 
@@ -240,7 +245,7 @@
 #     }
 #     @cli path /churchcrm/cli /churchcrm/cli/*
 #     respond @cli 404
-#     @internalPhp path_regexp internalphp (?i)^/churchcrm/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|account/views)/.*\.php(/|$)
+#     @internalPhp path_regexp internalphp (?i)^/churchcrm/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|locations/views|account/views)/.*\.php(/|$)
 #     respond @internalPhp 404
 #     @portalRoutes path_regexp portalroutes (?i)^/churchcrm/portal/routes/.*\.php$
 #     respond @portalRoutes 404
@@ -293,6 +298,10 @@
 #     }
 #     handle /churchcrm/ministries/* {
 #         try_files {path} /churchcrm/ministries/index.php
+#         php_server
+#     }
+#     handle /churchcrm/locations/* {
+#         try_files {path} /churchcrm/locations/index.php
 #         php_server
 #     }
 #     @account path /churchcrm/account /churchcrm/account/*
