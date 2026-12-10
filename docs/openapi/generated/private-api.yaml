@@ -2178,6 +2178,7 @@ paths:
       tags:
         - Email
       summary: 'One email history row with its stored body'
+      description: 'An administrator may open any row. A user with the Email permission may open only the mail they queued.'
       parameters:
         -
           name: id
@@ -2191,7 +2192,7 @@ paths:
         '401':
           description: Unauthorized
         '403':
-          description: "Not allowed to view this record's history"
+          description: 'The Email permission is missing, or the mail was queued by someone else'
         '404':
           description: 'No such row'
       security:
@@ -11066,6 +11067,108 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /admin/api/family-merge/preview:
+    get:
+      tags:
+        - Admin
+      summary: 'What merging a duplicate family into a kept family would do (Admin role)'
+      description: "Values that differ (each with a pick key), values the kept family takes because its own are empty, the duplicate family's members (who all move), members of the two families who look like the same person (they stay separate records), counts of what moves by kind, warnings, blockers, and the planHash a merge must send back."
+      operationId: previewFamilyMerge
+      parameters:
+        -
+          name: winner
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 12
+        -
+          name: duplicate
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 34
+      responses:
+        '200':
+          description: 'The merge plan'
+          content:
+            application/json:
+              schema:
+                properties:
+                  blockers: { type: array, items: { type: string } }
+                  conflicts: { type: array, items: { properties: { key: { type: string, example: 'family:Envelope' }, label: { type: string, example: Envelope }, winner: { type: string }, duplicate: { type: string } }, type: object } }
+                  fills: { type: array, items: { properties: { label: { type: string }, value: { type: string } }, type: object } }
+                  members: { type: array, items: { properties: { id: { type: integer }, name: { type: string }, role: { type: string }, url: { type: string } }, type: object } }
+                  samePeople: { type: array, items: { type: object } }
+                  moves: { type: array, items: { properties: { label: { type: string, example: 'Pledges and payments' }, count: { type: integer, example: 3 } }, type: object } }
+                  warnings: { type: array, items: { type: string } }
+                  planHash: { type: string }
+                type: object
+        '400':
+          description: 'Missing ids'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+        '404':
+          description: 'Family not found'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/family-merge:
+    post:
+      tags:
+        - Admin
+      summary: 'Merge a duplicate family into the family that is kept, then remove the duplicate family (Admin role)'
+      description: "The duplicate family's members move into the kept family, and its pledges and payments, notes, properties, custom fields and email history re-point to the kept family, in one transaction. The member people are not merged. The duplicate family is then deleted. One-way. Each conflicting value keeps the kept family's value unless its pick key is sent as 'duplicate'. planHash must be the one GET /admin/api/family-merge/preview returned; when the families have changed since, nothing happens. A note on the kept family records the merge."
+      operationId: mergeFamilyRecords
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - winnerId
+                - duplicateId
+                - planHash
+              properties:
+                winnerId:
+                  type: integer
+                  example: 12
+                duplicateId:
+                  type: integer
+                  example: 34
+                picks:
+                  description: "Conflict key => 'duplicate'"
+                  type: object
+                  example: { 'family:Envelope': duplicate, 'custom:c5': duplicate }
+                planHash:
+                  description: 'planHash from GET /admin/api/family-merge/preview'
+                  type: string
+              type: object
+      responses:
+        '200':
+          description: Merged
+          content:
+            application/json:
+              schema:
+                properties:
+                  success: { type: boolean, example: true }
+                  url: { type: string, example: /people/family/12 }
+                  moved: { type: array, items: { properties: { label: { type: string, example: Members }, count: { type: integer, example: 3 } }, type: object } }
+                type: object
+        '400':
+          description: 'Missing ids or planHash'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required, or an invalid CSRF token'
+        '409':
+          description: 'The merge is blocked, or the families changed since the confirmation; nothing changed'
+      security:
+        -
+          ApiKeyAuth: []
   /admin/api/member-portal/email-audit:
     get:
       tags:
@@ -12610,7 +12713,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Possible duplicate people, new groups, unresolved rows, and group matches'
+          description: 'Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
@@ -12691,7 +12794,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)'
+          description: 'Group and membership totals, unmatched person row numbers, skipped Teacher rows (blockedTeachers) and batchId, the import batch whose verification page is /admin/import/batches/{batchId}'
         '400':
           description: 'Invalid upload, mapping, type or selected person, or the preview is missing or stale'
         '401':
@@ -12708,7 +12811,7 @@ paths:
       summary: 'Execute a CSV import using a previously uploaded file and column mapping'
       responses:
         '200':
-          description: 'Import completed'
+          description: 'Import totals and batchId, the import batch whose verification page is /admin/import/batches/{batchId}'
         '400':
           description: 'Invalid token or mapping'
         '401':

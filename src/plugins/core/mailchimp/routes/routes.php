@@ -221,6 +221,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
 
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
+        }
+
         $emailToLists = [];
         if (!empty($person->getEmail())) {
             $emailToLists[] = [
@@ -246,6 +251,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         
         if ($family === null) {
             return SlimUtils::renderErrorJSON($response, gettext('Family not found'), [], 404);
+        }
+
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
         }
 
         $emailToLists = [];

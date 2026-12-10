@@ -597,7 +597,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     ),
      *     @OA\Response(response=200, description="Donations moved"),
      *     @OA\Response(response=400, description="Invalid target family"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="Target family not found")
      * )
      */
     $group->post('/donations/move', function (Request $request, Response $response, array $args): Response {
@@ -619,7 +620,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             throw new HttpNotFoundException($request, gettext('Target family not found'));
         }
 
-        $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
+        try {
+            $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
+        } catch (\UnexpectedValueException $exception) {
+            throw new HttpNotFoundException($request, $exception->getMessage());
+        }
 
         return SlimUtils::renderJSON($response, [
             'success' => true,

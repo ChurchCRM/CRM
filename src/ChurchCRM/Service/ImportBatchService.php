@@ -23,6 +23,7 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use DomainException;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -43,16 +44,29 @@ final class ImportBatchService
         return $batch->getId();
     }
 
-    public static function finish(int $id, ConnectionInterface $connection): void
+    /**
+     * @param array{rows?: int, expected?: array<string, int>, cents?: array<string, int>, skipped?: array<string, int>, notes?: array<string, int>} $report
+     *        What the run told the person it did: file rows, records added per kind, giving totals in cents,
+     *        rows not imported by reason, and rows that changed or reused existing records.
+     */
+    public static function finish(int $id, ConnectionInterface $connection, array $report = []): void
     {
         $counts = [];
         foreach (self::queries($id) as $kind => $query) {
             $counts[$kind] = $query->count($connection);
         }
-        ImportBatchQuery::create()->findPk($id, $connection)->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))->save($connection);
+        foreach (['skipped', 'notes'] as $section) {
+            if (isset($report[$section])) {
+                $report[$section] = array_filter($report[$section]);
+            }
+        }
+        ImportBatchQuery::create()->findPk($id, $connection)
+            ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
+            ->setReport($report === [] ? null : json_encode($report, JSON_THROW_ON_ERROR))
+            ->save($connection);
     }
 
-    public function preview(int $id): ?array
+    public function verification(int $id): ?array
     {
         $connection = Propel::getReadConnection(ImportBatchTableMap::DATABASE_NAME);
         $batch = ImportBatchQuery::create()->findPk($id, $connection);
@@ -60,7 +74,61 @@ final class ImportBatchService
             return null;
         }
 
-        return ['batch' => $batch] + self::summary($id, self::records($id, $connection));
+        $records = self::records($id, $connection);
+        $summary = self::summary($id, $records);
+        $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $expected = ($report['expected'] ?? []) + json_decode($batch->getRecordCounts() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $labels = self::labels();
+
+        $counts = [];
+        $differences = [];
+        foreach ($summary['counts'] as $kind => $landed) {
+            $added = isset($expected[$kind]) ? (int) $expected[$kind] : null;
+            if ($landed === 0 && !$added) {
+                continue;
+            }
+            $counts[$kind] = ['label' => $labels[$kind], 'expected' => $added, 'landed' => $landed];
+            if ($added !== null && $landed < $added) {
+                $differences[] = sprintf(gettext('%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.'), $labels[$kind], $added - $landed);
+            } elseif ($added !== null && $landed > $added) {
+                $differences[] = sprintf(gettext('%1$s: %2$d more are in ChurchCRM than this import reported adding.'), $labels[$kind], $landed - $added);
+            }
+        }
+
+        $giving = [];
+        foreach (['pledges' => gettext('Pledge Total'), 'payments' => gettext('Payment Total')] as $kind => $label) {
+            $key = $kind . 'Total';
+            $landed = 0;
+            foreach ($records[$kind] as $row) {
+                $landed += (int) round((float) $row->getAmount() * 100);
+            }
+            $added = $report['cents'][$kind] ?? null;
+            if ($landed === 0 && !$added) {
+                continue;
+            }
+            $giving[$key] = [
+                'label' => $label,
+                'expected' => $added === null ? null : CurrencyFormatter::format($added / 100),
+                'landed' => CurrencyFormatter::format($landed / 100),
+                'matches' => $added === null || $added === $landed,
+            ];
+            if (!$giving[$key]['matches']) {
+                $differences[] = sprintf(gettext('%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.'), $label, $giving[$key]['expected'], $giving[$key]['landed']);
+            }
+        }
+
+        return [
+            'batch' => $batch,
+            'confirmation' => $summary['confirmation'],
+            'removable' => array_sum($summary['counts']) > 0,
+            'rows' => $report['rows'] ?? null,
+            'counts' => $counts,
+            'giving' => $giving,
+            'differences' => $differences,
+            'skipped' => self::explain($report['skipped'] ?? []),
+            'notes' => self::explain($report['notes'] ?? []),
+            'families' => self::sampleFamilies($records, $connection),
+        ];
     }
 
     public function remove(int $id, string $confirmation): void
@@ -120,6 +188,53 @@ final class ImportBatchService
             'payments' => gettext('Payments'),
             'funds' => gettext('Donation Funds'),
         ];
+    }
+
+    private static function explain(array $reasons): array
+    {
+        $labels = [
+            'noName' => gettext('Rows with no first or last name'),
+            'ambiguousPerson' => gettext('Rows that matched more than one person in ChurchCRM'),
+            'usedExisting' => gettext('Possible duplicates you matched to an existing person'),
+            'existingPerson' => gettext('Rows for a person already in ChurchCRM or earlier in the file'),
+            'unavailablePerson' => gettext('Rows for a person who was removed or is deceased'),
+            'unmatchedFamily' => gettext('Gifts with no matching family'),
+            'duplicateGift' => gettext('Gifts already in ChurchCRM or repeated in the file'),
+            'unmatchedPerson' => gettext('Rows that matched no person in ChurchCRM'),
+            'unresolvedGroup' => gettext('Rows with no group to add the person to'),
+            'existingMembership' => gettext('Group memberships already in ChurchCRM'),
+            'teacher' => gettext('Class teacher rows, which are managed in Ministries'),
+            'updated' => gettext('People already in ChurchCRM, updated from the file'),
+            'keptSeparate' => gettext('Possible duplicates you kept as separate people'),
+        ];
+        $explained = [];
+        foreach ($reasons as $reason => $count) {
+            if (isset($labels[$reason]) && $count > 0) {
+                $explained[$reason] = ['label' => $labels[$reason], 'count' => (int) $count];
+            }
+        }
+
+        return $explained;
+    }
+
+    private static function sampleFamilies(array $records, ConnectionInterface $connection): array
+    {
+        $families = $records['families']->getData();
+        if ($families === []) {
+            $familyIds = [];
+            foreach (['payments', 'pledges', 'people'] as $kind) {
+                foreach ($records[$kind] as $row) {
+                    $familyIds[] = $row->getFamId();
+                }
+            }
+            $familyIds = array_values(array_unique(array_filter($familyIds)));
+            $families = $familyIds === [] ? [] : FamilyQuery::create()->filterById(array_slice($familyIds, 0, 5))->orderById()->find($connection)->getData();
+        }
+
+        return array_map(static fn ($family): array => [
+            'name' => $family->getName(),
+            'url' => $family->getViewURI(),
+        ], array_slice($families, 0, 5));
     }
 
     private static function queries(int $id): array
