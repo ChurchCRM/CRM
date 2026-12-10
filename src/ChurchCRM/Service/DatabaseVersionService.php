@@ -5,9 +5,14 @@ namespace ChurchCRM\Service;
 class DatabaseVersionService
 {
     // The oldest versions their vendors still patch, kept in step with supported-databases.json by
-    // scripts/ci/sync-supported-databases.js. Below them ChurchCRM runs with a security warning.
+    // scripts/ci/sync-supported-databases.js. Below them, and at or above the required versions,
+    // ChurchCRM runs with a security warning.
     public const MIN_MYSQL = '8.4';
     public const MIN_MARIADB = '10.11';
+
+    // Install and upgrade stop before any schema change when the server is older than these.
+    public const REQUIRED_MYSQL = '8.0';
+    public const REQUIRED_MARIADB = '10.6';
 
     /**
      * @return array{engine: string, version: string}|null null when the server did not report a version
@@ -32,29 +37,36 @@ class DatabaseVersionService
     }
 
     /**
-     * An unreadable version counts as supported: only a version we can read warns.
+     * An unreadable version counts as allowed and supported: only a version we can read warns or blocks.
      *
-     * @return array{supported: bool, engine: string, version: string}
+     * supported: at or above the vendor-patched floor.
+     * allowed: at or above the version install and upgrade accept.
+     *
+     * @return array{supported: bool, allowed: bool, engine: string, version: string}
      */
     public static function check(?string $serverVersion): array
     {
         $parsed = self::parse($serverVersion);
         if ($parsed === null) {
-            return ['supported' => true, 'engine' => '', 'version' => ''];
+            return ['supported' => true, 'allowed' => true, 'engine' => '', 'version' => ''];
         }
 
+        $mariadb = $parsed['engine'] === 'MariaDB';
+
         return $parsed + [
-            'supported' => version_compare($parsed['version'], $parsed['engine'] === 'MariaDB' ? self::MIN_MARIADB : self::MIN_MYSQL, '>='),
+            'supported' => version_compare($parsed['version'], $mariadb ? self::MIN_MARIADB : self::MIN_MYSQL, '>='),
+            'allowed' => version_compare($parsed['version'], $mariadb ? self::REQUIRED_MARIADB : self::REQUIRED_MYSQL, '>='),
         ];
     }
 
     /**
-     * The security warning for a database its vendor no longer patches, or null when it is supported.
+     * The security warning for a database its vendor no longer patches, or null when it is
+     * supported or below the version install and upgrade accept.
      */
     public static function getSecurityRiskMessage(?string $serverVersion = null): ?string
     {
         $result = self::check($serverVersion ?? SystemService::getDBServerVersion());
-        if ($result['supported']) {
+        if ($result['supported'] || !$result['allowed']) {
             return null;
         }
 
@@ -64,6 +76,26 @@ class DatabaseVersionService
             $result['version'],
             self::MIN_MARIADB,
             self::MIN_MYSQL
+        );
+    }
+
+    /**
+     * Why install and upgrade must stop, or null when the server is new enough to continue.
+     * Names the detected version and the minimum.
+     */
+    public static function getBlockMessage(?string $serverVersion = null): ?string
+    {
+        $result = self::check($serverVersion ?? SystemService::getDBServerVersion());
+        if ($result['allowed']) {
+            return null;
+        }
+
+        return sprintf(
+            gettext('Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.'),
+            $result['engine'],
+            $result['version'],
+            self::REQUIRED_MYSQL,
+            self::REQUIRED_MARIADB
         );
     }
 }

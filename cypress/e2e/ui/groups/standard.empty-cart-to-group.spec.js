@@ -148,7 +148,7 @@ describe("Empty Cart to Group", () => {
         cy.get(".modal.show .ts-wrapper", { timeout: 10000 }).should("exist");
 
         // The role wrapper should be hidden until a group is selected
-        cy.get("#crm-gs-role-wrapper").should("have.class", "d-none");
+        cy.get('[data-group-select="role-wrapper"]').should("have.class", "d-none");
 
         // Select the target group by typing to search
         cy.get(".modal.show .ts-control").first().click();
@@ -158,7 +158,7 @@ describe("Empty Cart to Group", () => {
         // After selecting a group, the roles API should be called.
         // If roles exist, the role wrapper should appear.
         // (We don't assert the exact role names since they depend on seed data)
-        cy.get("#crm-gs-confirm", { timeout: 5000 }).should("not.be.disabled");
+        cy.get('[data-group-select="confirm"]', { timeout: 5000 }).should("not.be.disabled");
 
         // Close the modal
         cy.get(".modal.show .btn-close").click();
@@ -214,5 +214,50 @@ describe("Empty Cart to Group", () => {
         cy.request("GET", "/api/cart/").then((resp) => {
             expect(resp.body.PeopleCart).to.include(TEST_PERSON_ID);
         });
+    });
+
+    for (const failingRequest of ["groups", "roles"]) {
+        it(`closes the selection dialog when loading ${failingRequest} fails`, () => {
+            cy.intercept("GET", "**/api/groups/", failingRequest === "groups"
+                ? { statusCode: 500, body: { message: "Group list unavailable" } }
+                : [{ Id: 11, Name: "Clergy" }]).as("groups");
+            if (failingRequest === "roles") {
+                cy.intercept("GET", "**/api/groups/11/roles", {
+                    statusCode: 500,
+                    body: { message: "Group roles unavailable" },
+                }).as("roles");
+            }
+
+            cy.visit("/people/cart");
+            cy.get(".nav-item.dropdown [data-bs-toggle='dropdown'] .fa-cart-shopping").closest("[data-bs-toggle='dropdown']").click();
+            cy.get("#emptyCartToGroup").should("be.visible").click();
+            cy.wait("@groups");
+            if (failingRequest === "roles") {
+                cy.get(".modal.show .ts-control").first().click();
+                cy.contains(".ts-dropdown .option", "Clergy").click();
+                cy.wait("@roles");
+            }
+
+            cy.get('[id^="crm-group-select-modal-"]').should("not.exist");
+            cy.get("#crm-toasts").should("contain.text", failingRequest === "groups"
+                ? "Group list unavailable" : "Group roles unavailable");
+        });
+    }
+
+    it("gives selections opened at the same time distinct dialog IDs", () => {
+        cy.visit("/people/cart");
+        cy.window().its("CRM.localesLoaded").should("eq", true);
+        cy.window().then((win) => {
+            const now = cy.stub(win.Date, "now").returns(100);
+            const options = { Type: win.CRM.groups.selectTypes.Group };
+            win.CRM.groups.promptSelection(options, () => {});
+            win.CRM.groups.promptSelection(options, () => {});
+            now.restore();
+        });
+        cy.get('[id^="crm-group-select-modal-"]').should(($dialogs) => {
+            expect($dialogs).to.have.length(2);
+            expect($dialogs[0].id).not.to.equal($dialogs[1].id);
+        });
+        cy.get('[id^="crm-group-select-modal-"] .ts-control').should("have.length", 2);
     });
 });

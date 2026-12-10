@@ -1,78 +1,624 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  "%1$d of %2$d receipts issued for %3$d.": [
+    "src/finance/views/receipts/issued.php:17"
   ],
-  "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:209"
+  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:92"
   ],
-  "Credited to one person. Turn on Show Given by in the finance settings to change it.": [
-    "src/finance/views/pledges/editor.php:109"
+  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:94"
   ],
-  "Emailed statements and Canadian receipts are always per household.": [
-    "src/finance/routes/statements.php:42"
+  "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:116"
   ],
-  "Import batch removed.": [
-    "src/admin/routes/import.php:56"
+  "%d is reconciled. Annual receipts can now be issued for it.": [
+    "src/finance/routes/receipts.php:94"
   ],
-  "Import Batches": [
-    "src/admin/routes/import.php:27",
-    "src/admin/routes/import.php:113",
-    "src/admin/routes/import.php:115"
+  "A payment is already on receipt No. %s.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:80"
   ],
-  "Import Date": [
-    "src/admin/views/import-batches.php:57"
+  "A payment on this receipt changed after it was issued.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:442"
   ],
-  "Move gifts": [
-    "webpack/people/person-giving-card.js:45"
+  "A payment on this receipt now belongs to another family.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:444"
   ],
-  "Move this person's gifts and pledges for this year from the {{from}} family to the {{to}} family?": [
-    "webpack/people/person-giving-card.js:48"
+  "A payment on this receipt was deleted or re-entered.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:440"
   ],
-  "No import batches yet.": [
-    "src/admin/views/import-batches.php:49"
+  "A receipt that could not be issued keeps its number as cancelled. Fix the problem, then review and issue that family again.": [
+    "src/finance/views/receipts/issued.php:18"
   ],
-  "On the statement for %s": [
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161",
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:162"
+  "Add to Register": [
+    "src/finance/views/receipts/import.php:116"
   ],
-  "On the statement for the %s household": [
-    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:161"
+  "Ambiguous match in ChurchCRM. Row will be skipped.": [
+    "webpack/csv-import.js:205"
   ],
-  "Other records still use data from this import. Remove the dependent import batches or reassign those records first.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:190"
+  "Annual": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:71",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:342",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:732"
   ],
-  "Property Assignments": [
-    "src/ChurchCRM/Service/ImportBatchService.php:117"
+  "Another request issued a receipt for this family or these payments first. Check the receipt register.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:705"
   ],
-  "Records Created": [
-    "src/admin/views/import-batches.php:58"
+  "Attach only the PDF the donor actually received. Without it, the register records that no original is kept; it never makes one.": [
+    "src/finance/views/receipts/import.php:90"
   ],
-  "Remove Import Batch": [
-    "src/admin/views/import-batches.php:44"
+  "Before the register issues annual receipts for a year, import every receipt already made for that year outside the register.": [
+    "src/finance/views/receipts/register.php:98"
   ],
-  "Removing an import batch deletes the records it created. Changes to existing records stay in place.": [
-    "src/admin/views/import-batches.php:20"
+  "Cancel Receipt": [
+    "src/finance/views/receipts/detail.php:111",
+    "src/finance/views/receipts/detail.php:119"
   ],
-  "Review Batch": [
+  "Cancellation Reason (cancelled receipts only)": [
+    "src/finance/views/receipts/import.php:79"
+  ],
+  "Cancelled": [
+    "src/ChurchCRM/Portal/Auth/SignInEmailPolicy.php:585",
+    "src/ChurchCRM/Portal/Auth/SignInEmailPolicy.php:611",
+    "src/ChurchCRM/Portal/Auth/SignInEmailPolicy.php:618"
+  ],
+  "CANCELLED / ANNULÉ": [
+    "src/finance/views/receipts/_state.php:9",
+    "src/finance/views/receipts/detail.php:30"
+  ],
+  "Cancelled on %1$s: %2$s": [
+    "src/finance/views/receipts/detail.php:32"
+  ],
+  "Check Import": [
     "src/admin/routes/import.php:115",
-    "src/admin/views/import-batches.php:82"
+    "src/admin/views/csv-import.php:209",
+    "src/admin/views/finance-import.php:431"
   ],
-  "Source File": [
-    "src/admin/views/import-batches.php:56"
+  "Choose only payments of this family in the gift year.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:318"
   ],
-  "The import batch could not be removed. Try again.": [
-    "src/admin/routes/import.php:62"
+  "Choose the family the receipt was issued to.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:287"
   ],
-  "The records in this import batch changed. Review the updated counts before removing it.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:77"
+  "Choose the payments this receipt covered, or confirm that its gifts are not recorded in ChurchCRM.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:324"
   ],
-  "There are no records left to delete from this batch.": [
+  "Choose whether the receipt was annual or for individual gifts.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:291"
+  ],
+  "ChurchCRM Canadian receipt register export": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:579"
+  ],
+  "Class teacher rows, which are managed in Ministries": [
+    "src/ChurchCRM/Service/ImportBatchService.php:206"
+  ],
+  "Confirm that every receipt made outside the register for this year has been imported, or that there are none.": [
+    "src/finance/routes/receipts.php:90"
+  ],
+  "Covered by this receipt": [
+    "src/finance/views/receipts/import.php:103"
+  ],
+  "Describe the evidence for this receipt: who issued it and where the record is kept.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:303"
+  ],
+  "Donor Name as Printed": [
+    "src/finance/views/receipts/import.php:61"
+  ],
+  "Download Original": [
+    "src/finance/views/receipts/detail.php:48",
+    "src/finance/views/receipts/issued.php:31"
+  ],
+  "DRAFT": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:193",
+    "src/ChurchCRM/Service/AdvancedDepositService.php:22",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:53"
+  ],
+  "DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE — PAS UN REÇU OFFICIEL": [
+    "src/templates/reports/tax-report.html.twig:30"
+  ],
+  "Each receipt is kept as its original PDF in the receipt register.": [
+    "src/finance/routes/reports.php:215"
+  ],
+  "Eligible Amount": [
+    "src/finance/views/receipts/detail.php:64",
+    "src/finance/views/receipts/register.php:62"
+  ],
+  "Enter the donor name as printed on the original receipt.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:295"
+  ],
+  "Enter the original issue date: on or after the start of the gift year and no later than today.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:299"
+  ],
+  "Enter the original receipt number, up to 40 letters, digits, spaces, dots, dashes or slashes.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:279"
+  ],
+  "Enter the reason for the cancellation.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:223"
+  ],
+  "Enter the reason for the replacement.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:161"
+  ],
+  "Enter why the original receipt was cancelled.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:306"
+  ],
+  "Every Canadian official receipt number: issued, cancelled and imported, with the retained originals.": [
+    "src/finance/routes/receipts.php:67"
+  ],
+  "every receipt ever numbered, cancelled ones included, with snapshots and covered payments": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:581"
+  ],
+  "Every receipt made for this year outside the register has been imported, or there are none.": [
+    "src/finance/views/receipts/register.php:109"
+  ],
+  "Everything this import added is in ChurchCRM.": [
     "src/admin/views/import-batches.php:36"
   ],
-  "These records will be permanently deleted.": [
-    "src/admin/views/import-batches.php:28"
+  "Evidence": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:349",
+    "src/finance/views/receipts/detail.php:67",
+    "src/finance/views/receipts/import.php:83"
   ],
-  "This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.": [
-    "src/PersonEditor.php:1069"
+  "Existing Records": [
+    "src/admin/views/import-batches.php:75"
+  ],
+  "Export Register and Originals": [
+    "src/finance/views/receipts/register.php:46"
+  ],
+  "Filter": [
+    "src/ChurchCRM/Config/Menu/Menu.php:82",
+    "src/ChurchCRM/Plugin/Hook/HookManager.php:13",
+    "src/ChurchCRM/Plugin/Hook/HookManager.php:25"
+  ],
+  "fingerprints of the originals": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:584"
+  ],
+  "Finish Issuing": [
+    "src/finance/views/receipts/detail.php:104"
+  ],
+  "Finish issuing it from the details it was prepared with, or cancel it below.": [
+    "src/finance/views/receipts/detail.php:103"
+  ],
+  "Folder for the original PDF of each issued Canadian official receipt. Use an absolute path the web server can write to but never serves, on backed-up storage. Required to issue receipts.": [
+    "src/ChurchCRM/dto/SystemConfig.php:211"
+  ],
+  "Gifts already in ChurchCRM or repeated in the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:202"
+  ],
+  "Gifts on This Receipt": [
+    "src/finance/views/receipts/detail.php:75"
+  ],
+  "Gifts the Receipt Covered": [
+    "src/finance/views/receipts/import.php:95"
+  ],
+  "Gifts were recorded for this year after the receipt was issued.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:451"
+  ],
+  "Gifts with no matching family": [
+    "src/ChurchCRM/Service/ImportBatchService.php:201"
+  ],
+  "Group memberships already in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:205"
+  ],
+  "If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded.": [
+    "src/finance/views/receipts/register.php:119"
+  ],
+  "Import a Receipt": [
+    "src/finance/routes/receipts.php:70",
+    "src/finance/routes/receipts.php:149",
+    "src/finance/routes/receipts.php:151"
+  ],
+  "Import Added": [
+    "src/admin/views/import-batches.php:55"
+  ],
+  "Imported": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:354",
+    "src/admin/routes/api/import.php:379",
+    "src/admin/routes/api/import.php:382"
+  ],
+  "In ChurchCRM Now": [
+    "src/admin/views/import-batches.php:56"
+  ],
+  "Include paper receipts, receipts from another program and earlier ChurchCRM PDFs. Then confirm the year here once.": [
+    "src/finance/views/receipts/register.php:98"
+  ],
+  "Individual gifts": [
+    "src/finance/views/receipts/detail.php:65",
+    "src/finance/views/receipts/import.php:68"
+  ],
+  "Invalid receipt archive reference.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:129"
+  ],
+  "Issue More Receipts": [
+    "src/finance/views/receipts/issued.php:41"
+  ],
+  "Issue Receipts": [
+    "src/finance/views/reports/giving-statements.php:106"
+  ],
+  "Issue Replacement": [
+    "src/finance/views/receipts/replace.php:62"
+  ],
+  "Issued": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:346",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:481",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:786"
+  ],
+  "Issued and still valid": [
+    "src/finance/views/receipts/import.php:74"
+  ],
+  "Issued Receipts": [
+    "src/finance/routes/reports.php:214",
+    "src/finance/routes/reports.php:219"
+  ],
+  "Issued receipts go into the receipt register. Each keeps its number and its original PDF, and a later download returns that same file.": [
+    "src/finance/views/reports/giving-statements.php:26"
+  ],
+  "Keep exports at the charity’s Canadian records location.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:589"
+  ],
+  "Lost, incorrect, or missing gifts? A replacement gets a new number and today's date, names this receipt, and cancels it.": [
+    "src/finance/views/receipts/detail.php:93"
+  ],
+  "Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.": [
+    "src/admin/views/csv-import.php:356"
+  ],
+  "Name already in ChurchCRM. A new person will be added.": [
+    "webpack/csv-import.js:206"
+  ],
+  "Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.": [
+    "src/admin/views/csv-import.php:355"
+  ],
+  "Name repeated in the file. Row will be skipped.": [
+    "webpack/csv-import.js:204"
+  ],
+  "No original PDF was kept for this receipt. It cannot be downloaded as an original; replace or reconcile it instead.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:380",
+    "src/finance/views/receipts/detail.php:53"
+  ],
+  "No original PDF was kept for this receipt. It cannot be downloaded as an original. To give the donor a receipt, replace it.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:380",
+    "src/finance/views/receipts/detail.php:53"
+  ],
+  "No payments for this family in this year.": [
+    "src/finance/views/receipts/import.php:100"
+  ],
+  "No receipts in the register yet.": [
+    "src/finance/views/receipts/register.php:68"
+  ],
+  "Note (optional)": [
+    "src/finance/views/receipts/register.php:107"
+  ],
+  "Official receipts need a registration number in the form 123456789RR0001, a signature image, and a receipt archive folder, where the original of every issued receipt is kept.": [
+    "src/finance/views/statements.php:17"
+  ],
+  "Only an issued annual receipt can be replaced.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:164"
+  ],
+  "Only an issued annual receipt whose family still exists can be replaced.": [
+    "src/finance/views/receipts/replace.php:28"
+  ],
+  "Open the Receipt Register": [
+    "src/finance/views/receipts/issued.php:40",
+    "src/finance/views/reports/giving-statements.php:26"
+  ],
+  "Open these families and compare them with your old system.": [
+    "src/admin/views/import-batches.php:102"
+  ],
+  "originals that were missing or damaged when this export ran": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:585"
+  ],
+  "Payment Total": [
+    "src/ChurchCRM/Service/ImportBatchService.php:99"
+  ],
+  "PDF SHA-256": [
+    "src/finance/views/receipts/detail.php:69"
+  ],
+  "People already in ChurchCRM, updated from the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:207"
+  ],
+  "Pledge Total": [
+    "src/ChurchCRM/Service/ImportBatchService.php:99"
+  ],
+  "Possible duplicates you kept as separate people": [
+    "src/ChurchCRM/Service/ImportBatchService.php:208"
+  ],
+  "Possible duplicates you matched to an existing person": [
+    "src/ChurchCRM/Service/ImportBatchService.php:198"
+  ],
+  "Preparation failed": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:818",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:819"
+  ],
+  "Prepared, not issued": [
+    "src/finance/views/receipts/_state.php:8",
+    "src/finance/views/receipts/register.php:39"
+  ],
+  "Preview Draft PDF": [
+    "src/finance/views/reports/giving-statements.php:105"
+  ],
+  "Private Storage": [
+    "src/admin/views/report-settings.php:54"
+  ],
+  "Reason for the replacement": [
+    "src/finance/views/receipts/replace.php:42"
+  ],
+  "Receipt archive folder": [
+    "src/admin/routes/system.php:359"
+  ],
+  "Receipt No. %1$s covered %2$s.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:327",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:829",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:838"
+  ],
+  "Receipt No. %s": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:327",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:829",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:838"
+  ],
+  "Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:829"
+  ],
+  "Receipt No. %s is already in the register.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:327"
+  ],
+  "Receipt No. %s is cancelled: %s": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:850"
+  ],
+  "Receipt No. %s is cancelled. Its number is never reused.": [
+    "src/finance/routes/receipts.php:224"
+  ],
+  "Receipt No. %s is in the register.": [
+    "src/finance/routes/receipts.php:175"
+  ],
+  "Receipt No. %s is still being prepared. Open it in the receipt register to finish or cancel it.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:848"
+  ],
+  "Receipt No. %s issued.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:327",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:829",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:838"
+  ],
+  "Receipt No. %s was already issued by this request.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:846"
+  ],
+  "Receipt No. %s was cancelled because it could not be issued: %s": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:838"
+  ],
+  "Receipt not found.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:228",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:661",
+    "src/finance/routes/receipts.php:186"
+  ],
+  "Receipt PDF (optional)": [
+    "src/finance/views/receipts/import.php:88"
+  ],
+  "Receipt Register": [
+    "src/finance/routes/receipts.php:35",
+    "src/finance/routes/receipts.php:66",
+    "src/finance/routes/receipts.php:260"
+  ],
+  "Receipts cannot be issued yet": [
+    "src/finance/views/reports/giving-statements.php:100"
+  ],
+  "Receipts issued now are dated %s.": [
+    "src/finance/views/reports/giving-statements.php:62"
+  ],
+  "Reconcile %d in the receipt register before issuing: import every receipt made for that year outside the register, or confirm there are none.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:97",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:908"
+  ],
+  "Reconcile a Year": [
+    "src/finance/views/receipts/register.php:96"
+  ],
+  "Reconcile Year": [
+    "src/finance/views/receipts/register.php:110"
+  ],
+  "Reconciled: %s": [
+    "src/finance/views/receipts/register.php:101"
+  ],
+  "Record a receipt made before the register, so its number is never reused and its gifts are never receipted again.": [
+    "src/finance/routes/receipts.php:150"
+  ],
+  "Register export (.zip)": [
+    "src/finance/views/receipts/register.php:122"
+  ],
+  "Replace": [
+    "src/ChurchCRM/Portal/Auth/SignInReason.php:69",
+    "src/ChurchCRM/Portal/PortalCalendarService.php:157",
+    "src/ChurchCRM/Portal/PortalDirectoryService.php:98"
+  ],
+  "Replace Receipt": [
+    "src/finance/routes/receipts.php:256",
+    "src/finance/views/receipts/detail.php:94"
+  ],
+  "Replace Receipt No. %s": [
+    "src/finance/routes/receipts.php:256"
+  ],
+  "Replaced by %s": [
+    "src/ChurchCRM/Portal/Auth/SignInReason.php:69",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:779",
+    "src/finance/views/receipts/detail.php:31"
+  ],
+  "Replaced by receipt No. %s.": [
+    "src/finance/views/receipts/detail.php:31"
+  ],
+  "Replacement Chain": [
+    "src/finance/views/receipts/detail.php:127",
+    "src/finance/views/receipts/register.php:63"
+  ],
+  "Replacement Reason": [
+    "src/finance/views/receipts/detail.php:68"
+  ],
+  "Replaces %s": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:146",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:467",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:481"
+  ],
+  "Restore Originals": [
+    "src/finance/views/receipts/register.php:117",
+    "src/finance/views/receipts/register.php:123"
+  ],
+  "Restored %1$d originals; %2$d were already intact, %3$d did not match the register and %4$d were not in the file.": [
+    "src/finance/routes/receipts.php:131"
+  ],
+  "Rows for a person already in ChurchCRM or earlier in the file": [
+    "src/ChurchCRM/Service/ImportBatchService.php:199"
+  ],
+  "Rows for a person who was removed or is deceased": [
+    "src/ChurchCRM/Service/ImportBatchService.php:200"
+  ],
+  "Rows in the file: %d": [
+    "src/admin/views/import-batches.php:32"
+  ],
+  "Rows Not Imported": [
+    "src/admin/views/import-batches.php:74"
+  ],
+  "Rows that matched more than one person in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:197"
+  ],
+  "Rows that matched no person in ChurchCRM": [
+    "src/ChurchCRM/Service/ImportBatchService.php:203"
+  ],
+  "Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.": [
+    "src/admin/views/csv-import.php:357"
+  ],
+  "Rows with no first or last name": [
+    "src/ChurchCRM/Service/ImportBatchService.php:196"
+  ],
+  "Rows with no group to add the person to": [
+    "src/ChurchCRM/Service/ImportBatchService.php:204"
+  ],
+  "Set the receipt archive folder in Report Settings before issuing receipts.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:151"
+  ],
+  "Some records changed after the import": [
+    "src/admin/views/import-batches.php:40"
+  ],
+  "Spot-Check a Few Families": [
+    "src/admin/views/import-batches.php:99"
+  ],
+  "That receipt number, family-year or payment is already on an active receipt in the register.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:360"
+  ],
+  "The attached original must be a PDF file no larger than 20 MB.": [
+    "src/finance/routes/receipts.php:169"
+  ],
+  "The attached original must be a PDF file.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:308"
+  ],
+  "The family on this receipt no longer exists, so a replacement cannot be prepared from its gifts.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:168"
+  ],
+  "The receipt archive folder cannot be a symbolic link.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:133",
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:158"
+  ],
+  "The receipt archive folder does not exist and cannot be created.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:161"
+  ],
+  "The receipt archive folder is not writable by the web server.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:136",
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:174"
+  ],
+  "The receipt archive folder must be an absolute folder path.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:155"
+  ],
+  "The receipt archive folder must be outside the ChurchCRM folder.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:166"
+  ],
+  "The receipt archive folder must be outside the folder the web server publishes.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:170"
+  ],
+  "The receipt being replaced is no longer active.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:776"
+  ],
+  "The receipt could not be rendered or stored.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:812"
+  ],
+  "the receipt event log": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:582"
+  ],
+  "The receipt itself does not change. If it is now wrong, replace it.": [
+    "src/finance/views/receipts/detail.php:39"
+  ],
+  "The receipt PDF could not be saved in the receipt archive folder.": [
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:59",
+    "src/ChurchCRM/Service/CanadianReceiptArchiveService.php:81"
+  ],
+  "The receipt register export could not be created.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:496",
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:512"
+  ],
+  "The receipt register export could not be created. No backup was made.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:512"
+  ],
+  "The receipt was cancelled while it was being prepared.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:771"
+  ],
+  "The register itself is in every database backup.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:587",
+    "src/finance/views/receipts/register.php:119"
+  ],
+  "The replacement covers every gift recorded for %1$d now: %2$s. Today's date, %3$s, is its issue date.": [
+    "src/finance/views/receipts/replace.php:39"
+  ],
+  "The replacement gets a new number and today's date, and names the receipt it replaces. This receipt is cancelled and kept.": [
+    "src/finance/routes/receipts.php:257"
+  ],
+  "The retained original is missing or does not match its recorded fingerprint. Restore the receipt archive from backup; the receipt is never rebuilt from current data.": [
+    "src/finance/views/receipts/detail.php:55"
+  ],
+  "the retained original of each issued receipt": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:583"
+  ],
+  "The retained original PDF is missing or does not match its recorded fingerprint. Restore the receipt archive from backup; the receipt is never rebuilt from current data.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:385"
+  ],
+  "The signature changed since this receipt was prepared. Cancel it and issue the receipt again.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:213"
+  ],
+  "The signature is applied when the receipt is issued.": [
+    "src/templates/reports/tax-report.html.twig:49"
+  ],
+  "This family already has receipt No. %s for this year. To add or correct gifts, replace that receipt from the receipt register.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:73"
+  ],
+  "This form expired. Reload the page and try again.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1074"
+  ],
+  "This receipt covered gifts that are not recorded in ChurchCRM.": [
+    "src/finance/views/receipts/import.php:113"
+  ],
+  "This receipt is no longer active. Open the register to see what replaced it.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:189"
+  ],
+  "This receipt is not valid. Its number is never reused, and its original stays in the archive for the records.": [
+    "src/finance/views/receipts/detail.php:33"
+  ],
+  "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s": [
+    "src/templates/reports/tax-report.html.twig:33"
+  ],
+  "This receipt was prepared but never issued, for example because the server stopped part way. It is not available to anyone until it is finished or cancelled.": [
+    "src/finance/views/receipts/detail.php:36"
+  ],
+  "This receipt was prepared but never issued, so it has no original to download.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:377"
+  ],
+  "To correct a receipt, replace it from the register: the replacement gets a new number and the original is cancelled and kept.": [
+    "src/finance/views/reports/giving-statements.php:26"
+  ],
+  "To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.": [
+    "src/admin/views/csv-import.php:354"
+  ],
+  "To restore originals, upload this export on the receipt register page. Each PDF is written back only when it matches the fingerprint the register recorded.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:588"
+  ],
+  "Upload a receipt register export (.zip).": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:620",
+    "src/finance/routes/receipts.php:122"
+  ],
+  "Use this for a spoiled or mistaken receipt. To give the donor a corrected receipt, use Replace instead.": [
+    "src/finance/views/receipts/detail.php:118"
+  ],
+  "Who issued the receipt, and where the original record is kept.": [
+    "src/finance/views/receipts/import.php:85"
   ]
 }
