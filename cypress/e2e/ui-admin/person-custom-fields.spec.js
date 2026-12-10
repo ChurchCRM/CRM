@@ -3,6 +3,21 @@
 const PERSON_EDITOR = "/admin/people/custom-fields";
 const FAMILY_EDITOR = "/admin/people/family-custom-fields";
 
+// gh #12229: at phone width the fields table scrolls inside its card, inputs keep a usable width,
+// and the row action menu stays reachable.
+const checkFieldsTableOnPhone = () => {
+    cy.get(".custom-fields-table").closest(".table-responsive").as("wrapper");
+    cy.get("@wrapper").then(($wrapper) => {
+        const card = $wrapper.closest(".card")[0].getBoundingClientRect();
+        const wrapper = $wrapper[0].getBoundingClientRect();
+        expect(wrapper.right).to.be.at.most(card.right + 1);
+        expect($wrapper[0].scrollWidth).to.be.greaterThan($wrapper[0].clientWidth);
+    });
+    cy.get(".custom-fields-table tbody input[type='text']").first().invoke("outerWidth").should("be.gte", 150);
+    cy.get(".custom-fields-table tbody [data-bs-toggle='dropdown']").first().scrollIntoView().should("be.visible").click();
+    cy.get(".custom-fields-table tbody .dropdown-menu.show").should("be.visible");
+};
+
 [
     { recordType: "person", label: "Person", page: PERSON_EDITOR, listMode: "custom" },
     { recordType: "family", label: "Family", page: FAMILY_EDITOR, listMode: "famcustom" },
@@ -75,6 +90,12 @@ const FAMILY_EDITOR = "/admin/people/family-custom-fields";
                     cy.visit(page);
                     fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", groupId);
                 });
+        });
+
+        it("keeps the fields table inside its card on a phone", () => {
+            cy.viewport(430, 900);
+            cy.visit(page);
+            checkFieldsTableOnPhone();
         });
 
         it("rejects a post without a CSRF token", () => {
