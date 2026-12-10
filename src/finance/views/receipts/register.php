@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CanadianDonationReceiptService;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -43,7 +44,7 @@ require __DIR__ . '/_flash.php';
             </div>
             <div class="col-12 col-md-6 d-flex flex-wrap gap-2 justify-content-md-end">
                 <button class="btn btn-primary" type="submit"><?= gettext('Filter') ?></button>
-                <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute($base . '/export') ?>" id="registerExport"><i class="fa-solid fa-file-zipper me-1"></i><?= gettext('Export Register and Originals') ?></a>
+                <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute($base . '/export' . ($year > 0 ? '?year=' . $year : '')) ?>" id="registerExport"><i class="fa-solid fa-file-zipper me-1"></i><?= $year > 0 ? InputUtils::escapeHTML(sprintf(gettext('Export %d Register and Originals'), $year)) : gettext('Export Register and Originals') ?></a>
             </div>
         </form>
     </div>
@@ -78,7 +79,7 @@ require __DIR__ . '/_flash.php';
                     <td><?= InputUtils::escapeHTML($receipt->getDonorName()) ?></td>
                     <td class="d-none d-sm-table-cell"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($receipt->getIssueDate('Y-m-d'))) ?></td>
                     <td><?= $badge($receipt) ?></td>
-                    <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getEligibleCents())) ?></td>
+                    <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::amount($receipt, (int) $receipt->getEligibleCents())) ?></td>
                     <td class="text-secondary small d-none d-lg-table-cell">
                         <?php if ($receipt->getReplacesId() !== null) : ?><?= InputUtils::escapeHTML(sprintf(gettext('Replaces %s'), $serials[$receipt->getReplacesId()] ?? '')) ?><br><?php endif; ?>
                         <?php if (isset($replacedBy[$receipt->getId()])) : ?><?= InputUtils::escapeHTML(sprintf(gettext('Replaced by %s'), $replacedBy[$receipt->getId()])) ?><?php endif; ?>
@@ -117,6 +118,7 @@ require __DIR__ . '/_flash.php';
             <div class="card-header"><h3 class="card-title"><?= gettext('Restore Originals') ?></h3></div>
             <div class="card-body">
                 <p><?= gettext('The register itself is in every database backup.') ?> <?= gettext('If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded.') ?></p>
+                <p class="text-secondary" id="restoreLimit"><?= InputUtils::escapeHTML(sprintf(gettext('This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.'), SystemService::getMaxUploadFileSize())) ?></p>
                 <form method="post" action="<?= InputUtils::escapeAttribute($base . '/restore') ?>" enctype="multipart/form-data" id="restoreForm">
                     <?= CSRFUtils::getTokenInputField('canadian_receipts') ?>
                     <input class="form-control mb-3" type="file" name="archive" accept=".zip,application/zip" required aria-label="<?= InputUtils::escapeAttribute(gettext('Register export (.zip)')) ?>">
