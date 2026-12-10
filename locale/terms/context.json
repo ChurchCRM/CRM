@@ -1,0 +1,153 @@
+{
+  "%1$s merged the duplicate family %2$s (#%3$d) into this family.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:777"
+  ],
+  "%s (empty on the kept family)": [
+    "src/admin/views/family-merge.php:172"
+  ],
+  "A merge cannot be undone. The %s family is removed once everything has moved.": [
+    "src/admin/views/family-merge.php:192"
+  ],
+  "A portal permission that names the duplicate family stops working unless you move it. Moving it covers the kept family, including people and records that were only in the kept family.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:122"
+  ],
+  "Both families have a photo. The photo you do not keep is removed.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:119"
+  ],
+  "Choose the family to keep and the duplicate.": [
+    "src/admin/routes/api/family-merge.php:68",
+    "src/admin/routes/api/family-merge.php:117"
+  ],
+  "Choose the two families": [
+    "src/admin/views/family-merge.php:15"
+  ],
+  "Choose two different families to merge.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:186",
+    "src/ChurchCRM/Service/FamilyMergeService.php:386"
+  ],
+  "Combine two records of the same household into the family you keep": [
+    "src/admin/routes/family-merge.php:30"
+  ],
+  "Duplicate family to merge and remove": [
+    "src/admin/views/family-merge.php:26"
+  ],
+  "Envelope #%d": [
+    "src/admin/views/family-merge.php:61"
+  ],
+  "Family email moves": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:463"
+  ],
+  "Family merge moves people; it never merges them. Members who are the same person stay two records in the kept family. Merge them afterwards with Merge Duplicate People.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:485"
+  ],
+  "Keep this family": [
+    "src/admin/views/family-merge.php:21"
+  ],
+  "Keep this photo": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:662"
+  ],
+  "Kept family": [
+    "src/admin/views/family-merge.php:43",
+    "src/admin/views/family-merge.php:100"
+  ],
+  "Members moved: %s": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:784"
+  ],
+  "Members who move to %s": [
+    "src/admin/views/family-merge.php:131"
+  ],
+  "Members: %d": [
+    "src/admin/views/family-merge.php:56"
+  ],
+  "Merge a Duplicate Family": [
+    "src/people/views/family-view.php:323"
+  ],
+  "Merge Duplicate Families": [
+    "src/admin/routes/family-merge.php:29",
+    "src/admin/routes/family-merge.php:33"
+  ],
+  "Merge Families": [
+    "src/admin/views/family-merge.php:193",
+    "webpack/admin-family-merge.ts:124",
+    "webpack/admin-family-merge.ts:129"
+  ],
+  "Merge the {{duplicate}} family into the {{winner}} family? Its members and history move to {{winner}} and the {{duplicate}} family is removed. This cannot be undone.": [
+    "webpack/admin-family-merge.ts:120"
+  ],
+  "Nothing else is attached to the duplicate family.": [
+    "src/admin/views/family-merge.php:177"
+  ],
+  "One of the two families no longer exists.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:217"
+  ],
+  "Pick the value the kept family ends up with. The kept value is selected.": [
+    "src/admin/views/family-merge.php:94"
+  ],
+  "Pledges and payments": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:459",
+    "src/ChurchCRM/Service/FamilyMergeService.php:628",
+    "src/ChurchCRM/Service/FamilyMergeService.php:824"
+  ],
+  "Portal permission for %s": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:685"
+  ],
+  "Scanned card": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:313"
+  ],
+  "Scanned check": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:312"
+  ],
+  "Stops working": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:686"
+  ],
+  "That family no longer exists.": [
+    "src/ChurchCRM/Service/CustomFieldService.php:343",
+    "src/ChurchCRM/Service/PortalGrantService.php:160"
+  ],
+  "That family no longer exists. Choose a family and try again.": [
+    "src/PersonEditor.php:608"
+  ],
+  "The %s family is inactive. The kept family stays active.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:487"
+  ],
+  "The duplicate family has no members.": [
+    "src/admin/views/family-merge.php:141"
+  ],
+  "The duplicate family is removed once everything has moved.": [
+    "src/admin/views/family-merge.php:28"
+  ],
+  "The family photo could not be copied. Nothing was changed.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:260"
+  ],
+  "The kept family takes the members and history of the duplicate.": [
+    "src/admin/views/family-merge.php:23"
+  ],
+  "The kept family will have %1$d Heads of Household: %2$s.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:494"
+  ],
+  "The merge stopped because records still point at the duplicate family: %s. Nothing was changed.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:644"
+  ],
+  "The two families changed since the confirmation was shown. Review the merge again.": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:190",
+    "src/ChurchCRM/Service/FamilyMergeService.php:746"
+  ],
+  "The two families hold no conflicting values.": [
+    "src/admin/views/family-merge.php:92"
+  ],
+  "These families can't be merged": [
+    "src/admin/views/family-merge.php:72"
+  ],
+  "These people appear in both families": [
+    "src/admin/views/family-merge.php:146"
+  ],
+  "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": [
+    "src/admin/views/family-merge.php:147"
+  ],
+  "Use the duplicate family's photo": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:663"
+  ],
+  "Values taken from the duplicate family: %s": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:809"
+  ]
+}

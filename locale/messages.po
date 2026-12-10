@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:54+0000\n"
+"POT-Creation-Date: 2026-12-10 16:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -91,6 +91,10 @@ msgstr ""
 
 #, php-format
 msgid "%1$s leaves the %2$s family. %3$s stays in their own family."
+msgstr ""
+
+#, php-format
+msgid "%1$s merged the duplicate family %2$s (#%3$d) into this family."
 msgstr ""
 
 #, php-format
@@ -365,6 +369,10 @@ msgstr[1] ""
 
 #, php-format
 msgid "%d% of interface text is translated for this language."
+msgstr ""
+
+#, php-format
+msgid "%s (empty on the kept family)"
 msgstr ""
 
 #, php-format
@@ -745,6 +753,10 @@ msgstr ""
 msgid "A merge cannot be undone. %s is removed once everything has moved."
 msgstr ""
 
+#, php-format
+msgid "A merge cannot be undone. The %s family is removed once everything has moved."
+msgstr ""
+
 msgid "A minimum count is required"
 msgstr ""
 
@@ -843,6 +855,9 @@ msgid "A pledge cannot be added to a deposit."
 msgstr ""
 
 msgid "A pledge is a commitment to give. It is not tied to a deposit slip."
+msgstr ""
+
+msgid "A portal permission that names the duplicate family stops working unless you move it. Moving it covers the kept family, including people and records that were only in the kept family."
 msgstr ""
 
 msgid "A position belongs to a team; choose one"
@@ -2841,6 +2856,9 @@ msgstr ""
 msgid "Both"
 msgstr ""
 
+msgid "Both families have a photo. The photo you do not keep is removed."
+msgstr ""
+
 msgid "Both latitude and longitude must be provided together (or both left blank for automatic detection)."
 msgstr ""
 
@@ -3817,6 +3835,9 @@ msgstr ""
 msgid "Choose the family the receipt was issued to."
 msgstr ""
 
+msgid "Choose the family to keep and the duplicate."
+msgstr ""
+
 msgid "Choose the first and last date"
 msgstr ""
 
@@ -3845,6 +3866,9 @@ msgstr ""
 msgid "Choose the theme members see, turn portal sections on or off, and see who is using the portal."
 msgstr ""
 
+msgid "Choose the two families"
+msgstr ""
+
 msgid "Choose the two records"
 msgstr ""
 
@@ -3852,6 +3876,9 @@ msgid "Choose the week of the month, from 1st to 5th"
 msgstr ""
 
 msgid "Choose total commitment or installment amount."
+msgstr ""
+
+msgid "Choose two different families to merge."
 msgstr ""
 
 msgid "Choose two different people to merge."
@@ -4261,6 +4288,9 @@ msgid "Columns"
 msgstr ""
 
 msgid "Columns per Page"
+msgstr ""
+
+msgid "Combine two records of the same household into the family you keep"
 msgstr ""
 
 msgid "Combine two records of the same person into the one you keep"
@@ -5947,6 +5977,9 @@ msgstr ""
 msgid "Duplicate envelope number"
 msgstr ""
 
+msgid "Duplicate family to merge and remove"
+msgstr ""
+
 msgid "Duplicate to merge and remove"
 msgstr ""
 
@@ -6751,6 +6784,10 @@ msgid "Entering a Prompt value will allow the association of a free-form value."
 msgstr ""
 
 msgid "Envelope"
+msgstr ""
+
+#, php-format
+msgid "Envelope #%d"
 msgstr ""
 
 msgid "Envelope Info"
@@ -7761,6 +7798,9 @@ msgstr ""
 msgid "Family email"
 msgstr ""
 
+msgid "Family email moves"
+msgstr ""
+
 msgid "Family emails not moved"
 msgstr ""
 
@@ -7780,6 +7820,9 @@ msgid "Family matches changed while you were reviewing them. Review the updated 
 msgstr ""
 
 msgid "Family members updated"
+msgstr ""
+
+msgid "Family merge moves people; it never merges them. Members who are the same person stay two records in the kept family. Merge them afterwards with Merge Duplicate People."
 msgstr ""
 
 msgid "Family name is required"
@@ -10281,6 +10324,12 @@ msgstr ""
 msgid "Keep them on {{className}}"
 msgstr ""
 
+msgid "Keep this family"
+msgstr ""
+
+msgid "Keep this photo"
+msgstr ""
+
 msgid "Keep this record"
 msgstr ""
 
@@ -10292,6 +10341,9 @@ msgid "Kenya"
 msgstr ""
 
 msgid "Kept Both"
+msgstr ""
+
+msgid "Kept family"
 msgstr ""
 
 msgid "Kept record"
@@ -11473,6 +11525,10 @@ msgstr ""
 msgid "Members moved to {{role}}: {{total}}"
 msgstr ""
 
+#, php-format
+msgid "Members moved: %s"
+msgstr ""
+
 msgid "Members not changed because they left the group or a ministry manages their role: {{total}}"
 msgstr ""
 
@@ -11492,10 +11548,18 @@ msgstr ""
 msgid "Members who are signed in now are signed out, and nobody can sign in with their email until member sign-in is turned on again."
 msgstr ""
 
+#, php-format
+msgid "Members who move to %s"
+msgstr ""
+
 msgid "Members with these classifications find Directory in the Member Portal menu."
 msgstr ""
 
 msgid "Members, Visitors, Children"
+msgstr ""
+
+#, php-format
+msgid "Members: %d"
 msgstr ""
 
 msgid "Membership Anniversaries"
@@ -11543,13 +11607,25 @@ msgstr ""
 msgid "Menu name must be at least 2 characters"
 msgstr ""
 
+msgid "Merge Duplicate Families"
+msgstr ""
+
 msgid "Merge Duplicate People"
+msgstr ""
+
+msgid "Merge Families"
 msgstr ""
 
 msgid "Merge Records"
 msgstr ""
 
 msgid "Merge a Duplicate"
+msgstr ""
+
+msgid "Merge a Duplicate Family"
+msgstr ""
+
+msgid "Merge the {{duplicate}} family into the {{winner}} family? Its members and history move to {{winner}} and the {{duplicate}} family is removed. This cannot be undone."
 msgstr ""
 
 msgid "Merge {{duplicate}} into {{winner}}? Everything moves to {{winner}} and {{duplicate}} is removed. This cannot be undone."
@@ -13108,6 +13184,9 @@ msgstr ""
 msgid "Notes access"
 msgstr ""
 
+msgid "Nothing else is attached to the duplicate family."
+msgstr ""
+
 msgid "Nothing else is attached to the duplicate."
 msgstr ""
 
@@ -13361,6 +13440,9 @@ msgid "One of the calendars does not exist"
 msgstr ""
 
 msgid "One of the events does not exist"
+msgstr ""
+
+msgid "One of the two families no longer exists."
 msgstr ""
 
 msgid "One of the two people no longer exists."
@@ -14379,6 +14461,9 @@ msgstr ""
 msgid "Pick someone who has already agreed to take your place. Your coordinator will confirm it."
 msgstr ""
 
+msgid "Pick the value the kept family ends up with. The kept value is selected."
+msgstr ""
+
 msgid "Pick the value the kept record ends up with. The kept value is selected."
 msgstr ""
 
@@ -14659,6 +14744,9 @@ msgstr ""
 msgid "Pledges & Payments"
 msgstr ""
 
+msgid "Pledges and payments"
+msgstr ""
+
 msgid "Pledges cannot be changed while you are signed in as another person."
 msgstr ""
 
@@ -14753,6 +14841,10 @@ msgid "Populates the fields below without saving. Click Save to apply."
 msgstr ""
 
 msgid "Port"
+msgstr ""
+
+#, php-format
+msgid "Portal permission for %s"
 msgstr ""
 
 msgid "Portal permission given"
@@ -16418,6 +16510,12 @@ msgstr ""
 msgid "Scan QR Code"
 msgstr ""
 
+msgid "Scanned card"
+msgstr ""
+
+msgid "Scanned check"
+msgstr ""
+
 msgid "Schedule"
 msgstr ""
 
@@ -17935,6 +18033,9 @@ msgstr ""
 msgid "Stopped"
 msgstr ""
 
+msgid "Stops working"
+msgstr ""
+
 msgid "Streak"
 msgstr ""
 
@@ -18454,6 +18555,12 @@ msgstr ""
 msgid "That family member could not be added. Please check the highlighted fields."
 msgstr ""
 
+msgid "That family no longer exists."
+msgstr ""
+
+msgid "That family no longer exists. Choose a family and try again."
+msgstr ""
+
 msgid "That field name already exists."
 msgstr ""
 
@@ -18554,6 +18661,10 @@ msgstr ""
 
 #, php-format
 msgid "The %s family has no living members to invite to the member portal."
+msgstr ""
+
+#, php-format
+msgid "The %s family is inactive. The kept family stays active."
 msgstr ""
 
 #, php-format
@@ -18792,6 +18903,12 @@ msgstr ""
 msgid "The device is signed out."
 msgstr ""
 
+msgid "The duplicate family has no members."
+msgstr ""
+
+msgid "The duplicate family is removed once everything has moved."
+msgstr ""
+
 msgid "The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in."
 msgstr ""
 
@@ -18891,6 +19008,9 @@ msgstr ""
 msgid "The family on this receipt no longer exists, so a replacement cannot be prepared from its gifts."
 msgstr ""
 
+msgid "The family photo could not be copied. Nothing was changed."
+msgstr ""
+
 msgid "The file contains no records."
 msgstr ""
 
@@ -18928,6 +19048,13 @@ msgid "The import batch could not be removed. Try again."
 msgstr ""
 
 msgid "The import could not be completed. Try again or contact your ChurchCRM administrator."
+msgstr ""
+
+msgid "The kept family takes the members and history of the duplicate."
+msgstr ""
+
+#, php-format
+msgid "The kept family will have %1$d Heads of Household: %2$s."
 msgstr ""
 
 msgid "The kept record takes everything from the duplicate."
@@ -18982,6 +19109,10 @@ msgid "The members of your family and their contact details."
 msgstr ""
 
 msgid "The merge failed. Nothing was changed."
+msgstr ""
+
+#, php-format
+msgid "The merge stopped because records still point at the duplicate family: %s. Nothing was changed."
 msgstr ""
 
 msgid "The message could not be queued"
@@ -19437,6 +19568,12 @@ msgstr ""
 msgid "The time of day (HH:MM, in the church's time zone) the daily email listing unfilled volunteer positions is sent to coordinators."
 msgstr ""
 
+msgid "The two families changed since the confirmation was shown. Review the merge again."
+msgstr ""
+
+msgid "The two families hold no conflicting values."
+msgstr ""
+
 msgid "The two records changed since the confirmation was shown. Review the merge again."
 msgstr ""
 
@@ -19586,6 +19723,9 @@ msgstr ""
 msgid "These events are not one series: they differ in title, type or class"
 msgstr ""
 
+msgid "These families can't be merged"
+msgstr ""
+
 msgid "These fields use formatting codes (letters that stand for parts of a date). Pick a preset below each field, or build your own using the reference. The live preview shows exactly how it will look. Leave blank to use the system default."
 msgstr ""
 
@@ -19614,6 +19754,9 @@ msgid "These ministries would like more people. Tell them you are interested and
 msgstr ""
 
 msgid "These needs come from the schedule. Saving here changes this occurrence only."
+msgstr ""
+
+msgid "These people appear in both families"
 msgstr ""
 
 msgid "These people are still assigned, but the position they hold is no longer part of this date's staffing plan."
@@ -19691,6 +19834,9 @@ msgid "They have a staff account"
 msgstr ""
 
 msgid "They may sign in but never have."
+msgstr ""
+
+msgid "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People."
 msgstr ""
 
 msgid "They were already a volunteer here"
@@ -21198,6 +21344,9 @@ msgstr ""
 msgid "Use the date the gift was received, including the year."
 msgstr ""
 
+msgid "Use the duplicate family's photo"
+msgstr ""
+
 msgid "Use the full date the pledge begins."
 msgstr ""
 
@@ -21394,6 +21543,10 @@ msgid "Value is configured"
 msgstr ""
 
 msgid "Value is set - leave blank to keep current"
+msgstr ""
+
+#, php-format
+msgid "Values taken from the duplicate family: %s"
 msgstr ""
 
 msgid "Values that differ"
