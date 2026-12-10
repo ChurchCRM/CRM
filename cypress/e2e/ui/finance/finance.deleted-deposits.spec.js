@@ -3,10 +3,10 @@
 describe("Deleted deposits: payments removed with a deposit", () => {
     const date = "2024-07-08";
 
-    const payment = (fyId, depositId, funds) => ({
+    const payment = (fyId, depositId, checkNo, funds) => ({
         type: "Payment",
         iMethod: "CHECK",
-        iCheckNo: "4512",
+        iCheckNo: checkNo,
         FamilyID: 9,
         Date: date,
         FYID: fyId,
@@ -20,8 +20,8 @@ describe("Deleted deposits: payments removed with a deposit", () => {
             cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Deleted lookup", depositDate: date }, 200).then(
                 ({ body: deposit }) => {
                     cy.wrap(deposit.Id).as("depositId");
-                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fyId, deposit.Id, [["1", 30], ["2", 45.5]]), 200);
-                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fyId, deposit.Id, [["2", 20]]), 200);
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fyId, deposit.Id, "4512", [["1", 30], ["2", 45.5]]), 200);
+                    cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payment(fyId, deposit.Id, "4513", [["2", 20]]), 200);
                     cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${deposit.Id}`, null, 200);
                 },
             );
@@ -43,7 +43,7 @@ describe("Deleted deposits: payments removed with a deposit", () => {
             cy.get(".card-header").should("contain", `#${this.depositId}`).and("contain", "Deleted").and("contain", " by ");
             cy.get(".card-header").should("contain", "95.50");
             cy.get("tbody tr").should("have.length", 2);
-            cy.get("tbody").should("contain", "30.00").and("contain", "45.50").and("contain", "20.00").and("contain", "Check #4512");
+            cy.get("tbody").should("contain", "30.00").and("contain", "45.50").and("contain", "20.00").and("contain", "Check #4512").and("contain", "Check #4513");
         });
     });
 
