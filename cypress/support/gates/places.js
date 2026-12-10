@@ -1,0 +1,10 @@
+export const PLACES_GATES = [
+    {
+        id: "places-app",
+        audience: "standard",
+        classification: "places",
+        page: "/locations/",
+        allow: ["church-admin"],
+        deny: ["staff-all-but-admin", "zero-permission-staff"],
+    },
+];

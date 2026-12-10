@@ -17,32 +17,80 @@ interface StrictSettings {
   strictPrint?: boolean;
 }
 
+interface CalendarFetchRange {
+  start: number;
+  end: number;
+}
+
+interface PrintSourceState {
+  sourceFailed(id: string, range?: CalendarFetchRange): void;
+  sourceLoaded(id: string, range?: CalendarFetchRange): void;
+  sourceRemoved(id: string): void;
+}
+
 interface PrintCallbacks {
   loading(isLoading: boolean): void;
   eventSourceFailure?: () => void;
 }
 
 /** Track loading from construction, when FullCalendar can start fetching its initial sources. */
-export function calendarPrintSettings(grid: HTMLElement, settings: StrictSettings) {
+export function calendarPrintSettings(grid: HTMLElement, settings: StrictSettings, trackSourceFailures = false) {
   const screen = Boolean(settings.strictMonth);
   const print = Boolean(settings.strictPrint);
   const preloadPrintGrid = screen && !print;
   let loading = false;
-  let failed = false;
+  const failedSources = new Map<string, (CalendarFetchRange | undefined)[]>();
+  let untrackedFailure = false;
   let schedulePreload: (() => void) | undefined;
+  let refreshStatus: () => void = () => {};
+  // Keep each failed request range so a narrower success cannot clear a wider print-preload failure.
+  const sourceState: PrintSourceState = {
+    sourceFailed(id, range) {
+      const failures = failedSources.get(id) ?? [];
+      failures.push(range);
+      failedSources.set(id, failures);
+      refreshStatus();
+    },
+    sourceLoaded(id, range) {
+      if (!range) {
+        return;
+      }
+      const failures = failedSources.get(id);
+      if (!failures) {
+        return;
+      }
+      const remaining = failures.filter(
+        (failure) => !failure || range.start > failure.start || range.end < failure.end,
+      );
+      if (remaining.length === 0) {
+        failedSources.delete(id);
+      } else {
+        failedSources.set(id, remaining);
+      }
+      refreshStatus();
+    },
+    sourceRemoved(id) {
+      failedSources.delete(id);
+      refreshStatus();
+    },
+  };
 
   const callbacks: PrintCallbacks = {
     loading(isLoading) {
       loading = isLoading;
-      if (isLoading) {
-        failed = false;
+      if (isLoading && !trackSourceFailures) {
+        // Portal and external calendars have no per-source handlers, so retain their existing retry behavior.
+        untrackedFailure = false;
       }
       schedulePreload?.();
     },
     ...(preloadPrintGrid && {
       eventSourceFailure() {
         if (loading) {
-          failed = true;
+          if (!trackSourceFailures) {
+            untrackedFailure = true;
+            refreshStatus();
+          }
         }
       },
     }),
@@ -96,11 +144,16 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     const updateStatus = () => {
       status.hidden = calendar.view.type !== "dayGridMonth";
       const message =
-        pending || loading || retryAfterPrint ? messages.loading : failed ? messages.failed : messages.ready;
+        pending || loading || retryAfterPrint
+          ? messages.loading
+          : failedSources.size > 0 || untrackedFailure
+            ? messages.failed
+            : messages.ready;
       if (status.textContent !== message) {
         status.textContent = message;
       }
     };
+    refreshStatus = updateStatus;
 
     schedulePreload = () => {
       if (pending || preloading) {
@@ -138,5 +191,5 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     });
   };
 
-  return { callbacks, attach };
+  return { callbacks, attach, ...sourceState };
 }

@@ -817,7 +817,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                     if (!empty($assignedProperties)) {
                         $propNames = [];
                         foreach ($assignedProperties as $property) {
-                            $propNames[] = $property->getProperty()->getProName();
+                            $propNames[] = gettext($property->getProperty()->getProName());
                         }
                         $props = implode(', ', $propNames);
                     }

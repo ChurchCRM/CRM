@@ -39,12 +39,12 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
     });
 
     $group->get('/batches/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
-        $preview = (new ImportBatchService())->preview((int) $args['id']);
-        if ($preview === null) {
+        $verification = (new ImportBatchService())->verification((int) $args['id']);
+        if ($verification === null) {
             throw new HttpNotFoundException($request);
         }
 
-        return renderImportBatches($response, $preview);
+        return renderImportBatches($response, $verification);
     });
 
     $group->post('/batches/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
@@ -104,7 +104,7 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
     });
 })->add(AdminRoleAuthMiddleware::class);
 
-function renderImportBatches(Response $response, ?array $preview = null): Response
+function renderImportBatches(Response $response, ?array $verification = null): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $breadcrumbs = [
@@ -112,17 +112,17 @@ function renderImportBatches(Response $response, ?array $preview = null): Respon
         [gettext('Import Data'), '/admin/import'],
         [gettext('Import Batches'), '/admin/import/batches'],
     ];
-    $title = $preview === null ? gettext('Import Batches') : gettext('Review Batch');
-    if ($preview !== null) {
+    $title = $verification === null ? gettext('Import Batches') : gettext('Check Import');
+    if ($verification !== null) {
         $breadcrumbs[] = [$title];
     }
 
     return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'import-batches.php', [
         'sPageTitle' => $title,
         'aBreadcrumbs' => PageHeader::breadcrumbs($breadcrumbs),
-        'preview' => $preview,
+        'verification' => $verification,
         'labels' => ImportBatchService::labels(),
-        'batches' => $preview === null ? ImportBatchQuery::create()->orderById('desc')->find() : [],
+        'batches' => $verification === null ? ImportBatchQuery::create()->orderById('desc')->find() : [],
         'flash' => FlashService::take(),
     ]);
 }

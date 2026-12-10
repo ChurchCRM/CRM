@@ -59,12 +59,13 @@ use Slim\Routing\RouteCollectorProxy;
  * @OA\Get(
  *     path="/email/log/{id}",
  *     summary="One email history row with its stored body",
+ *     description="An administrator may open any row. A user with the Email permission may open only the mail they queued.",
  *     tags={"Email"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
  *     @OA\Response(response=200, description="The row; body is null when the email class does not store bodies (account emails)"),
  *     @OA\Response(response=401, description="Unauthorized"),
- *     @OA\Response(response=403, description="Not allowed to view this record's history"),
+ *     @OA\Response(response=403, description="The Email permission is missing, or the mail was queued by someone else"),
  *     @OA\Response(response=404, description="No such row")
  * )
  */
@@ -148,15 +149,13 @@ $app->group('/email/log', function (RouteCollectorProxy $group): void {
             if ($row === null) {
                 return SlimUtils::renderErrorJSON($response, gettext('Email not found'), [], 404, null, $request);
             }
-            $allowed = $user->isAdmin();
-            if (!$allowed && $row->getPerId() !== null) {
-                $allowed = $user->canReadPerson((int) $row->getPerId());
-            }
-            if (!$allowed && $row->getFamId() !== null) {
-                $allowed = $user->canReadFamily((int) $row->getFamId());
-            }
-            if (!$allowed) {
-                return SlimUtils::renderErrorJSON($response, gettext('Not allowed to view this email'), [], 403, null, $request);
+            if (!$user->isAdmin()) {
+                if (!$user->isEmailEnabled()) {
+                    return SlimUtils::renderErrorJSON($response, gettext('User must have Email permission'), [], 403, null, $request);
+                }
+                if ($row->getUsrId() === null || (int) $row->getUsrId() !== (int) $user->getId()) {
+                    return SlimUtils::renderErrorJSON($response, gettext('Not allowed to view this email'), [], 403, null, $request);
+                }
             }
 
             return SlimUtils::renderJSON($response, $service->forViewer($service->toArray($row, true), $user->isAdmin()));
