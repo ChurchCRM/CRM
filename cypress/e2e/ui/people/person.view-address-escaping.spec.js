@@ -1,15 +1,23 @@
 /// <reference types="cypress" />
 
 /**
- * Person view — the mailing address is HTML-escaped (#12785).
+ * Person view — the mailing address is shown as text, never as markup (#12785).
  *
- * A person without an own address shows the family address. The family view
- * escapes it; the person view must print the same text, so markup characters
- * in the address appear as characters and never become elements.
+ * A person without an own address shows the family address. The person view
+ * escapes it on render (InputUtils::escapeHTML in person-view.php), and since
+ * #12574 the cart-to-family writer also strips markup on save
+ * (FamilyService::createFamilyFromCartInput uses InputUtils::sanitizeText,
+ * the same as every other family writer), so an address typed with markup
+ * characters is stored as plain text. Either way the address on the person
+ * view is text: the typed markup never becomes an element.
  *
- * `/people/cart/to-family` stores Address1 exactly as typed (no strip_tags).
+ * Note: this spec's fixture goes through cart-to-family, so it can no longer
+ * store a markup-bearing address; render-escaping of markup that is already
+ * stored (legacy or imported data) is not covered here.
  */
 const MARKUP_ADDRESS = "1 <b>Main</b> St & Co";
+// What cart-to-family stores for MARKUP_ADDRESS since #12574: tags stripped.
+const STRIPPED_ADDRESS = "1 Main St & Co";
 const PLAIN_ADDRESS = "2 Plain Street";
 const LAST_NAME = "Cr12785AddrEsc";
 
@@ -85,10 +93,10 @@ describe("Person view — mailing address escaping (#12785)", () => {
         cy.freshAdminFormLogin();
     });
 
-    it("shows markup characters in the family address as text", () => {
+    it("shows the family address as text, never as markup", () => {
         cy.visit(`/people/view/${people.markup}`);
         cy.get("#person-address-card a.fs-3")
-            .should("contain.text", MARKUP_ADDRESS)
+            .should("contain.text", STRIPPED_ADDRESS)
             .find("b")
             .should("not.exist");
     });
