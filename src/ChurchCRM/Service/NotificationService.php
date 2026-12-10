@@ -124,7 +124,7 @@ class NotificationService
      * badge; once dismissed it no longer renders for that user. It clears for
      * everyone when the database reaches a supported version.
      *
-     * @return array{title: string, message: string, dismissed: bool}|null
+     * @return array{id: string, title: string, message: string, dismissed: bool}|null
      */
     public static function getDatabaseSupportWarning(): ?array
     {
@@ -132,12 +132,24 @@ class NotificationService
         if (!$currentUser->isAdmin()) {
             return null;
         }
+        $block = DatabaseVersionService::getBlockMessage();
+        if ($block !== null) {
+            $id = 'database-below-minimum';
+
+            return [
+                'id'        => $id,
+                'title'     => gettext('Database below the minimum'),
+                'message'   => $block,
+                'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey($id)) === 'true',
+            ];
+        }
         $message = DatabaseVersionService::getSecurityRiskMessage();
         if ($message === null) {
             return null;
         }
 
         return [
+            'id'        => 'database-out-of-support',
             'title'     => gettext('Database out of support'),
             'message'   => $message,
             'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey('database-out-of-support')) === 'true',
@@ -158,8 +170,8 @@ class NotificationService
         }
 
         self::add(new UiNotification(
-            'database-out-of-support',
-            self::dismissalSettingKey('database-out-of-support'),
+            $warning['id'],
+            self::dismissalSettingKey($warning['id']),
             $warning['title'],
             $warning['message'],
             '',

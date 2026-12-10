@@ -15,16 +15,4 @@ $importSources = ImportSourceProfiles::options();
     </select>
 </div>
 <?php require __DIR__ . '/import-source-guide.php'; ?>
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">
-{
-    const source = document.getElementById("import-source");
-    const guides = document.querySelectorAll("#import-source-guide [data-source]");
-    const showGuide = () => {
-        for (const guide of guides) {
-            guide.hidden = guide.dataset.source !== source.value;
-        }
-    };
-    source.addEventListener("change", showGuide);
-    window.addEventListener("pageshow", showGuide);
-}
-</script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/import-source-select.min.js') ?>"></script>
