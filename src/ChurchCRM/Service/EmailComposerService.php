@@ -53,7 +53,7 @@ class EmailComposerService
 
         if ($personIds !== []) {
             $persons = [];
-            foreach (PersonQuery::create()->filterById($personIds)->find() as $person) {
+            foreach (PersonQuery::create()->leftJoinWithFamily()->filterById($personIds)->find() as $person) {
                 $persons[(int) $person->getId()] = $person;
             }
             $doNotEmailSet = (new PersonService())->buildDoNotEmailSet($personIds);
@@ -67,6 +67,10 @@ class EmailComposerService
                 $name = $person->getFullName();
                 if ($person->isDeceased()) {
                     $skipped[] = self::skip($personId, null, $name, self::SKIP_DECEASED);
+                    continue;
+                }
+                if (!$person->isActive() || $person->getFamily()?->getDateDeactivated() !== null) {
+                    $skipped[] = self::skip($personId, null, $name, self::SKIP_INACTIVE);
                     continue;
                 }
                 if (isset($doNotEmailSet[$personId])) {
@@ -99,6 +103,22 @@ class EmailComposerService
                 $families[(int) $family->getId()] = $family;
             }
 
+            $familyRecipients = [];
+            $recipientPersonIds = [];
+            foreach ($families as $familyId => $family) {
+                if ($family->getDateDeactivated() !== null) {
+                    continue;
+                }
+                $recipient = $family->getEmailRecipient();
+                if ($recipient !== null) {
+                    $familyRecipients[$familyId] = $recipient;
+                    $recipientPersonIds[] = (int) $recipient->getId();
+                }
+            }
+            $familyDoNotEmailSet = $recipientPersonIds !== []
+                ? (new PersonService())->buildDoNotEmailSet($recipientPersonIds)
+                : [];
+
             foreach ($familyIds as $familyId) {
                 $family = $families[$familyId] ?? null;
                 if ($family === null) {
@@ -110,7 +130,16 @@ class EmailComposerService
                     $skipped[] = self::skip(null, $familyId, $name, self::SKIP_INACTIVE);
                     continue;
                 }
-                $email = trim((string) $family->getEmailRecipient()?->getEmail());
+                $recipient = $familyRecipients[$familyId] ?? null;
+                if ($recipient === null) {
+                    $skipped[] = self::skip(null, $familyId, $name, self::SKIP_NO_ADULT_EMAIL);
+                    continue;
+                }
+                if (isset($familyDoNotEmailSet[(int) $recipient->getId()])) {
+                    $skipped[] = self::skip(null, $familyId, $name, self::SKIP_DO_NOT_EMAIL);
+                    continue;
+                }
+                $email = trim((string) $recipient->getEmail());
                 if ($email === '') {
                     $skipped[] = self::skip(null, $familyId, $name, self::SKIP_NO_ADULT_EMAIL);
                     continue;
