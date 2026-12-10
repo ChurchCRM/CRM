@@ -105,11 +105,13 @@ describe("A pledge is never money on a deposit", () => {
                 });
                 cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/ofx`, null, 200).then((resp) => {
                     expect(resp.body.content).to.include("<TRNAMT>40.00");
-                    expect(resp.body.content).to.not.include("517");
+                    const amounts = [...resp.body.content.matchAll(/<TRNAMT>([^<\s]+)/g)].map((match) => Number(match[1]));
+                    expect(amounts).to.deep.equal([40]);
                 });
                 cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/csv`, null, 200).then((resp) => {
                     expect(resp.body).to.include("40");
-                    expect(resp.body).to.not.include("517");
+                    const fields = resp.body.split(/\r?\n/).flatMap((line) => line.split(",").map((field) => Number(field.replace(/"/g, "").trim())));
+                    expect(fields).to.not.include(517);
                 });
                 cy.makePrivateAdminAPICall("GET", "/api/search/516-518", null, 200).then((resp) => {
                     const payments = resp.body.find((group) => group.text?.startsWith("Payments"));
