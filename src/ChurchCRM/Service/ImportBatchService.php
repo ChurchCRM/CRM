@@ -89,9 +89,27 @@ final class ImportBatchService
             }
             $counts[$kind] = ['label' => $labels[$kind], 'expected' => $added, 'landed' => $landed];
             if ($added !== null && $landed < $added) {
-                $differences[] = sprintf(gettext('%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.'), $labels[$kind], $added - $landed);
+                $diff = $added - $landed;
+                $differences[] = sprintf(
+                    ngettext(
+                        '%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.',
+                        '%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.',
+                        $diff
+                    ),
+                    $labels[$kind],
+                    $diff
+                );
             } elseif ($added !== null && $landed > $added) {
-                $differences[] = sprintf(gettext('%1$s: %2$d more are in ChurchCRM than this import reported adding.'), $labels[$kind], $landed - $added);
+                $diff = $landed - $added;
+                $differences[] = sprintf(
+                    ngettext(
+                        '%1$s: %2$d more is in ChurchCRM than this import reported adding.',
+                        '%1$s: %2$d more are in ChurchCRM than this import reported adding.',
+                        $diff
+                    ),
+                    $labels[$kind],
+                    $diff
+                );
             }
         }
 
