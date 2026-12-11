@@ -22,6 +22,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\EmailAddress;
+use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
@@ -726,6 +727,10 @@ class PersonService
             (new CustomFieldService())->savePersonValues($personId, $customValues);
         } catch (\InvalidArgumentException $e) {
             $customError = $e->getMessage();
+        } catch (\Throwable $e) {
+            // A value the column cannot hold (for example a Money amount past DECIMAL(10,2)).
+            LoggerUtils::getAppLogger()->error('Person custom field values could not be saved', ['personId' => $personId, 'exception' => $e]);
+            $customError = gettext('The custom field values could not be saved. Check them and try again.');
         }
 
         return ['person' => $person, 'familyMessage' => $familyMessage, 'failedGroupIds' => $failedGroupIds, 'customError' => $customError];
