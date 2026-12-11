@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Versioni i shkarkuar nuk përputhet me shumën e tij të kontrollit të publikuar. Provoni përsëri.",
   "This field has no group. Select one to use it.": "Kjo fushë nuk ka grup. Zgjidhni një për ta përdorur.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Ky version nuk ka një shumë kontrolli të publikuar, ndaj nuk mund të verifikohet. Shkarkojeni nga GitHub dhe përditësojeni manualisht.",
-  "This release is older than the installed version. Downgrades are not supported.": "Ky version është më i vjetër se versioni i instaluar. Ulja e versionit nuk mbështetet."
+  "This release is older than the installed version. Downgrades are not supported.": "Ky version është më i vjetër se versioni i instaluar. Ulja e versionit nuk mbështetet.",
+  "%d original": {
+    "one": "%d origjinal",
+    "other": "%d origjinale"
+  },
+  "%d receipt": {
+    "one": "%d faturë",
+    "other": "%d fatura"
+  },
+  "Deleted Deposits": "Depozita të fshira",
+  "No deleted deposits with payments were found.": "Nuk u gjetën depozita të fshira me pagesa.",
+  "Payments removed when their deposit was deleted": "Pagesat e hequra kur depozita e tyre u fshi",
+  "Register exported: %1$s, %2$s.": "Regjistri u eksportua: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Regjistri për %1$d u eksportua: %2$s, %3$s."
 }

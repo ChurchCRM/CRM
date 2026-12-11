@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "הגרסה שהורדה אינה תואמת את סכום הביקורת שפורסם עבורה. נסו שוב.",
   "This field has no group. Select one to use it.": "לשדה זה אין קבוצה. בחרו אחת כדי להשתמש בו.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "לגרסה זו אין סכום ביקורת שפורסם, ולכן לא ניתן לאמת אותה. הורידו אותה מ-GitHub ושדרגו ידנית.",
-  "This release is older than the installed version. Downgrades are not supported.": "גרסה זו ישנה יותר מהגרסה המותקנת. שדרוג לאחור אינו נתמך."
+  "This release is older than the installed version. Downgrades are not supported.": "גרסה זו ישנה יותר מהגרסה המותקנת. שדרוג לאחור אינו נתמך.",
+  "%d original": {
+    "one": "%d מקור",
+    "other": "%d מקורות"
+  },
+  "%d receipt": {
+    "one": "%d קבלה",
+    "other": "%d קבלות"
+  },
+  "Deleted Deposits": "הפקדות שנמחקו",
+  "No deleted deposits with payments were found.": "לא נמצאו הפקדות שנמחקו עם תשלומים.",
+  "Payments removed when their deposit was deleted": "תשלומים שהוסרו כאשר ההפקדה שלהם נמחקה",
+  "Register exported: %1$s, %2$s.": "המרשם יוצא: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "המרשם עבור %1$d יוצא: %2$s, %3$s."
 }

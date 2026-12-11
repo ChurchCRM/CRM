@@ -7698,5 +7698,16 @@
   "The downloaded release does not match its published checksum. Please try again.": "ダウンロードしたリリースが、公開されているチェックサムと一致しません。もう一度お試しください。",
   "This field has no group. Select one to use it.": "このフィールドにはグループがありません。使用するにはグループを選択してください。",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "このリリースには公開されているチェックサムがないため、検証できません。GitHubからダウンロードして手動でアップグレードしてください。",
-  "This release is older than the installed version. Downgrades are not supported.": "このリリースはインストールされているバージョンより古いものです。ダウングレードはサポートされていません。"
+  "This release is older than the installed version. Downgrades are not supported.": "このリリースはインストールされているバージョンより古いものです。ダウングレードはサポートされていません。",
+  "%d original": {
+    "other": "原本 %d 件"
+  },
+  "%d receipt": {
+    "other": "領収書 %d 件"
+  },
+  "Deleted Deposits": "削除された入金",
+  "No deleted deposits with payments were found.": "支払いのある削除された入金は見つかりませんでした。",
+  "Payments removed when their deposit was deleted": "入金が削除されたときに削除された支払い",
+  "Register exported: %1$s, %2$s.": "登録簿をエクスポート: %1$s、%2$s。",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。"
 }

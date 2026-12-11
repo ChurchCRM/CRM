@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "የወረደው ልቀት ከታተመው የፍተሻ ድምር ጋር አይዛመድም። እባክዎ እንደገና ይሞክሩ።",
   "This field has no group. Select one to use it.": "ይህ መስክ ምንም ቡድን የለውም። ለመጠቀም አንዱን ይምረጡ።",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ይህ ልቀት የታተመ የፍተሻ ድምር ስለሌለው ሊረጋገጥ አይችልም። ከGitHub ያውርዱት እና በእጅ ያሻሽሉት።",
-  "This release is older than the installed version. Downgrades are not supported.": "ይህ ልቀት ከተጫነው ስሪት ያረጀ ነው። ዝቅ ማድረግ አይደገፍም።"
+  "This release is older than the installed version. Downgrades are not supported.": "ይህ ልቀት ከተጫነው ስሪት ያረጀ ነው። ዝቅ ማድረግ አይደገፍም።",
+  "%d original": {
+    "one": "%d ዋና",
+    "other": "%d ዋናዎች"
+  },
+  "%d receipt": {
+    "one": "%d ደረሰኝ",
+    "other": "%d ደረሰኞች"
+  },
+  "Deleted Deposits": "የተሰረዙ ተቀማጭ ገንዘቦች",
+  "No deleted deposits with payments were found.": "ክፍያ ያላቸው የተሰረዙ ተቀማጭ ገንዘቦች አልተገኙም።",
+  "Payments removed when their deposit was deleted": "ተቀማጭ ገንዘቡ ሲሰረዝ የተወገዱ ክፍያዎች",
+  "Register exported: %1$s, %2$s.": "መዝገብ ተልኳል: %1$s፣ %2$s።",
+  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።"
 }

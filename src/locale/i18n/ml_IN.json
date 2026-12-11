@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "ഡൗൺലോഡ് ചെയ്ത റിലീസ് അതിന്റെ പ്രസിദ്ധീകരിച്ച ചെക്ക്സമ്മുമായി പൊരുത്തപ്പെടുന്നില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
   "This field has no group. Select one to use it.": "ഈ ഫീൽഡിന് ഗ്രൂപ്പില്ല. ഇത് ഉപയോഗിക്കാൻ ഒന്ന് തിരഞ്ഞെടുക്കുക.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ഈ റിലീസിന് പ്രസിദ്ധീകരിച്ച ചെക്ക്സം ഇല്ല, അതിനാൽ അത് പരിശോധിക്കാൻ കഴിയില്ല. GitHub-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്ത് സ്വമേധയാ അപ്‌ഗ്രേഡ് ചെയ്യുക.",
-  "This release is older than the installed version. Downgrades are not supported.": "ഈ റിലീസ് ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പിനേക്കാൾ പഴയതാണ്. ഡൗൺഗ്രേഡുകൾ പിന്തുണയ്ക്കുന്നില്ല."
+  "This release is older than the installed version. Downgrades are not supported.": "ഈ റിലീസ് ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പിനേക്കാൾ പഴയതാണ്. ഡൗൺഗ്രേഡുകൾ പിന്തുണയ്ക്കുന്നില്ല.",
+  "%d original": {
+    "one": "%d ഒറിജിനൽ",
+    "other": "%d ഒറിജിനലുകൾ"
+  },
+  "%d receipt": {
+    "one": "%d രസീത്",
+    "other": "%d രസീതുകൾ"
+  },
+  "Deleted Deposits": "ഇല്ലാതാക്കിയ ഡിപ്പോസിറ്റുകൾ",
+  "No deleted deposits with payments were found.": "പേമെന്റുകളുള്ള ഇല്ലാതാക്കിയ ഡിപ്പോസിറ്റുകളൊന്നും കണ്ടെത്തിയില്ല.",
+  "Payments removed when their deposit was deleted": "അവയുടെ ഡിപ്പോസിറ്റ് ഇല്ലാതാക്കിയപ്പോൾ നീക്കം ചെയ്ത പേമെന്റുകൾ",
+  "Register exported: %1$s, %2$s.": "രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d-ന്റെ രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %2$s, %3$s."
 }

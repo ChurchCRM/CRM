@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "A letöltött kiadás nem egyezik a közzétett ellenőrzőösszegével. Próbálja újra.",
   "This field has no group. Select one to use it.": "Ennek a mezőnek nincs csoportja. Válasszon egyet a használatához.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Ennek a kiadásnak nincs közzétett ellenőrzőösszege, ezért nem ellenőrizhető. Töltse le a GitHubról, és frissítsen kézzel.",
-  "This release is older than the installed version. Downgrades are not supported.": "Ez a kiadás régebbi, mint a telepített verzió. A régebbi verzióra való visszatérés nem támogatott."
+  "This release is older than the installed version. Downgrades are not supported.": "Ez a kiadás régebbi, mint a telepített verzió. A régebbi verzióra való visszatérés nem támogatott.",
+  "%d original": {
+    "one": "%d eredeti",
+    "other": "%d eredeti"
+  },
+  "%d receipt": {
+    "one": "%d nyugta",
+    "other": "%d nyugta"
+  },
+  "Deleted Deposits": "Törölt befizetések",
+  "No deleted deposits with payments were found.": "Nem találhatók törölt befizetések fizetésekkel.",
+  "Payments removed when their deposit was deleted": "A befizetésük törlésekor eltávolított fizetések",
+  "Register exported: %1$s, %2$s.": "Nyilvántartás exportálva: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "A %1$d nyilvántartása exportálva: %2$s, %3$s."
 }

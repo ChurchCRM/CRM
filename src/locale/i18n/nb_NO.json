@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Den nedlastede versjonen samsvarer ikke med den publiserte kontrollsummen. Prøv igjen.",
   "This field has no group. Select one to use it.": "Dette feltet har ingen gruppe. Velg en for å bruke det.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Denne versjonen har ingen publisert kontrollsum, så den kan ikke verifiseres. Last den ned fra GitHub og oppgrader manuelt.",
-  "This release is older than the installed version. Downgrades are not supported.": "Denne versjonen er eldre enn den installerte versjonen. Nedgraderinger støttes ikke."
+  "This release is older than the installed version. Downgrades are not supported.": "Denne versjonen er eldre enn den installerte versjonen. Nedgraderinger støttes ikke.",
+  "%d original": {
+    "one": "%d original",
+    "other": "%d originaler"
+  },
+  "%d receipt": {
+    "one": "%d kvittering",
+    "other": "%d kvitteringer"
+  },
+  "Deleted Deposits": "Slettede innskudd",
+  "No deleted deposits with payments were found.": "Ingen slettede innskudd med betalinger ble funnet.",
+  "Payments removed when their deposit was deleted": "Betalinger fjernet da innskuddet deres ble slettet",
+  "Register exported: %1$s, %2$s.": "Register eksportert: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s."
 }

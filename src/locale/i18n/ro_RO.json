@@ -7774,5 +7774,20 @@
   "The downloaded release does not match its published checksum. Please try again.": "Versiunea descărcată nu corespunde sumei sale de control publicate. Încercați din nou.",
   "This field has no group. Select one to use it.": "Acest câmp nu are niciun grup. Selectați unul pentru a-l utiliza.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Această versiune nu are o sumă de control publicată, deci nu poate fi verificată. Descărcați-o de pe GitHub și faceți upgrade manual.",
-  "This release is older than the installed version. Downgrades are not supported.": "Această versiune este mai veche decât versiunea instalată. Revenirea la o versiune anterioară nu este acceptată."
+  "This release is older than the installed version. Downgrades are not supported.": "Această versiune este mai veche decât versiunea instalată. Revenirea la o versiune anterioară nu este acceptată.",
+  "%d original": {
+    "one": "%d original",
+    "few": "%d originale",
+    "other": "%d originale"
+  },
+  "%d receipt": {
+    "one": "%d chitanță",
+    "few": "%d chitanțe",
+    "other": "%d chitanțe"
+  },
+  "Deleted Deposits": "Depozite șterse",
+  "No deleted deposits with payments were found.": "Nu s-au găsit depozite șterse cu plăți.",
+  "Payments removed when their deposit was deleted": "Plăți eliminate când depozitul lor a fost șters",
+  "Register exported: %1$s, %2$s.": "Registru exportat: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Registru pentru %1$d exportat: %2$s, %3$s."
 }

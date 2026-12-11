@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Toleo lililopakuliwa halilingani na checksum yake iliyochapishwa. Tafadhali jaribu tena.",
   "This field has no group. Select one to use it.": "Sehemu hii haina kikundi. Chagua kimoja ili kuitumia.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Toleo hili halina checksum iliyochapishwa, kwa hivyo haliwezi kuthibitishwa. Lipakue kutoka GitHub na uboreshe mwenyewe.",
-  "This release is older than the installed version. Downgrades are not supported.": "Toleo hili ni la zamani kuliko toleo lililosakinishwa. Kushusha toleo hakutumiki."
+  "This release is older than the installed version. Downgrades are not supported.": "Toleo hili ni la zamani kuliko toleo lililosakinishwa. Kushusha toleo hakutumiki.",
+  "%d original": {
+    "one": "%d asili",
+    "other": "%d asili"
+  },
+  "%d receipt": {
+    "one": "%d risiti",
+    "other": "%d risiti"
+  },
+  "Deleted Deposits": "Amana Zilizofutwa",
+  "No deleted deposits with payments were found.": "Hakuna amana zilizofutwa zenye malipo zilizopatikana.",
+  "Payments removed when their deposit was deleted": "Malipo yaliyoondolewa amana yao ilipofutwa",
+  "Register exported: %1$s, %2$s.": "Rejista imetumwa: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Rejista ya %1$d imetumwa: %2$s, %3$s."
 }

@@ -7812,5 +7812,22 @@
   "The downloaded release does not match its published checksum. Please try again.": "Завантажений випуск не відповідає опублікованій контрольній сумі. Спробуйте ще раз.",
   "This field has no group. Select one to use it.": "Це поле не має групи. Виберіть групу, щоб використовувати його.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Цей випуск не має опублікованої контрольної суми, тому його неможливо перевірити. Завантажте його з GitHub і оновіть вручну.",
-  "This release is older than the installed version. Downgrades are not supported.": "Цей випуск старіший за встановлену версію. Пониження версії не підтримується."
+  "This release is older than the installed version. Downgrades are not supported.": "Цей випуск старіший за встановлену версію. Пониження версії не підтримується.",
+  "%d original": {
+    "one": "%d оригінал",
+    "few": "%d оригіналів",
+    "many": "%d оригіналів",
+    "other": "%d оригіналів"
+  },
+  "%d receipt": {
+    "one": "%d квитанція",
+    "few": "%d квитанцій",
+    "many": "%d квитанцій",
+    "other": "%d квитанцій"
+  },
+  "Deleted Deposits": "Видалені депозити",
+  "No deleted deposits with payments were found.": "Видалених депозитів із платежами не знайдено.",
+  "Payments removed when their deposit was deleted": "Платежі, видалені під час видалення їхнього депозита",
+  "Register exported: %1$s, %2$s.": "Реєстр експортовано: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Реєстр для %1$d експортовано: %2$s, %3$s."
 }

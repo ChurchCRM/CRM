@@ -7698,5 +7698,16 @@
   "The downloaded release does not match its published checksum. Please try again.": "Bản phát hành đã tải xuống không khớp với tổng kiểm tra đã công bố. Vui lòng thử lại.",
   "This field has no group. Select one to use it.": "Trường này không có nhóm. Chọn một nhóm để sử dụng.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Bản phát hành này không có tổng kiểm tra đã công bố nên không thể xác minh. Hãy tải xuống từ GitHub và nâng cấp thủ công.",
-  "This release is older than the installed version. Downgrades are not supported.": "Bản phát hành này cũ hơn phiên bản đã cài đặt. Không hỗ trợ hạ cấp."
+  "This release is older than the installed version. Downgrades are not supported.": "Bản phát hành này cũ hơn phiên bản đã cài đặt. Không hỗ trợ hạ cấp.",
+  "%d original": {
+    "other": "%d bản gốc"
+  },
+  "%d receipt": {
+    "other": "%d biên lai"
+  },
+  "Deleted Deposits": "Các khoản gửi tiền đã xóa",
+  "No deleted deposits with payments were found.": "Không tìm thấy khoản gửi đã xóa nào có khoản đóng góp.",
+  "Payments removed when their deposit was deleted": "Các khoản đóng góp bị xóa khi khoản gửi của chúng bị xóa",
+  "Register exported: %1$s, %2$s.": "Sổ đăng ký đã xuất: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Sổ đăng ký cho %1$d đã xuất: %2$s, %3$s."
 }
