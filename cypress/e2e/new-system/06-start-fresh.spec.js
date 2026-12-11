@@ -108,6 +108,38 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.request('/api/deposits').its('body.Deposits').should('have.length', 0);
     });
 
+    it('stays signed in when a ChurchInfo backup is damaged so another file can be chosen', () => {
+        signIn(newPassword);
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
+        cy.get('#moveFromChurchInfo').click();
+        cy.location('search').should('eq', '?context=churchinfo');
+
+        const damaged = {
+            contents: Cypress.Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff]),
+            fileName: 'damaged.sql.gz',
+            mimeType: 'application/gzip',
+        };
+        cy.intercept('POST', '**/admin/api/database/restore/churchinfo').as('churchinfoRestore');
+
+        const uploadDamaged = () => {
+            cy.get('#restoreFile').selectFile(damaged, { force: true });
+            cy.get('#submitRestore').click();
+            cy.wait('@churchinfoRestore').then(({ response }) => {
+                expect(response.statusCode).to.eq(500);
+                expect(response.body.signIn).to.equal(undefined);
+            });
+            cy.get('#statusError').should('be.visible');
+            cy.get('#submitRestore').should('not.be.disabled');
+        };
+
+        uploadDamaged();
+        uploadDamaged();
+
+        cy.visit('/admin/setup');
+        cy.location('pathname').should('match', /\/admin\/setup$/);
+        cy.get('#moveFromChurchInfo').should('be.visible');
+    });
+
     it('restores the demo backup from the Setup Dashboard', () => {
         signIn(newPassword);
         cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
