@@ -203,8 +203,10 @@ class PublicCalendarMiddleware implements MiddlewareInterface
 
         $max_events = \array_key_exists('max', $params)
             ? InputUtils::filterInt($params['max'])
-            : self::DEFAULT_MAX_EVENTS;
-        $events->limit($max_events);
+            : (!isset($params['start']) && !isset($params['end']) ? self::DEFAULT_MAX_EVENTS : null);
+        if ($max_events !== null) {
+            $events->limit($max_events);
+        }
 
         return $events->find();
     }

@@ -285,7 +285,11 @@ describe("Public Calendar Feed - Default window and limit", () => {
         cy.makePrivateAdminAPICall("GET", "/api/events/types", null, 200).then((resp) => {
             eventTypeId = resp.body.EventTypes[0].Id;
         });
-        cy.makePrivateAdminAPICall("POST", "/api/calendars", { Name: `BoundTest-${Date.now()}` }, 200)
+        cy.makePrivateAdminAPICall("POST", "/api/calendars", {
+            Name: `BoundTest-${Date.now()}`,
+            ForegroundColor: "#ffffff",
+            BackgroundColor: "#3788d8",
+        }, 200)
             .then((resp) => {
                 calendarId = resp.body.Id;
                 accessToken = resp.body.AccessToken;
@@ -306,7 +310,7 @@ describe("Public Calendar Feed - Default window and limit", () => {
                         },
                         200,
                     ).then((resp) => {
-                        if (resp.body?.Id) createdEventIds.push(resp.body.Id);
+                        if (resp.body?.eventId) createdEventIds.push(resp.body.eventId);
                     });
                 }
             });
@@ -339,6 +343,16 @@ describe("Public Calendar Feed - Default window and limit", () => {
         cy.request({
             url: `/api/public/calendar/${accessToken}/events`,
             qs: { start: dateStr, end: endWindow, max: TOTAL_EVENTS + 5 },
+        }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(TOTAL_EVENTS);
+        });
+    });
+
+    it("does not truncate an explicit window without max", () => {
+        cy.request({
+            url: `/api/public/calendar/${accessToken}/events`,
+            qs: { start: dateStr, end: endWindow },
         }).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(TOTAL_EVENTS);
