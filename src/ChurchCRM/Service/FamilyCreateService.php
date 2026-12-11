@@ -142,7 +142,7 @@ final class FamilyCreateService
         return [
             'family' => $family,
             'members' => $members,
-            'properties' => $this->normalizeProperties(is_array($input['properties'] ?? null) ? $input['properties'] : []),
+            'properties' => $this->normalizeProperties(is_array($input['properties'] ?? null) ? $input['properties'] : [], $user),
             'customFields' => $this->normalizeCustomFields(is_array($input['customFields'] ?? null) ? $input['customFields'] : []),
             'note' => $note,
             'addToCart' => !empty($input['addToCart']),
@@ -290,8 +290,14 @@ final class FamilyCreateService
     /**
      * @return list<array{0: int, 1: string}>
      */
-    private function normalizeProperties(array $raw): array
+    private function normalizeProperties(array $raw, User $user): array
     {
+        if ($raw !== [] && !$user->isEditRecordsEnabled()) {
+            $this->errors['properties'] = gettext('You do not have permission to assign properties');
+
+            return [];
+        }
+
         $properties = [];
         foreach ($raw as $rawProperty) {
             $propertyId = (int) ($rawProperty['propertyId'] ?? 0);
@@ -325,7 +331,12 @@ final class FamilyCreateService
                 continue;
             }
             $value = CustomFieldUtils::cleanInput($raw[$fieldId]);
-            if (!CustomFieldUtils::validate($field->getTypeId(), $value, $fieldId, $errors)) {
+            if ((int) $field->getTypeId() === 2) {
+                if ($value !== '' && DateTimeUtils::parseIsoDate($value) === '') {
+                    $this->errors['customFields.' . $fieldId] = gettext('Not a valid date');
+                    continue;
+                }
+            } elseif (!CustomFieldUtils::validate($field->getTypeId(), $value, $fieldId, $errors)) {
                 $this->errors['customFields.' . $fieldId] = $errors[$fieldId];
                 continue;
             }

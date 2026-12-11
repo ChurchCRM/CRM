@@ -22,7 +22,7 @@ describe("Add Family wizard", () => {
         it("walks a secretary from family name to the new family's page", () => {
             const familyName = `Wizard${Cypress._.random(0, 1e6)}`;
             // The Groups step only appears when a group exists, and a fresh install has none.
-            cy.makePrivateAdminAPICall("POST", "/api/groups", { groupName: `WizardGroup${Cypress._.random(0, 1e6)}` }, 200).then(({ body }) => {
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: `WizardGroup${Cypress._.random(0, 1e6)}` }, 200).then(({ body }) => {
                 createdGroupIds.push(body.id ?? body.Id);
             });
             cy.intercept("POST", "**/api/families").as("createFamily");

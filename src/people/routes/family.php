@@ -205,7 +205,9 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             [gettext('Families'), '/people/family'],
             [gettext('Add New Family')],
         ]),
-        'familyProperties' => PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find(),
+        'familyProperties' => $user->isEditRecordsEnabled()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
         'canAddNotes' => $user->isNotesEnabled(),
         'wizardConfig' => [

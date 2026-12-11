@@ -61,6 +61,30 @@ export const STATUS_MISMATCH_GATES = [
     },
 ];
 
+// Adding a family is its own gate: Add Records, not Edit Records.
+const addAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const addDeny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
+
+export const FAMILY_CREATE_GATES = [
+    {
+        id: "family-create-api",
+        audience: "standard",
+        classification: "record-add",
+        api: { method: "POST", url: "/api/families", body: {} },
+        denyOnly: true,
+        allow: addAllow,
+        deny: addDeny,
+    },
+    {
+        id: "family-wizard-page",
+        audience: "standard",
+        classification: "record-add",
+        page: "/people/family/new",
+        allow: addAllow,
+        deny: addDeny,
+    },
+];
+
 export const RECORD_GATES = [
     recordRow("person-photo-upload-api", "POST", "/api/person/2/photo", "edit"),
     recordRow("why-came-api", "POST", "/api/person/2/why-came", "edit"),

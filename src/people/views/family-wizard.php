@@ -3,7 +3,7 @@
  * View: /people/family/new — the guided Add Family wizard.
  *
  * Variables injected by the route handler:
- *   $familyProperties ObjectCollection<Property> family-class properties
+ *   $familyProperties ObjectCollection<Property>|array family-class properties; empty without Edit Records
  *   $customFields     list<FamilyCustomMaster> fields the user may see
  *   $canAddNotes      bool
  *   $wizardConfig     array  roles, classifications, grades, groups, address defaults, CSRF token
@@ -200,7 +200,11 @@ $steps['review'] = [gettext('Review'), 'fa-check'];
                         <?php $fieldId = $customField->getField(); ?>
                         <div class="col-12 col-md-6 mb-3" data-custom-field="<?= InputUtils::escapeAttribute($fieldId) ?>" data-custom-label="<?= InputUtils::escapeAttribute($customField->getName()) ?>">
                             <label class="form-label" for="<?= InputUtils::escapeAttribute($fieldId) ?>"><?= InputUtils::escapeHTML($customField->getName()) ?></label>
+                            <?php if ((int) $customField->getTypeId() === 2): ?>
+                            <input type="date" class="form-control" id="<?= InputUtils::escapeAttribute($fieldId) ?>" name="<?= InputUtils::escapeAttribute($fieldId) ?>">
+                            <?php else: ?>
                             <?php CustomFieldUtils::renderForm($customField->getTypeId(), $fieldId, '', $customField->getCustomSpecial(), true); ?>
+                            <?php endif; ?>
                         </div>
                         <?php endforeach; ?>
                     </div>
