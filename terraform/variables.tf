@@ -24,8 +24,13 @@ variable "instance_type" {
 }
 
 variable "allowed_ssh_cidr" {
-  type    = string
-  default = "0.0.0.0/0"
+  type        = string
+  description = "Administrator CIDR allowed to reach TCP/22."
+
+  validation {
+    condition     = var.allowed_ssh_cidr != "0.0.0.0/0" && var.allowed_ssh_cidr != "::/0"
+    error_message = "allowed_ssh_cidr must be a restricted administrator CIDR."
+  }
 }
 
 variable "root_volume_size_gb" {

@@ -70,10 +70,17 @@ resource "aws_instance" "churchcrm" {
   subnet_id                   = aws_subnet.public.id
   vpc_security_group_ids      = [aws_security_group.churchcrm_host.id]
   associate_public_ip_address = true
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
   root_block_device {
     volume_size = var.root_volume_size_gb
     volume_type = "gp3"
+    encrypted   = true
   }
+
   tags = { Name = "${var.project_name}-single-ec2" }
 }
 
@@ -81,6 +88,7 @@ resource "aws_ebs_volume" "churchcrm_data" {
   availability_zone = var.availability_zone
   size              = var.data_volume_size_gb
   type              = "gp3"
+  encrypted         = true
   tags              = { Name = "${var.project_name}-data-ebs" }
 }
 
