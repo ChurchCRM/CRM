@@ -3,6 +3,7 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
@@ -118,22 +119,22 @@ function listPropertyTypes(Request $request, Response $response, array $args): R
         $query->filterByPrtClass($filterClass);
     }
 
+    $propertyTypes = $query->find();
+    $propertyTypeIds = [];
+    foreach ($propertyTypes as $propertyType) {
+        $propertyTypeIds[] = (int) $propertyType->getPrtId();
+    }
+    $usageCounts = PropertyService::getTypeUsageCounts($propertyTypeIds);
+
     $types = [];
-    foreach ($query->find() as $pt) {
-        $propCount = PropertyQuery::create()->filterByProPrtId($pt->getPrtId())->count();
-        $assignmentCount = 0;
-        if ($propCount > 0) {
-            $propertyIds = PropertyQuery::create()->filterByProPrtId($pt->getPrtId())->select(['ProId'])->find()->toArray();
-            if (!empty($propertyIds)) {
-                $assignmentCount = RecordPropertyQuery::create()->filterByPropertyId($propertyIds)->count();
-            }
-        }
+    foreach ($propertyTypes as $pt) {
+        $counts = $usageCounts[$pt->getPrtId()] ?? ['properties' => 0, 'assignments' => 0];
         $types[] = [
             'id' => $pt->getPrtId(),
             'class' => $pt->getPrtClass(),
             'name' => $pt->getPrtName(),
-            'properties' => $propCount,
-            'assignments' => $assignmentCount,
+            'properties' => $counts['properties'],
+            'assignments' => $counts['assignments'],
         ];
     }
 
