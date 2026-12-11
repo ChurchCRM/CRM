@@ -260,18 +260,21 @@ function personEditor(Request $request, Response $response, array $args): Respon
                 FlashService::set(InputUtils::escapeHTML($saved['familyMessage']), 'warning');
             }
 
+            $failedGroupIds = $saved['failedGroupIds'];
             if ($saved['customError'] !== null) {
                 FlashService::set(InputUtils::escapeHTML($saved['customError']), 'danger');
-
-                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit');
             }
 
-            $failedGroupIds = $saved['failedGroupIds'];
+            // Groups that failed go to the retry screen first, so they are not lost behind a custom-value error.
             if ($failedGroupIds !== []) {
                 return SlimUtils::renderRedirect(
                     $response,
                     SystemURLs::getRootPath() . '/people/person/' . $personId . '/group-retry?groupIds=' . implode(',', $failedGroupIds)
                 );
+            }
+
+            if ($saved['customError'] !== null) {
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit');
             }
 
             if (isset($body['PersonSubmit'])) {

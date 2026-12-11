@@ -31,3 +31,16 @@ Assert::same([true, '1234', ''], validateNumber('/', '1/234'), 'a separator that
 Assert::same([false, 'abc', 'Invalid Number'], validateNumber('.', 'abc'), 'letters are still refused');
 Assert::false(validateNumber('.', '2.147.483.648')[0], 'a number past the integer range is still refused');
 Assert::same([true, '', ''], validateNumber('.', ''), 'an empty field is valid');
+
+// A Money field is stored in DECIMAL(10,2), which holds at most 99999999.99.
+function validateMoney(string $typed): bool
+{
+    $GLOBALS['aLocaleInfo'] = ['thousands_sep' => '', 'mon_thousands_sep' => ''];
+    $errors = [];
+
+    return CustomFieldUtils::validate(10, $typed, 'c1', $errors);
+}
+
+Assert::true(validateMoney('99999999.99'), 'the largest amount the column holds is valid');
+Assert::false(validateMoney('100000000.00'), 'an amount past DECIMAL(10,2) is refused before the person is saved');
+Assert::false(validateMoney('999999999.99'), 'the old limit is refused');
