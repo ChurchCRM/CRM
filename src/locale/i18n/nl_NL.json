@@ -7734,5 +7734,9 @@
   "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Dit bewijs dekt giften die niet in ChurchCRM stonden toen het werd geïmporteerd. Er kan geen ander bewijs voor dit gezin en dit jaar worden uitgegeven totdat u ze koppelt.",
   "This receipt has no gifts left to match.": "Dit bewijs heeft geen giften meer om te koppelen.",
   "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Deze server accepteert uploads tot %s. Filter een groter register op jaar en exporteer en herstel één giftjaar per keer.",
-  "Year reconciled.": "Jaar afgestemd."
+  "Year reconciled.": "Jaar afgestemd.",
+  "The downloaded release does not match its published checksum. Please try again.": "De gedownloade release komt niet overeen met de gepubliceerde controlesom. Probeer het opnieuw.",
+  "This field has no group. Select one to use it.": "Dit veld heeft geen groep. Selecteer er een om het te gebruiken.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Deze release heeft geen gepubliceerde controlesom en kan daarom niet worden geverifieerd. Download deze van GitHub en upgrade handmatig.",
+  "This release is older than the installed version. Downgrades are not supported.": "Deze release is ouder dan de geïnstalleerde versie. Downgrades worden niet ondersteund."
 }
