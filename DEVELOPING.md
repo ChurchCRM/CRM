@@ -257,7 +257,7 @@ Make schema changes in `orm/schema.xml`; generated Propel model files are build 
    bash scripts/dev/pr-check.sh --spec cypress/e2e/ui/a.spec.js --page /people/dashboard
    ```
 
-   With Node on the host this runs `node scripts/dev/pr-check.js`; with only Docker on Linux it runs that script in the dev image. Specs and screenshots run from the Cypress and Playwright images on the host network; on Docker Desktop, turn on host networking in Settings → Resources → Network. Screenshots land in `pr-screenshots/` (git-ignored).
+   With Node on the host this runs `node scripts/dev/pr-check.js`; with only Docker on Linux or macOS it runs that script in the dev image, which carries the docker CLI. On Windows, run it from WSL 2. Specs and screenshots run from the Cypress and Playwright images on the host network; on Docker Desktop, turn on host networking in Settings → Resources → Network. Screenshots land in `pr-screenshots/` (git-ignored).
 4. Review application and PHP logs for unexpected errors.
 5. Update user documentation when behavior visible to users changes.
 6. Complete the repository pull-request template and paste the Validation block.

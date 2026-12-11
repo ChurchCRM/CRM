@@ -4,7 +4,7 @@
 // screenshots of the named pages in light and dark at three widths.
 //
 //   node scripts/dev/pr-check.js [--spec <file>]... [--page </path>]... [--base <ref>]
-//   bash scripts/dev/pr-check.sh ...   # same, on a Linux host with only Docker
+//   bash scripts/dev/pr-check.sh ...   # same, on a Linux or macOS host with only Docker
 //
 // Specs and screenshots run against the stack at http://localhost/ (or
 // CYPRESS_BASE_URL) from the Cypress and Playwright images that match
@@ -219,7 +219,7 @@ async function main(argv) {
     const needsApp = specs.length > 0 || opts.pages.length > 0;
     const appUp = needsApp && (await appResponds(baseUrl));
     if (needsApp && !appUp) {
-        report.push(`- Cypress and screenshots: not run: ${baseUrl} is not answering. Start it with bash scripts/dev/setup-dev.sh --docker.`);
+        report.push(`- Cypress and screenshots: not run: ${baseUrl} is not answering. Start it with bash scripts/dev/setup-dev.sh --docker; on Docker Desktop, also turn on host networking (Settings → Resources → Network).`);
         failed = true;
     }
 
