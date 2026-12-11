@@ -116,7 +116,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'sPageHeaderButtons' => PageHeader::buttons(array_merge([
                 ['label' => gettext('Statement Settings'), 'url' => '/finance/statements/settings', 'icon' => 'fa-cog'],
                 ['label' => gettext('Report Settings'), 'url' => '/admin/system/report-settings', 'icon' => 'fa-signature'],
-            ], $canadianEnabled ? [['label' => gettext('Receipt Register'), 'url' => '/finance/receipts', 'icon' => 'fa-book']] : [])),
+            ], $canadianEnabled ? [['label' => gettext('Receipt Register'), 'url' => '/finance/receipts', 'icon' => 'fa-book', 'adminOnly' => false]] : [])),
             'canadianEnabled' => $canadianEnabled,
             'canadian' => $canadian,
             'canadianReview' => $canadianReview,
