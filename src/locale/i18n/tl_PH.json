@@ -7734,5 +7734,9 @@
   "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Sinasaklaw ng resibong ito ang mga kaloob na wala sa ChurchCRM nang ito ay i-import. Walang ibang resibo ang maaaring ilabas para sa pamilyang ito at taong ito hangga't hindi mo itinutugma ang mga ito.",
   "This receipt has no gifts left to match.": "Walang natitirang kaloob na itutugma ang resibong ito.",
   "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Tumatanggap ang server na ito ng mga upload hanggang %s. Para sa mas malaking rehistro, salain ito ayon sa taon at mag-export at magbalik ng isang taon ng kaloob sa bawat pagkakataon.",
-  "Year reconciled.": "Na-reconcile ang taon."
+  "Year reconciled.": "Na-reconcile ang taon.",
+  "The downloaded release does not match its published checksum. Please try again.": "Hindi tumutugma ang na-download na release sa nailathalang checksum nito. Pakisubukang muli.",
+  "This field has no group. Select one to use it.": "Walang grupo ang field na ito. Pumili ng isa para magamit ito.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Walang nailathalang checksum ang release na ito, kaya hindi ito ma-verify. I-download ito mula sa GitHub at manu-manong mag-upgrade.",
+  "This release is older than the installed version. Downgrades are not supported.": "Mas luma ang release na ito kaysa sa naka-install na bersyon. Hindi sinusuportahan ang mga downgrade."
 }

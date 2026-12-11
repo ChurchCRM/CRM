@@ -7810,5 +7810,9 @@
   "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Ця квитанція покриває пожертви, яких не було в ChurchCRM під час імпорту. Іншу квитанцію для цієї родини та року не можна видати, доки ви їх не зіставите.",
   "This receipt has no gifts left to match.": "У цій квитанції не залишилося пожертв для зіставлення.",
   "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Цей сервер приймає завантаження до %s. Для більшого реєстру фільтруйте його за роком та експортуйте й відновлюйте по одному року пожертв за раз.",
-  "Year reconciled.": "Рік звірено."
+  "Year reconciled.": "Рік звірено.",
+  "The downloaded release does not match its published checksum. Please try again.": "Завантажений випуск не відповідає опублікованій контрольній сумі. Спробуйте ще раз.",
+  "This field has no group. Select one to use it.": "Це поле не має групи. Виберіть групу, щоб використовувати його.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Цей випуск не має опублікованої контрольної суми, тому його неможливо перевірити. Завантажте його з GitHub і оновіть вручну.",
+  "This release is older than the installed version. Downgrades are not supported.": "Цей випуск старіший за встановлену версію. Пониження версії не підтримується."
 }

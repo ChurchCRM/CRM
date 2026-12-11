@@ -7734,5 +7734,9 @@
   "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "ഈ രസീത്, അത് ഇറക്കുമതി ചെയ്തപ്പോൾ ChurchCRM-ൽ ഇല്ലായിരുന്ന സംഭാവനകളെ ഉൾക്കൊള്ളുന്നു. നിങ്ങൾ അവയെ ചേർക്കുന്നതുവരെ ഈ കുടുംബത്തിനും വർഷത്തിനും മറ്റൊരു രസീത് നൽകാനാവില്ല.",
   "This receipt has no gifts left to match.": "ഈ രസീതിന് ചേർക്കാൻ സംഭാവനകളൊന്നും ബാക്കിയില്ല.",
   "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "ഈ സെർവർ %s വരെയുള്ള അപ്‌ലോഡുകൾ സ്വീകരിക്കുന്നു. വലിയൊരു രജിസ്റ്ററിന്, അത് വർഷം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്ത് ഒരു സംഭാവന വർഷം വീതം കയറ്റുമതി ചെയ്ത് പുനഃസ്ഥാപിക്കുക.",
-  "Year reconciled.": "വർഷം അനുരഞ്ജനം ചെയ്തു."
+  "Year reconciled.": "വർഷം അനുരഞ്ജനം ചെയ്തു.",
+  "The downloaded release does not match its published checksum. Please try again.": "ഡൗൺലോഡ് ചെയ്ത റിലീസ് അതിന്റെ പ്രസിദ്ധീകരിച്ച ചെക്ക്സമ്മുമായി പൊരുത്തപ്പെടുന്നില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  "This field has no group. Select one to use it.": "ഈ ഫീൽഡിന് ഗ്രൂപ്പില്ല. ഇത് ഉപയോഗിക്കാൻ ഒന്ന് തിരഞ്ഞെടുക്കുക.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ഈ റിലീസിന് പ്രസിദ്ധീകരിച്ച ചെക്ക്സം ഇല്ല, അതിനാൽ അത് പരിശോധിക്കാൻ കഴിയില്ല. GitHub-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്ത് സ്വമേധയാ അപ്‌ഗ്രേഡ് ചെയ്യുക.",
+  "This release is older than the installed version. Downgrades are not supported.": "ഈ റിലീസ് ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പിനേക്കാൾ പഴയതാണ്. ഡൗൺഗ്രേഡുകൾ പിന്തുണയ്ക്കുന്നില്ല."
 }

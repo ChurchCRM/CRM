@@ -7734,5 +7734,9 @@
   "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Este recibo cobre doações que não estavam no ChurchCRM quando foi importado. Nenhum outro recibo pode ser emitido para esta família e este ano até que as associe.",
   "This receipt has no gifts left to match.": "Este recibo não tem mais doações para associar.",
   "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Este servidor aceita carregamentos até %s. Para um registo maior, filtre-o por ano e exporte e restaure um ano de doações de cada vez.",
-  "Year reconciled.": "Ano reconciliado."
+  "Year reconciled.": "Ano reconciliado.",
+  "The downloaded release does not match its published checksum. Please try again.": "A versão baixada não corresponde à soma de verificação publicada. Tente novamente.",
+  "This field has no group. Select one to use it.": "Este campo não tem grupo. Selecione um para usá-lo.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Esta versão não tem uma soma de verificação publicada, portanto não pode ser verificada. Baixe-a do GitHub e atualize manualmente.",
+  "This release is older than the installed version. Downgrades are not supported.": "Esta versão é mais antiga que a versão instalada. Downgrades não são suportados."
 }
