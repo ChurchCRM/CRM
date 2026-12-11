@@ -7447,8 +7447,6 @@
   "Database below the minimum": "Database under minimumskravet",
   "Database version": "Databaseversjon",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Databasen din (%1$s %2$s) er eldre enn det ChurchCRM kan installere eller oppgradere. Flytt den først til MySQL %3$s eller nyere, eller MariaDB %4$s eller nyere. ChurchCRM lot databasen være uendret.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d som ble lagt til av denne importen, er ikke lenger i ChurchCRM. De ble fjernet eller slått sammen etter importen.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å ha lagt til.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s lagt til av denne importen, %3$s i ChurchCRM nå. Gaver ble redigert eller fjernet etter importen.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Tvetydig treff i ChurchCRM. Raden hoppes over.",
   "Check Import": "Sjekk import",

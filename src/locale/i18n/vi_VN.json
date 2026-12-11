@@ -7412,8 +7412,6 @@
   "Database below the minimum": "Cơ sở dữ liệu dưới mức tối thiểu",
   "Database version": "Phiên bản cơ sở dữ liệu",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Cơ sở dữ liệu của bạn (%1$s %2$s) cũ hơn mức ChurchCRM có thể cài đặt hoặc nâng cấp. Trước tiên hãy chuyển nó sang MySQL %3$s trở lên, hoặc MariaDB %4$s trở lên. ChurchCRM đã giữ nguyên cơ sở dữ liệu.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d được lần nhập này thêm vào không còn trong ChurchCRM nữa. Chúng đã bị xóa hoặc hợp nhất sau khi nhập.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: có thêm %2$d trong ChurchCRM so với số mà lần nhập này báo đã thêm.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s được lần nhập này thêm vào, %3$s trong ChurchCRM hiện nay. Các khoản dâng hiến đã được chỉnh sửa hoặc xóa sau khi nhập.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Khớp không rõ ràng trong ChurchCRM. Hàng sẽ bị bỏ qua.",
   "Check Import": "Kiểm tra nhập",

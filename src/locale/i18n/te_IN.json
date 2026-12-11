@@ -7447,8 +7447,6 @@
   "Database below the minimum": "డేటాబేస్ కనిష్ట స్థాయి కంటే తక్కువగా ఉంది",
   "Database version": "డేటాబేస్ వెర్షన్",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "మీ డేటాబేస్ (%1$s %2$s) ChurchCRM ఇన్‌స్టాల్ చేయగల లేదా అప్‌గ్రేడ్ చేయగల దానికంటే పాతది. ముందుగా దాన్ని MySQL %3$s లేదా కొత్తదానికి, లేదా MariaDB %4$s లేదా కొత్తదానికి తరలించండి. ChurchCRM డేటాబేస్‌ను మార్చకుండా వదిలివేసింది.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: ఈ దిగుమతి జోడించిన %2$d ఇక ChurchCRMలో లేవు. దిగుమతి తర్వాత అవి తీసివేయబడ్డాయి లేదా విలీనం చేయబడ్డాయి.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ఈ దిగుమతి జోడించినట్లు నివేదించిన దానికంటే %2$d ఎక్కువ ChurchCRMలో ఉన్నాయి.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: ఈ దిగుమతి జోడించిన %2$s, ఇప్పుడు ChurchCRMలో %3$s. దిగుమతి తర్వాత విరాళాలు సవరించబడ్డాయి లేదా తీసివేయబడ్డాయి.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRMలో అస్పష్టమైన సరిపోలిక. వరుస దాటవేయబడుతుంది.",
   "Check Import": "దిగుమతిని తనిఖీ చేయండి",

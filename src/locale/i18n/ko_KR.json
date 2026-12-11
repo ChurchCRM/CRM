@@ -7412,8 +7412,6 @@
   "Database below the minimum": "데이터베이스가 최소 요구 사항 미만입니다",
   "Database version": "데이터베이스 버전",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "데이터베이스(%1$s %2$s)가 ChurchCRM이 설치하거나 업그레이드할 수 있는 버전보다 오래되었습니다. 먼저 MySQL %3$s 이상 또는 MariaDB %4$s 이상으로 이동하세요. ChurchCRM은 데이터베이스를 변경하지 않았습니다.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: 이 가져오기로 추가된 %2$d개가 더 이상 ChurchCRM에 없습니다. 가져온 후 삭제되거나 병합되었습니다.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM에는 이 가져오기가 추가했다고 보고한 것보다 %2$d개 더 있습니다.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: 이 가져오기로 추가된 %2$s, 현재 ChurchCRM에는 %3$s. 헌금은 가져온 후 편집되거나 삭제되었습니다.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM에서 모호한 일치. 행이 건너뛰어집니다.",
   "Check Import": "가져오기 확인",

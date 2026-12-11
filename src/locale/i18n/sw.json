@@ -7447,8 +7447,6 @@
   "Database below the minimum": "Hifadhidata iko chini ya kiwango cha chini",
   "Database version": "Toleo la hifadhidata",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Hifadhidata yako (%1$s %2$s) ni ya zamani zaidi ya ile ambayo ChurchCRM inaweza kusakinisha au kuboresha. Ihamishe kwanza hadi MySQL %3$s au mpya zaidi, au MariaDB %4$s au mpya zaidi. ChurchCRM iliacha hifadhidata bila kubadilika.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d zilizoongezwa na uingizaji huu haziko tena katika ChurchCRM. Ziliondolewa au kuunganishwa baada ya uingizaji.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: kuna %2$d zaidi katika ChurchCRM kuliko uingizaji huu ulivyoripoti kuongeza.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s zilizoongezwa na uingizaji huu, %3$s katika ChurchCRM sasa. Sadaka zilihaririwa au kuondolewa baada ya uingizaji.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Ulinganifu usio wazi katika ChurchCRM. Safu itarukwa.",
   "Check Import": "Angalia Uingizaji",

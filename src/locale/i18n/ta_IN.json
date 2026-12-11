@@ -7447,8 +7447,6 @@
   "Database below the minimum": "தரவுத்தளம் குறைந்தபட்சத்திற்குக் கீழே உள்ளது",
   "Database version": "தரவுத்தளப் பதிப்பு",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "உங்கள் தரவுத்தளம் (%1$s %2$s) ChurchCRM நிறுவவோ மேம்படுத்தவோ முடிவதைவிடப் பழையது. முதலில் அதை MySQL %3$s அல்லது புதியதற்கு, அல்லது MariaDB %4$s அல்லது புதியதற்கு நகர்த்தவும். ChurchCRM தரவுத்தளத்தை மாற்றாமல் விட்டது.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: இந்த இறக்குமதி சேர்த்த %2$d இனி ChurchCRM இல் இல்லை. இறக்குமதிக்குப் பிறகு அவை அகற்றப்பட்டன அல்லது இணைக்கப்பட்டன.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: இந்த இறக்குமதி சேர்த்ததாக அறிவித்ததை விட %2$d அதிகமாக ChurchCRM இல் உள்ளன.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: இந்த இறக்குமதி சேர்த்த %2$s, இப்போது ChurchCRM இல் %3$s. இறக்குமதிக்குப் பிறகு நன்கொடைகள் திருத்தப்பட்டன அல்லது அகற்றப்பட்டன.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM இல் தெளிவற்ற பொருத்தம். வரிசை தவிர்க்கப்படும்.",
   "Check Import": "இறக்குமதியைச் சரிபார்க்கவும்",
