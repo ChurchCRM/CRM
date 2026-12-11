@@ -1232,11 +1232,27 @@ class CanadianDonationReceiptService
                 : gettext('The retained original was missing or damaged when it was requested.'),
             'download' => gettext('Original downloaded.'),
             'export' => isset($data['year'])
-                ? sprintf(gettext('Register for %1$d exported: %2$d receipts, %3$d originals.'), (int) $data['year'], (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0))
-                : sprintf(gettext('Register exported: %1$d receipts, %2$d originals.'), (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0)),
+                ? sprintf(gettext('Register for %1$d exported: %2$s, %3$s.'), (int) $data['year'], ...self::exportCounts($data))
+                : sprintf(gettext('Register exported: %1$s, %2$s.'), ...self::exportCounts($data)),
             'restore' => sprintf(gettext('Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.'), (int) ($data['restored'] ?? 0), (int) ($data['intact'] ?? 0), (int) ($data['rejected'] ?? 0), (int) ($data['absent'] ?? 0)),
             default => (string) $event->getDetail(),
         };
+    }
+
+    /**
+     * The receipt and original counts of a register export, each in its own plural form.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function exportCounts(array $data): array
+    {
+        $receipts = (int) ($data['receipts'] ?? 0);
+        $originals = (int) ($data['originals'] ?? 0);
+
+        return [
+            sprintf(ngettext('%d receipt', '%d receipts', $receipts), $receipts),
+            sprintf(ngettext('%d original', '%d originals', $originals), $originals),
+        ];
     }
 
     private static function annualKey(int $familyId, int $year): string
