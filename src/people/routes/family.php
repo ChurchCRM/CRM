@@ -27,7 +27,7 @@ use Slim\Views\PhpRenderer;
 
 $app->group('/family', function (RouteCollectorProxy $group): void {
     $group->get('/not-found', 'viewFamilyNotFound');
-    $group->get('/{id}', 'viewFamily');
+    $group->get('/{id:[0-9]+}', 'viewFamily');
     $group->get('/', 'listFamilies');
     $group->get('', 'listFamilies');
 });

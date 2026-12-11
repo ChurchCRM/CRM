@@ -16,6 +16,7 @@ use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\SessionOnlyMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -33,8 +34,8 @@ const FAMILY_EDITOR_NEW_MEMBER_ROWS = 4;
 const FAMILY_EDITOR_MAX_MEMBER_ROWS = 500;
 
 $app->group('/family', function (RouteCollectorProxy $group): void {
-    $group->map(['GET', 'POST'], '/new', 'familyEditor')->add(new CSRFMiddleware());
-    $group->map(['GET', 'POST'], '/{id:[0-9]+}/edit', 'familyEditor')->add(new CSRFMiddleware());
+    $group->map(['GET', 'POST'], '/new', 'familyEditor')->add(new CSRFMiddleware())->add(new SessionOnlyMiddleware());
+    $group->map(['GET', 'POST'], '/{id:[0-9]+}/edit', 'familyEditor')->add(new CSRFMiddleware())->add(new SessionOnlyMiddleware());
 });
 
 function familyEditorDenied(Response $response, string $role): Response

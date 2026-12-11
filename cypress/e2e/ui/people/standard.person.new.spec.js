@@ -60,7 +60,7 @@ describe("Standard Person", () => {
         // Re-open editor and verify the zero-padded month/day were saved correctly.
         // With the bug the saved month and day are 0 and the selects show "-" (value "0").
         cy.contains('a.btn', 'Edit').first().click();
-        cy.url().should("contain", personEditorPath);
+        cy.location("pathname").should("match", /\/people\/person\/\d+\/edit$/);
         cy.get("#BirthMonth").should("have.value", "09");
         cy.get("#BirthDay").should("have.value", "09");
 
@@ -90,7 +90,7 @@ describe("Standard Person", () => {
         // make sure edit works - click Edit button in toolbar
         cy.contains('a.btn', 'Edit').first().click();
 
-        cy.url().should("contain", personEditorPath);
+        cy.location("pathname").should("match", /\/people\/person\/\d+\/edit$/);
 
         cy.get("#Email").clear().type(`robby${uniqueSeed}@example.com`);
         // Click FAB save button

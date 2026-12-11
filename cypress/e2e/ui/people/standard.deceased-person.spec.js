@@ -95,7 +95,7 @@ describe("Deceased Person Flag", () => {
             cy.get("button[name='PersonSubmit']").click();
 
             // Should stay on the editor page with a validation error
-            cy.url().should("include", "PersonEditor");
+            cy.location("pathname").should("match", /\/people\/person\/\d+\/edit$/);
             cy.contains("Not a valid date of death").should("be.visible");
         });
     });

@@ -19,6 +19,7 @@ use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\SessionOnlyMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -31,9 +32,9 @@ use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 $app->group('/person', function (RouteCollectorProxy $group): void {
-    $group->map(['GET', 'POST'], '/new', 'personEditor')->add(new CSRFMiddleware());
-    $group->map(['GET', 'POST'], '/{id:[0-9]+}/edit', 'personEditor')->add(new CSRFMiddleware());
-    $group->map(['GET', 'POST'], '/{id:[0-9]+}/group-retry', 'personGroupRetry')->add(new CSRFMiddleware());
+    $group->map(['GET', 'POST'], '/new', 'personEditor')->add(new CSRFMiddleware())->add(new SessionOnlyMiddleware());
+    $group->map(['GET', 'POST'], '/{id:[0-9]+}/edit', 'personEditor')->add(new CSRFMiddleware())->add(new SessionOnlyMiddleware());
+    $group->map(['GET', 'POST'], '/{id:[0-9]+}/group-retry', 'personGroupRetry')->add(new CSRFMiddleware())->add(new SessionOnlyMiddleware());
 });
 
 function personEditorDenied(Response $response): Response
@@ -163,6 +164,8 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'twitter' => $text('Twitter'),
         'linkedIn' => $text('LinkedIn'),
         'externalId' => $text('ExternalID'),
+        // Only applied for finance-enabled editors; an absent field keeps the stored envelope.
+        'envelope' => array_key_exists('EnvID', $body) ? InputUtils::filterInt($body['EnvID']) : (int) ($person?->getEnvelope() ?? 0),
     ];
 
     $dates = [

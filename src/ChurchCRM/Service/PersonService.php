@@ -665,6 +665,10 @@ class PersonService
             ->setFriendDate($fields['friendDate'] !== '' ? $fields['friendDate'] : null)
             ->setDateDeceased($fields['isDeceased'] ? ($fields['dateDeceased'] !== '' ? $fields['dateDeceased'] : date('Y-m-d')) : null);
 
+        if ($editor->isFinanceEnabled()) {
+            $person->setEnvelope((int) ($fields['envelope'] ?? 0));
+        }
+
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
