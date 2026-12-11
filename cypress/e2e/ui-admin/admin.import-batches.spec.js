@@ -1,3 +1,5 @@
+import { absoluteUrl, stripBasePath } from "../../support/urls";
+
 describe("Admin import batches", () => {
     const batchPage = "/admin/import/batches";
     const pack = "src/admin/demo/import-pack";
@@ -14,6 +16,13 @@ describe("Admin import batches", () => {
             cy.cleanupFamilies([blockerFamilyId]);
         }
     });
+    const verifiedCount = (kind, column) =>
+        cy.get(`#importBatchCounts tr[data-kind="${kind}"] [data-count="${column}"]`).invoke("text");
+
+    function expectLanded(kind, count) {
+        verifiedCount(kind, "expected").should("eq", String(count));
+        verifiedCount(kind, "landed").should("eq", String(count));
+    }
 
     function submitFinance(action = "next") {
         cy.get(`button[name="action"][value="${action}"]`).click();
@@ -39,6 +48,20 @@ describe("Admin import batches", () => {
         cy.get('#finance-import-counts [data-count="imported"]').should(($count) => {
             expect(Number($count.text())).to.be.greaterThan(0);
         });
+        cy.get('#finance-import-counts [data-count="imported"]').invoke("text").then((imported) => {
+            cy.get('#finance-import-counts [data-count="skipped"]').invoke("text").then((skipped) => {
+                cy.get("#finance-import-check").click();
+                expectLanded(mode === "Pledge" ? "pledges" : "payments", Number(imported));
+                verifiedCount(`${mode === "Pledge" ? "pledges" : "payments"}Total`, "expected").then((total) => {
+                    verifiedCount(`${mode === "Pledge" ? "pledges" : "payments"}Total`, "landed").should("eq", total);
+                });
+                cy.get("#importBatchMatches").should("be.visible");
+                cy.get("body").then(($body) => {
+                    const reasons = $body.find("#importBatchSkipped dd").toArray();
+                    expect(reasons.reduce((sum, reason) => sum + Number(reason.textContent), 0)).to.equal(Number(skipped));
+                });
+            });
+        });
     }
 
     function peopleCounts() {
@@ -55,8 +78,8 @@ describe("Admin import batches", () => {
     function removeBatch(file, kind) {
         batchRow(file).find(`[data-kind="${kind}"]`).invoke("text").then((count) => {
             expect(Number(count)).to.be.greaterThan(0);
-            batchRow(file).contains("Review Batch").click();
-            cy.get(`#importBatchRemovalCounts [data-kind="${kind}"]`).should("have.text", count);
+            batchRow(file).contains("Check Import").click();
+            verifiedCount(kind, "landed").should("eq", count);
         });
         cy.contains("button", "Remove Import Batch").click();
         cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
@@ -85,11 +108,21 @@ describe("Admin import batches", () => {
         cy.get("#execute-group-import").click();
         cy.wait("@importPeople", { responseTimeout: 120000 }).its("response.statusCode").should("eq", 200);
         cy.get("#summary-imported").should(($count) => expect(Number($count.text())).to.equal(247));
+        cy.get("#summary-families").invoke("text").as("importedFamilies", { type: "static" });
+        cy.get("#summary-check-import").click();
+        cy.get("#importBatchRows").should("contain.text", "247");
+        cy.get("#importBatchMatches").should("be.visible");
+        expectLanded("people", 247);
+        cy.get("@importedFamilies").then((families) => expectLanded("families", Number(families)));
         cy.get("@beforePeople").then((before) => {
             peopleCounts().then((after) => {
-                expect(after.people).to.be.greaterThan(before.people);
-                expect(after.families).to.be.greaterThan(before.families);
+                verifiedCount("people", "landed").then(Number).should("eq", after.people - before.people);
+                verifiedCount("families", "landed").then(Number).should("eq", after.families - before.families);
             });
+        });
+        cy.get("#importBatchFamilies a").should("have.length", 5).first().invoke("attr", "href").then((href) => {
+            // getViewURI() already includes the install path. cy.request would resolve that against baseUrl and double it.
+            cy.request(absoluteUrl(stripBasePath(href))).its("status").should("eq", 200);
         });
 
         importFinance("giving-detail.csv", "Payment");
@@ -98,12 +131,12 @@ describe("Admin import batches", () => {
         cy.visit("/admin/import");
         cy.contains("a", "Import Batches").click();
         cy.contains("Changes to existing records stay in place.").should("be.visible");
-        batchRow("people.csv").contains("Review Batch").click();
-        cy.contains("a", "Cancel").click();
+        batchRow("people.csv").contains("Check Import").click();
+        cy.contains("#importBatches a", "Back").click();
         cy.location("pathname").should("match", /\/admin\/import\/batches$/);
         batchRow("people.csv").should("exist");
 
-        batchRow("people.csv").contains("Review Batch").click();
+        batchRow("people.csv").contains("Check Import").click();
         cy.contains("button", "Remove Import Batch").click();
         cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}pledges for these families, payments for these families.`);
 

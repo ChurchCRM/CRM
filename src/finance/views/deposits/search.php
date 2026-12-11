@@ -28,6 +28,7 @@ ob_start();
 <?php
 $sPageHeaderButtons = ob_get_clean();
 $sPageHeaderButtons .= '<a class="btn btn-outline-primary" href="' . InputUtils::escapeAttribute($sRootPath . '/finance/reports/deposits') . '">' . gettext('Deposit Reports') . '</a>';
+$sPageHeaderButtons .= '<a class="btn btn-outline-secondary" id="deletedDepositsLink" href="' . InputUtils::escapeAttribute($sRootPath . '/finance/deposit/deleted') . '"><i class="fa-solid fa-trash-can-arrow-up me-1"></i>' . gettext('Deleted Deposits') . '</a>';
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 

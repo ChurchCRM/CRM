@@ -483,8 +483,8 @@ describe('02 - Demo Data Import', () => {
                         });
 
                         cy.visit('/admin/import/batches');
-                        cy.contains('#importBatches tbody th', 'events.csv').closest('tr').contains('Review Batch').click();
-                        cy.get('#importBatchRemovalCounts [data-kind="attendance"]').should(($count) => {
+                        cy.contains('#importBatches tbody th', 'events.csv').closest('tr').contains('Check Import').click();
+                        cy.get('#importBatchCounts tr[data-kind="attendance"] [data-count="landed"]').should(($count) => {
                             expect(Number($count.text())).to.be.greaterThan(0);
                         });
                         cy.contains('button', 'Remove Import Batch').click();
