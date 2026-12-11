@@ -183,6 +183,13 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         make \
         python3
 
+# Static docker CLI and compose plugin: scripts/dev/pr-check.sh runs from this
+# image and drives the host's Docker through its socket on Linux and macOS.
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+
 # Install Xdebug for debugging
 RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
 
