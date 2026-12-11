@@ -274,7 +274,11 @@ function personEditor(Request $request, Response $response, array $args): Respon
             }
 
             if ($saved['customError'] !== null) {
-                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit');
+                // Staff who may add but not edit cannot open the editor; send them to the saved person instead.
+                return SlimUtils::renderRedirect(
+                    $response,
+                    $user->isEditRecordsEnabled() ? SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit' : Person::getViewURIForId($personId)
+                );
             }
 
             if (isset($body['PersonSubmit'])) {
@@ -332,8 +336,13 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+
     return $renderer->render($response, 'person-editor.php', [
         'sRootPath' => SystemURLs::getRootPath(),
+        'sGlobalMessage' => $sGlobalMessage ?? '',
+        'sGlobalMessageClass' => $sGlobalMessageClass ?? 'success',
         'sPageTitle' => gettext('Person Editor'),
         'sPageSubtitle' => gettext('Add or edit individual person records'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -408,8 +417,13 @@ function personGroupRetry(Request $request, Response $response, array $args): Re
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+
     return $renderer->render($response, 'person-group-retry.php', [
         'sRootPath' => SystemURLs::getRootPath(),
+        'sGlobalMessage' => $sGlobalMessage ?? '',
+        'sGlobalMessageClass' => $sGlobalMessageClass ?? 'success',
         'sPageTitle' => gettext('Person Editor'),
         'sPageSubtitle' => gettext('Add or edit individual person records'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

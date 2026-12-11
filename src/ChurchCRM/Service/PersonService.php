@@ -714,9 +714,6 @@ class PersonService
         }
 
         $personId = (int) $person->getId();
-        if ($isNew) {
-            (new PersonCustom())->setPerId($personId)->save();
-        }
         (new Photo('Person', $personId))->refresh();
 
         // Groups first, so a custom value the database refuses cannot leave the person without them.
@@ -724,6 +721,9 @@ class PersonService
 
         $customError = null;
         try {
+            if ($isNew) {
+                (new PersonCustom())->setPerId($personId)->save();
+            }
             (new CustomFieldService())->savePersonValues($personId, $customValues);
         } catch (\InvalidArgumentException $e) {
             $customError = $e->getMessage();

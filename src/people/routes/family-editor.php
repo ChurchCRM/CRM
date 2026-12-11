@@ -311,8 +311,13 @@ function familyEditor(Request $request, Response $response, array $args): Respon
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+
     return $renderer->render($response, 'family-editor.php', [
         'sRootPath' => SystemURLs::getRootPath(),
+        'sGlobalMessage' => $sGlobalMessage ?? '',
+        'sGlobalMessageClass' => $sGlobalMessageClass ?? 'success',
         'sPageTitle' => gettext('Family Editor'),
         'sPageSubtitle' => gettext('Create and edit family information and relationships'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

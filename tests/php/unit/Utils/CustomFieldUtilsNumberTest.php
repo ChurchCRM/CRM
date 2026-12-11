@@ -44,3 +44,5 @@ function validateMoney(string $typed): bool
 Assert::true(validateMoney('99999999.99'), 'the largest amount the column holds is valid');
 Assert::false(validateMoney('100000000.00'), 'an amount past DECIMAL(10,2) is refused before the person is saved');
 Assert::false(validateMoney('999999999.99'), 'the old limit is refused');
+Assert::true(validateMoney('-99999999.99'), 'the most negative amount the column holds is valid');
+Assert::false(validateMoney('-100000000'), 'a negative amount past DECIMAL(10,2) is refused');
