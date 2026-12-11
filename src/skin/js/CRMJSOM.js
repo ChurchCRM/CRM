@@ -639,7 +639,7 @@ window.CRM.dashboard = {
       },
       canEditRecords() && {
         type: "link",
-        href: `${root}/PersonEditor.php?PersonID=${personId}`,
+        href: `${root}/people/person/${personId}/edit`,
         icon: "fa-solid fa-pencil",
         label: i18next.t("Edit"),
       },
@@ -695,7 +695,7 @@ window.CRM.dashboard = {
       },
       canEditRecords() && {
         type: "link",
-        href: `${root}/FamilyEditor.php?FamilyID=${familyId}`,
+        href: `${root}/people/family/${familyId}/edit`,
         icon: "fa-solid fa-pencil",
         label: i18next.t("Edit"),
       },

@@ -1,4 +1,4 @@
-const personEditorPath = "PersonEditor.php";
+const personEditorPath = "/people/person/new";
 const personViewPath = "people/view/";
 
 describe("Standard Person", () => {

@@ -54,10 +54,10 @@ const visitAs = (who, path) => {
 
 const setHideAge = (personId, hide) => {
     cy.setupAdminSession();
-    cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+    cy.visit(`/people/person/${personId}/edit`);
     cy.get("#HideAge")[hide ? "check" : "uncheck"]();
     cy.get("button[name='PersonSubmit']").click();
-    cy.location("pathname").should("not.include", "PersonEditor.php");
+    cy.location("pathname").should("not.match", /\/people\/person\/\d+\/edit$/);
 };
 
 before(() => {

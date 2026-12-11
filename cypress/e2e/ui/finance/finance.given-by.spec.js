@@ -172,7 +172,7 @@ describe("Treasurer records who in a family gave", () => {
     });
 
     it("credits a person who has no family on their own", () => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Solo");
         cy.get("#LastName").type(`Giver ${Date.now()}`);
         cy.get("button[name='PersonSubmit']").click();
@@ -218,7 +218,7 @@ describe("Treasurer records who in a family gave", () => {
     });
 
     it("offers to move this year's gifts when the giver has moved to another family", () => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Mover");
         cy.get("#LastName").type(`D11 ${Date.now()}`);
         cy.get("#familyId").select("9", { force: true });
@@ -231,7 +231,7 @@ describe("Treasurer records who in a family gave", () => {
 
                 cy.visit(`/finance/pledge/new?type=Payment&personId=${personId}`);
                 enterCashPayment(23).then((key) => {
-                    cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                    cy.visit(`/people/person/${personId}/edit`);
                     cy.get("#familyId").select("1", { force: true });
                     cy.get("button[name='PersonSubmit']").click();
 

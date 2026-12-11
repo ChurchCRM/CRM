@@ -31,7 +31,7 @@ const postEditorForm = (fields) =>
     });
 
 const walkCoreFlows = (familyName, street, updatedStreet) => {
-    cy.visit("/FamilyEditor.php");
+    cy.visit("/people/family/new");
     cy.get("#FamilyName").type(familyName);
     postEditorForm({
         Address1: street,
@@ -71,7 +71,7 @@ const walkCoreFlows = (familyName, street, updatedStreet) => {
         cy.get("#peopleStatsDashboard").should("be.visible");
         cy.get("#depositChartRow").should("not.exist");
 
-        cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+        cy.visit(`/people/family/${familyId}/edit`);
         cy.get("#FamilyName").should("have.value", familyName);
         postEditorForm({ Address1: updatedStreet }).its("status").should("eq", 302);
 

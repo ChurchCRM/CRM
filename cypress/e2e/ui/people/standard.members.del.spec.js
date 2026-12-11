@@ -5,7 +5,7 @@ describe("Standard Family", () => {
 
     it("Delete Person", () => {
         // Create a temporary person with minimum required fields
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("TempDel");
         cy.get("#LastName").type("TestPerson");
         cy.get("#Gender").select("1");
@@ -29,13 +29,13 @@ describe("Standard Family", () => {
 
     it("Delete Family", () => {
         // Create a temporary family with minimum required fields
-        cy.visit("FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type("TempDelFamily");
         cy.get('input[name="FirstName1"]').type("TempDel");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/").then((pathname) => {
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/).then((pathname) => {
             const familyId = pathname.split("/").pop();
 
             // Open Actions dropdown, then click Delete

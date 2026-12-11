@@ -71,7 +71,7 @@ const readAlert = (text) => {
 };
 
 const editPerson = (personId, change) => {
-    cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+    cy.visit(`/people/person/${personId}/edit`);
     change();
     cy.get('button[name="PersonSubmit"]').click();
     cy.location("pathname").should("include", `/people/view/${personId}`);

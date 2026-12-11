@@ -13,7 +13,7 @@ describe("Person editor custom field values", () => {
     const selector = `textarea[name="${field}"]`;
 
     const save = (value) => {
-        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.visit(`/people/person/${personId}/edit`);
         cy.get(selector).clear();
         if (value !== "") {
             cy.get(selector).type(value, { parseSpecialCharSequences: false });

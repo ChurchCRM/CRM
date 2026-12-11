@@ -16,17 +16,17 @@ describe("Staff save family records within their permissions", () => {
     let otherFamilyId;
     let personId;
     let otherPersonId;
-    const familyUrl = () => `/FamilyEditor.php?FamilyID=${familyId}`;
-    const personUrl = () => `/PersonEditor.php?PersonID=${personId}`;
+    const familyUrl = () => `/people/family/${familyId}/edit`;
+    const personUrl = () => `/people/person/${personId}/edit`;
 
     const createFamily = (label, count) => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`RecordSafety${label}${Date.now()}`);
         for (let row = 1; row <= count; row++) {
             cy.get(`[name="FirstName${row}"]`).type(`Member${row}`);
             cy.get(`[name="Classification${row}"]`).select("1", { force: true });
         }
-        cy.intercept("POST", "**/FamilyEditor.php*").as("createFamily");
+        cy.intercept("POST", "**/people/family/new").as("createFamily");
         cy.get('[name="FamilySubmit"]').click();
         cy.wait("@createFamily").its("response.statusCode").should("eq", 302);
         return cy.location("pathname").then((path) => {
@@ -41,7 +41,7 @@ describe("Staff save family records within their permissions", () => {
         createFamily("Target", 2).then((id) => { familyId = id; });
         createFamily("Other", 1).then((id) => { otherFamilyId = id; });
         cy.then(() => formValues(familyUrl(), "family")).then((body) => { personId = Number(body.PersonID1); });
-        cy.then(() => formValues(`/FamilyEditor.php?FamilyID=${otherFamilyId}`, "family"))
+        cy.then(() => formValues(`/people/family/${otherFamilyId}/edit`, "family"))
             .then((body) => { otherPersonId = Number(body.PersonID1); });
     });
 

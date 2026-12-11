@@ -38,7 +38,7 @@ describe("Deceased Person Flag", () => {
      * Returns a Cypress chain that resolves to the new person's numeric ID.
      */
     function createTestPerson(firstName) {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type(firstName);
         cy.get("#LastName").type("DeceasedE2ETest");
         cy.get("#Gender").select("1");
@@ -58,7 +58,7 @@ describe("Deceased Person Flag", () => {
     // -----------------------------------------------------------------------
 
     it("shows deceased checkbox and hidden date picker in Card 5", () => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
 
         // Checkbox should be present and unchecked by default
         cy.get("#IsDeceased")
@@ -70,7 +70,7 @@ describe("Deceased Person Flag", () => {
     });
 
     it("reveals date picker when deceased checkbox is ticked", () => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
 
         cy.get("#IsDeceased").check();
         cy.get("#DeceasedDateGroup").should("be.visible");
@@ -83,7 +83,7 @@ describe("Deceased Person Flag", () => {
         createTestPerson("FutureDeath").then((personId) => {
             if (!personId) return;
 
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
 
             // Tick deceased and enter a future date in yyyy-mm-dd format (bootstrap-datepicker's
             // configured format). Typing MM/DD/YYYY would get silently cleared by the datepicker
@@ -105,7 +105,7 @@ describe("Deceased Person Flag", () => {
             if (!personId) return;
 
             // Edit the person and mark as deceased without a date
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("button[name='PersonSubmit']").click();
 
@@ -123,7 +123,7 @@ describe("Deceased Person Flag", () => {
 
             const dateStr = "2020-01-15";
 
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("#DateDeceased").type(dateStr);
             cy.get("button[name='PersonSubmit']").click();
@@ -131,7 +131,7 @@ describe("Deceased Person Flag", () => {
             cy.url().should("include", `people/view/${personId}`);
             cy.get(".badge").contains("Deceased").should("be.visible");
 
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#DateDeceased").should("have.value", dateStr);
         });
     });
@@ -141,14 +141,14 @@ describe("Deceased Person Flag", () => {
             if (!personId) return;
 
             // Mark deceased
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("button[name='PersonSubmit']").click();
             cy.url().should("include", `people/view/${personId}`);
             cy.get(".badge").contains("Deceased").should("be.visible");
 
             // Now un-tick and save
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").should("be.checked").uncheck();
             cy.get("button[name='PersonSubmit']").click();
 
@@ -167,7 +167,7 @@ describe("Deceased Person Flag", () => {
             if (!personId) return;
 
             // Mark as deceased
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("button[name='PersonSubmit']").click();
             cy.url().should("include", `people/view/${personId}`);
@@ -214,7 +214,7 @@ describe("Deceased Person Flag", () => {
             if (!personId) return;
 
             // Mark deceased
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("button[name='PersonSubmit']").click();
 
@@ -240,14 +240,14 @@ describe("Deceased Person Flag", () => {
     it("family view greys the deceased member, shows a badge, and counts living only", () => {
         const familyName = "DeceasedFam" + Cypress._.random(0, 1e6);
 
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(familyName);
         cy.get('input[name="FirstName1"]').type("LivingOne");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('input[name="FirstName2"]').type("PassedTwo");
         cy.get('select[name="Classification2"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
 
         cy.location("pathname")
             .then((p) => parseInt(p.match(/family\/(\d+)/)[1], 10))
@@ -265,7 +265,7 @@ describe("Deceased Person Flag", () => {
                         .getAttribute("href")
                         .match(/view\/(\d+)/)[1];
 
-                    cy.visit(`/PersonEditor.php?PersonID=${deceasedId}`);
+                    cy.visit(`/people/person/${deceasedId}/edit`);
                     cy.get("#IsDeceased").check();
                     cy.get("button[name='PersonSubmit']").click();
                     cy.url().should("include", `people/view/${deceasedId}`);

@@ -65,7 +65,7 @@ const keepingSession = (call) =>
  */
 const saveEmailInPersonEditor = (personId, email, user = JUDITH) => {
     signIn(user);
-    return cy.request(`/PersonEditor.php?PersonID=${personId}`).then((page) => {
+    return cy.request(`/people/person/${personId}/edit`).then((page) => {
         const form = Cypress.$(new DOMParser().parseFromString(page.body, "text/html")).find("#personEditor");
         expect(form.length, "person editor form").to.eq(1);
         const body = {};
@@ -76,7 +76,7 @@ const saveEmailInPersonEditor = (personId, email, user = JUDITH) => {
         body.PersonSubmit = "";
         return cy.request({
             method: "POST",
-            url: `/PersonEditor.php?PersonID=${personId}`,
+            url: `/people/person/${personId}/edit`,
             form: true,
             body,
             followRedirect: false,

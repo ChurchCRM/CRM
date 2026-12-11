@@ -109,7 +109,7 @@ describe("Treasurer follows who in a household pledged and gave", () => {
 
     it("shows a member's gift under the family it was recorded to after they move", () => {
         const lastName = `Mover${Date.now()}`;
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Pat");
         cy.get("#LastName").type(lastName);
         cy.get("#familyId").select("9", { force: true });
@@ -121,7 +121,7 @@ describe("Treasurer follows who in a household pledged and gave", () => {
                 createdPeople.push(personId);
                 record({ type: "Pledge", iMethod: "CASH", PersonID: personId, Date: today, FYID: fyId, schedule: "Once", FundSplit: split(120) });
                 cy.setupAdminSession();
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get("#familyId").select("2", { force: true });
                 cy.get("button[name='PersonSubmit']").click();
                 cy.location("pathname").should("include", `/people/view/${personId}`);
@@ -139,7 +139,7 @@ describe("Treasurer follows who in a household pledged and gave", () => {
     });
 
     it("marks a deceased member on their family's line and on their pledge", () => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Late");
         cy.get("#LastName").type(`Diaz${Date.now()}`);
         cy.get("#familyId").select("9", { force: true });
@@ -151,7 +151,7 @@ describe("Treasurer follows who in a household pledged and gave", () => {
                 createdPeople.push(personId);
                 record({ type: "Pledge", iMethod: "CASH", PersonID: personId, Date: today, FYID: fyId, schedule: "Once", FundSplit: split(30) }).then((key) => {
                     cy.setupAdminSession();
-                    cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                    cy.visit(`/people/person/${personId}/edit`);
                     cy.get("#IsDeceased").check();
                     cy.get("button[name='PersonSubmit']").click();
                     cy.location("pathname").should("include", `/people/view/${personId}`);

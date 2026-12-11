@@ -3,16 +3,27 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\data\Countries;
+use ChurchCRM\data\States;
+use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
+use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Portal\Auth\EmailChangeChannel;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Utils\EmailAddress;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 
 class PersonService
 {
@@ -512,5 +523,201 @@ class PersonService
             ->filterByClsId(0)
             ->filterById(1, Criteria::NOT_EQUAL)
             ->count();
+    }
+
+    /**
+     * Problems that stop a person record from being saved, keyed by form field. Empty when it can be saved.
+     *
+     * @param array<string, mixed> $fields the record as {@see saveRecord()} takes it
+     * @return array<string, string>
+     */
+    public function validateRecord(?Person $person, array $fields, User $editor): array
+    {
+        $errors = [];
+
+        if (!Person::externalIdFits($fields['externalId'])) {
+            $errors['externalId'] = sprintf(
+                gettext('External ID can be at most %d characters. This one has %d.'),
+                Person::EXTERNAL_ID_MAX_LENGTH,
+                mb_strlen($fields['externalId'], 'UTF-8')
+            );
+        }
+
+        if ($fields['lastName'] === '') {
+            $errors['lastName'] = gettext('Enter a last name.');
+        }
+
+        $month = (int) $fields['birthMonth'];
+        $day = (int) $fields['birthDay'];
+        $year = (int) $fields['birthYear'];
+        if ($month > 0 xor $day > 0) {
+            $errors['birthDate'] = gettext('Invalid Birth Date: Missing birth month or day.');
+        } elseif ($year > 0 && $month === 0 && $day === 0) {
+            $errors['birthDate'] = gettext('Invalid Birth Date: Missing birth month and day.');
+        } elseif ($year < 0) {
+            $errors['birthYear'] = gettext('Invalid Year');
+        } elseif ($year > 0 && $month > 0 && $day > 0 && !checkdate($month, $day, $year)) {
+            $errors['birthDate'] = gettext('Invalid Birth Date.');
+        }
+
+        if ($fields['isDeceased'] && $person !== null && !$person->isNew()
+            && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
+            $errors['dateDeceased'] = gettext("Can't mark the only administrator who can sign in as deceased");
+        }
+
+        if ($fields['email'] !== '' && !EmailAddress::isValid($fields['email'])) {
+            $errors['email'] = EmailAddress::validationMessage();
+        } elseif ($person !== null && !$person->isNew()) {
+            $refusal = (new SignInEmailPolicy())->changeRefusal($person, $fields['email'], $editor);
+            if ($refusal !== null) {
+                $errors['email'] = $refusal;
+            }
+        }
+
+        if ($fields['workEmail'] !== '' && !EmailAddress::isValid($fields['workEmail'])) {
+            $errors['workEmail'] = EmailAddress::validationMessage();
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Saves a person record checked by {@see validateRecord()}. A familyId of -1 creates a family
+     * named after the person. Returns the saved person and the notice, if any, about their
+     * family's active status changing with them.
+     *
+     * @param array<string, mixed>  $fields       title, firstName, middleName, lastName, suffix, gender,
+     *                                            address1, address2, city, state, zip, country, homePhone,
+     *                                            workPhone, cellPhone, email, workEmail, birthMonth, birthDay,
+     *                                            birthYear, hideAge, familyId, familyRoleId, classificationId,
+     *                                            gradeId, membershipDate, friendDate (ISO or ''), isDeceased,
+     *                                            dateDeceased (ISO or ''), facebook, twitter, linkedIn, externalId
+     * @param array<string, string> $customValues field id (c1, c2, ...) => cleaned value
+     * @return array{person: Person, familyMessage: ?string}
+     */
+    public function saveRecord(?Person $person, array $fields, array $customValues, User $editor): array
+    {
+        $isNew = $person === null || $person->isNew();
+        $familyId = (int) $fields['familyId'];
+
+        if ($familyId === -1) {
+            $family = (new Family())
+                ->setName($fields['lastName'])
+                ->setAddress1($fields['address1'])
+                ->setAddress2($fields['address2'])
+                ->setCity($fields['city'])
+                ->setState($fields['state'])
+                ->setZip($fields['zip'])
+                ->setCountry($fields['country'])
+                ->setHomePhone($fields['homePhone'])
+                ->setDateEntered(new \DateTimeImmutable())
+                ->setEnteredBy($editor->getId());
+            $family->save();
+            $family->reload();
+            $familyId = (int) $family->getId();
+        }
+
+        $familyStatus = new FamilyStatusService();
+        $wasActiveMember = null;
+        if ($isNew) {
+            $person = (new Person())
+                ->setDateEntered(date('YmdHis'))
+                ->setEnteredBy($editor->getId());
+        } else {
+            $wasActiveMember = $familyStatus->isActiveMember($person);
+            $person
+                ->setDateLastEdited(date('YmdHis'))
+                ->setEditedBy($editor->getId());
+        }
+
+        $birthYear = (int) $fields['birthYear'];
+        $person
+            ->setTitle($fields['title'])
+            ->setFirstName($fields['firstName'])
+            ->setMiddleName($fields['middleName'])
+            ->setLastName($fields['lastName'])
+            ->setSuffix($fields['suffix'])
+            ->setGender((int) $fields['gender'])
+            ->setAddress1($fields['address1'])
+            ->setAddress2($fields['address2'])
+            ->setCity($fields['city'])
+            ->setState(States::keepStoredIfSame($fields['country'], $person->getState(), $fields['state']))
+            ->setZip($fields['zip'])
+            ->setCountry(Countries::keepStoredIfSame($person->getCountry(), $fields['country']))
+            ->setHomePhone($fields['homePhone'])
+            ->setWorkPhone($fields['workPhone'])
+            ->setCellPhone($fields['cellPhone'])
+            ->setEmail($fields['email'])
+            ->setWorkEmail($fields['workEmail'])
+            ->setBirthYear($birthYear >= 1000 && $birthYear <= 9999 ? $birthYear : null)
+            ->setBirthMonth((int) $fields['birthMonth'])
+            ->setBirthDay((int) $fields['birthDay'])
+            ->setFamId($familyId)
+            ->setFmrId($familyId === 0 ? 0 : (int) $fields['familyRoleId'])
+            ->setClsId((int) $fields['classificationId'])
+            ->setGradeId($fields['gradeId'])
+            ->setFlags($fields['hideAge'] ? 1 : 0)
+            ->setFacebook($fields['facebook'])
+            ->setTwitter($fields['twitter'])
+            ->setLinkedIn($fields['linkedIn'])
+            ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null)
+            ->setMembershipDate($fields['membershipDate'] !== '' ? $fields['membershipDate'] : null)
+            ->setFriendDate($fields['friendDate'] !== '' ? $fields['friendDate'] : null)
+            ->setDateDeceased($fields['isDeceased'] ? ($fields['dateDeceased'] !== '' ? $fields['dateDeceased'] : date('Y-m-d')) : null);
+
+        // The save and the sign-in changes it causes commit together, against the
+        // address on record when the row is locked, not when the form was read.
+        $emailPolicy = new SignInEmailPolicy();
+        $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
+        try {
+            $oldEmail = $isNew
+                ? null
+                : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
+            $person->save($connection);
+            $person->reload(false, $connection);
+            $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
+        }
+
+        $familyMessage = $wasActiveMember === null
+            ? null
+            : $familyStatus->followMember($person, $wasActiveMember, (int) $editor->getId());
+
+        if ($person->hasOwnAddress() && $person->getGeocodeStatus() === Person::GEOCODE_UNTRIED) {
+            (new FamilyService())->autoGeocodePerson($person);
+        }
+
+        $personId = (int) $person->getId();
+        if ($isNew) {
+            (new PersonCustom())->setPerId($personId)->save();
+        }
+        (new Photo('Person', $personId))->refresh();
+        (new CustomFieldService())->savePersonValues($personId, $customValues);
+
+        return ['person' => $person, 'familyMessage' => $familyMessage];
+    }
+
+    /**
+     * Adds a person to each group with the group's default role. Returns the group ids that failed.
+     *
+     * @param int[] $groupIds
+     * @return int[]
+     */
+    public function addToGroups(int $personId, array $groupIds): array
+    {
+        $groupService = new GroupService();
+        $failed = [];
+        foreach ($groupIds as $groupId) {
+            if ($groupService->addUserToGroup($groupId, $personId, 0) === false) {
+                $failed[] = $groupId;
+            }
+        }
+
+        return $failed;
     }
 }

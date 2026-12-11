@@ -51,7 +51,7 @@ test.describe('People & Families', () => {
     purpose: 'Show creating a new family and its resulting profile page',
   });
   test('people-family-new-family', peopleFamilyNewFamilyCapture, async ({ page }, testInfo) => {
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await humanPause(page, 500);
 
     await humanType(page.locator('#FamilyName'), 'Whitfield');

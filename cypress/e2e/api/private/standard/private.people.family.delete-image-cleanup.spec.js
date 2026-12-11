@@ -13,7 +13,7 @@ import { recordGuid } from "../../../../support/photo-guid-fixtures";
  * reads both GUIDs before the delete and checks the bind-mounted image
  * folders (cypress/data/images/{family,people}) for the files afterwards.
  *
- * Family + member are created through the legacy FamilyEditor.php form
+ * Family + member are created through the family editor form
  * because there is no family-create JSON endpoint. The fixture utility models
  * legacy photos without audit notes; deletion and photo checks use the API.
  */
@@ -30,14 +30,14 @@ describe("API Private - Family delete cleans up image files (#1697)", () => {
         cy.setupStandardSession();
 
         // Create a temp family with one member via the legacy editor form.
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`Fam${uniqueTag}`);
         cy.get('input[name="FirstName1"]').type(uniqueTag);
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
 
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 familyId = Number.parseInt(pathname.split("/").pop(), 10);
                 expect(familyId).to.be.greaterThan(0);

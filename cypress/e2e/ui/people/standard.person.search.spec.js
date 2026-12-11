@@ -15,7 +15,7 @@ describe("Standard Person", () => {
     
     it("Add Person only first and last name", () => {
         const name = "Robby " + uniqueSeed;
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type(name);
         cy.get("#LastName").type("Campbell");
         // Click FAB save button
@@ -28,7 +28,7 @@ describe("Standard Person", () => {
 
     it("Add Person with middle name", () => {
         const firstName = "Mathew " + uniqueSeed;
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type(firstName);
         cy.get("#MiddleName").type("Henry");
         cy.get("#LastName").type("Campbell");

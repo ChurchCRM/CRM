@@ -1,13 +1,13 @@
 ﻿/// <reference types="cypress" />
 
-const personEditorPath = "PersonEditor.php";
+const personEditorPath = "/people/person/new";
 const personViewPath = "people/view/";
 
 const angelsClassGroupId = 1;
 const churchBoardGroupId = 9;
 const boysScoutsGroupId = 7;
 
-describe("PersonEditor: Group Assignment", () => {
+describe("Person editor: Group Assignment", () => {
     const uniqueSeed = Date.now().toString();
     const createdPersonIds = [];
 
@@ -125,7 +125,7 @@ describe("PersonEditor: Group Assignment", () => {
 
         createPerson(firstName).then((personId) => {
             cy.visit(
-                `${personEditorPath}?PersonID=${personId}&GroupAssignmentRetry=1&GroupIds=${angelsClassGroupId}`,
+                `/people/person/${personId}/group-retry?groupIds=${angelsClassGroupId}`,
             );
 
             cy.get("#groupAssignmentRetryForm").should("exist");

@@ -61,7 +61,7 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
 
         cy.visit("/people/dashboard");
         cy.location("pathname").should("match", SETUP);
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.location("pathname").should("match", SETUP);
         cy.visit("/admin/system/restore");
         cy.location("pathname").should("match", /\/admin\/system\/restore$/);

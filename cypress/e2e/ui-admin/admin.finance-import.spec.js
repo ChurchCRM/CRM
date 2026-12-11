@@ -47,7 +47,7 @@ describe("Admin finance CSV import", () => {
     }
 
     function createFamily(name, externalId) {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(name);
         cy.get("#ExternalID").type(externalId);
         cy.get('button[name="FamilySubmit"]').click();

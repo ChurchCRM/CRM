@@ -104,7 +104,7 @@ for (const shot of shots) {
           await expect(profile).toBeVisible();
           const personId = (await profile.getAttribute('href'))?.match(/\/people\/view\/(\d+)$/)?.[1];
           expect(personId).toBeTruthy();
-          await page.goto(`/PersonEditor.php?PersonID=${personId}`);
+          await page.goto(`/people/person/${personId}/edit`);
 
           const confessor = page.getByLabel(CONFESSOR.name, { exact: true });
           const date = page.getByLabel(LAST_CONFESSION.name, { exact: true });

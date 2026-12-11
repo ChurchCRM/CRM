@@ -224,7 +224,7 @@ Cypress.Commands.add("getByTestId", (testId) => {
 Cypress.Commands.add('createPersonWithBirthday', (personData) => {
     const padded = (value) => String(value).padStart(2, '0');
 
-    cy.visit('/PersonEditor.php');
+    cy.visit('/people/person/new');
 
     cy.get('#FirstName').type(personData.name);
     cy.get('#LastName').type(personData.lastName ?? 'TestUser');

@@ -2,12 +2,17 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\data\Countries;
+use ChurchCRM\data\States;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -290,8 +295,8 @@ class FamilyService
                         'name'    => $isPerson ? $family->getFullName() : (string) $family->getName(),
                         'address' => (string) $family->getAddress(),
                         'editUrl' => $isPerson
-                            ? SystemURLs::getRootPath() . '/PersonEditor.php?PersonID=' . (int) $family->getId()
-                            : SystemURLs::getRootPath() . '/FamilyEditor.php?FamilyID=' . (int) $family->getId(),
+                            ? SystemURLs::getRootPath() . '/people/person/' . (int) $family->getId() . '/edit'
+                            : SystemURLs::getRootPath() . '/people/family/' . (int) $family->getId() . '/edit',
                         'reason'  => (string) $result['reason'],
                     ];
                 }
@@ -479,5 +484,216 @@ class FamilyService
     public function autoGeocodePerson(Person $person): bool
     {
         return $this->geocodeWithReason($person)['success'];
+    }
+
+    /**
+     * Problems that stop a family record from being saved. Family fields are keyed by form field;
+     * member problems sit under 'members', keyed by row number.
+     *
+     * @param array<string, mixed>             $fields  the record as {@see saveRecord()} takes it
+     * @param array<int, array<string, mixed>> $members the member rows as {@see saveRecord()} takes them
+     * @return array<string, mixed>
+     */
+    public function validateRecord(bool $isNew, array $fields, array $members): array
+    {
+        $errors = [];
+
+        foreach ($members as $row => $member) {
+            if (!$isNew && $member['firstName'] === '') {
+                $errors['members'][$row]['firstName'] = gettext('First name must be entered');
+            }
+
+            $month = (int) $member['birthMonth'];
+            $day = (int) $member['birthDay'];
+            $year = $member['birthYear'];
+            if ($month > 0 xor $day > 0) {
+                $errors['members'][$row]['birthDate'] = gettext('Invalid Birth Date: Missing birth month or day.');
+            } elseif ($year !== null && $month === 0 && $day === 0) {
+                $errors['members'][$row]['birthDate'] = gettext('Invalid Birth Date: Missing birth month and day.');
+            } elseif ($member['firstName'] !== '' && $year !== null) {
+                if ($year < 0) {
+                    $errors['members'][$row]['birthDate'] = gettext('Invalid Year');
+                } elseif ($month > 0 && $day > 0 && !checkdate($month, $day, $year)) {
+                    $errors['members'][$row]['birthDate'] = gettext('Invalid Birth Date.');
+                }
+            }
+        }
+
+        if ($fields['name'] === '') {
+            $errors['name'] = gettext('You must enter a name');
+        }
+
+        if (!Family::externalIdFits($fields['externalId'])) {
+            $errors['externalId'] = sprintf(
+                gettext('External ID can be at most %d characters. This one has %d.'),
+                Family::EXTERNAL_ID_MAX_LENGTH,
+                mb_strlen($fields['externalId'], 'UTF-8')
+            );
+        }
+
+        // The mailing flag needs a second address to send mail to.
+        if ($fields['secondIsMailing'] && trim($fields['secondAddress1']) === '' && trim($fields['secondCity']) === '') {
+            $errors['secondAddress'] = gettext('Enter a second address before marking it as the mailing address');
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Saves a family record checked by {@see validateRecord()}. On a new family every member row
+     * with a first name becomes a new person; on an existing one each such row updates the
+     * member it names. Returns the saved family and the notice, if any, about its active status
+     * following its members.
+     *
+     * @param array<string, mixed>             $fields       name, externalId, address1, address2, city, state, zip,
+     *                                                       country, secondAddress1, secondAddress2, secondCity,
+     *                                                       secondState, secondZip, secondCountry, secondIsMailing,
+     *                                                       homePhone, sendNewsletter, envelope, weddingDate (ISO or null),
+     *                                                       latitude, longitude, propertyId
+     * @param array<int, array<string, mixed>> $members      personId (0 on a new family), firstName, middleName,
+     *                                                       lastName, suffix, gender, roleId, birthMonth, birthDay,
+     *                                                       birthYear (?int), classificationId, gradeId
+     * @param array<string, string>            $customValues field id (c1, c2, ...) => cleaned value
+     * @param array<int, Person>               $existing     the family's members, by person id, from {@see getMembersForUpdate()}
+     * @return array{family: Family, familyMessage: ?string}
+     */
+    public function saveRecord(?Family $family, array $fields, array $members, array $customValues, User $editor, array $existing = []): array
+    {
+        $isNew = $family === null || $family->isNew();
+        if ($isNew) {
+            $family = (new Family())
+                ->setDateEntered(date('YmdHis'))
+                ->setEnteredBy($editor->getId());
+        } else {
+            $family
+                ->setDateLastEdited(date('YmdHis'))
+                ->setEditedBy($editor->getId());
+        }
+
+        $family
+            ->setName($fields['name'])
+            ->setAddress1($fields['address1'])
+            ->setAddress2($fields['address2'])
+            ->setCity($fields['city'])
+            ->setState(States::keepStoredIfSame($fields['country'], $family->getState(), $fields['state']))
+            ->setZip($fields['zip'])
+            ->setCountry(Countries::keepStoredIfSame($family->getCountry(), $fields['country']))
+            ->setSecondAddress1($fields['secondAddress1'])
+            ->setSecondAddress2($fields['secondAddress2'])
+            ->setSecondCity($fields['secondCity'])
+            ->setSecondState(States::keepStoredIfSame($fields['secondCountry'], $family->getSecondState(), $fields['secondState']))
+            ->setSecondZip($fields['secondZip'])
+            ->setSecondCountry(Countries::keepStoredIfSame($family->getSecondCountry(), $fields['secondCountry']))
+            ->setSecondIsMailing($fields['secondIsMailing'])
+            ->setHomePhone($fields['homePhone'])
+            ->setSendNewsletter($fields['sendNewsletter'] ? 'TRUE' : 'FALSE')
+            ->setEnvelope($editor->isFinanceEnabled() ? (int) $fields['envelope'] : ($family->getEnvelope() ?? 0))
+            ->setWeddingdate($fields['weddingDate'])
+            ->setLatitude($fields['latitude'])
+            ->setLongitude($fields['longitude'])
+            ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null);
+
+        // save() clears the modified-column flags.
+        $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
+            || $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS2)
+            || $family->isColumnModified(FamilyTableMap::COL_FAM_CITY)
+            || $family->isColumnModified(FamilyTableMap::COL_FAM_STATE)
+            || $family->isColumnModified(FamilyTableMap::COL_FAM_ZIP)
+            || $family->isColumnModified(FamilyTableMap::COL_FAM_COUNTRY);
+
+        $family->save();
+        $family->reload();
+
+        if ($addressChanged && empty($family->getLatitude())) {
+            $this->autoGeocodeFamily($family);
+        }
+
+        $familyId = (int) $family->getId();
+        $customFieldService = new CustomFieldService();
+        $familyMessage = null;
+
+        if ($isNew) {
+            $customFieldService->ensureFamilyRow($familyId);
+
+            if ((int) $fields['propertyId'] > 0) {
+                (new RecordProperty())
+                    ->setPropertyId((int) $fields['propertyId'])
+                    ->setRecordId($familyId)
+                    ->setPropertyValue('')
+                    ->save();
+            }
+
+            foreach ($members as $member) {
+                if ($member['firstName'] === '') {
+                    continue;
+                }
+                $lastName = $member['lastName'] !== '' ? $member['lastName'] : $fields['name'];
+                $person = (new Person())
+                    ->setFirstName($member['firstName'])
+                    ->setMiddleName($member['middleName'])
+                    ->setLastName($lastName)
+                    ->setSuffix($member['suffix'])
+                    ->setFamId($familyId)
+                    ->setFmrId((int) $member['roleId'])
+                    ->setDateEntered(date('YmdHis'))
+                    ->setEnteredBy($editor->getId())
+                    ->setGender((int) $member['gender'])
+                    ->setBirthDay((int) $member['birthDay'])
+                    ->setBirthMonth((int) $member['birthMonth'])
+                    ->setBirthYear(self::fourDigitYear($member['birthYear']))
+                    ->setClsId((int) $member['classificationId'])
+                    ->setGradeId($member['gradeId']);
+                $person->save();
+                $person->reload();
+                (new PersonCustom())->setPerId($person->getId())->save();
+            }
+        } else {
+            $familyStatus = new FamilyStatusService();
+            $changedMembers = [];
+            foreach ($members as $member) {
+                if ($member['firstName'] === '') {
+                    continue;
+                }
+                $person = $existing[(int) $member['personId']];
+                $wasActiveMember = $familyStatus->isActiveMember($person);
+                $person
+                    ->setFirstName($member['firstName'])
+                    ->setMiddleName($member['middleName'])
+                    ->setLastName($member['lastName'])
+                    ->setSuffix($member['suffix'])
+                    ->setGender((int) $member['gender'])
+                    ->setFmrId((int) $member['roleId'])
+                    ->setBirthMonth((int) $member['birthMonth'])
+                    ->setBirthDay((int) $member['birthDay'])
+                    ->setBirthYear(self::fourDigitYear($member['birthYear']))
+                    ->setClsId((int) $member['classificationId'])
+                    ->setGradeId($member['gradeId'])
+                    ->setDateLastEdited(date('YmdHis'))
+                    ->setEditedBy($editor->getId());
+                $person->save();
+                $changedMembers[] = [$person, $wasActiveMember];
+            }
+
+            // Reactivations first, so a swap of who is active leaves the family active.
+            usort($changedMembers, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
+            $messages = [];
+            foreach ($changedMembers as [$member, $wasActiveMember]) {
+                $messages[] = $familyStatus->followMember($member, $wasActiveMember, (int) $editor->getId());
+            }
+            $messages = array_unique(array_filter($messages));
+            $familyMessage = $messages === [] ? null : implode(' ', $messages);
+        }
+
+        $family = FamilyQuery::create()->findPk($familyId);
+        $family->updateLanLng();
+
+        $customFieldService->saveFamilyValues($familyId, $customValues);
+
+        return ['family' => $family, 'familyMessage' => $familyMessage];
+    }
+
+    private static function fourDigitYear(?int $year): ?int
+    {
+        return $year !== null && $year >= 1000 && $year <= 9999 ? $year : null;
     }
 }
