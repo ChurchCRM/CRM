@@ -145,7 +145,7 @@ const CSV_FIELD_ALIASES = [
     'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
 
-
+const ATTENDANCE_ID_HEADERS = ['id', 'member_id', 'member id', 'memberid', 'person_id', 'person id', 'personid', 'per_id', ...CSV_FIELD_ALIASES['ExternalPersonID']];
 
 function autoMapHeader(string $header, array $extensionFields, array $headers): ?string
 {
