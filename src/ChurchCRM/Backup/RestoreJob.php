@@ -90,11 +90,25 @@ class RestoreJob extends JobBase
             
             // Allow common backup file MIME types
             $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar'];
-            if (!in_array($mimeType, $allowedMimeTypes)) {
+            // A short or truncated gzip is still a gzip. libmagic reports that as
+            // application/octet-stream, and decompress is what reports the damage.
+            if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
                 throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
             }
         }
+    }
+
+    private function hasGzipMagic(string $tmpPath): bool
+    {
+        $handle = fopen($tmpPath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        $magic = fread($handle, 2);
+        fclose($handle);
+
+        return $magic === "\x1f\x8b";
     }
 
     private function discoverBackupType(): void

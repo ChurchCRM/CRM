@@ -114,11 +114,9 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.get('#moveFromChurchInfo').click();
         cy.location('search').should('eq', '?context=churchinfo');
 
-        const damaged = {
-            contents: Cypress.Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff]),
-            fileName: 'damaged.sql.gz',
-            mimeType: 'application/gzip',
-        };
+        // A gzip member with its trailer cut off. The header is intact, so the upload is
+        // accepted, and decompress fails before the schema is dropped.
+        const damaged = 'cypress/fixtures/upgrade/damaged.sql.gz';
         cy.intercept('POST', '**/admin/api/database/restore/churchinfo').as('churchinfoRestore');
 
         const uploadDamaged = () => {
@@ -162,6 +160,10 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     });
 
     it('moves a ChurchInfo backup through setup and shows the upgraded counts', () => {
+        // The upgrade page reloads once per migration file. ChurchInfo 1.3.1 takes more
+        // than Cypress's default of 20 loads of the same address.
+        Cypress.config('redirectionLimit', 100);
+
         signIn('changeme');
         cy.get('[data-notification-id="demo-mode"]').should('exist');
         cy.visit('/admin/setup');
