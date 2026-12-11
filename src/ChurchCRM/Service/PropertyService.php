@@ -66,6 +66,55 @@ class PropertyService
     }
 
     /**
+     * Counts properties and assignments for each property type.
+     *
+     * @param list<int> $propertyTypeIds
+     * @return array<int, array{properties: int, assignments: int}>
+     */
+    public static function getTypeUsageCounts(array $propertyTypeIds): array
+    {
+        $counts = [];
+        foreach ($propertyTypeIds as $propertyTypeId) {
+            $counts[(int) $propertyTypeId] = ['properties' => 0, 'assignments' => 0];
+        }
+
+        if ($counts === []) {
+            return $counts;
+        }
+
+        $propertyTypeIdsByPropertyId = [];
+        $propertyRows = PropertyQuery::create()
+            ->filterByProPrtId(array_keys($counts))
+            ->select(['ProId', 'ProPrtId'])
+            ->find();
+        foreach ($propertyRows as $row) {
+            $propertyId = (int) $row['ProId'];
+            $propertyTypeId = (int) $row['ProPrtId'];
+            $propertyTypeIdsByPropertyId[$propertyId] = $propertyTypeId;
+            $counts[$propertyTypeId]['properties']++;
+        }
+
+        if ($propertyTypeIdsByPropertyId === []) {
+            return $counts;
+        }
+
+        $assignmentRows = RecordPropertyQuery::create()
+            ->filterByPropertyId(array_keys($propertyTypeIdsByPropertyId))
+            ->withColumn('COUNT(*)', 'AssignmentCount')
+            ->groupByPropertyId()
+            ->select(['PropertyId', 'AssignmentCount'])
+            ->find();
+        foreach ($assignmentRows as $row) {
+            $propertyTypeId = $propertyTypeIdsByPropertyId[(int) $row['PropertyId']] ?? null;
+            if ($propertyTypeId !== null) {
+                $counts[$propertyTypeId]['assignments'] += (int) $row['AssignmentCount'];
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
      * Saves a property definition when the input is valid. The property keeps its class;
      * its type must belong to the same class.
      *
