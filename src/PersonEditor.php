@@ -23,6 +23,7 @@ use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\FamilyStatusService;
+use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FamilyService;
@@ -531,6 +532,16 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
                 ->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
         }
 
+        $clearingFamilyMemberAddress = $personAlreadyExist && $iFamily > 0 && trim((string) $sAddress1) === '';
+        if ($clearingFamilyMemberAddress) {
+            $sAddress1 = '';
+            $sAddress2 = '';
+            $sCity = '';
+            $sState = '';
+            $sZip = '';
+            $sCountry = '';
+        }
+
         $person
             ->setTitle($sTitle)
             ->setFirstName($sFirstName)
@@ -541,9 +552,9 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setAddress1($sAddress1)
             ->setAddress2($sAddress2)
             ->setCity($sCity)
-            ->setState(States::keepStoredIfSame($sCountry, $person->getState(), $sState))
+            ->setState($clearingFamilyMemberAddress ? '' : States::keepStoredIfSame($sCountry, $person->getState(), $sState))
             ->setZip($sZip)
-            ->setCountry(Countries::keepStoredIfSame($person->getCountry(), $sCountry))
+            ->setCountry($clearingFamilyMemberAddress ? '' : Countries::keepStoredIfSame($person->getCountry(), $sCountry))
             ->setHomePhone($sHomePhone)
             ->setWorkPhone($sWorkPhone)
             ->setCellPhone($sCellPhone)
@@ -589,6 +600,14 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            // Family row first, then the person row: the same order a family merge locks.
+            $destinationFamilyId = (int) $iFamily;
+            if ($destinationFamilyId > 0) {
+                PersonDeletionService::lockFamily($destinationFamilyId, $connection);
+                if (!FamilyQuery::create()->filterById($destinationFamilyId)->exists($connection)) {
+                    throw new InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                }
+            }
             $sOldEmail = $personAlreadyExist
                 ? (string) PersonQuery::create()->filterById($iPersonID)->lockForUpdate()->select(['Email'])->findOne($connection)
                 : null;
@@ -596,6 +615,10 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             $person->reload(false, $connection);
             $emailPolicy->recordChange($person, $sOldEmail, EmailChangeChannel::STAFF, AuthenticationManager::getCurrentUser());
             $connection->commit();
+        } catch (InvalidArgumentException $e) {
+            $connection->rollBack();
+            FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
+            RedirectUtils::redirect($iPersonID > 0 ? 'PersonEditor.php?PersonID=' . $iPersonID : 'PersonEditor.php');
         } catch (Throwable $e) {
             $connection->rollBack();
 
@@ -1066,7 +1089,7 @@ require_once __DIR__ . '/Include/Header.php';
             </div>
             <div class="card-body">
                 <?php if ($bOwnAddressInFamily) { ?>
-                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.") ?></p>
+                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.") ?></p>
                 <?php } ?>
                 <div class="row">
                     <div class="mb-3 col-12 col-md-6">

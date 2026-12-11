@@ -179,7 +179,7 @@ class PeopleReportService
     {
         $options = [];
         foreach (PropertyQuery::create()->filterByProClass('p')->orderByProName()->find() as $property) {
-            $options[(int) $property->getProId()] = $property->getProName();
+            $options[(int) $property->getProId()] = gettext($property->getProName());
         }
 
         return $options;

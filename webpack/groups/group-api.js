@@ -40,9 +40,6 @@ export function addGroup(onCreated) {
         path: "groups/",
         data: JSON.stringify({ groupName }),
       }).done((group) => {
-        if (typeof window.CRM.cartManager?.refreshCartCount === "function") {
-          window.CRM.cartManager.refreshCartCount();
-        }
         if (onCreated) {
           onCreated(group);
         }

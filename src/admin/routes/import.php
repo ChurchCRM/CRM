@@ -2,11 +2,18 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\Exceptions\PersonDeletionBlockedException;
+use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
+use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\ImportBatchService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
@@ -18,6 +25,9 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             'sRootPath'     => SystemURLs::getRootPath(),
             'sPageTitle'    => gettext('Import Data'),
             'sPageSubtitle' => gettext('Import data from external sources'),
+            'sPageHeaderButtons' => PageHeader::buttons([
+                ['label' => gettext('Import Batches'), 'url' => '/admin/import/batches', 'icon' => 'fa-clock-rotate-left'],
+            ]),
             'aBreadcrumbs'  => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('Set Up Your Data'), '/admin/setup'],
@@ -25,6 +35,38 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
             ]),
         ]);
     });
+
+    $group->get('/batches', function (Request $request, Response $response): Response {
+        return renderImportBatches($response);
+    });
+
+    $group->get('/batches/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $verification = (new ImportBatchService())->verification((int) $args['id']);
+        if ($verification === null) {
+            throw new HttpNotFoundException($request);
+        }
+
+        return renderImportBatches($response, $verification);
+    });
+
+    $group->post('/batches/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $id = (int) $args['id'];
+        $confirmation = ((array) $request->getParsedBody())['confirmation'] ?? '';
+        $location = SystemURLs::getRootPath() . '/admin/import/batches';
+        try {
+            (new ImportBatchService())->remove($id, is_string($confirmation) ? $confirmation : '');
+            FlashService::set(gettext('Import batch removed.'));
+        } catch (DomainException | PersonDeletionBlockedException $error) {
+            FlashService::set($error->getMessage(), 'danger');
+            $location .= '/' . $id;
+        } catch (Throwable $error) {
+            LoggerUtils::getAppLogger()->error('Import batch removal failed', ['batchId' => $id, 'exception' => $error::class]);
+            FlashService::set(gettext('The import batch could not be removed. Try again.'), 'danger');
+            $location .= '/' . $id;
+        }
+
+        return $response->withStatus(303)->withHeader('Location', $location);
+    })->add(new CSRFMiddleware());
 
     $group->get('/people', function (Request $request, Response $response, array $_args): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -63,6 +105,9 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
                 ->filterByInActive(1, Criteria::NOT_EQUAL)
                 ->orderByStart(Criteria::DESC)
                 ->find(),
+        ]);
+    });
+
     $group->get('/rosters', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
         return $renderer->render($response, 'csv-import.php', [
@@ -79,3 +124,26 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
         ]);
     });
 })->add(AdminRoleAuthMiddleware::class);
+
+function renderImportBatches(Response $response, ?array $verification = null): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $breadcrumbs = [
+        [gettext('Admin'), '/admin/'],
+        [gettext('Import Data'), '/admin/import'],
+        [gettext('Import Batches'), '/admin/import/batches'],
+    ];
+    $title = $verification === null ? gettext('Import Batches') : gettext('Check Import');
+    if ($verification !== null) {
+        $breadcrumbs[] = [$title];
+    }
+
+    return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'import-batches.php', [
+        'sPageTitle' => $title,
+        'aBreadcrumbs' => PageHeader::breadcrumbs($breadcrumbs),
+        'verification' => $verification,
+        'labels' => ImportBatchService::labels(),
+        'batches' => $verification === null ? ImportBatchQuery::create()->orderById('desc')->find() : [],
+        'flash' => FlashService::take(),
+    ]);
+}

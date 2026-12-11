@@ -62,6 +62,21 @@ class ChurchCRMRelease
 
     public function getDownloadURL(): string
     {
+        return $this->getDownloadAsset()['browser_download_url'] ?? '';
+    }
+
+    /**
+     * The SHA-256 digest GitHub publishes with the release archive, or null when the release has none.
+     */
+    public function getPublishedSha256(): ?string
+    {
+        $digest = (string) ($this->getDownloadAsset()['digest'] ?? '');
+
+        return preg_match('/^sha256:([0-9a-f]{64})$/Di', $digest, $matches) === 1 ? strtolower($matches[1]) : null;
+    }
+
+    private function getDownloadAsset(): array
+    {
         $expectedFileNames = [];
 
         if (isset($this->rawRelease['name'])) {
@@ -84,7 +99,7 @@ class ChurchCRMRelease
 
             foreach ($expectedFileNames as $expectedFileName) {
                 if ($assetName === $expectedFileName) {
-                    return $asset['browser_download_url'] ?? '';
+                    return $asset;
                 }
             }
         }

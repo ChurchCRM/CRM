@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -186,6 +187,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
         // during a network call.
         $familyService = new FamilyService();
         $newFamily = null; // tracks a newly created family that needs geocoding post-commit
+        $assignmentError = null;
         $con = Propel::getConnection();
         $con->beginTransaction();
         try {
@@ -196,6 +198,14 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                     $con
                 );
                 $familyId = $newFamily->getId();
+            } else {
+                // Family row before the people joining it: the order a family
+                // merge and family delete lock. The check above is outside this
+                // transaction, so a family removed after it is refused here.
+                PersonDeletionService::lockFamily($familyId, $con);
+                if (!FamilyQuery::create()->filterById($familyId)->exists($con)) {
+                    throw new \InvalidArgumentException(gettext('The selected family no longer exists. Please refresh the page and try again.'));
+                }
             }
 
             // Assign eligible cart persons — participates in the outer transaction
@@ -204,13 +214,19 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
             $con->commit();
             // Cart is cleared only after a successful commit so a rollback leaves it intact
             Cart::emptyAll();
+        } catch (\InvalidArgumentException $e) {
+            $con->rollBack();
+            $assignmentError = $e->getMessage();
         } catch (\Throwable $e) {
             $con->rollBack();
             LoggerUtils::getAppLogger()->error(
                 'cart-to-family: unexpected error during family assignment',
                 ['exception' => $e, 'familyId' => $familyId]
             );
-            // Re-render the form with a user-facing error (fixes F6)
+            $assignmentError = gettext('An unexpected error occurred. Please try again.');
+        }
+
+        if ($assignmentError !== null) {
             $renderer = new PhpRenderer(__DIR__ . '/../views/');
             $familyRoles = ListOptionQuery::create()
                 ->filterById(2)
@@ -228,7 +244,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                 'cartPersons'   => $cartPersons,
                 'familyRoles'   => $familyRoles,
                 'families'      => $families,
-                'sErrorText'    => InputUtils::escapeHTML(gettext('An unexpected error occurred. Please try again.')),
+                'sErrorText'    => InputUtils::escapeHTML($assignmentError),
                 'sSuccessText'  => '',
                 'formValues'    => $body,
             ];

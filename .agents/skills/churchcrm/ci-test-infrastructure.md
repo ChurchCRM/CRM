@@ -11,16 +11,17 @@ Writing a Cypress spec or a permission test: `cypress-testing.md`. Workflow map:
 
 Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/README.md).
 
+- Add a PHP test only for an assertion a Cypress spec cannot make: a pure function or decision table, a security property that is not an HTTP status, upgrade mechanics, a failure mode with no route, or a stand-in the browser must not need. A route, a page or a job a person performs is a Cypress spec; `tests/php/README.md` states the rule.
 - Use Nette assertions and the shared bootstrap in automatically discovered `*Test.php` files. Let the framework own discovery, failures and reports.
 - Mirror the code's layer and feature inside the appropriate suite. Test services and models directly; test rendered HTML in View packages; exercise HTTP behavior through Controller integration tests.
 - Keep unit tests independent of database, network and application configuration. Inject controlled collaborators and clocks. Use exact assertions for values and expected exceptions for failure paths.
 - Run database/HTTP tests through the integration command, which isolates application files. Give each test its own database and restore resources in `finally`.
 - Use small generated schemas and scripts for upgrade mechanics. Runtime defaults and report HTML checks do not prove PDF layout or browser workflows; retain focused Cypress and visual verification.
-- Run the affected package before the full local lint checkpoint. PHP tests run serially in separate processes, preserving static-state isolation and reducing timing interference.
+- Run the affected package before the full local lint checkpoint. Each PHP test file runs in its own process, preserving static-state isolation; the unit runner executes up to four files at once and the integration suite one at a time.
 
 ## Pipeline
 
-`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy.
+`build` runs first: `npm run lint`, the PHP integration tests, then packaging, so a failure stops the run before the app is built. Every test job needs it. It uploads `ChurchCRM-<version>.zip`; `release-publish.yml` takes that zip from the green run on the release commit. The root API, Admin UI and Staff UI jobs call `test-root-suite.yml`. `test-summary` links results and timings and fails when a required group does not pass; locale-only skips follow the workflow's branch policy. A `changes` job (`scripts/ci/quick-changes.js`) classifies each quick run's diff: a PHP-test-only change skips the Cypress groups and Semgrep (the MariaDB integration group runs only when an integration test changed), a change only to files the suite neither runs nor ships skips every test group, and anything unclassified runs full; the build always runs.
 
 Only files the suite runs or ships start the pipeline: `paths:` in `build-test-package.yml` excludes docs, agent files, Playwright artifacts, tooling config and workflow files outside the test pipeline. A pull request also skips generated translations; a push to `master` builds them because the release ZIP ships them. A new path that is neither tested nor shipped goes in both `paths:` lists.
 

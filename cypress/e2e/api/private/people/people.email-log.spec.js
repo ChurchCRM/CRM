@@ -171,3 +171,32 @@ describe("GET /api/email/log for a sender without admin rights", () => {
         cy.makePrivateNoPermAPICall("GET", "/api/email/log", null, 403);
     });
 });
+
+describe("GET /api/email/log/{id} for one email", () => {
+    const idOf = (subject) => log({ q: tag, limit: 100 }).then((resp) => resp.body.rows.find((r) => r.subject === subject).id);
+    const automaticId = () => log({ sentBy: "automatic", limit: 1 }).then((resp) => resp.body.rows[0].id);
+
+    it("lets an administrator open any email", () => {
+        idOf(`${tag} sender queued`).then((id) => callers.admin("GET", `/api/email/log/${id}`, null, 200));
+        idOf(`${tag} admin queued`).then((id) => callers.admin("GET", `/api/email/log/${id}`, null, 200));
+        automaticId().then((id) => callers.admin("GET", `/api/email/log/${id}`, null, 200));
+    });
+
+    it("lets a user with the Email permission open the mail they queued", () => {
+        idOf(`${tag} sender queued`).then((id) => {
+            callers.sender("GET", `/api/email/log/${id}`, null, 200).its("body.sentByUserId").should("eq", SENDER_ID);
+        });
+    });
+
+    it("refuses a user with the Email permission mail an administrator queued or ChurchCRM sent on its own", () => {
+        idOf(`${tag} admin queued`).then((id) => callers.sender("GET", `/api/email/log/${id}`, null, 403));
+        automaticId().then((id) => callers.sender("GET", `/api/email/log/${id}`, null, 403));
+    });
+
+    it("refuses a user without the Email permission, even for mail about a person they may view", () => {
+        idOf(`${tag} sender queued`).then((id) => {
+            cy.makePrivateFinanceOnlyAPICall("GET", `/api/email/log/${id}`, null, 403);
+            cy.makePrivateNoPermAPICall("GET", `/api/email/log/${id}`, null, 403);
+        });
+    });
+});

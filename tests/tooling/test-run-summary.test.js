@@ -45,6 +45,19 @@ test('locale skip requires every test and build group skipped', () => {
     }
 });
 
+test('change-filtered groups pass when skipped and listed, fail otherwise', () => {
+    const needs = successful();
+    needs['test-api-root'] = { result: 'skipped' };
+    needs['php-integration-mariadb'] = { result: 'skipped' };
+    const gated = ['php-integration-mariadb', 'test-api-root'];
+    assert.equal(check(needs, false, gated).ok, true);
+    assert.match(check(needs, false, gated).summary, /Groups skipped by the change filter: php-integration-mariadb, test-api-root/);
+    assert.equal(check(needs, false).ok, false);
+    assert.equal(check(needs, false, ['test-api-root']).ok, false);
+    needs['test-api-root'] = { result: 'failure' };
+    assert.equal(check(needs, false, gated).ok, false);
+});
+
 test('report links failures, distinguishes skipped jobs, and ranks completed steps', () => {
     const report = render([
         { name: 'API / root / shard 0', html_url: 'https://example.test/jobs/1', conclusion: 'failure', started_at: '2026-11-13T00:00:00Z', completed_at: '2026-11-13T00:04:05Z', steps: [
@@ -94,7 +107,7 @@ test('root jobs retain separate spec discovery, all shards, and required summary
         ['test-staff-ui-root', 'ui', 'docker-ui', 3],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
-        assert.match(job, /needs: build\n/);
+        assert.match(job, /needs: \[build, changes\]\n/);
         assert.match(job, /fail-fast: false/);
         assert.ok(job.includes(`shard: [${Array.from({ length: count }, (_, index) => `'${index}'`).join(', ')}]`));
         assert.ok(job.includes(`config-file: cypress/configs/${config}.config.ts`));

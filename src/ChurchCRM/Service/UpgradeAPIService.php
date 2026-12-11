@@ -29,7 +29,7 @@ class UpgradeAPIService
      * Download the latest release from GitHub, or a specific version if provided.
      *
      * @param string|null $version Optional version string (e.g. "7.2.1"). If null, downloads latest.
-     * @return array Upgrade file information (fileName, fullPath, releaseNotes, sha1)
+     * @return array Upgrade file information (fileName, fullPath, releaseNotes, version, sha256)
      * @throws \Exception
      */
     public static function downloadLatestRelease(?string $version = null): array
@@ -41,16 +41,13 @@ class UpgradeAPIService
     }
 
     /**
-     * Apply the upgrade with the given file and SHA1 hash
+     * Apply an archive this session downloaded and verified for the chosen version
      *
-     * @param string $fullPath Full path to upgrade file
-     * @param string $sha1 SHA1 hash for verification
-     * @return void
      * @throws \Exception
      */
-    public static function doUpgrade(string $fullPath, string $sha1): void
+    public static function doUpgrade(string $fullPath, string $version): void
     {
-        ChurchCRMReleaseManager::doUpgrade($fullPath, $sha1);
+        ChurchCRMReleaseManager::doUpgrade($fullPath, $version);
     }
 
     /**
