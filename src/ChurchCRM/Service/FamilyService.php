@@ -198,6 +198,7 @@ class FamilyService
 
             $family->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
             $family->saveWithoutUpdateNote();
+            (new AddressSuggestionService())->record($family, $outcome->result);
 
             $this->logger->info(
                 'geocodeWithReason: geocoded family ' . $family->getId() . ' -> ' . $lat . ', ' . $lng
@@ -229,7 +230,8 @@ class FamilyService
      *   remaining: int,
      *   remainingNotFound: int,
      *   failures: list<array{id:int,name:string,address:string,editUrl:string,reason:string}>,
-     *   failuresTruncated: bool
+     *   failuresTruncated: bool,
+     *   addressSuggestions: int
      * }
      */
     public function geocodeAllMissingFamilies(int $skip = 0): array
@@ -327,6 +329,7 @@ class FamilyService
             'remainingNotFound' => $this->getGeocodeStatusCounts()['not_found'],
             'failures'          => $failures,
             'failuresTruncated' => $failed > count($failures),
+            'addressSuggestions' => count((new AddressSuggestionService())->pending()),
         ];
     }
 
