@@ -107,7 +107,7 @@ describe("Attendance portraits and configured initials", () => {
         cy.setupAdminSession();
         cy.request("POST", "/admin/api/system/config/iPersonNameStyle", { value: "0" });
         ["Xenia", "Perry"].forEach((firstName) => {
-            cy.visit("/PersonEditor.php");
+            cy.visit("/people/person/new");
             cy.get("#FirstName").type(firstName);
             cy.get("#LastName").type(`Yarrow${marker}`);
             cy.get("#Gender").select("1");

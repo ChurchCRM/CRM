@@ -79,7 +79,7 @@ describe("Treasurer reviews giving by person for a fund", () => {
 
     it("marks a deceased giver on the report and in the download, and keeps their gifts", () => {
         const lastName = `Late${Date.now()}`;
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Lee");
         cy.get("#LastName").type(lastName);
         cy.get("#familyId").select("9", { force: true });
@@ -91,7 +91,7 @@ describe("Treasurer reviews giving by person for a fund", () => {
                 createdPeople.push(personId);
                 record(entry("Payment", 25, { PersonID: personId }));
                 cy.setupAdminSession();
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get("#IsDeceased").check();
                 cy.get("button[name='PersonSubmit']").click();
                 cy.location("pathname").should("include", `/people/view/${personId}`);

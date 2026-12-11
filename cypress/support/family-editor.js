@@ -14,7 +14,7 @@ export const saveFamilyEditor = (familyId, changes) =>
             cy.request({ method: "POST", url: "/session/begin", form: true, followRedirect: false, body: { User: username, Password: password } })
                 .its("status")
                 .should("eq", 302);
-            const url = `/FamilyEditor.php?FamilyID=${familyId}`;
+            const url = `/people/family/${familyId}/edit`;
             return cy.request(url).then((page) => {
                 const form = Cypress.$(new DOMParser().parseFromString(page.body, "text/html")).find("#familyEditor");
                 expect(form.length, "family editor form").to.eq(1);

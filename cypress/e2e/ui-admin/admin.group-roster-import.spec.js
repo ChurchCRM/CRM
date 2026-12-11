@@ -39,7 +39,7 @@ describe("Import a season of group rosters", () => {
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/roster/preview").as("preview");
         cy.intercept("POST", "**/admin/api/import/roster/execute").as("execute");
-        cy.intercept("POST", "**/PersonEditor.php*").as("markDeceased");
+        cy.intercept("POST", "**/people/person/*/edit").as("markDeceased");
         cy.intercept("GET", "**/api/persons/search/**").as("personSearch");
 
         cy.visit("/admin/import/people");
@@ -56,7 +56,7 @@ describe("Import a season of group rosters", () => {
 
         cy.request(`/api/persons/search/${suffix}`).its("body").then((people) => {
             deceasedId = people.find(({ text }) => text.includes("Morgan")).objid;
-            cy.visit(`/PersonEditor.php?PersonID=${deceasedId}`);
+            cy.visit(`/people/person/${deceasedId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("#DateDeceased").clear().type("2020-01-01");
             cy.get('button[name="PersonSubmit"]').click();

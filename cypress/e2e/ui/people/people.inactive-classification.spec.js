@@ -43,7 +43,7 @@ describe("Inactive classifications apply to Person Listing and dashboard (#10247
 
         // Person has no create API; the legacy editor is the only way in.
         cy.freshAdminFormLogin({ clearAll: true, visible: true });
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Inactive");
         cy.get("#LastName").type(LAST_NAME);
         cy.get("#Gender").select("1");

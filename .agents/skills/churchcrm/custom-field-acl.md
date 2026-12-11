@@ -88,9 +88,7 @@ foreach ($customFieldDefinitions as $field) {
 }
 ```
 
-`src/CSVExport.php` and `src/PersonEditor.php` show this loop.
-
-Any file touched in a PR is brought onto this pattern (ORM queries plus `isEnabledSecurity()`): `src/PersonEditor.php`, `src/FamilyEditor.php`.
+`src/CSVExport.php` and `src/people/routes/person-editor.php` show this loop.
 
 ## Plugins
 

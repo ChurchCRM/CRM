@@ -136,7 +136,7 @@ describe("A family member proposed in the Member Portal", () => {
         });
 
         cy.freshAdminFormLogin();
-        cy.then(() => cy.visit(`/PersonEditor.php?PersonID=${spouseId}`));
+        cy.then(() => cy.visit(`/people/person/${spouseId}/edit`));
         cy.get("#Gender").select("1");
         cy.get("#Email").clear().type(spouseEmail);
         cy.get("button[name='PersonSubmit']").click();

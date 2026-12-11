@@ -45,7 +45,7 @@ describe("Person view birthday today", () => {
     it("shows no callout for a deceased person", () => {
         createPerson(birthdayOn(new Date(), "Dorothy")).then((personId) => {
             cy.get("#person-birthday-today").should("be.visible");
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("button[name='PersonSubmit']").click();
             cy.url().should("include", `/people/view/${personId}`);

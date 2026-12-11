@@ -73,7 +73,7 @@ async function openComposerForm(page: Page): Promise<void> {
 
 /** Saves the person editor with a new personal email, without leaving the open page. */
 async function setPersonEmail(page: Page, personId: number, email: string): Promise<void> {
-  const html = await (await page.request.get(`/PersonEditor.php?PersonID=${personId}`)).text();
+  const html = await (await page.request.get(`/people/person/${personId}/edit`)).text();
   const status = await page.evaluate(
     async ({ html, email, personId }) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -82,7 +82,7 @@ async function setPersonEmail(page: Page, personId: number, email: string): Prom
       const data = new FormData(form);
       data.set('Email', email);
       data.set('PersonSubmit', 'Save');
-      const res = await fetch(`/PersonEditor.php?PersonID=${personId}`, {
+      const res = await fetch(`/people/person/${personId}/edit`, {
         method: 'POST',
         body: data,
         credentials: 'same-origin',
@@ -149,7 +149,7 @@ test.describe('Email composer', () => {
   });
 
   test('email-send-result-not-sent', notSent, async ({ page }, testInfo) => {
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await expect(page.locator('#FamilyName')).toBeVisible({ timeout: 15000 });
     await page.locator('#FamilyName').fill('Ellison');
     await page.locator('#Address1').fill('18 Oak Street');

@@ -171,7 +171,7 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
         // ── Person and family have no create API; they go through the legacy editors.
         cy.freshAdminFormLogin({ clearAll: true, visible: true, sessionCookie: true });
 
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type(HOSTILE, { parseSpecialCharSequences: false });
         cy.get("#LastName").type(PERSON_LAST_NAME);
         cy.get("#Gender").select("1");
@@ -183,13 +183,13 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
                 created.personId = Number(pathname.split("/").pop());
             });
 
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(FAMILY_NAME, { parseSpecialCharSequences: false });
         cy.get('input[name="FirstName1"]').type("Cr2MenuEscMember");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 created.familyId = Number(pathname.split("/").pop());
             });

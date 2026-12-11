@@ -107,7 +107,7 @@ The test database is built from two files, mounted in order by `docker/docker-co
 
 1. Open the run summary for job links, results, durations, failed steps and Cypress artifacts. Each Cypress job's own summary lists its failed tests; `cypress-junit-*` holds the XML and assertions. A task or raw-fetch failure should include the URL, status and a short body snippet; if it does not, that is the first thing to add.
 2. A cloud agent reading logs through an API gets one very long line. Save it to a file, split on `\n`, strip ANSI codes, and grep `❌`, `AssertionError` and `CypressError`.
-3. `Expected '/FamilyEditor.php' to include '/people/family/'` means the save failed, not the navigation. The PHP log is in the `cypress-artifacts-…` artifact (kept one day, with screenshots, videos and Docker logs) under `cypress/logs/php/`.
+3. `Expected '/people/family/new' to match /\/people\/family\/\d+$/` means the save failed, not the navigation. The PHP log is in the `cypress-artifacts-…` artifact (kept one day, with screenshots, videos and Docker logs) under `cypress/logs/php/`.
 4. A red `test-new-system` that restores a database has a restore file problem: the restore page needs a full backup, so the spec restores one the app made.
 5. A job that fails before any test body ran (checkout, install, runner loss) is the only case for a re-run. A failing test is never a flake until its cause is found.
 

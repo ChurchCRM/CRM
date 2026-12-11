@@ -364,7 +364,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                                         <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                                     </a>
                                     <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                    <a class="dropdown-item" href="<?= $sRootPath ?>/PersonEditor.php?PersonID=<?= $kidId ?>">
+                                    <a class="dropdown-item" href="<?= $sRootPath ?>/people/person/<?= $kidId ?>/edit">
                                         <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                                     </a>
                                     <?php endif; ?>

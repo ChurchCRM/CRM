@@ -75,15 +75,15 @@ describe("Zero-Permission User (all flags 0)", () => {
         beforeEach(login);
 
         // Write pages are gated on AddRecords / EditRecords, which are 0.
-        // PersonEditor.php redirects denied users to the dashboard (not access-denied);
-        // FamilyEditor.php uses securityRedirect → access-denied (tested separately below).
+        // The person editor sends denied users to the dashboard (not access-denied);
+        // the family editor sends them to access-denied.
         it("PersonEditor (add/edit person) is denied", () => {
-            cy.visit("PersonEditor.php?PersonID=2", { failOnStatusCode: false });
+            cy.visit("/people/person/2/edit", { failOnStatusCode: false });
             cy.url().should("include", "/people/dashboard");
         });
 
         it("FamilyEditor (add/edit family) is denied", () => {
-            cy.visit("FamilyEditor.php?FamilyID=1", { failOnStatusCode: false });
+            cy.visit("/people/family/1/edit", { failOnStatusCode: false });
             cy.url().should("include", "/v2/access-denied");
         });
 

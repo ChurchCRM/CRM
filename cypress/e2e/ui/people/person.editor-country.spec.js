@@ -21,7 +21,7 @@ describe("Person editor country and state (#10418, #10566)", () => {
     });
 
     const createUnassignedPersonStoredAs = (country, state = "MO") => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         return cy.get("#personEditor").then(($form) => {
             const body = new URLSearchParams(new FormData($form[0]));
             Object.entries({
@@ -54,7 +54,7 @@ describe("Person editor country and state (#10418, #10566)", () => {
     ["United States", "USA"].forEach((storedCountry) => {
         it(`keeps "${storedCountry}" on an unchanged save`, () => {
             createUnassignedPersonStoredAs(storedCountry).then((personId) => {
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get("#Country", { timeout: 10000 }).should("have.value", "US");
                 cy.get("#State", { timeout: 10000 }).should("have.value", "MO");
                 cy.get('button[name="PersonSubmit"]').click();
@@ -67,7 +67,7 @@ describe("Person editor country and state (#10418, #10566)", () => {
 
     it("keeps a country stored by its English name and a stored state name on an unchanged save", () => {
         createUnassignedPersonStoredAs("Germany", "Bayern").then((personId) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#Country", { timeout: 10000 }).should("have.value", "DE");
             cy.get("#State", { timeout: 10000 }).should("have.value", "BY");
             cy.get('button[name="PersonSubmit"]').click();

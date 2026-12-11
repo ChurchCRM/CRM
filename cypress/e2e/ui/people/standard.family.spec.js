@@ -56,7 +56,7 @@ describe("Standard Family", () => {
     });
 
     it("Entering a new Family", () => {
-        cy.visit("FamilyEditor.php");
+        cy.visit("/people/family/new");
 
         cy.contains("Family Info");
         // Fill in Family Info section
@@ -99,7 +99,7 @@ describe("Standard Family", () => {
         cy.get('button[name="FamilySubmit"]').click();
 
         // Should redirect to family view page
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         trackFamilyFromUrl();
         // Page subtitle shows Family Profile
         cy.contains("Family Profile");
@@ -122,7 +122,7 @@ describe("Standard Family", () => {
         // Click FAB save button (on FamilyEditor page)
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         cy.get('body').should('not.contain', `${weddingMonth}/${weddingDay}/${weddingYear}`);
     });
 });
@@ -146,7 +146,7 @@ describe("Family Wedding Date Edit Workflow", () => {
     beforeEach(() => cy.setupStandardSession());
 
     it("Create family without wedding date, then add wedding date via edit", () => {
-        cy.visit("FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
 
         const familyName = "Smith" + Cypress._.random(0, 1e6);
@@ -159,7 +159,7 @@ describe("Family Wedding Date Edit Workflow", () => {
 
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         trackFamilyFromUrl();
         cy.contains("Family Profile");
         cy.get("i.fa-ring").should("not.exist");
@@ -175,7 +175,7 @@ describe("Family Wedding Date Edit Workflow", () => {
 
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         cy.contains("Family Profile");
         cy.get("i.fa-ring").should("be.visible");
         cy.contains(`${weddingMonth}/${weddingDay}/${weddingYear}`).should("be.visible");
@@ -187,9 +187,9 @@ describe("Family Editor — edit existing record (PR #9351 prepared-statement sm
     beforeEach(() => cy.setupStandardSession());
 
     it("loads existing family for editing without crash", () => {
-        // FamilyEditor.php?FamilyID=1 exercises the FamilyQuery::create()->findOneById()
+        // /people/family/1/edit exercises the FamilyQuery::create()->findOneById()
         // ORM path introduced in PR #9351 to replace raw SQL.
-        cy.visit("FamilyEditor.php?FamilyID=1");
+        cy.visit("/people/family/1/edit");
         cy.contains("Family Editor").should("exist");
         cy.get("#FamilyName").should("exist");
         cy.get("body").should("not.contain", "Fatal error");

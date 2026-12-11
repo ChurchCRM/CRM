@@ -105,7 +105,7 @@ describe('Community Plugin Lifecycle', { retries: 2 }, () => {
         const lastName = `Spec${uniqueSeed}`;
 
         cy.setupAdminSession({ forceLogin: true });
-        cy.visit('PersonEditor.php');
+        cy.visit('/people/person/new');
 
         cy.get('#FirstName').type(firstName);
         cy.get('#LastName').type(lastName);

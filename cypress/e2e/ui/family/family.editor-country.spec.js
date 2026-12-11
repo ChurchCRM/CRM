@@ -26,7 +26,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
     // Imported and older families hold the country as a name or an alias, which the
     // editor's select (valued by code) cannot post, so the form is submitted directly.
     const createFamilyStoredAs = (country, state = "MO") => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`CountryName${Cypress._.random(0, 1e6)}`);
         return postEditorForm({
             Address1: STREET,
@@ -51,7 +51,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
     };
 
     const openEditor = (familyId) => {
-        cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+        cy.visit(`/people/family/${familyId}/edit`);
         cy.get("#Country", { timeout: 10000 }).should("have.value", "US");
         cy.get("#State", { timeout: 10000 }).should("have.value", "MO");
         cy.get("#SecondCountry", { timeout: 10000 }).should("have.value", "US");
@@ -80,7 +80,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
 
     it("keeps a stored country the list does not know on an unchanged save", () => {
         createFamilyStoredAs("Atlantis").then((familyId) => {
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#Country", { timeout: 10000 }).should("have.value", "Atlantis");
             cy.get("#SecondCountry", { timeout: 10000 }).should("have.value", "Atlantis");
             cy.get("#StateTextbox").should("be.visible").and("have.value", "MO");
@@ -114,7 +114,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
 
     it("keeps a stored state the list does not know on an unchanged save", () => {
         createFamilyStoredAs("United States", "Mo.").then((familyId) => {
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#State", { timeout: 10000 }).should("have.value", "Mo.");
             cy.get("#SecondState", { timeout: 10000 }).should("have.value", "Mo.");
             cy.get('button[name="FamilySubmit"]').click();
@@ -131,7 +131,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
 
     it("does not carry a state the list does not know over to another country, and restores it on the way back", () => {
         createFamilyStoredAs("United States", "Mo.").then((familyId) => {
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#State", { timeout: 10000 }).should("have.value", "Mo.");
             cy.get("#Country").then(($select) => $select.val("CA").trigger("change"));
 
@@ -146,7 +146,7 @@ describe("Family editor country and state (#10418, #10566)", () => {
 
     it("shows a country stored by its English name with its state list and keeps both", () => {
         createFamilyStoredAs("Germany", "Bayern").then((familyId) => {
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#Country", { timeout: 10000 }).should("have.value", "DE");
             cy.get("#State", { timeout: 10000 }).should("have.value", "BY");
             cy.get("#SecondCountry", { timeout: 10000 }).should("have.value", "DE");

@@ -34,7 +34,7 @@ describe("Gifts credited to a person (#9313)", () => {
 
     const createPerson = (lastName, familyId = null) => {
         cy.setupAdminSession();
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Giver");
         cy.get("#LastName").type(lastName);
         if (familyId !== null) {
@@ -219,7 +219,7 @@ describe("Gifts credited to a person (#9313)", () => {
             record(payment({ iCheckNo: number }));
             record(payment({ PersonID: mover })).then(({ groupKey }) => {
                 cy.setupAdminSession();
-                cy.visit(`/PersonEditor.php?PersonID=${mover}`);
+                cy.visit(`/people/person/${mover}/edit`);
                 cy.get("#familyId").select("1", { force: true });
                 cy.get("button[name='PersonSubmit']").click();
                 cy.location("pathname").should("match", /\/people\/view\/\d+/);
@@ -237,13 +237,13 @@ describe("Gifts credited to a person (#9313)", () => {
 
     it("marks a deactivated family and its people as Inactive in the giver search", () => {
         const name = `Dormant${Date.now()}`;
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(name);
         cy.get('input[name="FirstName1"]').type("Sleeper");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 const familyId = Number(pathname.split("/").pop());
                 createdFamilies.push(familyId);
@@ -265,7 +265,7 @@ describe("Gifts credited to a person (#9313)", () => {
 
     // Holds the family row and deletes it once the move is waiting on that lock.
     it("refuses to move gifts onto a family that is removed while the move waits", () => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`LockSrc${Date.now()}`);
         cy.get('input[name="FirstName1"]').type("Locked");
         cy.get('select[name="Classification1"]').select("1", { force: true });
@@ -297,13 +297,13 @@ describe("Gifts credited to a person (#9313)", () => {
     });
 
     it("moves a merged family's gifts to the family it merges into, keeping who gave them", () => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`Merging${Date.now()}`);
         cy.get('input[name="FirstName1"]').type("Mergee");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 const familyId = Number(pathname.split("/").pop());
                 createdFamilies.push(familyId);

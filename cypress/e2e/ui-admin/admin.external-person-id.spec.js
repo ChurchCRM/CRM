@@ -44,7 +44,7 @@ describe("An administrator records the church's own member numbers", () => {
     });
 
     it("sets an External Person ID in the editor and loads more from a CSV", () => {
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Edited");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("0001042");
@@ -61,7 +61,7 @@ describe("An administrator records the church's own member numbers", () => {
             expect(people.Edited.ExternalId).to.eq("0001042");
 
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
-            cy.visit(`PersonEditor.php?PersonID=${people.Edited.Id}`);
+            cy.visit(`/people/person/${people.Edited.Id}/edit`);
             cy.get("#ExternalID").should("have.value", "0001042").clear();
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#person-profile-header").should("be.visible");
@@ -80,11 +80,11 @@ describe("An administrator records the church's own member numbers", () => {
         const saveAndReturnTo = (personId) => {
             cy.get('button[name="PersonSubmit"]').click();
             cy.get("#person-profile-header").should("be.visible");
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
         };
         const storedExternalId = (personId) => cy.request(`/api/person/${personId}`).its("body.ExternalId");
 
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Limit");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("007");
@@ -95,7 +95,7 @@ describe("An administrator records the church's own member numbers", () => {
             const personId = people.Limit.Id;
             storedExternalId(personId).should("eq", "007");
 
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#FirstName").clear().type("Renamed");
             enterExternalId(`${fifty}B`);
             cy.get('button[name="PersonSubmit"]').click();
@@ -108,7 +108,7 @@ describe("An administrator records the church's own member numbers", () => {
                 expect(body.ExternalId).to.eq("007");
             });
 
-            cy.visit(`PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             enterExternalId(fifty);
             saveAndReturnTo(personId);
             storedExternalId(personId).should("eq", fifty);
@@ -146,7 +146,7 @@ describe("An administrator records the church's own member numbers", () => {
             cy.get('.mapping-select[data-header="Given Name"]').should("have.value", "FirstName");
         };
 
-        cy.visit("PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Existing");
         cy.get("#LastName").type(lastName);
         cy.get("#ExternalID").type("0042");
