@@ -11,12 +11,13 @@ Writing a Cypress spec or a permission test: `cypress-testing.md`. Workflow map:
 
 Commands, setup and package layout: [`tests/php/README.md`](../../../tests/php/README.md).
 
+- Add a PHP test only for an assertion a Cypress spec cannot make: a pure function or decision table, a security property that is not an HTTP status, upgrade mechanics, a failure mode with no route, or a stand-in the browser must not need. A route, a page or a job a person performs is a Cypress spec; `tests/php/README.md` states the rule.
 - Use Nette assertions and the shared bootstrap in automatically discovered `*Test.php` files. Let the framework own discovery, failures and reports.
 - Mirror the code's layer and feature inside the appropriate suite. Test services and models directly; test rendered HTML in View packages; exercise HTTP behavior through Controller integration tests.
 - Keep unit tests independent of database, network and application configuration. Inject controlled collaborators and clocks. Use exact assertions for values and expected exceptions for failure paths.
 - Run database/HTTP tests through the integration command, which isolates application files. Give each test its own database and restore resources in `finally`.
 - Use small generated schemas and scripts for upgrade mechanics. Runtime defaults and report HTML checks do not prove PDF layout or browser workflows; retain focused Cypress and visual verification.
-- Run the affected package before the full local lint checkpoint. PHP tests run serially in separate processes, preserving static-state isolation and reducing timing interference.
+- Run the affected package before the full local lint checkpoint. Each PHP test file runs in its own process, preserving static-state isolation; the unit runner executes up to four files at once and the integration suite one at a time.
 
 ## Pipeline
 
