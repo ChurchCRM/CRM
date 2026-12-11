@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\PledgeGroupInput;
+use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
@@ -109,6 +110,12 @@ final class PledgeWriter
         $groupKey = $con->transaction(function () use ($input, $con, &$rows): string {
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
+            if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical) {
+                $deposit = DepositQuery::create()->findOneById($input->depositId, $con);
+                if ($deposit !== null && $deposit->getClosed()) {
+                    throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
+                }
+            }
             $groupKey = $this->generateGroupKey($input, $con);
             foreach ($input->funds as $fund) {
                 $rows[] = $this->insertRow($input, $fund, $groupKey, $con);
@@ -259,6 +266,7 @@ final class PledgeWriter
 
     /**
      * @throws \InvalidArgumentException when the group does not exist
+     * @throws \DomainException when a row of the group is on a closed deposit
      */
     public function delete(string $groupKey): void
     {
@@ -268,6 +276,15 @@ final class PledgeWriter
             $before = $this->audit->snapshotGroup($groupKey, $con);
             if ($before === []) {
                 throw new \InvalidArgumentException('Pledge group not found');
+            }
+            $onClosedDeposit = PledgeQuery::create()
+                ->filterByGroupKey($groupKey)
+                ->useDepositQuery()
+                    ->filterByClosed(true)
+                ->endUse()
+                ->exists($con);
+            if ($onClosedDeposit) {
+                throw new \DomainException(gettext('Cannot delete a payment from a closed deposit'));
             }
             PledgeQuery::create()->filterByGroupKey($groupKey)->delete($con);
             $this->audit->record(
