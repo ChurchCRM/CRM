@@ -1,0 +1,100 @@
+/// <reference types="cypress" />
+
+describe("Add Family wizard", () => {
+    const createdFamilyIds = [];
+    const createdGroupIds = [];
+
+    after(() => {
+        cy.cleanupFamilies(createdFamilyIds);
+        createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
+    });
+
+    context("as a staff member who adds records", () => {
+        beforeEach(() => {
+            cy.setupAdminSession();
+        });
+
+        it("opens from the People menu's Add New Family", () => {
+            cy.visit("/people/dashboard");
+            cy.get(`a[href$="/people/family/new"]`).first().should("exist");
+        });
+
+        it("walks a secretary from family name to the new family's page", () => {
+            const familyName = `Wizard${Cypress._.random(0, 1e6)}`;
+            // The Groups step only appears when a group exists, and a fresh install has none.
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: `WizardGroup${Cypress._.random(0, 1e6)}` }, 200).then(({ body }) => {
+                createdGroupIds.push(body.id ?? body.Id);
+            });
+            cy.intercept("POST", "**/api/families").as("createFamily");
+            cy.visit("/people/family/new");
+
+            cy.get("#wizard-next").click();
+            cy.get("#wizard-family-name").should("have.class", "is-invalid");
+            cy.get("#wizard-family-name").type(familyName);
+            cy.get("#wizard-family-homePhone").type("555-0142");
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="address"]').should("be.visible");
+            cy.get("#wizard-family-address1").type("42 Wizard Lane");
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="members"]').should("be.visible");
+            cy.get(".wizard-member").should("have.length", 2);
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Morgan");
+            cy.get(".wizard-member").eq(1).find("[data-member-field=firstName]").type("Riley");
+            cy.get("#wizard-add-member").click();
+            cy.get(".wizard-member").eq(2).find("[data-member-field=firstName]").type("Jordan");
+            cy.get(".wizard-member").eq(2).find("[data-member-field=birthDate]").type("2015-04-09");
+            cy.get(".wizard-member").eq(0).find(".wizard-member-title").should("contain.text", `Morgan ${familyName}`);
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="groups"]').should("be.visible");
+            cy.get("#wizard-member-groups [data-member-key]").should("have.length", 3);
+            cy.get("#wizard-member-groups [data-member-key]")
+                .eq(2)
+                .within(() => {
+                    cy.get(".wizard-group-select option").eq(1).then(($option) => {
+                        cy.get(".wizard-group-select").select($option.val());
+                    });
+                    cy.get(".wizard-group-add").click();
+                    cy.get(".wizard-group-badge").should("have.length", 1);
+                });
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="extras"]').should("be.visible");
+            cy.get("#wizard-note-text").type("Visited on Easter Sunday");
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="review"]').should("be.visible");
+            cy.get("#wizard-review").should("contain.text", familyName).and("contain.text", "42 Wizard Lane");
+            cy.get("#wizard-review-members li").should("have.length", 3);
+            cy.get("#wizard-create").click();
+
+            cy.wait("@createFamily").then(({ response }) => {
+                expect(response.statusCode).to.eq(201);
+                createdFamilyIds.push(response.body.family.id);
+                cy.location("pathname").should("match", new RegExp(`/people/family/${response.body.family.id}$`));
+            });
+            cy.get("h2.page-title").should("contain.text", familyName);
+            ["Morgan", "Riley", "Jordan"].forEach((name) => cy.contains(name).should("exist"));
+            cy.contains("Visited on Easter Sunday").should("exist");
+        });
+
+        it("refuses a session POST without the wizard's CSRF token", () => {
+            cy.request({
+                method: "POST",
+                url: "/api/families",
+                body: { family: { name: "NoToken" }, members: [{ firstName: "Lee" }] },
+                failOnStatusCode: false,
+            }).its("status").should("eq", 403);
+        });
+    });
+
+    context("without the Add Records permission", () => {
+        it("sends the user to the access-denied page", () => {
+            cy.setupPersonaSession("zero-permission-staff");
+            cy.visit("/people/family/new", { failOnStatusCode: false });
+            cy.location("pathname").should("match", /\/v2\/access-denied$/);
+        });
+    });
+});
