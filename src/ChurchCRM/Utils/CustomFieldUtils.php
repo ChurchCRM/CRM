@@ -411,8 +411,12 @@ class CustomFieldUtils
                     return null;
                 }
                 $validatedInt = filter_var($rawValue, FILTER_VALIDATE_INT);
+                if ($validatedInt === false) {
+                    return null;
+                }
 
-                return $validatedInt === false || $validatedInt === 0 ? null : (string) $validatedInt;
+                // Zero is a number, but for a person or list choice it means nothing is chosen.
+                return $validatedInt === 0 && $type !== 8 ? null : (string) $validatedInt;
 
             case 2:
             case 3:
