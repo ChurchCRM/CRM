@@ -23875,3 +23875,24 @@ msgid ""
 "• User demographics (if enabled in GA4)\n"
 "• Device and browser information"
 msgstr ""
+
+msgid "Already Checked In"
+msgstr ""
+
+msgid "Check people in to an event from a scanner or kiosk export."
+msgstr ""
+
+msgid "Import Attendance CSV"
+msgstr ""
+
+msgid "Other columns are ignored, and each check-in is recorded at the time of the import."
+msgstr ""
+
+msgid "The CSV file needs an ID column. Name its header one of: %s"
+msgstr ""
+
+msgid "The first row names the columns. The ID column, for example member_id, holds each person's External Person ID or person ID."
+msgstr ""
+
+msgid "Unmatched IDs"
+msgstr ""
