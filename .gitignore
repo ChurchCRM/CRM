@@ -1,5 +1,6 @@
 ## Directory-based project format:
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 .DS_Store
 
@@ -89,3 +90,7 @@ cypress/fixtures/plugin-registry
 
 # Generated gettext catalogs — compiled from src/locale/i18n at build time (npm run locale:compile), never committed
 src/locale/textdomain/
+
+# Dev tooling scratch output
+/.dev-container-probe
+/pr-screenshots/

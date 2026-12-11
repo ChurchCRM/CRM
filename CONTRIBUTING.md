@@ -46,6 +46,15 @@ Using AI tools on your own contribution is welcome:
 - You own the change. You need to understand it, be able to explain it in review, and meet the same testing bar as any other pull request.
 - Never submit AI output you have not read and run yourself.
 
+## Your first pull request
+
+1. Fork the repository and make a partial clone of your fork: `git clone --filter=blob:none https://github.com/<you>/ChurchCRM.git`. The full history is over 3 GB.
+2. With Docker running: `bash scripts/dev/setup-dev.sh --docker`. The app runs at http://localhost/ (sign in as `admin` / `changeme`), and the commit hook runs the lint gate for you. [DEVELOPING.md](DEVELOPING.md) has the details and a native path.
+3. Make the change on a branch, with a Cypress spec for any behavior change.
+4. Run `bash scripts/dev/pr-check.sh --page /the/page/you/changed`. It runs lint and your changed specs, takes the screenshots, and prints the Validation block for your description.
+5. Sync your fork if it is behind (`gh repo sync <you>/ChurchCRM`), push, and open a draft pull request. Paste the Validation block and attach the important screenshots.
+6. Quick CI runs on the draft. When it is green and the work is done, mark the pull request Ready; that starts the full suite. CodeRabbit's review is a first read: fix what is real and say so on the thread.
+
 ## What a pull request needs
 
 - **Link an issue.** Pull requests that change user-visible behavior (features, bug fixes) must link an open issue. CI, docs, tooling, dependency, and trivial pull requests do not need one; say why in the description.

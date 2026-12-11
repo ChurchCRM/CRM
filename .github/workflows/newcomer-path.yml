@@ -1,0 +1,61 @@
+name: "CI: newcomer path"
+
+# Walks the documented first-PR path on a clean runner with Docker as the only
+# tool: setup-dev.sh --docker, then pr-check.sh with one spec and one page. A
+# break in setup, the dev image, the hooks' container lint or the PR toolkit
+# fails here, before a newcomer finds it. Never triggered by a pull request.
+
+on:
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: newcomer-path
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  newcomer:
+    name: Docker-only setup and pr-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # Only Docker and git on PATH, like a newcomer's machine.
+    env:
+      PATH: /usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Confirm the host has no Node or Composer
+      shell: bash
+      run: |
+        if command -v node || command -v composer; then
+          echo "The runner still has Node or Composer on PATH." >&2
+          exit 1
+        fi
+
+    - name: Setup with only Docker
+      shell: bash
+      run: bash scripts/dev/setup-dev.sh --docker
+
+    - name: PR check
+      shell: bash
+      run: |
+        bash scripts/dev/pr-check.sh \
+          --spec cypress/e2e/ui/dashboard.landing.spec.js \
+          --page /people/dashboard | tee pr-check.log
+        sed -n '/^## Validation/,$p' pr-check.log >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      with:
+        name: newcomer-path-screenshots
+        path: pr-screenshots/
+        retention-days: 7
+        if-no-files-found: ignore

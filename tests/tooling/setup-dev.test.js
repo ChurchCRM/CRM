@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 
 const setup = path.join(__dirname, '../../scripts/dev/setup-dev.sh');
 
-function simulate(args, failTool = '', omit = []) {
+function simulate(args, failTool = '', omit = [], port = '1') {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-setup-'));
     const log = path.join(dir, 'calls');
     const mock = `#!/bin/bash
@@ -24,7 +24,7 @@ exit 0
         }
         const result = spawnSync('bash', [setup, ...args], {
             encoding: 'utf8',
-            env: { ...process.env, PATH: `${dir}:/usr/bin:/bin`, SETUP_TEST_LOG: log, SETUP_TEST_FAIL_TOOL: failTool },
+            env: { ...process.env, PATH: `${dir}:/usr/bin:/bin`, SETUP_TEST_LOG: log, SETUP_TEST_FAIL_TOOL: failTool, WEBSERVER_PORT: port },
         });
         return { ...result, calls: fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '' };
     } finally {
@@ -92,4 +92,25 @@ test('container setup needs no host Node and runs as the host user', () => {
     assert.match(result.calls, /node scripts\/ci\/docker-config.js docker\/Config.php/);
     assert.doesNotMatch(result.calls, /^node /m);
     assert.doesNotMatch(result.calls, /\/root\/\.nvm/);
+});
+
+test('container setup stops early when another stack holds the web port', () => {
+    const server = require('node:net').createServer().listen(0, '127.0.0.1');
+    return new Promise((resolve) => server.once('listening', resolve)).then(() => {
+        try {
+            const result = simulate(['--docker'], '', ['node'], String(server.address().port));
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, /already in use/);
+            assert.doesNotMatch(result.calls, /up -d/);
+        } finally {
+            server.close();
+        }
+    });
+});
+
+test('container setup waits for healthy services and prints the login', () => {
+    const result = simulate(['--docker'], '', ['node']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.calls, /up -d --build --wait/);
+    assert.match(result.stdout, /admin \/ changeme/);
 });

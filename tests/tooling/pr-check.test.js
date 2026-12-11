@@ -1,0 +1,55 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const check = require('../../scripts/dev/pr-check.js');
+
+test('parses repeatable specs and pages', () => {
+    const opts = check.parseArgs(['--spec', 'a.spec.js,b.spec.js', '--page', '/x', '--page', '/y', '--base', 'main']);
+    assert.deepEqual(opts, { specs: ['a.spec.js', 'b.spec.js'], pages: ['/x', '/y'], base: 'main' });
+    assert.throws(() => check.parseArgs(['--bogus']), /Unknown/);
+    assert.throws(() => check.parseArgs(['--spec']), /incomplete/);
+});
+
+test('counts only Cypress specs under cypress/e2e', () => {
+    assert.ok(check.isSpec('cypress/e2e/ui/a.spec.js'));
+    assert.ok(check.isSpec('cypress/e2e/api/b.spec.ts'));
+    assert.ok(!check.isSpec('cypress/support/commands.js'));
+    assert.ok(!check.isSpec('src/a.spec.js'));
+});
+
+test('lints in the dev container first, then the host, else reports not run', () => {
+    const inContainer = check.lintCommand('cid1', true);
+    assert.equal(inContainer.where, 'dev container');
+    assert.ok(inContainer.args.includes('cid1'));
+    assert.match(inContainer.args.at(-1), /npm run --silent lint$/);
+    assert.deepEqual(check.lintCommand(null, true).args, ['run', '--silent', 'lint']);
+    assert.equal(check.lintCommand(null, false), null);
+});
+
+test('runs specs and screenshots from images that match node_modules', () => {
+    const cy = check.cypressCommand(['cypress/e2e/a.spec.js', 'cypress/e2e/b.spec.js'], '15.21.2', 'http://localhost/');
+    assert.ok(cy.args.includes('cypress/included:15.21.2'));
+    assert.ok(cy.args.includes('CYPRESS_BASE_URL=http://localhost/'));
+    assert.equal(cy.args.at(-1), 'cypress/e2e/a.spec.js,cypress/e2e/b.spec.js');
+    const pw = check.screenshotCommand(['/people/dashboard'], '1.65.2', 'http://localhost/');
+    assert.ok(pw.args.includes('mcr.microsoft.com/playwright:v1.65.2-noble'));
+    assert.deepEqual(pw.args.slice(-4), ['scripts/dev/pr-screenshots.mjs', 'http://localhost/', 'pr-screenshots', '/people/dashboard']);
+});
+
+test('summarizes results for the PR body without overstating them', () => {
+    assert.match(check.lintLine({ status: 0, out: '✓ All 37 checks passed.' }, 'host'), /passed, all 37 checks passed \(host\)/);
+    assert.match(check.lintLine({ status: 1, out: '' }, 'host'), /\*\*failed\*\*/);
+
+    const cypressOut = '  \u001b[32m✔\u001b[39m  All specs passed!     00:20        9        9        -        -        -  ';
+    assert.match(check.cypressLine({ status: 0, out: cypressOut }, ['a.spec.js']), /passed \(9\/9 tests passed in 00:20\): `a.spec.js`/);
+    const failedOut = '  ✖  1 of 2 failed (50%)     00:31       12       10        2        -        -  ';
+    assert.match(check.cypressLine({ status: 2, out: failedOut }, ['a.spec.js']), /\*\*failed\*\* \(10\/12 tests passed/);
+
+    const shot = (o) => JSON.stringify({ file: 'f.png', page: '/p', viewport: 'phone', scheme: 'dark', status: 200, hscroll: false, ...o });
+    const clean = check.screenshotLines({ status: 0, out: `${shot()}\n${shot()}` });
+    assert.match(clean[0], /2 images/);
+    assert.match(clean[1], /No horizontal scroll/);
+    const flagged = check.screenshotLines({ status: 0, out: `${shot({ status: 500 })}\n${shot({ hscroll: true })}` });
+    assert.ok(flagged.some((l) => /HTTP 500/.test(l)));
+    assert.ok(flagged.some((l) => /Horizontal scroll\*\*: \/p \(phone\)/.test(l)));
+    assert.match(check.screenshotLines({ status: 1, out: '' })[0], /\*\*failed\*\*/);
+});
