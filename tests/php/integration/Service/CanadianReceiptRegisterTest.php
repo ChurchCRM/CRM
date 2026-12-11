@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptSourceQuery;
@@ -241,6 +242,11 @@ try {
     $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], true), 'no gifts left');
     $matched = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($outside->getId())->filterByAction('match')->findOne();
     Assert::same('Matched to 1 payment in ChurchCRM.', CanadianDonationReceiptService::eventText($matched));
+
+    // Each count of a register export takes its own plural form.
+    $exportText = static fn (array $data): string => CanadianDonationReceiptService::eventText((new CanadianDonationReceiptEvent())->setAction('export')->setDetail(json_encode($data)));
+    Assert::same('Register for 2023 exported: 1 receipt, 1 original.', $exportText(['year' => 2023, 'receipts' => 1, 'originals' => 1]));
+    Assert::same('Register exported: 2 receipts, 0 originals.', $exportText(['receipts' => 2, 'originals' => 0]));
 
     // The detail page shows an imported receipt in Canadian dollars, and an issued one in the currency it was issued in.
     SystemConfig::setValue('sCurrencySymbol', '€');
