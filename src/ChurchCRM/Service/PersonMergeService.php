@@ -621,7 +621,7 @@ final class PersonMergeService
             if ($winnerProperty === null || $duplicateValue === '' || $duplicateValue === trim((string) $winnerProperty->getPropertyValue())) {
                 continue;
             }
-            $conflicts[$propertyId] = [(string) $duplicateProperty->getProperty($con)->getProName(), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
+            $conflicts[$propertyId] = [(string) gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
         }
 
         return $conflicts;

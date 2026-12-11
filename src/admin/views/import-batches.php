@@ -17,23 +17,106 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
         </div>
     <?php } ?>
 
-    <p><?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
-
-    <?php if ($preview !== null) { ?>
-        <div class="card">
+    <?php if ($verification !== null) {
+        $batch = $verification['batch'];
+        ?>
+        <div class="card mb-3">
             <div class="card-header">
-                <h2 class="card-title"><?= InputUtils::escapeHTML($preview['batch']->getSourceFile()) ?></h2>
+                <div>
+                    <h2 class="card-title text-break"><?= InputUtils::escapeHTML($batch->getSourceFile()) ?></h2>
+                    <div class="text-secondary"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($batch->getCreatedAt(), true)) ?></div>
+                </div>
             </div>
             <div class="card-body">
-                <p><?= gettext('These records will be permanently deleted.') ?></p>
-                <dl class="row mb-0" id="importBatchRemovalCounts">
-                    <?php foreach (array_filter($preview['counts']) as $kind => $count) { ?>
-                        <dt class="col-8 col-sm-6"><?= $labels[$kind] ?></dt>
-                        <dd class="col-4 col-sm-6" data-kind="<?= InputUtils::escapeAttribute($kind) ?>"><?= (int) $count ?></dd>
-                    <?php } ?>
-                </dl>
-                <?php if (array_sum($preview['counts']) === 0) { ?>
-                    <p class="mb-0"><?= gettext('There are no records left to delete from this batch.') ?></p>
+                <?php if ($verification['rows'] !== null) { ?>
+                    <p id="importBatchRows"><?= sprintf(gettext('Rows in the file: %d'), (int) $verification['rows']) ?></p>
+                <?php } ?>
+                <?php if ($verification['differences'] === []) { ?>
+                    <div class="alert alert-success" role="status" id="importBatchMatches">
+                        <?= gettext('Everything this import added is in ChurchCRM.') ?>
+                    </div>
+                <?php } else { ?>
+                    <div class="alert alert-warning" role="status">
+                        <h3 class="alert-title"><?= gettext('Some records changed after the import') ?></h3>
+                        <ul class="mb-0" id="importBatchDifferences">
+                            <?php foreach ($verification['differences'] as $difference) { ?>
+                                <li><?= InputUtils::escapeHTML($difference) ?></li>
+                            <?php } ?>
+                        </ul>
+                    </div>
+                <?php } ?>
+            </div>
+            <?php if ($verification['counts'] !== [] || $verification['giving'] !== []) { ?>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table" id="importBatchCounts">
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= gettext('Record') ?></th>
+                                <th scope="col" class="text-end"><?= gettext('Import Added') ?></th>
+                                <th scope="col" class="text-end"><?= gettext('In ChurchCRM Now') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ([...$verification['counts'], ...$verification['giving']] as $kind => $row) { ?>
+                                <tr data-kind="<?= InputUtils::escapeAttribute($kind) ?>">
+                                    <th scope="row"><?= InputUtils::escapeHTML($row['label']) ?></th>
+                                    <td class="text-end" data-count="expected"><?= InputUtils::escapeHTML((string) ($row['expected'] ?? '—')) ?></td>
+                                    <td class="text-end" data-count="landed"><?= InputUtils::escapeHTML((string) $row['landed']) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php } ?>
+        </div>
+
+        <?php foreach ([
+            'skipped' => [gettext('Rows Not Imported'), 'importBatchSkipped'],
+            'notes' => [gettext('Existing Records'), 'importBatchNotes'],
+        ] as $section => [$heading, $id]) {
+            if ($verification[$section] === []) {
+                continue;
+            }
+            ?>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title"><?= $heading ?></h3>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0" id="<?= $id ?>">
+                        <?php foreach ($verification[$section] as $reason => $item) { ?>
+                            <dt class="col-9 col-sm-8 fw-normal"><?= InputUtils::escapeHTML($item['label']) ?></dt>
+                            <dd class="col-3 col-sm-4 text-end text-sm-start" data-reason="<?= InputUtils::escapeAttribute($reason) ?>"><?= (int) $item['count'] ?></dd>
+                        <?php } ?>
+                    </dl>
+                </div>
+            </div>
+        <?php } ?>
+
+        <?php if ($verification['families'] !== []) { ?>
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title"><?= gettext('Spot-Check a Few Families') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p><?= gettext('Open these families and compare them with your old system.') ?></p>
+                    <ul class="mb-0" id="importBatchFamilies">
+                        <?php foreach ($verification['families'] as $family) { ?>
+                            <li><a href="<?= InputUtils::escapeAttribute($family['url']) ?>"><?= InputUtils::escapeHTML($family['name']) ?></a></li>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </div>
+        <?php } ?>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><?= gettext('Remove Import Batch') ?></h3>
+            </div>
+            <div class="card-body">
+                <p class="mb-0"><?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
+                <?php if (!$verification['removable']) { ?>
+                    <p class="mt-2 mb-0"><?= gettext('There are no records left to delete from this batch.') ?></p>
                 <?php } ?>
                 <?php
                 $extra = $preview['attached'];
@@ -73,8 +156,8 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
             <div class="card-footer">
                 <form method="post" class="btn-list">
                     <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
-                    <input type="hidden" name="confirmation" value="<?= InputUtils::escapeAttribute($preview['confirmation']) ?>">
-                    <a class="btn" href="<?= $url ?>"><?= gettext('Cancel') ?></a>
+                    <input type="hidden" name="confirmation" value="<?= InputUtils::escapeAttribute($verification['confirmation']) ?>">
+                    <a class="btn" href="<?= $url ?>"><?= gettext('Back') ?></a>
                     <button type="submit" class="btn btn-danger"><?= gettext('Remove Import Batch') ?></button>
                 </form>
             </div>
@@ -82,6 +165,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
     <?php } elseif (count($batches) === 0) { ?>
         <p><?= gettext('No import batches yet.') ?></p>
     <?php } else { ?>
+        <p><?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">
@@ -113,7 +197,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                                         <span>0</span>
                                     <?php } ?>
                                 </td>
-                                <td><a class="btn btn-outline-danger" href="<?= $url ?>/<?= (int) $batch->getId() ?>"><?= gettext('Review Batch') ?></a></td>
+                                <td><a class="btn" href="<?= $url ?>/<?= (int) $batch->getId() ?>"><?= gettext('Check Import') ?></a></td>
                             </tr>
                         <?php } ?>
                     </tbody>

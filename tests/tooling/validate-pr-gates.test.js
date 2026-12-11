@@ -40,6 +40,19 @@ test('warns on behavior without a spec and accepts a covering spec', () => {
     assert.equal(gates(['src/mysql/upgrade/7.9.0.sql']).warn.length, 0);
 });
 
+test('requires a Cypress spec for route, page, template and webpack changes', () => {
+    const phpTest = 'tests/php/unit/Service/ExampleTest.php';
+    for (const file of ['src/people/routes/people.php', 'src/people/views/list.php', 'src/FamilyEditor.php', 'src/v2/templates/a.twig', 'webpack/event-checkin.js']) {
+        assert.equal(gates([file, phpTest]).warn.some((m) => m.startsWith('Behavior changed') && m.includes('Cypress spec')), true, file);
+        assert.equal(gates([file, 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Behavior changed')), true, file);
+        assert.equal(gates([file, 'cypress/e2e/ui/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false, file);
+    }
+});
+
+test('accepts a Cypress spec as coverage for a PHP-only change', () => {
+    assert.equal(gates(['src/ChurchCRM/Service/Example.php', 'cypress/e2e/api/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false);
+});
+
 test('warns on a workflow without a script test', () => {
     assert.equal(gates(['.github/workflows/a.yml']).warn.some((m) => m.startsWith('Workflow')), true);
     assert.equal(gates(['.github/workflows/a.yml', 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Workflow')), false);

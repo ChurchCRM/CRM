@@ -65,11 +65,17 @@ final class PeopleGroupImportService
         $personMatches = [];
         $reusedPeople = [];
         $ambiguousPeople = [];
+        $newNamesakes = [];
+        $people = new ImportPersonMatcher($this->connection);
+        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId]) {
+            if ($group === '' && $externalId === '' && $people->hasSavedName($name)) {
+                $newNamesakes[] = ['line' => $line, 'name' => $name];
+            }
+        }
         if (!$hasGroups) {
-            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople');
+            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes');
         }
 
-        $people = new ImportPersonMatcher($this->connection);
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
             if ($group === '' && $externalId === '') {
                 continue;
@@ -82,7 +88,9 @@ final class PeopleGroupImportService
                 default => $people->byName($name),
             };
             if ($personId === 0) {
-                $ambiguousPeople[] = ['line' => $line, 'name' => $name];
+                // A shared External Person ID is only ambiguous between saved people.
+                $inChurchCRM = $externalId !== '' || $people->hasSavedName($name);
+                $ambiguousPeople[] = ['line' => $line, 'name' => $name, 'inChurchCRM' => $inChurchCRM];
             }
             if ($personId !== null && !$people->isLiving($personId)) {
                 $personId = 0;
@@ -123,6 +131,6 @@ final class PeopleGroupImportService
         unset($plan['additions']);
         $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
         sort($plan['unresolved']);
-        return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople');
+        return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes');
     }
 }

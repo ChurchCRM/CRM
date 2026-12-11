@@ -62,6 +62,7 @@ const checks = {
     'supported databases': script('ci/sync-supported-databases.js', '--check'),
     'locale script tests': [node, ['--test', ...localeTests]],
     'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-compile.js')]],
+    'locale terms extracted': script('lint/validate-locale-terms.js'),
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
 
