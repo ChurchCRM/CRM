@@ -7,12 +7,17 @@ LINT=()
 
 lint_dev_container() {
     command -v docker >/dev/null 2>&1 || return 1
-    local cid src
+    local cid nonce seen probe=.dev-container-probe
     cid=$(docker compose -f docker/docker-compose.dev.yaml ps -q webserver 2>/dev/null) || return 1
     [ -n "$cid" ] || return 1
-    src=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/home/ChurchCRM"}}{{.Source}}{{end}}{{end}}' "$cid" 2>/dev/null) || return 1
-    # Another worktree's stack would lint the wrong tree.
-    [ "$src" = "$(pwd -P)" ] || return 1
+    # A marker file proves the container sees this tree, on any OS: Docker
+    # Desktop reports host mount paths in its own format. Another worktree's
+    # stack would lint the wrong tree.
+    nonce="$$-$RANDOM-$RANDOM"
+    printf '%s' "$nonce" > "$probe" || return 1
+    seen=$(docker exec "$cid" cat "/home/ChurchCRM/$probe" 2>/dev/null) || true
+    rm -f "$probe"
+    [ "$seen" = "$nonce" ] || return 1
     printf '%s' "$cid"
 }
 

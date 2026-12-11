@@ -32,6 +32,7 @@ Two checks make "bounded" concrete:
 
 - **One task.** The issue is a single outcome that lands in one PR. If the body needs three or more distinct tasks, it is not one issue — split it first (native sub-issues when the parts are independent) and apply the label to the split issues, not the bundle.
 - **Spec'd enough to start cold.** The body states the current behavior, the wanted behavior, and a starting path (where the work lives). A one-line feature wish is not a good first issue until a maintainer writes it up.
+- **Checkable on the seeded stack.** "How to check" names the page route, who signs in (`admin` / `changeme`, or the seeded user with the needed role), and the Cypress spec to add or change. The contributor then runs `bash scripts/dev/pr-check.sh --spec <that spec> --page <that route>` and pastes the result.
 
 `good first issue` sits inside a wider label, `help wanted`. Help wanted is the umbrella: it marks agreed work the project wants outside help on, where some experience helps and a maintainer will shepherd the pull request. A good first issue is the newcomer end of that umbrella, bounded and spec'd to start cold, and it carries both labels.
 

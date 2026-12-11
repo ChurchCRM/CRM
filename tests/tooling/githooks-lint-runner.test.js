@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 
 const hooks = path.join(__dirname, '../../.githooks');
 
-function runHook(hook, { npm = false, docker = false, mount = '' } = {}) {
+function runHook(hook, { npm = false, docker = false, mount = '', args = [], setup } = {}) {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-hooks-')));
     const bin = path.join(dir, 'bin');
     const log = path.join(dir, 'calls');
@@ -15,7 +15,7 @@ function runHook(hook, { npm = false, docker = false, mount = '' } = {}) {
     fs.mkdirSync(path.join(dir, 'node_modules'));
     fs.writeFileSync(path.join(dir, 'package.json'), '{}');
     const tool = (name, body) => fs.writeFileSync(path.join(bin, name), `#!/bin/bash\necho "${name} $*" >> "${log}"\n${body}\n`, { mode: 0o755 });
-    for (const name of ['git', 'bash', 'dirname', 'id', 'mkdir', 'printf']) {
+    for (const name of ['git', 'bash', 'dirname', 'id', 'mkdir', 'printf', 'cat', 'rm', 'grep']) {
         const real = spawnSync('bash', ['-c', `command -v ${name}`], { encoding: 'utf8' }).stdout.trim();
         if (real) fs.symlinkSync(real, path.join(bin, name));
     }
@@ -23,17 +23,23 @@ function runHook(hook, { npm = false, docker = false, mount = '' } = {}) {
     if (docker) {
         tool('docker', `case "$1" in
   compose) echo cid123 ;;
-  inspect) echo "${mount === 'self' ? dir : mount}" ;;
+  exec) [ "$3" = cat ] && ${mount === 'self' ? `cat "${dir}/\${4#/home/ChurchCRM/}"` : 'echo stale-nonce'} ;;
 esac
 exit 0`);
     }
     try {
-        const result = spawnSync('bash', [path.join(hooks, hook)], {
+        const input = setup ? setup(dir) : '';
+        const result = spawnSync('bash', [path.join(hooks, hook), ...args], {
             cwd: dir,
             encoding: 'utf8',
-            env: { PATH: bin, HOME: dir },
+            input,
+            env: { PATH: bin, HOME: dir, GIT_CONFIG_NOSYSTEM: '1' },
         });
-        return { ...result, calls: fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '' };
+        return {
+            ...result,
+            calls: fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '',
+            probeLeft: fs.existsSync(path.join(dir, '.dev-container-probe')),
+        };
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -51,12 +57,14 @@ for (const hook of ['pre-commit', 'pre-push']) {
         const result = runHook(hook, { docker: true, mount: 'self' });
         assert.equal(result.status, 0, result.stderr);
         assert.match(result.calls, /^docker exec -u \d+:\d+ .* cid123 bash -c .*npm run --silent lint/m);
+        assert.equal(result.probeLeft, false);
     });
 
     test(`${hook} skips instead of linting another checkout's container`, () => {
         const result = runHook(hook, { docker: true, mount: '/elsewhere' });
         assert.equal(result.status, 0, result.stderr);
-        assert.doesNotMatch(result.calls, /docker exec/);
+        assert.doesNotMatch(result.calls, /docker exec -u/);
+        assert.equal(result.probeLeft, false);
         assert.match(result.stdout, /cannot run/);
     });
 
@@ -66,3 +74,38 @@ for (const hook of ['pre-commit', 'pre-push']) {
         assert.match(result.stdout, /cannot run/);
     });
 }
+
+function gitRepoWithWorkflowCommit(dir) {
+    const git = (...a) => spawnSync('git', a, { cwd: dir, encoding: 'utf8' });
+    git('init', '-q');
+    fs.mkdirSync(path.join(dir, '.github/workflows'), { recursive: true });
+    fs.writeFileSync(path.join(dir, '.github/workflows/x.yml'), 'on: push\n');
+    git('add', '.github/workflows/x.yml');
+    git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'wf');
+    return git('rev-parse', 'HEAD').stdout.trim();
+}
+
+function pushInput(dir) {
+    const sha = gitRepoWithWorkflowCommit(dir);
+    return `refs/heads/b ${sha} refs/heads/b ${'0'.repeat(40)}\n`;
+}
+
+test('pre-push tells a fork pusher to sync when the push carries workflow changes', () => {
+    const result = runHook('pre-push', {
+        npm: true,
+        args: ['fork', 'https://github.com/someone/ChurchCRM.git'],
+        setup: pushInput,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /gh repo sync/);
+});
+
+test('pre-push gives no fork hint when pushing to ChurchCRM/CRM', () => {
+    const result = runHook('pre-push', {
+        npm: true,
+        args: ['origin', 'https://github.com/ChurchCRM/CRM.git'],
+        setup: pushInput,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /gh repo sync/);
+});

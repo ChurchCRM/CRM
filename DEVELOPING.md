@@ -170,6 +170,10 @@ npm run docker:test:stop
 
 PHP changes are bind-mounted and normally require only a browser refresh. After changing JavaScript, TypeScript, or CSS, run `npm run build:frontend`.
 
+### Debugging PHP
+
+The dev stack runs Xdebug in debug mode on port 9003. In VS Code, install the PHP Debug extension and start **Listen for Xdebug (dev container)** from `.vscode/launch.json`, then load the page. Breakpoints in `src/` map to `/var/www/html` in the container.
+
 ### Focused tests
 
 ```bash
@@ -246,12 +250,17 @@ Make schema changes in `orm/schema.xml`; generated Propel model files are build 
 ## Before opening a pull request
 
 1. Confirm the pull request is linked to an issue.
-2. Run `npm run lint`.
-3. Run the build appropriate to the change.
-4. Run the affected Cypress tests.
-5. Review application and PHP logs for unexpected errors.
-6. Update user documentation when behavior visible to users changes.
-7. Complete the repository pull-request template.
+2. Run the build appropriate to the change.
+3. Run the PR check against the running stack. It runs lint, the Cypress specs your branch changes (add others with `--spec`), and screenshots of the pages you name in light and dark at desktop, tablet and phone width. It prints the Validation block for the pull request:
+
+   ```bash
+   bash scripts/dev/pr-check.sh --spec cypress/e2e/ui/a.spec.js --page /people/dashboard
+   ```
+
+   With Node on the host this runs `node scripts/dev/pr-check.js`; with only Docker on Linux it runs that script in the dev image. Specs and screenshots run from the Cypress and Playwright images on the host network; on Docker Desktop, turn on host networking in Settings → Resources → Network. Screenshots land in `pr-screenshots/` (git-ignored).
+4. Review application and PHP logs for unexpected errors.
+5. Update user documentation when behavior visible to users changes.
+6. Complete the repository pull-request template and paste the Validation block.
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution policy and community expectations.
 

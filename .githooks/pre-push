@@ -25,6 +25,22 @@ while IFS= read -r name; do
     unset "$name"
 done < <(git rev-parse --local-env-vars)
 
+# A fork behind master makes this push carry master's workflow changes, and
+# GitHub refuses those from a token without the workflow scope.
+case "${2:-}" in
+    *[:/]ChurchCRM/CRM|*[:/]ChurchCRM/CRM.git|*[:/]ChurchCRM/CRM/) ;;
+    *)
+        while read -r _ local_sha _ _; do
+            case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+            if git log --format= --name-only "$local_sha" --not --remotes="$1" -- .github/workflows 2>/dev/null | grep -q .; then
+                echo "→ pre-push: this push carries workflow changes that $1 does not have yet."
+                echo "  If GitHub refuses it for the workflow scope, sync your fork first: gh repo sync <you>/<fork>"
+                break
+            fi
+        done
+        ;;
+esac
+
 source "$(dirname "$0")/lint-runner.sh"
 if [ "${#LINT[@]}" -eq 0 ]; then
     echo "→ pre-push: this host has no npm and no dev container mounts this checkout, so lint cannot run."

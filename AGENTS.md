@@ -1,6 +1,6 @@
 # ChurchCRM Development Guide
 
-Loaded by Codex every session. Other agents should follow the same files.
+Every coding agent follows this file. Claude Code loads it through `CLAUDE.md`; Codex and others read it directly. Edit the rules here, never in a copy.
 
 ## Community feedback
 
@@ -31,7 +31,8 @@ Load the card for the task. Do not load every skill.
 | i18n | `i18n-localization.md` |
 | Security | `security-best-practices.md` → `authorization-security.md` |
 | Plugin | `plugin-system.md` → `plugin-registry.md` |
-| Tests | `ci-test-infrastructure.md` → PHP tests or `cypress-testing.md` |
+| Tests, permission tests | `cypress-testing.md` |
+| CI failure, seed or schema change | `ci-test-infrastructure.md` |
 | API | `api-development.md` → `service-layer.md` |
 
 Always-on:
@@ -52,6 +53,7 @@ Run `npm run env:check -- php` before PHP work, or
 `npm run env:check -- integration --services` before integration tests.
 Prepare dependencies, browsers, and service images while network access is
 available. The readiness check uses installed tools and never installs packages.
+Before opening a PR, `node scripts/dev/pr-check.js` (or `bash scripts/dev/pr-check.sh` with only Docker) runs lint, the changed Cypress specs and the PR screenshots, and prints the validation block for the PR body.
 Run one stack at a time and default to the main one (`git-workflow.md`, "Local Docker
 stack"). Playwright captures use the worktree/project in
 `marketing-visuals-pipeline.md`, with the main stack stopped.
@@ -75,8 +77,8 @@ Before triaging or implementing an issue, read [`docs/contributing/issue-readine
 
 ## Session hygiene
 
+- One task per session: a fresh session between PR reviews and between issues — never carry one PR's diff into the next review
 - PR reviews follow the token discipline in `.agents/skills/churchcrm/pr-review.md`: one fresh session per PR, explicit model routing for subagents, delta re-reviews keyed to the recorded head SHA — never a full re-read by default, and never poll CI with an agent loop
-
 - Confirm `git branch --show-current` before committing docs
 - Do not land cross-cutting skill edits on an unrelated feature branch
 - After a push that fixes review comments, resolve every thread it fixed before you report done: check each against the pushed code, reply with the SHA when unclear, leave unfixed threads open (`git-workflow.md`)
@@ -90,4 +92,4 @@ Before triaging or implementing an issue, read [`docs/contributing/issue-readine
 
 ## Tests
 
-Run the failing spec in isolation before committing test fixes, when the session's environment can run it. Before a push, run the specs the change touches locally and check UI changes in a browser at desktop, tablet, and phone widths, when the environment has them; a session without a toolchain declares the checks not run in the PR body instead (`git-workflow.md`, `cypress-testing.md`). Do not assume Cypress / Yasumi fixture shapes — read the source. `cy.visit()` paths start with `/`.
+Run the failing spec in isolation before committing test fixes, when the session's environment can run it. Before a push, run the specs the change touches locally and check UI changes in a browser in light and dark, at desktop, tablet, and phone widths, when the environment has them; a session without a toolchain declares the checks not run in the PR body instead (`git-workflow.md`, `cypress-testing.md`). Do not assume Cypress / Yasumi fixture shapes — read the source. `cy.visit()` paths start with `/`. Raw `fetch`, `cy.task` and `win.fetch` use `absoluteUrl()` from `cypress/support/urls.js` so a subdirectory install keeps the install path.

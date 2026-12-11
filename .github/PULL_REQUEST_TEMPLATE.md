@@ -19,7 +19,7 @@ Fixes #
 
 ## Validation
 
-<!-- Relevant tests/commands and results. Include only checks that exercise this change. For a behavior change, name the Cypress spec that covers it. -->
+<!-- Paste the Validation block from `bash scripts/dev/pr-check.sh` (lint, changed specs, screenshots), or list the checks you ran and their results. For a behavior change, name the Cypress spec that covers it. Name any check you could not run. -->
 
 - [ ] UI: checked light and dark at desktop, tablet (~820px) and phone width — or no visible change, because: <!-- reason; delete this line if no view, skin, webpack or Twig file changed -->
 

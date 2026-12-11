@@ -35,6 +35,7 @@ The prefix says who made the branch and what it is for.
 | `CI: build, test and package (full suite)` (`build-test-full.yml`) | 3:17 AM and 2:17 PM Pacific, manual, release published, push to `release/**`. A scheduled run with no testable change since the last green run ends green without testing (`scripts/ci/full-suite-needed.js`) | The heavy sweeps: PHP 8.4 and 8.5, the full suite at the root and under `/churchcrm`, full locale sweep (root and subdirectory), upgrade tests. At most 8 jobs at once after the build ([concurrency budget](../../.agents/skills/churchcrm/ci-test-infrastructure.md#concurrency-budget)) |
 | `CI — Typecheck, Lint & Format` (`code-quality.yml`) | push to `master`/`develop`/`hotfix/**`; PRs | `npm run lint` (`scripts/lint/lint.js`): `tsc`, Biome format and lint, UI, icon and Cypress checks, seed data only, install-path URLs, shard timings, MySQL upgrade syntax, locale script tests |
 | `Documentation` (`docs.yml`) | push or PR touching API routes or `docs/openapi/**` | Generates and validates the OpenAPI specs; on `master` it commits the regenerated specs back (its own output paths are excluded from the trigger) |
+| `CI: newcomer path` (`newcomer-path.yml`) | 06:37 UTC daily, manual | Walks the first-PR path on a runner with only Docker on `PATH`: `bash scripts/dev/setup-dev.sh --docker`, then `bash scripts/dev/pr-check.sh` with one spec and one page. Writes the validation block to the run summary and uploads the screenshots (7 days). A red run means a newcomer's setup is broken |
 
 ### Security and Docker
 
