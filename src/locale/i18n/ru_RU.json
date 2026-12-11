@@ -7764,5 +7764,51 @@
   "These people appear in both families": "Эти люди встречаются в обеих семьях",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Они остаются двумя отдельными записями в сохраняемой семье. После этого объединения объедините каждую пару с помощью Объединить дубликаты персон.",
   "Use the duplicate family's photo": "Использовать фото повторяющейся семьи",
-  "Values taken from the duplicate family: %s": "Значения, взятые из повторяющейся семьи: %s"
+  "Values taken from the duplicate family: %s": "Значения, взятые из повторяющейся семьи: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d, добавленный этим импортом, больше не в ChurchCRM. Он был удалён или объединён после импорта.",
+    "few": "%1$s: %2$d, добавленные этим импортом, больше не в ChurchCRM. Они были удалены или объединены после импорта.",
+    "many": "%1$s: %2$d, добавленные этим импортом, больше не в ChurchCRM. Они были удалены или объединены после импорта.",
+    "other": "%1$s: %2$d, добавленные этим импортом, больше не в ChurchCRM. Они были удалены или объединены после импорта."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: в ChurchCRM на %2$d больше, чем этот импорт сообщил о добавлении.",
+    "few": "%1$s: в ChurchCRM на %2$d больше, чем этот импорт сообщил о добавлении.",
+    "many": "%1$s: в ChurchCRM на %2$d больше, чем этот импорт сообщил о добавлении.",
+    "other": "%1$s: в ChurchCRM на %2$d больше, чем этот импорт сообщил о добавлении."
+  },
+  "%s (Inactive)": "%s (Неактивно)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Выберите платежи, введённые для этих пожертвований, или подтвердите, что ни один из платежей этого года не указан в этой квитанции.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Выберите платежи, которые покрывала эта квитанция, или подтвердите, что ни один из них не указан в ней.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Подтверждено, что ни один платёж в ChurchCRM не указан в этой квитанции.",
+  "Gift year: %d": "Год пожертвования: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Его пожертвования не записаны в ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Его пожертвований не было в ChurchCRM при импорте. Сопоставьте их с их платежами, как только они будут введены.",
+  "Match Gifts": "Сопоставить пожертвования",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Сопоставлено с %d платежом в ChurchCRM.",
+    "few": "Сопоставлено с %d платежами в ChurchCRM.",
+    "many": "Сопоставлено с %d платежами в ChurchCRM.",
+    "other": "Сопоставлено с %d платежами в ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Ни один из этих платежей не указан в этой квитанции.",
+  "Original downloaded.": "Оригинал загружен.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Оригиналы восстановлены: %1$d; уже целы: %2$d; отклонено: %3$d; нет в файле: %4$d.",
+  "Receipt No. %s cancelled.": "Квитанция № %s отменена.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Квитанция № %s покрывает пожертвования, которых не было в ChurchCRM при импорте. Сопоставьте их с их платежами в этой квитанции, прежде чем выдавать другую квитанцию за этот год.",
+  "Receipt No. %s imported with its original PDF.": "Квитанция № %s импортирована с её оригинальным PDF.",
+  "Receipt No. %s imported without its original PDF.": "Квитанция № %s импортирована без её оригинального PDF.",
+  "Receipt No. %s reserved.": "Квитанция № %s зарезервирована.",
+  "Register exported: %1$d receipts, %2$d originals.": "Реестр экспортирован: %1$d квитанций, %2$d оригиналов.",
+  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Реестр для %1$d экспортирован: %2$d квитанций, %3$d оригиналов.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Замена № %1$s зарезервирована для квитанции № %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Пожертвования в этой квитанции сопоставлены. Для этой семьи и года снова можно выдавать квитанции.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Номер квитанции этой семьи уже есть в реестре. Откройте реестр квитанций и проверьте квитанции с тем же номером.",
+  "The retained original was missing or damaged when it was requested.": "Сохранённый оригинал отсутствовал или был повреждён, когда его запросили.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Лимит загрузки сервера должен быть не меньше размера этого файла. Экспорт одного года пожертвований меньше.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Этот экспорт больше лимита загрузки сервера %s. Увеличьте лимит или экспортируйте и восстанавливайте по одному году пожертвований за раз.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Эта квитанция покрывает пожертвования, которых не было в ChurchCRM при импорте. Другую квитанцию для этой семьи и года нельзя выдать, пока вы их не сопоставите.",
+  "This receipt has no gifts left to match.": "В этой квитанции не осталось пожертвований для сопоставления.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Этот сервер принимает загрузки до %s. Для большего реестра фильтруйте его по году и экспортируйте и восстанавливайте по одному году пожертвований за раз.",
+  "Year reconciled.": "Год сверен."
 }

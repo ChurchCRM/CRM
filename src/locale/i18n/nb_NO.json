@@ -7694,5 +7694,45 @@
   "These people appear in both families": "Disse personene finnes i begge familiene",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "De forblir to separate poster i den beholdt familien. Etter denne sammenslåingen kombinerer du hvert par med Slå sammen dupliserte personer.",
   "Use the duplicate family's photo": "Bruk den dupliserte familiens bilde",
-  "Values taken from the duplicate family: %s": "Verdier tatt fra den dupliserte familien: %s"
+  "Values taken from the duplicate family: %s": "Verdier tatt fra den dupliserte familien: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d lagt til av denne importen er ikke lenger i ChurchCRM. Det ble fjernet eller slått sammen etter importen.",
+    "other": "%1$s: %2$d lagt til av denne importen er ikke lenger i ChurchCRM. De ble fjernet eller slått sammen etter importen."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å legge til.",
+    "other": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å legge til."
+  },
+  "%s (Inactive)": "%s (Inaktiv)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Velg betalingene som er registrert for disse gavene, eller bekreft at ingen av årets betalinger er på denne kvitteringen.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Velg betalingene denne kvitteringen dekket, eller bekreft at ingen av dem er på den.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Bekreftet at ingen betaling i ChurchCRM er på denne kvitteringen.",
+  "Gift year: %d": "Gaveår: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Gavene er ikke registrert i ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Gavene var ikke i ChurchCRM da den ble importert. Koble dem til betalingene deres når de er registrert.",
+  "Match Gifts": "Koble gaver",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Koblet til %d betaling i ChurchCRM.",
+    "other": "Koblet til %d betalinger i ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Ingen av disse betalingene er på denne kvitteringen.",
+  "Original downloaded.": "Original lastet ned.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originaler gjenopprettet: %1$d; allerede intakte: %2$d; avvist: %3$d; ikke i filen: %4$d.",
+  "Receipt No. %s cancelled.": "Kvittering nr. %s kansellert.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Kvittering nr. %s dekker gaver som ikke var i ChurchCRM da den ble importert. Koble dem til betalingene deres på den kvitteringen før du utsteder en ny kvittering for dette året.",
+  "Receipt No. %s imported with its original PDF.": "Kvittering nr. %s importert med sin originale PDF.",
+  "Receipt No. %s imported without its original PDF.": "Kvittering nr. %s importert uten sin originale PDF.",
+  "Receipt No. %s reserved.": "Kvittering nr. %s reservert.",
+  "Register exported: %1$d receipts, %2$d originals.": "Register eksportert: %1$d kvitteringer, %2$d originaler.",
+  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Register for %1$d eksportert: %2$d kvitteringer, %3$d originaler.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Erstatning nr. %1$s reservert for kvittering nr. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Gavene på denne kvitteringen er koblet. Kvitteringer kan igjen utstedes for denne familien og dette året.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Denne familiens kvitteringsnummer er allerede i registeret. Åpne kvitteringsregisteret og sjekk kvitteringene med samme nummer.",
+  "The retained original was missing or damaged when it was requested.": "Den bevarte originalen manglet eller var skadet da den ble forespurt.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Serverens opplastingsgrense må være minst størrelsen på denne filen. En eksport av ett gaveår er mindre.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Denne eksporten er større enn serverens opplastingsgrense på %s. Øk grensen, eller eksporter og gjenopprett ett gaveår om gangen.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Denne kvitteringen dekker gaver som ikke var i ChurchCRM da den ble importert. Ingen annen kvittering kan utstedes for denne familien og dette året før du kobler dem.",
+  "This receipt has no gifts left to match.": "Denne kvitteringen har ingen gaver igjen å koble.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Denne serveren godtar opplastinger opptil %s. For et større register, filtrer det etter år og eksporter og gjenopprett ett gaveår om gangen.",
+  "Year reconciled.": "År avstemt."
 }

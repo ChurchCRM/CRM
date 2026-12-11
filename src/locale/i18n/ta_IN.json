@@ -7694,5 +7694,45 @@
   "These people appear in both families": "இந்த நபர்கள் இரு குடும்பங்களிலும் தோன்றுகிறார்கள்",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "அவர்கள் வைத்திருக்கும் குடும்பத்தில் இரண்டு தனித்தனி பதிவுகளாகவே இருப்பார்கள். இந்த இணைப்பிற்குப் பிறகு, ஒவ்வொரு ஜோடியையும் நகல் நபர்களை இணை என்பதன் மூலம் இணைக்கவும்.",
   "Use the duplicate family's photo": "நகல் குடும்பத்தின் புகைப்படத்தைப் பயன்படுத்தவும்",
-  "Values taken from the duplicate family: %s": "நகல் குடும்பத்திலிருந்து எடுக்கப்பட்ட மதிப்புகள்: %s"
+  "Values taken from the duplicate family: %s": "நகல் குடும்பத்திலிருந்து எடுக்கப்பட்ட மதிப்புகள்: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: இந்த இறக்குமதி சேர்த்த %2$d இனி ChurchCRM இல் இல்லை. இறக்குமதிக்குப் பிறகு அது அகற்றப்பட்டது அல்லது இணைக்கப்பட்டது.",
+    "other": "%1$s: இந்த இறக்குமதி சேர்த்த %2$d இனி ChurchCRM இல் இல்லை. இறக்குமதிக்குப் பிறகு அது அகற்றப்பட்டது அல்லது இணைக்கப்பட்டது."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: இந்த இறக்குமதி சேர்த்ததாக அறிவித்ததை விட %2$d அதிகம் ChurchCRM இல் உள்ளது.",
+    "other": "%1$s: இந்த இறக்குமதி சேர்த்ததாக அறிவித்ததை விட %2$d அதிகம் ChurchCRM இல் உள்ளது."
+  },
+  "%s (Inactive)": "%s (செயலற்றது)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "இந்த நன்கொடைகளுக்காகச் செலுத்தப்பட்ட கட்டணங்களைத் தேர்ந்தெடுக்கவும், அல்லது இந்த ஆண்டின் கட்டணங்கள் எதுவும் இந்த ரசீதில் இல்லை என்பதை உறுதிப்படுத்தவும்.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "இந்த ரசீது உள்ளடக்கிய கட்டணங்களைத் தேர்ந்தெடுக்கவும், அல்லது அவற்றில் எதுவும் அதில் இல்லை என்பதை உறுதிப்படுத்தவும்.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRM இல் உள்ள எந்தக் கட்டணமும் இந்த ரசீதில் இல்லை என்பது உறுதிப்படுத்தப்பட்டது.",
+  "Gift year: %d": "நன்கொடை ஆண்டு: %d",
+  "Its gifts are not recorded in ChurchCRM.": "அதன் நன்கொடைகள் ChurchCRM இல் பதிவு செய்யப்படவில்லை.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "அது இறக்குமதி செய்யப்பட்டபோது அதன் நன்கொடைகள் ChurchCRM இல் இல்லை. அவை உள்ளிடப்பட்டதும் அவற்றின் கட்டணங்களுடன் அவற்றைப் பொருத்தவும்.",
+  "Match Gifts": "நன்கொடைகளைப் பொருத்து",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "ChurchCRM இல் %d கட்டணத்துடன் பொருத்தப்பட்டது.",
+    "other": "ChurchCRM இல் %d கட்டணங்களுடன் பொருத்தப்பட்டது."
+  },
+  "None of these payments are on this receipt.": "இந்தக் கட்டணங்களில் எதுவும் இந்த ரசீதில் இல்லை.",
+  "Original downloaded.": "அசல் பதிவிறக்கப்பட்டது.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "அசல்கள் மீட்டமைக்கப்பட்டன: %1$d; ஏற்கனவே சேதமில்லாதவை: %2$d; நிராகரிக்கப்பட்டவை: %3$d; கோப்பில் இல்லாதவை: %4$d.",
+  "Receipt No. %s cancelled.": "ரசீது எண் %s ரத்து செய்யப்பட்டது.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "ரசீது எண் %s, அது இறக்குமதி செய்யப்பட்டபோது ChurchCRM இல் இல்லாத நன்கொடைகளை உள்ளடக்கியது. இந்த ஆண்டுக்கு மற்றொரு ரசீதை வழங்குவதற்கு முன் அந்த ரசீதில் அவற்றை அவற்றின் கட்டணங்களுடன் பொருத்தவும்.",
+  "Receipt No. %s imported with its original PDF.": "ரசீது எண் %s அதன் அசல் PDF உடன் இறக்குமதி செய்யப்பட்டது.",
+  "Receipt No. %s imported without its original PDF.": "ரசீது எண் %s அதன் அசல் PDF இல்லாமல் இறக்குமதி செய்யப்பட்டது.",
+  "Receipt No. %s reserved.": "ரசீது எண் %s ஒதுக்கப்பட்டது.",
+  "Register exported: %1$d receipts, %2$d originals.": "பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %1$d ரசீதுகள், %2$d அசல்கள்.",
+  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d இன் பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %2$d ரசீதுகள், %3$d அசல்கள்.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "ரசீது எண் %2$s க்காக மாற்று எண் %1$s ஒதுக்கப்பட்டது.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "இந்த ரசீதில் உள்ள நன்கொடைகள் பொருத்தப்பட்டுவிட்டன. இந்தக் குடும்பத்திற்கும் ஆண்டுக்கும் மீண்டும் ரசீதுகள் வழங்கலாம்.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "இந்தக் குடும்பத்தின் ரசீது எண் ஏற்கனவே பதிவேட்டில் உள்ளது. ரசீது பதிவேட்டைத் திறந்து அதே எண்ணைக் கொண்ட ரசீதுகளைச் சரிபார்க்கவும்.",
+  "The retained original was missing or damaged when it was requested.": "வைத்திருந்த அசல், அது கோரப்பட்டபோது காணாமல் போயிருந்தது அல்லது சேதமடைந்திருந்தது.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "சேவையகத்தின் பதிவேற்ற வரம்பு இந்தக் கோப்பின் அளவாவது இருக்க வேண்டும். ஒரு நன்கொடை ஆண்டின் ஏற்றுமதி சிறியது.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "இந்த ஏற்றுமதி சேவையகத்தின் பதிவேற்ற வரம்பான %s ஐ விடப் பெரியது. வரம்பை உயர்த்தவும், அல்லது ஒரு நன்கொடை ஆண்டாக ஏற்றுமதி செய்து மீட்டமைக்கவும்.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "இந்த ரசீது, அது இறக்குமதி செய்யப்பட்டபோது ChurchCRM இல் இல்லாத நன்கொடைகளை உள்ளடக்கியது. நீங்கள் அவற்றைப் பொருத்தும் வரை இந்தக் குடும்பத்திற்கும் ஆண்டுக்கும் வேறு ரசீது வழங்க முடியாது.",
+  "This receipt has no gifts left to match.": "இந்த ரசீதில் பொருத்துவதற்கு நன்கொடைகள் எதுவும் மீதமில்லை.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "இந்தச் சேவையகம் %s வரையிலான பதிவேற்றங்களை ஏற்கிறது. பெரிய பதிவேட்டிற்கு, அதை ஆண்டு வாரியாக வடிகட்டி ஒரு நன்கொடை ஆண்டாக ஏற்றுமதி செய்து மீட்டமைக்கவும்.",
+  "Year reconciled.": "ஆண்டு சரிசெய்யப்பட்டது."
 }
