@@ -31,6 +31,15 @@ jobs:
       with:
         persist-credentials: false
 
+    # The runner image ships Composer in /usr/bin; move it and any Node there
+    # aside so only Docker and git are left.
+    - name: Hide host Node and Composer
+      shell: bash
+      run: |
+        for tool in node npm npx composer; do
+          while found=$(command -v "$tool"); do sudo mv "$found" "$found.hidden"; done
+        done
+
     - name: Confirm the host has no Node or Composer
       shell: bash
       run: |

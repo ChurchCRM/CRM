@@ -12,9 +12,12 @@ test('runs on a schedule and by hand, never for a pull request', () => {
     assert.match(workflow, /^permissions:\n {2}contents: read\n\n/m);
 });
 
-test('hides host Node so the Docker-only path is what runs', () => {
+test('hides host Node and Composer so the Docker-only path is what runs', () => {
     assert.match(workflow, /PATH: \/usr\/sbin:\/usr\/bin:\/sbin:\/bin/);
     assert.match(workflow, /if command -v node \|\| command -v composer; then\n\s+echo .*\n\s+exit 1/);
+    const hide = workflow.indexOf('name: Hide host Node and Composer');
+    assert.ok(hide > 0 && hide < workflow.indexOf('name: Confirm the host has no Node or Composer'));
+    assert.match(workflow, /for tool in node npm npx composer; do\n\s+while found=\$\(command -v "\$tool"\); do sudo mv "\$found" "\$found\.hidden"; done/);
 });
 
 test('walks the documented setup and PR check', () => {

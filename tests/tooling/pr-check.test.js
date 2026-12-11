@@ -25,6 +25,23 @@ test('lints in the dev container first, then the host, else reports not run', ()
     assert.equal(check.lintCommand(null, false), null);
 });
 
+test('runs each spec under the Cypress config whose specPattern covers it', () => {
+    const { runs, other } = check.groupSpecs([
+        'cypress/e2e/ui/a.spec.js',
+        'cypress/e2e/ui-admin/b.spec.js',
+        'cypress/e2e/api/c.spec.js',
+        'cypress/e2e/upgrade/d.spec.js',
+    ]);
+    assert.deepEqual(runs, [
+        { config: 'cypress/configs/docker.config.ts', label: 'Cypress', specs: ['cypress/e2e/ui/a.spec.js', 'cypress/e2e/api/c.spec.js'] },
+        { config: 'cypress/configs/docker-admin.config.ts', label: 'Cypress (admin UI)', specs: ['cypress/e2e/ui-admin/b.spec.js'] },
+    ]);
+    assert.deepEqual(other, ['cypress/e2e/upgrade/d.spec.js']);
+    const cy = check.cypressCommand(runs[1].specs, '15.21.2', 'http://localhost/', runs[1].config);
+    assert.deepEqual(cy.args.slice(-4), ['--config-file', 'cypress/configs/docker-admin.config.ts', '--spec', 'cypress/e2e/ui-admin/b.spec.js']);
+    assert.match(check.cypressLine({ status: 0, out: '' }, runs[1].specs, runs[1].label), /^- Cypress \(admin UI\): passed/);
+});
+
 test('runs specs and screenshots from images that match node_modules', () => {
     const cy = check.cypressCommand(['cypress/e2e/a.spec.js', 'cypress/e2e/b.spec.js'], '15.21.2', 'http://localhost/');
     assert.ok(cy.args.includes('cypress/included:15.21.2'));

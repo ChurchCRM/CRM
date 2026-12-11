@@ -44,6 +44,30 @@ function isSpec(file) {
     return /^cypress\/e2e\/.*\.spec\.(js|ts)$/.test(file);
 }
 
+// The dev stack serves the seeded app that these configs test. Other suites
+// (new-system, upgrade, locale) need their own stack and run in CI.
+const SUITES = [
+    { dir: 'cypress/e2e/ui-admin/', config: 'cypress/configs/docker-admin.config.ts', label: 'Cypress (admin UI)' },
+    { dir: 'cypress/e2e/api/', config: 'cypress/configs/docker.config.ts', label: 'Cypress' },
+    { dir: 'cypress/e2e/ui/', config: 'cypress/configs/docker.config.ts', label: 'Cypress' },
+];
+
+function groupSpecs(specs) {
+    const runs = [];
+    const other = [];
+    for (const spec of specs) {
+        const suite = SUITES.find((s) => spec.startsWith(s.dir));
+        if (!suite) {
+            other.push(spec);
+            continue;
+        }
+        const run = runs.find((r) => r.config === suite.config);
+        if (run) run.specs.push(spec);
+        else runs.push({ config: suite.config, label: suite.label, specs: [spec] });
+    }
+    return { runs, other };
+}
+
 function changedSpecs(base) {
     const mergeBase = git(['merge-base', 'HEAD', base]);
     const changed = mergeBase ? git(['diff', '--name-only', '--diff-filter=AMR', mergeBase, '--', 'cypress/e2e']) : '';
@@ -92,12 +116,12 @@ function packageVersion(name) {
     return JSON.parse(fs.readFileSync(file, 'utf8')).version;
 }
 
-function cypressCommand(specs, version, baseUrl) {
+function cypressCommand(specs, version, baseUrl, config = 'cypress/configs/docker.config.ts') {
     return {
         cmd: 'docker',
         args: ['run', '--rm', '--network', 'host', ...userArgs(), '-e', 'HOME=/tmp', '-e', `CYPRESS_BASE_URL=${baseUrl}`,
             '-v', `${ROOT}:/e2e`, '-w', '/e2e', `cypress/included:${version}`,
-            'run', '--config-file', 'cypress/configs/docker.config.ts', '--spec', specs.join(',')],
+            'run', '--config-file', config, '--spec', specs.join(',')],
     };
 }
 
@@ -135,14 +159,14 @@ function lintLine(result, where) {
         : `- Lint: **failed** (${where}). Fix it before pushing.`;
 }
 
-function cypressLine(result, specs) {
+function cypressLine(result, specs, label = 'Cypress') {
     const row = plain(result.out)
         .split('\n')
         .find((l) => /All specs passed!|\d+ of \d+ failed/.test(l));
     const cols = row?.match(/(\d+:\d+)\s+(\d+)\s+(\d+|-)\s+(\d+|-)/);
     const count = cols ? ` (${cols[3] === '-' ? 0 : cols[3]}/${cols[2]} tests passed in ${cols[1]})` : '';
     const list = specs.map((s) => `\`${s}\``).join(', ');
-    return result.status === 0 ? `- Cypress: passed${count}: ${list}.` : `- Cypress: **failed**${count}: ${list}.`;
+    return result.status === 0 ? `- ${label}: passed${count}: ${list}.` : `- ${label}: **failed**${count}: ${list}.`;
 }
 
 function screenshotLines(result) {
@@ -201,11 +225,17 @@ async function main(argv) {
 
     if (specs.length === 0) {
         report.push('- Cypress: no spec changed in this branch. Name the specs this change touches with --spec.');
-    } else if (appUp) {
-        console.log(`→ cypress: ${specs.join(', ')}`);
-        const result = await run(cypressCommand(specs, packageVersion('cypress'), baseUrl));
-        failed ||= result.status !== 0;
-        report.push(cypressLine(result, specs));
+    } else {
+        const { runs, other } = groupSpecs(specs);
+        for (const r of appUp ? runs : []) {
+            console.log(`→ cypress (${r.config}): ${r.specs.join(', ')}`);
+            const result = await run(cypressCommand(r.specs, packageVersion('cypress'), baseUrl, r.config));
+            failed ||= result.status !== 0;
+            report.push(cypressLine(result, r.specs, r.label));
+        }
+        if (other.length > 0) {
+            report.push(`- Cypress: not run here, needs its own stack (CI runs it): ${other.map((s) => `\`${s}\``).join(', ')}.`);
+        }
     }
 
     if (opts.pages.length === 0) {
@@ -231,4 +261,4 @@ if (require.main === module) {
     );
 }
 
-module.exports = { parseArgs, isSpec, lintCommand, cypressCommand, screenshotCommand, lintLine, cypressLine, screenshotLines };
+module.exports = { parseArgs, isSpec, groupSpecs, lintCommand, cypressCommand, screenshotCommand, lintLine, cypressLine, screenshotLines };
