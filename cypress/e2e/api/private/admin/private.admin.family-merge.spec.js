@@ -240,3 +240,40 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
         }, 409).its("body.message").should("contain", "already has this permission");
     });
 });
+
+describe("API — Family merge keeps an External Family ID of 0", () => {
+    const suffix = `${Date.now()}`.slice(-6);
+    const families = {};
+
+    before(() => {
+        createPersonInEditor({ FirstName: `Kept${suffix}`, LastName: `${LAST_NAME}zero`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.winner = Number(person.FamId);
+                return createPersonInEditor({ FirstName: `Dup${suffix}`, LastName: `${LAST_NAME}zero`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 });
+            })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.duplicate = Number(person.FamId);
+            });
+        cy.then(() => saveFamilyEditor(families.duplicate, { ExternalID: "0" }));
+    });
+
+    after(() => {
+        cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean)));
+    });
+
+    it("offers the duplicate's 0 and keeps it after the merge", () => {
+        readFamily(families.duplicate).its("ExternalId").should("equal", "0");
+        previewMerge(families.winner, families.duplicate)
+            .then((plan) => {
+                expect(plan.fills).to.deep.include({ label: "External Family ID", value: "0" });
+                return cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
+                    winnerId: families.winner,
+                    duplicateId: families.duplicate,
+                    planHash: plan.planHash,
+                }, 200);
+            });
+        readFamily(families.winner).its("ExternalId").should("equal", "0");
+    });
+});

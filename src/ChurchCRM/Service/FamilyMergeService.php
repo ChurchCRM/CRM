@@ -336,8 +336,8 @@ final class FamilyMergeService
                 $parts[] = strtoupper($value) === 'TRUE' ? 'TRUE' : 'FALSE';
                 continue;
             }
-            // 0 is a blank envelope. Newsletter FALSE is a stored choice, handled above.
-            $parts[] = $value === '0' ? '' : $value;
+            // 0 is a blank envelope; any other 0, such as an External Family ID, is a value. Newsletter FALSE is a stored choice, handled above.
+            $parts[] = $column === 'Envelope' && $value === '0' ? '' : $value;
         }
 
         return implode('', $parts) === '' ? '' : implode("\x1F", $parts);
