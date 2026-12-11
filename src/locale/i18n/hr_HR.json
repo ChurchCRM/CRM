@@ -7761,8 +7761,6 @@
   "Receipt No. %s imported with its original PDF.": "Potvrda br. %s uvezena s izvornim PDF-om.",
   "Receipt No. %s imported without its original PDF.": "Potvrda br. %s uvezena bez izvornog PDF-a.",
   "Receipt No. %s reserved.": "Potvrda br. %s rezervirana.",
-  "Register exported: %1$d receipts, %2$d originals.": "Registar izvezen: %1$d potvrda, %2$d izvornika.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Registar za %1$d izvezen: %2$d potvrda, %3$d izvornika.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Zamjena br. %1$s rezervirana za potvrdu br. %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Darovi na ovoj potvrdi su povezani. Potvrde se ponovno mogu izdavati za ovu obitelj i godinu.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Broj potvrde ove obitelji već je u registru. Otvorite registar potvrda i provjerite potvrde s istim brojem.",

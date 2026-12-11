@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "영수증 번호 %s이(가) 원본 PDF와 함께 가져와졌습니다.",
   "Receipt No. %s imported without its original PDF.": "영수증 번호 %s이(가) 원본 PDF 없이 가져와졌습니다.",
   "Receipt No. %s reserved.": "영수증 번호 %s이(가) 예약되었습니다.",
-  "Register exported: %1$d receipts, %2$d originals.": "등록부 내보냄: 영수증 %1$d건, 원본 %2$d건.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d에 대한 등록부 내보냄: 영수증 %2$d건, 원본 %3$d건.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "대체 번호 %1$s을(를) 영수증 번호 %2$s을(를) 위해 예약했습니다.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "이 영수증의 헌금이 연결되었습니다. 이 가족과 연도에 대해 다시 영수증을 발급할 수 있습니다.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "이 가족의 영수증 번호가 이미 등록부에 있습니다. 영수증 등록부를 열고 같은 번호의 영수증을 확인하세요.",

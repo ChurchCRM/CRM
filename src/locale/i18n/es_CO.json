@@ -7761,8 +7761,6 @@
   "Receipt No. %s imported with its original PDF.": "Recibo n.º %s importado con su PDF original.",
   "Receipt No. %s imported without its original PDF.": "Recibo n.º %s importado sin su PDF original.",
   "Receipt No. %s reserved.": "Recibo n.º %s reservado.",
-  "Register exported: %1$d receipts, %2$d originals.": "Registro exportado: %1$d recibos, %2$d originales.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Registro de %1$d exportado: %2$d recibos, %3$d originales.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Reemplazo n.º %1$s reservado para el recibo n.º %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Las donaciones de este recibo están relacionadas. Ya se pueden emitir recibos para esta familia y este año de nuevo.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "El número de recibo de esta familia ya está en el registro. Abra el registro de recibos y revise los recibos con el mismo número.",

@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "Na-import ang Resibo Blg. %s kasama ang orihinal nitong PDF.",
   "Receipt No. %s imported without its original PDF.": "Na-import ang Resibo Blg. %s nang wala ang orihinal nitong PDF.",
   "Receipt No. %s reserved.": "Nakareserba ang Resibo Blg. %s.",
-  "Register exported: %1$d receipts, %2$d originals.": "Na-export ang rehistro: %1$d resibo, %2$d orihinal.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Na-export ang rehistro para sa %1$d: %2$d resibo, %3$d orihinal.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Nakareserba ang Kapalit Blg. %1$s para sa Resibo Blg. %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Ang mga kaloob sa resibong ito ay naitugma na. Maaari nang muling maglabas ng mga resibo para sa pamilyang ito at taong ito.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Ang numero ng resibo ng pamilyang ito ay nasa rehistro na. Buksan ang rehistro ng resibo at suriin ang mga resibong may parehong numero.",

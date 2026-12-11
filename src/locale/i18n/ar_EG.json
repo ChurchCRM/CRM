@@ -7875,8 +7875,6 @@
   "Receipt No. %s imported with its original PDF.": "تم استيراد الإيصال رقم %s مع ملف PDF الأصلي الخاص به.",
   "Receipt No. %s imported without its original PDF.": "تم استيراد الإيصال رقم %s بدون ملف PDF الأصلي الخاص به.",
   "Receipt No. %s reserved.": "تم حجز الإيصال رقم %s.",
-  "Register exported: %1$d receipts, %2$d originals.": "تم تصدير السجل: %1$d إيصالًا، %2$d أصلًا.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "تم تصدير سجل %1$d: %2$d إيصالًا، %3$d أصلًا.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "تم حجز البديل رقم %1$s للإيصال رقم %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "تمت مطابقة التبرعات في هذا الإيصال. يمكن إصدار الإيصالات مجددًا لهذه العائلة وهذا العام.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "رقم إيصال هذه العائلة موجود أصلًا في السجل. افتح سجل الإيصالات وتحقق من الإيصالات ذات الرقم نفسه.",

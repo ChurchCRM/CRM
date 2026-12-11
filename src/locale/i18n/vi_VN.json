@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "Biên lai số %s đã nhập cùng PDF gốc của nó.",
   "Receipt No. %s imported without its original PDF.": "Biên lai số %s đã nhập mà không có PDF gốc của nó.",
   "Receipt No. %s reserved.": "Biên lai số %s đã giữ chỗ.",
-  "Register exported: %1$d receipts, %2$d originals.": "Sổ đăng ký đã xuất: %1$d biên lai, %2$d bản gốc.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Sổ đăng ký cho %1$d đã xuất: %2$d biên lai, %3$d bản gốc.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Số thay thế %1$s đã giữ cho biên lai số %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Các khoản dâng hiến trên biên lai này đã được khớp. Có thể cấp lại biên lai cho gia đình này và năm này.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Số biên lai của gia đình này đã có trong sổ đăng ký. Mở sổ đăng ký biên lai và kiểm tra các biên lai có cùng số.",

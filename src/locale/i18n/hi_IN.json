@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "रसीद संख्या %s अपनी मूल PDF के साथ आयात की गई।",
   "Receipt No. %s imported without its original PDF.": "रसीद संख्या %s अपनी मूल PDF के बिना आयात की गई।",
   "Receipt No. %s reserved.": "रसीद संख्या %s आरक्षित।",
-  "Register exported: %1$d receipts, %2$d originals.": "रजिस्टर निर्यात किया गया: %1$d रसीदें, %2$d मूल।",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d के लिए रजिस्टर निर्यात किया गया: %2$d रसीदें, %3$d मूल।",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "प्रतिस्थापन संख्या %1$s रसीद संख्या %2$s के लिए आरक्षित।",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "इस रसीद के दान मिलाए गए हैं। इस परिवार और वर्ष के लिए फिर से रसीदें जारी की जा सकती हैं।",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "इस परिवार का रसीद नंबर पहले से रजिस्टर में है। रसीद रजिस्टर खोलें और उसी नंबर वाली रसीदें जाँचें।",

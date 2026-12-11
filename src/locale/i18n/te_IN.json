@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "రసీదు నం. %s దాని అసలు PDFతో దిగుమతి చేయబడింది.",
   "Receipt No. %s imported without its original PDF.": "రసీదు నం. %s దాని అసలు PDF లేకుండా దిగుమతి చేయబడింది.",
   "Receipt No. %s reserved.": "రసీదు నం. %s రిజర్వ్ చేయబడింది.",
-  "Register exported: %1$d receipts, %2$d originals.": "రిజిస్టర్ ఎగుమతి చేయబడింది: %1$d రసీదులు, %2$d అసలైనవి.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d యొక్క రిజిస్టర్ ఎగుమతి చేయబడింది: %2$d రసీదులు, %3$d అసలైనవి.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "రసీదు నం. %2$s కోసం భర్తీ నం. %1$s రిజర్వ్ చేయబడింది.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "ఈ రసీదులోని కానుకలు సరిపోల్చబడ్డాయి. ఈ కుటుంబానికి మరియు సంవత్సరానికి మళ్ళీ రసీదులు జారీ చేయవచ్చు.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "ఈ కుటుంబం యొక్క రసీదు సంఖ్య ఇప్పటికే రిజిస్టర్‌లో ఉంది. రసీదు రిజిస్టర్‌ను తెరిచి అదే సంఖ్య గల రసీదులను తనిఖీ చేయండి.",

@@ -1,0 +1,19 @@
+{
+  "%d original": {
+    "one": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%d receipt": {
+    "one": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "Deleted Deposits": "",
+  "No deleted deposits with payments were found.": "",
+  "Payments removed when their deposit was deleted": "",
+  "Register exported: %1$s, %2$s.": "",
+  "Register for %1$d exported: %2$s, %3$s.": ""
+}

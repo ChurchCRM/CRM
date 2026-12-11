@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "Tanda Terima No. %s diimpor dengan PDF aslinya.",
   "Receipt No. %s imported without its original PDF.": "Tanda Terima No. %s diimpor tanpa PDF aslinya.",
   "Receipt No. %s reserved.": "Tanda Terima No. %s dicadangkan.",
-  "Register exported: %1$d receipts, %2$d originals.": "Register diekspor: %1$d tanda terima, %2$d asli.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Register untuk %1$d diekspor: %2$d tanda terima, %3$d asli.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Pengganti No. %1$s dicadangkan untuk Tanda Terima No. %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Pemberian pada tanda terima ini telah dicocokkan. Tanda terima dapat diterbitkan lagi untuk keluarga ini dan tahun ini.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Nomor tanda terima keluarga ini sudah ada di register. Buka register tanda terima dan periksa tanda terima dengan nomor yang sama.",

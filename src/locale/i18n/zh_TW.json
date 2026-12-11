@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "收據編號 %s 已與其原始 PDF 一起匯入。",
   "Receipt No. %s imported without its original PDF.": "收據編號 %s 已在沒有原始 PDF 的情況下匯入。",
   "Receipt No. %s reserved.": "收據編號 %s 已預留。",
-  "Register exported: %1$d receipts, %2$d originals.": "登記冊已匯出：%1$d 張收據，%2$d 份原件。",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d 的登記冊已匯出：%2$d 張收據，%3$d 份原件。",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "替換編號 %1$s 已為收據編號 %2$s 預留。",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "此收據上的奉獻已配對。可以再次為此家庭和年份簽發收據。",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "此家庭的收據編號已在登記冊中。開啟收據登記冊，檢查編號相同的收據。",

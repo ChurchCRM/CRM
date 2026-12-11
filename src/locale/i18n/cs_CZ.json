@@ -7761,8 +7761,6 @@
   "Receipt No. %s imported with its original PDF.": "Potvrzenka č. %s importována s původním PDF.",
   "Receipt No. %s imported without its original PDF.": "Potvrzenka č. %s importována bez původního PDF.",
   "Receipt No. %s reserved.": "Potvrzenka č. %s rezervována.",
-  "Register exported: %1$d receipts, %2$d originals.": "Registr exportován: %1$d potvrzenek, %2$d originálů.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Registr pro %1$d exportován: %2$d potvrzenek, %3$d originálů.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Náhrada č. %1$s rezervována pro potvrzenku č. %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Dary na této potvrzenke jsou spárované. Pro tuto rodinu a rok lze opět vydávat potvrzenky.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Číslo potvrzenky této rodiny už je v registru. Otevřete registr potvrzenek a zkontrolujte potvrzenky se stejným číslem.",

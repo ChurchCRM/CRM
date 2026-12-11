@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "領収書番号 %s は元の PDF とともにインポートされました。",
   "Receipt No. %s imported without its original PDF.": "領収書番号 %s は元の PDF なしでインポートされました。",
   "Receipt No. %s reserved.": "領収書番号 %s を予約しました。",
-  "Register exported: %1$d receipts, %2$d originals.": "登録簿をエクスポート: 領収書 %1$d 件、原本 %2$d 件。",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d の登録簿をエクスポート: 領収書 %2$d 件、原本 %3$d 件。",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "代替番号 %1$s を領収書番号 %2$s のために予約しました。",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "この領収書の献金は一致しました。この家族と年について再び領収書を発行できます。",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "この家族の領収書番号はすでに登録簿にあります。領収書登録簿を開き、同じ番号の領収書を確認してください。",
