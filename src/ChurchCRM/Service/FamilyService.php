@@ -680,7 +680,10 @@ class FamilyService
         $family = FamilyQuery::create()->findPk($familyId);
         $family->updateLanLng();
 
-        $customFieldService->saveFamilyValues($familyId, $customValues);
+        // No visible family custom fields means no values and nothing to lock or write, as before.
+        if ($customValues !== []) {
+            $customFieldService->saveFamilyValues($familyId, $customValues);
+        }
 
         return ['family' => $family, 'familyMessage' => $familyMessage];
     }
