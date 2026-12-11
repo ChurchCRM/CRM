@@ -243,7 +243,7 @@ describe("Admin finance CSV import", () => {
                 ].join("\n"));
                 submit();
 
-                cy.get("#finance-family-counts").should("have.text", "2 matched, 1 to review");
+                cy.get("#finance-family-counts").should("have.text", "1 matched, 1 to review, 1 overlapping");
                 cy.get("#finance-unmatched").should("contain.text", caseSensitiveId.toLowerCase());
                 cy.get("#finance-overlaps tbody tr")
                     .should("have.length", 1)
@@ -289,6 +289,8 @@ describe("Admin finance CSV import", () => {
             submit();
 
             cy.get("#finance-overlaps tbody tr").should("have.length", 2);
+            // No unmatched rows, so the overlaps are the only rows that need attention.
+            cy.get("#finance-family-counts").should("have.text", "0 matched, 0 to review, 2 overlapping");
             cy.get('input[name="family[2]"]').clear().type("2");
             cy.get('input[name="family[3]"]').clear().type("skip");
             submit();
