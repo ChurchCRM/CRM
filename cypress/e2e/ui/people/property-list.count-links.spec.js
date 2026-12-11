@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl, stripBasePath } from "../../../support/urls";
+
 /**
  * Property list (#12672): each property's assignment count links to the
  * people or family list filtered by that property.
@@ -31,7 +33,8 @@ describe("Property list count links", () => {
     // table body, so the rows in the HTML the server returns are the filtered
     // records, whatever page the table later shows.
     const expectServerRows = (href, tableSelector, count, recordId, absentRecordId) => {
-        cy.request(href).then((resp) => {
+        // The count link already includes the install path. cy.request would resolve that against baseUrl and double it.
+        cy.request(absoluteUrl(stripBasePath(href))).then((resp) => {
             const rows = Cypress.$(resp.body).find(`${tableSelector} tbody tr`);
             expect(rows.length, `${tableSelector} rows in the server HTML`).to.equal(count);
             expect(rows.find(`[data-cart-id="${recordId}"]`).length, `record ${recordId} is listed`).to.be.greaterThan(0);
