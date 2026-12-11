@@ -323,6 +323,44 @@ describe("Admin finance CSV import", () => {
         });
     });
 
+    it("refuses a malformed family choice and keeps the review editable", () => {
+        // One family's name is another family's External Family ID, so that row overlaps.
+        const shared = `Malformed-${Date.now()}`;
+        createFamily(shared, `${shared}-own`);
+        createFamily("Malformed External Family", shared).then(() => {
+            cy.visit(path);
+            upload([
+                "External Family ID,Date,Amount,Fund",
+                `${shared},2022-08-05,14,General Fund`,
+                `Nobody-${Date.now()},2022-08-06,15,General Fund`,
+            ].join("\n"));
+            submit();
+            cy.get("#finance-overlaps tbody tr").should("have.length", 1);
+            cy.get("#finance-unmatched tbody tr").should("have.length", 1);
+
+            // A family choice sent as a list instead of one value, for the overlapping and the unmatched row.
+            cy.get('input[name="csrf_token"]').invoke("val").then((csrf) => {
+                cy.get('input[name="revision"]').invoke("val").then((revision) => {
+                    cy.request({
+                        method: "POST",
+                        url: path,
+                        form: true,
+                        followRedirect: false,
+                        body: { csrf_token: csrf, revision, action: "next", "family[2][]": "2", "family[3][]": "skip" },
+                    }).its("status").should("eq", 303);
+                });
+            });
+
+            cy.visit(path);
+            cy.get('[role="alert"]').should("contain.text", "Choose an existing family or skip CSV record 2");
+            cy.get('#finance-overlaps input[name="family[2]"]').clear().type("2");
+            cy.get('#finance-unmatched input[name="family[3]"]').clear().type("skip");
+            submit();
+            cy.get("#finance-fund-0").should("exist");
+            submit("cancel");
+        });
+    });
+
     it("keeps an explicit skip when the overlapping envelope changes", () => {
         cy.setFamilyEnvelope(2, 9601);
         cy.setupAdminSession();
