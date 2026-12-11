@@ -69,7 +69,9 @@ describe("MailChimp plugin routes require the Email role", () => {
             expect(resp.body.success).to.eq(true);
         });
         cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/person/1", null, 200);
-        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/family/1", null, 200);
+        cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/family/45", null, 200).then((resp) => {
+            expect(resp.body).to.deep.eq([]);
+        });
         cy.makePrivateEditRecordsAPICall("GET", "/plugins/mailchimp/api/list/abc123/not-subscribed", null, 404);
         pageRequest("/plugins/mailchimp/dashboard", "editrecords.api.key").its("status").should("eq", 200);
     });
