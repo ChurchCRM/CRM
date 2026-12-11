@@ -169,12 +169,7 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         $mailchimpEmailSet = array_flip($mailchimpEmails);
         
         $personsNotInMailchimp = [];
-        $peopleWithEmails = PersonQuery::create()
-            ->filterByEmail(null, Criteria::NOT_EQUAL)
-            ->_or()
-            ->filterByWorkEmail(null, Criteria::NOT_EQUAL)
-            ->filterByLiving()
-            ->find();
+        $peopleWithEmails = MailChimpPlugin::subscribeCandidates();
 
         foreach ($peopleWithEmails as $person) {
             $inList = false;
