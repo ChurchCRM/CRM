@@ -84,7 +84,7 @@ Applies to any agent implementing an assigned issue, whatever the tool.
 
 ## Sessions without a toolchain
 
-Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser stack running. That changes where validation happens, never whether work proceeds:
+Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser stack running. That changes where validation happens, never whether work proceeds. A session with Docker has a toolchain: `bash scripts/dev/setup-dev.sh --docker` gives it PHP, Node, Composer, the database and the app, and the rules above apply in full.
 
 - Commit freely. The only commit gates are the ones that need no runtime: the right branch, staging by explicit path, and the `git status` / staged-diff file list showing only the files the task expects.
 - A validation step that needs a runtime — lint, a build, the touched Cypress specs, the browser pass — is not a commit block and not a reason to stop or ask. Do the review the environment allows (read the diff, check the syntax you can) and keep going.
@@ -95,7 +95,7 @@ Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser st
 
 `.githooks/pre-push` runs `npm run lint`. `package.json` `prepare` sets `core.hooksPath=.githooks`. No-op when `$CI` or `$GITHUB_ACTIONS` is set.
 
-Agents run `npm run lint` themselves before pushing when the session has Node. In a session without one, the hook cannot run either: name lint as not run in the PR body and let the `code-quality.yml` CI job be that push's lint run. Never `git push --no-verify` unless the maintainer authorizes a hotfix and the PR names the bypass.
+Agents run `npm run lint` themselves before pushing. With Node on the host it runs there; with only Docker, `bash scripts/dev/setup-dev.sh --docker` once, and the hooks run lint in the dev container. With neither, name lint as not run in the PR body and let the `code-quality.yml` CI job be that push's lint run. Never `git push --no-verify` unless the maintainer authorizes a hotfix and the PR names the bypass.
 
 ### Pre-Push Checkpoint Owns Local Deterministic Validation
 

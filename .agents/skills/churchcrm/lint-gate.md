@@ -15,7 +15,7 @@ That is the whole gate. It is the exact command the build job's **Lint and fast 
 
 One definition, invoked from every place: a local green is a CI lint green by construction. Never run a hand-picked subset of the checks and call it the gate — a subset drifts from CI, and what it misses returns as a red CI run on the PR. Before any push, run the full suite yourself and state the result in the PR body; a red suite is fixed before the push, never pushed for CI to discover.
 
-The suite needs its toolchain once: `npm ci`, `npm run build:php`, `npm run test:php:install`. Without `node_modules` the hook prints the enable step and skips — a session with no toolchain is not a red suite (see `git-workflow.md`).
+The suite needs its toolchain once: `npm ci`, `npm run build:php`, `npm run test:php:install`. A host with Docker but no Node gets it with `bash scripts/dev/setup-dev.sh --docker`; the hooks then run the gate in that dev container. Only a session with neither Node nor Docker skips the hook, and that is not a red suite (see `git-workflow.md`).
 
 ## When the host PHP is not 8.4
 
@@ -24,11 +24,13 @@ The PHP regression tests run on the host `php`, and the suite needs PHP 8.4. Che
 When the host PHP is not 8.4, do not stop and do not bypass the hook: run the whole gate in the Docker dev stack instead. The dev container carries PHP 8.4, and the repo is bind-mounted into it, so the gate tests your working tree:
 
 ```bash
-npm run docker:dev:start   # once
-docker compose -f docker/docker-compose.dev.yaml exec webserver bash -c "cd /home/ChurchCRM && npm run lint"
+bash scripts/dev/setup-dev.sh --docker   # once: starts the stack, installs the toolchain as your user
+docker compose -f docker/docker-compose.dev.yaml exec -T --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
+  'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && npm run lint'
 ```
 
-If `node_modules` is missing inside the container, `npm run docker:dev:build` installs the container toolchain first. State the result in the PR body the same as a host result, naming where it ran: "lint green (dev container, PHP 8.4)".
+Run as your own user: a root run leaves root-owned `node_modules` and build output in your checkout. State the result in the PR body the same as a host result, naming where it ran: "lint green (dev container, PHP 8.4)".
 
 Only when Docker itself is unavailable on the host is a wrong host PHP a block: report it, naming the PHP version gap. Never install a second PHP alongside the host one, and never reach for `--no-verify` — a gate that ran in the wrong environment proves nothing either way.
 
