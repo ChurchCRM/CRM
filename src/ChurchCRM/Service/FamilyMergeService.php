@@ -752,16 +752,18 @@ final class FamilyMergeService
                 $grant->delete($con);
                 continue;
             }
-            $already = PortalGrantQuery::create()
+            $kept = PortalGrantQuery::create()
                 ->filterByPersonId($grant->getPersonId())
                 ->filterByCapability($grant->getCapability())
                 ->filterByScopeType(Scope::FAMILY)
                 ->filterByScopeId($winnerId)
-                ->exists($con);
-            if ($already) {
+                ->findOne($con);
+            if ($kept instanceof PortalGrant && $this->grantIsActive($kept)) {
                 $grant->delete($con);
                 continue;
             }
+            // One row per person, capability and scope: an ended grant on the kept family gives way.
+            $kept?->delete($con);
             $grant->setScopeId($winnerId)->save($con);
         }
     }
