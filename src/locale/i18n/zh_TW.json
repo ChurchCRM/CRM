@@ -7698,5 +7698,16 @@
   "The downloaded release does not match its published checksum. Please try again.": "下載的版本與其發佈的總和檢查碼不符。請再試一次。",
   "This field has no group. Select one to use it.": "此欄位沒有群組。請選擇一個群組以使用它。",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "此版本沒有發佈的總和檢查碼，因此無法驗證。請從 GitHub 下載並手動升級。",
-  "This release is older than the installed version. Downgrades are not supported.": "此版本比已安裝的版本舊。不支援降級。"
+  "This release is older than the installed version. Downgrades are not supported.": "此版本比已安裝的版本舊。不支援降級。",
+  "%d original": {
+    "other": "%d 份原件"
+  },
+  "%d receipt": {
+    "other": "%d 張收據"
+  },
+  "Deleted Deposits": "已刪除的存款",
+  "No deleted deposits with payments were found.": "未找到帶有付款的已刪除存款。",
+  "Payments removed when their deposit was deleted": "存款被刪除時移除的付款",
+  "Register exported: %1$s, %2$s.": "登記冊已匯出：%1$s，%2$s。",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登記冊已匯出：%2$s，%3$s。"
 }

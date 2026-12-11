@@ -7774,5 +7774,20 @@
   "The downloaded release does not match its published checksum. Please try again.": "Stažená verze neodpovídá svému zveřejněnému kontrolnímu součtu. Zkuste to prosím znovu.",
   "This field has no group. Select one to use it.": "Toto pole nemá žádnou skupinu. Vyberte jednu, abyste je mohli použít.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Tato verze nemá zveřejněný kontrolní součet, takže ji nelze ověřit. Stáhněte ji z GitHubu a proveďte upgrade ručně.",
-  "This release is older than the installed version. Downgrades are not supported.": "Tato verze je starší než nainstalovaná verze. Downgrade není podporován."
+  "This release is older than the installed version. Downgrades are not supported.": "Tato verze je starší než nainstalovaná verze. Downgrade není podporován.",
+  "%d original": {
+    "one": "%d originál",
+    "few": "%d originálů",
+    "other": "%d originálů"
+  },
+  "%d receipt": {
+    "one": "%d potvrzenka",
+    "few": "%d potvrzenek",
+    "other": "%d potvrzenek"
+  },
+  "Deleted Deposits": "Smazané vklady",
+  "No deleted deposits with payments were found.": "Nebyly nalezeny žádné smazané vklady s platbami.",
+  "Payments removed when their deposit was deleted": "Platby odstraněné při smazání jejich vkladu",
+  "Register exported: %1$s, %2$s.": "Registr exportován: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Registr pro %1$d exportován: %2$s, %3$s."
 }

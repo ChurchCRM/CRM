@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "A versão baixada não corresponde à soma de verificação publicada. Tente novamente.",
   "This field has no group. Select one to use it.": "Este campo não tem grupo. Selecione um para usá-lo.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Esta versão não tem uma soma de verificação publicada, portanto não pode ser verificada. Baixe-a do GitHub e atualize manualmente.",
-  "This release is older than the installed version. Downgrades are not supported.": "Esta versão é mais antiga que a versão instalada. Downgrades não são suportados."
+  "This release is older than the installed version. Downgrades are not supported.": "Esta versão é mais antiga que a versão instalada. Downgrades não são suportados.",
+  "%d original": {
+    "one": "%d original",
+    "other": "%d originais"
+  },
+  "%d receipt": {
+    "one": "%d recibo",
+    "other": "%d recibos"
+  },
+  "Deleted Deposits": "Depósitos excluídos",
+  "No deleted deposits with payments were found.": "Nenhum depósito excluído com pagamentos foi encontrado.",
+  "Payments removed when their deposit was deleted": "Pagamentos removidos quando seu depósito foi excluído",
+  "Register exported: %1$s, %2$s.": "Registo exportado: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Registo de %1$d exportado: %2$s, %3$s."
 }

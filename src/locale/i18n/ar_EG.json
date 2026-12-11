@@ -7888,5 +7888,26 @@
   "The downloaded release does not match its published checksum. Please try again.": "الإصدار الذي تم تنزيله لا يطابق المجموع الاختباري المنشور له. يرجى المحاولة مرة أخرى.",
   "This field has no group. Select one to use it.": "هذا الحقل ليس له مجموعة. اختر واحدة لاستخدامه.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "هذا الإصدار ليس له مجموع اختباري منشور، لذا لا يمكن التحقق منه. نزّله من GitHub وقم بالترقية يدويًا.",
-  "This release is older than the installed version. Downgrades are not supported.": "هذا الإصدار أقدم من الإصدار المثبت. لا يتم دعم الرجوع إلى إصدار أقدم."
+  "This release is older than the installed version. Downgrades are not supported.": "هذا الإصدار أقدم من الإصدار المثبت. لا يتم دعم الرجوع إلى إصدار أقدم.",
+  "%d original": {
+    "zero": "%d أصول",
+    "one": "%d أصل",
+    "two": "%d أصول",
+    "few": "%d أصول",
+    "many": "%d أصول",
+    "other": "%d أصول"
+  },
+  "%d receipt": {
+    "zero": "%d إيصالات",
+    "one": "%d إيصال",
+    "two": "%d إيصالات",
+    "few": "%d إيصالات",
+    "many": "%d إيصالات",
+    "other": "%d إيصالات"
+  },
+  "Deleted Deposits": "الإيداعات المحذوفة",
+  "No deleted deposits with payments were found.": "لم يتم العثور على إيداعات محذوفة تحتوي على مدفوعات.",
+  "Payments removed when their deposit was deleted": "المدفوعات التي أُزيلت عند حذف إيداعها",
+  "Register exported: %1$s, %2$s.": "تم تصدير السجل: %1$s، %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "تم تصدير سجل %1$d: %2$s، %3$s."
 }

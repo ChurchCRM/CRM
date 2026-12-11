@@ -7698,5 +7698,16 @@
   "The downloaded release does not match its published checksum. Please try again.": "Rilis yang diunduh tidak cocok dengan checksum yang diterbitkan. Silakan coba lagi.",
   "This field has no group. Select one to use it.": "Bidang ini tidak memiliki grup. Pilih satu untuk menggunakannya.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Rilis ini tidak memiliki checksum yang diterbitkan, sehingga tidak dapat diverifikasi. Unduh dari GitHub dan tingkatkan secara manual.",
-  "This release is older than the installed version. Downgrades are not supported.": "Rilis ini lebih lama dari versi yang terinstal. Penurunan versi tidak didukung."
+  "This release is older than the installed version. Downgrades are not supported.": "Rilis ini lebih lama dari versi yang terinstal. Penurunan versi tidak didukung.",
+  "%d original": {
+    "other": "%d asli"
+  },
+  "%d receipt": {
+    "other": "%d tanda terima"
+  },
+  "Deleted Deposits": "Simpanan yang Dihapus",
+  "No deleted deposits with payments were found.": "Tidak ditemukan simpanan terhapus yang memiliki pembayaran.",
+  "Payments removed when their deposit was deleted": "Pembayaran yang dihapus ketika simpanannya dihapus",
+  "Register exported: %1$s, %2$s.": "Register diekspor: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register untuk %1$d diekspor: %2$s, %3$s."
 }

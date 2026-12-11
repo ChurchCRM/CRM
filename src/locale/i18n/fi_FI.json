@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Ladattu julkaisu ei vastaa sen julkaistua tarkistussummaa. Yritä uudelleen.",
   "This field has no group. Select one to use it.": "Tällä kentällä ei ole ryhmää. Valitse ryhmä käyttääksesi sitä.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Tällä julkaisulla ei ole julkaistua tarkistussummaa, joten sitä ei voida vahvistaa. Lataa se GitHubista ja päivitä manuaalisesti.",
-  "This release is older than the installed version. Downgrades are not supported.": "Tämä julkaisu on vanhempi kuin asennettu versio. Versioden alentamista ei tueta."
+  "This release is older than the installed version. Downgrades are not supported.": "Tämä julkaisu on vanhempi kuin asennettu versio. Versioden alentamista ei tueta.",
+  "%d original": {
+    "one": "%d alkuperäinen",
+    "other": "%d alkuperäistä"
+  },
+  "%d receipt": {
+    "one": "%d kuitti",
+    "other": "%d kuittia"
+  },
+  "Deleted Deposits": "Poistetut talletukset",
+  "No deleted deposits with payments were found.": "Maksuja sisältäviä poistettuja talletuksia ei löytynyt.",
+  "Payments removed when their deposit was deleted": "Maksut, jotka poistettiin, kun niiden talletus poistettiin",
+  "Register exported: %1$s, %2$s.": "Rekisteri viety: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Rekisteri kohteelle %1$d viety: %2$s, %3$s."
 }

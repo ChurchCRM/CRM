@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Die afgelaaide vrystelling stem nie ooreen met die gepubliseerde kontrolesom nie. Probeer asseblief weer.",
   "This field has no group. Select one to use it.": "Hierdie veld het geen groep nie. Kies een om dit te gebruik.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Hierdie vrystelling het geen gepubliseerde kontrolesom nie, dus kan dit nie geverifieer word nie. Laai dit van GitHub af en gradeer handmatig op.",
-  "This release is older than the installed version. Downgrades are not supported.": "Hierdie vrystelling is ouer as die geïnstalleerde weergawe. Afgradering word nie ondersteun nie."
+  "This release is older than the installed version. Downgrades are not supported.": "Hierdie vrystelling is ouer as die geïnstalleerde weergawe. Afgradering word nie ondersteun nie.",
+  "%d original": {
+    "one": "%d oorspronklike",
+    "other": "%d oorspronklikes"
+  },
+  "%d receipt": {
+    "one": "%d kwitansie",
+    "other": "%d kwitansies"
+  },
+  "Deleted Deposits": "Geskrapte deposito's",
+  "No deleted deposits with payments were found.": "Geen geskrapte deposito's met betalings gevind nie.",
+  "Payments removed when their deposit was deleted": "Betalings wat verwyder is toe hul deposito geskrap is",
+  "Register exported: %1$s, %2$s.": "Register uitgevoer: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register vir %1$d uitgevoer: %2$s, %3$s."
 }

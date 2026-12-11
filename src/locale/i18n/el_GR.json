@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Η έκδοση που λήφθηκε δεν ταιριάζει με το δημοσιευμένο άθροισμα ελέγχου της. Δοκιμάστε ξανά.",
   "This field has no group. Select one to use it.": "Αυτό το πεδίο δεν έχει ομάδα. Επιλέξτε μία για να το χρησιμοποιήσετε.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Αυτή η έκδοση δεν έχει δημοσιευμένο άθροισμα ελέγχου, επομένως δεν μπορεί να επαληθευτεί. Κατεβάστε την από το GitHub και κάντε αναβάθμιση χειροκίνητα.",
-  "This release is older than the installed version. Downgrades are not supported.": "Αυτή η έκδοση είναι παλαιότερη από την εγκατεστημένη έκδοση. Οι υποβαθμίσεις δεν υποστηρίζονται."
+  "This release is older than the installed version. Downgrades are not supported.": "Αυτή η έκδοση είναι παλαιότερη από την εγκατεστημένη έκδοση. Οι υποβαθμίσεις δεν υποστηρίζονται.",
+  "%d original": {
+    "one": "%d πρωτότυπο",
+    "other": "%d πρωτότυπα"
+  },
+  "%d receipt": {
+    "one": "%d απόδειξη",
+    "other": "%d αποδείξεις"
+  },
+  "Deleted Deposits": "Διαγραμμένες καταθέσεις",
+  "No deleted deposits with payments were found.": "Δεν βρέθηκαν διαγραμμένες καταθέσεις με πληρωμές.",
+  "Payments removed when their deposit was deleted": "Πληρωμές που αφαιρέθηκαν όταν διαγράφηκε η κατάθεσή τους",
+  "Register exported: %1$s, %2$s.": "Μητρώο εξήχθη: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Μητρώο για %1$d εξήχθη: %2$s, %3$s."
 }

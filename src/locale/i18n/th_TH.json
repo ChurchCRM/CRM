@@ -7698,5 +7698,16 @@
   "The downloaded release does not match its published checksum. Please try again.": "รุ่นที่ดาวน์โหลดไม่ตรงกับเช็กซัมที่เผยแพร่ โปรดลองอีกครั้ง",
   "This field has no group. Select one to use it.": "ฟิลด์นี้ไม่มีกลุ่ม เลือกกลุ่มหนึ่งเพื่อใช้งาน",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "รุ่นนี้ไม่มีเช็กซัมที่เผยแพร่ จึงไม่สามารถตรวจสอบได้ ดาวน์โหลดจาก GitHub และอัปเกรดด้วยตนเอง",
-  "This release is older than the installed version. Downgrades are not supported.": "รุ่นนี้เก่ากว่าเวอร์ชันที่ติดตั้ง ไม่รองรับการดาวน์เกรด"
+  "This release is older than the installed version. Downgrades are not supported.": "รุ่นนี้เก่ากว่าเวอร์ชันที่ติดตั้ง ไม่รองรับการดาวน์เกรด",
+  "%d original": {
+    "other": "%d ต้นฉบับ"
+  },
+  "%d receipt": {
+    "other": "%d ใบเสร็จ"
+  },
+  "Deleted Deposits": "การฝากที่ถูกลบ",
+  "No deleted deposits with payments were found.": "ไม่พบการฝากที่ถูกลบซึ่งมีการชำระเงิน",
+  "Payments removed when their deposit was deleted": "การชำระเงินที่ถูกลบออกเมื่อการฝากที่เกี่ยวข้องถูกลบ",
+  "Register exported: %1$s, %2$s.": "ส่งออกทะเบียน: %1$s, %2$s",
+  "Register for %1$d exported: %2$s, %3$s.": "ส่งออกทะเบียนสำหรับ %1$d: %2$s, %3$s"
 }

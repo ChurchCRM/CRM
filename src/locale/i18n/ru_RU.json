@@ -7812,5 +7812,22 @@
   "The downloaded release does not match its published checksum. Please try again.": "Загруженный выпуск не соответствует опубликованной контрольной сумме. Повторите попытку.",
   "This field has no group. Select one to use it.": "У этого поля нет группы. Выберите группу, чтобы использовать поле.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "У этого выпуска нет опубликованной контрольной суммы, поэтому его нельзя проверить. Загрузите его с GitHub и выполните обновление вручную.",
-  "This release is older than the installed version. Downgrades are not supported.": "Этот выпуск старше установленной версии. Понижение версии не поддерживается."
+  "This release is older than the installed version. Downgrades are not supported.": "Этот выпуск старше установленной версии. Понижение версии не поддерживается.",
+  "%d original": {
+    "one": "%d оригинал",
+    "few": "%d оригиналов",
+    "many": "%d оригиналов",
+    "other": "%d оригиналов"
+  },
+  "%d receipt": {
+    "one": "%d квитанция",
+    "few": "%d квитанций",
+    "many": "%d квитанций",
+    "other": "%d квитанций"
+  },
+  "Deleted Deposits": "Удалённые депозиты",
+  "No deleted deposits with payments were found.": "Удалённые депозиты с платежами не найдены.",
+  "Payments removed when their deposit was deleted": "Платежи, удалённые при удалении их депозита",
+  "Register exported: %1$s, %2$s.": "Реестр экспортирован: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Реестр для %1$d экспортирован: %2$s, %3$s."
 }

@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "பதிவிறக்கிய வெளியீடு அதன் வெளியிடப்பட்ட செக்சமுடன் பொருந்தவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
   "This field has no group. Select one to use it.": "இந்தப் புலத்திற்கு குழு இல்லை. அதைப் பயன்படுத்த ஒன்றைத் தேர்ந்தெடுக்கவும்.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "இந்த வெளியீட்டிற்கு வெளியிடப்பட்ட செக்சம் இல்லை, எனவே அதைச் சரிபார்க்க முடியாது. GitHub இலிருந்து பதிவிறக்கி கைமுறையாக மேம்படுத்தவும்.",
-  "This release is older than the installed version. Downgrades are not supported.": "இந்த வெளியீடு நிறுவப்பட்ட பதிப்பை விடப் பழையது. தரமிறக்கங்கள் ஆதரிக்கப்படவில்லை."
+  "This release is older than the installed version. Downgrades are not supported.": "இந்த வெளியீடு நிறுவப்பட்ட பதிப்பை விடப் பழையது. தரமிறக்கங்கள் ஆதரிக்கப்படவில்லை.",
+  "%d original": {
+    "one": "%d அசல்",
+    "other": "%d அசல்கள்"
+  },
+  "%d receipt": {
+    "one": "%d ரசீது",
+    "other": "%d ரசீதுகள்"
+  },
+  "Deleted Deposits": "நீக்கப்பட்ட வைப்புகள்",
+  "No deleted deposits with payments were found.": "கொடுப்பனவுகளுடன் நீக்கப்பட்ட வைப்புகள் எதுவும் கிடைக்கவில்லை.",
+  "Payments removed when their deposit was deleted": "அவற்றின் வைப்பு நீக்கப்பட்டபோது அகற்றப்பட்ட கொடுப்பனவுகள்",
+  "Register exported: %1$s, %2$s.": "பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d இன் பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %2$s, %3$s."
 }
