@@ -93,19 +93,23 @@ class CanadianReceiptArchiveService
         return $bytes !== false && hash_equals($sha256, hash('sha256', $bytes)) ? $bytes : null;
     }
 
-    /** Copies a stored original to $destination, only when the copy still matches the register's SHA-256. */
+    /**
+     * Copies a stored original to $destination when it still matches the register's
+     * SHA-256, and returns false when it is missing or damaged. A failure to write
+     * $destination throws, because the original itself is fine.
+     */
     public static function copyVerified(string $ref, string $sha256, string $destination): bool
     {
-        $path = self::path($ref, false);
-        if (!is_file($path) || is_link($path) || !@copy($path, $destination)) {
+        $bytes = self::read($ref, $sha256);
+        if ($bytes === null) {
             return false;
         }
-        if (hash_equals($sha256, (string) hash_file('sha256', $destination))) {
-            return true;
+        if (@file_put_contents($destination, $bytes) !== strlen($bytes)) {
+            @unlink($destination);
+            throw new RuntimeException('A retained original could not be staged at ' . $destination);
         }
-        @unlink($destination);
 
-        return false;
+        return true;
     }
 
     /** Removes a file written for a receipt that was never issued, so no unregistered PDF stays in the archive. */

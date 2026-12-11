@@ -34,7 +34,7 @@ Only when Docker itself is unavailable on the host is a wrong host PHP a block: 
 
 ## What it guards
 
-`scripts/lint/lint.js` runs every check in parallel and prints only the failures: the Composer lock pair, the PHP unit regression tests, Biome lint and format, the TypeScript typecheck, the tooling script tests (`tests/tooling/`), locale sync and the locale script tests, and the convention validators — icons, namespace and use-statement case, ORM base classes, native dialogs, date input, custom-field access, subdir-safe URLs, Cypress conventions and spec coverage, seed-data-only, pinned Actions, upgrade and schema guards, and the PR gates.
+`scripts/lint/lint.js` runs every check in parallel and prints only the failures: the Composer lock pair, the PHP unit regression tests, Biome lint and format, the TypeScript typecheck, the tooling script tests (`tests/tooling/`), locale sync, the locale script tests and the locale terms check, and the convention validators — icons, namespace and use-statement case, ORM base classes, native dialogs, date input, custom-field access, subdir-safe URLs, Cypress conventions and spec coverage, seed-data-only, pinned Actions, upgrade and schema guards, and the PR gates.
 
 ## The coupling map
 
@@ -45,6 +45,7 @@ Most lint failures are couplings: an edit in one place is only half a change. Th
 - **Edit `composer.json` (`src/` or `tests/php`)** → regenerate the matching `composer.lock` (`composer update --lock --no-install --working-dir=<dir>`) and stage both files together; the lock-pair check compares them.
 - **Change a route, a page, or any behavior** → the spec-coverage check wants a Cypress spec that exercises it (see `cypress-testing.md`). Remove or rename an element id and the PR gates check fails while a `playwright/` capture still selects it; update the capture in the same PR.
 - **Change `orm/schema.xml` or `src/mysql/install/Install.sql`** → the schema and upgrade guards want the registered upgrade script in the same change (see `db-schema-migration.md`).
+- **Add or reword a translatable string under `src/` or `webpack/`** → run `npm run locale:build` and commit `locale/messages.po` (and the `locale/terms/missing/` queue it rewrites) in the same PR. The locale terms check compares the branch's new `gettext()` / `t()` literals against the catalog the branch carries; a string that lands without its catalog entry fails the gate instead of queuing for a separate terms PR. The master extraction remains the backstop for database, static-data and plugin-help terms.
 
 ## When it fails
 

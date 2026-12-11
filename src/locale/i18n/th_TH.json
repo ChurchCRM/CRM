@@ -3190,7 +3190,6 @@
   "Loading release information...": "กำลังโหลดข้อมูลรุ่น...",
   "Locked": "ล็อก",
   "Major": "หลัก",
-  "Missing required fields: fullPath and sha1": "ขาดข้อมูลที่จำเป็น: fullPath และ sha1",
   "Must change password": "ต้องเปลี่ยนรหัสผ่าน",
   "No release notes available for this version.": "ไม่มีบันทึกรุ่นสำหรับเวอร์ชันนี้",
   "No upgrades are available for your current version.": "ไม่มีการอัปเกรดสำหรับเวอร์ชันปัจจุบันของคุณ",
@@ -3199,7 +3198,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "การกู้คืนล้มเหลวและฐานข้อมูลอาจอยู่ในสถานะไม่สมบูรณ์ ตรวจสอบบันทึกแอปพลิเคชันสำหรับรายละเอียด จากนั้นกู้คืนข้อมูลสำรองที่ดีก่อนใช้งานระบบ",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "การกู้คืนล้มเหลว: ไฟล์สำรองดูเหมือนไม่สมบูรณ์หรือไม่ใช่ข้อมูลสำรอง SQL ที่ถูกต้อง ฐานข้อมูลอยู่ในสถานะไม่สมบูรณ์ — กู้คืนข้อมูลสำรองที่ดีก่อนใช้งานระบบ",
   "Running Pre-release": "กำลังใช้งานเวอร์ชันก่อนเผยแพร่",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "รุ่นเสถียรล่าสุดคือ {{version}} คุณสามารถติดตั้งใหม่ได้ด้านล่าง",
   "This account is locked because of too many failed login attempts.": "บัญชีนี้ถูกล็อกเนื่องจากพยายามเข้าสู่ระบบผิดพลาดมากเกินไป",
   "This user must set a new password the next time they sign in.": "ผู้ใช้นี้ต้องตั้งรหัสผ่านใหม่ในครั้งถัดไปที่เข้าสู่ระบบ",
@@ -7412,8 +7410,6 @@
   "Database below the minimum": "ฐานข้อมูลต่ำกว่าขั้นต่ำ",
   "Database version": "เวอร์ชันฐานข้อมูล",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "ฐานข้อมูลของคุณ (%1$s %2$s) เก่ากว่าที่ ChurchCRM สามารถติดตั้งหรืออัปเกรดได้ โปรดย้ายไปยัง MySQL %3$s หรือใหม่กว่า หรือ MariaDB %4$s หรือใหม่กว่าเสียก่อน ChurchCRM ไม่ได้เปลี่ยนแปลงฐานข้อมูล",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d รายการที่การนำเข้านี้เพิ่มเข้ามาไม่อยู่ใน ChurchCRM อีกต่อไป ถูกลบหรือรวมเข้าด้วยกันหลังการนำเข้า",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: มีใน ChurchCRM มากกว่า %2$d รายการจากที่การนำเข้านี้รายงานว่าได้เพิ่ม",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s ที่การนำเข้านี้เพิ่ม, %3$s ใน ChurchCRM ตอนนี้ ของถวายถูกแก้ไขหรือลบหลังการนำเข้า",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "การจับคู่ที่คลุมเครือใน ChurchCRM แถวนี้จะถูกข้าม",
   "Check Import": "ตรวจสอบการนำเข้า",
@@ -7663,5 +7659,55 @@
   "These people appear in both families": "บุคคลเหล่านี้ปรากฏในทั้งสองครอบครัว",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "พวกเขายังคงเป็นสองบันทึกแยกกันในครอบครัวที่เก็บไว้ หลังจากการรวมนี้ ให้รวมแต่ละคู่ด้วย รวมบุคคลซ้ำ",
   "Use the duplicate family's photo": "ใช้รูปภาพของครอบครัวซ้ำ",
-  "Values taken from the duplicate family: %s": "ค่าที่นำมาจากครอบครัวซ้ำ: %s"
+  "Values taken from the duplicate family: %s": "ค่าที่นำมาจากครอบครัวซ้ำ: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "other": "%1$s: %2$d ที่เพิ่มโดยการนำเข้านี้ไม่อยู่ใน ChurchCRM อีกต่อไป ถูกลบหรือรวมหลังจากนำเข้า"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "other": "%1$s: มีมากกว่า %2$d ใน ChurchCRM มากกว่าที่การนำเข้านี้รายงานว่าเพิ่ม"
+  },
+  "%s (Inactive)": "%s (ไม่ใช้งาน)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "เลือกการชำระเงินที่ป้อนสำหรับของถวายเหล่านี้ หรือยืนยันว่าไม่มีการชำระเงินของปีนี้อยู่บนใบเสร็จนี้",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "เลือกการชำระเงินที่ใบเสร็จนี้ครอบคลุม หรือยืนยันว่าไม่มีรายการใดอยู่บนใบเสร็จ",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ยืนยันแล้วว่าไม่มีการชำระเงินใน ChurchCRM อยู่บนใบเสร็จนี้",
+  "Gift year: %d": "ปีของถวาย: %d",
+  "Its gifts are not recorded in ChurchCRM.": "ของถวายของมันไม่ได้บันทึกใน ChurchCRM",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "ของถวายของมันไม่อยู่ใน ChurchCRM เมื่อนำเข้า จับคู่กับชำระเงินของพวกมันเมื่อป้อนแล้ว",
+  "Match Gifts": "จับคู่ของถวาย",
+  "Matched to %d payment in ChurchCRM.": {
+    "other": "จับคู่กับการชำระเงิน %d รายการใน ChurchCRM"
+  },
+  "None of these payments are on this receipt.": "ไม่มีการชำระเงินเหล่านี้อยู่บนใบเสร็จนี้",
+  "Original downloaded.": "ดาวน์โหลดต้นฉบับแล้ว",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "กู้คืนต้นฉบับ: %1$d; สมบูรณ์อยู่แล้ว: %2$d; ถูกปฏิเสธ: %3$d; ไม่อยู่ในไฟล์: %4$d",
+  "Receipt No. %s cancelled.": "ใบเสร็จเลขที่ %s ถูกยกเลิก",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "ใบเสร็จเลขที่ %s ครอบคลุมของถวายที่ไม่อยู่ใน ChurchCRM เมื่อนำเข้า จับคู่กับชำระเงินของพวกมันบนใบเสร็จนั้นก่อนออกใบเสร็จอื่นสำหรับปีนี้",
+  "Receipt No. %s imported with its original PDF.": "ใบเสร็จเลขที่ %s นำเข้าพร้อม PDF ต้นฉบับ",
+  "Receipt No. %s imported without its original PDF.": "ใบเสร็จเลขที่ %s นำเข้าโดยไม่มี PDF ต้นฉบับ",
+  "Receipt No. %s reserved.": "ใบเสร็จเลขที่ %s ถูกจองไว้",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "หมายเลขทดแทน %1$s ถูกจองไว้สำหรับใบเสร็จเลขที่ %2$s",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "ของถวายบนใบเสร็จนี้ถูกจับคู่แล้ว สามารถออกใบเสร็จสำหรับครอบครัวนี้และปีนี้ได้อีกครั้ง",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "หมายเลขใบเสร็จของครอบครัวนี้อยู่ในทะเบียนแล้ว เปิดทะเบียนใบเสร็จและตรวจสอบใบเสร็จที่มีหมายเลขเดียวกัน",
+  "The retained original was missing or damaged when it was requested.": "ต้นฉบับที่เก็บไว้หายไปหรือเสียหายเมื่อถูกร้องขอ",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "ขีดจำกัดการอัปโหลดของเซิร์ฟเวอร์ต้องมีขนาดอย่างน้อยเท่ากับไฟล์นี้ การส่งออกของถวายหนึ่งปีมีขนาดเล็กกว่า",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "การส่งออกนี้ใหญ่กว่าขีดจำกัดการอัปโหลดของเซิร์ฟเวอร์ %s เพิ่มขีดจำกัด หรือส่งออกและกู้คืนของถวายทีละหนึ่งปี",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "ใบเสร็จนี้ครอบคลุมของถวายที่ไม่อยู่ใน ChurchCRM เมื่อนำเข้า ไม่สามารถออกใบเสร็จอื่นสำหรับครอบครัวนี้และปีนี้ได้จนกว่าคุณจะจับคู่พวกมัน",
+  "This receipt has no gifts left to match.": "ใบเสร็จนี้ไม่มีของถวายเหลือให้จับคู่",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "เซิร์ฟเวอร์นี้รับการอัปโหลดได้สูงสุด %s สำหรับทะเบียนที่ใหญ่กว่า ให้กรองตามปีและส่งออกและกู้คืนของถวายทีละหนึ่งปี",
+  "Year reconciled.": "ปรับยอดปีแล้ว",
+  "The downloaded release does not match its published checksum. Please try again.": "รุ่นที่ดาวน์โหลดไม่ตรงกับเช็กซัมที่เผยแพร่ โปรดลองอีกครั้ง",
+  "This field has no group. Select one to use it.": "ฟิลด์นี้ไม่มีกลุ่ม เลือกกลุ่มหนึ่งเพื่อใช้งาน",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "รุ่นนี้ไม่มีเช็กซัมที่เผยแพร่ จึงไม่สามารถตรวจสอบได้ ดาวน์โหลดจาก GitHub และอัปเกรดด้วยตนเอง",
+  "This release is older than the installed version. Downgrades are not supported.": "รุ่นนี้เก่ากว่าเวอร์ชันที่ติดตั้ง ไม่รองรับการดาวน์เกรด",
+  "%d original": {
+    "other": "%d ต้นฉบับ"
+  },
+  "%d receipt": {
+    "other": "%d ใบเสร็จ"
+  },
+  "Deleted Deposits": "การฝากที่ถูกลบ",
+  "No deleted deposits with payments were found.": "ไม่พบการฝากที่ถูกลบซึ่งมีการชำระเงิน",
+  "Payments removed when their deposit was deleted": "การชำระเงินที่ถูกลบออกเมื่อการฝากที่เกี่ยวข้องถูกลบ",
+  "Register exported: %1$s, %2$s.": "ส่งออกทะเบียน: %1$s, %2$s",
+  "Register for %1$d exported: %2$s, %3$s.": "ส่งออกทะเบียนสำหรับ %1$d: %2$s, %3$s"
 }

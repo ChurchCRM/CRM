@@ -3190,7 +3190,6 @@
   "Loading release information...": "リリース情報を読み込み中...",
   "Locked": "ロック済み",
   "Major": "メジャー",
-  "Missing required fields: fullPath and sha1": "必須フィールドがありません：fullPath と sha1",
   "Must change password": "パスワードの変更が必要です",
   "No release notes available for this version.": "このバージョンのリリースノートはありません。",
   "No upgrades are available for your current version.": "現在のバージョンに利用可能なアップグレードはありません。",
@@ -3199,7 +3198,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "復元に失敗し、データベースが不完全な状態になっている可能性があります。詳細はアプリケーションログを確認し、システムを使用する前に正常なバックアップを復元してください。",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "復元に失敗しました：バックアップファイルが不完全であるか、有効なSQLバックアップではないようです。データベースは現在不完全な状態です — システムを使用する前に正常なバックアップを復元してください。",
   "Running Pre-release": "プレリリース版を実行中",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "最新の安定版リリースは {{version}} です。以下から再インストールできます。",
   "This account is locked because of too many failed login attempts.": "ログイン失敗が多すぎるため、このアカウントはロックされています。",
   "This user must set a new password the next time they sign in.": "このユーザーは次回サインイン時に新しいパスワードを設定する必要があります。",
@@ -7412,8 +7410,6 @@
   "Database below the minimum": "データベースが最小要件未満です",
   "Database version": "データベースのバージョン",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "お使いのデータベース (%1$s %2$s) は、ChurchCRM がインストールまたはアップグレードできるバージョンより古いです。まず MySQL %3$s 以降、または MariaDB %4$s 以降に移行してください。ChurchCRM はデータベースを変更していません。",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: このインポートで追加された %2$d 件は、もう ChurchCRM にありません。インポート後に削除または統合されました。",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM には、このインポートが追加したと報告した数より %2$d 件多くあります。",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: このインポートで追加された %2$s、現在の ChurchCRM では %3$s。献金はインポート後に編集または削除されました。",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM でのあいまいな一致。行はスキップされます。",
   "Check Import": "インポートを確認",
@@ -7663,5 +7659,55 @@
   "These people appear in both families": "これらの人は両方の家族に表示されます",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "保持される家族に2つの別々のレコードとして残ります。この統合の後、各ペアを「重複した人を統合」で結合してください。",
   "Use the duplicate family's photo": "重複した家族の写真を使用",
-  "Values taken from the duplicate family: %s": "重複した家族から取得した値: %s"
+  "Values taken from the duplicate family: %s": "重複した家族から取得した値: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "other": "%1$s: このインポートで追加された %2$d は、もう ChurchCRM にありません。インポート後に削除または統合されました。"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "other": "%1$s: ChurchCRM には、このインポートが追加したと報告したより %2$d 多くあります。"
+  },
+  "%s (Inactive)": "%s（無効）",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "これらの献金に対して入力された支払いを選択するか、今年の支払いのいずれもこの領収書にないことを確認してください。",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "この領収書が対象とした支払いを選択するか、そのいずれも載っていないことを確認してください。",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRM の支払いのいずれもこの領収書にないことが確認されました。",
+  "Gift year: %d": "献金の年: %d",
+  "Its gifts are not recorded in ChurchCRM.": "その献金は ChurchCRM に記録されていません。",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "その献金はインポート時に ChurchCRM にありませんでした。入力されたら、その支払いと一致させてください。",
+  "Match Gifts": "献金を一致させる",
+  "Matched to %d payment in ChurchCRM.": {
+    "other": "ChurchCRM の %d 件の支払いと一致しました。"
+  },
+  "None of these payments are on this receipt.": "これらの支払いのいずれもこの領収書にありません。",
+  "Original downloaded.": "原本をダウンロードしました。",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "原本を復元: %1$d; すでに無事: %2$d; 却下: %3$d; ファイルにない: %4$d。",
+  "Receipt No. %s cancelled.": "領収書番号 %s を取り消しました。",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "領収書番号 %s は、インポート時に ChurchCRM になかった献金を対象としています。今年の別の領収書を発行する前に、その領収書で支払いと一致させてください。",
+  "Receipt No. %s imported with its original PDF.": "領収書番号 %s は元の PDF とともにインポートされました。",
+  "Receipt No. %s imported without its original PDF.": "領収書番号 %s は元の PDF なしでインポートされました。",
+  "Receipt No. %s reserved.": "領収書番号 %s を予約しました。",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "代替番号 %1$s を領収書番号 %2$s のために予約しました。",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "この領収書の献金は一致しました。この家族と年について再び領収書を発行できます。",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "この家族の領収書番号はすでに登録簿にあります。領収書登録簿を開き、同じ番号の領収書を確認してください。",
+  "The retained original was missing or damaged when it was requested.": "保管されていた原本は、要求されたときに欠落または破損していました。",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "サーバーのアップロード制限は、少なくともこのファイルのサイズ以上でなければなりません。1年分の献金のエクスポートはより小さくなります。",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "このエクスポートはサーバーのアップロード制限 %s より大きいです。制限を引き上げるか、1年分の献金ずつエクスポートと復元を行ってください。",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "この領収書は、インポート時に ChurchCRM になかった献金を対象としています。一致させるまで、この家族と年について別の領収書は発行できません。",
+  "This receipt has no gifts left to match.": "この領収書には一致させる献金が残っていません。",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "このサーバーは %s までのアップロードを受け付けます。より大きな登録簿の場合は、年で絞り込み、1年分の献金ずつエクスポートと復元を行ってください。",
+  "Year reconciled.": "年の照合が完了しました。",
+  "The downloaded release does not match its published checksum. Please try again.": "ダウンロードしたリリースが、公開されているチェックサムと一致しません。もう一度お試しください。",
+  "This field has no group. Select one to use it.": "このフィールドにはグループがありません。使用するにはグループを選択してください。",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "このリリースには公開されているチェックサムがないため、検証できません。GitHubからダウンロードして手動でアップグレードしてください。",
+  "This release is older than the installed version. Downgrades are not supported.": "このリリースはインストールされているバージョンより古いものです。ダウングレードはサポートされていません。",
+  "%d original": {
+    "other": "原本 %d 件"
+  },
+  "%d receipt": {
+    "other": "領収書 %d 件"
+  },
+  "Deleted Deposits": "削除された入金",
+  "No deleted deposits with payments were found.": "支払いのある削除された入金は見つかりませんでした。",
+  "Payments removed when their deposit was deleted": "入金が削除されたときに削除された支払い",
+  "Register exported: %1$s, %2$s.": "登録簿をエクスポート: %1$s、%2$s。",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。"
 }

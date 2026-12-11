@@ -3201,7 +3201,6 @@
   "Loading release information...": "Kiadási információk betöltése...",
   "Locked": "Zárolva",
   "Major": "Fő",
-  "Missing required fields: fullPath and sha1": "Hiányzó kötelező mezők: fullPath és sha1",
   "Must change password": "Jelszócsere szükséges",
   "No release notes available for this version.": "Ehhez a verzióhoz nem érhetők el kiadási megjegyzések.",
   "No upgrades are available for your current version.": "Az aktuális verzióhoz nem áll rendelkezésre frissítés.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "A visszaállítás sikertelen, és az adatbázis hiányos állapotban lehet. Ellenőrizze az alkalmazás naplóját a részletekért, majd állítson vissza egy ismert jó biztonsági másolatot a rendszer használata előtt.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "A visszaállítás sikertelen: a biztonsági mentési fájl hiányosnak tűnik, vagy nem érvényes SQL biztonsági mentés. Az adatbázis jelenleg hiányos állapotban van — állítson vissza egy ismert jó biztonsági másolatot a rendszer használata előtt.",
   "Running Pre-release": "Előzetes kiadás fut",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "A legújabb stabil kiadás a {{version}}. Alább újratelepítheti.",
   "This account is locked because of too many failed login attempts.": "Ez a fiók zárolva van, mert túl sok sikertelen bejelentkezési kísérlet történt.",
   "This user must set a new password the next time they sign in.": "Ennek a felhasználónak új jelszót kell beállítania a következő bejelentkezéskor.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Az adatbázis a minimum alatt van",
   "Database version": "Adatbázis-verzió",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Az Ön adatbázisa (%1$s %2$s) régebbi, mint amit a ChurchCRM telepíteni vagy frissíteni tud. Először állítsa át MySQL %3$s vagy újabb, illetve MariaDB %4$s vagy újabb verzióra. A ChurchCRM változatlanul hagyta az adatbázist.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d, amelyet ez az importálás adott hozzá, már nincs a ChurchCRM-ben. Az importálás után eltávolították vagy egyesítették őket.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: %2$d-val több van a ChurchCRM-ben, mint amennyit ez az importálás hozzáadottként jelentett.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s, amelyet ez az importálás adott hozzá, %3$s most a ChurchCRM-ben. Az adományokat az importálás után szerkesztették vagy eltávolították.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Kétértelmű egyezés a ChurchCRM-ben. A sor kimarad.",
   "Check Import": "Importálás ellenőrzése",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Ezek a személyek mindkét családban szerepelnek",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Két külön rekordként maradnak a megtartott családban. Az egyesítés után kombináljon minden párt a Duplikált személyek egyesítése funkcióval.",
   "Use the duplicate family's photo": "Használja a duplikált család fényképét",
-  "Values taken from the duplicate family: %s": "A duplikált családból vett értékek: %s"
+  "Values taken from the duplicate family: %s": "A duplikált családból vett értékek: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: az import által hozzáadott %2$d már nincs a ChurchCRM-ben. Az import után törölték vagy összevonták.",
+    "other": "%1$s: az import által hozzáadott %2$d már nincs a ChurchCRM-ben. Az import után törölték vagy összevonták őket."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: %2$d-val több van a ChurchCRM-ben, mint amennyit ez az import hozzáadottként jelentett.",
+    "other": "%1$s: %2$d-val több van a ChurchCRM-ben, mint amennyit ez az import hozzáadottként jelentett."
+  },
+  "%s (Inactive)": "%s (Inaktív)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Válassza ki az ezekhez az adományokhoz rögzített befizetéseket, vagy erősítse meg, hogy az idei befizetések egyike sem szerepel ezen a nyugtán.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Válassza ki a befizetéseket, amelyeket ez a nyugta fedezett, vagy erősítse meg, hogy egyik sem szerepel rajta.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Megerősítve, hogy a ChurchCRM egyetlen befizetése sem szerepel ezen a nyugtán.",
+  "Gift year: %d": "Adomány éve: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Adományai nincsenek rögzítve a ChurchCRM-ben.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Adományai az importáláskor nem voltak a ChurchCRM-ben. Párosítsa őket befizetéseikkel, amint rögzítik azokat.",
+  "Match Gifts": "Adományok párosítása",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "%d befizetéssel párosítva a ChurchCRM-ben.",
+    "other": "%d befizetéssel párosítva a ChurchCRM-ben."
+  },
+  "None of these payments are on this receipt.": "Ezek közül a befizetések közül egyik sem szerepel ezen a nyugtán.",
+  "Original downloaded.": "Eredeti letöltve.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Eredetik visszaállítva: %1$d; már sértetlen: %2$d; elutasítva: %3$d; nincs a fájlban: %4$d.",
+  "Receipt No. %s cancelled.": "%s sz. nyugta törölve.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "A %s sz. nyugta olyan adományokat fedez, amelyek az importáláskor nem voltak a ChurchCRM-ben. Párosítsa őket befizetéseikkel azon a nyugtán, mielőtt újabb nyugtát állítana ki erre az évre.",
+  "Receipt No. %s imported with its original PDF.": "A %s sz. nyugta az eredeti PDF-jével importálva.",
+  "Receipt No. %s imported without its original PDF.": "A %s sz. nyugta az eredeti PDF-je nélkül importálva.",
+  "Receipt No. %s reserved.": "A %s sz. nyugta lefoglalva.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "A %1$s sz. pótlás lefoglalva a %2$s sz. nyugtához.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Ezen a nyugtán az adományok párosítva vannak. Ismét kiállíthatók nyugták ehhez a családhoz és évhez.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Ennek a családnak a nyugtas záma már szerepel a nyilvántartásban. Nyissa meg a nyugta-nyilvántartást, és ellenőrizze az azonos számú nyugtákat.",
+  "The retained original was missing or damaged when it was requested.": "A megőrzött eredeti hiányzott vagy sérült volt, amikor kérték.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "A szerver feltöltési korlátjának legalább akkorának kell lennie, mint ez a fájl. Egy adományév exportja kisebb.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Ez az export nagyobb, mint a szerver %s feltöltési korlátja. Emelje meg a korlátot, vagy exportáljon és állítson vissza egyszerre egy adományévet.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Ez a nyugta olyan adományokat fedez, amelyek az importáláskor nem voltak a ChurchCRM-ben. Nem állítható ki másik nyugta ehhez a családhoz és évhez, amíg nem párosítja őket.",
+  "This receipt has no gifts left to match.": "Ezen a nyugtán nem maradt párosítandó adomány.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Ez a szerver legfeljebb %s méretű feltöltéseket fogad. Nagyobb nyilvántartás esetén szűrje év szerint, és exportáljon és állítson vissza egyszerre egy adományévet.",
+  "Year reconciled.": "Év egyeztetve.",
+  "The downloaded release does not match its published checksum. Please try again.": "A letöltött kiadás nem egyezik a közzétett ellenőrzőösszegével. Próbálja újra.",
+  "This field has no group. Select one to use it.": "Ennek a mezőnek nincs csoportja. Válasszon egyet a használatához.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Ennek a kiadásnak nincs közzétett ellenőrzőösszege, ezért nem ellenőrizhető. Töltse le a GitHubról, és frissítsen kézzel.",
+  "This release is older than the installed version. Downgrades are not supported.": "Ez a kiadás régebbi, mint a telepített verzió. A régebbi verzióra való visszatérés nem támogatott.",
+  "%d original": {
+    "one": "%d eredeti",
+    "other": "%d eredeti"
+  },
+  "%d receipt": {
+    "one": "%d nyugta",
+    "other": "%d nyugta"
+  },
+  "Deleted Deposits": "Törölt befizetések",
+  "No deleted deposits with payments were found.": "Nem találhatók törölt befizetések fizetésekkel.",
+  "Payments removed when their deposit was deleted": "A befizetésük törlésekor eltávolított fizetések",
+  "Register exported: %1$s, %2$s.": "Nyilvántartás exportálva: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "A %1$d nyilvántartása exportálva: %2$s, %3$s."
 }

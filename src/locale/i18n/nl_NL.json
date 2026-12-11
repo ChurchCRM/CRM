@@ -3201,7 +3201,6 @@
   "Loading release information...": "Release-informatie laden...",
   "Locked": "Vergrendeld",
   "Major": "Hoofdversie",
-  "Missing required fields: fullPath and sha1": "Vereiste velden ontbreken: fullPath en sha1",
   "Must change password": "Wachtwoord moet worden gewijzigd",
   "No release notes available for this version.": "Geen release-notities beschikbaar voor deze versie.",
   "No upgrades are available for your current version.": "Er zijn geen upgrades beschikbaar voor uw huidige versie.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Herstel mislukt en de database bevindt zich mogelijk in een onvolledige toestand. Controleer het toepassingslogboek voor details en herstel vervolgens een bekende goede back-up voordat u het systeem gebruikt.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Herstel mislukt: het back-upbestand lijkt onvolledig te zijn of is geen geldige SQL-back-up. De database bevindt zich nu in een onvolledige toestand — herstel een bekende goede back-up voordat u het systeem gebruikt.",
   "Running Pre-release": "Voorlopige versie wordt uitgevoerd",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "De nieuwste stabiele versie is {{version}}. U kunt deze hieronder opnieuw installeren.",
   "This account is locked because of too many failed login attempts.": "Dit account is vergrendeld vanwege te veel mislukte aanmeldpogingen.",
   "This user must set a new password the next time they sign in.": "Deze gebruiker moet een nieuw wachtwoord instellen bij de volgende aanmelding.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Database onder het minimum",
   "Database version": "Databaseversie",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Uw database (%1$s %2$s) is ouder dan wat ChurchCRM kan installeren of upgraden. Verplaats deze eerst naar MySQL %3$s of nieuwer, of MariaDB %4$s of nieuwer. ChurchCRM heeft de database ongewijzigd gelaten.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d die door deze import zijn toegevoegd, staan niet meer in ChurchCRM. Ze zijn na de import verwijderd of samengevoegd.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: er staan er %2$d meer in ChurchCRM dan deze import aangaf te hebben toegevoegd.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s toegevoegd door deze import, %3$s nu in ChurchCRM. Giften zijn na de import bewerkt of verwijderd.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Onduidelijke overeenkomst in ChurchCRM. De rij wordt overgeslagen.",
   "Check Import": "Import controleren",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Deze personen komen in beide gezinnen voor",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Ze blijven twee afzonderlijke records in het behouden gezin. Combineer na deze samenvoeging elk paar met Dubbele personen samenvoegen.",
   "Use the duplicate family's photo": "Gebruik de foto van het dubbele gezin",
-  "Values taken from the duplicate family: %s": "Waarden overgenomen van het dubbele gezin: %s"
+  "Values taken from the duplicate family: %s": "Waarden overgenomen van het dubbele gezin: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d toegevoegd door deze import staat niet meer in ChurchCRM. Het is na de import verwijderd of samengevoegd.",
+    "other": "%1$s: %2$d toegevoegd door deze import staan niet meer in ChurchCRM. Ze zijn na de import verwijderd of samengevoegd."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: er staan er %2$d meer in ChurchCRM dan deze import aangaf te hebben toegevoegd.",
+    "other": "%1$s: er staan er %2$d meer in ChurchCRM dan deze import aangaf te hebben toegevoegd."
+  },
+  "%s (Inactive)": "%s (Inactief)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Kies de betalingen die voor deze giften zijn ingevoerd, of bevestig dat geen van de betalingen van dit jaar op dit bewijs staat.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Kies de betalingen die dit bewijs dekte, of bevestig dat geen daarvan erop staat.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Bevestigd dat er geen betaling in ChurchCRM op dit bewijs staat.",
+  "Gift year: %d": "Giftjaar: %d",
+  "Its gifts are not recorded in ChurchCRM.": "De giften ervan zijn niet vastgelegd in ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "De giften ervan stonden niet in ChurchCRM toen het werd geïmporteerd. Koppel ze aan hun betalingen zodra die zijn ingevoerd.",
+  "Match Gifts": "Giften koppelen",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Gekoppeld aan %d betaling in ChurchCRM.",
+    "other": "Gekoppeld aan %d betalingen in ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Geen van deze betalingen staat op dit bewijs.",
+  "Original downloaded.": "Origineel gedownload.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originelen hersteld: %1$d; al intact: %2$d; geweigerd: %3$d; niet in het bestand: %4$d.",
+  "Receipt No. %s cancelled.": "Bewijs nr. %s geannuleerd.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Bewijs nr. %s dekt giften die niet in ChurchCRM stonden toen het werd geïmporteerd. Koppel ze aan hun betalingen op dat bewijs voordat u een ander bewijs voor dit jaar uitgeeft.",
+  "Receipt No. %s imported with its original PDF.": "Bewijs nr. %s geïmporteerd met de originele PDF.",
+  "Receipt No. %s imported without its original PDF.": "Bewijs nr. %s geïmporteerd zonder de originele PDF.",
+  "Receipt No. %s reserved.": "Bewijs nr. %s gereserveerd.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Vervanging nr. %1$s gereserveerd voor bewijs nr. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "De giften op dit bewijs zijn gekoppeld. Er kunnen weer bewijzen worden uitgegeven voor dit gezin en dit jaar.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Het bewijsnummer van dit gezin staat al in het register. Open het bewijsregister en controleer de bewijzen met hetzelfde nummer.",
+  "The retained original was missing or damaged when it was requested.": "Het bewaarde origineel ontbrak of was beschadigd toen het werd opgevraagd.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "De uploadlimiet van de server moet minstens de grootte van dit bestand zijn. Een export van één giftjaar is kleiner.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Deze export is groter dan de uploadlimiet van de server van %s. Verhoog de limiet, of exporteer en herstel één giftjaar per keer.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Dit bewijs dekt giften die niet in ChurchCRM stonden toen het werd geïmporteerd. Er kan geen ander bewijs voor dit gezin en dit jaar worden uitgegeven totdat u ze koppelt.",
+  "This receipt has no gifts left to match.": "Dit bewijs heeft geen giften meer om te koppelen.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Deze server accepteert uploads tot %s. Filter een groter register op jaar en exporteer en herstel één giftjaar per keer.",
+  "Year reconciled.": "Jaar afgestemd.",
+  "The downloaded release does not match its published checksum. Please try again.": "De gedownloade release komt niet overeen met de gepubliceerde controlesom. Probeer het opnieuw.",
+  "This field has no group. Select one to use it.": "Dit veld heeft geen groep. Selecteer er een om het te gebruiken.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Deze release heeft geen gepubliceerde controlesom en kan daarom niet worden geverifieerd. Download deze van GitHub en upgrade handmatig.",
+  "This release is older than the installed version. Downgrades are not supported.": "Deze release is ouder dan de geïnstalleerde versie. Downgrades worden niet ondersteund.",
+  "%d original": {
+    "one": "%d origineel",
+    "other": "%d originelen"
+  },
+  "%d receipt": {
+    "one": "%d bewijs",
+    "other": "%d bewijzen"
+  },
+  "Deleted Deposits": "Verwijderde stortingen",
+  "No deleted deposits with payments were found.": "Er zijn geen verwijderde stortingen met betalingen gevonden.",
+  "Payments removed when their deposit was deleted": "Betalingen die zijn verwijderd toen hun storting werd verwijderd",
+  "Register exported: %1$s, %2$s.": "Register geëxporteerd: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register voor %1$d geëxporteerd: %2$s, %3$s."
 }

@@ -53,7 +53,9 @@ class BirthdayEmailService
         $skippedCount = 0;
         $excludedCount = 0;
 
+        // Same recipient rule as the member mailing list and cart email: no Needs Review people, no Inactive classifications.
         $people = PersonQuery::create()
+            ->filterByActive()
             ->filterByBirthMonth((int) $today->format('n'))
             ->filterByBirthDay((int) $today->format('j'))
             ->find();

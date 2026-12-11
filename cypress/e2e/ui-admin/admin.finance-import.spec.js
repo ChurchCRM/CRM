@@ -323,6 +323,55 @@ describe("Admin finance CSV import", () => {
         });
     });
 
+    it("refuses a malformed fund choice or name and keeps the fund step editable", () => {
+        cy.visit(path);
+        upload([
+            "Family Name,Date,Amount,Fund",
+            "Hart,2022-08-08,17,General Fund",
+        ].join("\n"));
+        submit();
+        submit();
+        cy.get("#finance-fund-0").should("exist");
+
+        // A choice sent as a list instead of one value.
+        cy.get('input[name="csrf_token"]').invoke("val").then((csrf) => {
+            cy.get('input[name="revision"]').invoke("val").then((revision) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: csrf, revision, action: "next", "fund[0][]": "1", "fundName[0]": "General Fund" },
+                }).its("status").should("eq", 303);
+            });
+        });
+
+        cy.visit(path);
+        cy.get('[role="alert"]').should("contain.text", "Choose an existing fund or create one for each source value");
+        cy.get("#finance-fund-0").should("exist");
+
+        // A new fund name sent as a list instead of one value.
+        cy.get('input[name="csrf_token"]').invoke("val").then((csrf) => {
+            cy.get('input[name="revision"]').invoke("val").then((revision) => {
+                cy.request({
+                    method: "POST",
+                    url: path,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: csrf, revision, action: "next", "fund[0]": "1", "fundName[0][]": "General Fund" },
+                }).its("status").should("eq", 303);
+            });
+        });
+
+        cy.visit(path);
+        cy.get('[role="alert"]').should("contain.text", "Enter a name of 1 to 30 characters");
+
+        // The step still renders, so the import can be completed.
+        cy.get("#finance-fund-0").select("1");
+        submit();
+        submit("cancel");
+    });
+
     it("keeps an explicit skip when the overlapping envelope changes", () => {
         cy.setFamilyEnvelope(2, 9601);
         cy.setupAdminSession();
