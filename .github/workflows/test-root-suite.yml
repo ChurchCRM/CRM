@@ -52,6 +52,27 @@ jobs:
         docker load < "temp/docker-image-${PHP_VERSION}.tar.gz"
         docker tag "churchcrm/crm:php${PHP_VERSION}-test" churchcrm/crm:php8-debian
 
+    - name: Pull Docker images (with retry)
+      run: |
+        # The app image is loaded from the build artifact above; only the
+        # database and mail images come from a registry. Pull them here,
+        # with retries, so a transient Docker Hub failure (registry 500s,
+        # auth token timeouts) retries instead of killing the job when
+        # compose up tries the same pull once and gives up.
+        for image in mariadb:10.11 axllent/mailpit:v1; do
+          for attempt in 1 2 3; do
+            if docker pull "$image"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to pull $image after 3 attempts" >&2
+              exit 1
+            fi
+            echo "Pull of $image failed (attempt $attempt of 3); retrying in $((attempt * 20))s"
+            sleep $((attempt * 20))
+          done
+        done
+
     - name: Start Docker (root path)
       run: |
         node scripts/ci/docker-config.js docker/Config.root.php

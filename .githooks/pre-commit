@@ -43,9 +43,17 @@ while IFS= read -r name; do
     unset "$name"
 done < <(git rev-parse --local-env-vars)
 
+source "$(dirname "$0")/lint-runner.sh"
+if [ "${#LINT[@]}" -eq 0 ]; then
+    echo "→ pre-commit: this host has no npm and no dev container mounts this checkout, so the lint gate cannot run."
+    echo "  Enable it with: bash scripts/dev/setup-dev.sh --docker — or name lint as not run in the PR body."
+    echo "  Skipping the gate for this commit."
+    exit 0
+fi
+
 echo "→ pre-commit: running the CI lint suite (npm run lint)…"
 
-if ! npm run --silent lint; then
+if ! "${LINT[@]}"; then
     echo ""
     echo "✘ pre-commit: lint failed — CI would fail this commit the same way."
     echo "  Fix the errors above (or run \`npm run lint:fix\` for formatting) and commit again."

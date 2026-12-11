@@ -155,12 +155,19 @@ RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" &&
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
     rm composer-setup.php
 
-# Install NVM and Node.js 24 (aligned with CI and package.json engines)
+# Install NVM and Node.js 24 (aligned with CI and package.json engines).
+# NVM lives in /usr/local/nvm so any uid can run node. /root/.nvm stays as the
+# path scripts source, and node/npm/npx are on PATH for non-interactive exec.
 RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
     chmod a+x /opt/node-install.sh && \
-    /opt/node-install.sh && \
+    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
     rm /opt/node-install.sh && \
-    /bin/bash -c "source /root/.nvm/nvm.sh && nvm install 24 && npm install -g node-gyp"
+    ln -s /usr/local/nvm /root/.nvm && \
+    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
+      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
+
+# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
+ENV XDEBUG_MODE=off
 
 WORKDIR /var/www/html
 
@@ -185,11 +192,15 @@ RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" &&
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
     rm composer-setup.php
 
-# Install NVM and Node.js 24
+# Install NVM and Node.js 24. NVM lives in /usr/local/nvm so any uid can run
+# node. /root/.nvm stays as the path scripts source, and node/npm/npx are on
+# PATH for non-interactive exec.
 RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
     chmod a+x /opt/node-install.sh && \
-    /opt/node-install.sh && \
+    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
     rm /opt/node-install.sh && \
-    /bin/bash -c "source /root/.nvm/nvm.sh && nvm install 24 && npm install -g node-gyp"
+    ln -s /usr/local/nvm /root/.nvm && \
+    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
+      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
 
 WORKDIR /var/www/html

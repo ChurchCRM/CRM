@@ -58,6 +58,38 @@ test('change-filtered groups pass when skipped and listed, fail otherwise', () =
     assert.equal(check(needs, false, gated).ok, false);
 });
 
+test('draft PRs pass with the Cypress groups skipped, and only then', () => {
+    const needs = successful();
+    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) needs[name] = { result: 'skipped' };
+    assert.equal(check(needs, false, [], true).ok, true);
+    assert.match(check(needs, false, [], true).summary, /Cypress groups skipped: draft PR/);
+    // The same results without the draft flag fail: the excuse is the draft
+    // state, not the skip itself.
+    assert.equal(check(needs, false).ok, false);
+    assert.equal(check(needs, false, [], false).ok, false);
+    // A Cypress group that ran and failed still fails a draft.
+    needs['test-api-root'] = { result: 'failure' };
+    assert.equal(check(needs, false, [], true).ok, false);
+    // The non-Cypress groups stay required on drafts.
+    const noIntegration = successful();
+    noIntegration['php-integration-mariadb'] = { result: 'skipped' };
+    for (const name of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) noIntegration[name] = { result: 'skipped' };
+    assert.equal(check(noIntegration, false, [], true).ok, false);
+});
+
+test('draft PRs run every quick job except the Cypress groups', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    const jobIf = id => job(id).split('\n').find(line => line.trim().startsWith('if:')) ?? '';
+    for (const id of ['changes', 'build', 'php-integration-mariadb', 'semgrep', 'test-summary']) {
+        assert.doesNotMatch(jobIf(id), /pull_request\.draft/, id);
+    }
+    for (const id of ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system']) {
+        assert.match(jobIf(id), /!github\.event\.pull_request\.draft/, id);
+    }
+    assert.match(job('test-summary'), /DRAFT_PR: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/);
+});
+
 test('report links failures, distinguishes skipped jobs, and ranks completed steps', () => {
     const report = render([
         { name: 'API / root / shard 0', html_url: 'https://example.test/jobs/1', conclusion: 'failure', started_at: '2026-11-13T00:00:00Z', completed_at: '2026-11-13T00:04:05Z', steps: [

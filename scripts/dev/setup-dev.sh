@@ -11,14 +11,16 @@ case "${1:-}" in
     exit 0 ;;
   --docker)
     [ "$#" -eq 1 ] || { echo 'Use one setup mode.' >&2; exit 2; }
-    command -v node >/dev/null || { echo 'Install Node 24+ on the host to prepare the local Docker config.' >&2; exit 1; }
-    node -e 'if (Number(process.versions.node.split(".")[0]) < 24) process.exit(1)' || { echo 'Node 24+ is required.' >&2; exit 1; }
     docker info >/dev/null
     docker compose version
-    node scripts/ci/docker-config.js docker/Config.php
     docker compose -f docker/docker-compose.dev.yaml up -d --build
-    docker compose -f docker/docker-compose.dev.yaml exec -T webserver bash -c \
-      'source /root/.nvm/nvm.sh && cd /home/ChurchCRM && bash scripts/dev/setup-dev.sh'
+    # Run as the host user so node_modules, vendor and the build output stay
+    # owned by you. The image has node, npm and Composer on PATH; the host needs none.
+    # TMPDIR keeps CLI temp files out of /tmp: Apache's fallback log lives there,
+    # and a copy owned by this uid locks www-data out of it (fs.protected_regular).
+    docker compose -f docker/docker-compose.dev.yaml exec -T \
+      --user "$(id -u):$(id -g)" -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
+      'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && node scripts/ci/docker-config.js docker/Config.php && bash scripts/dev/setup-dev.sh'
     exit 0 ;;
   --integration) integration=true ;;
   '') ;;
