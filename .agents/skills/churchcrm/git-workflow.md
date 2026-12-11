@@ -31,6 +31,18 @@ intent: How agents commit and push on ChurchCRM.
 - Before committing new or edited UI copy, follow `i18n-localization.md`: compare each changed translation key with `locale/messages.po`, resolve accidental case/punctuation/wording variants, and document intentional new keys or rewordings in the PR body.
 - Do not run `locale:build` or commit `messages.po` on a feature branch. Any locale command rewrites the `POT-Creation-Date` line of `locale/messages.po`: when that is the only change, `git checkout -- locale/messages.po` and never commit it
 
+### Stacked pull requests
+
+Sequential multi-part work, where later parts build on earlier parts' code, ships as a stack, following GitHub's stacked pull request flow: https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests
+
+- Part 1 targets `master`. Every later part targets its parent part's branch, never `master`.
+- Keep the stack shallow: 2-3 parts max. Work that needs more parts is split into separate stories instead.
+- A stack is declared up front, never improvised mid-build. Factory work declares it at queue time in ChurchCRM/ai-tooling (`Stack: <name>, part N of M, base: <part N-1's branch>` on the part's issue and dispatch); the canonical spec is `agent-queue/specs/stacked-prs.md` in that repo.
+- Independent changes stay single PRs against `master`. Never stack unrelated work: stacking manufactures dependencies that do not exist.
+- Only the bottom PR absorbs `master` merges. Never merge `master` into an upper branch; it pollutes the slice diff.
+- Reviews go bottom-up. When a parent PR merges, GitHub retargets the next PR to `master` on its own, and linked issues still close on the merge to `master`.
+- If work turns out to need an unmerged PR's code and no stack was declared, stop and get the stack declared instead of opening a flat PR against that branch ad hoc.
+
 ## Local Docker stack
 
 One ChurchCRM stack runs at a time on a machine. The default is the main stack: Compose project `docker`, run from the main checkout.
