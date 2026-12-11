@@ -182,6 +182,9 @@ class Event extends BaseEvent
             ->filterByEventId($this->getId())
             ->select(Map\CalendarEventTableMap::COL_CALENDAR_ID)
             ->find()->toArray());
+        $place = $this->getPlace();
+        $array['PlaceName'] = $place === null ? '' : (string) $place->getLocationName();
+        $array['PlaceLabel'] = $this->getPlaceLabel();
 
         return $array;
     }
@@ -242,5 +245,41 @@ class Event extends BaseEvent
     public function getViewURI(): string
     {
         return SystemURLs::getRootPath() . '/event/view/' . $this->getID();
+    }
+
+    public function getPlace(): ?Location
+    {
+        return (int) $this->getLocationId() === 0 ? null : $this->getLocation();
+    }
+
+    /** Place name and room, for anyone who can see the event. */
+    public function getPlaceLabel(): string
+    {
+        $place = $this->getPlace();
+
+        return implode(' · ', array_filter([
+            $place === null ? '' : trim((string) $place->getLocationName()),
+            trim((string) $this->getRoom()),
+        ], static fn (string $part): bool => $part !== ''));
+    }
+
+    /** Location text for a calendar feed anyone may subscribe to: a hidden address hides the place. */
+    public function getFeedLocation(): string
+    {
+        $place = $this->getPlace();
+        if ($place !== null && !$place->getShowAddress()) {
+            return gettext('Contact the leader for more info');
+        }
+        $parts = [$this->getPlaceLabel()];
+        if ($place !== null) {
+            $parts[] = trim((string) $place->getLocationAddress());
+            $parts[] = trim(implode(' ', array_filter([
+                trim((string) $place->getLocationCity()),
+                trim((string) $place->getLocationState()),
+                trim((string) $place->getLocationZip()),
+            ])));
+        }
+
+        return implode(', ', array_filter($parts, static fn (string $part): bool => $part !== ''));
     }
 }

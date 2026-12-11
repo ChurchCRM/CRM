@@ -245,6 +245,27 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="LocationId" class="form-label fw-bold"><?= gettext('Location') ?></label>
+                                <select name="LocationId" id="LocationId" class="form-select">
+                                    <option value="0"><?= gettext('No location') ?></option>
+                                    <?php foreach ($places as $place): ?>
+                                        <option value="<?= (int) $place['Id'] ?>"><?= InputUtils::escapeHTML($place['Name']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="Room" class="form-label fw-bold"><?= gettext('Room') ?></label>
+                                <input type="text" name="Room" id="Room" class="form-control" maxlength="100"
+                                       placeholder="<?= InputUtils::escapeAttribute(gettext('e.g. Fellowship Hall')) ?>">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= gettext('Event Status') ?></label>
                         <div class="btn-group" role="group">

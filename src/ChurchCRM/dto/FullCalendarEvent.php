@@ -30,8 +30,9 @@ class FullCalendarEvent
      *     (`VolunteerAssignmentService::getEventStaffingSummary()`), because deriving it per
      *     event would fan a month of calendar out into one query per row — and because that
      *     is also where the per-caller scoping lives.
+     * @param bool $publicFeed true for a feed anyone with the calendar token can read
      */
-    public static function createFromEvent(Event $CRMEvent, Calendar $CRMCalendar, ?array $volunteerStaffing = null): self
+    public static function createFromEvent(Event $CRMEvent, Calendar $CRMCalendar, ?array $volunteerStaffing = null, bool $publicFeed = false): self
     {
         $fce = new self();
 
@@ -53,8 +54,10 @@ class FullCalendarEvent
         $fce->contrastColor = '#' . $CRMCalendar->getForegroundColor();
         $fce->editable = $CRMEvent->isEditable();
 
+        // Clicking an event someone may edit opens the editor, where its link shows.
+        // A public feed never carries the link.
         $url = $CRMEvent->getURL();
-        if ($url) {
+        if ($url && !$fce->editable && !$publicFeed) {
             $fce->url = $url;
         }
 
@@ -67,6 +70,11 @@ class FullCalendarEvent
             'calendarName' => (string) $CRMCalendar->getName(),
             'calendarColor' => '#' . $CRMCalendar->getBackgroundColor(),
         ];
+
+        $location = $publicFeed ? $CRMEvent->getFeedLocation() : $CRMEvent->getPlaceLabel();
+        if ($location !== '') {
+            $extendedProps['location'] = $location;
+        }
 
         $desc = $CRMEvent->getDesc();
         if ($desc) {

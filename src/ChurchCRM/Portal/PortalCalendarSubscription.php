@@ -234,7 +234,7 @@ class PortalCalendarSubscription
         $from = $today->modify('-' . self::WINDOW_MONTHS_BACK . ' months');
         $to = $today->modify('+' . self::WINDOW_MONTHS_AHEAD . ' months');
 
-        return PortalCalendarService::eventsBetween($from, $to, $wanted);
+        return PortalCalendarService::eventsBetween($from, $to, $wanted, externalFeed: true);
     }
 
     /**
