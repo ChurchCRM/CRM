@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:54+0000\n"
+"POT-Creation-Date: 2026-12-11 18:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -308,6 +308,12 @@ msgid "%d open deposits dated in this year. Close them so every gift is final be
 msgstr ""
 
 #, php-format
+msgid "%d original"
+msgid_plural "%d originals"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
 msgid "%d orphaned files were detected on your server."
 msgstr ""
 
@@ -348,6 +354,12 @@ msgstr[1] ""
 #, php-format
 msgid "%d queued"
 msgstr ""
+
+#, php-format
+msgid "%d receipt"
+msgid_plural "%d receipts"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%d releases available since your installed version."
@@ -5560,6 +5572,9 @@ msgstr ""
 
 #, php-format
 msgid "Deleted %d files, %d failed"
+msgstr ""
+
+msgid "Deleted Deposits"
 msgstr ""
 
 msgid "Deleted Files"
@@ -12491,6 +12506,9 @@ msgstr ""
 msgid "No date between the first and last date matches the recurrence"
 msgstr ""
 
+msgid "No deleted deposits with payments were found."
+msgstr ""
+
 msgid "No deposit / create new deposit"
 msgstr ""
 
@@ -14165,6 +14183,9 @@ msgstr ""
 msgid "Payments only"
 msgstr ""
 
+msgid "Payments removed when their deposit was deleted"
+msgstr ""
+
 msgid "Pending"
 msgstr ""
 
@@ -15647,11 +15668,11 @@ msgid "Register export (.zip)"
 msgstr ""
 
 #, php-format
-msgid "Register exported: %1$d receipts, %2$d originals."
+msgid "Register exported: %1$s, %2$s."
 msgstr ""
 
 #, php-format
-msgid "Register for %1$d exported: %2$d receipts, %3$d originals."
+msgid "Register for %1$d exported: %2$s, %3$s."
 msgstr ""
 
 msgid "Register your family"

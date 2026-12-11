@@ -7761,8 +7761,6 @@
   "Receipt No. %s imported with its original PDF.": "Pokwitowanie nr %s zaimportowane z oryginalnym plikiem PDF.",
   "Receipt No. %s imported without its original PDF.": "Pokwitowanie nr %s zaimportowane bez oryginalnego pliku PDF.",
   "Receipt No. %s reserved.": "Pokwitowanie nr %s zarezerwowane.",
-  "Register exported: %1$d receipts, %2$d originals.": "Rejestr wyeksportowany: %1$d pokwitowań, %2$d oryginałów.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Rejestr dla %1$d wyeksportowany: %2$d pokwitowań, %3$d oryginałów.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Zamiennik nr %1$s zarezerwowany dla pokwitowania nr %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Dary na tym pokwitowaniu są dopasowane. Można ponownie wystawiać pokwitowania dla tej rodziny i tego roku.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Numer pokwitowania tej rodziny jest już w rejestrze. Otwórz rejestr pokwitowań i sprawdź pokwitowania o tym samym numerze.",

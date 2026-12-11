@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "Kviitung nr %s imporditud koos originaal-PDF-iga.",
   "Receipt No. %s imported without its original PDF.": "Kviitung nr %s imporditud ilma originaal-PDF-ita.",
   "Receipt No. %s reserved.": "Kviitung nr %s reserveeritud.",
-  "Register exported: %1$d receipts, %2$d originals.": "Register eksporditud: %1$d kviitungit, %2$d originaali.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Register %1$d jaoks eksporditud: %2$d kviitungit, %3$d originaali.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Asendus nr %1$s reserveeritud kviitungile nr %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Selle kviitungi annetused on sobitatud. Sellele perele ja aastale saab taas kviitungeid väljastada.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Selle pere kviitunginumber on juba registris. Avage kviitungiregister ja kontrollige sama numbriga kviitungeid.",

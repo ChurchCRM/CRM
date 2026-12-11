@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "Kvitto nr %s importerat med sin original-PDF.",
   "Receipt No. %s imported without its original PDF.": "Kvitto nr %s importerat utan sin original-PDF.",
   "Receipt No. %s reserved.": "Kvitto nr %s reserverat.",
-  "Register exported: %1$d receipts, %2$d originals.": "Register exporterat: %1$d kvitton, %2$d original.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Register för %1$d exporterat: %2$d kvitton, %3$d original.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Ersättning nr %1$s reserverad för kvitto nr %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Gåvorna på detta kvitto är matchade. Kvitton kan åter utfärdas för denna familj och detta år.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Denna familjs kvittonummer finns redan i registret. Öppna kvittoregistret och kontrollera kvittona med samma nummer.",

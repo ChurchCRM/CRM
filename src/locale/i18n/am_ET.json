@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "ደረሰኝ ቁጥር %s ከዋናው PDF ጋር ገብቷል።",
   "Receipt No. %s imported without its original PDF.": "ደረሰኝ ቁጥር %s ያለ ዋናው PDF ገብቷል።",
   "Receipt No. %s reserved.": "ደረሰኝ ቁጥር %s ተይዟል።",
-  "Register exported: %1$d receipts, %2$d originals.": "መዝገብ ተልኳል: %1$d ደረሰኞች፣ %2$d ዋናዎች።",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "ለ %1$d መዝገብ ተልኳል: %2$d ደረሰኞች፣ %3$d ዋናዎች።",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "ምትክ ቁጥር %1$s ለደረሰኝ ቁጥር %2$s ተይዟል።",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "በዚህ ደረሰኝ ላይ ያሉ ልገሳዎች ተዛምደዋል። ለዚህ ቤተሰብ እና ዓመት እንደገና ደረሰኞች ሊወጡ ይችላሉ።",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "የዚህ ቤተሰብ ደረሰኝ ቁጥር አስቀድሞ በመዝገቡ ውስጥ አለ። የደረሰኝ መዝገቡን ይክፈቱ እና ተመሳሳይ ቁጥር ያላቸውን ደረሰኞች ይመርምሩ።",

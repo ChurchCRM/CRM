@@ -7685,8 +7685,6 @@
   "Receipt No. %s imported with its original PDF.": "收据编号 %s 已与其原始 PDF 一起导入。",
   "Receipt No. %s imported without its original PDF.": "收据编号 %s 已在没有原始 PDF 的情况下导入。",
   "Receipt No. %s reserved.": "收据编号 %s 已预留。",
-  "Register exported: %1$d receipts, %2$d originals.": "登记册已导出：%1$d 张收据，%2$d 份原件。",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d 的登记册已导出：%2$d 张收据，%3$d 份原件。",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "替换编号 %1$s 已为收据编号 %2$s 预留。",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "此收据上的奉献已匹配。可以再次为此家庭和年份签发收据。",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "此家庭的收据编号已在登记册中。打开收据登记册，检查编号相同的收据。",

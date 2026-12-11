@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "Bescheinigung Nr. %s mit ihrer Original-PDF importiert.",
   "Receipt No. %s imported without its original PDF.": "Bescheinigung Nr. %s ohne ihre Original-PDF importiert.",
   "Receipt No. %s reserved.": "Bescheinigung Nr. %s reserviert.",
-  "Register exported: %1$d receipts, %2$d originals.": "Register exportiert: %1$d Bescheinigungen, %2$d Originale.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Register für %1$d exportiert: %2$d Bescheinigungen, %3$d Originale.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Ersatz Nr. %1$s reserviert für Bescheinigung Nr. %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Die Gaben auf dieser Bescheinigung sind zugeordnet. Für diese Familie und dieses Jahr können wieder Bescheinigungen ausgestellt werden.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Die Bescheinigungsnummer dieser Familie steht bereits im Register. Öffnen Sie das Bescheinigungsregister und prüfen Sie die Bescheinigungen mit derselben Nummer.",

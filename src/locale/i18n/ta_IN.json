@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "ரசீது எண் %s அதன் அசல் PDF உடன் இறக்குமதி செய்யப்பட்டது.",
   "Receipt No. %s imported without its original PDF.": "ரசீது எண் %s அதன் அசல் PDF இல்லாமல் இறக்குமதி செய்யப்பட்டது.",
   "Receipt No. %s reserved.": "ரசீது எண் %s ஒதுக்கப்பட்டது.",
-  "Register exported: %1$d receipts, %2$d originals.": "பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %1$d ரசீதுகள், %2$d அசல்கள்.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d இன் பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %2$d ரசீதுகள், %3$d அசல்கள்.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "ரசீது எண் %2$s க்காக மாற்று எண் %1$s ஒதுக்கப்பட்டது.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "இந்த ரசீதில் உள்ள நன்கொடைகள் பொருத்தப்பட்டுவிட்டன. இந்தக் குடும்பத்திற்கும் ஆண்டுக்கும் மீண்டும் ரசீதுகள் வழங்கலாம்.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "இந்தக் குடும்பத்தின் ரசீது எண் ஏற்கனவே பதிவேட்டில் உள்ளது. ரசீது பதிவேட்டைத் திறந்து அதே எண்ணைக் கொண்ட ரசீதுகளைச் சரிபார்க்கவும்.",

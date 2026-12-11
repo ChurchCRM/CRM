@@ -7799,8 +7799,6 @@
   "Receipt No. %s imported with its original PDF.": "Квитанция № %s импортирована с её оригинальным PDF.",
   "Receipt No. %s imported without its original PDF.": "Квитанция № %s импортирована без её оригинального PDF.",
   "Receipt No. %s reserved.": "Квитанция № %s зарезервирована.",
-  "Register exported: %1$d receipts, %2$d originals.": "Реестр экспортирован: %1$d квитанций, %2$d оригиналов.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Реестр для %1$d экспортирован: %2$d квитанций, %3$d оригиналов.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "Замена № %1$s зарезервирована для квитанции № %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Пожертвования в этой квитанции сопоставлены. Для этой семьи и года снова можно выдавать квитанции.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Номер квитанции этой семьи уже есть в реестре. Откройте реестр квитанций и проверьте квитанции с тем же номером.",

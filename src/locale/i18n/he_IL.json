@@ -7723,8 +7723,6 @@
   "Receipt No. %s imported with its original PDF.": "קבלה מס' %s יובאה עם ה-PDF המקורי שלה.",
   "Receipt No. %s imported without its original PDF.": "קבלה מס' %s יובאה ללא ה-PDF המקורי שלה.",
   "Receipt No. %s reserved.": "קבלה מס' %s שמורה.",
-  "Register exported: %1$d receipts, %2$d originals.": "המרשם יוצא: %1$d קבלות, %2$d מקורות.",
-  "Register for %1$d exported: %2$d receipts, %3$d originals.": "המרשם עבור %1$d יוצא: %2$d קבלות, %3$d מקורות.",
   "Replacement No. %1$s reserved for receipt No. %2$s.": "החלפה מס' %1$s שמורה לקבלה מס' %2$s.",
   "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "התרומות בקבלה זו הותאמו. ניתן שוב להנפיק קבלות למשפחה זו ולשנה זו.",
   "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "מספר הקבלה של משפחה זו כבר נמצא במרשם. פתחו את מרשם הקבלות ובדקו את הקבלות עם אותו מספר.",
