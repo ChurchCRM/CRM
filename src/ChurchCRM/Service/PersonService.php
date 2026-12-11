@@ -593,9 +593,10 @@ class PersonService
      *                                            gradeId, membershipDate, friendDate (ISO or ''), isDeceased,
      *                                            dateDeceased (ISO or ''), facebook, twitter, linkedIn, externalId
      * @param array<string, string> $customValues field id (c1, c2, ...) => cleaned value
-     * @return array{person: Person, familyMessage: ?string}
+     * @param int[] $groupIds groups to add the person to, before the custom values are written
+     * @return array{person: Person, familyMessage: ?string, failedGroupIds: int[], customError: ?string}
      */
-    public function saveRecord(?Person $person, array $fields, array $customValues, User $editor): array
+    public function saveRecord(?Person $person, array $fields, array $customValues, User $editor, array $groupIds = []): array
     {
         $isNew = $person === null || $person->isNew();
         $familyId = (int) $fields['familyId'];
@@ -716,9 +717,18 @@ class PersonService
             (new PersonCustom())->setPerId($personId)->save();
         }
         (new Photo('Person', $personId))->refresh();
-        (new CustomFieldService())->savePersonValues($personId, $customValues);
 
-        return ['person' => $person, 'familyMessage' => $familyMessage];
+        // Groups first, so a custom value the database refuses cannot leave the person without them.
+        $failedGroupIds = $this->addToGroups($personId, $groupIds);
+
+        $customError = null;
+        try {
+            (new CustomFieldService())->savePersonValues($personId, $customValues);
+        } catch (\InvalidArgumentException $e) {
+            $customError = $e->getMessage();
+        }
+
+        return ['person' => $person, 'familyMessage' => $familyMessage, 'failedGroupIds' => $failedGroupIds, 'customError' => $customError];
     }
 
     /**

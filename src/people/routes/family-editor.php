@@ -132,7 +132,6 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'weddingDate' => $text('WeddingDate'),
         'latitude' => $coordinate('Latitude'),
         'longitude' => $coordinate('Longitude'),
-        'propertyId' => InputUtils::filterInt($body['PropertyID'] ?? 0),
     ];
 
     // The second country select has no blank option, so it always posts a value. A block with

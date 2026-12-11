@@ -249,7 +249,7 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
         if ($errors === [] && $customValid) {
             try {
-                $saved = $personService->saveRecord($person, $form, $customData, $user);
+                $saved = $personService->saveRecord($person, $form, $customData, $user, $selectedGroupIds);
             } catch (\InvalidArgumentException $e) {
                 FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
 
@@ -260,7 +260,13 @@ function personEditor(Request $request, Response $response, array $args): Respon
                 FlashService::set(InputUtils::escapeHTML($saved['familyMessage']), 'warning');
             }
 
-            $failedGroupIds = $personService->addToGroups($personId, $selectedGroupIds);
+            if ($saved['customError'] !== null) {
+                FlashService::set(InputUtils::escapeHTML($saved['customError']), 'danger');
+
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit');
+            }
+
+            $failedGroupIds = $saved['failedGroupIds'];
             if ($failedGroupIds !== []) {
                 return SlimUtils::renderRedirect(
                     $response,

@@ -11,7 +11,6 @@ use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -551,7 +550,7 @@ class FamilyService
      *                                                       country, secondAddress1, secondAddress2, secondCity,
      *                                                       secondState, secondZip, secondCountry, secondIsMailing,
      *                                                       homePhone, sendNewsletter, envelope, weddingDate (ISO or null),
-     *                                                       latitude, longitude, propertyId
+     *                                                       latitude, longitude
      * @param array<int, array<string, mixed>> $members      personId (0 on a new family), firstName, middleName,
      *                                                       lastName, suffix, gender, roleId, birthMonth, birthDay,
      *                                                       birthYear (?int), classificationId, gradeId
@@ -616,14 +615,6 @@ class FamilyService
 
         if ($isNew) {
             $customFieldService->ensureFamilyRow($familyId);
-
-            if ((int) $fields['propertyId'] > 0) {
-                (new RecordProperty())
-                    ->setPropertyId((int) $fields['propertyId'])
-                    ->setRecordId($familyId)
-                    ->setPropertyValue('')
-                    ->save();
-            }
 
             foreach ($members as $member) {
                 if ($member['firstName'] === '') {
