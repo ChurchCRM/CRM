@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "İndirilen sürüm, yayımlanan sağlama toplamıyla eşleşmiyor. Lütfen tekrar deneyin.",
   "This field has no group. Select one to use it.": "Bu alanın grubu yok. Kullanmak için bir grup seçin.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Bu sürümün yayımlanmış bir sağlama toplamı yok, bu nedenle doğrulanamıyor. GitHub'dan indirin ve manuel olarak yükseltin.",
-  "This release is older than the installed version. Downgrades are not supported.": "Bu sürüm, yüklü sürümden daha eski. Sürüm düşürme desteklenmiyor."
+  "This release is older than the installed version. Downgrades are not supported.": "Bu sürüm, yüklü sürümden daha eski. Sürüm düşürme desteklenmiyor.",
+  "%d original": {
+    "one": "%d orijinal",
+    "other": "%d orijinal"
+  },
+  "%d receipt": {
+    "one": "%d makbuz",
+    "other": "%d makbuz"
+  },
+  "Deleted Deposits": "Silinen Depozitolar",
+  "No deleted deposits with payments were found.": "Ödemesi olan silinmiş depozito bulunamadı.",
+  "Payments removed when their deposit was deleted": "Depozitoları silindiğinde kaldırılan ödemeler",
+  "Register exported: %1$s, %2$s.": "Kayıt dışa aktarıldı: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d için kayıt dışa aktarıldı: %2$s, %3$s."
 }

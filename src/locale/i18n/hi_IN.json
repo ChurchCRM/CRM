@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "डाउनलोड किया गया रिलीज़ उसके प्रकाशित चेकसम से मेल नहीं खाता। कृपया पुनः प्रयास करें।",
   "This field has no group. Select one to use it.": "इस फ़ील्ड का कोई समूह नहीं है। इसका उपयोग करने के लिए एक समूह चुनें।",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "इस रिलीज़ का कोई प्रकाशित चेकसम नहीं है, इसलिए इसे सत्यापित नहीं किया जा सकता। इसे GitHub से डाउनलोड करें और मैन्युअल रूप से अपग्रेड करें।",
-  "This release is older than the installed version. Downgrades are not supported.": "यह रिलीज़ इंस्टॉल किए गए संस्करण से पुराना है। डाउनग्रेड समर्थित नहीं हैं।"
+  "This release is older than the installed version. Downgrades are not supported.": "यह रिलीज़ इंस्टॉल किए गए संस्करण से पुराना है। डाउनग्रेड समर्थित नहीं हैं।",
+  "%d original": {
+    "one": "%d मूल",
+    "other": "%d मूल"
+  },
+  "%d receipt": {
+    "one": "%d रसीद",
+    "other": "%d रसीदें"
+  },
+  "Deleted Deposits": "हटाई गई जमा",
+  "No deleted deposits with payments were found.": "भुगतानों वाली कोई हटाई गई जमा नहीं मिली।",
+  "Payments removed when their deposit was deleted": "वे भुगतान जो उनकी जमा हटाए जाने पर हटा दिए गए",
+  "Register exported: %1$s, %2$s.": "रजिस्टर निर्यात किया गया: %1$s, %2$s।",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d के लिए रजिस्टर निर्यात किया गया: %2$s, %3$s।"
 }

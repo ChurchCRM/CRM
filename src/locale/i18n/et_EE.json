@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Allalaaditud versioon ei vasta selle avaldatud kontrollsummale. Proovige uuesti.",
   "This field has no group. Select one to use it.": "Sellel väljal pole rühma. Valige üks, et seda kasutada.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Sellel versioonil pole avaldatud kontrollsummat, seega ei saa seda kontrollida. Laadige see GitHubist alla ja uuendage käsitsi.",
-  "This release is older than the installed version. Downgrades are not supported.": "See versioon on vanem kui installitud versioon. Vanemale versioonile üleminekut ei toetata."
+  "This release is older than the installed version. Downgrades are not supported.": "See versioon on vanem kui installitud versioon. Vanemale versioonile üleminekut ei toetata.",
+  "%d original": {
+    "one": "%d originaal",
+    "other": "%d originaali"
+  },
+  "%d receipt": {
+    "one": "%d kviitung",
+    "other": "%d kviitungit"
+  },
+  "Deleted Deposits": "Kustutatud sissetulekud",
+  "No deleted deposits with payments were found.": "Maksedega kustutatud sissetulekuid ei leitud.",
+  "Payments removed when their deposit was deleted": "Maksed, mis eemaldati, kui nende sissetulek kustutati",
+  "Register exported: %1$s, %2$s.": "Register eksporditud: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register %1$d jaoks eksporditud: %2$s, %3$s."
 }

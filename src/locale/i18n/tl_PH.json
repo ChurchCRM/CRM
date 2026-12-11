@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "Hindi tumutugma ang na-download na release sa nailathalang checksum nito. Pakisubukang muli.",
   "This field has no group. Select one to use it.": "Walang grupo ang field na ito. Pumili ng isa para magamit ito.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Walang nailathalang checksum ang release na ito, kaya hindi ito ma-verify. I-download ito mula sa GitHub at manu-manong mag-upgrade.",
-  "This release is older than the installed version. Downgrades are not supported.": "Mas luma ang release na ito kaysa sa naka-install na bersyon. Hindi sinusuportahan ang mga downgrade."
+  "This release is older than the installed version. Downgrades are not supported.": "Mas luma ang release na ito kaysa sa naka-install na bersyon. Hindi sinusuportahan ang mga downgrade.",
+  "%d original": {
+    "one": "%d orihinal",
+    "other": "%d orihinal"
+  },
+  "%d receipt": {
+    "one": "%d resibo",
+    "other": "%d resibo"
+  },
+  "Deleted Deposits": "Mga Naburang Deposito",
+  "No deleted deposits with payments were found.": "Walang nakitang naburang deposito na may mga pagbabayad.",
+  "Payments removed when their deposit was deleted": "Mga pagbabayad na inalis noong nabura ang kanilang deposito",
+  "Register exported: %1$s, %2$s.": "Na-export ang rehistro: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Na-export ang rehistro para sa %1$d: %2$s, %3$s."
 }

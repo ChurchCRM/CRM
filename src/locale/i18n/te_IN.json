@@ -7736,5 +7736,18 @@
   "The downloaded release does not match its published checksum. Please try again.": "డౌన్‌లోడ్ చేసిన విడుదల దాని ప్రచురించిన చెక్‌సమ్‌తో సరిపోలడం లేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "This field has no group. Select one to use it.": "ఈ ఫీల్డ్‌కు గ్రూప్ లేదు. దీన్ని ఉపయోగించడానికి ఒకదాన్ని ఎంచుకోండి.",
   "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ఈ విడుదలకు ప్రచురించిన చెక్‌సమ్ లేదు, కాబట్టి దానిని ధృవీకరించలేము. GitHub నుండి డౌన్‌లోడ్ చేసి మాన్యువల్‌గా అప్‌గ్రేడ్ చేయండి.",
-  "This release is older than the installed version. Downgrades are not supported.": "ఈ విడుదల ఇన్‌స్టాల్ చేసిన వెర్షన్ కంటే పాతది. డౌన్‌గ్రేడ్‌లు మద్దతు లేదు."
+  "This release is older than the installed version. Downgrades are not supported.": "ఈ విడుదల ఇన్‌స్టాల్ చేసిన వెర్షన్ కంటే పాతది. డౌన్‌గ్రేడ్‌లు మద్దతు లేదు.",
+  "%d original": {
+    "one": "%d అసలు",
+    "other": "%d అసలైనవి"
+  },
+  "%d receipt": {
+    "one": "%d రసీదు",
+    "other": "%d రసీదులు"
+  },
+  "Deleted Deposits": "తొలగించబడిన డిపాజిట్లు",
+  "No deleted deposits with payments were found.": "చెల్లింపులు ఉన్న తొలగించబడిన డిపాజిట్లు ఏవీ కనుగొనబడలేదు.",
+  "Payments removed when their deposit was deleted": "వాటి డిపాజిట్ తొలగించబడినప్పుడు తీసివేయబడిన చెల్లింపులు",
+  "Register exported: %1$s, %2$s.": "రిజిస్టర్ ఎగుమతి చేయబడింది: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d యొక్క రిజిస్టర్ ఎగుమతి చేయబడింది: %2$s, %3$s."
 }
