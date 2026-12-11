@@ -730,7 +730,7 @@ class PersonService
         } catch (\Throwable $e) {
             // A value the column cannot hold (for example a Money amount past DECIMAL(10,2)).
             LoggerUtils::getAppLogger()->error('Person custom field values could not be saved', ['personId' => $personId, 'exception' => $e]);
-            $customError = gettext('The custom field values could not be saved. Check them and try again.');
+            $customError = gettext('Changes not saved! Please correct and try again!');
         }
 
         return ['person' => $person, 'familyMessage' => $familyMessage, 'failedGroupIds' => $failedGroupIds, 'customError' => $customError];

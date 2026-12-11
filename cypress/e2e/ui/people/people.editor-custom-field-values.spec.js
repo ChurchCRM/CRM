@@ -65,7 +65,7 @@ describe("Person editor Number custom field", () => {
     let seeded;
 
     const submit = (value) => {
-        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.visit(`/people/person/${personId}/edit`);
         cy.get(selector).clear().type(value);
         cy.get('button[name="PersonSubmit"]').click();
     };
@@ -87,7 +87,7 @@ describe("Person editor Number custom field", () => {
 
     after(() => {
         cy.setupPersonaSession("church-admin");
-        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.visit(`/people/person/${personId}/edit`);
         cy.get(selector).clear();
         if (seeded !== "") {
             cy.get(selector).type(seeded);
