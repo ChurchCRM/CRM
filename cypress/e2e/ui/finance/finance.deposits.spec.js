@@ -1,9 +1,41 @@
 /// <reference types="cypress" />
 
+import { basePath } from "../../../support/urls";
 
 describe("Finance Deposits", () => {
     beforeEach(() => {
         cy.setupAdminSession();
+    });
+
+    for (const [format, path, text] of [
+        ["CSV", "/api/deposits/csv?ids=5", "Deposit"],
+        ["OFX", "/api/deposits/5/ofx", "OFXHEADER:100"],
+    ]) {
+        it(`downloads ${format} when the server rejects HEAD requests`, () => {
+            cy.intercept("HEAD", `**${path}`, { statusCode: 405 }).as("head");
+            cy.intercept("GET", `**${path}`).as("download");
+            cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+            cy.get('tr[data-deposit-id="5"] .row-select').check();
+            cy.get(`#btnExport${format}`).click();
+            cy.wait("@download").then(({ response }) => {
+                expect(response.statusCode).to.equal(200);
+                const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
+                cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", text);
+            });
+            cy.get("@head.all").should("have.length", 0);
+        });
+    }
+
+    it("shows the server error when a deposit export fails", () => {
+        cy.intercept("GET", "**/api/deposits/5/ofx", {
+            statusCode: 404,
+            body: { message: "No Payments on this Deposit" },
+        }).as("exportError");
+        cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+        cy.get('tr[data-deposit-id="5"] .row-select').check();
+        cy.get("#btnExportOFX").click();
+        cy.wait("@exportError");
+        cy.get('#crm-toasts [role="alert"]').should("contain.text", "No Payments on this Deposit");
     });
 
     it("Create Deposit on the Finance Dashboard opens the new-deposit form and lands on the editor", () => {
@@ -32,6 +64,52 @@ describe("Finance Deposits", () => {
 
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
         cy.get("#Comment").should("have.value", "");
+    });
+
+    it("Saving the New Deposit dialog with an empty date asks for a date and sends no request", () => {
+        cy.intercept("POST", `${basePath()}/api/deposits`).as("createDeposit");
+        cy.visit("/finance/deposit/search");
+        cy.get("[data-bs-target='#newDepositModal']").click();
+        cy.get("#newDepositModal").should("be.visible");
+        cy.get("#depositDate").should("not.have.value", "");
+        cy.get("#depositDate").invoke("val", "");
+        cy.get("#addNewDeposit").click();
+
+        cy.get("#crm-toasts .toast").should("be.visible").and("contain", "Please select a date");
+        cy.get("#newDepositModal").should("be.visible");
+        cy.location("pathname").should("eq", `${basePath()}/finance/deposit/search`);
+        cy.get("@createDeposit.all").should("have.length", 0);
+    });
+
+    it("The New Deposit dialog shows the server message when a deposit is refused", () => {
+        cy.intercept("POST", `${basePath()}/api/deposits`, {
+            statusCode: 400,
+            body: { message: "Invalid deposit date." },
+        }).as("createDeposit");
+        cy.visit("/finance/deposit/search");
+        cy.get("[data-bs-target='#newDepositModal']").click();
+        cy.get("#newDepositModal").should("be.visible");
+        cy.get("#addNewDeposit").click();
+        cy.wait("@createDeposit");
+
+        cy.get("#crm-toasts .toast").should("be.visible").and("contain", "Invalid deposit date.");
+        cy.location("pathname").should("eq", `${basePath()}/finance/deposit/search`);
+        cy.get("#newDepositModal").should("be.visible");
+    });
+
+    it("The New Deposit dialog shows a refusal message as text, not markup", () => {
+        cy.intercept("POST", `${basePath()}/api/deposits`, {
+            statusCode: 400,
+            body: { error: "<b>Deposit refused</b>" },
+        }).as("createDeposit");
+        cy.visit("/finance/deposit/search");
+        cy.get("[data-bs-target='#newDepositModal']").click();
+        cy.get("#newDepositModal").should("be.visible");
+        cy.get("#addNewDeposit").click();
+        cy.wait("@createDeposit");
+
+        cy.get("#crm-toasts .toast .crm-toast-message").should("contain", "<b>Deposit refused</b>");
+        cy.get("#crm-toasts .toast .crm-toast-message b").should("not.exist");
     });
 
     it("Create a new Deposit", () => {

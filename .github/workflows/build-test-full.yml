@@ -38,8 +38,9 @@ name: 'CI: build, test and package (full suite)'
 #                       plus MySQL 9.7 (current), 8.0 (warning tier) and 5.7 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
 #   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
 #                       plus MariaDB 11.8 and 11.4, 10.6 (warning tier) and 10.5 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
-#   • Tier assertion: warning and unsupported tier runs must show the database security-risk warning
-#     on the setup completion screen; fully supported runs must not (CYPRESS_UPGRADE_EXPECT_DB_WARNING).
+#   • Tier assertion: a warning-tier run shows the database security-risk warning on the setup
+#     completion screen (CYPRESS_UPGRADE_EXPECT_DB_WARNING). A run below the minimum stops before
+#     any schema change (CYPRESS_UPGRADE_EXPECT_DB_BLOCK). A fully supported run shows neither.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -583,11 +584,11 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
-          # Unsupported tier: below the hard minimum. Smoke level: the same upgrade run must
-          # still complete with the clear warning, never a 500 or a silent half-upgrade.
+          # Below the minimum. Install stops before any schema change, with a message that
+          # names the detected version and the minimum (asserted in the spec).
           - php: "8.4"
             db_image: mysql:5.7
-            expect_db_warning: 'true'
+            expect_db_block: 'true'
             schema:
               label: ChurchInfo 1.3.1
               slug: churchinfo-1.3.1
@@ -642,11 +643,13 @@ jobs:
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
         extra-env: |
+          DATABASE_PORT=3308
           CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
           CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
 
     - name: Stop Docker
       if: always()
@@ -714,11 +717,11 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
-          # Unsupported tier: below the hard minimum. Smoke level: the same upgrade run must
-          # still complete with the clear warning, never a 500 or a silent half-upgrade.
+          # Below the minimum. Install stops before any schema change, with a message that
+          # names the detected version and the minimum (asserted in the spec).
           - php: "8.4"
             db_image: mariadb:10.5
-            expect_db_warning: 'true'
+            expect_db_block: 'true'
             schema:
               label: ChurchInfo 1.3.1
               slug: churchinfo-1.3.1
@@ -773,11 +776,13 @@ jobs:
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
         extra-env: |
+          DATABASE_PORT=3308
           CYPRESS_UPGRADE_SQL_FILE=${{ matrix.schema.sql_file }}
           CYPRESS_UPGRADE_ADMIN_USER=${{ matrix.schema.admin_user }}
           CYPRESS_UPGRADE_ADMIN_PASS=${{ matrix.schema.admin_pass }}
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=${{ matrix.schema.force_password_change }}
           CYPRESS_UPGRADE_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
 
     - name: Stop Docker
       if: always()

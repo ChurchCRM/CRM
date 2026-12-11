@@ -94,7 +94,7 @@ describe("Giving reports follow the fiscal year start month", () => {
 
         cy.signInAsMember(100);
         cy.visit("/portal/giving");
-        cy.get('#year option[value="2018"]').should("have.text", "2017/18");
-        cy.get('#year option[value="2017"]').should("have.text", "2016/17");
+        cy.get('#history-year option[value="2018"]').should("have.text", "2017/18");
+        cy.get('#history-year option[value="2017"]').should("have.text", "2016/17");
     });
 });

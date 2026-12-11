@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\notifications\BirthdayEmail;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -50,13 +51,27 @@ class BirthdayEmailService
         $logger = LoggerUtils::getAppLogger();
         $sentCount = 0;
         $skippedCount = 0;
+        $excludedCount = 0;
 
+        // Same recipient rule as the member mailing list and cart email: no Needs Review people, no Inactive classifications.
         $people = PersonQuery::create()
+            ->filterByActive()
             ->filterByBirthMonth((int) $today->format('n'))
             ->filterByBirthDay((int) $today->format('j'))
             ->find();
 
+        $personIds = [];
         foreach ($people as $person) {
+            $personIds[] = (int) $person->getId();
+        }
+        $doNotEmailSet = $personIds !== [] ? (new PersonService())->buildDoNotEmailSet($personIds) : [];
+
+        foreach ($people as $person) {
+            if (!self::canReceiveBirthdayEmail($person, $doNotEmailSet)) {
+                $excludedCount++;
+                continue;
+            }
+
             $email = $person->getEmail();
             if (empty($email)) {
                 $skippedCount++;
@@ -75,7 +90,28 @@ class BirthdayEmailService
             }
         }
 
-        $logger?->info("BirthdayEmailService: sent {$sentCount} birthday email(s), skipped {$skippedCount} (no email on file)");
+        $logger?->info("BirthdayEmailService: sent {$sentCount} birthday email(s), skipped {$skippedCount} (no email on file), excluded {$excludedCount} (deceased, inactive, inactive family or Do Not Email)");
+    }
+
+    /**
+     * Applies the exclusions the other mail paths use: no birthday email for
+     * people who are deceased, deactivated, in a deactivated family or carry
+     * the Do Not Email property.
+     *
+     * @param array<int, true> $doNotEmailSet person ids from PersonService::buildDoNotEmailSet()
+     */
+    public static function canReceiveBirthdayEmail(Person $person, array $doNotEmailSet): bool
+    {
+        if ($person->isDeceased() || !$person->isActive()) {
+            return false;
+        }
+
+        $family = $person->getFamily();
+        if ($family !== null && !$family->isActive()) {
+            return false;
+        }
+
+        return !isset($doNotEmailSet[(int) $person->getId()]);
     }
 
     /**

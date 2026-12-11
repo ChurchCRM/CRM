@@ -209,9 +209,52 @@ class AppIntegrityService
      */
     public static function getApplicationPrerequisites(): array
     {
-        return array_merge(self::getPhpPrerequisites(), [
+        $checks = array_merge(self::getPhpPrerequisites(), [
             new Prerequisite('URL Rewriting (mod_rewrite / nginx / LiteSpeed)', fn (): bool => self::hasModRewrite()),
         ]);
+        $database = self::databaseVersionPrerequisite();
+        if ($database !== null) {
+            $checks[] = $database;
+        }
+
+        return $checks;
+    }
+
+    /**
+     * The same version decision install and upgrade use. Absent until a server version can be read,
+     * so a check that runs before database credentials exist does not report a pass or a failure.
+     */
+    private static function databaseVersionPrerequisite(): ?Prerequisite
+    {
+        try {
+            $result = DatabaseVersionService::check(SystemService::getDBServerVersion());
+        } catch (\Throwable) {
+            return null;
+        }
+        if ($result['version'] === '') {
+            return null;
+        }
+
+        $name = gettext('Database version');
+        if (!$result['allowed']) {
+            return new Prerequisite(
+                $name,
+                static fn (): bool => false,
+                warningMessage: DatabaseVersionService::getBlockMessage(),
+                docsAnchor: 'database-server',
+            );
+        }
+        if (!$result['supported']) {
+            return new Prerequisite(
+                $name,
+                static fn (): bool => false,
+                soft: true,
+                warningMessage: DatabaseVersionService::getSecurityRiskMessage(),
+                docsAnchor: 'database-server',
+            );
+        }
+
+        return new Prerequisite($name, static fn (): bool => true, docsAnchor: 'database-server');
     }
 
     /**

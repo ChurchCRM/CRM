@@ -436,7 +436,12 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
 
         // Update the custom family fields.
         if ($numCustomFields > 0) {
-            $customFieldService->saveFamilyValues((int) $iFamilyID, $aCustomData);
+            try {
+                $customFieldService->saveFamilyValues((int) $iFamilyID, $aCustomData);
+            } catch (InvalidArgumentException $e) {
+                FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
+                RedirectUtils::redirect($iFamilyID > 0 ? 'FamilyEditor.php?FamilyID=' . $iFamilyID : 'FamilyEditor.php');
+            }
         }
 
         //Which submit button did they press?
@@ -1135,7 +1140,7 @@ require_once __DIR__ . '/Include/Header.php';
     };
 </script>
 <?php } ?>
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/FamilyEditor.js') ?>"></script>
 <?php
 require_once __DIR__ . '/Include/Footer.php';

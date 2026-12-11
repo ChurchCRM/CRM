@@ -95,6 +95,7 @@ module.exports = {
     'sidebar-toggle': './webpack/sidebar-toggle.js',
     'churchcrm-rtl': './webpack/skin-rtl',
     'photo-uploader': './webpack/photo-uploader-entry',
+    'dropdown-manager': './webpack/dropdown-manager.js',
     'people-dashboard': './webpack/people-dashboard',
     setup: './webpack/setup',
     'setup-rtl': './webpack/setup-rtl',
@@ -104,6 +105,7 @@ module.exports = {
     restore: './webpack/restore',
     'csv-import': './webpack/csv-import',
     'finance-import': './webpack/finance-import',
+    'import-source-select': './webpack/import-source-select',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
@@ -113,6 +115,7 @@ module.exports = {
     // Admin → Member Portal (#9864): theme picker, portal settings, statistics.
     'admin-member-portal': './webpack/admin-member-portal.ts',
     'admin-person-merge': './webpack/admin-person-merge.ts',
+    'admin-family-merge': './webpack/admin-family-merge.ts',
     // Admin → Convert Volunteer Opportunities (#10606).
     // Shared note / Why Came modal on the person and family views.
     'note-why-came-modal': './webpack/note-why-came-modal.ts',
@@ -161,6 +164,7 @@ module.exports = {
     'event-types': './webpack/event-types',
     'event-editor': './webpack/event-editor',
     'event-types-list': './webpack/event-types-list',
+    'locations': './webpack/locations/locations',
     'event-cart-to-event': './webpack/event-cart-to-event',
     'event-attendees-cart': './webpack/event-attendees-cart',
     'ministries-dashboard': './webpack/ministries/dashboard',
@@ -180,6 +184,8 @@ module.exports = {
     // (design §5.2 / #9865) rather than by every portal page.
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-family': './webpack/portal/portal-family.ts',
+    'portal-giving': './webpack/portal/portal-giving.ts',
+    'portal-giving-history': './webpack/portal/portal-giving-history.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own
     // entry so the tiny `portal` bundle every page loads stays tiny.
     'portal-calendar': './webpack/portal/portal-calendar.ts',

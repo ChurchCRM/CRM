@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\AddressSuggestionService;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PersonSignInService;
@@ -81,6 +82,18 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         $filterGeocoded = InputUtils::sanitizeText($queryParams['geocoded']);
     }
 
+    $filterPropertyId = 0;
+    $filterPropertyName = '';
+    if (isset($queryParams['Property'])) {
+        $property = PropertyQuery::create()
+            ->filterByProClass('f')
+            ->findOneByProId(InputUtils::filterInt($queryParams['Property']));
+        if ($property !== null) {
+            $filterPropertyId = $property->getProId();
+            $filterPropertyName = $property->getProName();
+        }
+    }
+
     $familiesQuery = FamilyQuery::create()->orderByName();
 
     if ($familyActiveStatus === 'active') {
@@ -109,6 +122,18 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         $sMode = $sMode . ' - ' . gettext('Unverified Addresses');
     }
 
+    if ($filterPropertyId !== 0) {
+        $familiesQuery->filterById(
+            RecordPropertyQuery::create()
+                ->filterByPropertyId($filterPropertyId)
+                ->select(['RecordId'])
+                ->find()
+                ->toArray(),
+            Criteria::IN
+        );
+        $sMode = $sMode . ' - ' . $filterPropertyName;
+    }
+
     $families = $familiesQuery->find();
     Family::loadPhotoGuids($families);
     $pageArgs = [
@@ -124,6 +149,8 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         'filterCity' => $filterCity,
         'filterState' => $filterState,
         'filterGeocoded' => $filterGeocoded,
+        'filterPropertyId' => $filterPropertyId,
+        'filterPropertyName' => $filterPropertyName,
         'familyActiveStatus' => $familyActiveStatus,
     ];
 

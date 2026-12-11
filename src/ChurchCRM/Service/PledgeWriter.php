@@ -167,6 +167,7 @@ final class PledgeWriter
             if ($existing->count() === 0) {
                 throw new \InvalidArgumentException('Pledge group not found');
             }
+            $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $onClosedDeposit = PledgeQuery::create()
                 ->filterByGroupKey($groupKey)
                 ->useDepositQuery()
@@ -333,6 +334,9 @@ final class PledgeWriter
     {
         if (!$input->personGiven || $input->personId === null) {
             $input->personId = null;
+            // Lock the family before its pledge rows, as a family merge does, so a gift cannot
+            // land on a family the merge is removing; requireGiver() then finds it gone.
+            PersonDeletionService::lockFamily((int) $input->familyId, $con);
 
             return;
         }
@@ -343,12 +347,6 @@ final class PledgeWriter
         $input->familyId = $family;
     }
 
-    /**
-     * An edit that does not say who gave keeps the person, so fixing a check
-     * number never turns a person's gift into a family or anonymous one.
-     *
-     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
-     */
     /**
      * An edit that names the person a group is already credited to keeps the
      * family the gift was recorded in, even after the person moved: only the
@@ -365,6 +363,12 @@ final class PledgeWriter
         }
     }
 
+    /**
+     * An edit that does not say who gave keeps the person, so fixing a check
+     * number never turns a person's gift into a family or anonymous one.
+     *
+     * @throws \UnexpectedValueException when the edit moves a person's gift to another family
+     */
     private function keepDonor(PledgeGroupInput $input, Pledge $current): void
     {
         $input->personId = $current->getPerId() === null ? null : (int) $current->getPerId();
@@ -415,7 +419,8 @@ final class PledgeWriter
             ->setFirstInstallment($input->firstInstallment)
             ->setLastInstallment($input->lastInstallment)
             ->setDateLastEdited(date('Y-m-d'))
-            ->setEditedBy($this->actorPersonId);
+            ->setEditedBy($this->actorPersonId)
+            ->setImportBatchId($input->importBatchId);
     }
 
     /**

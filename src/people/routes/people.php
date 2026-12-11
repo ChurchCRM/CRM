@@ -6,6 +6,8 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\ConfirmReportEmailResult;
 use ChurchCRM\Service\ConfirmReportService;
@@ -17,6 +19,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -265,6 +268,29 @@ function listPeople(Request $request, Response $response, array $args): Response
         }
     }
 
+    // Property filter is applied here by id, not in the browser by name:
+    // several properties may share a name.
+    $filterByPropertyId = 0;
+    $filterByPropertyName = '';
+    if (isset($_GET['Property'])) {
+        $property = PropertyQuery::create()
+            ->filterByProClass('p')
+            ->findOneByProId(InputUtils::filterInt($_GET['Property']));
+        if ($property !== null) {
+            $filterByPropertyId = $property->getProId();
+            $filterByPropertyName = $property->getProName();
+            $members->filterById(
+                RecordPropertyQuery::create()
+                    ->filterByPropertyId($filterByPropertyId)
+                    ->select(['RecordId'])
+                    ->find()
+                    ->toArray(),
+                Criteria::IN
+            );
+            $sMode = $sMode . ' - ' . $filterByPropertyName;
+        }
+    }
+
     $personService = new PersonService();
     $members = $members->find();
     Person::loadPhotoGuids($members);
@@ -286,6 +312,8 @@ function listPeople(Request $request, Response $response, array $args): Response
         'filterByFmrOptionId'             => $filterByFmrOptionId,
         'filterByGender'                  => $filterByGender,
         'filterByGradeId'                 => $filterByGradeId,
+        'filterByPropertyId'              => $filterByPropertyId,
+        'filterByPropertyName'            => $filterByPropertyName,
         'familyActiveStatus'              => $familyActiveStatus,
         'genderDataCheckCount'            => $personService->getMissingGenderDataCount(),
         'roleDataCheckCount'              => $personService->getMissingRoleDataCount(),

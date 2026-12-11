@@ -71,6 +71,13 @@ class UpgradeService
             return true;
         }
 
+        // Before the progress table, the zero-date repair, and every upgrade script.
+        $blockMessage = DatabaseVersionService::getBlockMessage();
+        if ($blockMessage !== null) {
+            $logger->warning($blockMessage);
+            throw new DatabaseBelowMinimumException($blockMessage);
+        }
+
         $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
             $logger->warning('Upgrading a database without vendor security fixes: ' . $databaseNotice);

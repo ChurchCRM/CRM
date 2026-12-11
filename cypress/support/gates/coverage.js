@@ -17,7 +17,7 @@ export const COVERAGE = {
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
-    "src/admin/routes/import.php": APP_GATE,
+    "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
@@ -83,6 +83,7 @@ export const COVERAGE = {
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/locations/index.php": { rows: ["places-app"] },
     "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 
     "src/api/routes/ministries/ministries-assignment.php": { spec: `${VOLUNTEER}.assignment.spec.js` },
@@ -98,4 +99,5 @@ export const COVERAGE = {
     "src/plugins/index.php": { spec: "cypress/e2e/ui/plugins/plugin-management.spec.js" },
     "src/plugins/core/custom-links/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
     "src/plugins/core/external-backup/routes/routes.php": { pending: "plugin routes need a plugin fixture" },
+    "src/plugins/core/mailchimp/routes/routes.php": { spec: "cypress/e2e/api/private/plugins/mailchimp.email-role.spec.js" },
 };

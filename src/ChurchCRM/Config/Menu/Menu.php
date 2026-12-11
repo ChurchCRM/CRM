@@ -52,6 +52,7 @@ class Menu
             'SundaySchool' => self::getSundaySchoolMenu($isAdmin, $isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents()),
+            'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
             // Member Portal now (#9867, Member Portal design P16). "Ministries"
             // below is the administration surface and is unchanged.

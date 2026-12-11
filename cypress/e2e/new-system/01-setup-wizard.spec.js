@@ -218,6 +218,29 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_NAME').should('not.have.class', 'is-invalid');
         });
 
+        it('stops install when the database is older than the minimum', () => {
+            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged.';
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: false,
+                reason: 'database_below_minimum',
+                message,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#db-connection-result').should('be.visible').and('have.text', message);
+            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#setup-form .is-invalid').should('not.exist');
+            cy.get('#setupModal').should('not.be.visible');
+            cy.get('#setup-success').should('not.be.visible');
+            cy.get('#php-extensions').should('contain.text', 'Database version')
+                .and('contain.text', 'MySQL 8.0')
+                .and('contain.text', 'MariaDB 10.6');
+        });
+
         it('installs on an out-of-support database with a security warning and no prompt', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
@@ -548,6 +571,16 @@ describe('01 - Setup Wizard', () => {
             cy.request('/api/events/types').then((response) => {
                 expect(JSON.stringify(response.body)).to.contain('"Name":"Other"');
             });
+        });
+
+        it('should start with Do Not Email selected as the exclusion property', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            cy.visit('/admin/email');
+            cy.get('#iDoNotEmailPropertyId option:selected').should('have.text', 'Do Not Email');
         });
 
         it('should reset admin password back to changeme for subsequent specs', () => {

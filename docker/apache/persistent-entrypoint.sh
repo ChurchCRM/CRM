@@ -10,10 +10,10 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         echo 'ChurchCRM: /var/lib/churchcrm must be writable by UID 33.' >&2
         exit 1
     fi
-    mkdir -p "$data/Person" "$data/Family"
+    mkdir -p "$data/Person" "$data/Family" "$data/plugins"
     # Railway mounts volumes as root and supports a root bootstrap via RUN_UID.
     if [ "$(id -u)" = 0 ]; then
-        chown 33:33 "$data" "$data/Person" "$data/Family"
+        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/plugins"
     fi
 
     # Refuse migration in place: existing installations need a backup and restore.
@@ -24,11 +24,12 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     ln -sfn "$data/Config.php" "$app/Include/Config.php"
     # Config.php resolves its bootstrap relative to its real location on disk.
     ln -sfn "$app/Include/LoadConfigs.php" "$data/LoadConfigs.php"
-    for kind in Person Family; do
-        source="$app/Images/$kind"
+    for dir in Images/Person:Person Images/Family:Family plugins/community:plugins; do
+        source="$app/${dir%%:*}"
+        kind=${dir#*:}
         if [ ! -L "$source" ]; then
-            if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep | grep -q .; then
-                echo "ChurchCRM: move existing $kind photos to the persistent disk first." >&2
+            if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep ! -name README.md | grep -q .; then
+                echo "ChurchCRM: move existing $kind files to the persistent disk first." >&2
                 exit 1
             fi
             # Refresh access rules from each image rather than freezing them on disk.
@@ -38,11 +39,19 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
                 printf 'Require all denied\n' > "$data/$kind/.htaccess"
             fi
             chmod 644 "$data/$kind/.htaccess"
-            rm -f "$source/.htaccess" "$source/.gitkeep"
+            rm -f "$source/.htaccess" "$source/.gitkeep" "$source/README.md"
             rmdir "$source"
             ln -s "$data/$kind" "$source"
         fi
     done
+    logo="$app/Images/church-logo.png"
+    if [ ! -L "$logo" ]; then
+        # A regular file here is newer than the copy on the disk.
+        if [ -e "$logo" ]; then
+            mv -f "$logo" "$data/church-logo.png"
+        fi
+        ln -s "$data/church-logo.png" "$logo"
+    fi
 fi
 
 # Hosting platforms can supply the configuration instead of using the setup wizard.

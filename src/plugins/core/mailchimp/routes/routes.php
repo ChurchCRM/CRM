@@ -12,6 +12,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugins\MailChimp\MailChimpPlugin;
+use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -44,7 +45,7 @@ $app->get('/mailchimp/dashboard', function (Request $request, Response $response
     ];
 
     return $renderer->render($response, 'dashboard.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // ============================================================================
 // MVC List Detail Routes
@@ -66,7 +67,7 @@ $app->get('/mailchimp/list/{listId}/unsubscribed', function (Request $request, R
     ];
 
     return $renderer->render($response, 'list-unsubscribed.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // People in MailChimp list but not in CRM
 $app->get('/mailchimp/list/{listId}/missing', function (Request $request, Response $response, array $args) use ($mailchimpPlugin): Response {
@@ -84,7 +85,7 @@ $app->get('/mailchimp/list/{listId}/missing', function (Request $request, Respon
     ];
 
     return $renderer->render($response, 'list-missing.php', $pageArgs);
-});
+})->add(EmailRoleAuthMiddleware::class);
 
 // ============================================================================
 // API Routes - All JSON endpoints are under /mailchimp/api/
@@ -220,6 +221,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
 
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
+        }
+
         $emailToLists = [];
         if (!empty($person->getEmail())) {
             $emailToLists[] = [
@@ -247,6 +253,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
             return SlimUtils::renderErrorJSON($response, gettext('Family not found'), [], 404);
         }
 
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
+        }
+
         $emailToLists = [];
         $familyEmail = $family->getEmailRecipient()?->getEmail();
         if (!empty($familyEmail)) {
@@ -259,4 +270,4 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
 
         return SlimUtils::renderJSON($response, $emailToLists);
     });
-});
+})->add(EmailRoleAuthMiddleware::class);

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 // Seed: Natalie (43) and Rhonda (44) Diaz are in family 9.
 describe("Gifts credited to a person (#9313)", () => {
     const date = "2024-09-09";
@@ -192,11 +194,23 @@ describe("Gifts credited to a person (#9313)", () => {
                 expect(givers).to.deep.include({ type: "family", familyId: 9, personId: null, text: givers.find((giver) => giver.type === "family" && giver.familyId === 9).text });
                 expect(givers.filter((giver) => giver.type === "person" && giver.familyId === 9).map((giver) => giver.personId)).to.include.members([43, 44]);
             });
+        cy.makePrivateAdminAPICall("GET", `/api/payments/givers/search/${encodeURIComponent("Rhonda Diaz")}`, null, 200)
+            .its("body.givers")
+            .then((givers) => expect(givers.filter((giver) => giver.type === "person").map((giver) => giver.personId)).to.deep.equal([44]));
         cy.makePrivateAdminAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 9 }, 400);
         cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
             .its("body")
             .should("deep.include", { currentFamily: { familyId: 9, name: "Diaz" } });
         cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/list", null, 403);
+    });
+
+    it("refuses the giver search and the family-change move to a user without Finance", () => {
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/givers/search/Diaz", null, 403);
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/family-change", null, 403);
+        cy.makePrivateNoFinanceAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 1 }, 403);
+        cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
+            .its("body.currentFamily.familyId")
+            .should("eq", 9);
     });
 
     it("keeps a moved giver's gift in the family it was recorded in when an edit names the same person", () => {
@@ -240,6 +254,45 @@ describe("Gifts credited to a person (#9313)", () => {
                         expect(givers.find((giver) => giver.type === "family").text).to.contain("(Inactive)");
                         expect(givers.find((giver) => giver.type === "person").text).to.contain(`(${name}, Inactive)`);
                     });
+            });
+    });
+
+    it("refuses to move gifts onto a family that does not exist", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/family/9/donations/move", { targetFamilyId: 999999 }, 404)
+            .its("body.message")
+            .should("eq", "Target family not found");
+    });
+
+    // Holds the family row and deletes it once the move is waiting on that lock.
+    it("refuses to move gifts onto a family that is removed while the move waits", () => {
+        cy.visit("/FamilyEditor.php");
+        cy.get("#FamilyName").type(`LockSrc${Date.now()}`);
+        cy.get('input[name="FirstName1"]').type("Locked");
+        cy.get('select[name="Classification1"]').select("1", { force: true });
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.location("pathname")
+            .should("include", "/people/family/")
+            .then((pathname) => {
+                const familyId = Number(pathname.split("/").pop());
+                createdFamilies.push(familyId);
+                record(payment({ FamilyID: familyId })).then(({ groupKey }) => {
+                    cy.readEnv("admin.api.key").then((apiKey) => {
+                        cy.task("familyRow:deleteWhileRequestWaits", {
+                            url: absoluteUrl(`/api/family/${familyId}/donations/move`),
+                            method: "POST",
+                            headers: {
+                                "X-API-Key": apiKey,
+                                Accept: "application/json",
+                                "Content-Type": "application/json",
+                            },
+                            body: '{"targetFamilyId":FAMILY_ID}',
+                        }).then((result) => {
+                            expect(result.status, result.body).to.equal(404);
+                            expect(result.body).to.include("Target family not found");
+                            group(groupKey).should("include", { familyId });
+                        });
+                    });
+                });
             });
     });
 

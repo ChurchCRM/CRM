@@ -228,7 +228,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
                     <?php } ?>
-                    <?php if ($familyMailRecipient !== null) { ?>
+                    <?php if ($familyMailRecipient !== null && $currentUser->isEmailEnabled()) { ?>
                     <span class="d-none text-body-secondary" id="mailchimp-status-container">
                         <i class="fa-brands fa-mailchimp me-1"></i>Mailchimp: <span id="mailchimp-status">... <?= gettext("loading")?> ...</span>
                     </span>
@@ -322,6 +322,10 @@ $currentUser = AuthenticationManager::getCurrentUser();
                         <a class="dropdown-item" id="activateDeactivate">
                             <i class="fa-solid fa-power-off me-2"></i><?= ($family->isActive() ? gettext('Set Inactive') : gettext('Set Active')) ?>
                         </a>
+                    <?php } ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" id="mergeDuplicateFamily" href="<?= SystemURLs::getRootPath() ?>/admin/families/merge?winner=<?= (int) $family->getId() ?>"><i class="fa-solid fa-code-merge me-2"></i><?= gettext('Merge a Duplicate Family') ?></a>
                     <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
                         <div class="dropdown-divider"></div>
@@ -727,7 +731,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             $value = $rp->getPropertyValue(); ?>
                             <div class="list-group-item px-0 d-flex align-items-center">
                                 <div class="me-auto">
-                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
+                                    <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -736,7 +740,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                     <?php } ?>
                                 </div>
                                 <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>
@@ -911,7 +915,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                         if (!empty($prompt)) {
                                             $attrs .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($prompt) . '"';
                                         }
-                                        $optionText = InputUtils::escapeHTML($prop->getProName());
+                                        $optionText = InputUtils::escapeHTML(gettext($prop->getProName()));
                                         echo "<option {$attrs}>{$optionText}</option>";
                                     } ?>
                                 </select>

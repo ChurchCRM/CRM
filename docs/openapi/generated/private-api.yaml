@@ -301,6 +301,41 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  '/api/payments/person/{personId}/pledges':
+    get:
+      tags:
+        - Finance
+      summary: "A person's own pledges for a fiscal year, with given and remaining (Finance role required)"
+      parameters:
+        -
+          name: personId
+          in: path
+          required: true
+          schema:
+            type: integer
+        -
+          name: fyid
+          in: query
+          description: 'Fiscal year; default the current one'
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'One line per fund'
+          content:
+            application/json:
+              schema:
+                properties:
+                  pledges: { type: array, items: { properties: { fundId: { type: integer }, fund: { type: string }, pledged: { type: number }, given: { type: number }, remaining: { type: number }, groupKey: { type: string } }, type: object } }
+                type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Finance role required'
+      security:
+        -
+          ApiKeyAuth: []
   '/api/payments/givers/search/{query}':
     get:
       tags:
@@ -1819,6 +1854,7 @@ paths:
       tags:
         - Email
       summary: 'One email history row with its stored body'
+      description: 'An administrator may open any row. A user with the Email permission may open only the mail they queued.'
       parameters:
         -
           name: id
@@ -1832,7 +1868,7 @@ paths:
         '401':
           description: Unauthorized
         '403':
-          description: "Not allowed to view this record's history"
+          description: 'The Email permission is missing, or the mail was queued by someone else'
         '404':
           description: 'No such row'
       security:
@@ -4041,6 +4077,181 @@ paths:
           description: 'Not a step number, finished or skipped'
         '403':
           description: 'Not a member session, or a missing CSRF token'
+  /api/portal/giving/pledges:
+    get:
+      tags:
+        - 'Member Portal'
+      summary: "The signed-in member's pledges, with pledged, given and remaining"
+      description: "A head of household sees the household's pledges and their own; anyone else sees only their own (D3). Also lists the funds the church offers."
+      operationId: portalGivingPledges
+      responses:
+        '200':
+          description: 'Pledge cards, offered funds and whether the member can pledge for the household'
+        '403':
+          description: 'Not signed in as a person, or an API key was sent'
+        '404':
+          description: 'Giving is off in the Member Portal'
+    post:
+      tags:
+        - 'Member Portal'
+      summary: 'Add a pledge to one fund for one fiscal year'
+      operationId: portalGivingAddPledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - fund
+                - amount
+                - schedule
+                - start
+              properties:
+                fund:
+                  description: 'An active fund the church offers in the portal'
+                  type: integer
+                owner:
+                  description: 'household for a head of household only'
+                  type: string
+                  enum: [me, household]
+                amount:
+                  description: 'Amount per gift, 0.01 to 999,999.99'
+                  type: number
+                schedule:
+                  type: string
+                  enum: [Once, Weekly, Monthly, Quarterly]
+                start:
+                  description: 'In this fiscal year or the next'
+                  type: string
+                  format: date
+                end:
+                  description: "No later than that fiscal year's end"
+                  type: string
+                  format: date
+                  nullable: true
+              type: object
+      responses:
+        '201':
+          description: 'The new pledge card'
+        '400':
+          description: 'A field is missing or out of range'
+        '403':
+          description: 'A household pledge from someone who is not head of household'
+        '409':
+          description: 'The owner already has a pledge for this fund this year'
+  '/api/portal/giving/pledges/{id}':
+    put:
+      tags:
+        - 'Member Portal'
+      summary: "Change a pledge's amount per gift, schedule, start or end; the total is recomputed"
+      operationId: portalGivingEditPledge
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                amount:
+                  type: number
+                schedule:
+                  type: string
+                start:
+                  type: string
+                  format: date
+                end:
+                  type: string
+                  format: date
+                  nullable: true
+              type: object
+      responses:
+        '200':
+          description: 'The pledge card after the change'
+        '400':
+          description: 'A field is missing or out of range'
+        '403':
+          description: 'The member can see this pledge but not change it'
+        '404':
+          description: "No such pledge in the member's scope"
+        '409':
+          description: 'The owner already has a pledge for the new fiscal year'
+    delete:
+      tags:
+        - 'Member Portal'
+      summary: 'Delete a pledge nothing has been given toward'
+      operationId: portalGivingDeletePledge
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted
+        '403':
+          description: 'The member can see this pledge but not change it'
+        '404':
+          description: "No such pledge in the member's scope"
+        '409':
+          description: 'Gifts have been given toward it; end it instead'
+  '/api/portal/giving/pledges/{id}/end':
+    post:
+      tags:
+        - 'Member Portal'
+      summary: 'End a pledge; what was given stays and the total shrinks to the gifts up to the end'
+      operationId: portalGivingEndPledge
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                date:
+                  description: 'Default today'
+                  type: string
+                  format: date
+              type: object
+      responses:
+        '200':
+          description: 'The pledge card after the change'
+        '400':
+          description: 'The date is before the start or after the fiscal year'
+        '403':
+          description: 'The member can see this pledge but not change it'
+        '404':
+          description: "No such pledge in the member's scope"
+  '/api/portal/giving/pledges/{id}/gifts':
+    get:
+      tags:
+        - 'Member Portal'
+      summary: 'The recorded payments counted toward a pledge'
+      operationId: portalGivingPledgeGifts
+      parameters:
+        -
+          name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Date, amount and method of each gift'
+        '404':
+          description: "No such pledge in the member's scope"
   /api/portal/me/emails:
     get:
       tags:
@@ -4502,6 +4713,8 @@ paths:
           description: 'Invalid target family'
         '403':
           description: 'Finance role required'
+        '404':
+          description: 'Target family not found'
       security:
         -
           ApiKeyAuth: []
@@ -11533,6 +11746,108 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /admin/api/family-merge/preview:
+    get:
+      tags:
+        - Admin
+      summary: 'What merging a duplicate family into a kept family would do (Admin role)'
+      description: "Values that differ (each with a pick key), values the kept family takes because its own are empty, the duplicate family's members (who all move), members of the two families who look like the same person (they stay separate records), counts of what moves by kind, warnings, blockers, and the planHash a merge must send back."
+      operationId: previewFamilyMerge
+      parameters:
+        -
+          name: winner
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 12
+        -
+          name: duplicate
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 34
+      responses:
+        '200':
+          description: 'The merge plan'
+          content:
+            application/json:
+              schema:
+                properties:
+                  blockers: { type: array, items: { type: string } }
+                  conflicts: { type: array, items: { properties: { key: { type: string, example: 'family:Envelope' }, label: { type: string, example: Envelope }, winner: { type: string }, duplicate: { type: string } }, type: object } }
+                  fills: { type: array, items: { properties: { label: { type: string }, value: { type: string } }, type: object } }
+                  members: { type: array, items: { properties: { id: { type: integer }, name: { type: string }, role: { type: string }, url: { type: string } }, type: object } }
+                  samePeople: { type: array, items: { type: object } }
+                  moves: { type: array, items: { properties: { label: { type: string, example: 'Pledges and payments' }, count: { type: integer, example: 3 } }, type: object } }
+                  warnings: { type: array, items: { type: string } }
+                  planHash: { type: string }
+                type: object
+        '400':
+          description: 'Missing ids'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+        '404':
+          description: 'Family not found'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/family-merge:
+    post:
+      tags:
+        - Admin
+      summary: 'Merge a duplicate family into the family that is kept, then remove the duplicate family (Admin role)'
+      description: "The duplicate family's members move into the kept family, and its pledges and payments, notes, properties, custom fields and email history re-point to the kept family, in one transaction. The member people are not merged. The duplicate family is then deleted. One-way. Each conflicting value keeps the kept family's value unless its pick key is sent as 'duplicate'. planHash must be the one GET /admin/api/family-merge/preview returned; when the families have changed since, nothing happens. A note on the kept family records the merge."
+      operationId: mergeFamilyRecords
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              required:
+                - winnerId
+                - duplicateId
+                - planHash
+              properties:
+                winnerId:
+                  type: integer
+                  example: 12
+                duplicateId:
+                  type: integer
+                  example: 34
+                picks:
+                  description: "Conflict key => 'duplicate'"
+                  type: object
+                  example: { 'family:Envelope': duplicate, 'custom:c5': duplicate }
+                planHash:
+                  description: 'planHash from GET /admin/api/family-merge/preview'
+                  type: string
+              type: object
+      responses:
+        '200':
+          description: Merged
+          content:
+            application/json:
+              schema:
+                properties:
+                  success: { type: boolean, example: true }
+                  url: { type: string, example: /people/family/12 }
+                  moved: { type: array, items: { properties: { label: { type: string, example: Members }, count: { type: integer, example: 3 } }, type: object } }
+                type: object
+        '400':
+          description: 'Missing ids or planHash'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required, or an invalid CSRF token'
+        '409':
+          description: 'The merge is blocked, or the families changed since the confirmation; nothing changed'
+      security:
+        -
+          ApiKeyAuth: []
   '/admin/api/person/{personId}/login-as-person':
     post:
       tags:
@@ -11840,10 +12155,11 @@ paths:
                   fileName: { type: string }
                   fullPath: { type: string }
                   releaseNotes: { type: string }
-                  sha1: { type: string }
+                  version: { type: string }
+                  sha256: { description: 'SHA-256 of the archive, matching the digest published with the release', type: string }
                 type: object
         '400':
-          description: 'Error downloading release'
+          description: 'Error downloading release, the release is older than the installed version, or the archive does not match its published digest'
         '401':
           description: Unauthorized
         '403':
@@ -11866,8 +12182,8 @@ paths:
                 fullPath:
                   description: 'Full path to the upgrade file'
                   type: string
-                sha1:
-                  description: 'SHA1 hash for verification'
+                version:
+                  description: 'Version the administrator chose; must match the version this session downloaded'
                   type: string
               type: object
       responses:
@@ -12153,7 +12469,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Possible duplicate people, new groups, unresolved rows, and group matches'
+          description: 'Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists'
         '400':
           description: 'Invalid upload token, mapping or group type'
         '401':
@@ -12234,7 +12550,7 @@ paths:
               type: object
       responses:
         '200':
-          description: 'Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)'
+          description: 'Group and membership totals, unmatched person row numbers, skipped Teacher rows (blockedTeachers) and batchId, the import batch whose verification page is /admin/import/batches/{batchId}'
         '400':
           description: 'Invalid upload, mapping, type or selected person, or the preview is missing or stale'
         '401':
@@ -12251,7 +12567,7 @@ paths:
       summary: 'Execute a CSV import using a previously uploaded file and column mapping'
       responses:
         '200':
-          description: 'Import completed'
+          description: 'Import totals and batchId, the import batch whose verification page is /admin/import/batches/{batchId}'
         '400':
           description: 'Invalid token or mapping'
         '401':
