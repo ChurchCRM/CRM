@@ -7659,5 +7659,55 @@
   "These people appear in both families": "这些人同时出现在两个家庭中",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "他们在保留的家庭中仍为两个独立的记录。此次合并后，使用合并重复人员组合每一对。",
   "Use the duplicate family's photo": "使用重复家庭的照片",
-  "Values taken from the duplicate family: %s": "从重复家庭获取的值：%s"
+  "Values taken from the duplicate family: %s": "从重复家庭获取的值：%s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "other": "%1$s：此导入添加的 %2$d 已不在 ChurchCRM 中。它们在导入后被删除或合并。"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "other": "%1$s：ChurchCRM 中比此导入报告添加的多 %2$d。"
+  },
+  "%s (Inactive)": "%s（未启用）",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "选择为这些奉献输入的付款，或确认今年的付款均不在此收据上。",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "选择此收据所涵盖的付款，或确认它们均不在其上。",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "已确认 ChurchCRM 中的付款均不在此收据上。",
+  "Gift year: %d": "奉献年份：%d",
+  "Its gifts are not recorded in ChurchCRM.": "其奉献未记录在 ChurchCRM 中。",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "其奉献在导入时不在 ChurchCRM 中。输入后将其与付款匹配。",
+  "Match Gifts": "匹配奉献",
+  "Matched to %d payment in ChurchCRM.": {
+    "other": "已与 ChurchCRM 中的 %d 笔付款匹配。"
+  },
+  "None of these payments are on this receipt.": "这些付款均不在此收据上。",
+  "Original downloaded.": "原件已下载。",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "原件已恢复：%1$d；已完好：%2$d；已拒绝：%3$d；不在文件中：%4$d。",
+  "Receipt No. %s cancelled.": "收据编号 %s 已取消。",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "收据编号 %s 涵盖导入时不在 ChurchCRM 中的奉献。在为今年签发另一张收据之前，请在该收据上将其与付款匹配。",
+  "Receipt No. %s imported with its original PDF.": "收据编号 %s 已与其原始 PDF 一起导入。",
+  "Receipt No. %s imported without its original PDF.": "收据编号 %s 已在没有原始 PDF 的情况下导入。",
+  "Receipt No. %s reserved.": "收据编号 %s 已预留。",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "替换编号 %1$s 已为收据编号 %2$s 预留。",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "此收据上的奉献已匹配。可以再次为此家庭和年份签发收据。",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "此家庭的收据编号已在登记册中。打开收据登记册，检查编号相同的收据。",
+  "The retained original was missing or damaged when it was requested.": "保留的原件在请求时缺失或损坏。",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "服务器的上传限制必须至少为此文件的大小。一个奉献年份的导出更小。",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "此导出大于服务器的上传限制 %s。提高限制，或一次导出和恢复一个奉献年份。",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "此收据涵盖导入时不在 ChurchCRM 中的奉献。在您匹配它们之前，不能为此家庭和年份签发其他收据。",
+  "This receipt has no gifts left to match.": "此收据没有剩余可匹配的奉献。",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "此服务器接受最大 %s 的上传。对于更大的登记册，按年份筛选，并一次导出和恢复一个奉献年份。",
+  "Year reconciled.": "年份已对账。",
+  "The downloaded release does not match its published checksum. Please try again.": "下载的版本与其发布的校验和不匹配。请重试。",
+  "This field has no group. Select one to use it.": "此字段没有分组。请选择一个分组以使用它。",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "此版本没有发布的校验和，因此无法验证。请从 GitHub 下载并手动升级。",
+  "This release is older than the installed version. Downgrades are not supported.": "此版本比已安装的版本旧。不支持降级。",
+  "%d original": {
+    "other": "%d 份原件"
+  },
+  "%d receipt": {
+    "other": "%d 张收据"
+  },
+  "Deleted Deposits": "已删除的存款",
+  "No deleted deposits with payments were found.": "未找到带有付款的已删除存款。",
+  "Payments removed when their deposit was deleted": "存款被删除时移除的付款",
+  "Register exported: %1$s, %2$s.": "登记册已导出：%1$s，%2$s。",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登记册已导出：%2$s，%3$s。"
 }

@@ -7694,5 +7694,60 @@
   "These people appear in both families": "Diese Personen kommen in beiden Familien vor",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Sie bleiben zwei getrennte Datensätze in der behaltenen Familie. Kombinieren Sie nach diesem Zusammenführen jedes Paar mit Doppelte Personen zusammenführen.",
   "Use the duplicate family's photo": "Das Foto der doppelten Familie verwenden",
-  "Values taken from the duplicate family: %s": "Von der doppelten Familie übernommene Werte: %s"
+  "Values taken from the duplicate family: %s": "Von der doppelten Familie übernommene Werte: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d von diesem Import hinzugefügt ist nicht mehr in ChurchCRM. Er wurde nach dem Import entfernt oder zusammengeführt.",
+    "other": "%1$s: %2$d von diesem Import hinzugefügte sind nicht mehr in ChurchCRM. Sie wurden nach dem Import entfernt oder zusammengeführt."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: In ChurchCRM sind %2$d mehr vorhanden, als dieser Import als hinzugefügt gemeldet hat.",
+    "other": "%1$s: In ChurchCRM sind %2$d mehr vorhanden, als dieser Import als hinzugefügt gemeldet hat."
+  },
+  "%s (Inactive)": "%s (Inaktiv)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Wählen Sie die für diese Gaben erfassten Zahlungen oder bestätigen Sie, dass keine der Zahlungen dieses Jahres auf dieser Bescheinigung steht.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Wählen Sie die Zahlungen, die diese Bescheinigung abdeckte, oder bestätigen Sie, dass keine davon darauf steht.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Bestätigt, dass keine Zahlung in ChurchCRM auf dieser Bescheinigung steht.",
+  "Gift year: %d": "Gabenjahr: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Ihre Gaben sind nicht in ChurchCRM erfasst.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Ihre Gaben waren beim Import nicht in ChurchCRM. Ordnen Sie sie ihren Zahlungen zu, sobald diese erfasst sind.",
+  "Match Gifts": "Gaben zuordnen",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Zugeordnet zu %d Zahlung in ChurchCRM.",
+    "other": "Zugeordnet zu %d Zahlungen in ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Keine dieser Zahlungen steht auf dieser Bescheinigung.",
+  "Original downloaded.": "Original heruntergeladen.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originale wiederhergestellt: %1$d; bereits intakt: %2$d; abgelehnt: %3$d; nicht in der Datei: %4$d.",
+  "Receipt No. %s cancelled.": "Bescheinigung Nr. %s storniert.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Bescheinigung Nr. %s deckt Gaben ab, die beim Import nicht in ChurchCRM waren. Ordnen Sie sie auf dieser Bescheinigung ihren Zahlungen zu, bevor Sie eine weitere Bescheinigung für dieses Jahr ausstellen.",
+  "Receipt No. %s imported with its original PDF.": "Bescheinigung Nr. %s mit ihrer Original-PDF importiert.",
+  "Receipt No. %s imported without its original PDF.": "Bescheinigung Nr. %s ohne ihre Original-PDF importiert.",
+  "Receipt No. %s reserved.": "Bescheinigung Nr. %s reserviert.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Ersatz Nr. %1$s reserviert für Bescheinigung Nr. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Die Gaben auf dieser Bescheinigung sind zugeordnet. Für diese Familie und dieses Jahr können wieder Bescheinigungen ausgestellt werden.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Die Bescheinigungsnummer dieser Familie steht bereits im Register. Öffnen Sie das Bescheinigungsregister und prüfen Sie die Bescheinigungen mit derselben Nummer.",
+  "The retained original was missing or damaged when it was requested.": "Das aufbewahrte Original fehlte oder war beschädigt, als es angefordert wurde.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Das Upload-Limit des Servers muss mindestens der Größe dieser Datei entsprechen. Ein Export eines Gabenjahres ist kleiner.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Dieser Export ist größer als das Upload-Limit des Servers von %s. Erhöhen Sie das Limit oder exportieren und stellen Sie jeweils ein Gabenjahr wieder her.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Diese Bescheinigung deckt Gaben ab, die beim Import nicht in ChurchCRM waren. Für diese Familie und dieses Jahr kann keine weitere Bescheinigung ausgestellt werden, bis Sie sie zuordnen.",
+  "This receipt has no gifts left to match.": "Diese Bescheinigung hat keine Gaben mehr zum Zuordnen.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Dieser Server akzeptiert Uploads bis %s. Filtern Sie ein größeres Register nach Jahr und exportieren und stellen Sie jeweils ein Gabenjahr wieder her.",
+  "Year reconciled.": "Jahr abgeglichen.",
+  "The downloaded release does not match its published checksum. Please try again.": "Die heruntergeladene Version stimmt nicht mit ihrer veröffentlichten Prüfsumme überein. Bitte versuchen Sie es erneut.",
+  "This field has no group. Select one to use it.": "Dieses Feld hat keine Gruppe. Wählen Sie eine aus, um es zu verwenden.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Diese Version hat keine veröffentlichte Prüfsumme und kann daher nicht überprüft werden. Laden Sie sie von GitHub herunter und führen Sie das Upgrade manuell durch.",
+  "This release is older than the installed version. Downgrades are not supported.": "Diese Version ist älter als die installierte Version. Downgrades werden nicht unterstützt.",
+  "%d original": {
+    "one": "%d Original",
+    "other": "%d Originale"
+  },
+  "%d receipt": {
+    "one": "%d Bescheinigung",
+    "other": "%d Bescheinigungen"
+  },
+  "Deleted Deposits": "Gelöschte Einzahlungen",
+  "No deleted deposits with payments were found.": "Es wurden keine gelöschten Einzahlungen mit Zahlungen gefunden.",
+  "Payments removed when their deposit was deleted": "Zahlungen, die entfernt wurden, als ihre Einzahlung gelöscht wurde",
+  "Register exported: %1$s, %2$s.": "Register exportiert: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register für %1$d exportiert: %2$s, %3$s."
 }

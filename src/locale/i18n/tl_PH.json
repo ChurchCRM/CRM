@@ -7694,5 +7694,60 @@
   "These people appear in both families": "Lumilitaw ang mga taong ito sa parehong pamilya",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Mananatili silang dalawang magkahiwalay na rekord sa iniingatang pamilya. Pagkatapos ng pagsasamang ito, pagsamahin ang bawat pares gamit ang Pagsamahin ang mga Duplicate na Tao.",
   "Use the duplicate family's photo": "Gamitin ang larawan ng duplicate na pamilya",
-  "Values taken from the duplicate family: %s": "Mga halagang kinuha mula sa duplicate na pamilya: %s"
+  "Values taken from the duplicate family: %s": "Mga halagang kinuha mula sa duplicate na pamilya: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d na idinagdag ng import na ito ay wala na sa ChurchCRM. Inalis o pinagsama ito pagkatapos ng import.",
+    "other": "%1$s: %2$d na idinagdag ng import na ito ay wala na sa ChurchCRM. Inalis o pinagsama ang mga ito pagkatapos ng import."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: may %2$d pang higit sa ChurchCRM kaysa sa iniulat ng import na ito na idinagdag.",
+    "other": "%1$s: may %2$d pang higit sa ChurchCRM kaysa sa iniulat ng import na ito na idinagdag."
+  },
+  "%s (Inactive)": "%s (Hindi aktibo)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Piliin ang mga bayad na inilagay para sa mga kaloob na ito, o kumpirmahing wala sa mga bayad ngayong taon ang nasa resibong ito.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Piliin ang mga bayad na sinaklaw ng resibong ito, o kumpirmahing wala sa mga ito ang nasa ibabaw nito.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Kinumpirma na walang bayad sa ChurchCRM ang nasa resibong ito.",
+  "Gift year: %d": "Taon ng kaloob: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Ang mga kaloob nito ay hindi nakatala sa ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Ang mga kaloob nito ay wala sa ChurchCRM nang ito ay i-import. Itugma ang mga ito sa kanilang mga bayad kapag nailagay na ang mga iyon.",
+  "Match Gifts": "Itugma ang mga kaloob",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Itinugma sa %d bayad sa ChurchCRM.",
+    "other": "Itinugma sa %d bayad sa ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Wala sa mga bayad na ito ang nasa resibong ito.",
+  "Original downloaded.": "Na-download ang orihinal.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Naibalik ang mga orihinal: %1$d; buo na: %2$d; tinanggihan: %3$d; wala sa file: %4$d.",
+  "Receipt No. %s cancelled.": "Kinansela ang Resibo Blg. %s.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Sinasaklaw ng Resibo Blg. %s ang mga kaloob na wala sa ChurchCRM nang ito ay i-import. Itugma ang mga ito sa kanilang mga bayad sa resibong iyon bago maglabas ng isa pang resibo para sa taong ito.",
+  "Receipt No. %s imported with its original PDF.": "Na-import ang Resibo Blg. %s kasama ang orihinal nitong PDF.",
+  "Receipt No. %s imported without its original PDF.": "Na-import ang Resibo Blg. %s nang wala ang orihinal nitong PDF.",
+  "Receipt No. %s reserved.": "Nakareserba ang Resibo Blg. %s.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Nakareserba ang Kapalit Blg. %1$s para sa Resibo Blg. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Ang mga kaloob sa resibong ito ay naitugma na. Maaari nang muling maglabas ng mga resibo para sa pamilyang ito at taong ito.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Ang numero ng resibo ng pamilyang ito ay nasa rehistro na. Buksan ang rehistro ng resibo at suriin ang mga resibong may parehong numero.",
+  "The retained original was missing or damaged when it was requested.": "Ang itinabing orihinal ay nawawala o nasira nang ito ay hiniling.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Ang limitasyon sa pag-upload ng server ay dapat hindi bababa sa laki ng file na ito. Mas maliit ang export ng isang taon ng kaloob.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Mas malaki ang export na ito kaysa sa limitasyon sa pag-upload ng server na %s. Itaas ang limitasyon, o mag-export at magbalik ng isang taon ng kaloob sa bawat pagkakataon.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Sinasaklaw ng resibong ito ang mga kaloob na wala sa ChurchCRM nang ito ay i-import. Walang ibang resibo ang maaaring ilabas para sa pamilyang ito at taong ito hangga't hindi mo itinutugma ang mga ito.",
+  "This receipt has no gifts left to match.": "Walang natitirang kaloob na itutugma ang resibong ito.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Tumatanggap ang server na ito ng mga upload hanggang %s. Para sa mas malaking rehistro, salain ito ayon sa taon at mag-export at magbalik ng isang taon ng kaloob sa bawat pagkakataon.",
+  "Year reconciled.": "Na-reconcile ang taon.",
+  "The downloaded release does not match its published checksum. Please try again.": "Hindi tumutugma ang na-download na release sa nailathalang checksum nito. Pakisubukang muli.",
+  "This field has no group. Select one to use it.": "Walang grupo ang field na ito. Pumili ng isa para magamit ito.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Walang nailathalang checksum ang release na ito, kaya hindi ito ma-verify. I-download ito mula sa GitHub at manu-manong mag-upgrade.",
+  "This release is older than the installed version. Downgrades are not supported.": "Mas luma ang release na ito kaysa sa naka-install na bersyon. Hindi sinusuportahan ang mga downgrade.",
+  "%d original": {
+    "one": "%d orihinal",
+    "other": "%d orihinal"
+  },
+  "%d receipt": {
+    "one": "%d resibo",
+    "other": "%d resibo"
+  },
+  "Deleted Deposits": "Mga Naburang Deposito",
+  "No deleted deposits with payments were found.": "Walang nakitang naburang deposito na may mga pagbabayad.",
+  "Payments removed when their deposit was deleted": "Mga pagbabayad na inalis noong nabura ang kanilang deposito",
+  "Register exported: %1$s, %2$s.": "Na-export ang rehistro: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Na-export ang rehistro para sa %1$d: %2$s, %3$s."
 }

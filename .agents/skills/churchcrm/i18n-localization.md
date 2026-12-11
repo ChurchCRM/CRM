@@ -1,6 +1,6 @@
 ---
 title: i18n & Localization
-intent: How to add UI strings. Extraction is CI on merge to master.
+intent: How to add UI strings. New terms land with the code: run locale:build and commit the catalog in the same PR.
 ---
 
 # i18n
@@ -18,8 +18,8 @@ The terms PR body lists each new and removed msgid, where it is in the code, and
 1. Wrap PHP UI text in `gettext()`
 2. Wrap JS UI text in `i18next.t()`
 3. Before introducing a msgid, compare it against `locale/messages.po` for case, punctuation, whitespace, and near-identical wording. Reuse the existing key for the same meaning; keep distinct wording when its context or meaning differs.
-4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. The pre-commit hook runs this comparison on the staged strings (`locale-terms-guard.js --staged`), and the `Locale: terms guard` CI check runs it on the PR diff. An intentional variant passes CI with the `locale-terms-ok` label.
-5. Commit the source only; `messages.po` and `locale:build` run on merge to `master`
+4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. The `Locale: terms guard` CI check runs this comparison on the PR diff. An intentional variant passes CI with the `locale-terms-ok` label.
+5. Run `npm run locale:build` and commit `locale/messages.po` (and the `locale/terms/missing/` queue it rewrites) with the source. The lint gate's locale terms check fails a change whose new strings are not in the catalog it carries. The extraction on merge to `master` still runs, as the backstop for database, static-data and plugin-help terms, and for any string the diff scan cannot see (for example a `gettext()` call split across lines).
 
 ## Phrases
 

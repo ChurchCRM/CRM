@@ -7659,5 +7659,55 @@
   "These people appear in both families": "이 사람들은 두 가족 모두에 나타납니다",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "유지되는 가족에 두 개의 별도 기록으로 남습니다. 이 병합 후에는 각 쌍을 중복 인물 병합으로 결합하세요.",
   "Use the duplicate family's photo": "중복 가족의 사진 사용",
-  "Values taken from the duplicate family: %s": "중복 가족에서 가져온 값: %s"
+  "Values taken from the duplicate family: %s": "중복 가족에서 가져온 값: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "other": "%1$s: 이 가져오기로 추가된 %2$d이(가) 더 이상 ChurchCRM에 없습니다. 가져오기 후 삭제되거나 병합되었습니다."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "other": "%1$s: ChurchCRM에는 이 가져오기가 추가했다고 보고한 것보다 %2$d 더 많습니다."
+  },
+  "%s (Inactive)": "%s (비활성)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "이 헌금에 대해 입력된 결제를 선택하거나, 올해 결제 중 어느 것도 이 영수증에 없음을 확인하세요.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "이 영수증이 다룬 결제를 선택하거나, 그 중 어느 것도 그 위에 없음을 확인하세요.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRM의 어떤 결제도 이 영수증에 없음이 확인되었습니다.",
+  "Gift year: %d": "헌금 연도: %d",
+  "Its gifts are not recorded in ChurchCRM.": "그 헌금은 ChurchCRM에 기록되어 있지 않습니다.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "그 헌금은 가져올 때 ChurchCRM에 없었습니다. 입력되면 해당 결제와 연결하세요.",
+  "Match Gifts": "헌금 연결",
+  "Matched to %d payment in ChurchCRM.": {
+    "other": "ChurchCRM의 결제 %d건과 연결되었습니다."
+  },
+  "None of these payments are on this receipt.": "이 결제 중 어느 것도 이 영수증에 없습니다.",
+  "Original downloaded.": "원본이 다운로드되었습니다.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "원본 복원: %1$d; 이미 온전함: %2$d; 거부됨: %3$d; 파일에 없음: %4$d.",
+  "Receipt No. %s cancelled.": "영수증 번호 %s이(가) 취소되었습니다.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "영수증 번호 %s은(는) 가져올 때 ChurchCRM에 없던 헌금을 다룹니다. 올해 다른 영수증을 발급하기 전에 해당 영수증에서 결제와 연결하세요.",
+  "Receipt No. %s imported with its original PDF.": "영수증 번호 %s이(가) 원본 PDF와 함께 가져와졌습니다.",
+  "Receipt No. %s imported without its original PDF.": "영수증 번호 %s이(가) 원본 PDF 없이 가져와졌습니다.",
+  "Receipt No. %s reserved.": "영수증 번호 %s이(가) 예약되었습니다.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "대체 번호 %1$s을(를) 영수증 번호 %2$s을(를) 위해 예약했습니다.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "이 영수증의 헌금이 연결되었습니다. 이 가족과 연도에 대해 다시 영수증을 발급할 수 있습니다.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "이 가족의 영수증 번호가 이미 등록부에 있습니다. 영수증 등록부를 열고 같은 번호의 영수증을 확인하세요.",
+  "The retained original was missing or damaged when it was requested.": "보관된 원본이 요청되었을 때 없거나 손상되었습니다.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "서버의 업로드 제한은 최소 이 파일 크기 이상이어야 합니다. 헌금 1년분의 내보내기는 더 작습니다.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "이 내보내기는 서버 업로드 제한 %s보다 큽니다. 제한을 높이거나 헌금 1년분씩 내보내고 복원하세요.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "이 영수증은 가져올 때 ChurchCRM에 없던 헌금을 다룹니다. 연결하기 전까지 이 가족과 연도에 대해 다른 영수증을 발급할 수 없습니다.",
+  "This receipt has no gifts left to match.": "이 영수증에는 연결할 헌금이 남아 있지 않습니다.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "이 서버는 최대 %s까지 업로드를 허용합니다. 더 큰 등록부는 연도별로 필터링하고 헌금 1년분씩 내보내고 복원하세요.",
+  "Year reconciled.": "연도가 조정되었습니다.",
+  "The downloaded release does not match its published checksum. Please try again.": "다운로드한 릴리스가 게시된 체크섬과 일치하지 않습니다. 다시 시도해 주세요.",
+  "This field has no group. Select one to use it.": "이 필드에는 그룹이 없습니다. 사용하려면 그룹을 선택하세요.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "이 릴리스에는 게시된 체크섬이 없어 확인할 수 없습니다. GitHub에서 다운로드하여 수동으로 업그레이드하세요.",
+  "This release is older than the installed version. Downgrades are not supported.": "이 릴리스는 설치된 버전보다 오래된 것입니다. 다운그레이드는 지원되지 않습니다.",
+  "%d original": {
+    "other": "원본 %d건"
+  },
+  "%d receipt": {
+    "other": "영수증 %d건"
+  },
+  "Deleted Deposits": "삭제된 입금",
+  "No deleted deposits with payments were found.": "결제가 있는 삭제된 입금을 찾을 수 없습니다.",
+  "Payments removed when their deposit was deleted": "입금이 삭제될 때 함께 제거된 결제",
+  "Register exported: %1$s, %2$s.": "등록부 내보냄: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d에 대한 등록부 내보냄: %2$s, %3$s."
 }

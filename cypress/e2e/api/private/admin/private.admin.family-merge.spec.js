@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { saveFamilyEditor } from "../../../../support/family-editor";
+import { endPortalGrant } from "../../../../support/member-sign-in-fixtures";
 import { createPersonInEditor } from "../../../../support/person-editor";
 import { buildBlankPng } from "../../../../support/synthetic-png";
 
@@ -153,14 +154,23 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
         // The kept family already has a photo stored under its GUID; the picked photo replaces it.
         readFamilyPhoto(families.duplicate).as("duplicatePhoto");
 
-        previewMerge(families.winner, families.duplicate).then((plan) =>
-            cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
+        // Sam once held the same permission on the kept family; it has ended.
+        cy.makePrivateAdminAPICall("POST", `/admin/api/person/${people.samDuplicate}/sign-in/grants`, {
+            capability: "portal.family.edit",
+            scopeId: families.winner,
+            endsOn: "2099-01-01",
+            reason: `family merge ended ${suffix}`,
+        }, 201).then(({ body }) => endPortalGrant(body.grantId));
+
+        previewMerge(families.winner, families.duplicate).then((plan) => {
+            const grant = plan.conflicts.find((row) => row.key.startsWith("portal:"));
+            return cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
                 winnerId: families.winner,
                 duplicateId: families.duplicate,
-                picks: { "family:Envelope": "duplicate", "custom:c5": "winner", "family:Photo": "duplicate" },
+                picks: { "family:Envelope": "duplicate", "custom:c5": "winner", "family:Photo": "duplicate", [grant.key]: "duplicate" },
                 planHash: plan.planHash,
-            }, 200),
-        ).then(({ body }) => {
+            }, 200);
+        }).then(({ body }) => {
             expect(body.url).to.match(new RegExp(`/people/family/${families.winner}$`));
             const moved = Object.fromEntries(body.moved.map((kind) => [kind.label, kind.count]));
             expect(moved.Members).to.equal(2);
@@ -227,6 +237,43 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             scopeId: families.winner,
             endsOn: "2099-01-01",
             reason: `family merge again ${suffix}`,
-        }, 201);
+        }, 409).its("body.message").should("contain", "already has this permission");
+    });
+});
+
+describe("API — Family merge keeps an External Family ID of 0", () => {
+    const suffix = `${Date.now()}`.slice(-6);
+    const families = {};
+
+    before(() => {
+        createPersonInEditor({ FirstName: `Kept${suffix}`, LastName: `${LAST_NAME}zero`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.winner = Number(person.FamId);
+                return createPersonInEditor({ FirstName: `Dup${suffix}`, LastName: `${LAST_NAME}zero`, Gender: 1, Classification: 1, Family: -1, FamilyRole: 1 });
+            })
+            .then((id) => readPerson(id))
+            .then((person) => {
+                families.duplicate = Number(person.FamId);
+            });
+        cy.then(() => saveFamilyEditor(families.duplicate, { ExternalID: "0" }));
+    });
+
+    after(() => {
+        cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean)));
+    });
+
+    it("offers the duplicate's 0 and keeps it after the merge", () => {
+        readFamily(families.duplicate).its("ExternalId").should("equal", "0");
+        previewMerge(families.winner, families.duplicate)
+            .then((plan) => {
+                expect(plan.fills).to.deep.include({ label: "External Family ID", value: "0" });
+                return cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
+                    winnerId: families.winner,
+                    duplicateId: families.duplicate,
+                    planHash: plan.planHash,
+                }, 200);
+            });
+        readFamily(families.winner).its("ExternalId").should("equal", "0");
     });
 });

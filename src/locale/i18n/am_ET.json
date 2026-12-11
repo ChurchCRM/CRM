@@ -7694,5 +7694,60 @@
   "These people appear in both families": "እነዚህ ሰዎች በሁለቱም ቤተሰቦች ውስጥ ይገኛሉ",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "በተጠበቀው ቤተሰብ ውስጥ ሁለት የተለያዩ መዝገቦች ሆነው ይቆያሉ። ከዚህ ውህደት በኋላ እያንዳንዱን ጥንድ የተባዙ ሰዎችን አዋህድ በሚለው አዋህድ።",
   "Use the duplicate family's photo": "የተባዛውን ቤተሰብ ፎቶ ተጠቀም",
-  "Values taken from the duplicate family: %s": "ከተባዛው ቤተሰብ የተወሰዱ እሴቶች: %s"
+  "Values taken from the duplicate family: %s": "ከተባዛው ቤተሰብ የተወሰዱ እሴቶች: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: በዚህ ማስገባት የተጨመረው %2$d ከአሁን በኋላ በChurchCRM ውስጥ የለም። ከማስገባቱ በኋላ ተወግዷል ወይም ተዋህዷል።",
+    "other": "%1$s: በዚህ ማስገባት የተጨመሩት %2$d ከአሁን በኋላ በChurchCRM ውስጥ የሉም። ከማስገባቱ በኋላ ተወግደዋል ወይም ተዋህደዋል።"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: በChurchCRM ውስጥ ይህ ማስገባት እንደጨመረው ከዘገበው %2$d የበለጠ አለ።",
+    "other": "%1$s: በChurchCRM ውስጥ ይህ ማስገባት እንደጨመረው ከዘገበው %2$d የበለጠ አለ።"
+  },
+  "%s (Inactive)": "%s (ቦዝ)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "ለእነዚህ ልገሳዎች የገቡትን ክፍያዎች ይምረጡ፣ ወይም የዚህ ዓመት ክፍያዎች አንዳቸውም በዚህ ደረሰኝ ላይ አለመኖራቸውን ያረጋግጡ።",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "ይህ ደረሰኝ የሸፈናቸውን ክፍያዎች ይምረጡ፣ ወይም አንዳቸውም በእሱ ላይ አለመኖራቸውን ያረጋግጡ።",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "በChurchCRM ውስጥ ያለ ምንም ክፍያ በዚህ ደረሰኝ ላይ አለመኖሩ ተረጋግጧል።",
+  "Gift year: %d": "የልገሳ ዓመት: %d",
+  "Its gifts are not recorded in ChurchCRM.": "ልገሳዎቹ በChurchCRM ውስጥ አልተመዘገቡም።",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "ልገሳዎቹ ሲገባ በChurchCRM ውስጥ አልነበሩም። ሲገቡ ከክፍያዎቻቸው ጋር ያዛምዷቸው።",
+  "Match Gifts": "ልገሳዎችን አዛምድ",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "በChurchCRM ውስጥ ከ %d ክፍያ ጋር ተዛምዷል።",
+    "other": "በChurchCRM ውስጥ ከ %d ክፍያዎች ጋር ተዛምዷል።"
+  },
+  "None of these payments are on this receipt.": "ከእነዚህ ክፍያዎች አንዳቸውም በዚህ ደረሰኝ ላይ የሉም።",
+  "Original downloaded.": "ዋናው ወርዷል።",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "ዋናዎቹ ተመልሰዋል: %1$d; አስቀድሞ ሳይበላሹ: %2$d; ውድቅ የተደረጉ: %3$d; በፋይሉ ውስጥ የሉም: %4$d።",
+  "Receipt No. %s cancelled.": "ደረሰኝ ቁጥር %s ተሰርዟል።",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "ደረሰኝ ቁጥር %s ሲገባ በChurchCRM ውስጥ ያልነበሩ ልገሳዎችን ይሸፍናል። ለዚህ ዓመት ሌላ ደረሰኝ ከማውጣትዎ በፊት በእዚያ ደረሰኝ ላይ ከክፍያዎቻቸው ጋር ያዛምዷቸው።",
+  "Receipt No. %s imported with its original PDF.": "ደረሰኝ ቁጥር %s ከዋናው PDF ጋር ገብቷል።",
+  "Receipt No. %s imported without its original PDF.": "ደረሰኝ ቁጥር %s ያለ ዋናው PDF ገብቷል።",
+  "Receipt No. %s reserved.": "ደረሰኝ ቁጥር %s ተይዟል።",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "ምትክ ቁጥር %1$s ለደረሰኝ ቁጥር %2$s ተይዟል።",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "በዚህ ደረሰኝ ላይ ያሉ ልገሳዎች ተዛምደዋል። ለዚህ ቤተሰብ እና ዓመት እንደገና ደረሰኞች ሊወጡ ይችላሉ።",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "የዚህ ቤተሰብ ደረሰኝ ቁጥር አስቀድሞ በመዝገቡ ውስጥ አለ። የደረሰኝ መዝገቡን ይክፈቱ እና ተመሳሳይ ቁጥር ያላቸውን ደረሰኞች ይመርምሩ።",
+  "The retained original was missing or damaged when it was requested.": "የተያዘው ዋና ሲጠየቅ ጠፍቶ ነበር ወይም ተበላሽቶ ነበር።",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "የአገልጋዩ የመጫኛ ገደብ ቢያንስ የዚህ ፋይል መጠን መሆን አለበት። የአንድ ልገሳ ዓመት መላክ ትንሽ ነው።",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "ይህ መላክ ከአገልጋዩ የመጫኛ ገደብ %s ይበልጣል። ገደቡን ያሳድጉ፣ ወይም አንድ የልገሳ ዓመት በአንድ ጊዜ ይላኩ እና ይመልሱ።",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "ይህ ደረሰኝ ሲገባ በChurchCRM ውስጥ ያልነበሩ ልገሳዎችን ይሸፍናል። እስኪያዛምዷቸው ድረስ ለዚህ ቤተሰብ እና ዓመት ሌላ ደረሰኝ ሊወጣ አይችልም።",
+  "This receipt has no gifts left to match.": "ይህ ደረሰኝ የሚዛመዱ ልገሳዎች አልቀሩትም።",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "ይህ አገልጋይ እስከ %s መጫኛዎችን ይቀበላል። ለትልቅ መዝገብ፣ በዓመት ያጣሩት እና አንድ የልገሳ ዓመት በአንድ ጊዜ ይላኩ እና ይመልሱ።",
+  "Year reconciled.": "ዓመቱ ተሰምሟል።",
+  "The downloaded release does not match its published checksum. Please try again.": "የወረደው ልቀት ከታተመው የፍተሻ ድምር ጋር አይዛመድም። እባክዎ እንደገና ይሞክሩ።",
+  "This field has no group. Select one to use it.": "ይህ መስክ ምንም ቡድን የለውም። ለመጠቀም አንዱን ይምረጡ።",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ይህ ልቀት የታተመ የፍተሻ ድምር ስለሌለው ሊረጋገጥ አይችልም። ከGitHub ያውርዱት እና በእጅ ያሻሽሉት።",
+  "This release is older than the installed version. Downgrades are not supported.": "ይህ ልቀት ከተጫነው ስሪት ያረጀ ነው። ዝቅ ማድረግ አይደገፍም።",
+  "%d original": {
+    "one": "%d ዋና",
+    "other": "%d ዋናዎች"
+  },
+  "%d receipt": {
+    "one": "%d ደረሰኝ",
+    "other": "%d ደረሰኞች"
+  },
+  "Deleted Deposits": "የተሰረዙ ተቀማጭ ገንዘቦች",
+  "No deleted deposits with payments were found.": "ክፍያ ያላቸው የተሰረዙ ተቀማጭ ገንዘቦች አልተገኙም።",
+  "Payments removed when their deposit was deleted": "ተቀማጭ ገንዘቡ ሲሰረዝ የተወገዱ ክፍያዎች",
+  "Register exported: %1$s, %2$s.": "መዝገብ ተልኳል: %1$s፣ %2$s።",
+  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።"
 }

@@ -7729,5 +7729,65 @@
   "These people appear in both families": "Te osoby występują w obu rodzinach",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Pozostają dwoma osobnymi rekordami w zachowanej rodzinie. Po tym połączeniu połącz każdą parę za pomocą Połącz zduplikowane osoby.",
   "Use the duplicate family's photo": "Użyj zdjęcia zduplikowanej rodziny",
-  "Values taken from the duplicate family: %s": "Wartości przejęte ze zduplikowanej rodziny: %s"
+  "Values taken from the duplicate family: %s": "Wartości przejęte ze zduplikowanej rodziny: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d dodany przez ten import nie znajduje się już w ChurchCRM. Został usunięty lub scalony po imporcie.",
+    "few": "%1$s: %2$d dodane przez ten import nie znajdują się już w ChurchCRM. Zostały usunięte lub scalone po imporcie.",
+    "other": "%1$s: %2$d dodane przez ten import nie znajdują się już w ChurchCRM. Zostały usunięte lub scalone po imporcie."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: w ChurchCRM jest o %2$d więcej, niż ten import zgłosił jako dodane.",
+    "few": "%1$s: w ChurchCRM jest o %2$d więcej, niż ten import zgłosił jako dodane.",
+    "other": "%1$s: w ChurchCRM jest o %2$d więcej, niż ten import zgłosił jako dodane."
+  },
+  "%s (Inactive)": "%s (Nieaktywne)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Wybierz płatności wprowadzone dla tych darów lub potwierdź, że żadna z płatności z tego roku nie znajduje się na tym pokwitowaniu.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Wybierz płatności, które obejmowało to pokwitowanie, lub potwierdź, że żadna z nich się na nim nie znajduje.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Potwierdzono, że żadna płatność w ChurchCRM nie znajduje się na tym pokwitowaniu.",
+  "Gift year: %d": "Rok daru: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Jego dary nie są zapisane w ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Jego dary nie znajdowały się w ChurchCRM w chwili importu. Dopasuj je do ich płatności, gdy zostaną wprowadzone.",
+  "Match Gifts": "Dopasuj dary",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Dopasowano do %d płatności w ChurchCRM.",
+    "few": "Dopasowano do %d płatności w ChurchCRM.",
+    "other": "Dopasowano do %d płatności w ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Żadna z tych płatności nie znajduje się na tym pokwitowaniu.",
+  "Original downloaded.": "Oryginał pobrany.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Przywrócone oryginały: %1$d; już nienaruszone: %2$d; odrzucone: %3$d; brak w pliku: %4$d.",
+  "Receipt No. %s cancelled.": "Pokwitowanie nr %s anulowane.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Pokwitowanie nr %s obejmuje dary, których nie było w ChurchCRM w chwili importu. Dopasuj je do ich płatności na tym pokwitowaniu, zanim wystawisz kolejne pokwitowanie za ten rok.",
+  "Receipt No. %s imported with its original PDF.": "Pokwitowanie nr %s zaimportowane z oryginalnym plikiem PDF.",
+  "Receipt No. %s imported without its original PDF.": "Pokwitowanie nr %s zaimportowane bez oryginalnego pliku PDF.",
+  "Receipt No. %s reserved.": "Pokwitowanie nr %s zarezerwowane.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Zamiennik nr %1$s zarezerwowany dla pokwitowania nr %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Dary na tym pokwitowaniu są dopasowane. Można ponownie wystawiać pokwitowania dla tej rodziny i tego roku.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Numer pokwitowania tej rodziny jest już w rejestrze. Otwórz rejestr pokwitowań i sprawdź pokwitowania o tym samym numerze.",
+  "The retained original was missing or damaged when it was requested.": "Zachowany oryginał był brakujący lub uszkodzony, gdy o niego poproszono.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Limit przesyłania serwera musi być co najmniej równy rozmiarowi tego pliku. Eksport jednego roku darów jest mniejszy.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Ten eksport jest większy niż limit przesyłania serwera wynoszący %s. Zwiększ limit lub eksportuj i przywracaj po jednym roku darów naraz.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "To pokwitowanie obejmuje dary, których nie było w ChurchCRM w chwili importu. Nie można wystawić innego pokwitowania dla tej rodziny i tego roku, dopóki ich nie dopasujesz.",
+  "This receipt has no gifts left to match.": "To pokwitowanie nie ma już darów do dopasowania.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Ten serwer przyjmuje przesyłanie do %s. W przypadku większego rejestru filtruj go według roku oraz eksportuj i przywracaj po jednym roku darów naraz.",
+  "Year reconciled.": "Rok uzgodniony.",
+  "The downloaded release does not match its published checksum. Please try again.": "Pobrana wersja nie jest zgodna z opublikowaną sumą kontrolną. Spróbuj ponownie.",
+  "This field has no group. Select one to use it.": "To pole nie ma grupy. Wybierz jedną, aby go użyć.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Ta wersja nie ma opublikowanej sumy kontrolnej, więc nie można jej zweryfikować. Pobierz ją z GitHub i zaktualizuj ręcznie.",
+  "This release is older than the installed version. Downgrades are not supported.": "Ta wersja jest starsza niż zainstalowana wersja. Powrót do starszej wersji nie jest obsługiwany.",
+  "%d original": {
+    "one": "%d oryginał",
+    "few": "%d oryginałów",
+    "other": "%d oryginałów"
+  },
+  "%d receipt": {
+    "one": "%d pokwitowanie",
+    "few": "%d pokwitowań",
+    "other": "%d pokwitowań"
+  },
+  "Deleted Deposits": "Usunięte depozyty",
+  "No deleted deposits with payments were found.": "Nie znaleziono usuniętych depozytów z płatnościami.",
+  "Payments removed when their deposit was deleted": "Płatności usunięte wraz z usunięciem ich depozytu",
+  "Register exported: %1$s, %2$s.": "Rejestr wyeksportowany: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Rejestr dla %1$d wyeksportowany: %2$s, %3$s."
 }
