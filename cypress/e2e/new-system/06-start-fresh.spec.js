@@ -116,18 +116,34 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
 
         // A gzip member with its trailer cut off. The header is intact, so the upload is
         // accepted, and decompress fails before the schema is dropped.
+        // Do not cy.intercept this POST. Cypress rewrites an intercepted multipart body,
+        // and bytes at or above 0x80 become the UTF-8 replacement character. The gzip
+        // magic is then gone, and PHP rejects the file as application/octet-stream.
         const damaged = 'cypress/fixtures/upgrade/damaged.sql.gz';
-        cy.intercept('POST', '**/admin/api/database/restore/churchinfo').as('churchinfoRestore');
 
         const uploadDamaged = () => {
-            cy.get('#restoreFile').selectFile(damaged, { force: true });
-            cy.get('#submitRestore').click();
-            cy.wait('@churchinfoRestore').then(({ response }) => {
-                expect(response.statusCode).to.eq(500);
-                expect(response.body.signIn).to.equal(undefined);
+            cy.window().then((win) => {
+                const completed = new Promise((resolve) => {
+                    const onComplete = (_event, xhr, settings) => {
+                        if (!String(settings.url).includes('/database/restore/churchinfo')) {
+                            return;
+                        }
+                        win.$(document).off('ajaxComplete', onComplete);
+                        resolve(xhr);
+                    };
+                    win.$(document).on('ajaxComplete', onComplete);
+                });
+                cy.get('#restoreFile').selectFile(damaged, { force: true });
+                cy.get('#submitRestore').click();
+                cy.wrap(completed, { timeout: 30000 }).then((xhr) => {
+                    expect(xhr.status).to.eq(500);
+                    expect(xhr.responseJSON.signIn).to.equal(undefined);
+                });
             });
             cy.get('#statusError').should('be.visible');
+            cy.get('#errorMessage').invoke('text').should('match', /dañado o incompleto|damaged or incomplete/);
             cy.get('#submitRestore').should('not.be.disabled');
+            cy.location('search').should('eq', '?context=churchinfo');
         };
 
         uploadDamaged();
