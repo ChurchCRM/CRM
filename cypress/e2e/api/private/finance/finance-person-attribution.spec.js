@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 // Seed: Natalie (43) and Rhonda (44) Diaz are in family 9.
 describe("Gifts credited to a person (#9313)", () => {
     const date = "2024-09-09";
@@ -252,6 +254,45 @@ describe("Gifts credited to a person (#9313)", () => {
                         expect(givers.find((giver) => giver.type === "family").text).to.contain("(Inactive)");
                         expect(givers.find((giver) => giver.type === "person").text).to.contain(`(${name}, Inactive)`);
                     });
+            });
+    });
+
+    it("refuses to move gifts onto a family that does not exist", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/family/9/donations/move", { targetFamilyId: 999999 }, 404)
+            .its("body.message")
+            .should("eq", "Target family not found");
+    });
+
+    // Holds the family row and deletes it once the move is waiting on that lock.
+    it("refuses to move gifts onto a family that is removed while the move waits", () => {
+        cy.visit("/people/family/new");
+        cy.get("#FamilyName").type(`LockSrc${Date.now()}`);
+        cy.get('input[name="FirstName1"]').type("Locked");
+        cy.get('select[name="Classification1"]').select("1", { force: true });
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.location("pathname")
+            .should("include", "/people/family/")
+            .then((pathname) => {
+                const familyId = Number(pathname.split("/").pop());
+                createdFamilies.push(familyId);
+                record(payment({ FamilyID: familyId })).then(({ groupKey }) => {
+                    cy.readEnv("admin.api.key").then((apiKey) => {
+                        cy.task("familyRow:deleteWhileRequestWaits", {
+                            url: absoluteUrl(`/api/family/${familyId}/donations/move`),
+                            method: "POST",
+                            headers: {
+                                "X-API-Key": apiKey,
+                                Accept: "application/json",
+                                "Content-Type": "application/json",
+                            },
+                            body: '{"targetFamilyId":FAMILY_ID}',
+                        }).then((result) => {
+                            expect(result.status, result.body).to.equal(404);
+                            expect(result.body).to.include("Target family not found");
+                            group(groupKey).should("include", { familyId });
+                        });
+                    });
+                });
             });
     });
 

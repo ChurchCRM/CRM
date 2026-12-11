@@ -193,7 +193,7 @@ $gender = (int) $form['gender'];
             </div>
             <div class="card-body">
                 <?php if ($ownAddressInFamily) { ?>
-                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 to use the family's.") ?></p>
+                    <p class="text-secondary" data-cy="own-address-in-family"><?= gettext("This person has their own address, which is used instead of the family's mailing address. Clear Address 1 and save to clear all own address fields and use the family's.") ?></p>
                 <?php } ?>
                 <div class="row">
                     <div class="mb-3 col-12 col-md-6">

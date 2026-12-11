@@ -75,7 +75,7 @@ if ($bCanManageGroups) {
         if (!in_array($propDefObj->getProId(), $rsAssignedPropertyIds, true)) {
             $availableProperties[] = [
                 'pro_ID'     => $propDefObj->getProId(),
-                'pro_Name'   => $propDefObj->getProName(),
+                'pro_Name'   => gettext($propDefObj->getProName()),
                 'pro_Prompt' => (string) $propDefObj->getProPrompt(),
             ];
         }
@@ -618,7 +618,7 @@ if ($bCanManageGroups) {
                 <div class="list-group-item">
                     <div class="d-flex align-items-start">
                         <div class="me-auto">
-                            <div class="fw-bold"><?= InputUtils::escapeHTML($aRow['pro_Name']) ?></div>
+                            <div class="fw-bold"><?= InputUtils::escapeHTML(gettext($aRow['pro_Name'])) ?></div>
                             <span class="badge bg-secondary-lt text-secondary me-1"><?= InputUtils::escapeHTML($aRow['prt_Name']) ?></span>
                             <?php if (!empty($aRow['r2p_Value'])): ?>
                             <span class="text-body-secondary"><?= InputUtils::escapeHTML($aRow['r2p_Value']) ?></span>

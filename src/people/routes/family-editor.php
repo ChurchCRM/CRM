@@ -248,7 +248,13 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         if ($errors === [] && $customValid) {
             $toSave = $form;
             $toSave['weddingDate'] = $form['weddingDate'] !== '' ? $form['weddingDate'] : null;
-            $saved = $familyService->saveRecord($family, $toSave, $members, $customData, $user, $existing);
+            try {
+                $saved = $familyService->saveRecord($family, $toSave, $members, $customData, $user, $existing);
+            } catch (\InvalidArgumentException $e) {
+                FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
+
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . ($familyId > 0 ? '/people/family/' . $familyId . '/edit' : '/people/family/new'));
+            }
             if ($saved['familyMessage'] !== null) {
                 FlashService::set(InputUtils::escapeHTML($saved['familyMessage']), 'warning');
             }

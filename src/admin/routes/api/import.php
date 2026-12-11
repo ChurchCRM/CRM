@@ -872,7 +872,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, and group matches"),
+     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -900,7 +900,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'blockedTeachers']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -954,11 +954,15 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             }
             $batchId = ImportBatchService::start($_SESSION['csv_import_tokens'][$token]['filename'], $con);
             $summary = $roster->execute($plan, $batchId);
-            ImportBatchService::finish($batchId, $con);
+            ImportBatchService::finish($batchId, $con, [
+                'rows' => count($csv),
+                'expected' => ['groups' => $summary['groupsCreated'], 'memberships' => $summary['membershipsAdded']],
+                'skipped' => GroupImportService::skipReasons($summary) + ['unmatchedPerson' => count($summary['unmatchedPeopleRows'])],
+            ]);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
-            return SlimUtils::renderJSON($response, $summary);
+            return SlimUtils::renderJSON($response, ['batchId' => $batchId] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
                 $con->rollBack();
@@ -1009,7 +1013,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="groupType", type="integer", description="Group type from the reviewed preview"),
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers")
      *     )),
-     *     @OA\Response(response=200, description="Group and membership totals, unmatched person row numbers and skipped Teacher rows (blockedTeachers)"),
+     *     @OA\Response(response=200, description="Group and membership totals, unmatched person row numbers, skipped Teacher rows (blockedTeachers) and batchId, the import batch whose verification page is /admin/import/batches/{batchId}"),
      *     @OA\Response(response=400, description="Invalid upload, mapping, type or selected person, or the preview is missing or stale"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1022,7 +1026,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *     summary="Execute a CSV import using a previously uploaded file and column mapping",
      *     tags={"Import"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="Import completed"),
+     *     @OA\Response(response=200, description="Import totals and batchId, the import batch whose verification page is /admin/import/batches/{batchId}"),
      *     @OA\Response(response=400, description="Invalid token or mapping"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1078,7 +1082,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
 
         $imported = 0;
         $updated = 0;
-        $skipped = 0;
+        $skips = array_fill_keys(['noName', 'ambiguousPerson', 'usedExisting', 'existingPerson', 'unavailablePerson'], 0);
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
 
@@ -1215,7 +1219,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
 
                 if (empty($data['FirstName']) || empty($data['LastName'])) {
-                    $skipped++;
+                    $skips['noName']++;
                     continue;
                 }
 
@@ -1233,7 +1237,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
                 if ($personId === 0) {
-                    $skipped++;
+                    $skips['ambiguousPerson']++;
                     continue;
                 }
                 if ($personId !== null && $personId < 0) {
@@ -1251,7 +1255,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                             $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary, $batchId);
                         }
                     }
-                    $skipped++;
+                    $skips[isset($decisions[$line]) ? 'usedExisting' : 'existingPerson']++;
                     continue;
                 }
                 $person = $personId === null ? new Person() : PersonQuery::create()
@@ -1259,7 +1263,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     ->lockForUpdate()
                     ->findOne($con);
                 if ($person === null || $person->isDeceased()) {
-                    $skipped++;
+                    $skips['unavailablePerson']++;
                     continue;
                 }
                 $isNew = $person->isNew();
@@ -1530,7 +1534,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $imported++;
             }
 
-            ImportBatchService::finish($batchId, $con);
+            $keptSeparate = count(array_filter($decisions, static fn (?int $id): bool => $id === null));
+            ImportBatchService::finish($batchId, $con, [
+                'rows' => count($csv),
+                'expected' => ['people' => $imported, 'families' => count($createdFamilyIds)] + ($withGroups ? [
+                    'groups' => $groupSummary['groupsCreated'],
+                    'memberships' => $groupSummary['membershipsAdded'],
+                ] : []),
+                'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
+                'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
+            ]);
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
@@ -1551,14 +1564,15 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         }
 
         return SlimUtils::renderJSON($response, [
+            'batchId'  => $batchId,
             'imported' => $imported,
             'updated'  => $updated,
-            'skipped'  => $skipped,
+            'skipped'  => array_sum($skips),
             'families' => count($createdFamilyIds),
         ] + $groupSummary + ($duplicates === [] ? [] : [
             'duplicatesFound' => count($duplicates),
             'duplicatesUsedExisting' => count(array_filter($decisions, static fn (?int $id): bool => $id !== null)),
-            'duplicatesKeptBoth' => count(array_filter($decisions, static fn (?int $id): bool => $id === null)),
+            'duplicatesKeptBoth' => $keptSeparate,
         ]));
     });
 })->add(new CSRFMiddleware())->add(AdminRoleAuthMiddleware::class);

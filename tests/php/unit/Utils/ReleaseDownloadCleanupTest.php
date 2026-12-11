@@ -28,12 +28,12 @@ $downloadLock = fopen($downloading, 'r+b');
 $applyLock = fopen($applying, 'rb');
 flock($downloadLock, LOCK_EX);
 flock($applyLock, LOCK_SH);
-$_SESSION['upgrade_expected_sha1'] = [$stale => 'stale-hash', $fresh => 'fresh-hash'];
+$_SESSION['upgrade_expected_sha256'] = [$stale => 'stale-hash', $fresh => 'fresh-hash'];
 
 try {
     $cleanup->invoke(null, $directory);
     Assert::false(file_exists($stale));
-    Assert::same([$fresh => 'fresh-hash'], $_SESSION['upgrade_expected_sha1']);
+    Assert::same([$fresh => 'fresh-hash'], $_SESSION['upgrade_expected_sha256']);
     foreach ([$fresh, $downloading, $applying, $unrelated] as $path) {
         Assert::true(file_exists($path));
     }

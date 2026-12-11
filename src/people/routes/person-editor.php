@@ -248,7 +248,13 @@ function personEditor(Request $request, Response $response, array $args): Respon
         }
 
         if ($errors === [] && $customValid) {
-            $saved = $personService->saveRecord($person, $form, $customData, $user);
+            try {
+                $saved = $personService->saveRecord($person, $form, $customData, $user);
+            } catch (\InvalidArgumentException $e) {
+                FlashService::set(InputUtils::escapeHTML($e->getMessage()), 'danger');
+
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . ($personId > 0 ? '/people/person/' . $personId . '/edit' : '/people/person/new'));
+            }
             $personId = (int) $saved['person']->getId();
             if ($saved['familyMessage'] !== null) {
                 FlashService::set(InputUtils::escapeHTML($saved['familyMessage']), 'warning');

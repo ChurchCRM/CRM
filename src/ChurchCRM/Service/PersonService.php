@@ -630,6 +630,14 @@ class PersonService
                 ->setEditedBy($editor->getId());
         }
 
+        // Clearing Address 1 on a family member clears every own-address field, so the family's address applies.
+        $clearingFamilyAddress = !$isNew && $familyId > 0 && trim((string) $fields['address1']) === '';
+        if ($clearingFamilyAddress) {
+            foreach (['address1', 'address2', 'city', 'state', 'zip', 'country'] as $key) {
+                $fields[$key] = '';
+            }
+        }
+
         $birthYear = (int) $fields['birthYear'];
         $person
             ->setTitle($fields['title'])
@@ -641,9 +649,9 @@ class PersonService
             ->setAddress1($fields['address1'])
             ->setAddress2($fields['address2'])
             ->setCity($fields['city'])
-            ->setState(States::keepStoredIfSame($fields['country'], $person->getState(), $fields['state']))
+            ->setState($clearingFamilyAddress ? '' : States::keepStoredIfSame($fields['country'], $person->getState(), $fields['state']))
             ->setZip($fields['zip'])
-            ->setCountry(Countries::keepStoredIfSame($person->getCountry(), $fields['country']))
+            ->setCountry($clearingFamilyAddress ? '' : Countries::keepStoredIfSame($person->getCountry(), $fields['country']))
             ->setHomePhone($fields['homePhone'])
             ->setWorkPhone($fields['workPhone'])
             ->setCellPhone($fields['cellPhone'])
@@ -675,6 +683,13 @@ class PersonService
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            // Family row first, then the person row: the same order a family merge locks.
+            if ($familyId > 0) {
+                PersonDeletionService::lockFamily($familyId, $connection);
+                if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
+                    throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                }
+            }
             $oldEmail = $isNew
                 ? null
                 : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);

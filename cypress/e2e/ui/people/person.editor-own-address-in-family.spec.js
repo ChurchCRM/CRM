@@ -60,7 +60,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
 
     it("shows the kept address after the person joins a family, with person addresses hidden, and hides the card once it is cleared", () => {
         hidePersonAddress("0");
-        createPersonWithAddress().then((personId) => {
+        createPersonWithAddress({ Address2: "Apt 4B" }).then((personId) => {
             hidePersonAddress("1");
             cy.visit(`/people/person/${personId}/edit`);
             cy.get("#familyId").select("1", { force: true });
@@ -71,11 +71,19 @@ describe("Staff correct the own address of a person who joined a family", () => 
             cy.get('[data-cy="own-address-in-family"]').should("be.visible");
             cy.get("#Address1").should("have.value", "12888 Old Apartment Rd").clear();
             save(personId);
-            cy.request(`/api/person/${personId}`).its("body.Address1").should("be.oneOf", ["", null]);
+            cy.request(`/api/person/${personId}`)
+                .its("body")
+                .then((person) => {
+                    ["Address1", "Address2", "City", "State", "Zip", "Country"].forEach((field) => {
+                        expect(person[field]).to.be.oneOf(["", null]);
+                    });
+                });
 
             cy.visit(`/people/person/${personId}/edit`);
             cy.get("#person-editor-address-card").should("not.exist");
-            cy.get('input[type="hidden"][name="Address1"]').should("have.value", "");
+            ["Address1", "Address2", "City", "State", "Zip", "Country"].forEach((field) => {
+                cy.get(`input[type="hidden"][name="${field}"]`).should("have.value", "");
+            });
         });
     });
 
@@ -139,5 +147,20 @@ describe("Staff correct the own address of a person who joined a family", () => 
         cy.visit("/people/person/new");
         cy.get("#Country", { timeout: 10000 }).should("have.value", "US");
         cy.get("#State", { timeout: 10000 }).should("have.value", "MO");
+    });
+
+    it("clears a partial own address when saving a family member with blank Address 1", () => {
+        createPersonWithAddress({ Family: "1", Address1: "", Address2: "Apt 9" }).then((personId) => {
+            cy.visit(`/people/person/${personId}/edit`);
+            cy.get("#person-editor-address-card").should("not.exist");
+            save(personId);
+            cy.request(`/api/person/${personId}`)
+                .its("body")
+                .then((person) => {
+                    ["Address1", "Address2", "City", "State", "Zip", "Country"].forEach((field) => {
+                        expect(person[field]).to.be.oneOf(["", null]);
+                    });
+                });
+        });
     });
 });

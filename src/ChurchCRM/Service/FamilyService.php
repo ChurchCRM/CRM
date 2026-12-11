@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\GeoUtils;
+use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -359,30 +360,31 @@ class FamilyService
     public function createFamilyFromCartInput(array $fields, int $userId, ?ConnectionInterface $con = null): Family
     {
         $family = new Family();
-        // Trim all string inputs so that whitespace-only values are treated as empty
-        // and leading/trailing spaces are not persisted to the database.
-        $family->setName(trim($fields['FamilyName'] ?? ''));
+        // Sanitize all string inputs the way every other family writer does:
+        // markup is stripped (whitespace-only values become empty) before
+        // anything is persisted to the database.
+        $family->setName(InputUtils::sanitizeText($fields['FamilyName'] ?? ''));
 
-        $address1 = trim($fields['Address1'] ?? '');
+        $address1 = InputUtils::sanitizeText($fields['Address1'] ?? '');
         if ($address1 !== '') { $family->setAddress1($address1); }
 
-        $address2 = trim($fields['Address2'] ?? '');
+        $address2 = InputUtils::sanitizeText($fields['Address2'] ?? '');
         if ($address2 !== '') { $family->setAddress2($address2); }
 
-        $city = trim($fields['City'] ?? '');
+        $city = InputUtils::sanitizeText($fields['City'] ?? '');
         if ($city !== '') { $family->setCity($city); }
 
-        $zip = trim($fields['Zip'] ?? '');
+        $zip = InputUtils::sanitizeText($fields['Zip'] ?? '');
         if ($zip !== '') { $family->setZip($zip); }
 
-        $country = trim($fields['Country'] ?? '');
+        $country = InputUtils::sanitizeText($fields['Country'] ?? '');
         if ($country !== '') { $family->setCountry($country); }
 
         // State: prefer select value, fall back to free-text box
-        $state = trim(!empty($fields['State']) ? $fields['State'] : ($fields['StateTextbox'] ?? ''));
+        $state = InputUtils::sanitizeText(!empty($fields['State']) ? $fields['State'] : ($fields['StateTextbox'] ?? ''));
         if ($state !== '') { $family->setState($state); }
 
-        $homePhone = trim($fields['HomePhone'] ?? '');
+        $homePhone = InputUtils::sanitizeText($fields['HomePhone'] ?? '');
         if ($homePhone !== '') { $family->setHomePhone($homePhone); }
 
         // Validate WeddingDate before setting — malformed input would otherwise throw at ORM (fixes B9)

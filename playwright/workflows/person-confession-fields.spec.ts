@@ -120,16 +120,6 @@ for (const shot of shots) {
             page,
             shot.stage === 'configuration' ? `.js-delete-field[data-field-id="${fieldIds[0]}"]` : '#newFieldType'
           );
-          if (shot.stage === 'configuration') {
-            await page.addStyleTag({
-              content: `
-                @media (max-width: 575px) {
-                  form[data-custom-field-type="person"] table { width: 600px; zoom: 0.6; }
-                  form[data-custom-field-type="person"] table input[type="text"] { min-width: 150px; }
-                }
-              `,
-            });
-          }
         }
 
         await captureScreen(page, testInfo, {

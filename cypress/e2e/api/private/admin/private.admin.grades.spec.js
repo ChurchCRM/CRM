@@ -8,6 +8,7 @@ describe("API Private Admin - School grades", () => {
     const SETTINGS = ["iGradePromotionMonth", "iGradePromotionDay", "sLastGradePromotionAt", "sLastGradePromotionResult", "sGradePromotionSetDate"];
     const saved = {};
     const people = {};
+    const seededGrades = {};
     let timeZone;
 
     const status = () =>
@@ -64,6 +65,26 @@ describe("API Private Admin - School grades", () => {
         SETTINGS.forEach((name) => cy.getSystemConfig(name).then((value) => (saved[name] = value)));
         cy.getSystemConfig("sTimeZone").then((value) => (timeZone = value || "America/Detroit"));
         cy.setupAdminSession();
+        gradeOptions().then((options) => {
+            if (options.length === 0) {
+                return;
+            }
+            const firstId = options[0].optionId;
+            const lastId = options[options.length - 1].optionId;
+            cy.request(`/people/reports/people-by-grade?gradeFrom=${firstId}&gradeTo=${lastId}`).then((resp) => {
+                const doc = new DOMParser().parseFromString(resp.body, "text/html");
+                Cypress.$(doc)
+                    .find("#reportResults tbody tr[data-person-id]")
+                    .each((_, row) => {
+                        const id = Number(row.getAttribute("data-person-id"));
+                        if (id > 0) {
+                            cy.makePrivateAdminAPICall("GET", `/api/person/${id}`, null, 200).then((personResp) => {
+                                seededGrades[id] = personResp.body.GradeId ?? null;
+                            });
+                        }
+                    });
+            });
+        });
         createPerson("first", 6);
         createPerson("last", 17);
         createPerson("deceased", 6, true);
@@ -73,7 +94,14 @@ describe("API Private Admin - School grades", () => {
     beforeEach(() => cy.setupAdminSession());
 
     after(() => {
-        applyPreset("us");
+        applyPreset("us").then(() => {
+            Object.entries(seededGrades).forEach(([id, gradeId]) => {
+                cy.visit(`/people/person/${id}/edit`);
+                cy.get("#Grade").select(gradeId === null ? "" : String(gradeId));
+                cy.get("button[name='PersonSubmit']").click();
+                cy.url().should("include", `/people/view/${id}`);
+            });
+        });
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, saved[name]));
         cy.then(() => cy.cleanupPeople(Object.values(people)));
     });
