@@ -44,9 +44,14 @@ function render(jobs, artifacts, runUrl) {
 
 const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
-function check(needs, localePR) {
-    const bad = required.filter(name => needs[name]?.result !== 'success');
-    if (!bad.length) return { ok: true, summary: '**Overall: ✅ PASSED**\n' };
+function check(needs, localePR, skipGroups = []) {
+    const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
+    const bad = required.filter(name => needs[name]?.result !== 'success' && !gated(name));
+    if (!bad.length) {
+        const skipped = required.filter(gated);
+        const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
+        return { ok: true, summary: `**Overall: ✅ PASSED**${note}\n` };
+    }
     if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
     }
@@ -76,7 +81,7 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 
 function main() {
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true');
+        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean));
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;

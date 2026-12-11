@@ -56,6 +56,8 @@ on:
       - '!.github/issue-comments/**'
       - '!.github/workflows/**'
       - '!src/locale/i18n/**'
+      - '!src/locale/locales.json'
+      - '!src/locale/locale-stats.json'
       # Re-include the test workflows and their shared root suite.
       - '.github/workflows/build-test-package.yml'
       - '.github/workflows/build-test-full.yml'
@@ -105,10 +107,40 @@ on:
 jobs:
   # Concurrency budget: one run holds at most 9 of the organization's 20 job slots
   # (the build and MariaDB integration jobs, 6 Cypress shards, the setup wizard and Semgrep),
-  # so two runs fit beside the small automations.
+  # so two runs fit beside the small automations. The changes job gates the test
+  # groups, so a run whose change cannot affect them holds fewer slots.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
+  # Classifies the change (scripts/ci/quick-changes.js) so the test groups
+  # below only run when the change can affect them. The build always runs.
+  changes:
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      class: ${{ steps.classify.outputs.class }}
+      run_cypress: ${{ steps.classify.outputs.run_cypress }}
+      run_integration: ${{ steps.classify.outputs.run_integration }}
+      run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
+      skip_groups: ${{ steps.classify.outputs.skip_groups }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Classify the change
+      id: classify
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ github.event_name }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: node scripts/ci/quick-changes.js
+
   build:
     # Locale PRs only touch translations.
     # Draft PRs skip too: no suite until the PR is marked ready (ready_for_review re-triggers).
@@ -242,7 +274,8 @@ jobs:
   # build-test-full.yml. Mirrors the php-integration-mariadb job there.
   php-integration-mariadb:
     name: PHP 8.4 integration (MariaDB 11.8)
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: changes
+    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -291,7 +324,8 @@ jobs:
 
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -308,7 +342,8 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -325,7 +360,8 @@ jobs:
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -341,7 +377,8 @@ jobs:
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -406,7 +443,8 @@ jobs:
   # dispatches, so a PR no longer starts a second workflow run for one job.
   semgrep:
     name: 'Semgrep (PHP/JS/Config)'
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: changes
+    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     permissions:
@@ -445,7 +483,7 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    needs: [build, changes, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
     # Not always(): a superseded run ends without taking another slot.
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
@@ -461,4 +499,5 @@ jobs:
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
         LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
+        SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
       run: node scripts/ci/test-run-summary.js check
