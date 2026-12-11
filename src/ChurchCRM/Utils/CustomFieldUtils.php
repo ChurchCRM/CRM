@@ -363,7 +363,7 @@ class CustomFieldUtils
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
                     } elseif ($data > 99_999_999.99) {
-                        $aErrors[$col_Name] = gettext('Money amount too large. Maximum is $99999999.99');
+                        $aErrors[$col_Name] = gettext('Money amount too large. Maximum is $999999999.99');
                         $bErrorFlag = true;
                     }
                 }
