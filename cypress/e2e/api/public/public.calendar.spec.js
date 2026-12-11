@@ -292,6 +292,14 @@ describe("Public Calendar Feed - Default window and limit", () => {
         }, 200)
             .then((resp) => {
                 calendarId = resp.body.Id;
+                return cy.makePrivateAdminAPICall(
+                    "POST",
+                    `/api/calendars/${calendarId}/NewAccessToken`,
+                    null,
+                    200,
+                );
+            })
+            .then((resp) => {
                 accessToken = resp.body.AccessToken;
             })
             .then(() => {
