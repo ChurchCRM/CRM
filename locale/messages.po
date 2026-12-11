@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:18+0000\n"
+"POT-Creation-Date: 2026-12-11 01:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11828,9 +11828,6 @@ msgstr ""
 msgid "Missing required field: %s"
 msgstr ""
 
-msgid "Missing required fields: fullPath and sha1"
-msgstr ""
-
 #, php-format
 msgid "Missing required settings: %s"
 msgstr ""
@@ -16348,9 +16345,6 @@ msgstr ""
 msgid "SHA-256 must be a 64-character hex string."
 msgstr ""
 
-msgid "SHA1 Hash"
-msgstr ""
-
 msgid "SMS Integration"
 msgstr ""
 
@@ -18981,6 +18975,9 @@ msgstr ""
 msgid "The device is signed out."
 msgstr ""
 
+msgid "The downloaded release does not match its published checksum. Please try again."
+msgstr ""
+
 msgid "The duplicate family has no members."
 msgstr ""
 
@@ -20047,6 +20044,9 @@ msgstr ""
 msgid "This family is not a pending self-registration"
 msgstr ""
 
+msgid "This field has no group. Select one to use it."
+msgstr ""
+
 msgid "This field is required"
 msgstr ""
 
@@ -20340,6 +20340,12 @@ msgid "This receipt was prepared but never issued, for example because the serve
 msgstr ""
 
 msgid "This receipt was prepared but never issued, so it has no original to download."
+msgstr ""
+
+msgid "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually."
+msgstr ""
+
+msgid "This release is older than the installed version. Downgrades are not supported."
 msgstr ""
 
 msgid "This removes the login only. The person and their notes stay."
