@@ -7694,5 +7694,45 @@
   "These people appear in both families": "ఈ వ్యక్తులు రెండు కుటుంబాలలో కనిపిస్తారు",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "వారు ఉంచుకున్న కుటుంబంలో రెండు వేర్వేరు రికార్డులుగా ఉంటారు. ఈ విలీనం తర్వాత, ప్రతి జతను నకిలీ వ్యక్తులను విలీనం చేయండి తో కలపండి.",
   "Use the duplicate family's photo": "నకిలీ కుటుంబం ఫోటోను ఉపయోగించండి",
-  "Values taken from the duplicate family: %s": "నకిలీ కుటుంబం నుండి తీసుకున్న విలువలు: %s"
+  "Values taken from the duplicate family: %s": "నకిలీ కుటుంబం నుండి తీసుకున్న విలువలు: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: ఈ దిగుమతి జోడించిన %2$d ఇకపై ChurchCRMలో లేదు. దిగుమతి తర్వాత అది తీసివేయబడింది లేదా విలీనం చేయబడింది.",
+    "other": "%1$s: ఈ దిగుమతి జోడించిన %2$d ఇకపై ChurchCRMలో లేదు. దిగుమతి తర్వాత అది తీసివేయబడింది లేదా విలీనం చేయబడింది."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ఈ దిగుమతి జోడించినట్లు నివేదించిన దానికంటే %2$d ఎక్కువ ChurchCRMలో ఉంది.",
+    "other": "%1$s: ఈ దిగుమతి జోడించినట్లు నివేదించిన దానికంటే %2$d ఎక్కువ ChurchCRMలో ఉంది."
+  },
+  "%s (Inactive)": "%s (క్రియారహితం)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "ఈ కానుకల కోసం నమోదు చేసిన చెల్లింపులను ఎంచుకోండి, లేదా ఈ సంవత్సరం చెల్లింపులలో ఏవీ ఈ రసీదులో లేవని నిర్ధారించండి.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "ఈ రసీదు కవర్ చేసిన చెల్లింపులను ఎంచుకోండి, లేదా వాటిలో ఏవీ దానిలో లేవని నిర్ధారించండి.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRMలోని ఏ చెల్లింపు కూడా ఈ రసీదులో లేదని నిర్ధారించబడింది.",
+  "Gift year: %d": "కానుక సంవత్సరం: %d",
+  "Its gifts are not recorded in ChurchCRM.": "దాని కానుకలు ChurchCRMలో నమోదు కాలేదు.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "అది దిగుమతి చేయబడినప్పుడు దాని కానుకలు ChurchCRMలో లేవు. అవి నమోదు చేయబడిన తర్వాత వాటిని వాటి చెల్లింపులతో సరిపోల్చండి.",
+  "Match Gifts": "కానుకలను సరిపోల్చండి",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "ChurchCRMలో %d చెల్లింపుతో సరిపోల్చబడింది.",
+    "other": "ChurchCRMలో %d చెల్లింపులతో సరిపోల్చబడింది."
+  },
+  "None of these payments are on this receipt.": "ఈ చెల్లింపులలో ఏవీ ఈ రసీదులో లేవు.",
+  "Original downloaded.": "అసలు డౌన్‌లోడ్ చేయబడింది.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "అసలైనవి పునరుద్ధరించబడ్డాయి: %1$d; ఇప్పటికే చెక్కుచెదరనివి: %2$d; తిరస్కరించబడినవి: %3$d; ఫైల్‌లో లేనివి: %4$d.",
+  "Receipt No. %s cancelled.": "రసీదు నం. %s రద్దు చేయబడింది.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "రసీదు నం. %s, అది దిగుమతి చేయబడినప్పుడు ChurchCRMలో లేని కానుకలను కవర్ చేస్తుంది. ఈ సంవత్సరానికి మరొక రసీదు జారీ చేయడానికి ముందు ఆ రసీదులో వాటిని వాటి చెల్లింపులతో సరిపోల్చండి.",
+  "Receipt No. %s imported with its original PDF.": "రసీదు నం. %s దాని అసలు PDFతో దిగుమతి చేయబడింది.",
+  "Receipt No. %s imported without its original PDF.": "రసీదు నం. %s దాని అసలు PDF లేకుండా దిగుమతి చేయబడింది.",
+  "Receipt No. %s reserved.": "రసీదు నం. %s రిజర్వ్ చేయబడింది.",
+  "Register exported: %1$d receipts, %2$d originals.": "రిజిస్టర్ ఎగుమతి చేయబడింది: %1$d రసీదులు, %2$d అసలైనవి.",
+  "Register for %1$d exported: %2$d receipts, %3$d originals.": "%1$d యొక్క రిజిస్టర్ ఎగుమతి చేయబడింది: %2$d రసీదులు, %3$d అసలైనవి.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "రసీదు నం. %2$s కోసం భర్తీ నం. %1$s రిజర్వ్ చేయబడింది.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "ఈ రసీదులోని కానుకలు సరిపోల్చబడ్డాయి. ఈ కుటుంబానికి మరియు సంవత్సరానికి మళ్ళీ రసీదులు జారీ చేయవచ్చు.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "ఈ కుటుంబం యొక్క రసీదు సంఖ్య ఇప్పటికే రిజిస్టర్‌లో ఉంది. రసీదు రిజిస్టర్‌ను తెరిచి అదే సంఖ్య గల రసీదులను తనిఖీ చేయండి.",
+  "The retained original was missing or damaged when it was requested.": "నిలుపుకున్న అసలు, అది అభ్యర్థించబడినప్పుడు తప్పిపోయింది లేదా దెబ్బతింది.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "సర్వర్ యొక్క అప్‌లోడ్ పరిమితి కనీసం ఈ ఫైల్ పరిమాణమైనా ఉండాలి. ఒక కానుక సంవత్సరం యొక్క ఎగుమతి చిన్నది.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "ఈ ఎగుమతి సర్వర్ అప్‌లోడ్ పరిమితి %s కంటే పెద్దది. పరిమితిని పెంచండి, లేదా ఒక కానుక సంవత్సరం చొప్పున ఎగుమతి చేసి పునరుద్ధరించండి.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "ఈ రసీదు, అది దిగుమతి చేయబడినప్పుడు ChurchCRMలో లేని కానుకలను కవర్ చేస్తుంది. మీరు వాటిని సరిపోల్చే వరకు ఈ కుటుంబానికి మరియు సంవత్సరానికి మరొక రసీదు జారీ చేయలేరు.",
+  "This receipt has no gifts left to match.": "ఈ రసీదులో సరిపోల్చడానికి కానుకలు ఏవీ మిగిలి లేవు.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "ఈ సర్వర్ %s వరకు అప్‌లోడ్‌లను అంగీకరిస్తుంది. పెద్ద రిజిస్టర్ కోసం, దానిని సంవత్సరం వారీగా ఫిల్టర్ చేసి ఒక కానుక సంవత్సరం చొప్పున ఎగుమతి చేసి పునరుద్ధరించండి.",
+  "Year reconciled.": "సంవత్సరం సరిచూడబడింది."
 }

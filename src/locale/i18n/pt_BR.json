@@ -7694,5 +7694,45 @@
   "These people appear in both families": "Estas pessoas aparecem em ambas as famílias",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Permanecem dois registos separados na família mantida. Após esta fusão, combine cada par com Fundir pessoas duplicadas.",
   "Use the duplicate family's photo": "Usar a foto da família duplicada",
-  "Values taken from the duplicate family: %s": "Valores retirados da família duplicada: %s"
+  "Values taken from the duplicate family: %s": "Valores retirados da família duplicada: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d adicionado por esta importação já não está no ChurchCRM. Foi removido ou mesclado após a importação.",
+    "other": "%1$s: %2$d adicionados por esta importação já não estão no ChurchCRM. Foram removidos ou mesclados após a importação."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: há mais %2$d no ChurchCRM do que esta importação relatou ter adicionado.",
+    "other": "%1$s: há mais %2$d no ChurchCRM do que esta importação relatou ter adicionado."
+  },
+  "%s (Inactive)": "%s (Inativo)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Escolha os pagamentos registados para estas doações, ou confirme que nenhum dos pagamentos deste ano está neste recibo.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Escolha os pagamentos que este recibo cobriu, ou confirme que nenhum deles está nele.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Confirmado que nenhum pagamento no ChurchCRM está neste recibo.",
+  "Gift year: %d": "Ano da doação: %d",
+  "Its gifts are not recorded in ChurchCRM.": "As suas doações não estão registadas no ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "As suas doações não estavam no ChurchCRM quando foi importado. Associe-as aos seus pagamentos depois de registados.",
+  "Match Gifts": "Associar doações",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Associado a %d pagamento no ChurchCRM.",
+    "other": "Associado a %d pagamentos no ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Nenhum destes pagamentos está neste recibo.",
+  "Original downloaded.": "Original transferido.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originais restaurados: %1$d; já intactos: %2$d; rejeitados: %3$d; não estão no ficheiro: %4$d.",
+  "Receipt No. %s cancelled.": "Recibo n.º %s cancelado.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "O recibo n.º %s cobre doações que não estavam no ChurchCRM quando foi importado. Associe-as aos seus pagamentos nesse recibo antes de emitir outro recibo para este ano.",
+  "Receipt No. %s imported with its original PDF.": "Recibo n.º %s importado com o seu PDF original.",
+  "Receipt No. %s imported without its original PDF.": "Recibo n.º %s importado sem o seu PDF original.",
+  "Receipt No. %s reserved.": "Recibo n.º %s reservado.",
+  "Register exported: %1$d receipts, %2$d originals.": "Registo exportado: %1$d recibos, %2$d originais.",
+  "Register for %1$d exported: %2$d receipts, %3$d originals.": "Registo de %1$d exportado: %2$d recibos, %3$d originais.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Substituição n.º %1$s reservada para o recibo n.º %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "As doações deste recibo estão associadas. Já podem ser emitidos recibos para esta família e este ano novamente.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "O número de recibo desta família já está no registo. Abra o registo de recibos e verifique os recibos com o mesmo número.",
+  "The retained original was missing or damaged when it was requested.": "O original retido estava em falta ou danificado quando foi solicitado.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "O limite de carregamento do servidor deve ser pelo menos o tamanho deste ficheiro. Uma exportação de um ano de doações é mais pequena.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Esta exportação é maior do que o limite de carregamento do servidor de %s. Aumente o limite, ou exporte e restaure um ano de doações de cada vez.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Este recibo cobre doações que não estavam no ChurchCRM quando foi importado. Nenhum outro recibo pode ser emitido para esta família e este ano até que as associe.",
+  "This receipt has no gifts left to match.": "Este recibo não tem mais doações para associar.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Este servidor aceita carregamentos até %s. Para um registo maior, filtre-o por ano e exporte e restaure um ano de doações de cada vez.",
+  "Year reconciled.": "Ano reconciliado."
 }
