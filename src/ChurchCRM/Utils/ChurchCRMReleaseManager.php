@@ -295,8 +295,13 @@ class ChurchCRMReleaseManager
 
     public static function downloadRelease(ChurchCRMRelease $release): array
     {
-        LoggerUtils::getAppLogger()->info('Downloading release: ' . $release);
         $logger = LoggerUtils::getAppLogger();
+        $logger->info('Downloading release: ' . $release);
+        self::assertNotDowngrade((string) $release);
+        $publishedSha256 = $release->getPublishedSha256();
+        if ($publishedSha256 === null) {
+            throw new \RuntimeException(gettext('This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.'));
+        }
         $url = $release->getDownloadURL();
         $tempDir = realpath(sys_get_temp_dir());
         if ($tempDir !== false) {
@@ -311,7 +316,7 @@ class ChurchCRMReleaseManager
         $logger->info('Downloading release', ['url' => $url, 'destPath' => $destPath]);
         $executionTime = new ExecutionTime();
         $maxAttempts = 3;
-        $sha1 = false;
+        $sha256 = false;
         $file = @fopen($destPath, 'r+b');
 
         try {
@@ -346,13 +351,22 @@ class ChurchCRMReleaseManager
                 sleep($attempt);
             }
 
-            $hash = hash_init('sha1');
+            $hash = hash_init('sha256');
             if (!rewind($file) || @hash_update_stream($hash, $file) !== $downloadSize) {
                 throw new \RuntimeException($saveError);
             }
-            $sha1 = hash_final($hash);
+            $sha256 = hash_final($hash);
+            if (!hash_equals($publishedSha256, $sha256)) {
+                $logger->error('Downloaded release does not match its published checksum', [
+                    'url' => $url,
+                    'expectedHash' => $publishedSha256,
+                    'actualHash' => $sha256,
+                ]);
+                $sha256 = false;
+                throw new \RuntimeException(gettext('The downloaded release does not match its published checksum. Please try again.'));
+            }
         } finally {
-            if ($sha1 === false) {
+            if ($sha256 === false) {
                 @unlink($destPath);
             }
             if ($file !== false) {
@@ -377,14 +391,11 @@ class ChurchCRMReleaseManager
         $returnFile['fileName'] = basename($url);
         $returnFile['releaseNotes'] = $release->getReleaseNotes();
         $returnFile['fullPath'] = $destPath;
-        $returnFile['sha1'] = $sha1;
-        // Record server-side expected hash for later verification (do not trust client-supplied value alone)
-        if (!isset($_SESSION['upgrade_expected_sha1']) || !is_array($_SESSION['upgrade_expected_sha1'])) {
-            $_SESSION['upgrade_expected_sha1'] = [];
-        }
-        $_SESSION['upgrade_expected_sha1'][$destPath] = $returnFile['sha1'];
+        $returnFile['version'] = (string) $release;
+        $returnFile['sha256'] = $sha256;
+        $_SESSION['upgrade_expected_sha256'][$destPath] = $sha256;
         $_SESSION['upgrade_target_version'][$destPath] = (string) $release;
-        $logger->info('SHA1 hash for ' . $returnFile['fullPath'] . ': ' . $returnFile['sha1']);
+        $logger->info('SHA-256 hash for ' . $returnFile['fullPath'] . ': ' . $returnFile['sha256']);
         $logger->info('Release notes: ' . $returnFile['releaseNotes']);
 
         return $returnFile;
@@ -421,7 +432,7 @@ class ChurchCRMReleaseManager
                     && $entry['dev'] === $archive['dev'] && $entry['ino'] === $archive['ino']
                     && @unlink($path)
                 ) {
-                    unset($_SESSION['upgrade_expected_sha1'][$path]);
+                    unset($_SESSION['upgrade_expected_sha256'][$path], $_SESSION['upgrade_target_version'][$path]);
                 }
             } finally {
                 fclose($file);
@@ -496,7 +507,18 @@ class ChurchCRMReleaseManager
         }
     }
 
-    public static function doUpgrade(string $zipFilename, string $sha1): void
+    private static function assertNotDowngrade(string $targetVersion): void
+    {
+        if (version_compare($targetVersion, VersionUtils::getInstalledVersion()) < 0) {
+            throw new \RuntimeException(gettext('This release is older than the installed version. Downgrades are not supported.'));
+        }
+    }
+
+    /**
+     * Apply an archive downloaded in this session. The digest and version recorded at download
+     * are the only accepted values; the request names the version the administrator chose.
+     */
+    public static function doUpgrade(string $zipFilename, string $chosenVersion): void
     {
         self::$isUpgradeInProgress = true;
         // Disable PHP's error display for the entire upgrade (code deploy +
@@ -525,11 +547,31 @@ class ChurchCRMReleaseManager
                 throw new \RuntimeException('Could not lock the upgrade archive: ' . $zipFilename);
             }
             clearstatcache(true, $zipFilename);
-            // Sent before the code is replaced, while the installed version is still the old one.
+            $expectedSha256 = $_SESSION['upgrade_expected_sha256'][$zipFilename] ?? null;
             $targetVersion = $_SESSION['upgrade_target_version'][$zipFilename] ?? null;
-            if ($targetVersion !== null) {
-                TelemetryService::captureUpgradeStarted($targetVersion);
+            if (!is_string($expectedSha256) || !is_string($targetVersion)) {
+                throw new \RuntimeException('No verified download is recorded for this archive in this session');
             }
+            if ($targetVersion !== $chosenVersion) {
+                throw new \RuntimeException('The archive was downloaded for version ' . $targetVersion . ', not ' . $chosenVersion);
+            }
+            self::assertNotDowngrade($targetVersion);
+
+            $logger->info('Beginning hash validation on ' . $zipFilename);
+            $actualSha256 = hash_file('sha256', $zipFilename);
+            if ($actualSha256 === false || !hash_equals($expectedSha256, $actualSha256)) {
+                $logger->error('hash validation failure', [
+                    'zipFilename' => $zipFilename,
+                    'expectedHash' => $expectedSha256,
+                    'actualHash' => $actualSha256,
+                    'lastError' => error_get_last()['message'] ?? 'none',
+                ]);
+                throw new \Exception('hash validation failure');
+            }
+            $logger->info('Hash validation succeeded on ' . $zipFilename . ' Got: ' . $actualSha256);
+
+            // Sent before the code is replaced, while the installed version is still the old one.
+            TelemetryService::captureUpgradeStarted($targetVersion);
             // Pre-flight validation: Check if we can create the Upgrade directory
             $docRoot = SystemURLs::getDocumentRoot();
             $upgradeDir = $docRoot . '/Upgrade';
@@ -576,80 +618,6 @@ class ChurchCRMReleaseManager
                     throw new \Exception(gettext('Failed to create Upgrade directory. Please check file permissions.'));
                 }
             }
-
-            $logger->info('Beginning hash validation on ' . $zipFilename);
-
-            // Log detailed file information before attempting hash
-            $fileExists = file_exists($zipFilename);
-            $isReadable = is_readable($zipFilename);
-            $fileSize = $fileExists ? filesize($zipFilename) : -1;
-            $perms = $fileExists ? @fileperms($zipFilename) : false;
-            $filePerms = ($perms !== false) ? substr(sprintf('%o', $perms), -4) : 'N/A';
-            $currentUser = get_current_user();
-            $fileOwner = 'unknown';
-            // Only call posix_getpwuid if the function exists (not available on Windows)
-            if ($fileExists && function_exists('posix_getpwuid')) {
-                $pwuid = @posix_getpwuid(fileowner($zipFilename));
-                $fileOwner = ($pwuid !== false && isset($pwuid['name'])) ? $pwuid['name'] : 'unknown';
-            }
-            $logger->debug('File pre-flight check', [
-                'zipFilename' => $zipFilename,
-                'fileExists' => $fileExists,
-                'isReadable' => $isReadable,
-                'fileSize' => $fileSize,
-                'filePerms' => $filePerms,
-                'fileOwner' => $fileOwner,
-                'currentUser' => $currentUser,
-                'currentUserId' => function_exists('posix_getuid') ? posix_getuid() : 'N/A',
-                'fileOwnerId' => $fileExists ? fileowner($zipFilename) : -1,
-            ]);
-
-            $actualSha1 = sha1_file($zipFilename);
-
-            // If sha1_file() returned false, log detailed diagnostic info
-            if ($actualSha1 === false) {
-                $lastError = error_get_last();
-                $logger->error(
-                    'sha1_file() returned false - hash calculation failed',
-                    [
-                        'zipFilename' => $zipFilename,
-                        'expectedHash' => $sha1,
-                        'actualHash' => false,
-                        'fileExists' => $fileExists,
-                        'isReadable' => $isReadable,
-                        'fileSize' => $fileSize,
-                        'filePerms' => $filePerms,
-                        'fileOwner' => $fileOwner,
-                        'currentUser' => $currentUser,
-                        'lastError' => $lastError['message'] ?? 'none',
-                        'lastErrorType' => $lastError['type'] ?? 'none',
-                        'openBasedir' => ini_get('open_basedir') ?: 'not set',
-                        'disabledFunctions' => ini_get('disable_functions') ?: 'none',
-                        'memoryLimit' => ini_get('memory_limit'),
-                        'uploadTmpDir' => ini_get('upload_tmp_dir') ?: sys_get_temp_dir(),
-                    ]
-                );
-            }
-
-            $serverSha1 = $_SESSION['upgrade_expected_sha1'][$zipFilename] ?? null;
-            if ($serverSha1 !== null) {
-                $sha1 = $serverSha1; // prefer server-recorded value
-            }
-            if ($sha1 !== $actualSha1) {
-                $message = 'hash validation failure';
-                $logger->error(
-                    $message,
-                    [
-                        'zipFilename' => $zipFilename,
-                        'expectedHash' => $sha1,
-                        'actualHash' => $actualSha1,
-                    ]
-                );
-
-                throw new \Exception($message);
-            }
-
-            $logger->info('Hash validation succeeded on ' . $zipFilename . ' Got: ' . $actualSha1);
 
             $zip = new \ZipArchive();
             $codeDeploySuccessful = false;
@@ -711,7 +679,7 @@ class ChurchCRMReleaseManager
             }
             $logger->info('Deleting zip archive: ' . $zipFilename);
             unlink($zipFilename);
-            unset($_SESSION['upgrade_expected_sha1'][$zipFilename], $_SESSION['upgrade_target_version'][$zipFilename]);
+            unset($_SESSION['upgrade_expected_sha256'][$zipFilename], $_SESSION['upgrade_target_version'][$zipFilename]);
 
             $logger->info('Upgrade process complete');
 
@@ -840,7 +808,7 @@ class ChurchCRMReleaseManager
     /**
      * Download a specific release by version string.
      *
-     * @return array Upgrade file information (fileName, fullPath, releaseNotes, sha1)
+     * @return array Upgrade file information (fileName, fullPath, releaseNotes, version, sha256)
      * @throws \Exception
      */
     public static function downloadSpecificRelease(string $version): array

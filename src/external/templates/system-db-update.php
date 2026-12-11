@@ -3,8 +3,9 @@
  * Version mismatch page on the shared standalone error layout.
  *
  * Shown when:
- *  1. The DB version is newer than the installed software (downgrade detected)
- *  2. An automatic database upgrade failed (error from Bootstrapper)
+ *  1. The database server is older than ChurchCRM can install or upgrade
+ *  2. The DB version is newer than the installed software (downgrade detected)
+ *  3. An automatic database upgrade failed (error from Bootstrapper)
  */
 use ChurchCRM\Utils\InputUtils;
 
@@ -15,7 +16,18 @@ $versionRows = '<table class="table table-sm table-borderless mb-0"><tbody>'
     . '<tr><th scope="row">' . InputUtils::escapeHTML(!empty($errorMessage) ? gettext('Current Software Version') : gettext('Installed Software Version')) . '</th><td><code>' . InputUtils::escapeHTML($softwareVersion) . '</code></td></tr>'
     . '</tbody></table>';
 
-if (!empty($errorMessage)) {
+if (!empty($blockedMessage)) {
+    $title = gettext('Database below the minimum');
+    $content = '';
+    if ($dbVersion !== '') {
+        $content .= $versionRows;
+    }
+    $content .= '<div class="alert alert-danger mt-3 mb-0" id="db-version-block" role="alert">'
+        . InputUtils::escapeHTML($blockedMessage) . '</div>';
+    $variant = 'danger';
+    $icon = '🛑';
+    $issueSections = "### Database below the minimum\n\nChurchCRM stopped before changing the database.\n\n" . $blockedMessage;
+} elseif (!empty($errorMessage)) {
     $title = gettext('Database Upgrade Failed');
     $lead = gettext('An automatic database upgrade was attempted but failed. Please review the error below and contact your system administrator.');
     $content = '<p class="text-secondary">' . InputUtils::escapeHTML($lead) . '</p>'

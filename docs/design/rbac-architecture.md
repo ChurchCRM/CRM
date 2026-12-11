@@ -135,6 +135,7 @@ One built-in role per V1 switch, holding exactly what that switch allows today:
 | Events: Add | `events.create`, `calendars.manage` (module `bEnabledEvents`) |
 | Email | `email.mailto` |
 | Administrator | core administration, §4.3 |
+| `places-manager` (Manage places) | `places.manage`. Not a V1 switch: PR #12669 added it as a standalone staff role, so accounts can hold it before cutover |
 
 ### 4.2 Legacy Administrator (A4)
 
@@ -154,6 +155,8 @@ Core administration only. Today's `isAdmin()`-only features are split as follows
 | Login as Person (Member Portal as a member, audited in `login_as_person_session_lps`) | Administrator |
 | Kiosk device management | Administrator |
 | Property type definitions | Administrator |
+
+Administrator also grants `places.manage` (decision on #12591).
 
 Every remaining `isAdmin()` call is classified as one of these rows before the cutover merges (roadmap item 10).
 
@@ -228,9 +231,9 @@ All access goes through Propel models and the service; no page writes these tabl
 1. **Upgrade script** (one script, run once, only from the upgrade wizard; A13):
    1. Refuse to run unless a backup was taken in the same upgrade session (the upgrade wizard's Backup step, `src/admin/views/upgrade.php`, becomes mandatory for this release).
    2. Seed the registry's built-in roles.
-   3. For each user: one assignment per switch that is on (A2); `usr_Admin` users get Legacy Administrator (A4).
+   3. For each user: one assignment per switch that is on (A2); `usr_Admin` users get Legacy Administrator (A4). Assignments a user already holds to standalone roles that are not V1 switches (for example `places-manager`, §4.1) carry over unchanged.
    4. Mark the Owner: the administrator running the upgrade wizard (A12, A13). The report names them to every administrator and says how to transfer ownership.
-   5. Verify: for every user, the effective permission set computed from roles equals the set computed from the columns. If any user differs, abort and roll back the transaction.
+   5. Verify: for every user, the effective permission set computed from roles equals the set computed from the columns plus the grants of any standalone role assignments carried over at step 3. If any user differs, abort and roll back the transaction.
    6. Drop `usr_Admin`, `usr_AddRecords`, `usr_EditRecords`, `usr_DeleteRecords`, `usr_ManageGroups`, `usr_Finance`, `usr_ManageFundraisers`, `usr_ManageMinistries`, `usr_ManageMyMinistries`, `usr_Notes`, and the `bAddEvent` and `bEmailMailto` rows of `userconfig_ucfg` (A3). Step 3 reads the effective `ucfg_permission` value, including the per-user row copied from the `ucfg_per_id = 0` default.
 2. **Parity gate before merge:** a fixture set covers every switch alone, every pair, admin, zero switches, a portal principal, a coordinator with and without scope rows, and each module flag off. Each fixture runs the V1 predicates on `master` and the V2 predicates on the branch against the same database and must agree. The Cypress side is the persona matrix of the [authorization test strategy](authz-test-strategy.md) (`cypress/support/personas-data.js`, `cypress/support/gates/coverage.js`): the cutover changes seed data, not specs.
 3. **Rollback:** restore the backup and reinstall the previous release. The release notes say so plainly.

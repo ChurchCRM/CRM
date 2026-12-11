@@ -10,6 +10,8 @@ use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Service\DatabaseBelowMinimumException;
+use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
@@ -130,8 +132,15 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
-        $schemaInstalled = $isDatabaseEmpty
-            && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+        $schemaInstalled = false;
+        try {
+            $schemaInstalled = $isDatabaseEmpty
+                && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+        } catch (DatabaseBelowMinimumException $e) {
+            self::stopForUnsupportedDatabase($e->getMessage());
+
+            return;
+        }
         self::initSession();
 
         // A rebuild can start after the check above and take the tables away.
@@ -192,6 +201,10 @@ class Bootstrapper
                             return;
                         }
                         self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
+                    } catch (DatabaseBelowMinimumException $e) {
+                        self::stopForUnsupportedDatabase($e->getMessage());
+
+                        return;
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
                             $_SESSION['dbUpgradePending'] = true;
@@ -503,6 +516,10 @@ class Bootstrapper
     /** True when this request installed the schema. */
     private static function installIntoEmptyDatabase(?string $setupLocale): bool
     {
+        $blockMessage = DatabaseVersionService::getBlockMessage();
+        if ($blockMessage !== null) {
+            throw new DatabaseBelowMinimumException($blockMessage);
+        }
         if (!SchemaRebuildLock::acquire()) {
             self::gettingReady();
         }
@@ -527,6 +544,30 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * The server is below the minimum. Nothing has been written to the database.
+     * A request that is already on the notice page stays there; any other request is sent to it.
+     */
+    private static function stopForUnsupportedDatabase(string $message): void
+    {
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $_SESSION['dbUpgradeBlocked'] = $message;
+        unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError']);
+
+        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+        if ($path !== $upgradePath) {
+            RedirectUtils::redirect('external/system/db-upgrade');
+        }
+        self::$initialized = true;
     }
 
     /**

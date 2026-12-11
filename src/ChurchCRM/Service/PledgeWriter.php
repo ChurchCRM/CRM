@@ -334,6 +334,9 @@ final class PledgeWriter
     {
         if (!$input->personGiven || $input->personId === null) {
             $input->personId = null;
+            // Lock the family before its pledge rows, as a family merge does, so a gift cannot
+            // land on a family the merge is removing; requireGiver() then finds it gone.
+            PersonDeletionService::lockFamily((int) $input->familyId, $con);
 
             return;
         }
