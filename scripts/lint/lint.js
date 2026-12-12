@@ -69,7 +69,8 @@ const checks = {
 function run(name, [command, args]) {
     const started = Date.now();
     return new Promise((resolve) => {
-        const child = spawn(command, args, { cwd: root, shell: isWindows });
+        // Only npx.cmd needs a shell on Windows; a shell would split node's path at "Program Files".
+        const child = spawn(command, args, { cwd: root, shell: isWindows && command !== node });
         let output = '';
         child.stdout.on('data', (chunk) => {
             output += chunk;

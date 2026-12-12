@@ -9,8 +9,16 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-$docRoot = dirname(__DIR__, 4) . '/src';
-Assert::false(file_exists($docRoot . '/Include/Config.php'));
+$docRoot = sys_get_temp_dir() . '/churchcrm-setup-token-' . bin2hex(random_bytes(8));
+mkdir($docRoot . '/Include', 0700, true);
+register_shutdown_function(static function () use ($docRoot): void {
+    $configFile = $docRoot . '/Include/Config.php';
+    if (is_file($configFile)) {
+        unlink($configFile);
+    }
+    rmdir($docRoot . '/Include');
+    rmdir($docRoot);
+});
 $GLOBALS['CHURCHCRM_SETUP_DOC_ROOT'] = $docRoot;
 $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] = '';
 $configFile = $docRoot . '/Include/Config.php';

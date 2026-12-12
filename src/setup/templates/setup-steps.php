@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
@@ -85,6 +86,15 @@ require_once __DIR__ . '/header.php';
                             </div>
                         </div>
                         <div class="check-row">
+                            <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#locale-collapse" aria-expanded="false" aria-controls="locale-collapse">
+                                <span class="check-title"><?= gettext('Server Language Support') ?></span>
+                                <span class="check-status" id="locale-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
+                            </button>
+                            <div id="locale-collapse" class="collapse check-details">
+                                <table class="table table-sm table-vcenter mb-0" id="locale-checks"></table>
+                            </div>
+                        </div>
+                        <div class="check-row">
                             <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#integrity-collapse" aria-expanded="false">
                                 <span class="check-title"><?= gettext('ChurchCRM files match the release') ?></span>
                                 <span class="check-status" id="integrity-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
@@ -140,7 +150,7 @@ require_once __DIR__ . '/header.php';
                 <h2 class="setup-card-title"><?= gettext('Connect your database') ?></h2>
                 <p class="text-secondary mb-1"><?= gettext('ChurchCRM stores your church\'s information in a database. Create an empty database first, then enter its details below.') ?>
                     <a href="<?= SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting#creating-the-database-and-user', 'setup_database_create') ?>" target="_blank" rel="noopener noreferrer"><?= gettext('How do I create a database?') ?></a></p>
-                <p class="small text-secondary"><?= gettext('Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.') ?></p>
+                <p class="small text-secondary"><?= sprintf(gettext('Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.'), DatabaseVersionService::REQUIRED_MYSQL, DatabaseVersionService::REQUIRED_MARIADB, DatabaseVersionService::MIN_MYSQL, DatabaseVersionService::MIN_MARIADB) ?></p>
 
                 <div class="row">
                     <div class="col-sm-8 mb-3">
@@ -189,7 +199,7 @@ require_once __DIR__ . '/header.php';
                 </p>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
+                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="status-banner db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>" disabled>
                     <?= gettext('Install ChurchCRM') ?>
                 </button>
             </div>
