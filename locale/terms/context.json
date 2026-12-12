@@ -19,5 +19,8 @@
   ],
   "These server checks failed. Do you want to install ChurchCRM anyway?": [
     "webpack/setup.js:746"
+  ],
+  "This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick \"CSV UTF-8 (Comma delimited)\", then upload it again.": [
+    "src/ChurchCRM/Utils/CsvEncoding.php:43"
   ]
 }

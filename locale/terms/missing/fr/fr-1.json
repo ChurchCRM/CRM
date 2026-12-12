@@ -5,5 +5,6 @@
   "Server Language Support": "",
   "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": ""
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "",
+  "This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick \"CSV UTF-8 (Comma delimited)\", then upload it again.": ""
 }
