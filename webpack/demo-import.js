@@ -1,7 +1,6 @@
 /* Shared Import Demo Data behavior for admin/system-maintenance and v2 dashboard
- * - Attaches to buttons with IDs: #importDemoData, #importDemoDataQuickBtn and #importDemoDataSetup
+ * - Attaches to buttons with IDs: #importDemoData, #importDemoDataQuickBtn, #importDemoDataSetup and #retryDemoGiving
  * - Opens one Tabler modal that confirms the import, shows progress while it runs, and shows any error
- * - Uses optional status/result elements when present (#demoImportStatus, #demoImportResults, #demoImportResultsList)
  */
 (($) => {
   var importing = false;
@@ -177,18 +176,7 @@
   }
 
   function doImport($button, forceImport) {
-    var $status = $("#demoImportStatus");
-    var $results = $("#demoImportResults");
-    var $resultsList = $("#demoImportResultsList");
-
     showProgressState();
-
-    if ($status.length) {
-      $status.show();
-    }
-    if ($results.length) {
-      $results.hide();
-    }
 
     $button.prop("disabled", true);
 
@@ -200,33 +188,25 @@
       }),
     })
       .done((data) => {
-        if ($status.length) {
-          $status.hide();
-        }
         $button.prop("disabled", false);
 
-        if (data && data.success) {
+        if (data && data.success && data.givingFailed) {
           forceImportMode = false;
           resetImportButton();
           finishImport();
           modal().hide();
-
-          if ($resultsList.length) {
-            $resultsList.empty();
-            var imported = data.imported || {};
-            for (var key in imported) {
-              if (Object.hasOwn(imported, key) && imported[key] > 0) {
-                var label = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-                $resultsList.append("<li>" + label + ": <strong>" + imported[key] + "</strong></li>");
-              }
-            }
-            if (data.warnings && data.warnings.length > 0) {
-              $resultsList.append(
-                '<li class="text-warning">' + i18next.t("Warnings") + ": " + data.warnings.length + "</li>",
-              );
-            }
-            $results.show();
-          }
+          window.CRM.notify(
+            i18next.t(
+              "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.",
+            ),
+            { type: "warning", delay: 10000 },
+          );
+          window.location.assign(window.CRM.root + "/admin/setup");
+        } else if (data && data.success) {
+          forceImportMode = false;
+          resetImportButton();
+          finishImport();
+          modal().hide();
 
           window.CRM.notify(i18next.t("Demo data imported successfully"), { type: "success", delay: 3000 });
           if ($button.data("success-url")) {
@@ -237,9 +217,6 @@
         }
       })
       .fail((xhr) => {
-        if ($status.length) {
-          $status.hide();
-        }
         $button.prop("disabled", false);
 
         var errorMessage = i18next.t("An error occurred during demo data import");
@@ -253,6 +230,14 @@
   }
 
   function attachHandlers() {
+    $("#retryDemoGiving")
+      .off("click")
+      .on("click", function (e) {
+        e.preventDefault();
+        ensureModal();
+        doImport($(this), false);
+      });
+
     ["#importDemoData", "#importDemoDataQuickBtn", "#importDemoDataSetup"].forEach((sel) => {
       var $btn = $(sel);
       if (!$btn.length) {
@@ -297,4 +282,4 @@
       attachHandlers();
     }
   });
-})(jQuery);
+})(window.jQuery);

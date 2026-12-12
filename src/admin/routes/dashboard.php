@@ -47,6 +47,7 @@ $app->get('/setup', function (Request $request, Response $response) {
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'needsChurchSetup'    => $needsChurchSetup,
         'demoLoaded'          => InstallSetupService::isDemoDataLoaded(),
+        'givingIncomplete'    => InstallSetupService::isDemoGivingIncomplete(),
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,
         'personCount'         => $personCount,
         'familyCount'         => $familyCount,
