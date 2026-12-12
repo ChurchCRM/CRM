@@ -5,8 +5,11 @@
   "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
     "webpack/setup.js:516"
   ],
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": [
+    "src/setup/templates/setup-steps.php:153"
+  ],
   "Server Language Support": [
-    "src/setup/templates/setup-steps.php:89"
+    "src/setup/templates/setup-steps.php:90"
   ],
   "The server does not support this language. Ask your web host to install it, or choose another language.": [
     "webpack/setup.js:540"
