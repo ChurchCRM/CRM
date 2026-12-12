@@ -5,6 +5,7 @@ namespace ChurchCRM\Portal;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
@@ -72,7 +73,19 @@ class PortalAccountPages
             throw new PasswordChangeException('New', gettext('You must enter the same password in both boxes'));
         }
 
-        $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
+        // A wrong current password counts as a failed sign-in, so guessing it locks the account.
+        if (SignInThrottle::isIpThrottled() || $user->isLocked()) {
+            throw new PasswordChangeException('Old', gettext('This account is locked because of too many failed login attempts.'));
+        }
+        try {
+            $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
+        } catch (PasswordChangeException $e) {
+            if ($e->AffectedPassword === 'Old') {
+                SignInThrottle::recordFailure($user);
+            }
+
+            throw $e;
+        }
 
         // Every other session of the account ends; this one keeps working.
         $provider = AuthenticationManager::getAuthenticationProvider();
