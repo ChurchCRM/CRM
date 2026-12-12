@@ -67,15 +67,9 @@ class FundRaiserService
         $itemRows = $itemQuery
             ->addAsColumn('frId', DonatedItemTableMap::COL_DI_FR_ID)
             ->addAsColumn('items', 'COUNT(*)')
-            ->addAsColumn(
-                'raised',
-                'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-            )
             ->addAsColumn('est', 'COALESCE(SUM(' . DonatedItemTableMap::COL_DI_ESTPRICE . '), 0)')
             ->groupBy('FrId')
-            ->select(['frId', 'items', 'raised', 'est'])
+            ->select(['frId', 'items', 'est'])
             ->find();
 
         $summaries = [];
@@ -83,10 +77,14 @@ class FundRaiserService
             $id             = (int) $row['frId'];
             $summaries[$id] = [
                 'items'  => (int)   $row['items'],
-                'raised' => (float) $row['raised'],
+                'raised' => 0.0,
                 'est'    => (float) $row['est'],
                 'buyers' => 0,
             ];
+        }
+
+        foreach ($this->getSingleBuyerSales($fundraiserIds) as $id => $sales) {
+            $summaries[$id]['raised'] += array_sum($sales);
         }
 
         foreach ($this->getMultibuySales($fundraiserIds) as $id => $sales) {
@@ -128,6 +126,7 @@ class FundRaiserService
      *   items: int,
      *   itemsSold: int,
      *   multibuyQuantities: array<int, int>,
+     *   unassignedSaleItemIds: int[],  // recorded single-buyer sales whose buyer holds no paddle; not counted until reconciled
      *   sellThroughPct: float,
      *   totalRaised: float,
      *   avgSalePrice: float,
@@ -152,6 +151,7 @@ class FundRaiserService
             ->find();
 
         $itemsTotal    = count($items);
+        $unassignedSaleItemIds = [];
         $itemsSold     = 0;
         $unitsSold     = 0;
         $totalRaised   = 0.0;
@@ -159,6 +159,7 @@ class FundRaiserService
         $totalEstValue = 0.0;
         $totalMatValue = 0.0;
 
+        $singleBuyerSales   = $this->getSingleBuyerSales([$id])[$id] ?? [];
         $multibuySales      = $this->getMultibuySales([$id])[$id] ?? [];
         $multibuyQuantities = array_map(static fn (array $sale): int => $sale['quantity'], $multibuySales);
 
@@ -168,7 +169,10 @@ class FundRaiserService
             $mat  = (float) $item->getMaterialValue();
             $totalEstValue += $est;
             $totalMatValue += $mat;
-            $isSingleSale = $sell > 0 && (int) $item->getBuyerId() > 0;
+            $isSingleSale = isset($singleBuyerSales[$item->getId()]);
+            if (!$isSingleSale && $sell > 0 && (int) $item->getBuyerId() > 0) {
+                $unassignedSaleItemIds[] = $item->getId();
+            }
             $multibuy     = $multibuySales[$item->getId()] ?? null;
             if (!$isSingleSale && $multibuy === null) {
                 continue;
@@ -201,6 +205,7 @@ class FundRaiserService
             'items'                        => $itemsTotal,
             'itemsSold'                    => $itemsSold,
             'multibuyQuantities'           => $multibuyQuantities,
+            'unassignedSaleItemIds'        => $unassignedSaleItemIds,
             'sellThroughPct'               => $sellThroughPct,
             'totalRaised'                  => $totalRaised,
             'avgSalePrice'                 => $avgSalePrice,
@@ -280,6 +285,33 @@ class FundRaiserService
             'itemsThisYear'  => $itemsThisYear,
             'buyersThisYear' => $buyersThisYear,
         ];
+    }
+
+    /**
+     * Single-buyer sales per fundraiser and item id => sell price. As on Buyer Statements, a sale
+     * counts only while its buyer holds a paddle number in the item's fundraiser. The recorded
+     * buyer and price stay on the item until staff change them.
+     *
+     * @param  int[] $fundraiserIds
+     * @return array<int, array<int, float>>
+     */
+    private function getSingleBuyerSales(array $fundraiserIds): array
+    {
+        $paddleHolders = [];
+        foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserIds)->find() as $paddle) {
+            $paddleHolders[$paddle->getPnFrId()][$paddle->getPnPerId()] = true;
+        }
+
+        $sales = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserIds)->find() as $item) {
+            $frId  = (int) $item->getFrId();
+            $price = (float) $item->getSellprice();
+            if ($price > 0 && isset($paddleHolders[$frId][(int) $item->getBuyerId()])) {
+                $sales[$frId][$item->getId()] = $price;
+            }
+        }
+
+        return $sales;
     }
 
     /**
