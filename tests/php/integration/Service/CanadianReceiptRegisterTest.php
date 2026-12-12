@@ -198,6 +198,19 @@ try {
     $issueEvent = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($issued['receiptId'])->filterByAction('issue')->findOne();
     Assert::same('Receipt No. 2023-77-03 issued.', CanadianDonationReceiptService::eventText($issueEvent));
 
+    foreach ([[str_repeat('//"', 100), 300], [str_repeat('é/""""""""', 30), 246]] as [$reason, $expectedLength]) {
+        $data = ['stage' => 'preparation', 'serial' => $failedRow->getSerial(), 'reason' => $reason];
+        $private('log')->invoke(null, 'fail', $failedRow, $data);
+        $event = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($failedRow->getId())
+            ->filterByAction('fail')->orderById('desc')->findOne();
+        $detail = $event->getDetail();
+        Assert::true(mb_strlen($detail) <= 500);
+        Assert::false(str_contains($detail, '\\/'));
+        $stored = json_decode($detail, true, flags: JSON_THROW_ON_ERROR);
+        $data['reason'] = mb_substr($reason, 0, $expectedLength);
+        Assert::same($data, $stored);
+    }
+
     // A one-year export holds only that year; its CSV cells never run as formulas and register.json keeps the text.
     CanadianDonationReceiptService::import(['serial' => '2024-F10', 'year' => '2024', 'familyId' => '10', 'kind' => 'annual', 'donorName' => '=HYPERLINK("http://example.com")',
         'issueDate' => '2024-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => '+1 spoiled'], [], null, $key('import-formula'));
