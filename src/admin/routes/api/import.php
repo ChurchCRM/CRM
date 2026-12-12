@@ -25,6 +25,7 @@ use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\CsvEncoding;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
@@ -734,10 +735,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Only .csv files are accepted'), [], 400, null, $request);
         }
 
+        try {
+            $content = CsvEncoding::toUtf8((string) $upload->getStream());
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        }
+
         // Save to a session-keyed temp file for the execute step
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
-        $upload->moveTo($tmpPath);
+        file_put_contents($tmpPath, $content);
         $_SESSION['csv_import_tokens'][$token] = ['mode' => $mode, 'filename' => $upload->getClientFilename()];
 
         // Parse headers and grab first data row as sample. League\Csv throws
