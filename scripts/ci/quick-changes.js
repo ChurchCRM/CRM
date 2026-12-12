@@ -53,7 +53,6 @@ const NO_APP = [
     'locale/messages.po',
     'locale/messages.json',
     'src/locale/i18n/**',
-    'src/locale/locales.json',
     'src/locale/locale-stats.json',
     'tests/docker/**',
 ];
