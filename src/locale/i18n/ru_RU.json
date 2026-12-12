@@ -7827,5 +7827,11 @@
   "No deleted deposits with payments were found.": "Удалённые депозиты с платежами не найдены.",
   "Payments removed when their deposit was deleted": "Платежи, удалённые при удалении их депозита",
   "Register exported: %1$s, %2$s.": "Реестр экспортирован: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Реестр для %1$d экспортирован: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Реестр для %1$d экспортирован: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Пожертвование, в котором указан другой отчёт, отсутствует в загрузках ниже. Запросите в церковном офисе квитанцию о ваших собственных пожертвованиях, а не копию того отчёта, в котором перечислены пожертвования других людей.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM не смог проверить, какие языки поддерживает сервер. Попросите вашего веб-хостера проверить журнал ошибок сервера.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Требуется MySQL %1$s или новее, или MariaDB %2$s или новее. Рекомендуется MySQL %3$s+ или MariaDB %4$s+.",
+  "Server Language Support": "Поддержка языков сервера",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Сервер не поддерживает этот язык. Попросите вашего веб-хостера установить его или выберите другой язык.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Эти проверки сервера не пройдены. Всё равно установить ChurchCRM?"
 }

@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Hakuna amana zilizofutwa zenye malipo zilizopatikana.",
   "Payments removed when their deposit was deleted": "Malipo yaliyoondolewa amana yao ilipofutwa",
   "Register exported: %1$s, %2$s.": "Rejista imetumwa: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Rejista ya %1$d imetumwa: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Rejista ya %1$d imetumwa: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Zawadi inayotaja taarifa nyingine haipo katika vipakuliwa vilivyo hapa chini. Omba ofisi ya kanisa risiti ya utoaji wako mwenyewe, si nakala ya taarifa hiyo, ambayo inaorodhesha zawadi za watu wengine.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM haikuweza kuangalia ni lugha zipi seva inasaidia. Mwombe mwenyeji wako wa wavuti aangalie kumbukumbu ya makosa ya seva.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Inahitaji MySQL %1$s au mpya zaidi, au MariaDB %2$s au mpya zaidi. MySQL %3$s+ au MariaDB %4$s+ inapendekezwa.",
+  "Server Language Support": "Usaidizi wa Lugha wa Seva",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Seva haisaidii lugha hii. Mwombe mwenyeji wako wa wavuti aisakinishe, au chagua lugha nyingine.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ukaguzi huu wa seva umeshindwa. Je, unataka kusakinisha ChurchCRM hata hivyo?"
 }

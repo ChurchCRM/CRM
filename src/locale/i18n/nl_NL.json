@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Er zijn geen verwijderde stortingen met betalingen gevonden.",
   "Payments removed when their deposit was deleted": "Betalingen die zijn verwijderd toen hun storting werd verwijderd",
   "Register exported: %1$s, %2$s.": "Register geëxporteerd: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register voor %1$d geëxporteerd: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register voor %1$d geëxporteerd: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Een gift die een ander overzicht noemt, staat niet in de downloads hieronder. Vraag het kerkelijk bureau om een bewijs van uw eigen giften, niet om een kopie van dat overzicht, waarin giften van andere mensen staan vermeld.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kon niet controleren welke talen de server ondersteunt. Vraag uw webhost om het foutenlogboek van de server te controleren.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vereist MySQL %1$s of nieuwer, of MariaDB %2$s of nieuwer. MySQL %3$s+ of MariaDB %4$s+ wordt aanbevolen.",
+  "Server Language Support": "Taalondersteuning van de server",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "De server ondersteunt deze taal niet. Vraag uw webhost om deze te installeren, of kies een andere taal.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Deze servercontroles zijn mislukt. Wilt u ChurchCRM toch installeren?"
 }

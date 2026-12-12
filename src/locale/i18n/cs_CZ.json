@@ -7787,5 +7787,11 @@
   "No deleted deposits with payments were found.": "Nebyly nalezeny žádné smazané vklady s platbami.",
   "Payments removed when their deposit was deleted": "Platby odstraněné při smazání jejich vkladu",
   "Register exported: %1$s, %2$s.": "Registr exportován: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registr pro %1$d exportován: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registr pro %1$d exportován: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Dar, který jmenuje jiný výpis, není v níže uvedených souborech ke stažení. Požádejte kancelář sboru o potvrzení o vašich vlastních darech, ne o kopii onoho výpisu, který uvádí dary jiných lidí.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nemohl zkontrolovat, které jazyky server podporuje. Požádejte svého webhostera, aby zkontroloval protokol chyb serveru.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vyžaduje MySQL %1$s nebo novější, nebo MariaDB %2$s nebo novější. Doporučuje se MySQL %3$s+ nebo MariaDB %4$s+.",
+  "Server Language Support": "Podpora jazyků serveru",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Server tento jazyk nepodporuje. Požádejte svého webhostera, aby jej nainstaloval, nebo zvolte jiný jazyk.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Tyto kontroly serveru selhaly. Chcete ChurchCRM přesto nainstalovat?"
 }
