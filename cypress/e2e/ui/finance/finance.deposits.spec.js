@@ -81,6 +81,31 @@ describe("Finance Deposits", () => {
         cy.get("@createDeposit.all").should("have.length", 0);
     });
 
+    describe("in a church time zone where the date is not the UTC date", () => {
+        const timeZone = new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+        let savedTimeZone;
+
+        before(() => {
+            cy.getSystemConfig("sTimeZone").then((zone) => {
+                savedTimeZone = zone;
+            });
+            cy.setSystemConfig("sTimeZone", timeZone);
+        });
+
+        after(() => {
+            cy.restoreSystemConfig("sTimeZone", savedTimeZone);
+        });
+
+        it("The New Deposit dialog pre-fills today's date in the church time zone", () => {
+            cy.visit("/finance/deposit/search");
+            cy.get("[data-bs-target='#newDepositModal']").click();
+            cy.get("#newDepositModal").should("be.visible");
+            cy.get("#depositDate").should(($input) => {
+                expect($input.val()).to.eq(new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date()));
+            });
+        });
+    });
+
     it("The New Deposit dialog shows the server message when a deposit is refused", () => {
         cy.intercept("POST", `${basePath()}/api/deposits`, {
             statusCode: 400,
