@@ -1,4 +1,7 @@
 {
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  ],
   "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
     "webpack/setup.js:516"
   ],
