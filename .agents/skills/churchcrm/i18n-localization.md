@@ -29,6 +29,10 @@ SOV locales cannot reorder concatenated pieces such as `gettext('Delete') . ' ' 
 Title Case for chrome (labels, buttons, headings). Sentence case for help and toasts.
 Keep acronyms `ID`, `URL`, `API`.
 
+## Bilingual receipt text
+
+A `English / French` source key (the Canadian receipt stamps and replacement notice) is kept verbatim in every locale. Never translate either half. `fr_*` locales hold the French half alone.
+
 ## Terms
 
 - Source strings use US English spelling (color, organize, canceled, behavior, catalog). Regional spelling lives in the English variant locales (`en` is en-GB, `en-au`, `en-ca`, `en-za`, `en-jm`), never in the source.
