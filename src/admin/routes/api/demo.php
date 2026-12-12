@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Service\DemoDataService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -26,6 +27,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
      *         @OA\JsonContent(
      *             @OA\Property(property="success", type="boolean"),
      *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="givingFailed", type="boolean", description="True when the congregation imported but the giving records rolled back; POST again to retry without duplicating"),
      *             @OA\Property(property="imported", type="object"),
      *             @OA\Property(property="warnings", type="array", @OA\Items(type="string")),
      *             @OA\Property(property="errors", type="array", @OA\Items(type="string")),
@@ -42,7 +44,8 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
         $body = $request->getParsedBody();
         $force = isset($body['force']) ? (bool)$body['force'] : false;
 
-        if (!$force) {
+        // Retrying a failed giving import re-runs the idempotent demo import on the loaded demo.
+        if (!$force && !InstallSetupService::isDemoGivingIncomplete()) {
             $peopleCount = PersonQuery::create()->count();
             if ($peopleCount !== 1 ) {
                 return SlimUtils::renderJSON($response, [
@@ -62,7 +65,12 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
 
             $responseData = [
                 'success' => $result['success'],
-                'message' => $result['success'] ? gettext('Demo data loaded successfully') : gettext('Demo data import failed'),
+                'message' => match (true) {
+                    !$result['success'] => gettext('Demo data import failed'),
+                    $result['givingFailed'] => gettext('Import failed'),
+                    default => gettext('Demo data loaded successfully'),
+                },
+                'givingFailed' => $result['givingFailed'],
                 'imported' => $result['imported'],
                 'warnings' => $result['warnings'],
                 'errors' => $result['errors'],
