@@ -10925,6 +10925,10 @@ paths:
                 type: object
         '400':
           description: 'Empty or invalid request body'
+        '403':
+          description: 'EditRecords role required'
+        '429':
+          description: 'Too many lookups from this user; nothing was looked up'
       security:
         -
           ApiKeyAuth: []
