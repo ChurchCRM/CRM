@@ -24,10 +24,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             if (version_compare(phpversion(), VersionUtils::getRequiredPhpVersion(), '<')) {
                 return $response->withHeader('Location', $errorRoot . '/php-error.php')->withStatus(302);
             }
-        } catch (\RuntimeException $e) {
-            return $response
-                ->withHeader('Location', $errorRoot . '/config-error.php?error=' . rawurlencode($e->getMessage()))
-                ->withStatus(302);
+        } catch (\RuntimeException) {
+            return $response->withHeader('Location', $errorRoot . '/config-error.php')->withStatus(302);
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)

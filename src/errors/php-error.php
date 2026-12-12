@@ -1,14 +1,16 @@
 <?php
+use ChurchCRM\Utils\PhpRequirement;
+
 require_once __DIR__ . '/template.php';
 
 $errorRootPath = isset($errorRootPath) ? $errorRootPath : standaloneRootPath();
 
-require_once __DIR__ . '/../ChurchCRM/Utils/VersionUtils.php';
+require_once __DIR__ . '/../ChurchCRM/Utils/PhpRequirement.php';
 
 try {
-    $requiredPhpVersion = \ChurchCRM\Utils\VersionUtils::getRequiredPhpVersion();
+    $requiredPhpVersion = PhpRequirement::fromManifest();
 } catch (\RuntimeException $e) {
-    header('Location: ' . $errorRootPath . '/errors/config-error.php?error=' . rawurlencode($e->getMessage()));
+    header('Location: ' . $errorRootPath . '/errors/config-error.php');
     exit;
 }
 
