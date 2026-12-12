@@ -201,20 +201,21 @@ describe('01 - Setup Wizard', () => {
             clickInstallExpecting('database_login_rejected', ['DB_USER', 'DB_PASSWORD']);
 
             fillDatabase({ name: 'churchcrm_missing_db' });
-            clickInstallExpecting('database_not_found', ['DB_NAME']);
+            clickInstallExpecting('database_access_denied', ['DB_NAME', 'DB_USER']);
+            cy.get('#db-connection-result').should('contain.text', 'Check the database name');
 
             cy.visit('/setup');
             cy.get('.setup-logo').should('be.visible');
         });
 
         [
-            ['database_access_denied', ['DB_NAME', 'DB_USER'], 'not allowed to use this database'],
+            ['database_not_found', ['DB_NAME'], 'no database with that name'],
             ['database_not_empty', ['DB_NAME'], 'needs an empty database'],
             ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
         ].forEach(([reason, fields, text]) => {
             it(`outlines the fields to re-check for ${reason}`, () => {
                 const messages = {
-                    database_access_denied: 'The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.',
+                    database_not_found: 'The user name and password worked, but there is no database with that name. Check the database name, or create the database first.',
                     database_not_empty: 'This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.',
                     database_unreachable: 'ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.',
                 };
