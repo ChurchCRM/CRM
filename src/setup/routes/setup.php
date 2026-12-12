@@ -168,6 +168,17 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
+        if ($connection['hasTables']) {
+            TelemetryService::captureInstallFailure('database_not_empty', $connection['version']);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'database_not_empty',
+                'message' => database_connection_message('database_not_empty'),
+            ]);
+        }
+
         $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version']);
         if ($databaseBlock !== null) {
             return SlimUtils::renderJSON($response, [
@@ -310,6 +321,7 @@ function connect_to_database(string $host, string $port, string $name, string $u
 
         return [
             'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'hasTables' => $pdo->query('SHOW TABLES')->fetchColumn() !== false,
             'reason'  => null,
             'message' => null,
         ];
@@ -331,7 +343,9 @@ function database_connection_message(string $reason): string
         'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
         'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
         'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
-        default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
+        'database_access_denied' => gettext('The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.'),
+        'database_not_empty' => gettext('This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.'),
+        default => gettext('ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.'),
     };
 }
 

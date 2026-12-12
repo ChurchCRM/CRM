@@ -4084,7 +4084,7 @@ msgstr ""
 msgid "ChurchCRM could not check the server software"
 msgstr ""
 
-msgid "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord."
+msgid "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one."
 msgstr ""
 
 msgid "ChurchCRM could not find the database server. Check the database server address and port with your web host."
@@ -19694,6 +19694,9 @@ msgstr ""
 msgid "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller."
 msgstr ""
 
+msgid "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it."
+msgstr ""
+
 msgid "The user name and password worked, but there is no database with that name. Check the database name, or create the database first."
 msgstr ""
 
@@ -20007,6 +20010,9 @@ msgid "This copy of ChurchCRM does not include the release file check. You can c
 msgstr ""
 
 msgid "This dashboard is now your main dashboard."
+msgstr ""
+
+msgid "This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again."
 msgstr ""
 
 msgid "This date was canceled. Nothing more is needed from you."

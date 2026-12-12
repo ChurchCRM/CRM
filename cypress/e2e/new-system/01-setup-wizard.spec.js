@@ -207,6 +207,25 @@ describe('01 - Setup Wizard', () => {
             cy.get('.setup-logo').should('be.visible');
         });
 
+        [
+            ['database_access_denied', ['DB_NAME', 'DB_USER'], 'not allowed to use this database'],
+            ['database_not_empty', ['DB_NAME'], 'needs an empty database'],
+            ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
+        ].forEach(([reason, fields, text]) => {
+            it(`outlines the fields to re-check for ${reason}`, () => {
+                const messages = {
+                    database_access_denied: 'The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.',
+                    database_not_empty: 'This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.',
+                    database_unreachable: 'ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.',
+                };
+                cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: false, reason, message: messages[reason] }).as('setupPost');
+                openConfigureStep();
+                fillDatabase();
+                clickInstallExpecting(reason, fields);
+                cy.get('#db-connection-result').should('contain.text', text);
+            });
+        });
+
         it('names the field to fix when a value is missing', () => {
             openConfigureStep();
             fillDatabase();
