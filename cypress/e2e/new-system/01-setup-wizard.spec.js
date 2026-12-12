@@ -100,6 +100,61 @@ describe('01 - Setup Wizard', () => {
             cy.get('#DB_NAME').should('be.visible');
         });
 
+        it('keeps Install disabled through the last server check, including after editing the form', () => {
+            let finishCheck;
+            let releaseCheckStarted = false;
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', (request) => {
+                releaseCheckStarted = true;
+                return new Cypress.Promise((resolve) => {
+                    finishCheck = () => {
+                        request.reply({ status: 'success', files: [] });
+                        resolve();
+                    };
+                });
+            });
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-checking');
+            cy.get('#submit-setup').should('be.disabled');
+            cy.get('#DB_NAME').clear().type('churchcrm');
+            cy.get('#submit-setup').should('be.disabled');
+            cy.wrap(null).should(() => expect(releaseCheckStarted).to.eq(true));
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.then(() => finishCheck());
+            cy.get('#submit-setup').should('be.enabled');
+        });
+
+        it('shows how to fix missing support for the selected language', () => {
+            cy.intercept('GET', '**/setup/SystemLocaleCheck*', {
+                systemLocaleDetected: true,
+                supportedLocales: [{ locale: 'en_US', systemAvailable: false }, { locale: 'de_DE', systemAvailable: true }],
+            });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-error');
+            cy.get('#locale-checks tr').should('be.visible').and('contain.text', 'English');
+            cy.get('#locale-checks .text-danger').should('contain.text', 'Ask your web host to install it, or choose another language.');
+            cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').within(() => {
+                cy.contains('li', 'English').should('be.visible');
+                cy.contains('button', 'Cancel').click();
+            });
+            cy.get('.setup-check-confirmation').should('not.exist');
+            cy.get('@setupPost.all').should('have.length', 0);
+        });
+
+        it('explains when the server language check cannot run', () => {
+            cy.intercept('GET', '**/setup/SystemLocaleCheck*', { statusCode: 500 });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-error');
+            cy.get('#locale-checks .text-danger').should('be.visible').and('contain.text', 'Ask your web host to check the server error log.');
+        });
+
         it('shows a low PHP memory warning and lets the installer continue', () => {
             const memoryCheck = 'PHP memory_limit';
             const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
@@ -125,7 +180,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').should('be.enabled');
         });
 
-        it('explains missing and changed release files and still allows setup', () => {
+        it('explains missing and changed release files and asks before installing', () => {
             const missing = 'Include/Config.php.example';
             const changed = 'index.php';
             cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
@@ -148,6 +203,9 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 0);
             fillDatabase();
             cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', 'Release check');
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
             cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['Release check']);
         });
 
@@ -247,12 +305,13 @@ describe('01 - Setup Wizard', () => {
                 message,
             }).as('setupPost');
             openConfigureStep();
+            cy.contains('Requires MySQL 8.0 or newer, or MariaDB 10.6 or newer. MySQL 8.4+ or MariaDB 10.11+ is recommended.').should('be.visible');
             fillDatabase();
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#db-connection-result').should('be.visible').and('have.text', message);
-            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#db-connection-help a').should('be.visible').and('have.attr', 'href').and('include', 'database-setup-troubleshooting');
             cy.get('#setup-form .is-invalid').should('not.exist');
             cy.get('#setupModal').should('not.be.visible');
             cy.get('#setup-success').should('not.be.visible');
@@ -399,6 +458,9 @@ describe('01 - Setup Wizard', () => {
 
             fillDatabase();
             cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', failedCheck);
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
             
             cy.wait('@setupPost').should(({ request, response }) => {
                 expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal([failedCheck]);
