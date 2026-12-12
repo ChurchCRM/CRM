@@ -523,6 +523,7 @@ window.moment = moment;
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
+  let setupAlreadyComplete = false;
 
   function setInstalling(installing) {
     installInFlight = installing;
@@ -547,6 +548,8 @@ window.moment = moment;
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
+    if (setupAlreadyComplete) return;
+
     document.getElementById("db-connection-result").classList.add("d-none");
     document.getElementById("db-connection-help").classList.add("d-none");
     document.getElementById("submit-setup").disabled = installInFlight;
@@ -578,6 +581,7 @@ window.moment = moment;
   }
 
   function showSetupAlreadyComplete() {
+    setupAlreadyComplete = true;
     installInFlight = true;
     document.getElementById("submit-setup").disabled = true;
     showSetupProblem(
