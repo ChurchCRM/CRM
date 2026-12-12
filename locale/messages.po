@@ -757,7 +757,7 @@ msgstr ""
 msgid "A geocoding error occurred — try again later"
 msgstr ""
 
-msgid "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement."
+msgid "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people."
 msgstr ""
 
 msgid "A group"
