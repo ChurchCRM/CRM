@@ -242,7 +242,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
             });
     });
 
-    it("addresses a deceased giver's statement to no one when they have no family", () => {
+    it("addresses a deceased giver's statement to them by name, with no address, when they have no family", () => {
         const lastName = `Late${Date.now()}`;
         cy.visit("/PersonEditor.php");
         cy.get("#FirstName").type("Solo");
@@ -265,11 +265,11 @@ describe("Treasurer chooses who gets a giving statement", () => {
 
                 cy.setSystemConfig("sGivingStatementMode", "household");
                 printed().then((letters) => {
-                    const friend = letterTo(letters, "Dear Friend");
-                    expect(friend).to.match(/^Dear Friend This letter shows/);
-                    expect(friend).to.include("#7106");
-                    expect(friend).to.include("Total contributions $ 35.00");
-                    expect(letters.filter((letter) => letter.startsWith(`Solo ${lastName}`))).to.have.length(0);
+                    const named = letterTo(letters, `Solo ${lastName}`);
+                    expect(named).to.match(new RegExp(`^Solo ${lastName} This letter shows`));
+                    expect(named).to.include("#7106");
+                    expect(named).to.include("Total contributions $ 35.00");
+                    expect(letters.filter((letter) => letter.startsWith(`Solo ${lastName}`))).to.have.length(1);
                 });
             });
     });
