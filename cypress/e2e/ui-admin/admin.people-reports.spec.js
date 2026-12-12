@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor } from "../../support/person-editor";
 import { deactivateFamilyOnly } from "../../support/people-status-fixtures";
 
 // Seed facts (cypress/data/seed.sql): July birthdays are Constance Hart (cls 1),
@@ -41,11 +42,13 @@ function rows() {
 
 describe("People Reports (#9914, #9915)", () => {
     const followUpFamilyIds = [];
+    const followUpPeopleIds = [];
 
     beforeEach(() => cy.setupAdminSession());
 
     after(() => {
         cy.setupAdminSession();
+        cy.cleanupPeople(followUpPeopleIds);
         cy.cleanupFamilies(followUpFamilyIds);
     });
 
@@ -219,6 +222,21 @@ describe("People Reports (#9914, #9915)", () => {
             cy.request("/api/cart/").its("body.PeopleCart").should("have.members", displayedIds);
         });
         cy.request({ method: "DELETE", url: "/api/cart/", body: {} });
+    });
+
+    it("leaves deceased people out of Missing People", () => {
+        const lastName = `Missing${Date.now()}`;
+        const person = (FirstName, deceased) =>
+            createPersonInEditor({ FirstName, LastName: lastName, Gender: 1, Classification: 1, ...(deceased ? { IsDeceased: true } : {}) }).then((id) => {
+                followUpPeopleIds.push(id);
+            });
+        person("Living", false);
+        person("Late", true);
+
+        cy.setupAdminSession();
+        cy.visit("/people/reports/missing-people?events[]=3");
+        cy.contains("#reportResults tbody tr", `Living ${lastName}`).should("be.visible");
+        cy.get("#reportResults tbody").should("not.contain", `Late ${lastName}`);
     });
 
     it("reports without a required choice show the form and no results", () => {
