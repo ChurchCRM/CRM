@@ -95,7 +95,19 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $setupData = (array) $request->getParsedBody();
         $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
-        $localeIsSupported = is_supported_setup_locale($locale);
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException $e) {
+            activate_setup_locale(LocaleService::DEFAULT_LOCALE);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'locale_catalog_unavailable',
+                'message' => gettext('Files may be modified or missing. Consider re-deploying from an official release.'),
+            ]);
+        }
+        $localeIsSupported = in_array($locale, array_column($catalog, 'locale'), true);
         activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
         // One plain sentence per field the installer has to fix.
@@ -108,7 +120,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
         ];
-        $checks['LOCALE'] = [fn ($value): bool => is_supported_setup_locale($value), gettext('Select a language.')];
+        $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
 
         $errors = [];

@@ -100,7 +100,7 @@ class LocaleService
             throw new \RuntimeException('locales.json not found at ' . $localesFile . ' — installation is broken.');
         }
 
-        $localesContent = file_get_contents($localesFile);
+        $localesContent = @file_get_contents($localesFile);
         if ($localesContent === false) {
             throw new \RuntimeException('Failed to read locales.json at ' . $localesFile . '.');
         }
