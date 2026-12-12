@@ -296,6 +296,69 @@ describe("Fund Raiser", () => {
         });
     });
 
+    describe("single-buyer sale after paddle removal", () => {
+        const created = {};
+
+        const postForm = (url, body, formPage = url) =>
+            cy.request(formPage).then((page) =>
+                cy.request({
+                    method: "POST",
+                    url,
+                    form: true,
+                    followRedirect: false,
+                    body: { csrf_token: extractCsrf(page.body), ...body },
+                }),
+            );
+
+        after(() => {
+            const { id } = created;
+            if (!id) {
+                return;
+            }
+            cy.setupStandardSession();
+            const editor = `/fundraiser/editor/${id}`;
+            cy.request(editor).then((page) => {
+                const item = page.body.match(/donated-items\/(\d+)\/delete/);
+                if (item) {
+                    postForm(`/fundraiser/${id}/donated-items/${item[1]}/delete`, {}, editor);
+                }
+            });
+            cy.request({ method: "DELETE", url: `/api/fundraisers/${id}` });
+        });
+
+        it("keeps the sale on the item, leaves it out of Raised and flags it for review", () => {
+            cy.request("POST", "/api/fundraisers", { title: `Orphan sale ${Date.now()}`, goalAmount: 100 }).then((res) => {
+                const id = res.body.fundraiser.id;
+                created.id = id;
+                const paddleEditor = `/fundraiser/${id}/paddle-numbers/editor`;
+
+                postForm(paddleEditor, { Num: "1", PerID: "2", PaddleNumSubmit: "Save" }).then((saved) => {
+                    const paddleId = saved.headers.location.match(/\/editor\/(\d+)$/)[1];
+                    postForm(`/fundraiser/${id}/donated-items/editor`, {
+                        Item: "S1",
+                        Title: "Single buyer quilt",
+                        Buyer: "2",
+                        SellPrice: "50",
+                        DonatedItemSubmit: "Save",
+                    });
+
+                    cy.visit(`/fundraiser/view/${id}`);
+                    cy.contains(".card", "Fundraising").should("contain.text", "50.00");
+                    cy.contains("tr", "Single buyer quilt").should("contain.text", "Sold");
+
+                    postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
+
+                    cy.visit(`/fundraiser/view/${id}`);
+                    cy.contains("tr", "Single buyer quilt")
+                        .should("contain.text", "50.00")
+                        .and("contain.text", "Unassigned")
+                        .and("not.contain.text", "Unsold");
+                    cy.contains(".card", "Fundraising").should("not.contain.text", "50.00");
+                });
+            });
+        });
+    });
+
     // -----------------------------------------------------------------------
     // Paddle reassignment (ORM conversion regression — was raw SQL/RunQuery)
     // -----------------------------------------------------------------------
