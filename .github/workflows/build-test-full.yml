@@ -255,9 +255,11 @@ jobs:
         docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
 
     - name: Start Docker
+      env:
+        COMPOSE_PROFILE: ${{ matrix.deployment.profile }}
       run: |
         node scripts/ci/docker-config.js ${{ matrix.deployment.config }}
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ${{ matrix.deployment.profile }} up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile "$COMPOSE_PROFILE"
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
@@ -322,7 +324,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (new system)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
 
     - name: Wait for server (new system)
       uses: ./.github/actions/wait-for-server
@@ -384,7 +386,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (new system subdirectory)
-      run: npm run docker:ci:new-system:subdir:start
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.subdir.yaml --profile ci-new-system
 
     - name: Wait for server (new system subdirectory)
       uses: ./.github/actions/wait-for-server
@@ -444,7 +446,7 @@ jobs:
     - name: Start Docker (root path)
       run: |
         node scripts/ci/docker-config.js docker/Config.root.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root
 
     - name: Wait for server (root path)
       uses: ./.github/actions/wait-for-server
@@ -500,7 +502,7 @@ jobs:
     - name: Start Docker (subdirectory path)
       run: |
         node scripts/ci/docker-config.js docker/Config.parallel.subdir.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-subdir up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-subdir
 
     - name: Wait for server (subdirectory path)
       uses: ./.github/actions/wait-for-server
@@ -622,7 +624,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (MySQL)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
@@ -755,7 +757,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (MariaDB)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
