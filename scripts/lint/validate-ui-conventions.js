@@ -101,7 +101,7 @@ if (require.main === module) {
     const problems = [];
 
     for (const file of files) {
-        const rel = path.relative(ROOT, file);
+        const rel = repoPath(path.relative(ROOT, file));
         const text = fs.readFileSync(file, 'utf8');
 
         if (MARKUP.test(file)) {
