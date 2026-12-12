@@ -210,8 +210,16 @@ $(document).ready(() => {
         name,
         match:
           matchedLine === null
-            ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
-            : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
+            ? i18next.t("{{name}} (person ID {{id}})", {
+                name: matchedName,
+                id: personId,
+                interpolation: { escapeValue: false },
+              })
+            : i18next.t("{{name}} (CSV row {{row}})", {
+                name: matchedName,
+                row: matchedLine,
+                interpolation: { escapeValue: false },
+              }),
       })),
       ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
         line,
@@ -272,7 +280,11 @@ $(document).ready(() => {
         .append($("<option>").val("").text(i18next.t("Select an Action")));
       const actions = [];
       for (const { id, name: matchedName, evidence } of candidates) {
-        const person = i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id });
+        const person = i18next.t("{{name}} (person ID {{id}})", {
+          name: matchedName,
+          id,
+          interpolation: { escapeValue: false },
+        });
         $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
         actions.push([
           String(id),

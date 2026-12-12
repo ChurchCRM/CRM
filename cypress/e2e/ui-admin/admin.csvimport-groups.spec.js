@@ -125,4 +125,30 @@ describe("Import people and their groups", () => {
             });
         });
     });
+
+    it("shows matched names with an apostrophe as typed", () => {
+        const name = `Sean O'${lastName}`;
+        const csv = [
+            "FirstName,LastName,ExternalPersonID,Group",
+            `Sean,O'${lastName},${lastName}-sean,${existingGroup}`,
+            `Sean,O'${lastName},${lastName}-sean,${newGroup}`,
+        ].join("\n");
+
+        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        cy.visit("/admin/import/people");
+        upload(csv);
+        preview();
+        cy.get("#preview-people-review-rows tr").should("have.length", 1)
+            .find("td").eq(2).should("have.text", `${name} (CSV row 2)`);
+        execute();
+
+        cy.get("#restart-import-summary").click();
+        upload(csv);
+        preview();
+        cy.get("#duplicate-review-rows li").first().should("contain.text", `${name} (person ID `)
+            .and("not.contain.text", "&#39;");
+    });
 });
