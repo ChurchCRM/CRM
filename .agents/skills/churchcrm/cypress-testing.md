@@ -13,7 +13,7 @@ App under test: `DEVELOPING.md` (`npm run docker:test:start`).
 
 ## Where tests go
 
-Every new test is a Cypress E2E spec. Server logic is tested through its route with an API spec. The test stack has no PHPUnit and takes no new PHP test scripts; a PR that adds either is asked for a Cypress spec instead.
+Every new behavior test is a Cypress E2E spec. Server logic is tested through its route with an API spec. A PHP test is allowed only for an assertion a Cypress spec cannot make (the rule is in `tests/php/README.md`); a PR that adds one outside those cases is asked for a Cypress spec instead.
 
 - API: `cypress/e2e/api/` (admin-only APIs in `api/private/admin/` named `private.admin.*`; the rest in `api/private/standard/` and its siblings)
 - UI: `cypress/e2e/ui/` (admin-only pages in `cypress/e2e/ui-admin/` named `admin.*`)

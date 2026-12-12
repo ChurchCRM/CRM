@@ -121,6 +121,8 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                 </select>
                                 <?php if (isset($errors[$id]['special'])) : ?>
                                     <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['special']) ?></small>
+                                <?php elseif (!isset($groups[$field['special']])) : ?>
+                                    <small class="text-warning d-block mt-1 js-needs-group"><?= gettext('This field has no group. Select one to use it.') ?></small>
                                 <?php endif; ?>
                             <?php elseif ($field['typeId'] === 12) : ?>
                                 <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=custom&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>

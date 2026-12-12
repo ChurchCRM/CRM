@@ -336,8 +336,8 @@ final class FamilyMergeService
                 $parts[] = strtoupper($value) === 'TRUE' ? 'TRUE' : 'FALSE';
                 continue;
             }
-            // 0 is a blank envelope. Newsletter FALSE is a stored choice, handled above.
-            $parts[] = $value === '0' ? '' : $value;
+            // 0 is a blank envelope; any other 0, such as an External Family ID, is a value. Newsletter FALSE is a stored choice, handled above.
+            $parts[] = $column === 'Envelope' && $value === '0' ? '' : $value;
         }
 
         return implode('', $parts) === '' ? '' : implode("\x1F", $parts);
@@ -752,16 +752,18 @@ final class FamilyMergeService
                 $grant->delete($con);
                 continue;
             }
-            $already = PortalGrantQuery::create()
+            $kept = PortalGrantQuery::create()
                 ->filterByPersonId($grant->getPersonId())
                 ->filterByCapability($grant->getCapability())
                 ->filterByScopeType(Scope::FAMILY)
                 ->filterByScopeId($winnerId)
-                ->exists($con);
-            if ($already) {
+                ->findOne($con);
+            if ($kept instanceof PortalGrant && $this->grantIsActive($kept)) {
                 $grant->delete($con);
                 continue;
             }
+            // One row per person, capability and scope: an ended grant on the kept family gives way.
+            $kept?->delete($con);
             $grant->setScopeId($winnerId)->save($con);
         }
     }

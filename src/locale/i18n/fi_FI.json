@@ -3201,7 +3201,6 @@
   "Loading release information...": "Ladataan julkaisutietoja...",
   "Locked": "Lukittu",
   "Major": "Pääversio",
-  "Missing required fields: fullPath and sha1": "Puuttuvat pakolliset kentät: fullPath ja sha1",
   "Must change password": "Salasana on vaihdettava",
   "No release notes available for this version.": "Tälle versiolle ei ole julkaisutietoja saatavilla.",
   "No upgrades are available for your current version.": "Nykyiselle versiolle ei ole päivityksiä saatavilla.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Palautus epäonnistui ja tietokanta saattaa olla epätäydellisessä tilassa. Tarkista sovelluksen lokitiedot ja palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Palautus epäonnistui: varmuuskopiotiedosto näyttää olevan epätäydellinen tai se ei ole kelvollinen SQL-varmuuskopio. Tietokanta on nyt epätäydellisessä tilassa — palauta tunnetusti toimiva varmuuskopio ennen järjestelmän käyttöä.",
   "Running Pre-release": "Käynnissä esijulkaisuversio",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "Uusin vakaa julkaisu on {{version}}. Voit asentaa sen uudelleen alla.",
   "This account is locked because of too many failed login attempts.": "Tämä tili on lukittu liian monien epäonnistuneiden kirjautumisyritysten vuoksi.",
   "This user must set a new password the next time they sign in.": "Tämän käyttäjän on asetettava uusi salasana seuraavalla kirjautumiskerralla.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Tietokanta alle minimin",
   "Database version": "Tietokannan versio",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Tietokantasi (%1$s %2$s) on vanhempi kuin mitä ChurchCRM voi asentaa tai päivittää. Siirrä se ensin MySQL %3$s:een tai uudempaan tai MariaDB %4$s:een tai uudempaan. ChurchCRM jätti tietokannan muuttumattomaksi.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d, jotka tämä tuonti lisäsi, eivät ole enää ChurchCRM:ssä. Ne poistettiin tai yhdistettiin tuonnin jälkeen.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM:ssä on %2$d enemmän kuin tämä tuonti ilmoitti lisänneensä.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s tämän tuonnin lisäämiä, %3$s nyt ChurchCRM:ssä. Lahjoja muokattiin tai poistettiin tuonnin jälkeen.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Monitulkintainen vastine ChurchCRM:ssä. Rivi ohitetaan.",
   "Check Import": "Tarkista tuonti",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Nämä henkilöt esiintyvät molemmissa perheissä",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "He jäävät kahdeksi erilliseksi tietueeksi säilytettävään perheeseen. Yhdistä tämän yhdistämisen jälkeen jokainen pari toiminnolla Yhdistä kaksoishenkilöt.",
   "Use the duplicate family's photo": "Käytä kaksoisperheen kuvaa",
-  "Values taken from the duplicate family: %s": "Kaksoisperheestä otetut arvot: %s"
+  "Values taken from the duplicate family: %s": "Kaksoisperheestä otetut arvot: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d tämän tuonnin lisäämä ei ole enää ChurchCRM:ssä. Se poistettiin tai yhdistettiin tuonnin jälkeen.",
+    "other": "%1$s: %2$d tämän tuonnin lisäämää ei ole enää ChurchCRM:ssä. Ne poistettiin tai yhdistettiin tuonnin jälkeen."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ChurchCRM:ssä on %2$d enemmän kuin tämä tuonti ilmoitti lisänneensä.",
+    "other": "%1$s: ChurchCRM:ssä on %2$d enemmän kuin tämä tuonti ilmoitti lisänneensä."
+  },
+  "%s (Inactive)": "%s (Ei aktiivinen)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Valitse näille lahjoille kirjatut maksut tai vahvista, ettei mikään tämän vuoden maksuista ole tällä kuitilla.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Valitse maksut, jotka tämä kuitti kattoi, tai vahvista, ettei mikään niistä ole sillä.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Vahvistettu, ettei mikään ChurchCRM:n maksu ole tällä kuitilla.",
+  "Gift year: %d": "Lahjavuosi: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Sen lahjoja ei ole kirjattu ChurchCRM:ään.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Sen lahjat eivät olleet ChurchCRM:ssä, kun se tuotiin. Yhdistä ne maksuihinsa, kun ne on kirjattu.",
+  "Match Gifts": "Yhdistä lahjat",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Yhdistetty %d maksuun ChurchCRM:ssä.",
+    "other": "Yhdistetty %d maksuun ChurchCRM:ssä."
+  },
+  "None of these payments are on this receipt.": "Mikään näistä maksuista ei ole tällä kuitilla.",
+  "Original downloaded.": "Alkuperäinen ladattu.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Alkuperäiset palautettu: %1$d; jo ehjät: %2$d; hylätty: %3$d; ei tiedostossa: %4$d.",
+  "Receipt No. %s cancelled.": "Kuitti nro %s peruutettu.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Kuitti nro %s kattaa lahjoja, jotka eivät olleet ChurchCRM:ssä, kun se tuotiin. Yhdistä ne maksuihinsa sillä kuitilla ennen kuin annat toisen kuitin tälle vuodelle.",
+  "Receipt No. %s imported with its original PDF.": "Kuitti nro %s tuotu alkuperäisen PDF:n kanssa.",
+  "Receipt No. %s imported without its original PDF.": "Kuitti nro %s tuotu ilman alkuperäistä PDF:ää.",
+  "Receipt No. %s reserved.": "Kuitti nro %s varattu.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Korvaava nro %1$s varattu kuitille nro %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Tämän kuitin lahjat on yhdistetty. Tälle perheelle ja vuodelle voidaan taas antaa kuitteja.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Tämän perheen kuittinumero on jo rekisterissä. Avaa kuittirekisteri ja tarkista kuitit, joilla on sama numero.",
+  "The retained original was missing or damaged when it was requested.": "Säilytetty alkuperäinen puuttui tai oli vahingoittunut, kun sitä pyydettiin.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Palvelimen lähetysrajan on oltava vähintään tämän tiedoston koko. Yhden lahjavuoden vienti on pienempi.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Tämä vienti on suurempi kuin palvelimen lähetysraja %s. Nosta rajaa tai vie ja palauta yksi lahjavuosi kerrallaan.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Tämä kuitti kattaa lahjoja, jotka eivät olleet ChurchCRM:ssä, kun se tuotiin. Tälle perheelle ja vuodelle ei voi antaa toista kuittia, ennen kuin yhdistät ne.",
+  "This receipt has no gifts left to match.": "Tällä kuitilla ei ole enää yhdistettäviä lahjoja.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Tämä palvelin hyväksyy lähetyksiä enintään %s. Suodata suurempi rekisteri vuoden mukaan ja vie ja palauta yksi lahjavuosi kerrallaan.",
+  "Year reconciled.": "Vuosi täsmäytetty.",
+  "The downloaded release does not match its published checksum. Please try again.": "Ladattu julkaisu ei vastaa sen julkaistua tarkistussummaa. Yritä uudelleen.",
+  "This field has no group. Select one to use it.": "Tällä kentällä ei ole ryhmää. Valitse ryhmä käyttääksesi sitä.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Tällä julkaisulla ei ole julkaistua tarkistussummaa, joten sitä ei voida vahvistaa. Lataa se GitHubista ja päivitä manuaalisesti.",
+  "This release is older than the installed version. Downgrades are not supported.": "Tämä julkaisu on vanhempi kuin asennettu versio. Versioden alentamista ei tueta.",
+  "%d original": {
+    "one": "%d alkuperäinen",
+    "other": "%d alkuperäistä"
+  },
+  "%d receipt": {
+    "one": "%d kuitti",
+    "other": "%d kuittia"
+  },
+  "Deleted Deposits": "Poistetut talletukset",
+  "No deleted deposits with payments were found.": "Maksuja sisältäviä poistettuja talletuksia ei löytynyt.",
+  "Payments removed when their deposit was deleted": "Maksut, jotka poistettiin, kun niiden talletus poistettiin",
+  "Register exported: %1$s, %2$s.": "Rekisteri viety: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Rekisteri kohteelle %1$d viety: %2$s, %3$s."
 }

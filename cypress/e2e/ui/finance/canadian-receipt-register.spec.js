@@ -220,6 +220,55 @@ describe("Canadian receipt register", () => {
         });
     });
 
+    it("blocks issuing over an import whose gifts were not in ChurchCRM until they are matched", () => {
+        createFamily("RegisterOutside", "Outside").then((id) => {
+            const serial = `OUT-${envelope}`;
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => cy.request({ method: "POST", url: `${register}/import`, form: true, body: {
+                csrf_token: csrf(page), idempotencyKey: Cypress.$("<div>").html(page).find('[name="idempotencyKey"]').val(),
+                familyId: String(id), year: String(year), serial, issueDate: `${year}-05-01`, donorName: "Outside RegisterOutside",
+                kind: "individual", state: "active", evidence: "Paper copy in the office binder", giftsOutsideLedger: "1",
+            } })).then((response) => {
+                const imported = Number(response.redirects[0].match(/\/finance\/receipts\/(\d+)/)[1]);
+                addPayment(id, `${year}-05-01`, 75);
+                cy.freshAdminFormLogin({ enabled: true });
+                issue([id], ["Outside RegisterOutside"], newKey(), 400).then(({ body }) => {
+                    expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include(`${serial} covers gifts that were not in ChurchCRM`);
+                });
+                cy.visit(`${register}/${imported}`);
+                for (const theme of ["light", "dark"]) {
+                    for (const width of [1440, 820, 390]) {
+                        cy.viewport(width, 1000);
+                        cy.document().then((document) => document.documentElement.setAttribute("data-bs-theme", theme));
+                        cy.get("#matchCard").should("be.visible");
+                        cy.document().then((document) => expect(document.documentElement.scrollWidth).to.be.at.most(width));
+                    }
+                }
+                cy.viewport(1440, 1000);
+                cy.get("#matchForm").submit();
+                cy.get("#receiptFlash").should("contain", "none of them");
+                cy.get('#matchPayments [name="payments[]"]').first().check();
+                cy.get("#matchForm").submit();
+                cy.get("#receiptFlash").should("contain", "matched");
+                cy.get("#matchCard").should("not.exist");
+                cy.contains(".list-group-item", "Matched to 1 payment in ChurchCRM.").should("exist");
+                issue([id], ["Outside RegisterOutside"], newKey(), 400).then(({ body }) => {
+                    expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include(`already on receipt No. ${serial}`);
+                });
+            });
+        });
+    });
+
+    it("marks inactive families where a receipt is imported", () => {
+        createFamily("RegisterInactive", "Inactive").then((id) => {
+            cy.makePrivateAdminAPICall("POST", `/api/family/${id}/activate/false`, null, 200);
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.visit(`${register}/import`);
+            cy.get(`#importFamily option[value="${id}"]`).should("contain", "(Inactive)");
+            cy.get(`#importFamily option[value="${familyId}"]`).should("not.contain", "(Inactive)");
+        });
+    });
+
     it("previews a draft without a number or signature", () => {
         createFamily("RegisterDraft", "Draft").then((id) => {
             addPayment(id, `${year}-06-01`, 12);
@@ -261,6 +310,9 @@ describe("Canadian receipt register", () => {
             expect(response.body.slice(0, 2)).to.eq("PK");
             ["register.csv", "register.json", "events.csv", "SHA256SUMS", "README.txt", `pdf/${year}/`].forEach((name) => expect(response.body).to.include(name));
         });
+        cy.get("#registerExport").should("have.attr", "href").and("include", `export?year=${year}`);
+        cy.request({ url: `${register}/export?year=${year}`, encoding: "binary" }).its("headers.content-disposition").should("include", `CanadianReceiptRegister-${year}-`);
+        cy.get("#restoreLimit").should("contain", "accepts uploads up to");
         for (const theme of ["light", "dark"]) {
             for (const width of [1440, 820, 390]) {
                 cy.viewport(width, 1000);

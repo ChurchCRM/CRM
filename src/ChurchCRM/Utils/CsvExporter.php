@@ -85,7 +85,7 @@ class CsvExporter
      * @param string $value Value to escape
      * @return string Escaped value
      */
-    private function escapeFormulaInjection(string $value): string
+    public static function escapeFormulaInjection(string $value): string
     {
         if (empty($value)) {
             return $value;
@@ -121,7 +121,7 @@ class CsvExporter
         $stringValue = $this->translateSpecialCharset($stringValue);
 
         // Step 2: Escape formula injection
-        return $this->escapeFormulaInjection($stringValue);
+        return self::escapeFormulaInjection($stringValue);
     }
 
     /**

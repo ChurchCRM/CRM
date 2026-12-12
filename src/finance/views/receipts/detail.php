@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\Service\CanadianDonationReceiptService;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -16,6 +17,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string[] $flags review warnings
  * @var ?\ChurchCRM\model\ChurchCRM\Family $family
  * @var bool $originalIntact
+ * @var ?\ChurchCRM\model\ChurchCRM\Pledge[] $unmatched payments that may be this imported receipt's gifts, while they are unmatched
  */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -59,9 +61,9 @@ require __DIR__ . '/_flash.php';
                     <dt class="col-sm-4"><?= gettext('Family') ?></dt><dd class="col-sm-8"><?php if ($family !== null) : ?><a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/people/family/' . $family->getId()) ?>"><?= InputUtils::escapeHTML($family->getName()) ?></a><?php else : ?><span class="text-secondary"><?= gettext('Deleted') ?></span><?php endif; ?></dd>
                     <dt class="col-sm-4"><?= gettext('Gift Calendar Year') ?></dt><dd class="col-sm-8"><?= (int) $receipt->getYear() ?></dd>
                     <dt class="col-sm-4"><?= gettext('Issue Date') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($receipt->getIssueDate('Y-m-d'))) ?></dd>
-                    <dt class="col-sm-4"><?= gettext('Amount of gifts') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getGrossCents())) ?></dd>
-                    <dt class="col-sm-4"><?= gettext('Amount of advantages') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getAdvantageCents())) ?></dd>
-                    <dt class="col-sm-4"><?= gettext('Eligible Amount') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $receipt->getEligibleCents())) ?></dd>
+                    <dt class="col-sm-4"><?= gettext('Amount of gifts') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::amount($receipt, (int) $receipt->getGrossCents())) ?></dd>
+                    <dt class="col-sm-4"><?= gettext('Amount of advantages') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::amount($receipt, (int) $receipt->getAdvantageCents())) ?></dd>
+                    <dt class="col-sm-4"><?= gettext('Eligible Amount') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::amount($receipt, (int) $receipt->getEligibleCents())) ?></dd>
                     <dt class="col-sm-4"><?= gettext('Kind') ?></dt><dd class="col-sm-8"><?= $receipt->getKind() === CanadianDonationReceipt::KIND_ANNUAL ? gettext('Annual') : gettext('Individual gifts') ?><?= $receipt->getOrigin() === CanadianDonationReceipt::ORIGIN_IMPORTED ? ' — ' . gettext('Imported') : '' ?></dd>
                     <?php if ($receipt->getSigner() !== '') : ?><dt class="col-sm-4"><?= gettext('Signer') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML($receipt->getSigner()) ?></dd><?php endif; ?>
                     <?php if ($receipt->getEvidence() !== null) : ?><dt class="col-sm-4"><?= gettext('Evidence') ?></dt><dd class="col-sm-8"><?= InputUtils::escapeHTML($receipt->getEvidence()) ?></dd><?php endif; ?>
@@ -78,7 +80,7 @@ require __DIR__ . '/_flash.php';
                     <thead><tr><th><?= gettext('Date received') ?></th><th><?= gettext('Fund') ?></th><th class="text-end"><?= gettext('Amount') ?></th></tr></thead>
                     <tbody>
                         <?php foreach ($snapshot['schedule'] ?? [] as $row) : ?>
-                        <tr><td><?= InputUtils::escapeHTML(DateTimeUtils::formatDate((string) $row['date'])) ?></td><td><?= InputUtils::escapeHTML((string) ($row['fund'] ?? '')) ?></td><td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents((int) $row['cents'])) ?></td></tr>
+                        <tr><td><?= InputUtils::escapeHTML(DateTimeUtils::formatDate((string) $row['date'])) ?></td><td><?= InputUtils::escapeHTML((string) ($row['fund'] ?? '')) ?></td><td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::amount($receipt, (int) $row['cents'])) ?></td></tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -87,6 +89,38 @@ require __DIR__ . '/_flash.php';
     </div>
 
     <div class="col-12 col-lg-5">
+        <?php if ($unmatched !== null) : ?>
+        <div class="card mb-3 border-warning" id="matchCard">
+            <div class="card-header"><h3 class="card-title"><?= gettext('Match Gifts') ?></h3></div>
+            <form method="post" action="<?= InputUtils::escapeAttribute($base . '/' . $receipt->getId() . '/match') ?>" id="matchForm">
+                <?= CSRFUtils::getTokenInputField('canadian_receipts') ?>
+                <div class="card-body">
+                    <p><?= gettext('This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.') ?></p>
+                    <p class="text-secondary mb-0"><?= gettext('Choose the payments entered for these gifts, or confirm that none of this year\'s payments are on this receipt.') ?></p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table" id="matchPayments">
+                        <thead><tr><th></th><th><?= gettext('Date') ?></th><th><?= gettext('Fund') ?></th><th class="text-end"><?= gettext('Amount') ?></th></tr></thead>
+                        <tbody>
+                            <?php if ($unmatched === []) : ?><tr><td colspan="4" class="text-secondary"><?= gettext('No payments for this family in this year.') ?></td></tr><?php endif; ?>
+                            <?php foreach ($unmatched as $payment) : ?>
+                            <tr>
+                                <td><input class="form-check-input" type="checkbox" name="payments[]" value="<?= (int) $payment->getId() ?>" aria-label="<?= InputUtils::escapeAttribute(gettext('Covered by this receipt')) ?>"></td>
+                                <td><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($payment->getDate('Y-m-d'))) ?></td>
+                                <td><?= InputUtils::escapeHTML($payment->getDonationFund()?->getName() ?? gettext('Undesignated')) ?></td>
+                                <td class="text-end"><?= InputUtils::escapeHTML(CanadianDonationReceiptService::formatCents(GivingStatementService::cents($payment->getAmount()))) ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="noneMatch" value="1" id="matchNone"><span class="form-check-label"><?= gettext('None of these payments are on this receipt.') ?></span></label>
+                    <button class="btn btn-primary" type="submit"><?= gettext('Match Gifts') ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
         <?php if ($state === CanadianDonationReceipt::STATE_ISSUED && $receipt->getKind() === CanadianDonationReceipt::KIND_ANNUAL && $family !== null) : ?>
         <div class="card mb-3">
             <div class="card-body">
@@ -140,7 +174,7 @@ require __DIR__ . '/_flash.php';
             <div class="card-header"><h3 class="card-title"><?= gettext('History') ?></h3></div>
             <ul class="list-group list-group-flush" id="receiptEvents">
                 <?php foreach ($events as $event) : ?>
-                <li class="list-group-item"><span class="text-secondary small"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($event->getDate('Y-m-d'))) ?></span> <?= InputUtils::escapeHTML((string) $event->getDetail()) ?></li>
+                <li class="list-group-item"><span class="text-secondary small"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($event->getDate('Y-m-d'))) ?></span> <?= InputUtils::escapeHTML(CanadianDonationReceiptService::eventText($event)) ?></li>
                 <?php endforeach; ?>
             </ul>
         </div>

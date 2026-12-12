@@ -3201,7 +3201,6 @@
   "Loading release information...": "Inapakia maelezo ya toleo...",
   "Locked": "Imefungwa",
   "Major": "Mkuu",
-  "Missing required fields: fullPath and sha1": "Sehemu zinazohitajika hazipo: fullPath na sha1",
   "Must change password": "Lazima ubadilishe nenosiri",
   "No release notes available for this version.": "Hakuna maelezo ya toleo yanayopatikana kwa toleo hili.",
   "No upgrades are available for your current version.": "Hakuna uboreshaji unaopatikana kwa toleo lako la sasa.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Urejesho umeshindwa na hifadhidata inaweza kuwa katika hali isiyokamilika. Angalia kumbukumbu ya programu kwa maelezo, kisha rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Urejesho umeshindwa: faili la nakala rudufu linaonekana kutokukamilika au si nakala rudufu halali ya SQL. Hifadhidata sasa iko katika hali isiyokamilika — rejesha nakala rudufu inayojulikana kuwa nzuri kabla ya kutumia mfumo.",
   "Running Pre-release": "Inafanya kazi kwa Toleo la awali",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "Toleo thabiti jipya zaidi ni {{version}}. Unaweza kulisanikisha tena hapa chini.",
   "This account is locked because of too many failed login attempts.": "Akaunti hii imefungwa kwa sababu ya majaribio mengi sana ya kuingia yaliyoshindwa.",
   "This user must set a new password the next time they sign in.": "Mtumiaji huyu lazima aweke nenosiri jipya wakati wa kuingia ijayo.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Hifadhidata iko chini ya kiwango cha chini",
   "Database version": "Toleo la hifadhidata",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Hifadhidata yako (%1$s %2$s) ni ya zamani zaidi ya ile ambayo ChurchCRM inaweza kusakinisha au kuboresha. Ihamishe kwanza hadi MySQL %3$s au mpya zaidi, au MariaDB %4$s au mpya zaidi. ChurchCRM iliacha hifadhidata bila kubadilika.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d zilizoongezwa na uingizaji huu haziko tena katika ChurchCRM. Ziliondolewa au kuunganishwa baada ya uingizaji.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: kuna %2$d zaidi katika ChurchCRM kuliko uingizaji huu ulivyoripoti kuongeza.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s zilizoongezwa na uingizaji huu, %3$s katika ChurchCRM sasa. Sadaka zilihaririwa au kuondolewa baada ya uingizaji.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Ulinganifu usio wazi katika ChurchCRM. Safu itarukwa.",
   "Check Import": "Angalia Uingizaji",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Watu hawa huonekana katika familia zote mbili",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Hubaki rekodi mbili tofauti katika familia iliyobaki. Baada ya muunganiko huu, unganisha kila jozi kwa Kuunganisha Watu Waliokaririwa.",
   "Use the duplicate family's photo": "Tumia picha ya familia iliyorudiwa",
-  "Values taken from the duplicate family: %s": "Thamani zilizochukuliwa kutoka familia iliyorudiwa: %s"
+  "Values taken from the duplicate family: %s": "Thamani zilizochukuliwa kutoka familia iliyorudiwa: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d iliyoongezwa na uingizaji huu haipo tena katika ChurchCRM. Iliondolewa au kuunganishwa baada ya uingizaji.",
+    "other": "%1$s: %2$d zilizoongezwa na uingizaji huu hazipo tena katika ChurchCRM. Ziliondolewa au kuunganishwa baada ya uingizaji."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: kuna %2$d zaidi katika ChurchCRM kuliko uingizaji huu ulivyoripoti kuongeza.",
+    "other": "%1$s: kuna %2$d zaidi katika ChurchCRM kuliko uingizaji huu ulivyoripoti kuongeza."
+  },
+  "%s (Inactive)": "%s (Isiyotumika)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Chagua malipo yaliyoingizwa kwa zawadi hizi, au thibitisha kuwa hakuna malipo yoyote ya mwaka huu yaliyo kwenye risiti hii.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Chagua malipo ambayo risiti hii ilifunika, au thibitisha kuwa hakuna hata moja kati yake yaliyo juu yake.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Imethibitishwa kuwa hakuna malipo yoyote katika ChurchCRM yaliyo kwenye risiti hii.",
+  "Gift year: %d": "Mwaka wa zawadi: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Zawadi zake hazijarekodiwa katika ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Zawadi zake hazikuwa katika ChurchCRM ilipoingizwa. Zilinganishe na malipo yake yatakapoingizwa.",
+  "Match Gifts": "Linganisha zawadi",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Imelinganishwa na malipo %d katika ChurchCRM.",
+    "other": "Imelinganishwa na malipo %d katika ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Hakuna malipo yoyote kati ya haya yaliyo kwenye risiti hii.",
+  "Original downloaded.": "Asili imepakuliwa.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Asili zimerejeshwa: %1$d; tayari ziko sawa: %2$d; zilizokataliwa: %3$d; haziko kwenye faili: %4$d.",
+  "Receipt No. %s cancelled.": "Risiti Na. %s imeghairiwa.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Risiti Na. %s inafunika zawadi ambazo hazikuwa katika ChurchCRM ilipoingizwa. Zilinganishe na malipo yake kwenye risiti hiyo kabla ya kutoa risiti nyingine kwa mwaka huu.",
+  "Receipt No. %s imported with its original PDF.": "Risiti Na. %s imeingizwa na PDF yake asili.",
+  "Receipt No. %s imported without its original PDF.": "Risiti Na. %s imeingizwa bila PDF yake asili.",
+  "Receipt No. %s reserved.": "Risiti Na. %s imehifadhiwa.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Badala Na. %1$s imehifadhiwa kwa risiti Na. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Zawadi zilizo kwenye risiti hii zimelinganishwa. Risiti zinaweza kutolewa tena kwa familia hii na mwaka huu.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Nambari ya risiti ya familia hii tayari iko kwenye rejista. Fungua rejista ya risiti na uangalie risiti zenye nambari hiyo hiyo.",
+  "The retained original was missing or damaged when it was requested.": "Asili iliyohifadhiwa ilikuwa haipo au imeharibika ilipoombwa.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Kikomo cha upakiaji cha seva lazima kiwe angalau ukubwa wa faili hii. Utumaji wa mwaka mmoja wa zawadi ni mdogo zaidi.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Utumaji huu ni mkubwa kuliko kikomo cha upakiaji cha seva cha %s. Pandisha kikomo, au tuma na urejeshe mwaka mmoja wa zawadi kwa wakati mmoja.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Risiti hii inafunika zawadi ambazo hazikuwa katika ChurchCRM ilipoingizwa. Hakuna risiti nyingine inayoweza kutolewa kwa familia hii na mwaka huu hadi uzilinganishe.",
+  "This receipt has no gifts left to match.": "Risiti hii haina zawadi zilizobaki za kulinganisha.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Seva hii inakubali upakiaji hadi %s. Kwa rejista kubwa zaidi, ichuje kwa mwaka na utume na urejeshe mwaka mmoja wa zawadi kwa wakati mmoja.",
+  "Year reconciled.": "Mwaka umesawazishwa.",
+  "The downloaded release does not match its published checksum. Please try again.": "Toleo lililopakuliwa halilingani na checksum yake iliyochapishwa. Tafadhali jaribu tena.",
+  "This field has no group. Select one to use it.": "Sehemu hii haina kikundi. Chagua kimoja ili kuitumia.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Toleo hili halina checksum iliyochapishwa, kwa hivyo haliwezi kuthibitishwa. Lipakue kutoka GitHub na uboreshe mwenyewe.",
+  "This release is older than the installed version. Downgrades are not supported.": "Toleo hili ni la zamani kuliko toleo lililosakinishwa. Kushusha toleo hakutumiki.",
+  "%d original": {
+    "one": "%d asili",
+    "other": "%d asili"
+  },
+  "%d receipt": {
+    "one": "%d risiti",
+    "other": "%d risiti"
+  },
+  "Deleted Deposits": "Amana Zilizofutwa",
+  "No deleted deposits with payments were found.": "Hakuna amana zilizofutwa zenye malipo zilizopatikana.",
+  "Payments removed when their deposit was deleted": "Malipo yaliyoondolewa amana yao ilipofutwa",
+  "Register exported: %1$s, %2$s.": "Rejista imetumwa: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Rejista ya %1$d imetumwa: %2$s, %3$s."
 }

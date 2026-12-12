@@ -3201,7 +3201,6 @@
   "Loading release information...": "റിലീസ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...",
   "Locked": "ലോക്ക് ചെയ്തു",
   "Major": "പ്രധാന",
-  "Missing required fields: fullPath and sha1": "ആവശ്യമായ ഫീൽഡുകൾ കാണുന്നില്ല: fullPath, sha1",
   "Must change password": "പാസ്‌വേഡ് മാറ്റണം",
   "No release notes available for this version.": "ഈ പതിപ്പിന് റിലീസ് കുറിപ്പുകൾ ലഭ്യമല്ല.",
   "No upgrades are available for your current version.": "നിങ്ങളുടെ നിലവിലെ പതിപ്പിന് അപ്ഗ്രേഡുകൾ ലഭ്യമല്ല.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു, ഡേറ്റാബേസ് അപൂർണ്ണ അവസ്ഥയിലായിരിക്കാം. വിശദാംശങ്ങൾക്ക് ആപ്ലിക്കേഷൻ ലോഗ് പരിശോധിക്കുക, തുടർന്ന് സിസ്റ്റം ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഒരു നല്ല ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ബാക്കപ്പ് ഫയൽ അപൂർണ്ണമോ സാധുവായ SQL ബാക്കപ്പ് അല്ലോ ആണ്. ഡേറ്റാബേസ് ഇപ്പോൾ അപൂർണ്ണ അവസ്ഥയിലാണ് — സിസ്റ്റം ഉപയോഗിക്കുന്നതിന് മുമ്പ് ഒരു നല്ല ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.",
   "Running Pre-release": "പ്രി-റിലീസ് പ്രവർത്തിക്കുന്നു",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "ഏറ്റവും പുതിയ സ്ഥിര റിലീസ് {{version}} ആണ്. നിങ്ങൾക്ക് ചുവടെ അത് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യാം.",
   "This account is locked because of too many failed login attempts.": "വളരെ കൂടുതൽ പരാജയപ്പെട്ട ലോഗിൻ ശ്രമങ്ങൾ കാരണം ഈ അക്കൗണ്ട് ലോക്ക് ചെയ്തിരിക്കുന്നു.",
   "This user must set a new password the next time they sign in.": "അടുത്ത തവണ സൈൻ ഇൻ ചെയ്യുമ്പോൾ ഈ ഉപയോക്താവ് ഒരു പുതിയ പാസ്‌വേഡ് സജ്ജീകരിക്കണം.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "ഡാറ്റാബേസ് മിനിമത്തിന് താഴെയാണ്",
   "Database version": "ഡാറ്റാബേസ് പതിപ്പ്",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "നിങ്ങളുടെ ഡാറ്റാബേസ് (%1$s %2$s) ChurchCRM-ന് ഇൻസ്റ്റാൾ ചെയ്യാനോ അപ്‌ഗ്രേഡ് ചെയ്യാനോ കഴിയുന്നതിനേക്കാൾ പഴയതാണ്. ആദ്യം അത് MySQL %3$s അല്ലെങ്കിൽ പുതിയതിലേക്ക്, അല്ലെങ്കിൽ MariaDB %4$s അല്ലെങ്കിൽ പുതിയതിലേക്ക് മാറ്റുക. ChurchCRM ഡാറ്റാബേസ് മാറ്റമില്ലാതെ വിട്ടു.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: ഈ ഇറക്കുമതി ചേർത്ത %2$d എണ്ണം ഇനി ChurchCRM-ൽ ഇല്ല. ഇറക്കുമതിക്ക് ശേഷം അവ നീക്കം ചെയ്യുകയോ ലയിപ്പിക്കുകയോ ചെയ്തു.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ഈ ഇറക്കുമതി ചേർത്തതായി റിപ്പോർട്ട് ചെയ്തതിനേക്കാൾ %2$d എണ്ണം കൂടുതൽ ChurchCRM-ൽ ഉണ്ട്.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: ഈ ഇറക്കുമതി ചേർത്ത %2$s, ഇപ്പോൾ ChurchCRM-ൽ %3$s. ഇറക്കുമതിക്ക് ശേഷം സംഭാവനകൾ എഡിറ്റ് ചെയ്യുകയോ നീക്കം ചെയ്യുകയോ ചെയ്തു.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM-ൽ അവ്യക്തമായ പൊരുത്തം. വരി ഒഴിവാക്കും.",
   "Check Import": "ഇറക്കുമതി പരിശോധിക്കുക",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "ഈ ആളുകൾ രണ്ട് കുടുംബങ്ങളിലും പ്രത്യക്ഷപ്പെടുന്നു",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "അവർ സൂക്ഷിക്കുന്ന കുടുംബത്തിൽ രണ്ട് വേറിട്ട റെക്കോർഡുകളായി തുടരും. ഈ ലയനത്തിന് ശേഷം, ഓരോ ജോടിയും തനിപ്പകർപ്പ് ആളുകളെ ലയിപ്പിക്കുക ഉപയോഗിച്ച് ചേർക്കുക.",
   "Use the duplicate family's photo": "തനിപ്പകർപ്പ് കുടുംബത്തിന്റെ ഫോട്ടോ ഉപയോഗിക്കുക",
-  "Values taken from the duplicate family: %s": "തനിപ്പകർപ്പ് കുടുംബത്തിൽ നിന്ന് എടുത്ത മൂല്യങ്ങൾ: %s"
+  "Values taken from the duplicate family: %s": "തനിപ്പകർപ്പ് കുടുംബത്തിൽ നിന്ന് എടുത്ത മൂല്യങ്ങൾ: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: ഈ ഇറക്കുമതി ചേർത്ത %2$d ഇനി ChurchCRM-ൽ ഇല്ല. ഇറക്കുമതിക്ക് ശേഷം അത് നീക്കം ചെയ്യുകയോ ലയിപ്പിക്കുകയോ ചെയ്തു.",
+    "other": "%1$s: ഈ ഇറക്കുമതി ചേർത്ത %2$d ഇനി ChurchCRM-ൽ ഇല്ല. ഇറക്കുമതിക്ക് ശേഷം അത് നീക്കം ചെയ്യുകയോ ലയിപ്പിക്കുകയോ ചെയ്തു."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ഈ ഇറക്കുമതി ചേർത്തതായി റിപ്പോർട്ട് ചെയ്തതിനേക്കാൾ %2$d കൂടുതൽ ChurchCRM-ൽ ഉണ്ട്.",
+    "other": "%1$s: ഈ ഇറക്കുമതി ചേർത്തതായി റിപ്പോർട്ട് ചെയ്തതിനേക്കാൾ %2$d കൂടുതൽ ChurchCRM-ൽ ഉണ്ട്."
+  },
+  "%s (Inactive)": "%s (നിഷ്ക്രിയം)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "ഈ സംഭാവനകൾക്കായി നൽകിയ പേയ്മെന്റുകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ഈ വർഷത്തെ പേയ്മെന്റുകളൊന്നും ഈ രസീതിൽ ഇല്ലെന്ന് സ്ഥിരീകരിക്കുക.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "ഈ രസീത് ഉൾക്കൊണ്ട പേയ്മെന്റുകൾ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ അവയൊന്നും അതിൽ ഇല്ലെന്ന് സ്ഥിരീകരിക്കുക.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRM-ലെ ഒരു പേയ്മെന്റും ഈ രസീതിൽ ഇല്ലെന്ന് സ്ഥിരീകരിച്ചു.",
+  "Gift year: %d": "സംഭാവന വർഷം: %d",
+  "Its gifts are not recorded in ChurchCRM.": "അതിന്റെ സംഭാവനകൾ ChurchCRM-ൽ രേഖപ്പെടുത്തിയിട്ടില്ല.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "അത് ഇറക്കുമതി ചെയ്തപ്പോൾ അതിന്റെ സംഭാവനകൾ ChurchCRM-ൽ ഉണ്ടായിരുന്നില്ല. അവ നൽകിയാൽ അവയുടെ പേയ്മെന്റുകളുമായി അവയെ ചേർക്കുക.",
+  "Match Gifts": "സംഭാവനകൾ ചേർക്കുക",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "ChurchCRM-ലെ %d പേയ്മെന്റുമായി ചേർത്തു.",
+    "other": "ChurchCRM-ലെ %d പേയ്മെന്റുകളുമായി ചേർത്തു."
+  },
+  "None of these payments are on this receipt.": "ഈ പേയ്മെന്റുകളൊന്നും ഈ രസീതിൽ ഇല്ല.",
+  "Original downloaded.": "ഒറിജിനൽ ഡൗൺലോഡ് ചെയ്തു.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "ഒറിജിനലുകൾ പുനഃസ്ഥാപിച്ചു: %1$d; ഇതിനകം കേടുകൂടാത്തവ: %2$d; നിരസിച്ചവ: %3$d; ഫയലിൽ ഇല്ലാത്തവ: %4$d.",
+  "Receipt No. %s cancelled.": "രസീത് നമ്പർ %s റദ്ദാക്കി.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "രസീത് നമ്പർ %s, അത് ഇറക്കുമതി ചെയ്തപ്പോൾ ChurchCRM-ൽ ഇല്ലായിരുന്ന സംഭാവനകളെ ഉൾക്കൊള്ളുന്നു. ഈ വർഷത്തേക്ക് മറ്റൊരു രസീത് നൽകുന്നതിന് മുമ്പ് ആ രസീതിൽ അവയെ അവയുടെ പേയ്മെന്റുകളുമായി ചേർക്കുക.",
+  "Receipt No. %s imported with its original PDF.": "രസീത് നമ്പർ %s അതിന്റെ ഒറിജിനൽ PDF-യോടെ ഇറക്കുമതി ചെയ്തു.",
+  "Receipt No. %s imported without its original PDF.": "രസീത് നമ്പർ %s അതിന്റെ ഒറിജിനൽ PDF ഇല്ലാതെ ഇറക്കുമതി ചെയ്തു.",
+  "Receipt No. %s reserved.": "രസീത് നമ്പർ %s സംവരണം ചെയ്തു.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "രസീത് നമ്പർ %2$s-നായി പകരം നമ്പർ %1$s സംവരണം ചെയ്തു.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "ഈ രസീതിലെ സംഭാവനകൾ ചേർത്തു. ഈ കുടുംബത്തിനും വർഷത്തിനും വീണ്ടും രസീതുകൾ നൽകാം.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "ഈ കുടുംബത്തിന്റെ രസീത് നമ്പർ ഇതിനകം രജിസ്റ്ററിൽ ഉണ്ട്. രസീത് രജിസ്റ്റർ തുറന്ന് അതേ നമ്പറുള്ള രസീതുകൾ പരിശോധിക്കുക.",
+  "The retained original was missing or damaged when it was requested.": "സൂക്ഷിച്ച ഒറിജിനൽ അത് അഭ്യർത്ഥിച്ചപ്പോൾ കാണാതാവുകയോ കേടാവുകയോ ചെയ്തിരുന്നു.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "സെർവറിന്റെ അപ്‌ലോഡ് പരിധി ഈ ഫയലിന്റെ വലുപ്പമെങ്കിലും ആയിരിക്കണം. ഒരു സംഭാവന വർഷത്തിന്റെ കയറ്റുമതി ചെറുതാണ്.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "ഈ കയറ്റുമതി സെർവറിന്റെ അപ്‌ലോഡ് പരിധിയായ %s-നേക്കാൾ വലുതാണ്. പരിധി ഉയർത്തുക, അല്ലെങ്കിൽ ഒരു സംഭാവന വർഷം വീതം കയറ്റുമതി ചെയ്ത് പുനഃസ്ഥാപിക്കുക.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "ഈ രസീത്, അത് ഇറക്കുമതി ചെയ്തപ്പോൾ ChurchCRM-ൽ ഇല്ലായിരുന്ന സംഭാവനകളെ ഉൾക്കൊള്ളുന്നു. നിങ്ങൾ അവയെ ചേർക്കുന്നതുവരെ ഈ കുടുംബത്തിനും വർഷത്തിനും മറ്റൊരു രസീത് നൽകാനാവില്ല.",
+  "This receipt has no gifts left to match.": "ഈ രസീതിന് ചേർക്കാൻ സംഭാവനകളൊന്നും ബാക്കിയില്ല.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "ഈ സെർവർ %s വരെയുള്ള അപ്‌ലോഡുകൾ സ്വീകരിക്കുന്നു. വലിയൊരു രജിസ്റ്ററിന്, അത് വർഷം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്ത് ഒരു സംഭാവന വർഷം വീതം കയറ്റുമതി ചെയ്ത് പുനഃസ്ഥാപിക്കുക.",
+  "Year reconciled.": "വർഷം അനുരഞ്ജനം ചെയ്തു.",
+  "The downloaded release does not match its published checksum. Please try again.": "ഡൗൺലോഡ് ചെയ്ത റിലീസ് അതിന്റെ പ്രസിദ്ധീകരിച്ച ചെക്ക്സമ്മുമായി പൊരുത്തപ്പെടുന്നില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  "This field has no group. Select one to use it.": "ഈ ഫീൽഡിന് ഗ്രൂപ്പില്ല. ഇത് ഉപയോഗിക്കാൻ ഒന്ന് തിരഞ്ഞെടുക്കുക.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "ഈ റിലീസിന് പ്രസിദ്ധീകരിച്ച ചെക്ക്സം ഇല്ല, അതിനാൽ അത് പരിശോധിക്കാൻ കഴിയില്ല. GitHub-ൽ നിന്ന് ഡൗൺലോഡ് ചെയ്ത് സ്വമേധയാ അപ്‌ഗ്രേഡ് ചെയ്യുക.",
+  "This release is older than the installed version. Downgrades are not supported.": "ഈ റിലീസ് ഇൻസ്റ്റാൾ ചെയ്ത പതിപ്പിനേക്കാൾ പഴയതാണ്. ഡൗൺഗ്രേഡുകൾ പിന്തുണയ്ക്കുന്നില്ല.",
+  "%d original": {
+    "one": "%d ഒറിജിനൽ",
+    "other": "%d ഒറിജിനലുകൾ"
+  },
+  "%d receipt": {
+    "one": "%d രസീത്",
+    "other": "%d രസീതുകൾ"
+  },
+  "Deleted Deposits": "ഇല്ലാതാക്കിയ ഡിപ്പോസിറ്റുകൾ",
+  "No deleted deposits with payments were found.": "പേമെന്റുകളുള്ള ഇല്ലാതാക്കിയ ഡിപ്പോസിറ്റുകളൊന്നും കണ്ടെത്തിയില്ല.",
+  "Payments removed when their deposit was deleted": "അവയുടെ ഡിപ്പോസിറ്റ് ഇല്ലാതാക്കിയപ്പോൾ നീക്കം ചെയ്ത പേമെന്റുകൾ",
+  "Register exported: %1$s, %2$s.": "രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d-ന്റെ രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %2$s, %3$s."
 }

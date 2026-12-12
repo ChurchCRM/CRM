@@ -3201,7 +3201,6 @@
   "Loading release information...": "Sürüm bilgileri yükleniyor...",
   "Locked": "Kilitli",
   "Major": "Ana",
-  "Missing required fields: fullPath and sha1": "Zorunlu alanlar eksik: fullPath ve sha1",
   "Must change password": "Şifre değiştirilmeli",
   "No release notes available for this version.": "Bu sürüm için sürüm notu bulunmamaktadır.",
   "No upgrades are available for your current version.": "Mevcut sürümünüz için yükseltme bulunmamaktadır.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Geri yükleme başarısız oldu ve veritabanı eksik bir durumda olabilir. Ayrıntılar için uygulama günlüğünü kontrol edin, ardından sistemi kullanmadan önce bilinen iyi bir yedeği geri yükleyin.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Geri yükleme başarısız oldu: yedek dosyası eksik görünüyor veya geçerli bir SQL yedeği değil. Veritabanı şu anda eksik bir durumda — sistemi kullanmadan önce bilinen iyi bir yedeği geri yükleyin.",
   "Running Pre-release": "Ön sürüm çalışıyor",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "En son kararlı sürüm {{version}}. Aşağıdan yeniden yükleyebilirsiniz.",
   "This account is locked because of too many failed login attempts.": "Bu hesap çok fazla başarısız giriş denemesi nedeniyle kilitlendi.",
   "This user must set a new password the next time they sign in.": "Bu kullanıcı bir sonraki girişinde yeni bir şifre belirlemelidir.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Veritabanı minimumun altında",
   "Database version": "Veritabanı sürümü",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Veritabanınız (%1$s %2$s), ChurchCRM'in yükleyebileceği veya yükseltebileceği sürümden daha eski. Önce MySQL %3$s veya daha yenisine ya da MariaDB %4$s veya daha yenisine taşıyın. ChurchCRM veritabanını değiştirmeden bıraktı.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: bu içe aktarmanın eklediği %2$d kayıt artık ChurchCRM'de yok. İçe aktarmadan sonra kaldırıldılar veya birleştirildiler.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM'de bu içe aktarmanın eklediğini bildirdiğinden %2$d daha fazla var.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: bu içe aktarmanın eklediği %2$s, şimdi ChurchCRM'de %3$s. Bağışlar içe aktarmadan sonra düzenlendi veya kaldırıldı.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM'de belirsiz eşleşme. Satır atlanacak.",
   "Check Import": "İçe Aktarmayı Kontrol Et",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Bu kişiler her iki ailede de görünüyor",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Korunan ailede iki ayrı kayıt olarak kalırlar. Bu birleştirmeden sonra her çifti Yinelenen Kişileri Birleştir ile birleştirin.",
   "Use the duplicate family's photo": "Yinelenen ailenin fotoğrafını kullan",
-  "Values taken from the duplicate family: %s": "Yinelenen aileden alınan değerler: %s"
+  "Values taken from the duplicate family: %s": "Yinelenen aileden alınan değerler: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: bu içe aktarma tarafından eklenen %2$d artık ChurchCRM'de değil. İçe aktarmadan sonra kaldırıldı veya birleştirildi.",
+    "other": "%1$s: bu içe aktarma tarafından eklenen %2$d artık ChurchCRM'de değil. İçe aktarmadan sonra kaldırıldılar veya birleştirildiler."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ChurchCRM'de, bu içe aktarmanın eklediğini bildirdiğinden %2$d daha fazla var.",
+    "other": "%1$s: ChurchCRM'de, bu içe aktarmanın eklediğini bildirdiğinden %2$d daha fazla var."
+  },
+  "%s (Inactive)": "%s (Pasif)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Bu bağışlar için girilen ödemeleri seçin veya bu yılın ödemelerinden hiçbirinin bu makbuzda olmadığını onaylayın.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Bu makbuzun kapsadığı ödemeleri seçin veya hiçbirinin üzerinde olmadığını onaylayın.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "ChurchCRM'deki hiçbir ödemenin bu makbuzda olmadığı onaylandı.",
+  "Gift year: %d": "Bağış yılı: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Bağışları ChurchCRM'de kayıtlı değil.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Bağışları içe aktarıldığında ChurchCRM'de değildi. Girildiklerinde onları ödemeleriyle eşleştirin.",
+  "Match Gifts": "Bağışları eşleştir",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "ChurchCRM'de %d ödemeyle eşleştirildi.",
+    "other": "ChurchCRM'de %d ödemeyle eşleştirildi."
+  },
+  "None of these payments are on this receipt.": "Bu ödemelerin hiçbiri bu makbuzda değil.",
+  "Original downloaded.": "Orijinal indirildi.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Orijinaller geri yüklendi: %1$d; zaten sağlam: %2$d; reddedilen: %3$d; dosyada yok: %4$d.",
+  "Receipt No. %s cancelled.": "%s numaralı makbuz iptal edildi.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "%s numaralı makbuz, içe aktarıldığında ChurchCRM'de olmayan bağışları kapsar. Bu yıl için başka bir makbuz düzenlemeden önce onları o makbuzdaki ödemeleriyle eşleştirin.",
+  "Receipt No. %s imported with its original PDF.": "%s numaralı makbuz, orijinal PDF'iyle içe aktarıldı.",
+  "Receipt No. %s imported without its original PDF.": "%s numaralı makbuz, orijinal PDF'i olmadan içe aktarıldı.",
+  "Receipt No. %s reserved.": "%s numaralı makbuz ayrıldı.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "%1$s numaralı yedek, %2$s numaralı makbuz için ayrıldı.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Bu makbuzdaki bağışlar eşleştirildi. Bu aile ve yıl için yeniden makbuz düzenlenebilir.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Bu ailenin makbuz numarası zaten kayıtta. Makbuz kaydını açın ve aynı numaraya sahip makbuzları kontrol edin.",
+  "The retained original was missing or damaged when it was requested.": "Saklanan orijinal, istendiğinde eksik veya hasarlıydı.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Sunucunun yükleme sınırı en az bu dosyanın boyutu kadar olmalıdır. Bir bağış yılının dışa aktarımı daha küçüktür.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Bu dışa aktarım, sunucunun %s yükleme sınırından daha büyük. Sınırı yükseltin veya her seferinde bir bağış yılını dışa aktarıp geri yükleyin.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Bu makbuz, içe aktarıldığında ChurchCRM'de olmayan bağışları kapsar. Onları eşleştirene kadar bu aile ve yıl için başka makbuz düzenlenemez.",
+  "This receipt has no gifts left to match.": "Bu makbuzda eşleştirilecek bağış kalmadı.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Bu sunucu %s boyutuna kadar yüklemeleri kabul eder. Daha büyük bir kayıt için yıla göre filtreleyin ve her seferinde bir bağış yılını dışa aktarıp geri yükleyin.",
+  "Year reconciled.": "Yıl mutabık.",
+  "The downloaded release does not match its published checksum. Please try again.": "İndirilen sürüm, yayımlanan sağlama toplamıyla eşleşmiyor. Lütfen tekrar deneyin.",
+  "This field has no group. Select one to use it.": "Bu alanın grubu yok. Kullanmak için bir grup seçin.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Bu sürümün yayımlanmış bir sağlama toplamı yok, bu nedenle doğrulanamıyor. GitHub'dan indirin ve manuel olarak yükseltin.",
+  "This release is older than the installed version. Downgrades are not supported.": "Bu sürüm, yüklü sürümden daha eski. Sürüm düşürme desteklenmiyor.",
+  "%d original": {
+    "one": "%d orijinal",
+    "other": "%d orijinal"
+  },
+  "%d receipt": {
+    "one": "%d makbuz",
+    "other": "%d makbuz"
+  },
+  "Deleted Deposits": "Silinen Depozitolar",
+  "No deleted deposits with payments were found.": "Ödemesi olan silinmiş depozito bulunamadı.",
+  "Payments removed when their deposit was deleted": "Depozitoları silindiğinde kaldırılan ödemeler",
+  "Register exported: %1$s, %2$s.": "Kayıt dışa aktarıldı: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d için kayıt dışa aktarıldı: %2$s, %3$s."
 }

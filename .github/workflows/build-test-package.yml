@@ -18,8 +18,8 @@ permissions:
 on:
   pull_request:
     # ready_for_review is not a default type: without it, marking a draft ready
-    # starts no run. The jobs below skip draft PRs, so this is the trigger that
-    # runs the full suite the moment a PR is marked ready.
+    # starts no run. Draft PRs run every job except the Cypress groups, so this
+    # is the trigger that starts the full suite the moment a PR is marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
@@ -56,6 +56,8 @@ on:
       - '!.github/issue-comments/**'
       - '!.github/workflows/**'
       - '!src/locale/i18n/**'
+      - '!src/locale/locales.json'
+      - '!src/locale/locale-stats.json'
       # Re-include the test workflows and their shared root suite.
       - '.github/workflows/build-test-package.yml'
       - '.github/workflows/build-test-full.yml'
@@ -105,14 +107,46 @@ on:
 jobs:
   # Concurrency budget: one run holds at most 9 of the organization's 20 job slots
   # (the build and MariaDB integration jobs, 6 Cypress shards, the setup wizard and Semgrep),
-  # so two runs fit beside the small automations.
+  # so two runs fit beside the small automations. The changes job gates the test
+  # groups, so a run whose change cannot affect them holds fewer slots.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
+  # Classifies the change (scripts/ci/quick-changes.js) so the test groups
+  # below only run when the change can affect them. The build always runs.
+  # Draft PRs run the same jobs except the Cypress groups (the four test-*
+  # jobs): those wait for ready_for_review, which starts a fresh full run.
+  changes:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      class: ${{ steps.classify.outputs.class }}
+      run_cypress: ${{ steps.classify.outputs.run_cypress }}
+      run_integration: ${{ steps.classify.outputs.run_integration }}
+      run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
+      skip_groups: ${{ steps.classify.outputs.skip_groups }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Classify the change
+      id: classify
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT: ${{ github.event_name }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: node scripts/ci/quick-changes.js
+
   build:
     # Locale PRs only touch translations.
-    # Draft PRs skip too: no suite until the PR is marked ready (ready_for_review re-triggers).
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    # Draft PRs run the build too: lint and the fast regressions are the floor
+    # for every change, draft or ready.
+    if: ${{ !startsWith(github.head_ref, 'locale/') }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -242,7 +276,8 @@ jobs:
   # build-test-full.yml. Mirrors the php-integration-mariadb job there.
   php-integration-mariadb:
     name: PHP 8.4 integration (MariaDB 11.8)
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: changes
+    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_integration == 'true' }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -289,9 +324,13 @@ jobs:
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
+  # The Cypress groups are the only jobs a draft PR skips: they need the PR
+  # marked ready (or a push), so a draft's build and integration results are
+  # never held against groups that were never started.
   test-api-root:
     name: API / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     strategy:
       fail-fast: false
       matrix:
@@ -308,7 +347,8 @@ jobs:
 
   test-admin-ui-root:
     name: Admin UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     strategy:
       fail-fast: false
       matrix:
@@ -325,7 +365,8 @@ jobs:
 
   test-staff-ui-root:
     name: Staff UI / root / PHP ${{ matrix.php-version }} / shard ${{ matrix.shard }}
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     strategy:
       fail-fast: false
       matrix:
@@ -341,7 +382,8 @@ jobs:
       shard-index: ${{ matrix.shard }}
 
   test-new-system:
-    needs: build
+    needs: [build, changes]
+    if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     timeout-minutes: 40
     permissions:
       contents: read
@@ -376,6 +418,26 @@ jobs:
     - name: Prepare fresh install (docker-config.js --remove)
       run: node scripts/ci/docker-config.js --remove
 
+    - name: Pull Docker images (with retry)
+      run: |
+        # Same retry as the root suite (test-root-suite.yml): the app image
+        # is loaded from the build artifact above, so only the database and
+        # mail images come from a registry. Pull them here, with retries, so
+        # a transient Docker Hub failure does not kill the job at compose up.
+        for image in mariadb:10.11 axllent/mailpit:v1; do
+          for attempt in 1 2 3; do
+            if docker pull "$image"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to pull $image after 3 attempts" >&2
+              exit 1
+            fi
+            echo "Pull of $image failed (attempt $attempt of 3); retrying in $((attempt * 20))s"
+            sleep $((attempt * 20))
+          done
+        done
+
     - name: Start Docker (new system)
       run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system up -d
 
@@ -406,7 +468,8 @@ jobs:
   # dispatches, so a PR no longer starts a second workflow run for one job.
   semgrep:
     name: 'Semgrep (PHP/JS/Config)'
-    if: ${{ !startsWith(github.head_ref, 'locale/') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: changes
+    if: ${{ !startsWith(github.head_ref, 'locale/') && needs.changes.outputs.run_semgrep == 'true' }}
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     permissions:
@@ -445,9 +508,11 @@ jobs:
           wait-for-processing: true
 
   test-summary:
-    needs: [build, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
+    needs: [build, changes, php-integration-mariadb, test-api-root, test-admin-ui-root, test-staff-ui-root, test-new-system]
     # Not always(): a superseded run ends without taking another slot.
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    # Draft PRs get a summary too: the check excuses the Cypress groups there
+    # (DRAFT_PR below) and requires everything else that ran.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
@@ -461,4 +526,6 @@ jobs:
       env:
         NEEDS_JSON: ${{ toJSON(needs) }}
         LOCALE_PR: ${{ startsWith(github.head_ref, 'locale/') }}
+        SKIP_GROUPS: ${{ needs.changes.outputs.skip_groups }}
+        DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
       run: node scripts/ci/test-run-summary.js check

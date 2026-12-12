@@ -36,7 +36,7 @@ Setup does not change application behavior or install real church data.
 | Path | Host prerequisites | Command |
 | --- | --- | --- |
 | Native build and PHP tests | Git, Bash, Node 24/npm, PHP 8.4+, Composer | `bash scripts/dev/setup-dev.sh` |
-| Container build and PHP tests | Git, Bash, Node 24+, running Docker Engine and Compose v2 | `bash scripts/dev/setup-dev.sh --docker` |
+| Container build and PHP tests | Git, Bash, running Docker Engine and Compose v2 | `bash scripts/dev/setup-dev.sh --docker` |
 | Native build and integration stack | Native prerequisites plus Docker Engine/Compose v2, curl, Cypress OS libraries | `bash scripts/dev/setup-dev.sh --integration` |
 
 The container path provisions PHP, Composer, and Node using the existing
@@ -95,12 +95,17 @@ PHP/Composer are needed for full lint, which validates both Composer locks and r
 the fast PHP suite. Package layout, focused commands and isolated database/HTTP
 tests are documented in [tests/php/README.md](tests/php/README.md).
 
-For the container path, run the same checks and tests inside the dev image:
+For the container path, run the same checks and tests inside the dev image as
+your own user, so the files they write stay yours:
 
 ```bash
-docker compose -f docker/docker-compose.dev.yaml exec -T webserver bash -c \
-  'source /root/.nvm/nvm.sh && cd /home/ChurchCRM && npm run env:check -- php && npm run test:php'
+docker compose -f docker/docker-compose.dev.yaml exec -T --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
+  'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && npm run env:check -- php && npm run test:php'
 ```
+
+`npm run docker:dev:build` and `npm run docker:dev:watch` run the build the same way.
+With no Node on the host, the git hooks run `npm run lint` in this container.
 
 Use the native integration path for host-side Cypress. The dev and test stacks
 share default ports; stop one before starting the other. `--services` checks the

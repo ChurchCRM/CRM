@@ -3201,7 +3201,6 @@
   "Loading release information...": "Carregando informações da versão...",
   "Locked": "Bloqueada",
   "Major": "Principal",
-  "Missing required fields: fullPath and sha1": "Campos obrigatórios ausentes: fullPath e sha1",
   "Must change password": "Deve alterar a senha",
   "No release notes available for this version.": "Não há notas de versão disponíveis para esta versão.",
   "No upgrades are available for your current version.": "Não há atualizações disponíveis para a sua versão atual.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "A restauração falhou e o banco de dados pode estar em um estado incompleto. Verifique o log do aplicativo para obter detalhes e, em seguida, restaure um backup íntegro antes de usar o sistema.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Falha na restauração: o arquivo de backup parece estar incompleto ou não é um backup SQL válido. O banco de dados está agora em um estado incompleto — restaure um backup íntegro antes de usar o sistema.",
   "Running Pre-release": "Executando pré-lançamento",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "A versão estável mais recente é {{version}}. Você pode reinstalá-la abaixo.",
   "This account is locked because of too many failed login attempts.": "Esta conta está bloqueada devido a muitas tentativas de login malsucedidas.",
   "This user must set a new password the next time they sign in.": "Este usuário deve definir uma nova senha na próxima vez que acessar o sistema.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Banco de dados abaixo do mínimo",
   "Database version": "Versão do banco de dados",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Seu banco de dados (%1$s %2$s) é mais antigo do que o ChurchCRM pode instalar ou atualizar. Mova-o primeiro para o MySQL %3$s ou mais recente, ou MariaDB %4$s ou mais recente. O ChurchCRM deixou o banco de dados inalterado.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d adicionados por esta importação já não estão no ChurchCRM. Foram removidos ou fundidos após a importação.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: há mais %2$d no ChurchCRM do que esta importação relatou ter adicionado.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s adicionados por esta importação, %3$s no ChurchCRM agora. As doações foram editadas ou removidas após a importação.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Correspondência ambígua no ChurchCRM. A linha será ignorada.",
   "Check Import": "Verificar importação",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Estas pessoas aparecem em ambas as famílias",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Permanecem dois registos separados na família mantida. Após esta fusão, combine cada par com Fundir pessoas duplicadas.",
   "Use the duplicate family's photo": "Usar a foto da família duplicada",
-  "Values taken from the duplicate family: %s": "Valores retirados da família duplicada: %s"
+  "Values taken from the duplicate family: %s": "Valores retirados da família duplicada: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d adicionado por esta importação já não está no ChurchCRM. Foi removido ou mesclado após a importação.",
+    "other": "%1$s: %2$d adicionados por esta importação já não estão no ChurchCRM. Foram removidos ou mesclados após a importação."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: há mais %2$d no ChurchCRM do que esta importação relatou ter adicionado.",
+    "other": "%1$s: há mais %2$d no ChurchCRM do que esta importação relatou ter adicionado."
+  },
+  "%s (Inactive)": "%s (Inativo)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Escolha os pagamentos registados para estas doações, ou confirme que nenhum dos pagamentos deste ano está neste recibo.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Escolha os pagamentos que este recibo cobriu, ou confirme que nenhum deles está nele.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Confirmado que nenhum pagamento no ChurchCRM está neste recibo.",
+  "Gift year: %d": "Ano da doação: %d",
+  "Its gifts are not recorded in ChurchCRM.": "As suas doações não estão registadas no ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "As suas doações não estavam no ChurchCRM quando foi importado. Associe-as aos seus pagamentos depois de registados.",
+  "Match Gifts": "Associar doações",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Associado a %d pagamento no ChurchCRM.",
+    "other": "Associado a %d pagamentos no ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Nenhum destes pagamentos está neste recibo.",
+  "Original downloaded.": "Original transferido.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originais restaurados: %1$d; já intactos: %2$d; rejeitados: %3$d; não estão no ficheiro: %4$d.",
+  "Receipt No. %s cancelled.": "Recibo n.º %s cancelado.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "O recibo n.º %s cobre doações que não estavam no ChurchCRM quando foi importado. Associe-as aos seus pagamentos nesse recibo antes de emitir outro recibo para este ano.",
+  "Receipt No. %s imported with its original PDF.": "Recibo n.º %s importado com o seu PDF original.",
+  "Receipt No. %s imported without its original PDF.": "Recibo n.º %s importado sem o seu PDF original.",
+  "Receipt No. %s reserved.": "Recibo n.º %s reservado.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Substituição n.º %1$s reservada para o recibo n.º %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "As doações deste recibo estão associadas. Já podem ser emitidos recibos para esta família e este ano novamente.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "O número de recibo desta família já está no registo. Abra o registo de recibos e verifique os recibos com o mesmo número.",
+  "The retained original was missing or damaged when it was requested.": "O original retido estava em falta ou danificado quando foi solicitado.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "O limite de carregamento do servidor deve ser pelo menos o tamanho deste ficheiro. Uma exportação de um ano de doações é mais pequena.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Esta exportação é maior do que o limite de carregamento do servidor de %s. Aumente o limite, ou exporte e restaure um ano de doações de cada vez.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Este recibo cobre doações que não estavam no ChurchCRM quando foi importado. Nenhum outro recibo pode ser emitido para esta família e este ano até que as associe.",
+  "This receipt has no gifts left to match.": "Este recibo não tem mais doações para associar.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Este servidor aceita carregamentos até %s. Para um registo maior, filtre-o por ano e exporte e restaure um ano de doações de cada vez.",
+  "Year reconciled.": "Ano reconciliado.",
+  "The downloaded release does not match its published checksum. Please try again.": "A versão baixada não corresponde à soma de verificação publicada. Tente novamente.",
+  "This field has no group. Select one to use it.": "Este campo não tem grupo. Selecione um para usá-lo.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Esta versão não tem uma soma de verificação publicada, portanto não pode ser verificada. Baixe-a do GitHub e atualize manualmente.",
+  "This release is older than the installed version. Downgrades are not supported.": "Esta versão é mais antiga que a versão instalada. Downgrades não são suportados.",
+  "%d original": {
+    "one": "%d original",
+    "other": "%d originais"
+  },
+  "%d receipt": {
+    "one": "%d recibo",
+    "other": "%d recibos"
+  },
+  "Deleted Deposits": "Depósitos excluídos",
+  "No deleted deposits with payments were found.": "Nenhum depósito excluído com pagamentos foi encontrado.",
+  "Payments removed when their deposit was deleted": "Pagamentos removidos quando seu depósito foi excluído",
+  "Register exported: %1$s, %2$s.": "Registo exportado: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Registo de %1$d exportado: %2$s, %3$s."
 }

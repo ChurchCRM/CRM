@@ -3201,7 +3201,6 @@
   "Loading release information...": "Versiooniteabe laadimine...",
   "Locked": "Lukustatud",
   "Major": "Põhiversioon",
-  "Missing required fields: fullPath and sha1": "Puuduvad kohustuslikud väljad: fullPath ja sha1",
   "Must change password": "Parool tuleb vahetada",
   "No release notes available for this version.": "Selle versiooni kohta pole väljalaskemärkmeid saadaval.",
   "No upgrades are available for your current version.": "Teie praeguse versiooni jaoks pole uuendusi saadaval.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Taastamine ebaõnnestus ja andmebaas võib olla mittetäielikus olekus. Kontrollige rakenduse logi üksikasjade saamiseks, seejärel taastage teadaolevalt toimiv varukoopia enne süsteemi kasutamist.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Taastamine ebaõnnestus: varufail näib olevat mittetäielik või ei ole kehtiv SQL-varukoopia. Andmebaas on nüüd mittetäielikus olekus — taastage teadaolevalt toimiv varukoopia enne süsteemi kasutamist.",
   "Running Pre-release": "Eelversioon töötab",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "Uusim stabiilne versioon on {{version}}. Saate selle allpool uuesti installida.",
   "This account is locked because of too many failed login attempts.": "See konto on lukustatud liiga paljude ebaõnnestunud sisselogimiskatsete tõttu.",
   "This user must set a new password the next time they sign in.": "See kasutaja peab järgmisel sisselogimisel uue parooli seadma.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Andmebaas alla miinimumi",
   "Database version": "Andmebaasi versioon",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Sinu andmebaas (%1$s %2$s) on vanem, kui ChurchCRM installida või uuendada suudab. Vii see esmalt üle MySQL %3$s või uuemale või MariaDB %4$s või uuemale. ChurchCRM jättis andmebaasi muutmata.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d, mille see import lisas, ei ole enam ChurchCRM-is. Need eemaldati või ühendati pärast importi.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM-is on %2$d rohkem, kui see import teatas lisanud olevat.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s selle impordi lisatud, %3$s nüüd ChurchCRM-is. Annetusi muudeti või eemaldati pärast importi.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Mitmeti mõistetav vaste ChurchCRM-is. Rida jäetakse vahele.",
   "Check Import": "Kontrolli importi",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Need inimesed esinevad mõlemas peres",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Nad jäävad säilitatavasse perre kahe eraldi kirjena. Pärast seda ühendamist ühendage iga paar käsuga Ühenda duplikaatinimesed.",
   "Use the duplicate family's photo": "Kasuta duplikaatpere fotot",
-  "Values taken from the duplicate family: %s": "Duplikaatperelt võetud väärtused: %s"
+  "Values taken from the duplicate family: %s": "Duplikaatperelt võetud väärtused: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d selle impordi lisatu ei ole enam ChurchCRM-is. See eemaldati või ühendati pärast importi.",
+    "other": "%1$s: %2$d selle impordi lisatut ei ole enam ChurchCRM-is. Need eemaldati või ühendati pärast importi."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ChurchCRM-is on %2$d rohkem, kui see import teatas lisavat.",
+    "other": "%1$s: ChurchCRM-is on %2$d rohkem, kui see import teatas lisavat."
+  },
+  "%s (Inactive)": "%s (Mitteaktiivne)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Valige nende annetuste jaoks sisestatud maksed või kinnitage, et ükski selle aasta makse ei ole sellel kviitungil.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Valige maksed, mida see kviitung kattis, või kinnitage, et ükski neist ei ole sellel.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Kinnitatud, et ükski ChurchCRM-i makse ei ole sellel kviitungil.",
+  "Gift year: %d": "Annetuse aasta: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Selle annetused ei ole ChurchCRM-is registreeritud.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Selle annetused ei olnud importimisel ChurchCRM-is. Sobitage need nende maksetega, kui need on sisestatud.",
+  "Match Gifts": "Sobita annetused",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Sobitatud %d maksega ChurchCRM-is.",
+    "other": "Sobitatud %d maksega ChurchCRM-is."
+  },
+  "None of these payments are on this receipt.": "Ükski neist maksetest ei ole sellel kviitungil.",
+  "Original downloaded.": "Originaal alla laaditud.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originaalid taastatud: %1$d; juba terved: %2$d; tagasi lükatud: %3$d; pole failis: %4$d.",
+  "Receipt No. %s cancelled.": "Kviitung nr %s tühistatud.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Kviitung nr %s katab annetusi, mis ei olnud importimisel ChurchCRM-is. Sobitage need sellel kviitungil nende maksetega enne teise kviitungi väljastamist selleks aastaks.",
+  "Receipt No. %s imported with its original PDF.": "Kviitung nr %s imporditud koos originaal-PDF-iga.",
+  "Receipt No. %s imported without its original PDF.": "Kviitung nr %s imporditud ilma originaal-PDF-ita.",
+  "Receipt No. %s reserved.": "Kviitung nr %s reserveeritud.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Asendus nr %1$s reserveeritud kviitungile nr %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Selle kviitungi annetused on sobitatud. Sellele perele ja aastale saab taas kviitungeid väljastada.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Selle pere kviitunginumber on juba registris. Avage kviitungiregister ja kontrollige sama numbriga kviitungeid.",
+  "The retained original was missing or damaged when it was requested.": "Säilitatud originaal puudus või oli kahjustatud, kui seda taotleti.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Serveri üleslaadimispiir peab olema vähemalt selle faili suurus. Ühe annetusaasta eksport on väiksem.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "See eksport on suurem kui serveri üleslaadimispiir %s. Suurendage piiri või eksportige ja taastage üks annetusaasta korraga.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "See kviitung katab annetusi, mis ei olnud importimisel ChurchCRM-is. Sellele perele ja aastale ei saa väljastada teist kviitungit enne, kui need sobitate.",
+  "This receipt has no gifts left to match.": "Sellel kviitungil pole enam sobitatavaid annetusi.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "See server võtab vastu üleslaadimisi kuni %s. Suurema registri puhul filtreerige see aasta järgi ning eksportige ja taastage üks annetusaasta korraga.",
+  "Year reconciled.": "Aasta kooskõlastatud.",
+  "The downloaded release does not match its published checksum. Please try again.": "Allalaaditud versioon ei vasta selle avaldatud kontrollsummale. Proovige uuesti.",
+  "This field has no group. Select one to use it.": "Sellel väljal pole rühma. Valige üks, et seda kasutada.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Sellel versioonil pole avaldatud kontrollsummat, seega ei saa seda kontrollida. Laadige see GitHubist alla ja uuendage käsitsi.",
+  "This release is older than the installed version. Downgrades are not supported.": "See versioon on vanem kui installitud versioon. Vanemale versioonile üleminekut ei toetata.",
+  "%d original": {
+    "one": "%d originaal",
+    "other": "%d originaali"
+  },
+  "%d receipt": {
+    "one": "%d kviitung",
+    "other": "%d kviitungit"
+  },
+  "Deleted Deposits": "Kustutatud sissetulekud",
+  "No deleted deposits with payments were found.": "Maksedega kustutatud sissetulekuid ei leitud.",
+  "Payments removed when their deposit was deleted": "Maksed, mis eemaldati, kui nende sissetulek kustutati",
+  "Register exported: %1$s, %2$s.": "Register eksporditud: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register %1$d jaoks eksporditud: %2$s, %3$s."
 }

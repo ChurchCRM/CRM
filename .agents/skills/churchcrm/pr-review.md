@@ -261,8 +261,8 @@ gh pr review <NUMBER> --comment --body "..."
 When implementing review feedback on a branch you were asked to fix:
 
 1. Confirm each thread is still true on the current HEAD
-2. Fix, show the diff, wait for push approval
-3. After the approved push, resolve the threads that push fixed (`git-workflow.md` → After push)
+2. Fix every thread, commit, and push once under the task approval: no separate push approval (`pr-review-fix.md`)
+3. After the push, resolve the threads it fixed (`git-workflow.md` → After push)
 
 ---
 

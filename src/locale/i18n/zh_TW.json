@@ -3190,7 +3190,6 @@
   "Loading release information...": "正在載入版本資訊…",
   "Locked": "已鎖定",
   "Major": "重大更新",
-  "Missing required fields: fullPath and sha1": "缺少必要欄位：fullPath 和 sha1",
   "Must change password": "必須變更密碼",
   "No release notes available for this version.": "此版本沒有可用的版本說明。",
   "No upgrades are available for your current version.": "您目前的版本沒有可用的升級。",
@@ -3199,7 +3198,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "還原失敗，資料庫可能處於不完整狀態。請檢查應用程式日誌以了解詳情，然後在使用系統之前還原一個已知正常的備份。",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "還原失敗：備份檔案似乎不完整或不是有效的 SQL 備份。資料庫目前處於不完整狀態——請在使用系統之前還原一個已知正常的備份。",
   "Running Pre-release": "正在執行預覽版",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "最新穩定版本為 {{version}}。您可以在下方重新安裝。",
   "This account is locked because of too many failed login attempts.": "此帳號因登入失敗次數過多而被鎖定。",
   "This user must set a new password the next time they sign in.": "此使用者下次登入時必須設定新密碼。",
@@ -7412,8 +7410,6 @@
   "Database below the minimum": "資料庫低於最低要求",
   "Database version": "資料庫版本",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "您的資料庫 (%1$s %2$s) 比 ChurchCRM 可以安裝或升級的版本更舊。請先將其移至 MySQL %3$s 或更高版本，或 MariaDB %4$s 或更高版本。ChurchCRM 未變更資料庫。",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s：本次匯入新增的 %2$d 筆已不在 ChurchCRM 中。它們在匯入後被刪除或合併。",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s：ChurchCRM 中的數量比本次匯入報告新增的多 %2$d 筆。",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s：本次匯入新增了 %2$s，現在 ChurchCRM 中為 %3$s。奉獻在匯入後被編輯或刪除。",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM 中比對不明確。該列將被略過。",
   "Check Import": "檢查匯入",
@@ -7663,5 +7659,55 @@
   "These people appear in both families": "這些人同時出現在兩個家庭中",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "他們在保留的家庭中仍為兩個獨立的記錄。此次合併後，使用合併重複人員組合每一對。",
   "Use the duplicate family's photo": "使用重複家庭的照片",
-  "Values taken from the duplicate family: %s": "從重複家庭取得的值：%s"
+  "Values taken from the duplicate family: %s": "從重複家庭取得的值：%s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "other": "%1$s：此匯入新增的 %2$d 已不在 ChurchCRM 中。它們在匯入後被刪除或合併。"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "other": "%1$s：ChurchCRM 中比此匯入報告新增的多 %2$d。"
+  },
+  "%s (Inactive)": "%s（未啟用）",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "選擇為這些奉獻輸入的付款，或確認今年的付款均不在此收據上。",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "選擇此收據所涵蓋的付款，或確認它們均不在其上。",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "已確認 ChurchCRM 中的付款均不在此收據上。",
+  "Gift year: %d": "奉獻年份：%d",
+  "Its gifts are not recorded in ChurchCRM.": "其奉獻未記錄在 ChurchCRM 中。",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "其奉獻在匯入時不在 ChurchCRM 中。輸入後將其與付款配對。",
+  "Match Gifts": "配對奉獻",
+  "Matched to %d payment in ChurchCRM.": {
+    "other": "已與 ChurchCRM 中的 %d 筆付款配對。"
+  },
+  "None of these payments are on this receipt.": "這些付款均不在此收據上。",
+  "Original downloaded.": "原件已下載。",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "原件已還原：%1$d；已完好：%2$d；已拒絕：%3$d；不在檔案中：%4$d。",
+  "Receipt No. %s cancelled.": "收據編號 %s 已取消。",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "收據編號 %s 涵蓋匯入時不在 ChurchCRM 中的奉獻。在為今年簽發另一張收據之前，請在該收據上將其與付款配對。",
+  "Receipt No. %s imported with its original PDF.": "收據編號 %s 已與其原始 PDF 一起匯入。",
+  "Receipt No. %s imported without its original PDF.": "收據編號 %s 已在沒有原始 PDF 的情況下匯入。",
+  "Receipt No. %s reserved.": "收據編號 %s 已預留。",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "替換編號 %1$s 已為收據編號 %2$s 預留。",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "此收據上的奉獻已配對。可以再次為此家庭和年份簽發收據。",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "此家庭的收據編號已在登記冊中。開啟收據登記冊，檢查編號相同的收據。",
+  "The retained original was missing or damaged when it was requested.": "保留的原件在請求時缺失或損壞。",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "伺服器的上傳限制必須至少為此檔案的大小。一個奉獻年份的匯出更小。",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "此匯出大於伺服器的上傳限制 %s。提高限制，或一次匯出和還原一個奉獻年份。",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "此收據涵蓋匯入時不在 ChurchCRM 中的奉獻。在您配對它們之前，不能為此家庭和年份簽發其他收據。",
+  "This receipt has no gifts left to match.": "此收據沒有剩餘可配對的奉獻。",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "此伺服器接受最大 %s 的上傳。對於更大的登記冊，按年份篩選，並一次匯出和還原一個奉獻年份。",
+  "Year reconciled.": "年份已對帳。",
+  "The downloaded release does not match its published checksum. Please try again.": "下載的版本與其發佈的總和檢查碼不符。請再試一次。",
+  "This field has no group. Select one to use it.": "此欄位沒有群組。請選擇一個群組以使用它。",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "此版本沒有發佈的總和檢查碼，因此無法驗證。請從 GitHub 下載並手動升級。",
+  "This release is older than the installed version. Downgrades are not supported.": "此版本比已安裝的版本舊。不支援降級。",
+  "%d original": {
+    "other": "%d 份原件"
+  },
+  "%d receipt": {
+    "other": "%d 張收據"
+  },
+  "Deleted Deposits": "已刪除的存款",
+  "No deleted deposits with payments were found.": "未找到帶有付款的已刪除存款。",
+  "Payments removed when their deposit was deleted": "存款被刪除時移除的付款",
+  "Register exported: %1$s, %2$s.": "登記冊已匯出：%1$s，%2$s。",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登記冊已匯出：%2$s，%3$s。"
 }

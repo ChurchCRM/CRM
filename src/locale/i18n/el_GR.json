@@ -3201,7 +3201,6 @@
   "Loading release information...": "Φόρτωση πληροφοριών έκδοσης...",
   "Locked": "Κλειδωμένος",
   "Major": "Κύριος",
-  "Missing required fields: fullPath and sha1": "Λείπουν υποχρεωτικά πεδία: fullPath και SHA1 Hash",
   "Must change password": "Υποχρεωτική αλλαγή κωδικού",
   "No release notes available for this version.": "Δεν υπάρχουν διαθέσιμες σημειώσεις έκδοσης για αυτήν την έκδοση.",
   "No upgrades are available for your current version.": "Δεν υπάρχουν διαθέσιμες αναβαθμίσεις για την τρέχουσα έκδοσή σας.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Η επαναφορά απέτυχε και η βάση δεδομένων μπορεί να βρίσκεται σε ελλιπή κατάσταση. Ελέγξτε το αρχείο καταγραφής εφαρμογής για λεπτομέρειες, στη συνέχεια επαναφέρετε ένα γνωστά έγκυρο αντίγραφο ασφαλείας πριν χρησιμοποιήσετε το σύστημα.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Αποτυχία επαναφοράς: το αρχείο αντιγράφου ασφαλείας φαίνεται να είναι ελλιπές ή δεν είναι έγκυρο αντίγραφο SQL. Η βάση δεδομένων βρίσκεται τώρα σε ελλιπή κατάσταση — επαναφέρετε ένα γνωστά έγκυρο αντίγραφο ασφαλείας πριν χρησιμοποιήσετε το σύστημα.",
   "Running Pre-release": "Εκτέλεση προέκδοσης",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "Η τελευταία σταθερή έκδοση είναι η {{version}}. Μπορείτε να την επανεγκαταστήσετε παρακάτω.",
   "This account is locked because of too many failed login attempts.": "Αυτός ο λογαριασμός είναι κλειδωμένος λόγω πολλών αποτυχημένων προσπαθειών σύνδεσης.",
   "This user must set a new password the next time they sign in.": "Ο χρήστης πρέπει να ορίσει νέο κωδικό πρόσβασης την επόμενη φορά που θα συνδεθεί.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Η βάση δεδομένων είναι κάτω από το ελάχιστο",
   "Database version": "Έκδοση βάσης δεδομένων",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Η βάση δεδομένων σας (%1$s %2$s) είναι παλαιότερη από αυτή που μπορεί να εγκαταστήσει ή να αναβαθμίσει το ChurchCRM. Μεταφέρετέ την πρώτα σε MySQL %3$s ή νεότερη, ή MariaDB %4$s ή νεότερη. Το ChurchCRM άφησε τη βάση δεδομένων αμετάβλητη.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d που προστέθηκαν από αυτή την εισαγωγή δεν υπάρχουν πλέον στο ChurchCRM. Αφαιρέθηκαν ή συγχωνεύτηκαν μετά την εισαγωγή.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: υπάρχουν %2$d περισσότερα στο ChurchCRM από όσα ανέφερε αυτή η εισαγωγή ότι πρόσθεσε.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s προστέθηκαν από αυτή την εισαγωγή, %3$s στο ChurchCRM τώρα. Οι δωρεές επεξεργάστηκαν ή αφαιρέθηκαν μετά την εισαγωγή.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Ασαφής αντιστοίχιση στο ChurchCRM. Η γραμμή θα παραλειφθεί.",
   "Check Import": "Έλεγχος εισαγωγής",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Αυτά τα άτομα εμφανίζονται και στις δύο οικογένειες",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "Παραμένουν δύο ξεχωριστές εγγραφές στην οικογένεια που διατηρείται. Μετά από αυτήν τη συγχώνευση, συνδυάστε κάθε ζευγάρι με τη Συγχώνευση διπλότυπων ατόμων.",
   "Use the duplicate family's photo": "Χρήση της φωτογραφίας της διπλότυπης οικογένειας",
-  "Values taken from the duplicate family: %s": "Τιμές που ελήφθησαν από τη διπλότυπη οικογένεια: %s"
+  "Values taken from the duplicate family: %s": "Τιμές που ελήφθησαν από τη διπλότυπη οικογένεια: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d που προστέθηκε από αυτή την εισαγωγή δεν υπάρχει πλέον στο ChurchCRM. Αφαιρέθηκε ή συγχωνεύτηκε μετά την εισαγωγή.",
+    "other": "%1$s: %2$d που προστέθηκαν από αυτή την εισαγωγή δεν υπάρχουν πλέον στο ChurchCRM. Αφαιρέθηκαν ή συγχωνεύτηκαν μετά την εισαγωγή."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: υπάρχουν %2$d περισσότερα στο ChurchCRM από όσα ανέφερε αυτή η εισαγωγή ότι πρόσθεσε.",
+    "other": "%1$s: υπάρχουν %2$d περισσότερα στο ChurchCRM από όσα ανέφερε αυτή η εισαγωγή ότι πρόσθεσε."
+  },
+  "%s (Inactive)": "%s (Ανενεργό)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Επιλέξτε τις πληρωμές που καταχωρήθηκαν για αυτές τις δωρεές ή επιβεβαιώστε ότι καμία από τις φετινές πληρωμές δεν βρίσκεται σε αυτή την απόδειξη.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Επιλέξτε τις πληρωμές που κάλυψε αυτή η απόδειξη ή επιβεβαιώστε ότι καμία από αυτές δεν βρίσκεται σε αυτήν.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Επιβεβαιώθηκε ότι καμία πληρωμή στο ChurchCRM δεν βρίσκεται σε αυτή την απόδειξη.",
+  "Gift year: %d": "Έτος δωρεάς: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Οι δωρεές του δεν είναι καταχωρημένες στο ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Οι δωρεές του δεν ήταν στο ChurchCRM κατά την εισαγωγή. Αντιστοιχίστε τις με τις πληρωμές τους μόλις καταχωρηθούν.",
+  "Match Gifts": "Αντιστοίχιση δωρεών",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Αντιστοιχίστηκε με %d πληρωμή στο ChurchCRM.",
+    "other": "Αντιστοιχίστηκε με %d πληρωμές στο ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Καμία από αυτές τις πληρωμές δεν βρίσκεται σε αυτή την απόδειξη.",
+  "Original downloaded.": "Το πρωτότυπο λήφθηκε.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Πρωτότυπα αποκαταστάθηκαν: %1$d· ήδη άθικτα: %2$d· απορρίφθηκαν: %3$d· δεν υπάρχουν στο αρχείο: %4$d.",
+  "Receipt No. %s cancelled.": "Απόδειξη αρ. %s ακυρώθηκε.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Η απόδειξη αρ. %s καλύπτει δωρεές που δεν ήταν στο ChurchCRM κατά την εισαγωγή. Αντιστοιχίστε τις με τις πληρωμές τους σε αυτή την απόδειξη πριν εκδώσετε άλλη απόδειξη για αυτό το έτος.",
+  "Receipt No. %s imported with its original PDF.": "Απόδειξη αρ. %s εισήχθη με το πρωτότυπο PDF της.",
+  "Receipt No. %s imported without its original PDF.": "Απόδειξη αρ. %s εισήχθη χωρίς το πρωτότυπο PDF της.",
+  "Receipt No. %s reserved.": "Απόδειξη αρ. %s δεσμεύτηκε.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Αντικατάσταση αρ. %1$s δεσμεύτηκε για την απόδειξη αρ. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Οι δωρεές σε αυτή την απόδειξη αντιστοιχίστηκαν. Μπορούν ξανά να εκδοθούν αποδείξεις για αυτή την οικογένεια και αυτό το έτος.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Ο αριθμός απόδειξης αυτής της οικογένειας υπάρχει ήδη στο μητρώο. Ανοίξτε το μητρώο αποδείξεων και ελέγξτε τις αποδείξεις με τον ίδιο αριθμό.",
+  "The retained original was missing or damaged when it was requested.": "Το διατηρημένο πρωτότυπο έλειπε ή ήταν κατεστραμμένο όταν ζητήθηκε.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Το όριο μεταφόρτωσης του διακομιστή πρέπει να είναι τουλάχιστον το μέγεθος αυτού του αρχείου. Μια εξαγωγή ενός έτους δωρεών είναι μικρότερη.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Αυτή η εξαγωγή είναι μεγαλύτερη από το όριο μεταφόρτωσης του διακομιστή %s. Αυξήστε το όριο ή εξάγετε και επαναφέρετε ένα έτος δωρεών κάθε φορά.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Αυτή η απόδειξη καλύπτει δωρεές που δεν ήταν στο ChurchCRM κατά την εισαγωγή. Καμία άλλη απόδειξη δεν μπορεί να εκδοθεί για αυτή την οικογένεια και αυτό το έτος μέχρι να τις αντιστοιχίσετε.",
+  "This receipt has no gifts left to match.": "Αυτή η απόδειξη δεν έχει άλλες δωρεές προς αντιστοίχιση.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Αυτός ο διακομιστής δέχεται μεταφορτώσεις έως %s. Για μεγαλύτερο μητρώο, φιλτράρετέ το κατά έτος και εξάγετε και επαναφέρετε ένα έτος δωρεών κάθε φορά.",
+  "Year reconciled.": "Έτος συμφωνημένο.",
+  "The downloaded release does not match its published checksum. Please try again.": "Η έκδοση που λήφθηκε δεν ταιριάζει με το δημοσιευμένο άθροισμα ελέγχου της. Δοκιμάστε ξανά.",
+  "This field has no group. Select one to use it.": "Αυτό το πεδίο δεν έχει ομάδα. Επιλέξτε μία για να το χρησιμοποιήσετε.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Αυτή η έκδοση δεν έχει δημοσιευμένο άθροισμα ελέγχου, επομένως δεν μπορεί να επαληθευτεί. Κατεβάστε την από το GitHub και κάντε αναβάθμιση χειροκίνητα.",
+  "This release is older than the installed version. Downgrades are not supported.": "Αυτή η έκδοση είναι παλαιότερη από την εγκατεστημένη έκδοση. Οι υποβαθμίσεις δεν υποστηρίζονται.",
+  "%d original": {
+    "one": "%d πρωτότυπο",
+    "other": "%d πρωτότυπα"
+  },
+  "%d receipt": {
+    "one": "%d απόδειξη",
+    "other": "%d αποδείξεις"
+  },
+  "Deleted Deposits": "Διαγραμμένες καταθέσεις",
+  "No deleted deposits with payments were found.": "Δεν βρέθηκαν διαγραμμένες καταθέσεις με πληρωμές.",
+  "Payments removed when their deposit was deleted": "Πληρωμές που αφαιρέθηκαν όταν διαγράφηκε η κατάθεσή τους",
+  "Register exported: %1$s, %2$s.": "Μητρώο εξήχθη: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Μητρώο για %1$d εξήχθη: %2$s, %3$s."
 }

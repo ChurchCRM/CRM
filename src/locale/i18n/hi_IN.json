@@ -3201,7 +3201,6 @@
   "Loading release information...": "रिलीज़ जानकारी लोड हो रही है...",
   "Locked": "लॉक है",
   "Major": "प्रमुख",
-  "Missing required fields: fullPath and sha1": "आवश्यक फ़ील्ड अनुपस्थित हैं: fullPath और sha1",
   "Must change password": "पासवर्ड बदलना आवश्यक है",
   "No release notes available for this version.": "इस संस्करण के लिए कोई रिलीज़ नोट उपलब्ध नहीं है।",
   "No upgrades are available for your current version.": "आपके वर्तमान संस्करण के लिए कोई अपग्रेड उपलब्ध नहीं है।",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई और डेटाबेस अपूर्ण स्थिति में हो सकता है। विवरण के लिए एप्लिकेशन लॉग जाँचें, फिर सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "पुनर्स्थापना विफल हुई: बैकअप फ़ाइल अपूर्ण प्रतीत होती है या मान्य SQL बैकअप नहीं है। डेटाबेस अब अपूर्ण स्थिति में है — सिस्टम का उपयोग करने से पहले एक ज्ञात-सही बैकअप पुनर्स्थापित करें।",
   "Running Pre-release": "प्री-रिलीज़ चल रही है",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "नवीनतम स्थिर रिलीज़ {{version}} है। आप इसे नीचे पुनः इंस्टॉल कर सकते हैं।",
   "This account is locked because of too many failed login attempts.": "बहुत अधिक विफल लॉगिन प्रयासों के कारण यह खाता लॉक है।",
   "This user must set a new password the next time they sign in.": "इस उपयोगकर्ता को अगली बार साइन इन करते समय नया पासवर्ड सेट करना होगा।",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "डेटाबेस न्यूनतम से नीचे",
   "Database version": "डेटाबेस संस्करण",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "आपका डेटाबेस (%1$s %2$s) उससे पुराना है जिसे ChurchCRM इंस्टॉल या अपग्रेड कर सकता है। पहले इसे MySQL %3$s या नए, या MariaDB %4$s या नए पर ले जाएं। ChurchCRM ने डेटाबेस को अपरिवर्तित छोड़ दिया।",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: इस आयात द्वारा जोड़े गए %2$d अब ChurchCRM में नहीं हैं। आयात के बाद उन्हें हटा दिया गया या विलय कर दिया गया।",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: ChurchCRM में इस आयात द्वारा जोड़े जाने की सूचना से %2$d अधिक हैं।",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: इस आयात द्वारा जोड़े गए %2$s, अब ChurchCRM में %3$s। आयात के बाद दान संपादित या हटाए गए।",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "ChurchCRM में अस्पष्ट मिलान। पंक्ति छोड़ दी जाएगी।",
   "Check Import": "आयात जांचें",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "ये लोग दोनों परिवारों में दिखाई देते हैं",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "वे रखे गए परिवार में दो अलग रिकॉर्ड बने रहते हैं। इस मर्ज के बाद, प्रत्येक जोड़ी को डुप्लिकेट लोगों को मर्ज करें से मिलाएं।",
   "Use the duplicate family's photo": "डुप्लिकेट परिवार की फ़ोटो का उपयोग करें",
-  "Values taken from the duplicate family: %s": "डुप्लिकेट परिवार से लिए गए मान: %s"
+  "Values taken from the duplicate family: %s": "डुप्लिकेट परिवार से लिए गए मान: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: इस आयात द्वारा जोड़ा गया %2$d अब ChurchCRM में नहीं है। आयात के बाद इसे हटाया या विलय किया गया।",
+    "other": "%1$s: इस आयात द्वारा जोड़े गए %2$d अब ChurchCRM में नहीं हैं। आयात के बाद इन्हें हटाया या विलय किया गया।"
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: ChurchCRM में इस आयात द्वारा जोड़े जाने की सूचना से %2$d अधिक हैं।",
+    "other": "%1$s: ChurchCRM में इस आयात द्वारा जोड़े जाने की सूचना से %2$d अधिक हैं।"
+  },
+  "%s (Inactive)": "%s (निष्क्रिय)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "इन दानों के लिए दर्ज किए गए भुगतानों को चुनें, या पुष्टि करें कि इस वर्ष का कोई भी भुगतान इस रसीद में नहीं है।",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "इस रसीद द्वारा कवर किए गए भुगतानों को चुनें, या पुष्टि करें कि उनमें से कोई भी इस पर नहीं है।",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "पुष्टि की गई कि ChurchCRM का कोई भी भुगतान इस रसीद में नहीं है।",
+  "Gift year: %d": "दान वर्ष: %d",
+  "Its gifts are not recorded in ChurchCRM.": "इसके दान ChurchCRM में दर्ज नहीं हैं।",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "इसके दान आयात के समय ChurchCRM में नहीं थे। दर्ज होने पर उन्हें उनके भुगतानों से मिलाएँ।",
+  "Match Gifts": "दान मिलाएँ",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "ChurchCRM में %d भुगतान से मिलाया गया।",
+    "other": "ChurchCRM में %d भुगतानों से मिलाया गया।"
+  },
+  "None of these payments are on this receipt.": "इनमें से कोई भी भुगतान इस रसीद में नहीं है।",
+  "Original downloaded.": "मूल डाउनलोड किया गया।",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "मूल बहाल: %1$d; पहले से सही: %2$d; अस्वीकृत: %3$d; फ़ाइल में नहीं: %4$d।",
+  "Receipt No. %s cancelled.": "रसीद संख्या %s रद्द की गई।",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "रसीद संख्या %s उन दानों को कवर करती है जो आयात के समय ChurchCRM में नहीं थे। इस वर्ष के लिए दूसरी रसीद जारी करने से पहले उस रसीद पर उन्हें उनके भुगतानों से मिलाएँ।",
+  "Receipt No. %s imported with its original PDF.": "रसीद संख्या %s अपनी मूल PDF के साथ आयात की गई।",
+  "Receipt No. %s imported without its original PDF.": "रसीद संख्या %s अपनी मूल PDF के बिना आयात की गई।",
+  "Receipt No. %s reserved.": "रसीद संख्या %s आरक्षित।",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "प्रतिस्थापन संख्या %1$s रसीद संख्या %2$s के लिए आरक्षित।",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "इस रसीद के दान मिलाए गए हैं। इस परिवार और वर्ष के लिए फिर से रसीदें जारी की जा सकती हैं।",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "इस परिवार का रसीद नंबर पहले से रजिस्टर में है। रसीद रजिस्टर खोलें और उसी नंबर वाली रसीदें जाँचें।",
+  "The retained original was missing or damaged when it was requested.": "रखा गया मूल माँगे जाने पर गायब या क्षतिग्रस्त था।",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "सर्वर की अपलोड सीमा कम से कम इस फ़ाइल के आकार की होनी चाहिए। एक दान वर्ष का निर्यात छोटा होता है।",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "यह निर्यात सर्वर की अपलोड सीमा %s से बड़ा है। सीमा बढ़ाएँ, या एक बार में एक दान वर्ष निर्यात और बहाल करें।",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "यह रसीद उन दानों को कवर करती है जो आयात के समय ChurchCRM में नहीं थे। जब तक आप उन्हें नहीं मिलाते, इस परिवार और वर्ष के लिए कोई अन्य रसीद जारी नहीं की जा सकती।",
+  "This receipt has no gifts left to match.": "इस रसीद में मिलाने के लिए कोई दान शेष नहीं है।",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "यह सर्वर %s तक के अपलोड स्वीकार करता है। बड़े रजिस्टर के लिए, इसे वर्ष के अनुसार छाँटें और एक बार में एक दान वर्ष निर्यात और बहाल करें।",
+  "Year reconciled.": "वर्ष का मिलान किया गया।",
+  "The downloaded release does not match its published checksum. Please try again.": "डाउनलोड किया गया रिलीज़ उसके प्रकाशित चेकसम से मेल नहीं खाता। कृपया पुनः प्रयास करें।",
+  "This field has no group. Select one to use it.": "इस फ़ील्ड का कोई समूह नहीं है। इसका उपयोग करने के लिए एक समूह चुनें।",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "इस रिलीज़ का कोई प्रकाशित चेकसम नहीं है, इसलिए इसे सत्यापित नहीं किया जा सकता। इसे GitHub से डाउनलोड करें और मैन्युअल रूप से अपग्रेड करें।",
+  "This release is older than the installed version. Downgrades are not supported.": "यह रिलीज़ इंस्टॉल किए गए संस्करण से पुराना है। डाउनग्रेड समर्थित नहीं हैं।",
+  "%d original": {
+    "one": "%d मूल",
+    "other": "%d मूल"
+  },
+  "%d receipt": {
+    "one": "%d रसीद",
+    "other": "%d रसीदें"
+  },
+  "Deleted Deposits": "हटाई गई जमा",
+  "No deleted deposits with payments were found.": "भुगतानों वाली कोई हटाई गई जमा नहीं मिली।",
+  "Payments removed when their deposit was deleted": "वे भुगतान जो उनकी जमा हटाए जाने पर हटा दिए गए",
+  "Register exported: %1$s, %2$s.": "रजिस्टर निर्यात किया गया: %1$s, %2$s।",
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d के लिए रजिस्टर निर्यात किया गया: %2$s, %3$s।"
 }

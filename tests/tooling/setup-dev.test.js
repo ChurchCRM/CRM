@@ -7,7 +7,7 @@ const { spawnSync } = require('node:child_process');
 
 const setup = path.join(__dirname, '../../scripts/dev/setup-dev.sh');
 
-function simulate(args, failTool = '') {
+function simulate(args, failTool = '', omit = []) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-setup-'));
     const log = path.join(dir, 'calls');
     const mock = `#!/bin/bash
@@ -19,7 +19,7 @@ if [ \"$name\" = npx ] && [ \"$*\" = '--no-install cypress install' ]; then exit
 exit 0
 `;
     try {
-        for (const tool of ['node', 'npm', 'php', 'composer', 'git', 'docker', 'npx', 'curl']) {
+        for (const tool of ['node', 'npm', 'php', 'composer', 'git', 'docker', 'npx', 'curl'].filter((name) => !omit.includes(name))) {
             fs.writeFileSync(path.join(dir, tool), mock, { mode: 0o755 });
         }
         const result = spawnSync('bash', [setup, ...args], {
@@ -83,4 +83,13 @@ test('container setup uses the existing image and runs shared setup inside it', 
     assert.match(result.calls, /docker compose -f docker\/docker-compose.dev.yaml up -d --build/);
     assert.match(result.calls, /bash scripts\/dev\/setup-dev.sh/);
     assert.doesNotMatch(result.calls, /php -r/);
+});
+
+test('container setup needs no host Node and runs as the host user', () => {
+    const result = simulate(['--docker'], '', ['node']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.calls, /exec -T --user \d+:\d+ -e HOME=\/tmp/);
+    assert.match(result.calls, /node scripts\/ci\/docker-config.js docker\/Config.php/);
+    assert.doesNotMatch(result.calls, /^node /m);
+    assert.doesNotMatch(result.calls, /\/root\/\.nvm/);
 });

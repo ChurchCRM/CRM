@@ -3201,7 +3201,6 @@
   "Loading release information...": "Laster inn versjonsinformasjon...",
   "Locked": "Låst",
   "Major": "Større",
-  "Missing required fields: fullPath and sha1": "Påkrevde felt mangler: fullPath og sha1",
   "Must change password": "Må bytte passord",
   "No release notes available for this version.": "Ingen versjonsmerknader tilgjengelig for denne versjonen.",
   "No upgrades are available for your current version.": "Ingen oppgraderinger er tilgjengelige for din nåværende versjon.",
@@ -3210,7 +3209,6 @@
   "Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.": "Gjenoppretting mislyktes og databasen kan være i en ufullstendig tilstand. Sjekk applikasjonsloggen for detaljer, og gjenopprett deretter en kjent god sikkerhetskopi før du bruker systemet.",
   "Restore failed: the backup file appears to be incomplete or is not a valid SQL backup. The database is now in an incomplete state — restore a known-good backup before using the system.": "Gjenoppretting mislyktes: sikkerhetskopifilen ser ut til å være ufullstendig eller er ikke en gyldig SQL-sikkerhetskopi. Databasen er nå i en ufullstendig tilstand — gjenopprett en kjent god sikkerhetskopi før du bruker systemet.",
   "Running Pre-release": "Kjører forhåndsversjon",
-  "SHA1 Hash": "SHA1 Hash",
   "The latest stable release is {{version}}. You can reinstall it below.": "Den nyeste stabile versjonen er {{version}}. Du kan installere den på nytt nedenfor.",
   "This account is locked because of too many failed login attempts.": "Denne kontoen er låst på grunn av for mange mislykkede innloggingsforsøk.",
   "This user must set a new password the next time they sign in.": "Denne brukeren må angi et nytt passord neste gang de logger inn.",
@@ -7447,8 +7445,6 @@
   "Database below the minimum": "Database under minimumskravet",
   "Database version": "Databaseversjon",
   "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.": "Databasen din (%1$s %2$s) er eldre enn det ChurchCRM kan installere eller oppgradere. Flytt den først til MySQL %3$s eller nyere, eller MariaDB %4$s eller nyere. ChurchCRM lot databasen være uendret.",
-  "%1$s: %2$d added by this import are no longer in ChurchCRM. They were removed or merged after the import.": "%1$s: %2$d som ble lagt til av denne importen, er ikke lenger i ChurchCRM. De ble fjernet eller slått sammen etter importen.",
-  "%1$s: %2$d more are in ChurchCRM than this import reported adding.": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å ha lagt til.",
   "%1$s: %2$s added by this import, %3$s in ChurchCRM now. Gifts were edited or removed after the import.": "%1$s: %2$s lagt til av denne importen, %3$s i ChurchCRM nå. Gaver ble redigert eller fjernet etter importen.",
   "Ambiguous match in ChurchCRM. Row will be skipped.": "Tvetydig treff i ChurchCRM. Raden hoppes over.",
   "Check Import": "Sjekk import",
@@ -7698,5 +7694,60 @@
   "These people appear in both families": "Disse personene finnes i begge familiene",
   "They stay two separate records in the kept family. After this merge, combine each pair with Merge Duplicate People.": "De forblir to separate poster i den beholdt familien. Etter denne sammenslåingen kombinerer du hvert par med Slå sammen dupliserte personer.",
   "Use the duplicate family's photo": "Bruk den dupliserte familiens bilde",
-  "Values taken from the duplicate family: %s": "Verdier tatt fra den dupliserte familien: %s"
+  "Values taken from the duplicate family: %s": "Verdier tatt fra den dupliserte familien: %s",
+  "%1$s: %2$d added by this import is no longer in ChurchCRM. It was removed or merged after the import.": {
+    "one": "%1$s: %2$d lagt til av denne importen er ikke lenger i ChurchCRM. Det ble fjernet eller slått sammen etter importen.",
+    "other": "%1$s: %2$d lagt til av denne importen er ikke lenger i ChurchCRM. De ble fjernet eller slått sammen etter importen."
+  },
+  "%1$s: %2$d more is in ChurchCRM than this import reported adding.": {
+    "one": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å legge til.",
+    "other": "%1$s: det er %2$d flere i ChurchCRM enn denne importen rapporterte å legge til."
+  },
+  "%s (Inactive)": "%s (Inaktiv)",
+  "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.": "Velg betalingene som er registrert for disse gavene, eller bekreft at ingen av årets betalinger er på denne kvitteringen.",
+  "Choose the payments this receipt covered, or confirm that none of them are on it.": "Velg betalingene denne kvitteringen dekket, eller bekreft at ingen av dem er på den.",
+  "Confirmed that no payment in ChurchCRM is on this receipt.": "Bekreftet at ingen betaling i ChurchCRM er på denne kvitteringen.",
+  "Gift year: %d": "Gaveår: %d",
+  "Its gifts are not recorded in ChurchCRM.": "Gavene er ikke registrert i ChurchCRM.",
+  "Its gifts were not in ChurchCRM when it was imported. Match them to their payments once they are entered.": "Gavene var ikke i ChurchCRM da den ble importert. Koble dem til betalingene deres når de er registrert.",
+  "Match Gifts": "Koble gaver",
+  "Matched to %d payment in ChurchCRM.": {
+    "one": "Koblet til %d betaling i ChurchCRM.",
+    "other": "Koblet til %d betalinger i ChurchCRM."
+  },
+  "None of these payments are on this receipt.": "Ingen av disse betalingene er på denne kvitteringen.",
+  "Original downloaded.": "Original lastet ned.",
+  "Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.": "Originaler gjenopprettet: %1$d; allerede intakte: %2$d; avvist: %3$d; ikke i filen: %4$d.",
+  "Receipt No. %s cancelled.": "Kvittering nr. %s kansellert.",
+  "Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.": "Kvittering nr. %s dekker gaver som ikke var i ChurchCRM da den ble importert. Koble dem til betalingene deres på den kvitteringen før du utsteder en ny kvittering for dette året.",
+  "Receipt No. %s imported with its original PDF.": "Kvittering nr. %s importert med sin originale PDF.",
+  "Receipt No. %s imported without its original PDF.": "Kvittering nr. %s importert uten sin originale PDF.",
+  "Receipt No. %s reserved.": "Kvittering nr. %s reservert.",
+  "Replacement No. %1$s reserved for receipt No. %2$s.": "Erstatning nr. %1$s reservert for kvittering nr. %2$s.",
+  "The gifts on this receipt are matched. Receipts can be issued for this family and year again.": "Gavene på denne kvitteringen er koblet. Kvitteringer kan igjen utstedes for denne familien og dette året.",
+  "The receipt number for this family is already in the register. Open the receipt register and check the receipts with the same number.": "Denne familiens kvitteringsnummer er allerede i registeret. Åpne kvitteringsregisteret og sjekk kvitteringene med samme nummer.",
+  "The retained original was missing or damaged when it was requested.": "Den bevarte originalen manglet eller var skadet da den ble forespurt.",
+  "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller.": "Serverens opplastingsgrense må være minst størrelsen på denne filen. En eksport av ett gaveår er mindre.",
+  "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.": "Denne eksporten er større enn serverens opplastingsgrense på %s. Øk grensen, eller eksporter og gjenopprett ett gaveår om gangen.",
+  "This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.": "Denne kvitteringen dekker gaver som ikke var i ChurchCRM da den ble importert. Ingen annen kvittering kan utstedes for denne familien og dette året før du kobler dem.",
+  "This receipt has no gifts left to match.": "Denne kvitteringen har ingen gaver igjen å koble.",
+  "This server accepts uploads up to %s. For a larger register, filter it by year and export and restore one gift year at a time.": "Denne serveren godtar opplastinger opptil %s. For et større register, filtrer det etter år og eksporter og gjenopprett ett gaveår om gangen.",
+  "Year reconciled.": "År avstemt.",
+  "The downloaded release does not match its published checksum. Please try again.": "Den nedlastede versjonen samsvarer ikke med den publiserte kontrollsummen. Prøv igjen.",
+  "This field has no group. Select one to use it.": "Dette feltet har ingen gruppe. Velg en for å bruke det.",
+  "This release has no published checksum, so it cannot be verified. Download it from GitHub and upgrade manually.": "Denne versjonen har ingen publisert kontrollsum, så den kan ikke verifiseres. Last den ned fra GitHub og oppgrader manuelt.",
+  "This release is older than the installed version. Downgrades are not supported.": "Denne versjonen er eldre enn den installerte versjonen. Nedgraderinger støttes ikke.",
+  "%d original": {
+    "one": "%d original",
+    "other": "%d originaler"
+  },
+  "%d receipt": {
+    "one": "%d kvittering",
+    "other": "%d kvitteringer"
+  },
+  "Deleted Deposits": "Slettede innskudd",
+  "No deleted deposits with payments were found.": "Ingen slettede innskudd med betalinger ble funnet.",
+  "Payments removed when their deposit was deleted": "Betalinger fjernet da innskuddet deres ble slettet",
+  "Register exported: %1$s, %2$s.": "Register eksportert: %1$s, %2$s.",
+  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s."
 }
