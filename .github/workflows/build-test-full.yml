@@ -34,9 +34,9 @@ name: 'CI: build, test and package (full suite)'
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
 #                       plus MySQL 9.7 (current), 8.0 (warning tier) and 5.7 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
-#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
 #                       plus MariaDB 11.8 and 11.4, 10.6 (warning tier) and 10.5 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
 #   • Tier assertion: a warning-tier run shows the database security-risk warning on the setup
 #     completion screen (CYPRESS_UPGRADE_EXPECT_DB_WARNING). A run below the minimum stops before
@@ -546,13 +546,25 @@ jobs:
       matrix:
         php: ["8.4", "8.5"]
         db_image: ["mysql:8.4"]
-        schema:
+        schema: &upgrade_snapshots
           - label: ChurchInfo 1.3.1
             slug: churchinfo-1.3.1
             sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
             admin_user: Admin
             admin_pass: churchinfoadmin
             force_password_change: 'true'
+          - label: ChurchCRM 2.10.4
+            slug: churchcrm-2.10.4
+            sql_file: cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+            admin_user: Admin
+            admin_pass: changeme
+            force_password_change: ''
+          - label: ChurchCRM 5.17.0
+            slug: churchcrm-5.17.0
+            sql_file: cypress/fixtures/upgrade/churchcrm-5.17.0.sql
+            admin_user: Admin
+            admin_pass: changeme
+            force_password_change: ''
           - label: ChurchCRM 6.0.0
             slug: churchcrm-6.0.0
             sql_file: cypress/fixtures/upgrade/churchcrm-6.0.0.sql
@@ -672,19 +684,7 @@ jobs:
       matrix:
         php: ["8.4", "8.5"]
         db_image: ["mariadb:10.11"]
-        schema:
-          - label: ChurchInfo 1.3.1
-            slug: churchinfo-1.3.1
-            sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
-            admin_user: Admin
-            admin_pass: churchinfoadmin
-            force_password_change: 'true'
-          - label: ChurchCRM 6.0.0
-            slug: churchcrm-6.0.0
-            sql_file: cypress/fixtures/upgrade/churchcrm-6.0.0.sql
-            admin_user: Admin
-            admin_pass: changeme
-            force_password_change: ''
+        schema: *upgrade_snapshots
         include:
           # The fleet's most-run MariaDB versions above the floor, on the oldest schema.
           - php: "8.4"

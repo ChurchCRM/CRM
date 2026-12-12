@@ -4,15 +4,11 @@ import { photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration
 import { storedGuid } from "../../support/photo-guid-fixtures";
 
 /**
- * Upgrade Restore Test — ChurchCRM 6.0.0 → current
+ * Upgrade Restore Test — historical snapshots → current
  *
  * Installs a fresh ChurchCRM via the setup wizard, then restores a
- * ChurchCRM 6.0.0 database backup and verifies the auto-upgrade completes
+ * historical database backup and verifies the auto-upgrade completes
  * successfully.
- *
- * Upgrade source: ChurchCRM 6.0.0 → current
- *   Password format: SHA-256 salted (migrated silently to bcrypt on first login;
- *   no forced password change required)
  *
  * Environment variables:
  *   CYPRESS_UPGRADE_SQL_FILE              — path to the SQL file to restore (relative to project root)
@@ -31,8 +27,11 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  *
  * Password hash formats supported after migration:
  *   - bcrypt ($2y$)   — current format (all new hashes)
- *   - SHA-256 salted  — ChurchCRM 6.x legacy (migrated on login, no forced change)
+ *   - SHA-256 salted  — ChurchCRM legacy (migrated on login, no forced change)
+ *   - MD5             — ChurchInfo legacy (migrated on login, forces a password change)
  */
+
+const firstUpgradeVersions = { '2.10.4': '3.0.0', '5.17.0': '6.0.0' };
 
 describe('Upgrade via Restore', () => {
     let dbConfig = {
@@ -49,6 +48,7 @@ describe('Upgrade via Restore', () => {
     };
 
     let upgradeSqlFile;
+    let snapshotVersion;
     let upgradeAdminUser = 'Admin';
     let upgradeAdminPass = 'changeme';
 
@@ -57,7 +57,7 @@ describe('Upgrade via Restore', () => {
     let newAdminPassword = 'AdminP@ss1234!';
 
     // Whether the restored source forces a password change on the first post-migration
-    // login (true for ChurchInfo 1.x MD5 accounts). Absent/false for ChurchCRM 6.x,
+    // login (true for ChurchInfo 1.x MD5 accounts). Absent/false for ChurchCRM,
     // which migrates SHA-256 → bcrypt silently without requiring a change.
     let forcesPasswordChange = false;
 
@@ -76,7 +76,7 @@ describe('Upgrade via Restore', () => {
     // the source requires it, otherwise the original restored password (silent migration).
     let verifyPassword = upgradeAdminPass;
 
-    // Person 1 exists in both upgrade sources; the ChurchCRM 6.0.0 database also has family 1.
+    // Person 1 exists in every upgrade snapshot.
     let photosBeforeUpgrade;
     const legacyPhotos = () => [
         ['Person', 1, 'PnG'],
@@ -113,6 +113,7 @@ describe('Upgrade via Restore', () => {
                 password: Cypress.testEnv('admin.password') || 'changeme'
             };
             upgradeSqlFile = Cypress.testEnv('UPGRADE_SQL_FILE');
+            snapshotVersion = upgradeSqlFile?.match(/churchcrm-([\d.]+)\.sql$/)?.[1];
             upgradeAdminUser = Cypress.testEnv('UPGRADE_ADMIN_USER') || 'Admin';
             upgradeAdminPass = Cypress.testEnv('UPGRADE_ADMIN_PASS') || 'changeme';
             newAdminPassword = Cypress.testEnv('admin.new.password') || 'AdminP@ss1234!';
@@ -329,6 +330,23 @@ describe('Upgrade via Restore', () => {
             });
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
         });
+
+        it('records the migration chain through the current release in version_ver', () => {
+            cy.readFile('package.json').its('version').then((currentVersion) => {
+                cy.dbQuery('SELECT ver_version FROM version_ver ORDER BY ver_ID').then(({ rows, error }) => {
+                    expect(error, error?.message).to.equal(null);
+                    const versions = rows.map((row) => row.ver_version);
+                    expect(versions.at(-1), 'latest database version').to.equal(currentVersion);
+
+                    const firstUpgradeVersion = firstUpgradeVersions[snapshotVersion];
+                    if (firstUpgradeVersion) {
+                        const start = versions.indexOf(snapshotVersion);
+                        expect(start, 'snapshot version in migration history').to.be.at.least(0);
+                        expect(versions[start + 1], 'first migration from the snapshot').to.equal(firstUpgradeVersion);
+                    }
+                });
+            });
+        });
     });
 
     // Step 2.5 only runs for sources that force a password change after migration
@@ -489,6 +507,24 @@ describe('Upgrade via Restore', () => {
                 expect(response.body).to.have.property('families');
                 cy.log(`Found ${response.body.families.length} families after upgrade`);
             });
+        });
+
+        it('preserves the snapshot person, family, and church settings', function () {
+            if (!firstUpgradeVersions[snapshotVersion]) {
+                this.skip();
+            }
+
+            cy.request('/api/person/2').its('body').should('include', {
+                FirstName: 'Mathew',
+                LastName: 'Campbell',
+                FamId: 1,
+            });
+            cy.request('/api/family/1').its('body').should('include', {
+                Name: 'Campbell',
+                Address1: '3259 Daisy Dr',
+            });
+            cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', 'Main St. Cathedral');
+            cy.request('/admin/api/system/config/sDefaultCity').its('body.value').should('eq', 'Kansas City');
         });
 
         // churchcrm-6.0.0.sql has a cash payment (row 35) under the key of the Diaz pledge.
