@@ -12162,9 +12162,6 @@ msgstr ""
 msgid "Needs Configuration"
 msgstr ""
 
-msgid "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer."
-msgstr ""
-
 msgid "Needs an answer"
 msgstr ""
 
@@ -16005,6 +16002,9 @@ msgid "Requirement"
 msgstr ""
 
 msgid "Requirement not found"
+msgstr ""
+
+msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
 msgid "Reset"

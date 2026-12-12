@@ -638,7 +638,7 @@ window.moment = moment;
         setInstalling(false);
         if (response?.correct === false) {
           if (response.reason === "database_below_minimum") {
-            showSetupProblem(response.message, false);
+            showSetupProblem(response.message);
             renderPrerequisite({
               Name: i18next.t("Database version"),
               Satisfied: false,
