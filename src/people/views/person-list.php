@@ -627,9 +627,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
         }
 
         // setup filters
-        var filterByClsId = '<?= $filterByClsId ?>';
-        var filterByFmrId = '<?= $filterByFmrId ?>';
-        var filterByGender = '<?= $filterByGender ?>';
+        var filterByGender = <?= InputUtils::jsonEncodeForScript($filterByGender) ?>;
 
         // Set all i18next translations
         $('#filters-title').text(i18next.t('Filters'));
