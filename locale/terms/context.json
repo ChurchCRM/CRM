@@ -1,14 +1,29 @@
 {
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  ],
   "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
     "webpack/setup.js:516"
   ],
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": [
+    "src/setup/routes/setup.php:348"
+  ],
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": [
+    "src/setup/templates/setup-steps.php:153"
+  ],
   "Server Language Support": [
-    "src/setup/templates/setup-steps.php:89"
+    "src/setup/templates/setup-steps.php:90"
   ],
   "The server does not support this language. Ask your web host to install it, or choose another language.": [
     "webpack/setup.js:540"
   ],
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": [
+    "src/setup/routes/setup.php:346"
+  ],
   "These server checks failed. Do you want to install ChurchCRM anyway?": [
-    "webpack/setup.js:746"
+    "webpack/setup.js:749"
+  ],
+  "This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.": [
+    "src/setup/routes/setup.php:347"
   ]
 }
