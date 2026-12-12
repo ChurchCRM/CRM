@@ -169,7 +169,8 @@ try {
     $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
         VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', 0, 0, 'cash|5')");
     bind_textdomain_codeset('messages', 'UTF-8');
-    bindtextdomain('messages', APP_ROOT . '/locale/textdomain');
+    writeMessagesCatalog($archive . '-locale', 'de_DE', ['Undesignated' => 'Nicht zugewiesen']);
+    bindtextdomain('messages', $archive . '-locale');
     textdomain('messages');
     putenv('LANGUAGE=en_US');
     $churchLanguage = SystemConfig::getValue('sLanguage');
@@ -292,7 +293,7 @@ try {
     Assert::same($bytes, CanadianDonationReceiptService::original($kept->getId())['bytes']);
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    foreach ([$archive, $archive . '-signature'] as $folder) {
+    foreach ([$archive, $archive . '-signature', $archive . '-locale'] as $folder) {
         if (!is_dir($folder)) {
             continue;
         }
