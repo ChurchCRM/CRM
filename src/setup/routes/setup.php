@@ -32,7 +32,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
             $view['formValues'] = $formValues;
-            $view['locales'] = LocaleService::getSupportedLocales();
+            $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = is_supported_setup_locale($requestedLocale)
                 ? $requestedLocale
@@ -80,7 +80,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     })->add($activateCheckLocale);
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
-        $localeInfo = LocaleService::getLocaleSetupInfo();
+        $localeInfo = LocaleService::getLocaleSetupInfo(setup_locale_catalog());
 
         return SlimUtils::renderJSON($response, $localeInfo);
     })->add($activateCheckLocale);
@@ -222,7 +222,24 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
 function is_supported_setup_locale(mixed $locale): bool
 {
-    return in_array($locale, array_column(LocaleService::getSupportedLocales(), 'locale'), true);
+    return in_array($locale, array_column(setup_locale_catalog(), 'locale'), true);
+}
+
+/** English only when locales.json is missing or unreadable, so the wizard and its checks still run. */
+function setup_locale_catalog(): array
+{
+    static $catalog = null;
+    if ($catalog === null) {
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException $e) {
+            $catalog = [
+                'English' => ['localeCode' => 'en-US', 'locale' => LocaleService::DEFAULT_LOCALE, 'languageCode' => 'en', 'countryCode' => 'US', 'nativeName' => 'English', 'isRTL' => false],
+            ];
+        }
+    }
+
+    return $catalog;
 }
 
 function activate_setup_locale(string $locale): string
