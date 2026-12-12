@@ -77,6 +77,7 @@ export const RECORD_GATES = [
     recordRow("family-activate-api", "POST", "/api/family/1/activate/false", "edit"),
     recordRow("family-approve-review-api", "POST", "/api/family/1/approve-review", "edit"),
     recordRow("family-geocode-api", "POST", "/api/family/1/geocode", "edit"),
+    recordRow("geocoder-address-api", "POST", "/api/geocoder/address", "edit", { address: "1 Main St" }),
     recordRow("family-delete-api", "DELETE", "/api/family/1", "delete"),
     recordRow("persons-duplicate-emails-api", "GET", "/api/persons/duplicate/emails", "edit", null),
     recordRow("persons-self-register-approve-api", "POST", "/api/persons/self-register/approve", "edit"),
