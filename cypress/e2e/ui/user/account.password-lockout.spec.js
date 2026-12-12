@@ -2,13 +2,7 @@
 
 import { createPersonInEditor } from "../../../support/person-editor";
 
-/**
- * A wrong current password on either password form counts as a failed sign-in,
- * so repeated guesses lock the account (#12766).
- *
- * The spec makes its own person and user, so no seeded account is locked.
- */
-describe("Wrong current passwords on the password forms lock the account (#12766)", () => {
+describe("Password change lockout", () => {
     const PASSWORD = "Harbor!Lantern-12766";
     const NEW_PASSWORD = "Quiver#Meadow-74x";
     const tag = `Lockout${Date.now()}`;
@@ -16,12 +10,13 @@ describe("Wrong current passwords on the password forms lock the account (#12766
     let personId;
     let loginName;
     let maxFailedLogins;
+    let lockoutMinutes;
 
-    const signIn = () => {
+    const signIn = (username = loginName, password = PASSWORD) => {
         cy.clearCookies();
         cy.visit("/session/begin");
-        cy.get("input[name=User]").type(loginName);
-        cy.get("input[name=Password]").type(`${PASSWORD}{enter}`);
+        cy.get("input[name=User]").type(username);
+        cy.get("input[name=Password]").type(`${password}{enter}`, { log: false });
     };
 
     const submitPasswordForm = (url, currentPassword) => {
@@ -30,6 +25,7 @@ describe("Wrong current passwords on the password forms lock the account (#12766
         cy.get("#NewPassword1").type(NEW_PASSWORD);
         cy.get("#NewPassword2").type(NEW_PASSWORD);
         cy.get("#passwordChangeForm").submit();
+        cy.wait("@passwordChange").its("response.statusCode").should("eq", 200);
     };
 
     const expectLockedAfterGuesses = (url) => {
@@ -41,7 +37,7 @@ describe("Wrong current passwords on the password forms lock the account (#12766
         });
 
         submitPasswordForm(url, PASSWORD);
-        cy.contains("This account is locked because of too many failed login attempts.");
+        cy.contains("#passwordChangeForm", `Minutes until it unlocks by itself: ${lockoutMinutes}`).should("be.visible");
 
         signIn();
         cy.url().should("contain", "/session/begin");
@@ -54,6 +50,9 @@ describe("Wrong current passwords on the password forms lock the account (#12766
         cy.getSystemConfig("iMaxFailedLogins").then((value) => {
             maxFailedLogins = Number(value);
             expect(maxFailedLogins, "lockout is on").to.be.greaterThan(0);
+        });
+        cy.getSystemConfig("iLoginLockoutMinutes").then((value) => {
+            lockoutMinutes = Math.max(1, Number(value));
         });
         createPersonInEditor({ FirstName: "Pat", LastName: tag, Gender: 1, Classification: 1 }).then((id) => {
             personId = id;
@@ -77,6 +76,10 @@ describe("Wrong current passwords on the password forms lock the account (#12766
         cy.contains("Password Change Successful");
     });
 
+    beforeEach(() => {
+        cy.intercept("POST", /\/(account|portal\/profile)\/password$/).as("passwordChange");
+    });
+
     afterEach(() => {
         unlock();
     });
@@ -93,6 +96,24 @@ describe("Wrong current passwords on the password forms lock the account (#12766
 
     it("locks the account after repeated wrong current passwords on the portal form", () => {
         expectLockedAfterGuesses("/portal/profile/password");
+    });
+
+    describe("Required password change", () => {
+        after(() => {
+            cy.makePrivateAdminAPICall("POST", "/admin/api/user/8/login/reset", null, 200);
+        });
+
+        it("allows another sign-in after current-password typos reach the account lockout threshold", () => {
+            signIn("mustchange.user", "changeme");
+            cy.location("pathname").should("match", /\/account\/password$/);
+            Cypress._.times(maxFailedLogins, () => {
+                submitPasswordForm("/account/password", "not-the-current-password");
+                cy.contains("#passwordChangeForm", "Incorrect password supplied for current user").should("be.visible");
+            });
+
+            signIn("mustchange.user", "changeme");
+            cy.location("pathname").should("match", /\/account\/password$/);
+        });
     });
 
     // Last: it changes the password.
