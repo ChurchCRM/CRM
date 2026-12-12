@@ -221,7 +221,7 @@ Names follow the schema convention (`portal_grant_pgr`, `pgr_` column prefix).
 | `role_rol` | `rol_ID`, `rol_Key` (unique), `rol_Name`, `rol_Kind` (`builtin`, `template`, `church`), `rol_Version`, `rol_CopiedFrom` | Built-in rows seeded idempotently by key |
 | `role_grant_rgr` | `rgr_ID`, `rgr_rol_ID` FK, `rgr_Permission`, `rgr_Scope` | Unique (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) |
 | `user_role_uro` | `uro_usr_ID` FK, `uro_rol_ID` FK, `uro_AssignedBy_usr_ID`, `uro_ApprovedBy_usr_ID`, `uro_AssignedAt` | Primary key (`uro_usr_ID`, `uro_rol_ID`); cascades on user delete |
-| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | Role changes, Owner sensitive reads, ownership transfer |
+| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | Role changes, Owner sensitive reads, ownership transfer. Writers store a JSON object (`{"role":"places-manager"}`); a reader treats a `rau_Detail` that is not JSON as the plain value it holds |
 | `user_usr.usr_IsOwner` | boolean, at most one true | Enforced in the service and by the setup wizard |
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).

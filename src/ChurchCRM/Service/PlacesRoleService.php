@@ -86,7 +86,7 @@ final class PlacesRoleService
                 ->setActorUserId($actor->getId())
                 ->setSubjectUserId($target->getId())
                 ->setAction($grant ? 'role.assigned' : 'role.revoked')
-                ->setDetail(BuiltinRoles::PLACES_MANAGER)
+                ->setDetail(json_encode(["role" => BuiltinRoles::PLACES_MANAGER], JSON_THROW_ON_ERROR))
                 ->setTime($now)
                 ->save($con);
             $con->commit();
