@@ -646,6 +646,10 @@ window.moment = moment;
           showFieldErrors(xhr.responseJSON.errors);
           return;
         }
+        if (xhr.responseJSON?.reason === "setup_token_invalid") {
+          showSetupProblem(xhr.responseJSON.message, false);
+          return;
+        }
         showSetupProblem(
           i18next.t(
             "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log.",

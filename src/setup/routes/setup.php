@@ -4,6 +4,7 @@ use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -39,6 +40,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
                     ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
+            $view['setupToken'] = CSRFUtils::generateToken();
         }
 
         $response = $response->withAddedHeader('Vary', 'Accept-Language');
@@ -94,6 +96,14 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         $setupData = (array) $request->getParsedBody();
+        if (!CSRFUtils::verifyRequest($setupData)) {
+            return SlimUtils::renderJSON($response, [
+                'valid'   => false,
+                'correct' => false,
+                'reason'  => 'setup_token_invalid',
+                'message' => gettext('Security token missing. Please refresh the page.'),
+            ], 403);
+        }
         $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
         $localeIsSupported = is_supported_setup_locale($locale);
         activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
