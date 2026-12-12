@@ -1,9 +1,41 @@
 {
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  ],
   "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
     "webpack/setup.js:516"
   ],
+  "Deductible amount": [
+    "src/templates/reports/tax-report.html.twig:127"
+  ],
+  "Good-faith estimate of value": [
+    "src/templates/reports/tax-report.html.twig:126"
+  ],
+  "Goods or services provided": [
+    "src/templates/reports/tax-report.html.twig:124"
+  ],
+  "Goods or services provided in exchange for gifts": [
+    "src/templates/reports/tax-report.html.twig:118"
+  ],
+  "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:376"
+  ],
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:394"
+  ],
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": [
+    "src/setup/templates/setup-steps.php:153"
+  ],
+  "Scouts": [
+    "src/admin/demo/events.csv:9",
+    "src/admin/demo/events.csv:10",
+    "src/admin/demo/events.csv:12"
+  ],
   "Server Language Support": [
-    "src/setup/templates/setup-steps.php:89"
+    "src/setup/templates/setup-steps.php:90"
+  ],
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": [
+    "webpack/demo-import.js:200"
   ],
   "The server does not support this language. Ask your web host to install it, or choose another language.": [
     "webpack/setup.js:540"

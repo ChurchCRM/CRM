@@ -113,6 +113,35 @@
       </table>
     {% endif %}
 
+    {% if family.quid_pro_quo|default([]) and not summary %}
+      <div class="quid-pro-quo" style="page-break-inside: avoid;">
+        <p><strong>{{ gettext('Goods or services provided in exchange for gifts') }}</strong></p>
+        <p>{{ family.quid_pro_quo_note }}</p>
+        <table class="gifts">
+          <thead>
+            <tr>
+              <th>{{ gettext('Date') }}</th>
+              <th>{{ gettext('Goods or services provided') }}</th>
+              <th class="right">{{ gettext('Amount') }}</th>
+              <th class="right">{{ gettext('Good-faith estimate of value') }}</th>
+              <th class="right">{{ gettext('Deductible amount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for gift in family.quid_pro_quo %}
+              <tr>
+                <td>{{ gift.date }}</td>
+                <td>{{ gift.description }}</td>
+                <td class="right">{{ gift.amount }}</td>
+                <td class="right">{{ gift.goods_services }}</td>
+                <td class="right">{{ gift.deductible }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
     {% set disclosure_text = family.disclosure is defined ? family.disclosure : disclosure %}
     {% if disclosure_text and not summary %}<p class="disclosure">{{ disclosure_text }}</p>{% endif %}
 

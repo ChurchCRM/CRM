@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:00+0000\n"
+"POT-Creation-Date: 2026-12-12 13:45-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5326,6 +5326,9 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
+msgid "Deductible amount"
+msgstr ""
+
 msgid "Default"
 msgstr ""
 
@@ -8877,7 +8880,19 @@ msgstr ""
 msgid "Good"
 msgstr ""
 
+msgid "Good-faith estimate of value"
+msgstr ""
+
 msgid "Goods and services"
+msgstr ""
+
+msgid "Goods or services provided"
+msgstr ""
+
+msgid "Goods or services provided in exchange for gifts"
+msgstr ""
+
+msgid "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate."
 msgstr ""
 
 #. plugin:google-analytics:summary
@@ -12614,6 +12629,9 @@ msgstr ""
 msgid "No goods or services were provided in exchange for these contributions, other than intangible religious benefits."
 msgstr ""
 
+msgid "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits."
+msgstr ""
+
 msgid "No group assignments yet."
 msgstr ""
 
@@ -16004,6 +16022,7 @@ msgstr ""
 msgid "Requirement not found"
 msgstr ""
 
+#, php-format
 msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
@@ -16679,6 +16698,10 @@ msgid "Scope grant not found"
 msgstr ""
 
 msgid "Scotland"
+msgstr ""
+
+#. Context: list_lst
+msgid "Scouts"
 msgstr ""
 
 msgid "Search"
@@ -18525,6 +18548,7 @@ msgstr ""
 msgid "Ten most recent sign-ins"
 msgstr ""
 
+#. Context: family_property
 msgid "Test"
 msgstr ""
 
@@ -18991,6 +19015,9 @@ msgid "The default volunteers are saved on the schedule and go on the occurrence
 msgstr ""
 
 msgid "The default volunteers must be a list"
+msgstr ""
+
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
 msgstr ""
 
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
