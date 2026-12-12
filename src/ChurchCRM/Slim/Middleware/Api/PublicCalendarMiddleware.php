@@ -23,6 +23,13 @@ use Slim\Views\PhpRenderer;
 
 class PublicCalendarMiddleware implements MiddlewareInterface
 {
+    // Applied only when the caller omits the matching query param, so a
+    // parameter-free request against a long-lived calendar stays bounded
+    // instead of loading its entire event history.
+    private const DEFAULT_WINDOW_DAYS_BEFORE = 90;
+    private const DEFAULT_WINDOW_DAYS_AFTER = 365;
+    private const DEFAULT_MAX_EVENTS = 500;
+
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $response = new Response();
@@ -155,6 +162,10 @@ class PublicCalendarMiddleware implements MiddlewareInterface
                 return null;
             }
             $start_date->setTime(0, 0, 0);
+        } else {
+            $start_date = new DateTime('now', $churchTz);
+            $start_date->setTime(0, 0, 0);
+            $start_date->modify('-' . self::DEFAULT_WINDOW_DAYS_BEFORE . ' days');
         }
 
         $end_date = null;
@@ -165,6 +176,9 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             if ($end_date === false || $end_date === null) {
                 return null;
             }
+        } else {
+            $end_date = new DateTime('now', $churchTz);
+            $end_date->modify('+' . self::DEFAULT_WINDOW_DAYS_AFTER . ' days');
         }
 
         $events = EventQuery::create()
@@ -174,30 +188,28 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             ->endUse()
             ->orderBy(EventTableMap::COL_EVENT_START);
 
-        if ($start_date !== null) {
-            // Keep events that overlap the view: event ends after view starts, or has no end (all-day/open).
-            //
-            // This MUST be built with condition()/combine() rather than a raw
-            // where('... IS NULL OR ... >= ?'). Propel ANDs every criterion onto the WHERE
-            // clause verbatim, without wrapping it in parentheses, so a raw top-level OR
-            // escapes the calendar filter above (`cal AND end IS NULL OR end >= ?` — OR binds
-            // looser than AND) and the query returns every calendar's events. Combined
-            // criteria, by contrast, are parenthesised when the statement is built.
-            $events->condition('noEnd', EventTableMap::COL_EVENT_END . ' IS NULL');
-            $events->condition('endsAfterViewStart', EventTableMap::COL_EVENT_END . ' >= ?', $start_date->format('Y-m-d H:i:s'));
-            $events->combine(['noEnd', 'endsAfterViewStart'], 'or', 'overlapsView');
-            $events->where(['overlapsView']);
-        }
+        // Keep events that overlap the view: event ends after view starts, or has no end (all-day/open).
+        // $start_date and $end_date are never null here — either the caller's own start/end, or the
+        // default window applied above when the caller passed none.
+        //
+        // This MUST be built with condition()/combine() rather than a raw
+        // where('... IS NULL OR ... >= ?'). Propel ANDs every criterion onto the WHERE
+        // clause verbatim, without wrapping it in parentheses, so a raw top-level OR
+        // escapes the calendar filter above (`cal AND end IS NULL OR end >= ?` — OR binds
+        // looser than AND) and the query returns every calendar's events. Combined
+        // criteria, by contrast, are parenthesised when the statement is built.
+        $events->condition('noEnd', EventTableMap::COL_EVENT_END . ' IS NULL');
+        $events->condition('endsAfterViewStart', EventTableMap::COL_EVENT_END . ' >= ?', $start_date->format('Y-m-d H:i:s'));
+        $events->combine(['noEnd', 'endsAfterViewStart'], 'or', 'overlapsView');
+        $events->where(['overlapsView']);
 
-        if ($end_date !== null) {
-            // Keep events that start before the view ends
-            $events->filterByStart($end_date, Criteria::LESS_THAN);
-        }
+        // Keep events that start before the view ends
+        $events->filterByStart($end_date, Criteria::LESS_THAN);
 
-        if (\array_key_exists('max', $params)) {
-            $max_events = InputUtils::filterInt($params['max']);
-            $events->limit($max_events);
-        }
+        $max_events = \array_key_exists('max', $params)
+            ? InputUtils::filterInt($params['max'])
+            : self::DEFAULT_MAX_EVENTS;
+        $events->limit($max_events);
 
         return $events->find();
     }
