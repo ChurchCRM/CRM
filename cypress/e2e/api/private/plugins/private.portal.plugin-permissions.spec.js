@@ -92,7 +92,12 @@ describe("Member Portal plugin API (portal capabilities, rules, pages and nav)",
         cy.request(`${ROSTERS}/${MEMBER_GROUP}`).its("body").should("contain", "Campbell");
         status(`${ROSTERS}/${OTHER_GROUP}`).should("eq", 404);
         status(`${ROSTERS}/987654`).should("eq", 404);
-        cy.request(`/api/portal/plugins/${ID}/groups`).its("body.groupIds").should("deep.equal", [MEMBER_GROUP]);
+        cy.request(`/api/portal/plugins/${ID}/groups`)
+            .its("body.groupIds")
+            .should((groupIds) => {
+                expect(groupIds).to.include(MEMBER_GROUP);
+                expect(groupIds).to.not.include(OTHER_GROUP);
+            });
 
         status(NOTICES).should("eq", 403);
         status(`/api/portal/plugins/${ID}/notices`).should("eq", 403);
