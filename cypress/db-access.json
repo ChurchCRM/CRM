@@ -9,6 +9,10 @@
             "kind": "fixture",
             "reason": "Read-only row counts for the test-database drift guard (#9769)."
         },
+        "cypress/e2e/upgrade/01-setup-and-restore.spec.js": {
+            "kind": "schema",
+            "reason": "Reads the database migration history from version_ver. The API version header reports the application version."
+        },
         "cypress/e2e/api/private/admin/private.admin.family-email-move.spec.js": {
             "kind": "schema",
             "reason": "Migration spec for the 7.8.3 family email move and the 7.9.0 drop of fam_Email: the app no longer writes a family email, so the fixtures, the upgrade blocks and the marker table are reached in SQL."
