@@ -205,7 +205,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', 'Release check');
             cy.get('@setupPost.all').should('have.length', 0);
-            cy.get('.setup-check-confirmation [data-bb-handler="confirm"]').click();
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
             cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['Release check']);
         });
 
@@ -439,7 +439,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#submit-setup').click();
             cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', failedCheck);
             cy.get('@setupPost.all').should('have.length', 0);
-            cy.get('.setup-check-confirmation [data-bb-handler="confirm"]').click();
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
             
             cy.wait('@setupPost').should(({ request, response }) => {
                 expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal([failedCheck]);
