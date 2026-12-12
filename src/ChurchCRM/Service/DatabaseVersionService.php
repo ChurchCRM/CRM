@@ -91,11 +91,13 @@ class DatabaseVersionService
         }
 
         return sprintf(
-            gettext('Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.'),
+            gettext('Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first (MySQL %5$s+ or MariaDB %6$s+ is recommended). ChurchCRM left the database unchanged.'),
             $result['engine'],
             $result['version'],
             self::REQUIRED_MYSQL,
-            self::REQUIRED_MARIADB
+            self::REQUIRED_MARIADB,
+            self::MIN_MYSQL,
+            self::MIN_MARIADB
         );
     }
 }

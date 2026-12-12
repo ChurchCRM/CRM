@@ -219,7 +219,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('stops install when the database is older than the minimum', () => {
-            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged.';
+            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first (MySQL 8.4+ or MariaDB 10.11+ is recommended). ChurchCRM left the database unchanged.';
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: false,
@@ -227,12 +227,13 @@ describe('01 - Setup Wizard', () => {
                 message,
             }).as('setupPost');
             openConfigureStep();
+            cy.contains('Requires MySQL 8.0 or newer, or MariaDB 10.6 or newer. MySQL 8.4+ or MariaDB 10.11+ is recommended.').should('be.visible');
             fillDatabase();
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost');
             cy.get('#db-connection-result').should('be.visible').and('have.text', message);
-            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#db-connection-help a').should('be.visible').and('have.attr', 'href').and('include', 'database-setup-troubleshooting');
             cy.get('#setup-form .is-invalid').should('not.exist');
             cy.get('#setupModal').should('not.be.visible');
             cy.get('#setup-success').should('not.be.visible');
