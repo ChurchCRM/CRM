@@ -207,7 +207,7 @@ describe("Member follows their giving history in the Member Portal", () => {
         cy.visit("/portal/giving");
         historyRows().filter(':contains("31.00")').find('[data-cy="statement-elsewhere"]').should("have.text", "On the statement for the Campbell household");
         historyRows().filter(':contains("32.00")').find('[data-cy="statement-elsewhere"]').should("not.exist");
-        cy.get('[data-cy="statements-elsewhere-note"]').should("be.visible");
+        cy.get('[data-cy="statements-elsewhere-note"]').should("be.visible").and("contain.text", "receipt of your own giving").and("not.contain.text", "a copy of that statement.");
         cy.get('[data-cy="household-statement"]')
             .should("have.attr", "href")
             .then((href) => cy.request({ url: absoluteUrl(stripBasePath(href)), encoding: "binary" }))
