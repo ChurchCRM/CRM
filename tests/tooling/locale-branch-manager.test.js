@@ -14,7 +14,7 @@ function fixture(t) {
     const cwd = path.join(dir, 'repo');
     fs.mkdirSync(cwd);
     fs.cpSync(path.join(root, 'locale/scripts'), path.join(cwd, 'locale/scripts'), { recursive: true });
-    fs.symlinkSync(path.join(root, 'node_modules'), path.join(cwd, 'node_modules'), 'dir');
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(cwd, 'node_modules'), 'junction');
     const write = (name, text) => {
         const file = path.join(cwd, name);
         fs.mkdirSync(path.dirname(file), { recursive: true });
