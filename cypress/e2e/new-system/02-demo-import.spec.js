@@ -110,6 +110,10 @@ describe('02 - Demo Data Import', () => {
                 importedPeople = response.body.imported.people;
             });
             cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
+            cy.visit('/admin/setup');
+            cy.get('#keepExploring').should('be.visible');
+            cy.get('#retryDemoGiving').should('not.exist');
+            cy.visit('/people/dashboard');
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
         });
@@ -831,8 +835,9 @@ describe('02 - Demo Data Import', () => {
                 url: '/admin/api/demo/load',
                 body: { force: true },
                 timeout: 300000,
-            }).its('body').should(({ success, imported }) => {
+            }).its('body').should(({ success, givingFailed, imported }) => {
                 expect(success).to.eq(true);
+                expect(givingFailed).to.eq(false);
                 expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
                 expect(imported.assignments, 'new volunteer assignments').to.eq(0);
                 expect(imported.families).to.eq(0);

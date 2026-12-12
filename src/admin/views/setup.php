@@ -15,7 +15,15 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <?php if ($demoLoaded): ?>
                         <h3 class="card-title"><?= gettext("You're exploring demo data") ?></h3>
                         <p class="text-secondary"><?= gettext('Everything here is sample data. When you are ready to use ChurchCRM for your church, start fresh: it erases the demo data and every setting so you can begin with your own.') ?></p>
+                        <?php if ($givingIncomplete): ?>
+                            <div class="alert alert-danger" role="alert" id="demoGivingFailed">
+                                <?= gettext('Import failed. Please try again.') ?>
+                            </div>
+                        <?php endif; ?>
                         <div class="btn-list mt-auto">
+                            <?php if ($givingIncomplete): ?>
+                                <button type="button" class="btn btn-danger" id="retryDemoGiving"><?= gettext('Retry') ?></button>
+                            <?php endif; ?>
                             <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
                             <?php if ($windowOpen): ?>
                                 <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
@@ -83,7 +91,7 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/demo-import.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-setup.min.js') ?>"></script>
 
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

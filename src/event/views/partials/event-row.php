@@ -58,7 +58,7 @@ $_eventRowId = (int) $event['id'];
     <?php endif; ?>
   </td>
   <td>
-    <span class="small"><?= DateTimeUtils::formatDate($event['start'], 1) ?></span>
+    <span class="small"><?= $event['start'] === null ? gettext('Not set') : DateTimeUtils::formatDate($event['start'], 1) ?></span>
   </td>
   <td class="text-center">
     <?php if ($event['inactive']): ?>

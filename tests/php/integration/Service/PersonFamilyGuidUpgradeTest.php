@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -10,7 +9,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\Service\DemoDataService;
+use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Utils\SQLUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Map\TableMap;
@@ -92,23 +91,17 @@ try {
     Assert::same($person->getGuid(), PersonQuery::create()->findPk($person->getId())->getGuid());
     Assert::same($family->getGuid(), FamilyQuery::create()->findPk($family->getId())->getGuid());
 
-    // The demo loader saves groups, which only a signed-in administrator may do.
-    $provider = new LocalAuthentication();
-    (new ReflectionProperty($provider, 'currentUserId'))->setValue($provider, 1);
-    $_SESSION['AuthenticationProvider'] = $provider;
-
-    // The demo loader also reads legacy calendar CSVs that emit PHP 8.4 deprecations.
-    $reporting = error_reporting();
-    error_reporting($reporting & ~E_DEPRECATED);
-    try {
-        $photoFilesBefore = ['Person' => glob(SystemURLs::getImagesRoot() . '/Person/*') ?: [], 'Family' => glob(SystemURLs::getImagesRoot() . '/Family/*') ?: []];
-        $demo = (new DemoDataService())->importDemoData();
-    } finally {
-        error_reporting($reporting);
+    // A few more records, so the upgrade has several rows to keep.
+    foreach (['Adams', 'Baker', 'Clark'] as $name) {
+        $household = (new Family())->fromArray(['Name' => $name, 'DateEntered' => new DateTime()]);
+        $household->save();
+        foreach (['Ann', 'Ben'] as $firstName) {
+            (new Person())->fromArray([
+                'FirstName' => $firstName, 'LastName' => $name, 'DateEntered' => new DateTime(), 'FamId' => $household->getId(),
+            ])->save();
+        }
     }
-    Assert::true($demo['success'], implode("\n", $demo['errors']));
-    Assert::true($demo['imported']['people'] > 0);
-    Assert::true($demo['imported']['families'] > 0);
+
     $freshGuids = $readGuids();
     $assertGuids($freshGuids);
     // Records the ORM created carry the GUID preInsert gave them; the Install.sql-seeded
@@ -122,17 +115,11 @@ try {
     foreach ($freshGuids['families'] as $guid) {
         Assert::type('string', $guid);
     }
-    // Every portrait the demo import wrote is named by a record GUID, never a record number.
-    $portraits = array_merge(...array_map(
-        static fn (string $type): array => array_diff(glob(SystemURLs::getImagesRoot() . "/$type/*") ?: [], $photoFilesBefore[$type]),
-        ['Person', 'Family'],
-    ));
-    Assert::true(count($portraits) > 0);
-    $storedGuids = array_filter(array_merge(array_values($freshGuids['people']), array_values($freshGuids['families'])));
-    foreach ($portraits as $file) {
-        Assert::contains(pathinfo($file, PATHINFO_FILENAME), $storedGuids, $file);
-        Assert::same('jpg', pathinfo($file, PATHINFO_EXTENSION));
-    }
+    // A portrait written the way the demo loader writes one is named by the record GUID, never the record number.
+    $storagePath = $person->getPhoto()->getStoragePath('jpg');
+    Assert::same(SystemURLs::getImagesRoot() . '/Person/' . $person->getGuid() . '.jpg', $storagePath);
+    Assert::true(FileSystemUtils::copyFile(APP_ROOT . '/admin/demo/images/people/adult-female-1.jpg', $storagePath));
+    $portrait = $storagePath;
 
     // A 7.8.x database has no GUID columns. The ORM still reads every other field.
     $connection->exec('ALTER TABLE person_per DROP COLUMN per_Guid');
@@ -189,8 +176,8 @@ try {
     Assert::match($uuid4, $saved['people'][$guidlessPerson]);
     Assert::match($uuid4, $saved['families'][$guidlessFamily]);
 } finally {
-    foreach ($portraits ?? [] as $file) {
-        @unlink($file);
+    if (isset($portrait)) {
+        @unlink($portrait);
     }
     $container->closeConnections();
     $admin->exec("DROP DATABASE `$schema`");

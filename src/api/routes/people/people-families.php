@@ -108,7 +108,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
     /**
      * @OA\Get(
      *     path="/families/search/{query}",
-     *     summary="Search families by name, or by envelope number for finance users (max 15 results)",
+     *     summary="Search families by name or exact family ID, or by envelope number for finance users (max 15 results)",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="query", in="path", required=true, @OA\Schema(type="string")),
@@ -121,7 +121,11 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $query = $args['query'];
         $results = [];
         $q = FamilyQuery::create()->filterByName("%$query%", Criteria::LIKE);
-        $byEnvelope = ctype_digit($query)
+        $isNumeric = ctype_digit($query);
+        if ($isNumeric) {
+            $q->_or()->filterById((int) $query);
+        }
+        $byEnvelope = $isNumeric
             && SystemConfig::getBooleanValue('bUseDonationEnvelopes')
             && AuthenticationManager::getCurrentUser()->isFinanceEnabled();
         if ($byEnvelope) {

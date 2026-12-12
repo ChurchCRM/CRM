@@ -36,6 +36,7 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
         <div class="card setup-card">
             <div class="card-body">
                 <div class="mb-0">
@@ -81,6 +82,15 @@ require_once __DIR__ . '/header.php';
                             </button>
                             <div id="filesystem-collapse" class="collapse check-details">
                                 <table class="table table-sm table-vcenter mb-0" id="filesystem-checks"></table>
+                            </div>
+                        </div>
+                        <div class="check-row">
+                            <button type="button" class="check-header" data-bs-toggle="collapse" data-bs-target="#locale-collapse" aria-expanded="false" aria-controls="locale-collapse">
+                                <span class="check-title"><?= gettext('Server Language Support') ?></span>
+                                <span class="check-status" id="locale-status"><i class="fa-solid fa-spinner fa-spin text-secondary"></i></span>
+                            </button>
+                            <div id="locale-collapse" class="collapse check-details">
+                                <table class="table table-sm table-vcenter mb-0" id="locale-checks"></table>
                             </div>
                         </div>
                         <div class="check-row">
@@ -188,7 +198,7 @@ require_once __DIR__ . '/header.php';
                 </p>
             </div>
             <div class="card-footer">
-                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>">
+                <button type="button" class="btn btn-primary btn-lg w-100" id="submit-setup" aria-describedby="status-banner db-connection-result" data-connecting-label="<?= InputUtils::escapeAttribute(gettext('Connecting to your database…')) ?>" disabled>
                     <?= gettext('Install ChurchCRM') ?>
                 </button>
             </div>

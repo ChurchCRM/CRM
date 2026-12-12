@@ -43,6 +43,7 @@ class CanadianDonationReceiptService
     public const TEMPLATE_VERSION = 'ca-receipt-2';
 
     private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
+    private const EVENT_DETAIL_LIMIT = 500;
 
     /** The PDF the review step previews: every selected family, marked as a draft, with no serial and no signature. */
     public static function draftPdf(array $input): string
@@ -1196,13 +1197,19 @@ class CanadianDonationReceiptService
         if (isset($data['reason'])) {
             $data['reason'] = mb_substr((string) $data['reason'], 0, 300);
         }
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $detail = json_encode($data, $flags);
+        while (mb_strlen($detail) > self::EVENT_DETAIL_LIMIT && ($data['reason'] ?? '') !== '') {
+            $data['reason'] = mb_substr($data['reason'], 0, -1);
+            $detail = json_encode($data, $flags);
+        }
         (new CanadianDonationReceiptEvent())
             ->setReceiptId($receipt?->getId())
             ->setYear($receipt?->getYear() ?? $year)
             ->setDate(new \DateTimeImmutable())
             ->setActorPerId(FinanceAuditService::currentActorId())
             ->setAction($action)
-            ->setDetail(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->setDetail($detail)
             ->save($con);
     }
 
