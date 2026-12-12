@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\VersionUtils;
 use Slim\Routing\RouteCollectorProxy;
@@ -59,6 +60,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
 
         $dbVersion = VersionUtils::getDBVersion();
         $softwareVersion = VersionUtils::getInstalledVersion();
+
+        if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
+            $counts = InstallSetupService::getChurchInfoMoveCounts();
+            unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending']);
+            return $renderer->render($response, 'churchinfo-move-complete.php', ['counts' => $counts]);
+        }
 
         if (empty($errorMessage) && !empty($_SESSION['dbUpgradePending']) && version_compare($softwareVersion, $dbVersion, '>')) {
             $response = $response->withHeader('Cache-Control', 'no-store')

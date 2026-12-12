@@ -51,6 +51,12 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
+    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
+        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
+        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
+        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
+    });
+
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -459,7 +465,7 @@ describe('01 - Setup Wizard', () => {
     });
 
     describe('Church Info Setup', () => {
-        it('keeps the admin on the Setup Dashboard and its three paths until the church has a name', () => {
+        it('keeps the admin on the Setup Dashboard until the church has a name', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
@@ -468,6 +474,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sidebar').should('not.exist');
             cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');
             cy.location('pathname').should('match', /\/admin\/setup$/);

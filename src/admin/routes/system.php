@@ -178,19 +178,27 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
         $params = $request->getQueryParams();
         $isOnboarding = ($params['context'] ?? '') === 'onboarding';
-        
+        $isChurchInfoMove = ($params['context'] ?? '') === 'churchinfo';
+        if ($isChurchInfoMove && !InstallSetupService::canMoveFromChurchInfo()) {
+            return $response->withHeader('Location', SystemURLs::getRootPath() . '/admin/setup')->withStatus(302);
+        }
+
+        $title = $isChurchInfoMove ? gettext('Move from ChurchInfo') : gettext('Restore Database');
         $pageArgs = [
             'sRootPath'    => SystemURLs::getRootPath(),
-            'sPageTitle'   => gettext('Restore Database'),
-            'sPageSubtitle' => gettext('Restore your church database from a backup file'),
+            'sPageTitle'   => $title,
+            'sPageSubtitle' => $isChurchInfoMove
+                ? gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.')
+                : gettext('Restore your church database from a backup file'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Restore Database')],
+                $isChurchInfoMove ? [gettext('Set Up Your Data'), '/admin/setup'] : [gettext('Admin'), '/admin/'],
+                [$title],
             ]),
-            'sPageHeaderButtons' => PageHeader::buttons([
+            'sPageHeaderButtons' => $isChurchInfoMove ? '' : PageHeader::buttons([
                 ['label' => gettext('Create Backup'), 'url' => '/admin/system/backup', 'icon' => 'fa-download'],
             ]),
             'isOnboarding' => $isOnboarding,
+            'isChurchInfoMove' => $isChurchInfoMove,
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);

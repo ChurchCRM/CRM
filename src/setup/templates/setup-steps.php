@@ -35,6 +35,14 @@ require_once __DIR__ . '/header.php';
         <p class="setup-lead"><?= gettext('You need the database details from your web host, or from whoever set up your server.') ?></p>
     </div>
 
+    <details class="card setup-card mb-3" id="setupChurchInfoMove">
+        <summary class="card-body py-3 fw-semibold"><?= gettext('Coming from ChurchInfo?') ?></summary>
+        <div class="card-body pt-0">
+            <p><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
+            <p class="mb-0"><?= gettext('Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.') ?></p>
+        </div>
+    </details>
+
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate>
         <div class="card setup-card">
             <div class="card-body">
