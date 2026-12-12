@@ -49,6 +49,10 @@ class AuthMiddleware implements MiddlewareInterface
                         'path' => $request->getUri()->getPath(),
                         'method' => $request->getMethod()
                     ]);
+                    // A valid key whose user must finish a forced step carries that step's message.
+                    if (isset($authenticationResult->message)) {
+                        return SlimUtils::renderErrorJSON(new Response(), $authenticationResult->message, [], 403);
+                    }
                     $response = new Response();
                     $errorBody = json_encode(SlimUtils::buildErrorPayload(gettext('Invalid API key'), 401));
                     $response->getBody()->write($errorBody);
