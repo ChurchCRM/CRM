@@ -4084,6 +4084,9 @@ msgstr ""
 msgid "ChurchCRM could not check the server software"
 msgstr ""
 
+msgid "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log."
+msgstr ""
+
 msgid "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord."
 msgstr ""
 
@@ -17216,6 +17219,9 @@ msgstr ""
 msgid "Server Error"
 msgstr ""
 
+msgid "Server Language Support"
+msgstr ""
+
 msgid "Server URL is required."
 msgstr ""
 
@@ -19557,6 +19563,9 @@ msgstr ""
 msgid "The server address from your web host."
 msgstr ""
 
+msgid "The server does not support this language. Ask your web host to install it, or choose another language."
+msgstr ""
+
 msgid "The setup locale is set during installation."
 msgstr ""
 
@@ -19889,6 +19898,9 @@ msgid "These records match an existing or earlier record by type, family, date, 
 msgstr ""
 
 msgid "These scheduled positions still need someone."
+msgstr ""
+
+msgid "These server checks failed. Do you want to install ChurchCRM anyway?"
 msgstr ""
 
 #, php-format

@@ -1,11 +1,13 @@
 require("./setup.css");
 
+const { confirmAction } = require("./common/confirm-action");
 const $ = require("jquery");
 window.$ = $;
 window.jQuery = $;
 
 const bootstrap = require("bootstrap");
 window.bootstrap = bootstrap;
+window.bootbox = require("bootbox");
 
 // Helper: get or create a Bootstrap 5 Modal instance
 function getModal(id) {
@@ -69,6 +71,11 @@ window.moment = moment;
       status: "#filesystem-status",
       collapse: "#filesystem-collapse",
     },
+    locale: {
+      table: "#locale-checks",
+      status: "#locale-status",
+      collapse: "#locale-collapse",
+    },
     integrity: {
       table: "#integrity-checks",
       status: "#integrity-status",
@@ -115,7 +122,7 @@ window.moment = moment;
     }
     const checks = Object.entries(state.prerequisites);
     const failed = checks.filter(([, { status }]) => status !== true && status !== "warning");
-    const blocking = failed.some(([key]) => key.startsWith("php-") || key.startsWith("filesystem-"));
+    const hostFailure = failed.some(([key]) => /^(php|filesystem|locale)-/.test(key));
     if (failed.length === 0) {
       const hasWarnings = checks.some(([, { status }]) => status === "warning");
       updateStatusBanner(
@@ -123,7 +130,7 @@ window.moment = moment;
         i18next.t("Ready"),
         hasWarnings ? i18next.t("Warnings") : "",
       );
-    } else if (blocking) {
+    } else if (hostFailure) {
       updateStatusBanner(
         "error",
         i18next.t("Your web host needs to fix something"),
@@ -383,7 +390,7 @@ window.moment = moment;
       .append($("<td>", statusConfig.pending));
     $(`#${rowId}`).remove();
     $(config.table).append(pendingRow);
-    const check = { name: "Release check", status: "pending" };
+    const check = { name: i18next.t("Release check"), status: "pending" };
     state.prerequisites[rowId] = check;
     updateGroupStatus(groupKey);
 
@@ -415,11 +422,6 @@ window.moment = moment;
 
         // Render orphaned files in separate section
         renderOrphanedFiles(data);
-
-        // Mark checks as complete
-        state.checksComplete = true;
-        updatePrerequisitesUI();
-        updateGroupStatus(groupKey);
       })
       .fail(() => {
         const resultRow = $("<tr>", {
@@ -436,9 +438,10 @@ window.moment = moment;
         $(`#${rowId}`).replaceWith(resultRow);
         check.status = false;
         appendIntegrityDetails(config.table, rowId, null);
-
-        // Mark checks as complete even on failure
+      })
+      .always(() => {
         state.checksComplete = true;
+        updateInstallButton();
         updatePrerequisitesUI();
         updateGroupStatus(groupKey);
       });
@@ -502,11 +505,46 @@ window.moment = moment;
   }
 
   function checkLocales() {
+    const language = document.getElementById("LOCALE").selectedOptions[0];
+    const name = language.textContent.trim();
+    const reportUnavailable = () => {
+      renderPrerequisite(
+        {
+          Name: name,
+          Satisfied: false,
+          WarningMessage: i18next.t(
+            "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.",
+          ),
+        },
+        "locale",
+      );
+    };
+
     $.ajax({
       url: checkUrl("SystemLocaleCheck"),
       method: "GET",
       contentType: "application/json",
-    }).always(checkIntegrity);
+    })
+      .done((data) => {
+        if (data?.systemLocaleDetected !== true || !Array.isArray(data.supportedLocales)) {
+          reportUnavailable();
+          return;
+        }
+        renderPrerequisite(
+          {
+            Name: name,
+            Satisfied: data.supportedLocales.some(
+              (locale) => locale.locale === language.value && locale.systemAvailable === true,
+            ),
+            WarningMessage: i18next.t(
+              "The server does not support this language. Ask your web host to install it, or choose another language.",
+            ),
+          },
+          "locale",
+        );
+      })
+      .fail(reportUnavailable)
+      .always(checkIntegrity);
   }
 
   const SETUP_VALUE_FIELDS = [
@@ -524,9 +562,13 @@ window.moment = moment;
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
 
+  function updateInstallButton() {
+    installButton.disabled = !state.checksComplete || installInFlight;
+  }
+
   function setInstalling(installing) {
     installInFlight = installing;
-    installButton.disabled = installing;
+    updateInstallButton();
     document.getElementById("LOCALE").disabled = installing;
     installButton.textContent = installing ? installButton.dataset.connectingLabel : installLabel;
   }
@@ -549,7 +591,6 @@ window.moment = moment;
   function clearSetupProblem() {
     document.getElementById("db-connection-result").classList.add("d-none");
     document.getElementById("db-connection-help").classList.add("d-none");
-    document.getElementById("submit-setup").disabled = installInFlight;
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
       field.classList.remove("is-invalid");
     }
@@ -577,14 +618,11 @@ window.moment = moment;
     document.getElementById(Object.keys(errors)[0])?.focus();
   }
 
-  function submitSetupData() {
+  function submitSetupData(failedChecks) {
     const formData = {};
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
       formData[key] = value || "";
     }
-    const failedChecks = Object.values(state.prerequisites)
-      .filter(({ status }) => status === false)
-      .map(({ name }) => name);
     if (failedChecks.length > 0) {
       formData.FAILED_SYSTEM_CHECKS = failedChecks;
     }
@@ -628,7 +666,7 @@ window.moment = moment;
         }
 
         installInFlight = true;
-        document.getElementById("submit-setup").disabled = true;
+        updateInstallButton();
         if (response?.databaseWarning) {
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
@@ -687,11 +725,37 @@ window.moment = moment;
       document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
-    document.getElementById("submit-setup").addEventListener("click", (event) => {
-      event.preventDefault();
-      if (!installInFlight) {
-        submitSetupData();
+    installButton.addEventListener("click", () => {
+      const confirmation = ".setup-check-confirmation";
+      if (installButton.disabled || document.querySelector(confirmation)) {
+        return;
       }
+      const failedChecks = Object.values(state.prerequisites)
+        .filter(({ status }) => status !== true && status !== "warning")
+        .map(({ name }) => name);
+      if (failedChecks.length === 0) {
+        submitSetupData(failedChecks);
+        return;
+      }
+
+      const failedList = $("<ul>", { class: "mb-0" });
+      for (const name of failedChecks) {
+        failedList.append($("<li>", { text: name }));
+      }
+      const message = $("<div>")
+        .append($("<p>", { text: i18next.t("These server checks failed. Do you want to install ChurchCRM anyway?") }))
+        .append(failedList);
+      confirmAction(
+        i18next.t("Install ChurchCRM"),
+        message.html(),
+        () => $(confirmation).one("hidden.bs.modal", () => submitSetupData(failedChecks)),
+        {
+          tone: "warning",
+          className: confirmation.slice(1),
+          confirmLabel: i18next.t("Continue Anyway"),
+          cancelLabel: i18next.t("Cancel"),
+        },
+      );
     });
 
     if (renderedLocale === "en_US") {
