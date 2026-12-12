@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:00+0000\n"
+"POT-Creation-Date: 2026-12-12 21:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16004,6 +16004,7 @@ msgstr ""
 msgid "Requirement not found"
 msgstr ""
 
+#, php-format
 msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
@@ -18991,6 +18992,9 @@ msgid "The default volunteers are saved on the schedule and go on the occurrence
 msgstr ""
 
 msgid "The default volunteers must be a list"
+msgstr ""
+
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
 msgstr ""
 
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
