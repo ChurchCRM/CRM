@@ -52,6 +52,16 @@ class APITokenAuthentication implements IAuthenticationProvider
             $this->currentUser = null;
         }
 
+        $forcedStep = $this->currentUser === null ? null : LocalAuthentication::forcedStepPath($this->currentUser);
+        if ($forcedStep !== null) {
+            LoggerUtils::getAuthLogger()->warning('API Key authentication refused: account must finish a forced step', [
+                'username' => $this->currentUser->getUserName(),
+                'step' => $forcedStep,
+            ]);
+            $authenticationResult->message = LocalAuthentication::forcedStepMessage($forcedStep);
+            $this->currentUser = null;
+        }
+
         if (!empty($this->currentUser)) {
             LoggerUtils::getAuthLogger()->debug(sprintf(gettext('User authenticated via API Key: %s'), $this->currentUser->getName()));
             $authenticationResult->isAuthenticated = true;
