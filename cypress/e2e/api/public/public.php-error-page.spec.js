@@ -35,4 +35,13 @@ describe('API Public PHP Error Page', () => {
       expect(response.body).to.include('Ask your web host to switch this site to PHP');
     });
   });
+
+  it('should state the PHP version required by composer.json', () => {
+    cy.readFile('composer.json').then((composer) => {
+      const required = composer.config.platform.php;
+      cy.request({ method: 'GET', url: '/errors/php-error.php', failOnStatusCode: false }).then((response) => {
+        expect(response.body).to.include(`PHP ${required} or later`);
+      });
+    });
+  });
 });

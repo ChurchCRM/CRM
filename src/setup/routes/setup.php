@@ -18,14 +18,16 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
-        
+        $errorRoot = ($GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '') . '/errors';
+
         try {
             if (version_compare(phpversion(), VersionUtils::getRequiredPhpVersion(), '<')) {
-                $renderPage = 'setup-error.php';
+                return $response->withHeader('Location', $errorRoot . '/php-error.php')->withStatus(302);
             }
         } catch (\RuntimeException $e) {
-            // System cannot determine PHP requirements during setup - show error
-            $renderPage = 'setup-error.php';
+            return $response
+                ->withHeader('Location', $errorRoot . '/config-error.php?error=' . rawurlencode($e->getMessage()))
+                ->withStatus(302);
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)

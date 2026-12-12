@@ -1,20 +1,19 @@
 <?php
-// This is a hard blocking error - application cannot continue
-http_response_code(503);
-
 require_once __DIR__ . '/template.php';
-standaloneReportInstallFailure('php_unsupported');
 
 $errorRootPath = isset($errorRootPath) ? $errorRootPath : standaloneRootPath();
 
-// Get required PHP version from composer.json (at root)
-$requiredPhpVersion = '8.4';
-if (file_exists(__DIR__ . '/../../composer.json')) {
-    $composer = json_decode(@file_get_contents(__DIR__ . '/../../composer.json'), true);
-    if (is_array($composer) && !empty($composer['config']['platform']['php'])) {
-        $requiredPhpVersion = $composer['config']['platform']['php'];
-    }
+require_once __DIR__ . '/../ChurchCRM/Utils/VersionUtils.php';
+
+try {
+    $requiredPhpVersion = \ChurchCRM\Utils\VersionUtils::getRequiredPhpVersion();
+} catch (\RuntimeException $e) {
+    header('Location: ' . $errorRootPath . '/errors/config-error.php?error=' . rawurlencode($e->getMessage()));
+    exit;
 }
+
+http_response_code(503);
+standaloneReportInstallFailure('php_unsupported');
 $currentVersion = phpversion();
 
 // Build custom sections for this error
