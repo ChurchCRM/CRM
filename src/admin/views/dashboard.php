@@ -377,7 +377,7 @@ $statusRows = [
 
 <!-- Load admin dashboard JavaScript -->
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-dashboard.min.js') ?>"></script>
-<script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/demo-import.min.js') ?>"></script>
 
 
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>
