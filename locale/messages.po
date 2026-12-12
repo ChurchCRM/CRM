@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:00+0000\n"
+"POT-Creation-Date: 2026-12-12 13:11-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3080,6 +3080,9 @@ msgstr ""
 msgid "Calendar time zone:"
 msgstr ""
 
+msgid "Calendar year (January to December)"
+msgstr ""
+
 msgid "Calendars"
 msgstr ""
 
@@ -4028,6 +4031,9 @@ msgid "Church events of a type"
 msgstr ""
 
 msgid "Church events of a type are added on the church calendar. Check the schedule's event type, title and dates."
+msgstr ""
+
+msgid "Church fiscal year"
 msgstr ""
 
 msgid "Church information saved successfully"
@@ -5928,6 +5934,9 @@ msgid "Donor Families"
 msgstr ""
 
 msgid "Donor Name as Printed"
+msgstr ""
+
+msgid "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it."
 msgstr ""
 
 msgid "Download"
@@ -16004,6 +16013,7 @@ msgstr ""
 msgid "Requirement not found"
 msgstr ""
 
+#, php-format
 msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
@@ -16679,6 +16689,10 @@ msgid "Scope grant not found"
 msgstr ""
 
 msgid "Scotland"
+msgstr ""
+
+#. Context: list_lst
+msgid "Scouts"
 msgstr ""
 
 msgid "Search"
@@ -18074,6 +18088,15 @@ msgstr ""
 msgid "Statement Wording"
 msgstr ""
 
+msgid "Statement Year"
+msgstr ""
+
+msgid "Statement year"
+msgstr ""
+
+msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
+msgstr ""
+
 msgid "Statements go to"
 msgstr ""
 
@@ -18525,6 +18548,7 @@ msgstr ""
 msgid "Ten most recent sign-ins"
 msgstr ""
 
+#. Context: family_property
 msgid "Test"
 msgstr ""
 
@@ -18993,6 +19017,9 @@ msgstr ""
 msgid "The default volunteers must be a list"
 msgstr ""
 
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
+msgstr ""
+
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
 msgstr ""
 
@@ -19317,6 +19344,9 @@ msgid "The people sharing it are in different families, or not in a family"
 msgstr ""
 
 msgid "The people sharing this address have changed. Open Fix shared emails again."
+msgstr ""
+
+msgid "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year."
 msgstr ""
 
 msgid "The permission could not be given."
@@ -19996,6 +20026,9 @@ msgid "This address could not be changed. Open Fix shared emails again to see wh
 msgstr ""
 
 msgid "This address is no longer shared by people who may sign in."
+msgstr ""
+
+msgid "This applies to Year-End Giving, family statements, emailed statements and the Member Portal."
 msgstr ""
 
 #, php-format
@@ -22918,9 +22951,6 @@ msgid "Your church country is Canada, so Canadian official receipts are also ava
 msgstr ""
 
 msgid "Your church country is Canada, so Canadian official receipts are available on Giving Statements and ordinary statements are marked as not an official donation receipt."
-msgstr ""
-
-msgid "Your church fiscal year does not start on January 1. Tax authorities often want receipts for the calendar year: choose Review and Filter and set the dates to January 1 – December 31."
 msgstr ""
 
 msgid "Your code"
