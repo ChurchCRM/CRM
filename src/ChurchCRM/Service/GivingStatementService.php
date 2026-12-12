@@ -374,8 +374,8 @@ class GivingStatementService
     /**
      * Who a statement is addressed to, as its letter and its CSV rows show it. A person's statement
      * goes to their own address, or their family's mailing address when they have none. A deceased
-     * person with no family keeps their gifts on a statement, but it is addressed to no one, like
-     * any statement with no family.
+     * person with no family keeps their gifts on a statement, and is addressed to them by name, with no
+     * mailing address.
      *
      * @param Pledge[] $payments
      *
@@ -384,7 +384,8 @@ class GivingStatementService
     private static function recipient(string $key, array $payments): array
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
-        if ($person !== null && $person->getDateDeceased() !== null) {
+        $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
+        if ($deceasedName !== null) {
             $person = null;
         }
         $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
@@ -404,7 +405,7 @@ class GivingStatementService
 
         return $family instanceof Family
             ? ['person' => null, 'salutation' => $family->getName(), 'address' => $family->getMailingAddressParts(), 'envelope' => (string) $family->getEnvelope()]
-            : ['person' => null, 'salutation' => gettext('Dear Friend'), 'address' => [], 'envelope' => ''];
+            : ['person' => null, 'salutation' => $deceasedName ?? gettext('Dear Friend'), 'address' => [], 'envelope' => ''];
     }
 
     /**
