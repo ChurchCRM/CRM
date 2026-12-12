@@ -36,6 +36,7 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
         <div class="card setup-card">
             <div class="card-body">
                 <div class="mb-0">
