@@ -274,6 +274,64 @@ describe("Treasurer chooses who gets a giving statement", () => {
             });
     });
 
+    it("leaves a deceased giver's saved address off their letter and CSV row when they have no family", () => {
+        const stamp = Date.now();
+        const giver = { name: `Vera Gone${stamp}`, last: `Gone${stamp}`, address: "48 Birch Rd", city: "Ogdenville" };
+        cy.setSystemConfig("bHidePersonAddress", "0");
+        cy.visit("/PersonEditor.php");
+        cy.get("#FirstName").type("Vera");
+        cy.get("#LastName").type(giver.last);
+        cy.get("#Address1").type(giver.address);
+        cy.get("#City").clear().type(giver.city);
+        cy.get("button[name='PersonSubmit']").click();
+        cy.location("pathname")
+            .should("match", /\/people\/view\/\d+/)
+            .then((pathname) => {
+                const personId = Number(pathname.split("/").pop());
+                createdPeople.push(personId);
+                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", gift(45, { FamilyID: null, PersonID: personId }, 7109), 200).then(
+                    ({ body: created }) => {
+                        createdKeys.push(created.groupKey);
+                    },
+                );
+                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.get("#IsDeceased").check();
+                cy.get("button[name='PersonSubmit']").click();
+                cy.location("pathname").should("include", `/people/view/${personId}`);
+                // The address must still be saved, or leaving it off would prove nothing.
+                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.get("#Address1").should("have.value", giver.address);
+                cy.get("#City").should("have.value", giver.city);
+
+                cy.setSystemConfig("sGivingStatementMode", "individual");
+                printed().then((letters) => {
+                    const letter = letterTo(letters, giver.name);
+                    expect(letter).to.match(new RegExp(`^${giver.name} This letter shows`));
+                    expect(letter).to.include("#7109");
+                    expect(letter).to.include("Total contributions $ 45.00");
+                    expect(letters.join(" ")).to.not.include(giver.address);
+                    expect(letters.join(" ")).to.not.include(giver.city);
+                });
+                cy.request(`/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment&output=csv`)
+                    .its("body")
+                    .then((body) => {
+                        const rows = parseCsv(body).filter((row) => row.plg_CheckNo === "7109");
+                        expect(rows).to.have.length(1);
+                        expect(rows[0]).to.include({
+                            fam_ID: "",
+                            fam_Name: giver.name,
+                            fam_Address1: "",
+                            fam_Address2: "",
+                            fam_City: "",
+                            fam_State: "",
+                            fam_Zip: "",
+                            fam_Country: "",
+                        });
+                        expect(Number(rows[0].plg_amount)).to.equal(45);
+                    });
+            });
+    });
+
     it("puts each CSV row's name and address from its letter, for a person with and without a family", () => {
         const stamp = Date.now();
         const member = { first: "Ada", last: `Own${stamp}`, address: "77 Elm St", city: "Springfield" };
