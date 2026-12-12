@@ -108,6 +108,52 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.request('/api/deposits').its('body.Deposits').should('have.length', 0);
     });
 
+    it('stays signed in when a ChurchInfo backup is damaged so another file can be chosen', () => {
+        signIn(newPassword);
+        cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
+        cy.get('#moveFromChurchInfo').click();
+        cy.location('search').should('eq', '?context=churchinfo');
+
+        // A gzip member with its trailer cut off. The header is intact, so the upload is
+        // accepted, and decompress fails before the schema is dropped.
+        // Do not cy.intercept this POST. Cypress rewrites an intercepted multipart body,
+        // and bytes at or above 0x80 become the UTF-8 replacement character. The gzip
+        // magic is then gone, and PHP rejects the file as application/octet-stream.
+        const damaged = 'cypress/fixtures/upgrade/damaged.sql.gz';
+
+        const uploadDamaged = () => {
+            cy.window().then((win) => {
+                const completed = new Promise((resolve) => {
+                    const onComplete = (_event, xhr, settings) => {
+                        if (!String(settings.url).includes('/database/restore/churchinfo')) {
+                            return;
+                        }
+                        win.$(document).off('ajaxComplete', onComplete);
+                        resolve(xhr);
+                    };
+                    win.$(document).on('ajaxComplete', onComplete);
+                });
+                cy.get('#restoreFile').selectFile(damaged, { force: true });
+                cy.get('#submitRestore').click();
+                cy.wrap(completed, { timeout: 30000 }).then((xhr) => {
+                    expect(xhr.status).to.eq(500);
+                    expect(xhr.responseJSON.signIn).to.equal(undefined);
+                });
+            });
+            cy.get('#statusError').should('be.visible');
+            cy.get('#errorMessage').invoke('text').should('match', /dañado o incompleto|damaged or incomplete/);
+            cy.get('#submitRestore').should('not.be.disabled');
+            cy.location('search').should('eq', '?context=churchinfo');
+        };
+
+        uploadDamaged();
+        uploadDamaged();
+
+        cy.visit('/admin/setup');
+        cy.location('pathname').should('match', /\/admin\/setup$/);
+        cy.get('#moveFromChurchInfo').should('be.visible');
+    });
+
     it('restores the demo backup from the Setup Dashboard', () => {
         signIn(newPassword);
         cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
@@ -130,6 +176,10 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
     });
 
     it('moves a ChurchInfo backup through setup and shows the upgraded counts', () => {
+        // The upgrade page reloads once per migration file. ChurchInfo 1.3.1 takes more
+        // than Cypress's default of 20 loads of the same address.
+        Cypress.config('redirectionLimit', 100);
+
         signIn('changeme');
         cy.get('[data-notification-id="demo-mode"]').should('exist');
         cy.visit('/admin/setup');
