@@ -37,6 +37,10 @@
             "kind": "schema",
             "reason": "Volunteer v2 schema spec (#9705): columns, UNIQUE keys, foreign keys, ON DELETE rules and enum domains have no HTTP surface."
         },
+        "cypress/e2e/upgrade/02-configured-upgrade-block.spec.js": {
+            "kind": "schema",
+            "reason": "Checks legacy version history and upgrade progress table absence after the configured database upgrade is blocked."
+        },
         "cypress/support/api-commands.js": {
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."

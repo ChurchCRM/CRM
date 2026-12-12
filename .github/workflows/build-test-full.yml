@@ -41,6 +41,7 @@ name: 'CI: build, test and package (full suite)'
 #   • Tier assertion: a warning-tier run shows the database security-risk warning on the setup
 #     completion screen (CYPRESS_UPGRADE_EXPECT_DB_WARNING). A run below the minimum stops before
 #     any schema change (CYPRESS_UPGRADE_EXPECT_DB_BLOCK). A fully supported run shows neither.
+#   • MySQL 5.7 also blocks upgrades of a configured ChurchInfo 1.3.1 database.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -596,6 +597,13 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
+          - php: "8.4"
+            db_image: mysql:5.7
+            configured_upgrade_block: true
+            schema:
+              label: Configured ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1-configured-block
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -632,11 +640,23 @@ jobs:
         docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
         docker-compose-profile: ci-new-system
 
+    - name: Configure the legacy database before the app request
+      if: matrix.configured_upgrade_block
+      env:
+        LEGACY_SQL_FILE: ${{ matrix.schema.sql_file }}
+      run: |
+        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system exec -T database-new-system sh -c '
+          export MYSQL_PWD="$MYSQL_PASSWORD"
+          exec mysql --user="$MYSQL_USER" "$MYSQL_DATABASE"
+        ' < "$LEGACY_SQL_FILE"
+        sed "s/'database'/'database-new-system'/" docker/Config.php > "$RUNNER_TEMP/Config.upgrade.php"
+        node scripts/ci/docker-config.js "$RUNNER_TEMP/Config.upgrade.php"
+
     - name: Run Cypress upgrade test (MySQL, ${{ matrix.schema.label }})
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
-        spec: cypress/e2e/upgrade/**/*.spec.js
+        spec: ${{ matrix.configured_upgrade_block && 'cypress/e2e/upgrade/02-configured-upgrade-block.spec.js' || 'cypress/e2e/upgrade/01-setup-and-restore.spec.js' }}
         test-name: ${{ matrix.schema.slug }}
         php-version: ${{ matrix.php }}
         deployment: mysql
@@ -769,7 +789,7 @@ jobs:
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
-        spec: cypress/e2e/upgrade/**/*.spec.js
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
         test-name: ${{ matrix.schema.slug }}
         php-version: ${{ matrix.php }}
         deployment: mariadb
