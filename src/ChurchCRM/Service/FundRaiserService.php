@@ -304,9 +304,12 @@ class FundRaiserService
 
         $sales = [];
         foreach (DonatedItemQuery::create()->filterByFrId($fundraiserIds)->find() as $item) {
-            $frId  = (int) $item->getFrId();
-            $price = (float) $item->getSellprice();
-            if ($price > 0 && isset($paddleHolders[$frId][(int) $item->getBuyerId()])) {
+            $frId    = (int) $item->getFrId();
+            $buyerId = (int) $item->getBuyerId();
+            $price   = (float) $item->getSellprice();
+            // Buyer id 0 is the editor's Unassigned option. A paddle saved the same way
+            // uses person id 0, and matching those two would count an unsold item.
+            if ($price > 0 && $buyerId > 0 && isset($paddleHolders[$frId][$buyerId])) {
                 $sales[$frId][$item->getId()] = $price;
             }
         }
