@@ -17372,6 +17372,9 @@ msgstr ""
 msgid "Setup Complete"
 msgstr ""
 
+msgid "Setup is already complete. Nothing was installed. Sign in with your existing account."
+msgstr ""
+
 msgid "Setup Required"
 msgstr ""
 

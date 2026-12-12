@@ -92,7 +92,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $docRoot = $GLOBALS['CHURCHCRM_SETUP_DOC_ROOT'] ?? dirname(__DIR__, 2);
         $configFile = $docRoot . '/Include/Config.php';
         if (file_exists($configFile)) {
-            return $response->withStatus(403, 'Setup is already complete.');
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
         }
 
         $setupData = (array) $request->getParsedBody();
@@ -197,7 +197,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.
         $handle = @fopen($configFile, 'x');
         if ($handle === false && file_exists($configFile)) {
-            return $response->withStatus(403, 'Setup is already complete.');
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
         }
         $written = $handle !== false && fwrite($handle, $template) === strlen($template);
         if ($handle !== false) {

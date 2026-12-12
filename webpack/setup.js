@@ -577,6 +577,21 @@ window.moment = moment;
     document.getElementById(Object.keys(errors)[0])?.focus();
   }
 
+  function showSetupAlreadyComplete() {
+    installInFlight = true;
+    document.getElementById("submit-setup").disabled = true;
+    showSetupProblem(
+      i18next.t("Setup is already complete. Nothing was installed. Sign in with your existing account."),
+      false,
+    );
+    const box = document.getElementById("db-connection-result");
+    const link = document.createElement("a");
+    link.href = `${rootPath}/session/begin`;
+    link.className = "btn btn-primary ms-2";
+    link.textContent = i18next.t("Go to sign in");
+    box.append(" ", link);
+  }
+
   function submitSetupData() {
     const formData = {};
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
@@ -598,6 +613,14 @@ window.moment = moment;
     })
       .done((response) => {
         setInstalling(false);
+        if (response === null || typeof response !== "object") {
+          showSetupProblem(
+            i18next.t(
+              "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log.",
+            ),
+          );
+          return;
+        }
         if (response?.correct === false) {
           if (response.reason === "database_below_minimum") {
             showSetupProblem(response.message, false);
@@ -644,6 +667,10 @@ window.moment = moment;
         setInstalling(false);
         if (xhr.responseJSON?.errors) {
           showFieldErrors(xhr.responseJSON.errors);
+          return;
+        }
+        if (xhr.responseJSON?.reason === "setup_already_complete") {
+          showSetupAlreadyComplete();
           return;
         }
         if (xhr.responseJSON?.reason === "setup_token_invalid") {

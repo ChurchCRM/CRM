@@ -51,6 +51,13 @@ if ($rootPath !== '' && $rootPath[0] !== '/') {
 // Use __DIR__ so the check resolves against the script path, not the server CWD
 // (CWD-relative paths fail under PHP-FPM where CWD is the document root).
 if (file_exists(__DIR__ . '/../Include/Config.php')) {
+    // An install submit gets an answer the wizard script can read; a redirect would hand it the app's HTML page.
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'reason' => 'setup_already_complete']);
+        exit;
+    }
     header("Location: {$rootPath}/");
     exit;
 }
