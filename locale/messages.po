@@ -11456,6 +11456,9 @@ msgstr ""
 msgid "Maximum number of People"
 msgstr ""
 
+msgid "Maximum number of events returned by the public external calendar feed when the request does not specify a max. Shipped default: 1000."
+msgstr ""
+
 msgid "Maximum number of tax year documents to show per family profile (0 = no limit)"
 msgstr ""
 
@@ -11933,6 +11936,12 @@ msgid "Monthly, on a weekday"
 msgstr ""
 
 msgid "Months"
+msgstr ""
+
+msgid "Months of past events included in the public external calendar feed when the request does not specify a start and end window. Shipped default: 1."
+msgstr ""
+
+msgid "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. Shipped default: 12."
 msgstr ""
 
 msgid "Months without a 5th one are skipped."
@@ -15223,6 +15232,15 @@ msgid "Public Calendar"
 msgstr ""
 
 msgid "Public Calendar API"
+msgstr ""
+
+msgid "Public Calendar Feed - Max Events"
+msgstr ""
+
+msgid "Public Calendar Feed - Months Ahead"
+msgstr ""
+
+msgid "Public Calendar Feed - Months Back"
 msgstr ""
 
 #. Context: countries

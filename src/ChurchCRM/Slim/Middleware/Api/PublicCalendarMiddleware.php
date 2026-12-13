@@ -167,6 +167,15 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             }
         }
 
+        // Parameter-free requests use the configured feed defaults; explicit
+        // windows and explicit max values are untouched.
+        if (!isset($params['start']) && !isset($params['end'])) {
+            $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
+            $months_ahead = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsAhead'));
+            $start_date = (new DateTime('now', $churchTz))->modify("-{$months_back} months")->setTime(0, 0, 0);
+            $end_date = (new DateTime('now', $churchTz))->modify("+{$months_ahead} months")->setTime(23, 59, 59);
+        }
+
         $events = EventQuery::create()
             ->joinCalendarEvent()
             ->useCalendarEventQuery()
@@ -197,6 +206,12 @@ class PublicCalendarMiddleware implements MiddlewareInterface
         if (\array_key_exists('max', $params)) {
             $max_events = InputUtils::filterInt($params['max']);
             $events->limit($max_events);
+        } else {
+            // Parameter-free requests are capped by the configured feed default.
+            $max_events = max(0, SystemConfig::getIntValue('iCalendarFeedMaxEvents'));
+            if ($max_events > 0) {
+                $events->limit($max_events);
+            }
         }
 
         return $events->find();
