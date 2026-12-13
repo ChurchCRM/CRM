@@ -735,16 +735,37 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Only .csv files are accepted'), [], 400, null, $request);
         }
 
-        try {
-            $content = CsvEncoding::toUtf8((string) $upload->getStream());
-        } catch (\InvalidArgumentException $e) {
-            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
-        }
-
-        // Save to a session-keyed temp file for the execute step
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
-        file_put_contents($tmpPath, $content);
+        // tempnam creates a private file for the uploaded contact and roster data.
+        $stagingPath = tempnam(sys_get_temp_dir(), 'churchcrm-import-');
+        if ($stagingPath === false) {
+            return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 500, null, $request);
+        }
+        try {
+            $stream = $upload->getStream()->detach();
+            if (!is_resource($stream)) {
+                return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 500, null, $request);
+            }
+            try {
+                $written = file_put_contents($stagingPath, $stream);
+            } finally {
+                fclose($stream);
+            }
+            if ($written === false || $written !== $upload->getSize()) {
+                return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 500, null, $request);
+            }
+            CsvEncoding::assertUtf8($stagingPath);
+            if (!rename($stagingPath, $tmpPath)) {
+                return SlimUtils::renderErrorJSON($response, gettext('File upload error'), [], 500, null, $request);
+            }
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, null, $request);
+        } finally {
+            if (is_file($stagingPath)) {
+                unlink($stagingPath);
+            }
+        }
         $_SESSION['csv_import_tokens'][$token] = ['mode' => $mode, 'filename' => $upload->getClientFilename()];
 
         // Parse headers and grab first data row as sample. League\Csv throws
