@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vereis MySQL %1$s of nuwer, of MariaDB %2$s of nuwer. MySQL %3$s+ of MariaDB %4$s+ word aanbeveel.",
   "Server Language Support": "Bediener se taalondersteuning",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Die bediener ondersteun nie hierdie taal nie. Vra jou webgasheer om dit te installeer, of kies 'n ander taal.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Hierdie bedienerkontroles het misluk. Wil jy ChurchCRM in elk geval installeer?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Hierdie bedienerkontroles het misluk. Wil jy ChurchCRM in elk geval installeer?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Die demogemeente is ingevoer, maar die bydraerekords is nie. Probeer die invoer van bydraes weer vanaf Stel jou data op."
 }

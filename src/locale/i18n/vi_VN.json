@@ -7712,5 +7712,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Yêu cầu MySQL %1$s trở lên, hoặc MariaDB %2$s trở lên. Khuyến nghị MySQL %3$s+ hoặc MariaDB %4$s+.",
   "Server Language Support": "Hỗ trợ ngôn ngữ của máy chủ",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Máy chủ không hỗ trợ ngôn ngữ này. Hãy yêu cầu nhà cung cấp lưu trữ web cài đặt nó, hoặc chọn một ngôn ngữ khác.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Các kiểm tra máy chủ này đã thất bại. Bạn vẫn muốn cài đặt ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Các kiểm tra máy chủ này đã thất bại. Bạn vẫn muốn cài đặt ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Hội thánh demo đã được nhập, nhưng các bản ghi dâng hiến thì chưa. Hãy thử nhập lại phần dâng hiến từ Thiết lập Dữ liệu của Bạn."
 }

@@ -7712,5 +7712,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "需要 MySQL %1$s 或更高版本，或 MariaDB %2$s 或更高版本。推荐 MySQL %3$s+ 或 MariaDB %4$s+。",
   "Server Language Support": "服务器语言支持",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "服务器不支持此语言。请让您的网络主机安装它，或选择另一种语言。",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "演示会众已导入，但奉献记录未导入。请从设置您的数据重试导入奉献记录。"
 }

@@ -7832,5 +7832,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vyžaduje MySQL %1$s alebo novší, alebo MariaDB %2$s alebo novší. Odporúča sa MySQL %3$s+ alebo MariaDB %4$s+.",
   "Server Language Support": "Podpora jazykov servera",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Server tento jazyk nepodporuje. Požiadajte svojho webhostera, aby ho nainštaloval, alebo zvoľte iný jazyk.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Tieto kontroly servera zlyhali. Chcete ChurchCRM napriek tomu nainštalovať?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Tieto kontroly servera zlyhali. Chcete ChurchCRM napriek tomu nainštalovať?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Ukážkový zbor bol importovaný, ale záznamy o daroch nie. Skúste import darov znova z Nastavte svoje údaje."
 }

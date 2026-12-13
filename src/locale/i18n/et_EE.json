@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nõuab MySQL %1$s või uuemat, või MariaDB %2$s või uuemat. Soovitatav on MySQL %3$s+ või MariaDB %4$s+.",
   "Server Language Support": "Serveri keeletugi",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Server ei toeta seda keelt. Paluge oma veebimajutajal see paigaldada või valige teine keel.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Need serveri kontrollid ebaõnnestusid. Kas soovite ChurchCRM ikkagi installida?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Need serveri kontrollid ebaõnnestusid. Kas soovite ChurchCRM ikkagi installida?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Näidiskogudus imporditi, kuid annetuste kirjeid mitte. Proovige annetuste importi uuesti jaotisest Seadista oma andmed."
 }

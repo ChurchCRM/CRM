@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s या नया, या MariaDB %2$s या नया आवश्यक है। MySQL %3$s+ या MariaDB %4$s+ की अनुशंसा की जाती है।",
   "Server Language Support": "सर्वर भाषा समर्थन",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "सर्वर इस भाषा का समर्थन नहीं करता है। अपने वेब होस्ट से इसे इंस्टॉल करने को कहें, या कोई अन्य भाषा चुनें।",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "ये सर्वर जाँचें विफल रहीं। क्या आप फिर भी ChurchCRM इंस्टॉल करना चाहते हैं?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ये सर्वर जाँचें विफल रहीं। क्या आप फिर भी ChurchCRM इंस्टॉल करना चाहते हैं?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "डेमो मण्डली आयात हो गई, लेकिन दान के रिकॉर्ड नहीं हुए। अपना डेटा सेट अप करें से दान आयात फिर से आज़माएँ।"
 }

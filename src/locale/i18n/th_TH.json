@@ -7712,5 +7712,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "ต้องใช้ MySQL %1$s หรือใหม่กว่า หรือ MariaDB %2$s หรือใหม่กว่า แนะนำ MySQL %3$s+ หรือ MariaDB %4$s+",
   "Server Language Support": "การรองรับภาษาของเซิร์ฟเวอร์",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "เซิร์ฟเวอร์ไม่รองรับภาษานี้ โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งติดตั้งให้ หรือเลือกภาษาอื่น",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "การตรวจสอบเซิร์ฟเวอร์เหล่านี้ล้มเหลว คุณยังต้องการติดตั้ง ChurchCRM หรือไม่?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "การตรวจสอบเซิร์ฟเวอร์เหล่านี้ล้มเหลว คุณยังต้องการติดตั้ง ChurchCRM หรือไม่?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "นำเข้าคริสตจักรสาธิตแล้ว แต่ไม่ได้นำเข้าบันทึกการถวาย ลองนำเข้าการถวายอีกครั้งจากตั้งค่าข้อมูลของคุณ"
 }

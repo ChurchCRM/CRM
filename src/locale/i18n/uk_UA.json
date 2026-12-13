@@ -7832,5 +7832,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Потрібна MySQL %1$s або новіша, або MariaDB %2$s або новіша. Рекомендується MySQL %3$s+ або MariaDB %4$s+.",
   "Server Language Support": "Підтримка мов сервера",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Сервер не підтримує цю мову. Попросіть вашого веб-хостера встановити її або виберіть іншу мову.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ці перевірки сервера не пройдено. Все одно встановити ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ці перевірки сервера не пройдено. Все одно встановити ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Демонстраційну громаду було імпортовано, а записи про пожертви — ні. Повторіть імпорт пожертв із розділу Налаштуйте свої дані."
 }

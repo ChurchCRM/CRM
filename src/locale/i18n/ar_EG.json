@@ -7912,5 +7912,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "يتطلب MySQL %1$s أو أحدث، أو MariaDB %2$s أو أحدث. يُنصح بـ MySQL %3$s+ أو MariaDB %4$s+.",
   "Server Language Support": "دعم لغات الخادم",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "الخادم لا يدعم هذه اللغة. اطلب من مستضيف الويب تثبيتها، أو اختر لغة أخرى.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "فشلت فحوصات الخادم هذه. هل تريد تثبيت ChurchCRM على أي حال؟"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "فشلت فحوصات الخادم هذه. هل تريد تثبيت ChurchCRM على أي حال؟",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "تم استيراد جماعة العرض التجريبي، لكن سجلات العطاء لم تُستورد. أعد محاولة استيراد العطاء من إعداد بياناتك."
 }

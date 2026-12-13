@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s അല്ലെങ്കിൽ പുതിയത്, അല്ലെങ്കിൽ MariaDB %2$s അല്ലെങ്കിൽ പുതിയത് ആവശ്യമാണ്. MySQL %3$s+ അല്ലെങ്കിൽ MariaDB %4$s+ ശുപാർശ ചെയ്യുന്നു.",
   "Server Language Support": "സെർവർ ഭാഷാ പിന്തുണ",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "സെർവർ ഈ ഭാഷയെ പിന്തുണയ്ക്കുന്നില്ല. അത് ഇൻസ്റ്റാൾ ചെയ്യാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക, അല്ലെങ്കിൽ മറ്റൊരു ഭാഷ തിരഞ്ഞെടുക്കുക.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "ഈ സെർവർ പരിശോധനകൾ പരാജയപ്പെട്ടു. എന്തായാലും ChurchCRM ഇൻസ്റ്റാൾ ചെയ്യണോ?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ഈ സെർവർ പരിശോധനകൾ പരാജയപ്പെട്ടു. എന്തായാലും ChurchCRM ഇൻസ്റ്റാൾ ചെയ്യണോ?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "ഡെമോ സഭ ഇറക്കുമതി ചെയ്തു, എന്നാൽ സംഭാവന രേഖകൾ ചെയ്തില്ല. നിങ്ങളുടെ ഡേറ്റ സജ്ജീകരിക്കുക എന്നതിൽ നിന്ന് സംഭാവന ഇറക്കുമതി വീണ്ടും ശ്രമിക്കുക."
 }

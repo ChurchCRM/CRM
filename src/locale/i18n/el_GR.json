@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Απαιτεί MySQL %1$s ή νεότερη, ή MariaDB %2$s ή νεότερη. Συνιστάται MySQL %3$s+ ή MariaDB %4$s+.",
   "Server Language Support": "Υποστήριξη γλωσσών διακομιστή",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Ο διακομιστής δεν υποστηρίζει αυτήν τη γλώσσα. Ζητήστε από τον πάροχο φιλοξενίας σας να την εγκαταστήσει, ή επιλέξτε άλλη γλώσσα.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Αυτοί οι έλεγχοι διακομιστή απέτυχαν. Θέλετε να εγκαταστήσετε το ChurchCRM ούτως ή άλλως;"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Αυτοί οι έλεγχοι διακομιστή απέτυχαν. Θέλετε να εγκαταστήσετε το ChurchCRM ούτως ή άλλως;",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Η κοινότητα επίδειξης εισήχθη, αλλά οι εγγραφές προσφορών δεν εισήχθησαν. Δοκιμάστε ξανά την εισαγωγή προσφορών από το Ρυθμίστε τα δεδομένα σας."
 }

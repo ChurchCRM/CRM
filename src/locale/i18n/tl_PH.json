@@ -7752,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nangangailangan ng MySQL %1$s o mas bago, o MariaDB %2$s o mas bago. Inirerekomenda ang MySQL %3$s+ o MariaDB %4$s+.",
   "Server Language Support": "Suporta sa Wika ng Server",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Hindi sinusuportahan ng server ang wikang ito. Hilingin sa iyong web host na i-install ito, o pumili ng ibang wika.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Nabigo ang mga pagsusuring ito sa server. Gusto mo pa rin bang i-install ang ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Nabigo ang mga pagsusuring ito sa server. Gusto mo pa rin bang i-install ang ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Na-import ang demo na kongregasyon, ngunit hindi ang mga tala ng pagbibigay. Subukang muli ang pag-import ng pagbibigay mula sa I-setup ang Iyong Data."
 }
