@@ -41,6 +41,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                     ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
             $view['setupToken'] = CSRFUtils::generateToken();
+            TelemetryService::captureSetupStarted();
         }
 
         $response = $response->withAddedHeader('Vary', 'Accept-Language');

@@ -39,7 +39,7 @@ describe("Person editor country and state (#10418, #10566)", () => {
             return cy
                 .request({
                     method: "POST",
-                    url: $form.attr("action"),
+                    url: $form[0].action,
                     headers: { "content-type": "application/x-www-form-urlencoded" },
                     body: body.toString(),
                 })

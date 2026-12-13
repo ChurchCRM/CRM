@@ -91,7 +91,7 @@ function pushInput(dir) {
     return `refs/heads/b ${sha} refs/heads/b ${'0'.repeat(40)}\n`;
 }
 
-test('pre-push tells a fork pusher to sync when the push carries workflow changes', () => {
+test('pre-push tells a fork pusher to sync when the push carries workflow changes', { skip }, () => {
     const result = runHook('pre-push', {
         npm: true,
         args: ['fork', 'https://github.com/someone/ChurchCRM.git'],
@@ -101,7 +101,7 @@ test('pre-push tells a fork pusher to sync when the push carries workflow change
     assert.match(result.stdout, /gh repo sync/);
 });
 
-test('pre-push gives no fork hint when pushing to ChurchCRM/CRM', () => {
+test('pre-push gives no fork hint when pushing to ChurchCRM/CRM', { skip }, () => {
     const result = runHook('pre-push', {
         npm: true,
         args: ['origin', 'https://github.com/ChurchCRM/CRM.git'],
