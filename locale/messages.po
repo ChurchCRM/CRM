@@ -2921,6 +2921,9 @@ msgstr ""
 msgid "Bring in pledges or giving history after your families are in ChurchCRM."
 msgstr ""
 
+msgid "Bring your backup file and ChurchCRM will upgrade it to the current version."
+msgstr ""
+
 msgid "Bring your data over"
 msgstr ""
 
@@ -4350,6 +4353,9 @@ msgid "Combine two records of the same household into the family you keep"
 msgstr ""
 
 msgid "Combine two records of the same person into the one you keep"
+msgstr ""
+
+msgid "Coming from ChurchInfo?"
 msgstr ""
 
 msgid "Comma separated list of classifications that should appear as inactive"
@@ -8856,6 +8862,9 @@ msgstr ""
 msgid "Giving is recorded by family, not individual. Enable this only when your bylaws allow a family payment to satisfy this criterion. This does not prove that each person donated. The window includes the selected fiscal year and ends no later than the review date."
 msgstr ""
 
+msgid "Giving records"
+msgstr ""
+
 msgid "Giving statement email failed to send. Please check your email server settings."
 msgstr ""
 
@@ -9931,6 +9940,9 @@ msgid "Install"
 msgstr ""
 
 msgid "Install ChurchCRM"
+msgstr ""
+
+msgid "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data."
 msgstr ""
 
 msgid "Install Plugin from URL (Unverified)"
@@ -12025,6 +12037,9 @@ msgid "Move Members to Group"
 msgstr ""
 
 msgid "Move down"
+msgstr ""
+
+msgid "Move from ChurchInfo"
 msgstr ""
 
 msgid "Move gifts"
@@ -16182,6 +16197,9 @@ msgstr ""
 
 #, php-format
 msgid "Restored %1$d originals; %2$d were already intact, %3$d did not match the register and %4$d were not in the file."
+msgstr ""
+
+msgid "Restoring your backup replaces everything in this ChurchCRM installation."
 msgstr ""
 
 msgid "Result"
@@ -22788,6 +22806,9 @@ msgstr ""
 msgid "You can now use your authenticator app to sign in. Each code is valid for 30 seconds."
 msgstr ""
 
+msgid "You can only move from ChurchInfo during setup, before adding church data."
+msgstr ""
+
 msgid "You can reset your ChurchCRM password by clicking this link"
 msgstr ""
 
@@ -22956,6 +22977,9 @@ msgid "Your ChurchCRM installation is clean. All files on the server match the o
 msgstr ""
 
 msgid "Your ChurchCRM password has been changed"
+msgstr ""
+
+msgid "Your ChurchInfo data is ready"
 msgstr ""
 
 msgid "Your GA4 Measurement ID (G-XXXXXXXXXX)"

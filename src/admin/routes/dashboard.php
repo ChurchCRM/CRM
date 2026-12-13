@@ -48,6 +48,7 @@ $app->get('/setup', function (Request $request, Response $response) {
         'needsChurchSetup'    => $needsChurchSetup,
         'demoLoaded'          => InstallSetupService::isDemoDataLoaded(),
         'givingIncomplete'    => InstallSetupService::isDemoGivingIncomplete(),
+        'canMoveFromChurchInfo' => InstallSetupService::canMoveFromChurchInfo(),
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,
         'personCount'         => $personCount,
         'familyCount'         => $familyCount,

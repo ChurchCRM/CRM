@@ -21,17 +21,32 @@
   "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification.": [
     "src/people/views/family-wizard.php:247"
   ],
+  "Bring your backup file and ChurchCRM will upgrade it to the current version.": [
+    "src/admin/routes/system.php:191",
+    "src/admin/views/setup.php:16",
+    "src/setup/templates/setup-steps.php:42"
+  ],
   "Cannot add a payment to a closed deposit": [
     "src/ChurchCRM/Service/PledgeWriter.php:116"
   ],
   "Cannot delete a payment from a closed deposit": [
     "src/ChurchCRM/Service/PledgeWriter.php:287"
   ],
+  "Coming from ChurchInfo?": [
+    "src/admin/views/setup.php:15",
+    "src/setup/templates/setup-steps.php:40"
+  ],
   "Create Family": [
     "src/people/views/family-wizard.php:260"
   ],
+  "Giving records": [
+    "src/external/templates/churchinfo-move-complete.php:14"
+  ],
   "How did this family find us, or anything staff should know?": [
     "src/people/views/family-wizard.php:219"
+  ],
+  "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.": [
+    "src/setup/templates/setup-steps.php:43"
   ],
   "Invalid classification": [
     "src/ChurchCRM/Service/FamilyCreateService.php:246"
@@ -60,6 +75,10 @@
   "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound.": [
     "src/ChurchCRM/dto/SystemConfig.php:288"
   ],
+  "Move from ChurchInfo": [
+    "src/admin/routes/system.php:186",
+    "src/admin/views/setup.php:18"
+  ],
   "Photos can be added from the family page after it is created.": [
     "src/people/views/family-wizard.php:236"
   ],
@@ -78,6 +97,9 @@
   "Releases behind: %d": [
     "src/ChurchCRM/Service/NotificationService.php:111"
   ],
+  "Restoring your backup replaces everything in this ChurchCRM installation.": [
+    "src/admin/views/restore.php:16"
+  ],
   "Select Gender": [
     "src/people/views/family-wizard.php:299"
   ],
@@ -93,6 +115,9 @@
   "User must have Add Records permission": [
     "src/ChurchCRM/Slim/Middleware/Request/Auth/AddRecordsRoleAuthMiddleware.php:14"
   ],
+  "You can only move from ChurchInfo during setup, before adding church data.": [
+    "src/admin/routes/api/database.php:125"
+  ],
   "You do not have permission to add notes": [
     "src/ChurchCRM/Service/FamilyCreateService.php:137"
   ],
@@ -101,6 +126,9 @@
   ],
   "You do not have permission to manage groups": [
     "src/ChurchCRM/Service/FamilyCreateService.php:262"
+  ],
+  "Your ChurchInfo data is ready": [
+    "src/external/templates/churchinfo-move-complete.php:10"
   ],
   "Zip": [
     "src/ChurchCRM/Service/FamilyMergeService.php:307",
