@@ -532,8 +532,12 @@ class TelemetryService
                 return;
             }
             self::capture($event, array_merge(
-                self::lifecycleProperties(VersionUtils::getInstalledVersion()),
-                ['available_version' => $availableVersion, 'is_admin' => $isAdmin],
+                [
+                    '$lib' => 'churchcrm-php',
+                    'crm_version' => VersionUtils::getInstalledVersion(),
+                    'available_version' => $availableVersion,
+                    'is_admin' => $isAdmin,
+                ],
                 $extra,
             ));
         } catch (\Throwable $e) {

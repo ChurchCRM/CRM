@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -19,7 +20,8 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  *         @OA\JsonContent(@OA\Property(property="target", type="string", enum={"upgrade", "release_notes"}))
  *     ),
  *     @OA\Response(response=200, description="Recorded"),
- *     @OA\Response(response=400, description="Unknown target")
+ *     @OA\Response(response=400, description="Unknown target"),
+ *     @OA\Response(response=403, description="Missing or invalid CSRF token on a session request")
  * )
  */
 $app->post('/update-notice/click', function (Request $request, Response $response): Response {
@@ -38,4 +40,4 @@ $app->post('/update-notice/click', function (Request $request, Response $respons
     }
 
     return SlimUtils::renderJSON($response, ['success' => true]);
-});
+})->add(new CSRFMiddleware());
