@@ -54,9 +54,6 @@
   "Send mail to this address": [
     "src/people/views/family-wizard.php:144"
   ],
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": [
-    "webpack/demo-import.js:200"
-  ],
   "The family could not be created.": [
     "webpack/people/family-wizard.ts:542"
   ],

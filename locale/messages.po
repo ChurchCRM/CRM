@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:14+0000\n"
+"POT-Creation-Date: 2026-12-13 02:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19402,9 +19402,6 @@ msgid "The person loses this permission in the Member Portal at once."
 msgstr ""
 
 msgid "The person was saved, but one or more group assignments failed. Select the groups below and retry."
-msgstr ""
-
-msgid "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry."
 msgstr ""
 
 msgid "The place where receipts are issued. Blank uses the city on Church Info."

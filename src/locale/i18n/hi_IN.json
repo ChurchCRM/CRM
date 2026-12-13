@@ -6623,7 +6623,6 @@
   "Start setup": "सेटअप शुरू करें",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "डेमो डेटा चला गया है। अपने चर्च को सेट अप करने के लिए डिफ़ॉल्ट प्रशासक खाते से साइन इन करें।",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "व्यक्ति सहेजा गया, लेकिन एक या अधिक समूह असाइनमेंट विफल रहे। नीचे समूह चुनें और पुनः प्रयास करें।",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "व्यक्ति सहेजा गया, लेकिन एक या अधिक समूह असाइनमेंट विफल रहे। असफल समूह नीचे चुने गए हैं। उनकी समीक्षा करें और पुनः प्रयास करने के लिए फिर से सहेजें।",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "यह डेमो डेटा और हर सेटिंग मिटा देता है, और ChurchCRM को नई स्थापना पर लौटा देता है।",
   "You will sign in again with the default administrator account and enter your church information.": "आप डिफ़ॉल्ट प्रशासक खाते से फिर से साइन इन करेंगे और अपने चर्च की जानकारी दर्ज करेंगे।",
   "You're exploring ChurchCRM with demo data.": "आप डेमो डेटा के साथ ChurchCRM को खोज रहे हैं।",
@@ -7753,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s या नया, या MariaDB %2$s या नया आवश्यक है। MySQL %3$s+ या MariaDB %4$s+ की अनुशंसा की जाती है।",
   "Server Language Support": "सर्वर भाषा समर्थन",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "सर्वर इस भाषा का समर्थन नहीं करता है। अपने वेब होस्ट से इसे इंस्टॉल करने को कहें, या कोई अन्य भाषा चुनें।",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "ये सर्वर जाँचें विफल रहीं। क्या आप फिर भी ChurchCRM इंस्टॉल करना चाहते हैं?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ये सर्वर जाँचें विफल रहीं। क्या आप फिर भी ChurchCRM इंस्टॉल करना चाहते हैं?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "डेमो मण्डली आयात हो गई, लेकिन दान के रिकॉर्ड नहीं हुए। अपना डेटा सेट अप करें से दान आयात फिर से आज़माएँ।"
 }

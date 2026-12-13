@@ -6623,7 +6623,6 @@
   "Start setup": "Beállítás indítása",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "A demóadatok törlődtek. Jelentkezzen be az alapértelmezett rendszergazdai fiókkal egyháza beállításához.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "A személy mentve lett, de egy vagy több csoport-hozzárendelés sikertelen volt. Válassza ki az alábbi csoportokat, és próbálja újra.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "A személy mentve lett, de egy vagy több csoport-hozzárendelés sikertelen volt. A sikertelen csoportok alább ki vannak jelölve. Ellenőrizze őket, és mentse újra az újrapróbáláshoz.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Ez törli a demóadatokat és minden beállítást, és visszaállítja a ChurchCRM-et egy új telepítés állapotába.",
   "You will sign in again with the default administrator account and enter your church information.": "Újra be kell jelentkeznie az alapértelmezett rendszergazdai fiókkal, és meg kell adnia egyháza adatait.",
   "You're exploring ChurchCRM with demo data.": "Demóadatokkal fedezi fel a ChurchCRM-et.",
@@ -7753,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s vagy újabb, vagy MariaDB %2$s vagy újabb szükséges. A MySQL %3$s+ vagy a MariaDB %4$s+ ajánlott.",
   "Server Language Support": "Szerver nyelvi támogatása",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "A szerver nem támogatja ezt a nyelvet. Kérje meg webtárhely-szolgáltatóját, hogy telepítse, vagy válasszon másik nyelvet.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ezek a szerverellenőrzések sikertelenek voltak. Szeretné mégis telepíteni a ChurchCRM-et?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ezek a szerverellenőrzések sikertelenek voltak. Szeretné mégis telepíteni a ChurchCRM-et?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "A bemutató gyülekezet importálva lett, de az adományozási rekordok nem. Próbálja újra az adományok importálását az Állítsa be az adatait menüből."
 }
