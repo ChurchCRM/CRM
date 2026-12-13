@@ -220,11 +220,12 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         // Generate correct RewriteBase in all routing .htaccess files
         // now that $sRootPath is known. See #10563.
+        $htaccessFailures = [];
         try {
-            \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
+            $htaccessFailures = \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
         } catch (\Throwable $e) {
-            // Non-fatal during setup
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
+            $htaccessFailures = ['.htaccess'];
         }
 
         $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
@@ -236,7 +237,13 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
+        $result = ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning];
+        if ($htaccessFailures !== []) {
+            $result['htaccessFailures'] = $htaccessFailures;
+            $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or edit each file and add RewriteBase with your install path and the file\'s folder (for example /crm/api) under RewriteEngine On.');
+        }
+
+        return SlimUtils::renderJSON($response, $result);
     };
 
     $group->post('', $postHandler);

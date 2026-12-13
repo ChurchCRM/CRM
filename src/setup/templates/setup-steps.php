@@ -227,9 +227,15 @@ require_once __DIR__ . '/header.php';
             <div class="modal-body text-center py-5">
                 <div id="setup-success">
                     <div class="success-checkmark mb-4">
-                        <i class="fa-solid fa-circle-check text-success" style="font-size: 4rem;"></i>
+                        <i class="fa-solid fa-circle-check text-success" id="setup-status-icon" style="font-size: 4rem;"></i>
                     </div>
-                    <h3 class="mb-4"><?= gettext('Installation Complete!') ?></h3>
+                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Installation Complete!') ?></h3>
+                    <h3 class="mb-4 d-none" id="setup-incomplete-title"><?= gettext('Installation Not Finished') ?></h3>
+                    <div class="alert alert-danger text-start d-none" id="htaccess-warning" role="alert">
+                        <h4 class="alert-title"><?= gettext('Rewrite rules not saved') ?></h4>
+                        <p id="htaccess-message"></p>
+                        <ul class="mb-0" id="htaccess-files"></ul>
+                    </div>
                     <div class="alert alert-danger text-start d-none" id="db-version-warning" role="alert">
                         <h4 class="alert-title"><?= gettext('Database security risk') ?></h4>
                         <p id="db-version-message"></p>

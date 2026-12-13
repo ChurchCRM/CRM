@@ -313,10 +313,34 @@ describe('01 - Setup Wizard', () => {
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
             cy.contains('#setupModal', 'Installation Complete!').should('be.visible');
+            cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
             cy.get('#setupModal input[type="checkbox"]').should('not.exist');
             cy.get('@setupPost.all').should('have.length', 1);
+        });
+
+        it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
+            const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or edit each file and add RewriteBase with your install path and the file\'s folder (for example /crm/api) under RewriteEngine On.';
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: true,
+                htaccessFailures: ['.htaccess', 'api/.htaccess'],
+                htaccessWarning,
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#setupModal').should('be.visible');
+            cy.contains('#setupModal', 'Installation Not Finished').should('be.visible');
+            cy.contains('#setupModal', 'Installation Complete!').should('not.be.visible');
+            cy.get('#htaccess-warning').should('be.visible');
+            cy.get('#htaccess-message').should('have.text', htaccessWarning);
+            cy.get('#htaccess-files li').should('have.length', 2)
+                .first().should('have.text', '.htaccess');
+            cy.get('#htaccess-files li').last().should('have.text', 'api/.htaccess');
         });
 
         it('switches the wizard language and keeps the installer’s entries', () => {
