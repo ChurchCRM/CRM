@@ -29,7 +29,7 @@ require __DIR__ . '/_flash.php';
 
 <?php if ($state === CanadianDonationReceipt::STATE_CANCELLED) : ?>
 <div class="alert alert-danger" role="alert" id="receiptCancelled">
-    <strong class="fs-3"><?= gettext('CANCELLED / ANNULÉ') ?></strong>
+    <strong class="fs-3"><?= CanadianDonationReceipt::LABEL_CANCELLED ?></strong>
     <?php if ($replacement !== null) : ?><div><?= InputUtils::escapeHTML(sprintf(gettext('Replaced by receipt No. %s.'), $replacement->getSerial())) ?></div><?php endif; ?>
     <div><?= InputUtils::escapeHTML(sprintf(gettext('Cancelled on %1$s: %2$s'), DateTimeUtils::formatDate($receipt->getCancelledAt('Y-m-d')), (string) $receipt->getCancelReason())) ?></div>
     <div><?= gettext('This receipt is not valid. Its number is never reused, and its original stays in the archive for the records.') ?></div>
