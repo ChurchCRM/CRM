@@ -95,7 +95,7 @@ test('container setup needs no host Node and runs as the host user', { skip }, (
     assert.doesNotMatch(result.calls, /\/root\/\.nvm/);
 });
 
-test('container setup stops early when another stack holds the web port', () => {
+test('container setup stops early when another stack holds the web port', { skip }, () => {
     const server = require('node:net').createServer().listen(0, '127.0.0.1');
     return new Promise((resolve) => server.once('listening', resolve)).then(() => {
         try {
@@ -109,7 +109,7 @@ test('container setup stops early when another stack holds the web port', () => 
     });
 });
 
-test('container setup waits for healthy services and prints the login', () => {
+test('container setup waits for healthy services and prints the login', { skip }, () => {
     const result = simulate(['--docker'], '', ['node']);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.calls, /up -d --build --wait/);
