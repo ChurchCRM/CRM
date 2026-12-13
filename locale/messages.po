@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:00+0000\n"
+"POT-Creation-Date: 2026-12-13 02:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -757,7 +757,7 @@ msgstr ""
 msgid "A geocoding error occurred — try again later"
 msgstr ""
 
-msgid "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement."
+msgid "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people."
 msgstr ""
 
 msgid "A group"
@@ -4082,6 +4082,9 @@ msgid "ChurchCRM could not check its files. Ask your web host to look at the ser
 msgstr ""
 
 msgid "ChurchCRM could not check the server software"
+msgstr ""
+
+msgid "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log."
 msgstr ""
 
 msgid "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord."
@@ -12159,9 +12162,6 @@ msgstr ""
 msgid "Needs Configuration"
 msgstr ""
 
-msgid "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer."
-msgstr ""
-
 msgid "Needs an answer"
 msgstr ""
 
@@ -16004,6 +16004,10 @@ msgstr ""
 msgid "Requirement not found"
 msgstr ""
 
+#, php-format
+msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
+msgstr ""
+
 msgid "Reset"
 msgstr ""
 
@@ -17214,6 +17218,9 @@ msgid "Server"
 msgstr ""
 
 msgid "Server Error"
+msgstr ""
+
+msgid "Server Language Support"
 msgstr ""
 
 msgid "Server URL is required."
@@ -18987,6 +18994,9 @@ msgstr ""
 msgid "The default volunteers must be a list"
 msgstr ""
 
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
+msgstr ""
+
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
 msgstr ""
 
@@ -19337,9 +19347,6 @@ msgstr ""
 msgid "The person was saved, but one or more group assignments failed. Select the groups below and retry."
 msgstr ""
 
-msgid "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry."
-msgstr ""
-
 msgid "The place where receipts are issued. Blank uses the city on Church Info."
 msgstr ""
 
@@ -19555,6 +19562,9 @@ msgid "The selected person was not found."
 msgstr ""
 
 msgid "The server address from your web host."
+msgstr ""
+
+msgid "The server does not support this language. Ask your web host to install it, or choose another language."
 msgstr ""
 
 msgid "The setup locale is set during installation."
@@ -19889,6 +19899,9 @@ msgid "These records match an existing or earlier record by type, family, date, 
 msgstr ""
 
 msgid "These scheduled positions still need someone."
+msgstr ""
+
+msgid "These server checks failed. Do you want to install ChurchCRM anyway?"
 msgstr ""
 
 #, php-format

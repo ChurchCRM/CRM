@@ -22,7 +22,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
     });
 
     const createPersonWithAddress = (fields = {}) => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         return cy.get("#personEditor").then(($form) => {
             const body = new URLSearchParams(new FormData($form[0]));
             Object.entries({
@@ -62,12 +62,12 @@ describe("Staff correct the own address of a person who joined a family", () => 
         hidePersonAddress("0");
         createPersonWithAddress({ Address2: "Apt 4B" }).then((personId) => {
             hidePersonAddress("1");
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#familyId").select("1", { force: true });
             save(personId);
             cy.request(`/api/person/${personId}`).its("body.Address1").should("equal", "12888 Old Apartment Rd");
 
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get('[data-cy="own-address-in-family"]').should("be.visible");
             cy.get("#Address1").should("have.value", "12888 Old Apartment Rd").clear();
             save(personId);
@@ -79,7 +79,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
                     });
                 });
 
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#person-editor-address-card").should("not.exist");
             ["Address1", "Address2", "City", "State", "Zip", "Country"].forEach((field) => {
                 cy.get(`input[type="hidden"][name="${field}"]`).should("have.value", "");
@@ -90,7 +90,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
     it("keeps the Address card for a person without a family", () => {
         hidePersonAddress("0");
         createPersonWithAddress().then((personId) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#person-editor-address-card").should("be.visible");
             cy.get('[data-cy="own-address-in-family"]').should("not.exist");
         });
@@ -98,7 +98,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
 
     it("keeps a family member's blank State on an unchanged save while a default state is set", () => {
         createPersonWithAddress({ Family: "1", State: "" }).then((personId) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#Country", { timeout: 10000 }).should("have.value", "US");
             cy.get("#State option", { timeout: 10000 }).should("have.length.greaterThan", 1);
             cy.get("#State").should("have.value", "");
@@ -114,7 +114,7 @@ describe("Staff correct the own address of a person who joined a family", () => 
 
     it("keeps a family member's blank Country on an unchanged save while a default country is set", () => {
         createPersonWithAddress({ Family: "1", State: "", Country: "" }).then((personId) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#Country option", { timeout: 10000 }).should("have.length.greaterThan", 1);
             cy.get("#Country").should("have.value", "");
             save(personId);
@@ -129,14 +129,14 @@ describe("Staff correct the own address of a person who joined a family", () => 
 
     it("keeps the stored country when the form posts no Country", () => {
         createPersonWithAddress({ Family: "1" }).then((personId) => {
-            cy.request(`/PersonEditor.php?PersonID=${personId}`).then((page) => {
+            cy.request(`/people/person/${personId}/edit`).then((page) => {
                 const form = Cypress.$(new DOMParser().parseFromString(page.body, "text/html")).find("#personEditor");
                 const body = {};
                 form.serializeArray().forEach(({ name, value }) => {
                     body[name] = value;
                 });
                 expect(body).not.to.have.property("Country");
-                cy.request({ method: "POST", url: `/PersonEditor.php?PersonID=${personId}`, form: true, body: { ...body, PersonSubmit: "" } });
+                cy.request({ method: "POST", url: `/people/person/${personId}/edit`, form: true, body: { ...body, PersonSubmit: "" } });
             });
             cy.request(`/api/person/${personId}`).its("body.Country").should("equal", "United States");
         });
@@ -144,14 +144,14 @@ describe("Staff correct the own address of a person who joined a family", () => 
 
     it("starts a new person on the default state and country", () => {
         hidePersonAddress("0");
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#Country", { timeout: 10000 }).should("have.value", "US");
         cy.get("#State", { timeout: 10000 }).should("have.value", "MO");
     });
 
     it("clears a partial own address when saving a family member with blank Address 1", () => {
         createPersonWithAddress({ Family: "1", Address1: "", Address2: "Apt 9" }).then((personId) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             cy.get("#person-editor-address-card").should("not.exist");
             save(personId);
             cy.request(`/api/person/${personId}`)
