@@ -367,7 +367,7 @@ class CustomFieldUtils
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
                     } elseif ($data > 99_999_999.99 || $data < -99_999_999.99) {
-                        $aErrors[$col_Name] = gettext('Money amount too large. Maximum is $999999999.99');
+                        $aErrors[$col_Name] = sprintf(gettext('Each amount must be between %s and %s.'), CurrencyFormatter::format(-99_999_999.99), CurrencyFormatter::format(99_999_999.99));
                         $bErrorFlag = true;
                     }
                 }
