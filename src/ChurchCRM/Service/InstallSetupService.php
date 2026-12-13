@@ -38,6 +38,12 @@ class InstallSetupService
         return SystemConfig::getValue('sInstallDataProfile') === 'demo';
     }
 
+    /** The demo congregation is loaded but its giving import failed and left no giving records. */
+    public static function isDemoGivingIncomplete(): bool
+    {
+        return self::isDemoDataLoaded() && PledgeQuery::create()->count() === 0;
+    }
+
     /** No church name yet: the install has neither demo data, a restored backup, nor its own church information. */
     public static function needsChurchSetup(): bool
     {

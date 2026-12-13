@@ -21,7 +21,7 @@ describe("API People - deleting a person with a login is guarded", () => {
     });
 
     const createPerson = (firstName, key) => {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type(firstName);
         cy.get("#LastName").type(tag);
         cy.get("#Gender").select("1");
@@ -36,7 +36,7 @@ describe("API People - deleting a person with a login is guarded", () => {
     };
 
     const createFamilyWithMember = (memberFirstName) => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`Fam${tag}`);
         cy.get('input[name="FirstName1"]').type(memberFirstName);
         cy.get('select[name="Classification1"]').select("1", { force: true });

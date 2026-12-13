@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const skip = process.platform === 'win32' && 'fake shell binaries need a POSIX shell';
+
 function shipPlugins(app) {
     fs.mkdirSync(path.join(app, 'plugins', 'community'), { recursive: true });
     fs.writeFileSync(path.join(app, 'plugins', 'community', '.htaccess'), 'Require all denied\n');
@@ -37,7 +39,7 @@ function fixture(t) {
     return { app, data, run };
 }
 
-test('fresh setup writes config and photos to disk across container replacement', (t) => {
+test('fresh setup writes config and photos to disk across container replacement', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     assert.equal(run().status, 0);
     assert.equal(fs.existsSync(path.join(app, 'Include', 'Config.php')), false);
@@ -67,7 +69,7 @@ test('fresh setup writes config and photos to disk across container replacement'
     assert.equal(run().status, 0);
 });
 
-test('default startup leaves existing installations alone and forwards the command', (t) => {
+test('default startup leaves existing installations alone and forwards the command', { skip }, (t) => {
     const { app, run } = fixture(t);
     fs.writeFileSync(path.join(app, 'Include/Config.php'), 'existing config');
     const result = run('0');
@@ -76,21 +78,21 @@ test('default startup leaves existing installations alone and forwards the comma
     assert.equal(fs.lstatSync(path.join(app, 'Include/Config.php')).isSymbolicLink(), false);
 });
 
-test('opt-in refuses to overwrite an existing configuration', (t) => {
+test('opt-in refuses to overwrite an existing configuration', { skip }, (t) => {
     const { app, run } = fixture(t);
     fs.writeFileSync(path.join(app, 'Include/Config.php'), 'existing config');
     assert.notEqual(run().status, 0);
     assert.equal(fs.readFileSync(path.join(app, 'Include/Config.php'), 'utf8'), 'existing config');
 });
 
-test('opt-in refuses to discard existing photos', (t) => {
+test('opt-in refuses to discard existing photos', { skip }, (t) => {
     const { app, run } = fixture(t);
     fs.writeFileSync(path.join(app, 'Images/Person/photo.jpg'), 'existing photo');
     assert.notEqual(run().status, 0);
     assert.equal(fs.readFileSync(path.join(app, 'Images/Person/photo.jpg'), 'utf8'), 'existing photo');
 });
 
-test('an unwritable persistent disk fails with an ownership instruction', (t) => {
+test('an unwritable persistent disk fails with an ownership instruction', { skip }, (t) => {
     if (process.getuid?.() === 0) {
         t.skip('root bypasses filesystem write permissions');
         return;
@@ -102,7 +104,7 @@ test('an unwritable persistent disk fails with an ownership instruction', (t) =>
     assert.match(result.stderr, /writable by UID 33/);
 });
 
-test('photo directories without shipped access rules remain private', (t) => {
+test('photo directories without shipped access rules remain private', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     for (const kind of ['Person', 'Family']) {
         fs.unlinkSync(path.join(app, 'Images', kind, '.htaccess'));
@@ -113,7 +115,7 @@ test('photo directories without shipped access rules remain private', (t) => {
     }
 });
 
-test('environment configuration is written with the setup wizard escaping', (t) => {
+test('environment configuration is written with the setup wizard escaping', { skip }, (t) => {
     if (spawnSync('php', ['-v']).error) {
         t.skip('php is not installed');
         return;
@@ -137,14 +139,14 @@ test('environment configuration is written with the setup wizard escaping', (t) 
     assert.ok(fs.readFileSync(path.join(unpersisted.app, 'Include/Config.php'), 'utf8').includes("$sDATABASE = 'crm';"));
 });
 
-test('environment configuration requires the full database connection', (t) => {
+test('environment configuration requires the full database connection', { skip }, (t) => {
     const { run } = fixture(t);
     const result = run('0', { CHURCHCRM_DB_HOST: 'db' });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /CHURCHCRM_DB_NAME/);
 });
 
-test('a restored church logo moves to the persistent disk', (t) => {
+test('a restored church logo moves to the persistent disk', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     assert.equal(run().status, 0);
     fs.unlinkSync(path.join(app, 'Images/church-logo.png'));
