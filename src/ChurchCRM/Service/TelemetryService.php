@@ -256,6 +256,12 @@ class TelemetryService
         ];
     }
 
+    /** The wizard's first render; once per install, however often the page is reloaded. */
+    public static function captureSetupStarted(): void
+    {
+        self::captureMilestone('setup_started');
+    }
+
     /** Called once a request has built the schema into an empty database. */
     public static function captureSchemaInstalled(bool $installedByWizard): void
     {
