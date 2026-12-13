@@ -7707,5 +7707,11 @@
   "No deleted deposits with payments were found.": "未找到带有付款的已删除存款。",
   "Payments removed when their deposit was deleted": "存款被删除时移除的付款",
   "Register exported: %1$s, %2$s.": "登记册已导出：%1$s，%2$s。",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登记册已导出：%2$s，%3$s。"
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登记册已导出：%2$s，%3$s。",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "一份指明另一份对账单的礼物不在下面的下载中。请向教会办公室索取您自己奉献的收据，而不是那份对账单的副本，该对账单列出了其他人的礼物。",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM 无法检查服务器支持哪些语言。请让您的网络主机检查服务器错误日志。",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "需要 MySQL %1$s 或更高版本，或 MariaDB %2$s 或更高版本。推荐 MySQL %3$s+ 或 MariaDB %4$s+。",
+  "Server Language Support": "服务器语言支持",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "服务器不支持此语言。请让您的网络主机安装它，或选择另一种语言。",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？"
 }

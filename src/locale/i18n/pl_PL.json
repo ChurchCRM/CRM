@@ -7787,5 +7787,11 @@
   "No deleted deposits with payments were found.": "Nie znaleziono usuniętych depozytów z płatnościami.",
   "Payments removed when their deposit was deleted": "Płatności usunięte wraz z usunięciem ich depozytu",
   "Register exported: %1$s, %2$s.": "Rejestr wyeksportowany: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Rejestr dla %1$d wyeksportowany: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Rejestr dla %1$d wyeksportowany: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Dar, który wskazuje inny wyciąg, nie znajduje się w plikach do pobrania poniżej. Poproś kancelarię parafialną o pokwitowanie własnych darowizn, a nie kopię tamtego wyciągu, który wymienia dary innych osób.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nie mógł sprawdzić, które języki obsługuje serwer. Poproś swojego dostawcę hostingu o sprawdzenie dziennika błędów serwera.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Wymaga MySQL %1$s lub nowszego, lub MariaDB %2$s lub nowszego. Zalecany jest MySQL %3$s+ lub MariaDB %4$s+.",
+  "Server Language Support": "Obsługa języków serwera",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serwer nie obsługuje tego języka. Poproś swojego dostawcę hostingu o jego zainstalowanie lub wybierz inny język.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Te kontrole serwera nie powiodły się. Czy mimo to chcesz zainstalować ChurchCRM?"
 }

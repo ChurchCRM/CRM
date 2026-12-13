@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Walang nakitang naburang deposito na may mga pagbabayad.",
   "Payments removed when their deposit was deleted": "Mga pagbabayad na inalis noong nabura ang kanilang deposito",
   "Register exported: %1$s, %2$s.": "Na-export ang rehistro: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Na-export ang rehistro para sa %1$d: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Na-export ang rehistro para sa %1$d: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Ang isang kaloob na nagbabanggit ng ibang statement ay wala sa mga download sa ibaba. Humingi sa opisina ng simbahan ng resibo ng sarili mong pagbibigay, hindi ng kopya ng statement na iyon, na naglilista ng mga kaloob ng ibang tao.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "Hindi nasuri ng ChurchCRM kung aling mga wika ang sinusuportahan ng server. Hilingin sa iyong web host na suriin ang error log ng server.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nangangailangan ng MySQL %1$s o mas bago, o MariaDB %2$s o mas bago. Inirerekomenda ang MySQL %3$s+ o MariaDB %4$s+.",
+  "Server Language Support": "Suporta sa Wika ng Server",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Hindi sinusuportahan ng server ang wikang ito. Hilingin sa iyong web host na i-install ito, o pumili ng ibang wika.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Nabigo ang mga pagsusuring ito sa server. Gusto mo pa rin bang i-install ang ChurchCRM?"
 }

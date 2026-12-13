@@ -174,7 +174,7 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
     }
 });
 
-test('Docker image commands treat the reusable PHP version input as data', t => {
+test('Docker image commands treat the reusable PHP version input as data', { skip: process.platform === 'win32' && 'the workflow step needs a POSIX shell' }, t => {
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-root-suite.yml'), 'utf8');
     const step = workflow.split('    - name: Load Docker image\n')[1].split('\n    - name:')[0];
     assert.match(step, /PHP_VERSION: \$\{\{ inputs.php-version }}/);

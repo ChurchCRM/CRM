@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "לא נמצאו הפקדות שנמחקו עם תשלומים.",
   "Payments removed when their deposit was deleted": "תשלומים שהוסרו כאשר ההפקדה שלהם נמחקה",
   "Register exported: %1$s, %2$s.": "המרשם יוצא: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "המרשם עבור %1$d יוצא: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "המרשם עבור %1$d יוצא: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "תרומה הנוקבת בשם דוח אחר אינה מופיעה בהורדות שלהלן. בקשו ממשרד הכנסייה קבלה על הנתינה שלכם עצמכם, ולא עותק של אותו דוח, המפרט תרומות של אנשים אחרים.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM לא הצליח לבדוק אילו שפות השרת תומך. בקשו ממארח האינטרנט שלכם לבדוק את יומן השגיאות של השרת.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "דורש MySQL %1$s או חדש יותר, או MariaDB %2$s או חדש יותר. מומלץ MySQL %3$s+ או MariaDB %4$s+.",
+  "Server Language Support": "תמיכת שפות בשרת",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "השרת אינו תומך בשפה זו. בקשו ממארח האינטרנט שלכם להתקין אותה, או בחרו שפה אחרת.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "בדיקות שרת אלה נכשלו. האם ברצונכם להתקין את ChurchCRM בכל זאת?"
 }

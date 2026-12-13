@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Maksedega kustutatud sissetulekuid ei leitud.",
   "Payments removed when their deposit was deleted": "Maksed, mis eemaldati, kui nende sissetulek kustutati",
   "Register exported: %1$s, %2$s.": "Register eksporditud: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register %1$d jaoks eksporditud: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register %1$d jaoks eksporditud: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Annetus, mis nimetab teist väljavõtet, ei ole allolevates allalaadimistes. Paluge koguduse kantseleilt kviitungit oma annetuste kohta, mitte koopiat sellest väljavõttest, mis loetleb teiste inimeste annetusi.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM ei saanud kontrollida, milliseid keeli server toetab. Paluge oma veebimajutajal kontrollida serveri vealogi.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nõuab MySQL %1$s või uuemat, või MariaDB %2$s või uuemat. Soovitatav on MySQL %3$s+ või MariaDB %4$s+.",
+  "Server Language Support": "Serveri keeletugi",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Server ei toeta seda keelt. Paluge oma veebimajutajal see paigaldada või valige teine keel.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Need serveri kontrollid ebaõnnestusid. Kas soovite ChurchCRM ikkagi installida?"
 }

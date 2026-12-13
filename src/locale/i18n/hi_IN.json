@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "भुगतानों वाली कोई हटाई गई जमा नहीं मिली।",
   "Payments removed when their deposit was deleted": "वे भुगतान जो उनकी जमा हटाए जाने पर हटा दिए गए",
   "Register exported: %1$s, %2$s.": "रजिस्टर निर्यात किया गया: %1$s, %2$s।",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d के लिए रजिस्टर निर्यात किया गया: %2$s, %3$s।"
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d के लिए रजिस्टर निर्यात किया गया: %2$s, %3$s।",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "जो उपहार किसी अन्य विवरण का नाम लेता है, वह नीचे दिए गए डाउनलोड में नहीं है। चर्च कार्यालय से अपने स्वयं के दान की रसीद माँगें, उस विवरण की प्रति नहीं, जिसमें अन्य लोगों के उपहार सूचीबद्ध हैं।",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM यह जाँच नहीं सका कि सर्वर किन भाषाओं का समर्थन करता है। अपने वेब होस्ट से सर्वर त्रुटि लॉग जाँचने को कहें।",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s या नया, या MariaDB %2$s या नया आवश्यक है। MySQL %3$s+ या MariaDB %4$s+ की अनुशंसा की जाती है।",
+  "Server Language Support": "सर्वर भाषा समर्थन",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "सर्वर इस भाषा का समर्थन नहीं करता है। अपने वेब होस्ट से इसे इंस्टॉल करने को कहें, या कोई अन्य भाषा चुनें।",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ये सर्वर जाँचें विफल रहीं। क्या आप फिर भी ChurchCRM इंस्टॉल करना चाहते हैं?"
 }

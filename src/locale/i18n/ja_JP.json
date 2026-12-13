@@ -7707,5 +7707,11 @@
   "No deleted deposits with payments were found.": "支払いのある削除された入金は見つかりませんでした。",
   "Payments removed when their deposit was deleted": "入金が削除されたときに削除された支払い",
   "Register exported: %1$s, %2$s.": "登録簿をエクスポート: %1$s、%2$s。",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。"
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "別の明細書を名指しする献金は、以下のダウンロードには含まれていません。その明細書のコピーではなく、ご自身の献金の領収書を教会事務所にお求めください。その明細書には他の人々の献金が記載されています。",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM はサーバーがサポートする言語を確認できませんでした。ウェブホストにサーバーのエラーログの確認を依頼してください。",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s 以降、または MariaDB %2$s 以降が必要です。MySQL %3$s+ または MariaDB %4$s+ を推奨します。",
+  "Server Language Support": "サーバーの言語サポート",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "サーバーはこの言語をサポートしていません。ウェブホストにインストールを依頼するか、別の言語を選択してください。",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？"
 }
