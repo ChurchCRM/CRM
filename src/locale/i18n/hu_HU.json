@@ -6623,7 +6623,6 @@
   "Start setup": "Beállítás indítása",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "A demóadatok törlődtek. Jelentkezzen be az alapértelmezett rendszergazdai fiókkal egyháza beállításához.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "A személy mentve lett, de egy vagy több csoport-hozzárendelés sikertelen volt. Válassza ki az alábbi csoportokat, és próbálja újra.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "A személy mentve lett, de egy vagy több csoport-hozzárendelés sikertelen volt. A sikertelen csoportok alább ki vannak jelölve. Ellenőrizze őket, és mentse újra az újrapróbáláshoz.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Ez törli a demóadatokat és minden beállítást, és visszaállítja a ChurchCRM-et egy új telepítés állapotába.",
   "You will sign in again with the default administrator account and enter your church information.": "Újra be kell jelentkeznie az alapértelmezett rendszergazdai fiókkal, és meg kell adnia egyháza adatait.",
   "You're exploring ChurchCRM with demo data.": "Demóadatokkal fedezi fel a ChurchCRM-et.",

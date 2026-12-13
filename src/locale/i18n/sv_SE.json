@@ -6623,7 +6623,6 @@
   "Start setup": "Starta installationen",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demodata är borta. Logga in med standardadministratörskontot för att ställa in din församling.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Personen har sparats, men en eller flera grupptilldelningar misslyckades. Välj grupperna nedan och försök igen.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Personen har sparats, men en eller flera grupptilldelningar misslyckades. De misslyckade grupperna är valda nedan. Granska dem och spara igen för att försöka på nytt.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Detta raderar demodata och varje inställning och återställer ChurchCRM till en ny installation.",
   "You will sign in again with the default administrator account and enter your church information.": "Du kommer att logga in igen med standardadministratörskontot och ange din församlingsinformation.",
   "You're exploring ChurchCRM with demo data.": "Du utforskar ChurchCRM med demodata.",

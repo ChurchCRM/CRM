@@ -6623,7 +6623,6 @@
   "Start setup": "ማጠናቀቅ ጀምር",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "የሙከራ ውሂቡ ጠፍቷል። ቤተ ክርስቲያንዎን ለማዘጋጀት በነባሪ የአስተዳዳሪ መለያ ይግቡ።",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ከታች ያሉትን ቡድኖች ይምረጡ እና እንደገና ይሞክሩ።",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ያልተሳኩ ቡድኖች ከታች ተመርጠዋል። ይገምግሟቸው እና እንደገና ለመሞከር እንደገና ያስቀምጡ።",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "ይህ የሙከራ ውሂቡን እና እያንዳንዱን ቅንብር ሰርዞ ChurchCRM ን ወደ አዲስ ጭነት ይመልሳል።",
   "You will sign in again with the default administrator account and enter your church information.": "በነባሪ የአስተዳዳሪ መለያ እንደገና ገብተው የቤተ ክርስቲያንዎን መረጃ ያስገባሉ።",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM ን በሙከራ ውሂብ እያሰሱ ነው።",

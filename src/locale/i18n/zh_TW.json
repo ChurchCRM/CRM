@@ -6588,7 +6588,6 @@
   "Start setup": "開始設定",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "示範資料已被清除。使用預設管理員帳戶登入，為您的教會進行設定。",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "此人已儲存，但一或多個組分配失敗。選擇下面的組並重試。",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "此人已儲存，但一或多個組分配失敗。失敗的組已在下面選取。檢查它們並再次儲存以重試。",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "這將清除示範資料和所有設定，並將 ChurchCRM 恢復為全新安裝。",
   "You will sign in again with the default administrator account and enter your church information.": "您將使用預設管理員帳戶再次登入並輸入您的教會資訊。",
   "You're exploring ChurchCRM with demo data.": "您正在使用示範資料探索 ChurchCRM。",

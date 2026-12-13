@@ -6658,7 +6658,6 @@
   "Start setup": "Započni postavljanje",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demonstracijski podaci su nestali. Prijavite se zadanim administratorskim računom kako biste postavili svoju župu.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Odaberite skupine u nastavku i pokušajte ponovno.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Neuspješne skupine odabrane su u nastavku. Pregledajte ih i ponovno spremite za novi pokušaj.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "To briše demonstracijske podatke i sve postavke te vraća ChurchCRM na novu instalaciju.",
   "You will sign in again with the default administrator account and enter your church information.": "Ponovno ćete se prijaviti zadanim administratorskim računom i unijeti informacije o svojoj župi.",
   "You're exploring ChurchCRM with demo data.": "Istražujete ChurchCRM s demonstracijskim podacima.",

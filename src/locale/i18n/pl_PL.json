@@ -6658,7 +6658,6 @@
   "Start setup": "Rozpocznij konfigurację",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Dane demonstracyjne zniknęły. Zaloguj się przy użyciu domyślnego konta administratora, aby skonfigurować swój kościół.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba została zapisana, ale jedno lub więcej przypisań do grup nie powiodło się. Wybierz grupy poniżej i ponów próbę.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba została zapisana, ale jedno lub więcej przypisań do grup nie powiodło się. Grupy, których nie udało się przypisać, są zaznaczone poniżej. Sprawdź je i zapisz ponownie, aby ponowić próbę.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "To usuwa dane demonstracyjne i wszystkie ustawienia oraz przywraca ChurchCRM do stanu nowej instalacji.",
   "You will sign in again with the default administrator account and enter your church information.": "Zalogujesz się ponownie przy użyciu domyślnego konta administratora i wprowadzisz informacje o swoim kościele.",
   "You're exploring ChurchCRM with demo data.": "Poznajesz ChurchCRM z danymi demonstracyjnymi.",

@@ -6623,7 +6623,6 @@
   "Start setup": "Alusta seadistamist",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demoandmed on kadunud. Logi sisse vaikimisi administraatori kontoga, et oma kogudus seadistada.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Isik salvestati, kuid üks või mitu grupimääramist ebaõnnestus. Vali allolevad grupid ja proovi uuesti.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Isik salvestati, kuid üks või mitu grupimääramist ebaõnnestus. Ebaõnnestunud grupid on allpool valitud. Vaata need üle ja salvesta uuesti, et uuesti proovida.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "See kustutab demoandmed ja iga sätte ning taastab ChurchCRM-i uue installina.",
   "You will sign in again with the default administrator account and enter your church information.": "Logid uuesti sisse vaikimisi administraatori kontoga ja sisestad oma koguduse teabe.",
   "You're exploring ChurchCRM with demo data.": "Avastad ChurchCRM-i demoandmetega.",

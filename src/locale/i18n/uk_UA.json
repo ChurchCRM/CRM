@@ -6693,7 +6693,6 @@
   "Start setup": "Почати налаштування",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Демонстраційні дані зникли. Увійдіть за допомогою стандартного облікового запису адміністратора, щоб налаштувати свою церкву.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Людину збережено, але одне або кілька призначень груп не вдалося виконати. Виберіть групи нижче та повторіть спробу.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Людину збережено, але одне або кілька призначень груп не вдалося виконати. Невдалі групи вибрано нижче. Перегляньте їх і збережіть знову, щоб повторити спробу.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Це видаляє демонстраційні дані та всі налаштування й повертає ChurchCRM до стану нової установки.",
   "You will sign in again with the default administrator account and enter your church information.": "Ви знову ввійдете за допомогою стандартного облікового запису адміністратора та введете інформацію про свою церкву.",
   "You're exploring ChurchCRM with demo data.": "Ви знайомитеся з ChurchCRM на демонстраційних даних.",

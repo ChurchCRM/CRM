@@ -6623,7 +6623,6 @@
   "Start setup": "Aloita asennus",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demotiedot ovat poissa. Kirjaudu sisään oletusylläpitäjätilillä määrittääksesi seurakuntasi.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Henkilö tallennettiin, mutta yksi tai useampi ryhmämääritys epäonnistui. Valitse ryhmät alta ja yritä uudelleen.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Henkilö tallennettiin, mutta yksi tai useampi ryhmämääritys epäonnistui. Epäonnistuneet ryhmät on valittu alla. Tarkista ne ja tallenna uudelleen yrittääksesi uudelleen.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Tämä poistaa demotiedot ja jokaisen asetuksen ja palauttaa ChurchCRM:n uuteen asennukseen.",
   "You will sign in again with the default administrator account and enter your church information.": "Kirjaudut uudelleen sisään oletusylläpitäjätilillä ja annat seurakuntasi tiedot.",
   "You're exploring ChurchCRM with demo data.": "Tutustut ChurchCRM:ään demotiedoilla.",

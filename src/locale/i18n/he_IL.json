@@ -6623,7 +6623,6 @@
   "Start setup": "התחלת הגדרה",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "נתוני ההדגמה נעלמו. התחברו באמצעות חשבון מנהל המערכת המוגדר כברירת מחדל כדי להגדיר את הכנסייה שלכם.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "האדם נשמר, אך שיוך אחד או יותר לקבוצות נכשל. בחרו את הקבוצות שלהלן ונסו שוב.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "האדם נשמר, אך שיוך אחד או יותר לקבוצות נכשל. הקבוצות שלא הצליחו מסומנות שלהלן. בדקו אותן ושמרו שוב כדי לנסות שוב.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "זה מוחק את נתוני ההדגמה ואת כל ההגדרות, ומחזיר את ChurchCRM להתקנה חדשה.",
   "You will sign in again with the default administrator account and enter your church information.": "תתחברו שוב באמצעות חשבון מנהל המערכת המוגדר כברירת מחדל ותזינו את פרטי הכנסייה שלכם.",
   "You're exploring ChurchCRM with demo data.": "אתם חוקרים את ChurchCRM עם נתוני הדגמה.",

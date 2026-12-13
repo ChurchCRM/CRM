@@ -6623,7 +6623,6 @@
   "Start setup": "Kurulumu başlat",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demo verileri gitti. Kilisenizi kurmak için varsayılan yönetici hesabıyla giriş yapın.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Aşağıdaki grupları seçin ve yeniden deneyin.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Başarısız gruplar aşağıda seçilidir. Onları gözden geçirin ve yeniden denemek için tekrar kaydedin.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Bu, demo verilerini ve her ayarı siler ve ChurchCRM'i yeni bir kuruluma döndürür.",
   "You will sign in again with the default administrator account and enter your church information.": "Varsayılan yönetici hesabıyla tekrar giriş yapacak ve kilisenizin bilgilerini gireceksiniz.",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM'i demo verileriyle keşfediyorsunuz.",

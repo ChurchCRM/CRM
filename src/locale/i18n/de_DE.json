@@ -6623,7 +6623,6 @@
   "Start setup": "Einrichtung starten",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Die Demodaten sind weg. Melden Sie sich mit dem Standard-Administratorkonto an, um Ihre Gemeinde einzurichten.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Die Person wurde gespeichert, aber eine oder mehrere Gruppenzuweisungen sind fehlgeschlagen. Wählen Sie die Gruppen unten aus und versuchen Sie es erneut.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Die Person wurde gespeichert, aber eine oder mehrere Gruppenzuweisungen sind fehlgeschlagen. Die fehlgeschlagenen Gruppen sind unten ausgewählt. Überprüfen Sie sie und speichern Sie erneut, um es noch einmal zu versuchen.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Das löscht die Demodaten und jede Einstellung und setzt ChurchCRM auf eine neue Installation zurück.",
   "You will sign in again with the default administrator account and enter your church information.": "Sie melden sich erneut mit dem Standard-Administratorkonto an und geben Ihre Gemeindeinformationen ein.",
   "You're exploring ChurchCRM with demo data.": "Sie erkunden ChurchCRM mit Demodaten.",

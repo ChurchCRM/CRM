@@ -6763,7 +6763,6 @@
   "Start setup": "بدء الإعداد",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "اختفت البيانات التجريبية. سجل الدخول بحساب المسؤول الافتراضي لإعداد كنيستك.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "تم حفظ الشخص، لكن فشل تعيين مجموعة واحدة أو أكثر. اختر المجموعات أدناه وحاول مرة أخرى.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "تم حفظ الشخص، لكن فشل تعيين مجموعة واحدة أو أكثر. المجموعات غير الناجحة محددة أدناه. راجعها واحفظ مرة أخرى لإعادة المحاولة.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "هذا يمسح البيانات التجريبية وكل الإعدادات، ويعيد ChurchCRM إلى تثبيت جديد.",
   "You will sign in again with the default administrator account and enter your church information.": "ستسجل الدخول مرة أخرى بحساب المسؤول الافتراضي وتدخل معلومات كنيستك.",
   "You're exploring ChurchCRM with demo data.": "أنت تستكشف ChurchCRM بالبيانات التجريبية.",

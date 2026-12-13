@@ -6588,7 +6588,6 @@
   "Start setup": "설정 시작",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "데모 데이터가 지워졌습니다. 기본 관리자 계정으로 로그인하여 교회를 설정하세요.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "사람이 저장되었지만 하나 이상의 그룹 배정이 실패했습니다. 아래 그룹을 선택하고 재시도하세요.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "사람이 저장되었지만 하나 이상의 그룹 배정이 실패했습니다. 실패한 그룹이 아래에 선택되어 있습니다. 검토한 후 다시 저장하여 재시도하세요.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "이렇게 하면 데모 데이터와 모든 설정이 지워지고 ChurchCRM이 새 설치 상태로 돌아갑니다.",
   "You will sign in again with the default administrator account and enter your church information.": "기본 관리자 계정으로 다시 로그인하여 교회 정보를 입력하게 됩니다.",
   "You're exploring ChurchCRM with demo data.": "데모 데이터로 ChurchCRM을 탐색하고 있습니다.",
