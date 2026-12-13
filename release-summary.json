@@ -13,7 +13,7 @@
     {
       "version": "7.8.1",
       "date": "2026-10-18",
-      "security": false,
+      "security": true,
       "headlines": [
         "Sunday School grade tracking with automatic end-of-year promotion",
         "Ministry leaders can organise their own volunteer teams, with one daily digest of unfilled spots",
@@ -45,7 +45,7 @@
     {
       "version": "7.8.4",
       "date": "2026-11-12",
-      "security": false,
+      "security": true,
       "headlines": [
         "Faster year-end giving review and deposit work",
         "Setup and upgrades now check your database version first and explain the result",
@@ -78,7 +78,8 @@
       "date": "2026-11-23",
       "security": false,
       "headlines": [
-        "Fresh installs now go ahead on MariaDB 10.6 and MySQL 8.0 hosting, with a clear warning instead of a stop"
+        "Fresh installs now go ahead on MariaDB 10.6 and MySQL 8.0 hosting, with a clear warning instead of a stop",
+        "Family pages load normally after upgrading, including for families with recurring pledges"
       ]
     },
     {
