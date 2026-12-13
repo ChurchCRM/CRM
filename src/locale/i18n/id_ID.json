@@ -6588,7 +6588,6 @@
   "Start setup": "Mulai pengaturan",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Data demo telah hilang. Masuk dengan akun administrator default untuk menyiapkan gereja Anda.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Orang tersebut tersimpan, tetapi satu atau beberapa penugasan kelompok gagal. Pilih kelompok di bawah ini dan coba lagi.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Orang tersebut tersimpan, tetapi satu atau beberapa penugasan kelompok gagal. Kelompok yang tidak berhasil sudah dipilih di bawah ini. Tinjau kelompok tersebut dan simpan lagi untuk mencoba lagi.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Ini menghapus data demo dan setiap pengaturan, dan mengembalikan ChurchCRM ke instalasi baru.",
   "You will sign in again with the default administrator account and enter your church information.": "Anda akan masuk lagi dengan akun administrator default dan memasukkan informasi gereja Anda.",
   "You're exploring ChurchCRM with demo data.": "Anda sedang menjelajahi ChurchCRM dengan data demo.",
@@ -7713,5 +7712,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Memerlukan MySQL %1$s atau yang lebih baru, atau MariaDB %2$s atau yang lebih baru. Disarankan MySQL %3$s+ atau MariaDB %4$s+.",
   "Server Language Support": "Dukungan Bahasa Server",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Server tidak mendukung bahasa ini. Minta host web Anda untuk menginstalnya, atau pilih bahasa lain.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Pemeriksaan server ini gagal. Apakah Anda tetap ingin menginstal ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Pemeriksaan server ini gagal. Apakah Anda tetap ingin menginstal ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Jemaat demo telah diimpor, tetapi catatan pemberian tidak. Coba lagi impor pemberian dari Siapkan Data Anda."
 }

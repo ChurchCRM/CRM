@@ -103,16 +103,33 @@ class NotificationService
         $message = $isAdmin
             ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
             : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
+        $message .= ' ' . gettext('Security updates and support are provided for the latest version only.');
+
+        $details = '';
+        $summary = ChurchCRMReleaseManager::getCachedReleaseSummary();
+        if ($summary !== null) {
+            $preview = sprintf(gettext('Releases behind: %d'), $summary['releasesBehind']);
+            if ($summary['security']) {
+                $preview .= ' ' . gettext('Missed releases include security fixes.');
+            }
+            $sections = [$preview, $message];
+            foreach ($summary['releases'] as $release) {
+                $sections[] = $release['version'] . "\n• " . implode("\n• ", $release['headlines']);
+            }
+            $message = $preview;
+            $details = implode("\n\n", $sections);
+        }
 
         $id = 'system-update-available';
         self::add(new UiNotification(
             $id,
             self::dismissalSettingKey($id),
             gettext('System Update Available'),
-            $message . ' ' . gettext('Security updates and support are provided for the latest version only.'),
+            $message,
             SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
             'warning',
             'refresh',
+            details: $details,
         ));
     }
 
