@@ -6871,7 +6871,6 @@
   "How do I create a database?": "كيف أنشئ قاعدة بيانات؟",
   "How to fix database connection problems": "كيفية إصلاح مشاكل الاتصال بقاعدة البيانات",
   "Leave 3306 unless you were given a different number.": "اتركوا 3306 ما لم يُعطَ لكم رقم مختلف.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "يلزم MySQL 8.4 أو أحدث، أو MariaDB 10.11 أو أحدث.",
   "The %s covers the configuration checks.": "يغطي %s عمليات فحص التكوين.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "اسم مستخدم قاعدة البيانات أو كلمة السر غير صحيحة. تحققوا من كليهما لدى مضيف الويب؛ فهما ليسا بيانات تسجيل الدخول الخاصة باستضافتكم.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "اسم قاعدة البيانات الفارغة التي أنشأتموها. انسخوه تمامًا كما يظهر؛ فبعض المضيفين يضيفون اسم حسابكم في بدايته.",
@@ -7561,7 +7560,6 @@
   "The Manage places role was added to your ChurchCRM account.": "أُضيف دور إدارة الأماكن إلى حسابك في ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "أُزيل دور إدارة الأماكن من حسابك في ChurchCRM.",
   "Your Manage places role changed": "تغيّر دور إدارة الأماكن الخاص بك",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "العطاء الذي يذكر بيانًا آخر غير موجود في التنزيلات أدناه. اطلبوا من مكتب الكنيسة نسخة من ذلك البيان.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "إحدى مدفوعات هذا الاستيراد مرتبطة بإيداع. انقلوها خارج الإيداع قبل إزالة الدفعة.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "مُقيَّد لشخص واحد. فعّلوا خيار إظهار قُدمت بواسطة في إعدادات المالية لتغيير ذلك.",
   "Emailed statements and Canadian receipts are always per household.": "البيانات المرسلة بالبريد الإلكتروني والإيصالات الكندية تكون دائمًا حسب الأسرة.",
@@ -7909,5 +7907,11 @@
   "No deleted deposits with payments were found.": "لم يتم العثور على إيداعات محذوفة تحتوي على مدفوعات.",
   "Payments removed when their deposit was deleted": "المدفوعات التي أُزيلت عند حذف إيداعها",
   "Register exported: %1$s, %2$s.": "تم تصدير السجل: %1$s، %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "تم تصدير سجل %1$d: %2$s، %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "تم تصدير سجل %1$d: %2$s، %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "التبرع الذي يذكر كشفًا آخر غير موجود في التنزيلات أدناه. اطلب من مكتب الكنيسة إيصالًا بتبرعاتك الخاصة، وليس نسخة من ذلك الكشف، الذي يسرد تبرعات أشخاص آخرين.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "تعذّر على ChurchCRM التحقق من اللغات التي يدعمها الخادم. اطلب من مستضيف الويب التحقق من سجل أخطاء الخادم.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "يتطلب MySQL %1$s أو أحدث، أو MariaDB %2$s أو أحدث. يُنصح بـ MySQL %3$s+ أو MariaDB %4$s+.",
+  "Server Language Support": "دعم لغات الخادم",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "الخادم لا يدعم هذه اللغة. اطلب من مستضيف الويب تثبيتها، أو اختر لغة أخرى.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "فشلت فحوصات الخادم هذه. هل تريد تثبيت ChurchCRM على أي حال؟"
 }

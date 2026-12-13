@@ -268,13 +268,11 @@ describe('01 - Setup Wizard', () => {
 
         [
             ['database_not_found', ['DB_NAME'], 'no database with that name'],
-            ['database_not_empty', ['DB_NAME'], 'needs an empty database'],
             ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
         ].forEach(([reason, fields, text]) => {
             it(`outlines the fields to re-check for ${reason}`, () => {
                 const messages = {
-                    database_not_found: 'The user name and password worked, but there is no database with that name. Check the database name, or create the database first.',
-                    database_not_empty: 'This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.',
+                    database_not_found: 'The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database.',
                     database_unreachable: 'ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.',
                 };
                 cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: false, reason, message: messages[reason] }).as('setupPost');
@@ -501,17 +499,29 @@ describe('01 - Setup Wizard', () => {
             cy.contains('.login-card', 'Se requiere cambio de contraseña').should('be.visible');
         });
 
-        it('should complete forced password change and open the Setup Dashboard', () => {
+        it('completes the required password change after repeated current-password typos', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
 
             cy.url({ timeout: 15000 }).should('include', '/account/password');
 
-            cy.get('#OldPassword').type(adminCredentials.password);
-            cy.get('#NewPassword1').type(newAdminPassword);
-            cy.get('#NewPassword2').type(newAdminPassword);
-            cy.get('button[type=submit]').click();
+            cy.intercept('POST', '**/account/password').as('changePassword');
+            const submitPassword = (currentPassword) => {
+                cy.get('#OldPassword').type(currentPassword, { log: false });
+                cy.get('#NewPassword1').type(newAdminPassword, { log: false });
+                cy.get('#NewPassword2').type(newAdminPassword, { log: false });
+                cy.get('#passwordChangeForm button[type=submit]').click();
+            };
+
+            Cypress._.times(6, () => {
+                submitPassword('mistyped-current-password');
+                cy.wait('@changePassword').its('response.statusCode').should('eq', 200);
+                cy.contains('#passwordChangeForm .text-danger', 'Contraseña para el usuario actual incorrecta').should('be.visible');
+            });
+
+            submitPassword(adminCredentials.password);
+            cy.wait('@changePassword').its('response.statusCode').should('eq', 302);
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#setupLanguage').should('have.value', 'es_MX');

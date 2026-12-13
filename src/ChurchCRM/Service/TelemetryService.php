@@ -409,7 +409,6 @@ class TelemetryService
         'database_login_rejected',
         'database_not_found',
         'database_access_denied',
-        'database_not_empty',
         'config_not_writable',
         'config_invalid',
     ];

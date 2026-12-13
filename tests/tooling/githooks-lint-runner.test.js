@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const skip = process.platform === 'win32' && 'fake shell binaries need a POSIX shell';
 const hooks = path.join(__dirname, '../../.githooks');
 
 function runHook(hook, { npm = false, docker = false, mount = '' } = {}) {
@@ -40,27 +41,27 @@ exit 0`);
 }
 
 for (const hook of ['pre-commit', 'pre-push']) {
-    test(`${hook} runs lint with the host npm when it has one`, () => {
+    test(`${hook} runs lint with the host npm when it has one`, { skip }, () => {
         const result = runHook(hook, { npm: true, docker: true, mount: 'self' });
         assert.equal(result.status, 0, result.stderr);
         assert.match(result.calls, /^npm run --silent lint$/m);
         assert.doesNotMatch(result.calls, /docker exec/);
     });
 
-    test(`${hook} runs lint in the dev container that mounts this checkout`, () => {
+    test(`${hook} runs lint in the dev container that mounts this checkout`, { skip }, () => {
         const result = runHook(hook, { docker: true, mount: 'self' });
         assert.equal(result.status, 0, result.stderr);
         assert.match(result.calls, /^docker exec -u \d+:\d+ .* cid123 bash -c .*npm run --silent lint/m);
     });
 
-    test(`${hook} skips instead of linting another checkout's container`, () => {
+    test(`${hook} skips instead of linting another checkout's container`, { skip }, () => {
         const result = runHook(hook, { docker: true, mount: '/elsewhere' });
         assert.equal(result.status, 0, result.stderr);
         assert.doesNotMatch(result.calls, /docker exec/);
         assert.match(result.stdout, /cannot run/);
     });
 
-    test(`${hook} skips when the host has neither npm nor docker`, () => {
+    test(`${hook} skips when the host has neither npm nor docker`, { skip }, () => {
         const result = runHook(hook);
         assert.equal(result.status, 0, result.stderr);
         assert.match(result.stdout, /cannot run/);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:00+0000\n"
+"POT-Creation-Date: 2026-12-12 21:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16004,6 +16004,7 @@ msgstr ""
 msgid "Requirement not found"
 msgstr ""
 
+#, php-format
 msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
@@ -18993,6 +18994,9 @@ msgstr ""
 msgid "The default volunteers must be a list"
 msgstr ""
 
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
+msgstr ""
+
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
 msgstr ""
 
@@ -19706,7 +19710,7 @@ msgstr ""
 msgid "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it."
 msgstr ""
 
-msgid "The user name and password worked, but there is no database with that name. Check the database name, or create the database first."
+msgid "The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database."
 msgstr ""
 
 msgid "The user name for the database. This is not the name you use to sign in to your web host."
@@ -20022,9 +20026,6 @@ msgid "This copy of ChurchCRM does not include the release file check. You can c
 msgstr ""
 
 msgid "This dashboard is now your main dashboard."
-msgstr ""
-
-msgid "This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again."
 msgstr ""
 
 msgid "This date was canceled. Nothing more is needed from you."

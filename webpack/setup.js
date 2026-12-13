@@ -578,7 +578,6 @@ window.moment = moment;
     database_login_rejected: ["DB_USER", "DB_PASSWORD"],
     database_not_found: ["DB_NAME"],
     database_access_denied: ["DB_NAME", "DB_USER"],
-    database_not_empty: ["DB_NAME"],
     database_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"],
   };
 

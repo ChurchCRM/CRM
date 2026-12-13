@@ -6731,7 +6731,6 @@
   "How do I create a database?": "Si mund të krijoj një bazë të dhënash?",
   "How to fix database connection problems": "Si të rregulloni problemet e lidhjes me bazën e të dhënave",
   "Leave 3306 unless you were given a different number.": "Lëreni 3306, përveç nëse ju është dhënë një numër tjetër.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Kërkohet MySQL 8.4 ose më i ri, ose MariaDB 10.11 ose më i ri.",
   "The %s covers the configuration checks.": "%s mbulon kontrollet e konfigurimit.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Emri i përdoruesit ose fjalëkalimi i bazës së të dhënave është i gabuar. Kontrolloni të dyja me hostin tuaj të uebit; ato nuk janë hyrja juaj në hostim.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Emri i bazës së të dhënave bosh që krijuat. Kopjojeni saktësisht siç shfaqet; disa hostë shtojnë emrin e llogarisë suaj në fillim.",
@@ -7421,7 +7420,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Roli Menaxho vendet u shtua në llogarinë tuaj ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Roli Menaxho vendet u hoq nga llogaria juaj ChurchCRM.",
   "Your Manage places role changed": "Roli juaj Menaxho vendet ka ndryshuar",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "Një dhuratë që emërton një deklaratë tjetër nuk ndodhet në shkarkimet më poshtë. Kërkojini zyrës së kishës një kopje të asaj deklarate.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Një pagesë nga ky import është e lidhur me një depozitë. Zhvendoseni atë nga depozita përpara se të hiqni grupin.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Kredituar për një person. Aktivizoni Shfaq Given by në cilësimet e financave për ta ndryshuar.",
   "Emailed statements and Canadian receipts are always per household.": "Deklaratat e dërguara me email dhe faturat kanadeze janë gjithmonë për çdo familje.",
@@ -7749,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Nuk u gjetën depozita të fshira me pagesa.",
   "Payments removed when their deposit was deleted": "Pagesat e hequra kur depozita e tyre u fshi",
   "Register exported: %1$s, %2$s.": "Regjistri u eksportua: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Regjistri për %1$d u eksportua: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Regjistri për %1$d u eksportua: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Një dhuratë që përmend një pasqyrë tjetër nuk ndodhet në shkarkimet më poshtë. Kërkojini zyrës së kishës një faturë për dhurimet tuaja, jo një kopje të asaj pasqyre, e cila rendit dhuratat e njerëzve të tjerë.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nuk mundi të kontrollonte se cilat gjuhë mbështet serveri. Kërkojini hostit tuaj të uebit të kontrollojë regjistrin e gabimeve të serverit.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Kërkon MySQL %1$s ose më të ri, ose MariaDB %2$s ose më të ri. Rekomandohet MySQL %3$s+ ose MariaDB %4$s+.",
+  "Server Language Support": "Mbështetja e gjuhëve të serverit",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serveri nuk e mbështet këtë gjuhë. Kërkojini hostit tuaj të uebit ta instalojë, ose zgjidhni një gjuhë tjetër.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Këto kontrolle të serverit dështuan. Dëshironi ta instaloni ChurchCRM gjithsesi?"
 }

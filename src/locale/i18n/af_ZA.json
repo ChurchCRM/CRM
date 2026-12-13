@@ -6731,7 +6731,6 @@
   "How do I create a database?": "Hoe skep ek 'n databasis?",
   "How to fix database connection problems": "Hoe om databasisverbindingsprobleme reg te stel",
   "Leave 3306 unless you were given a different number.": "Los 3306 tensy jy 'n ander nommer gegee is.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Vereis MySQL 8.4 of nuwer, of MariaDB 10.11 of nuwer.",
   "The %s covers the configuration checks.": "Die %s dek die opsetkontroles.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Die databasisgebruikersnaam of -wagwoord is verkeerd. Kontroleer albei by jou webgasheer; dit is nie jou aanmelding by jou gasheer nie.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Die naam van die leë databasis wat jy geskep het. Kopieer dit presies soos dit gewys word; sommige gashere voeg jou rekeningnaam vooraan by.",
@@ -7421,7 +7420,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Die rol Bestuur plekke is by jou ChurchCRM-rekening gevoeg.",
   "The Manage places role was removed from your ChurchCRM account.": "Die rol Bestuur plekke is van jou ChurchCRM-rekening verwyder.",
   "Your Manage places role changed": "Jou rol Bestuur plekke het verander",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "'n Gawe wat 'n ander staat noem, is nie in die aflaaie hieronder nie. Vra die kerkkantoor vir 'n kopie van daardie staat.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "'n Betaling van hierdie invoer is aan 'n deposito gekoppel. Skuif dit uit die deposito voordat jy die bondel verwyder.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Gekrediteer aan een persoon. Skakel Wys Gegee deur in die finansies-instellings aan om dit te verander.",
   "Emailed statements and Canadian receipts are always per household.": "State wat per e-pos gestuur word en Kanadese kwitansies is altyd per huishouding.",
@@ -7749,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Geen geskrapte deposito's met betalings gevind nie.",
   "Payments removed when their deposit was deleted": "Betalings wat verwyder is toe hul deposito geskrap is",
   "Register exported: %1$s, %2$s.": "Register uitgevoer: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register vir %1$d uitgevoer: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register vir %1$d uitgevoer: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "'n Gawe wat 'n ander staat noem, is nie in die aflaaie hieronder nie. Vra die kerkkantoor vir 'n kwitansie van jou eie bydraes, nie 'n kopie van daardie staat nie, wat gawes van ander mense lys.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kon nie nagaan watter tale die bediener ondersteun nie. Vra jou webgasheer om die bediener se foutlogboek na te gaan.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vereis MySQL %1$s of nuwer, of MariaDB %2$s of nuwer. MySQL %3$s+ of MariaDB %4$s+ word aanbeveel.",
+  "Server Language Support": "Bediener se taalondersteuning",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Die bediener ondersteun nie hierdie taal nie. Vra jou webgasheer om dit te installeer, of kies 'n ander taal.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Hierdie bedienerkontroles het misluk. Wil jy ChurchCRM in elk geval installeer?"
 }

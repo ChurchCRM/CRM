@@ -6731,7 +6731,6 @@
   "How do I create a database?": "Hvordan oppretter jeg en database?",
   "How to fix database connection problems": "Slik løser du problemer med databasetilkoblingen",
   "Leave 3306 unless you were given a different number.": "Behold 3306 med mindre du har fått et annet nummer.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Krever MySQL 8.4 eller nyere, eller MariaDB 10.11 eller nyere.",
   "The %s covers the configuration checks.": "%s dekker konfigurasjonskontrollene.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Brukernavnet eller passordet til databasen er feil. Sjekk begge hos webverten din; de er ikke påloggingen til webhotellet ditt.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Navnet på den tomme databasen du opprettet. Kopier det nøyaktig som det vises; noen verter legger kontonavnet ditt til foran.",
@@ -7421,7 +7420,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Rollen Administrer steder ble lagt til ChurchCRM-kontoen din.",
   "The Manage places role was removed from your ChurchCRM account.": "Rollen Administrer steder ble fjernet fra ChurchCRM-kontoen din.",
   "Your Manage places role changed": "Rollen din Administrer steder har endret seg",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "En gave som nevner en annen oppgave, er ikke i nedlastingene nedenfor. Be kirkekontoret om en kopi av den oppgaven.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "En betaling fra denne importen er knyttet til et innskudd. Flytt den ut av innskuddet før du fjerner batchen.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Kreditert til én person. Slå på Vis Gitt av i økonomiinnstillingene for å endre det.",
   "Emailed statements and Canadian receipts are always per household.": "Oppgaver sendt på e-post og kanadiske kvitteringer er alltid per husstand.",
@@ -7749,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Ingen slettede innskudd med betalinger ble funnet.",
   "Payments removed when their deposit was deleted": "Betalinger fjernet da innskuddet deres ble slettet",
   "Register exported: %1$s, %2$s.": "Register eksportert: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "En gave som navngir en annen oversikt, finnes ikke i nedlastingene nedenfor. Be kirkekontoret om en kvittering for dine egne gaver, ikke en kopi av den oversikten, som lister opp gaver fra andre personer.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kunne ikke sjekke hvilke språk serveren støtter. Be webverten din sjekke serverens feillogg.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Krever MySQL %1$s eller nyere, eller MariaDB %2$s eller nyere. MySQL %3$s+ eller MariaDB %4$s+ anbefales.",
+  "Server Language Support": "Språkstøtte på serveren",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serveren støtter ikke dette språket. Be webverten din installere det, eller velg et annet språk.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Disse serversjekkene mislyktes. Vil du installere ChurchCRM likevel?"
 }

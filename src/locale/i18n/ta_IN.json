@@ -6731,7 +6731,6 @@
   "How do I create a database?": "நான் எப்படி ஒரு தரவுத்தளத்தை உருவாக்குவது?",
   "How to fix database connection problems": "தரவுத்தள இணைப்புச் சிக்கல்களை எப்படிச் சரிசெய்வது",
   "Leave 3306 unless you were given a different number.": "உங்களுக்கு வேறு எண் வழங்கப்படாவிட்டால் 3306 என்றே வைக்கவும்.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "MySQL 8.4 அல்லது அதற்கு மேற்பட்டது, அல்லது MariaDB 10.11 அல்லது அதற்கு மேற்பட்டது தேவை.",
   "The %s covers the configuration checks.": "%s கட்டமைப்புச் சரிபார்ப்புகளை உள்ளடக்கியது.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "தரவுத்தளப் பயனர் பெயர் அல்லது கடவுச்சொல் தவறானது. இரண்டையும் உங்கள் வலை ஹோஸ்டிடம் சரிபார்க்கவும்; அவை உங்கள் ஹோஸ்டிங் உள்நுழைவு அல்ல.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "நீங்கள் உருவாக்கிய காலி தரவுத்தளத்தின் பெயர். காட்டப்பட்டுள்ளபடியே சரியாக நகலெடுக்கவும்; சில ஹோஸ்டுகள் உங்கள் கணக்குப் பெயரை முன்னால் சேர்க்கும்.",
@@ -7421,7 +7420,6 @@
   "The Manage places role was added to your ChurchCRM account.": "இடங்களை நிர்வகிக்கவும் என்ற பங்கு உங்கள் ChurchCRM கணக்கில் சேர்க்கப்பட்டது.",
   "The Manage places role was removed from your ChurchCRM account.": "இடங்களை நிர்வகிக்கவும் என்ற பங்கு உங்கள் ChurchCRM கணக்கிலிருந்து அகற்றப்பட்டது.",
   "Your Manage places role changed": "உங்கள் இடங்களை நிர்வகிக்கவும் என்ற பங்கு மாறிவிட்டது",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "மற்றொரு அறிக்கையைக் குறிப்பிடும் நன்கொடை கீழே உள்ள பதிவிறக்கங்களில் இல்லை. அந்த அறிக்கையின் நகலுக்கு தேவாலய அலுவலகத்தைக் கேட்கவும்.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "இந்த இறக்குமதியிலிருந்து ஒரு கட்டணம் ஒரு வைப்புடன் இணைக்கப்பட்டுள்ளது. தொகுதியை அகற்றுவதற்கு முன் அதை வைப்பிலிருந்து நகர்த்தவும்.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "ஒரு நபருக்கு வரவு வைக்கப்பட்டுள்ளது. இதை மாற்ற நிதி அமைப்புகளில் Show Given by ஐ இயக்கவும்.",
   "Emailed statements and Canadian receipts are always per household.": "மின்னஞ்சல் செய்யப்பட்ட அறிக்கைகளும் கனடிய ரசீதுகளும் எப்போதும் ஒவ்வொரு குடும்பத்திற்கும் தனித்தனியாகவே இருக்கும்.",
@@ -7749,5 +7747,11 @@
   "No deleted deposits with payments were found.": "கொடுப்பனவுகளுடன் நீக்கப்பட்ட வைப்புகள் எதுவும் கிடைக்கவில்லை.",
   "Payments removed when their deposit was deleted": "அவற்றின் வைப்பு நீக்கப்பட்டபோது அகற்றப்பட்ட கொடுப்பனவுகள்",
   "Register exported: %1$s, %2$s.": "பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d இன் பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d இன் பதிவேடு ஏற்றுமதி செய்யப்பட்டது: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "மற்றொரு அறிக்கையைப் பெயரிடும் ஒரு கொடை கீழே உள்ள பதிவிறக்கங்களில் இல்லை. மற்றவர்களின் கொடைகளைப் பட்டியலிடும் அந்த அறிக்கையின் நகலை அல்ல, உங்கள் சொந்தக் கொடையின் ரசீதை தேவாலய அலுவலகத்திடம் கேளுங்கள்.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "சேவையகம் எந்த மொழிகளை ஆதரிக்கிறது என்பதை ChurchCRM ஆல் சரிபார்க்க முடியவில்லை. சேவையகப் பிழைப் பதிவைச் சரிபார்க்க உங்கள் வலை ஹோஸ்டிடம் கேளுங்கள்.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s அல்லது அதற்குப் பிந்தையது, அல்லது MariaDB %2$s அல்லது அதற்குப் பிந்தையது தேவை. MySQL %3$s+ அல்லது MariaDB %4$s+ பரிந்துரைக்கப்படுகிறது.",
+  "Server Language Support": "சேவையக மொழி ஆதரவு",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "சேவையகம் இந்த மொழியை ஆதரிக்கவில்லை. அதை நிறுவ உங்கள் வலை ஹோஸ்டிடம் கேளுங்கள், அல்லது வேறு மொழியைத் தேர்ந்தெடுங்கள்.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "இந்தச் சேவையகச் சரிபார்ப்புகள் தோல்வியடைந்தன. எப்படியும் ChurchCRM ஐ நிறுவ விரும்புகிறீர்களா?"
 }

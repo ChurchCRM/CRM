@@ -6696,7 +6696,6 @@
   "How do I create a database?": "如何创建数据库？",
   "How to fix database connection problems": "如何解决数据库连接问题",
   "Leave 3306 unless you were given a different number.": "除非您得到了其他数字，否则请保留 3306。",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "需要 MySQL 8.4 或更高版本，或 MariaDB 10.11 或更高版本。",
   "The %s covers the configuration checks.": "%s 涵盖了配置检查的内容。",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "数据库用户名或密码不正确。请向您的网络主机商核对这两项；它们不是您的主机登录凭据。",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "您创建的空数据库的名称。请完全按照显示的内容复制；某些主机商会在前面加上您的账户名。",
@@ -7386,7 +7385,6 @@
   "The Manage places role was added to your ChurchCRM account.": "“管理场所”角色已添加到您的 ChurchCRM 帐户。",
   "The Manage places role was removed from your ChurchCRM account.": "“管理场所”角色已从您的 ChurchCRM 帐户中删除。",
   "Your Manage places role changed": "您的“管理场所”角色已更改",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "一笔注明了另一份报表的奉献不在下面的下载中。请向教会办公室索取该报表的副本。",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "此导入中的一笔付款已关联到一笔存款。移除该批次前，请先将其从存款中移出。",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "记在一个人名下。如需更改，请在财务设置中开启“显示奉献人”。",
   "Emailed statements and Canadian receipts are always per household.": "通过电子邮件发送的报表和加拿大收据始终按家庭出具。",
@@ -7709,5 +7707,11 @@
   "No deleted deposits with payments were found.": "未找到带有付款的已删除存款。",
   "Payments removed when their deposit was deleted": "存款被删除时移除的付款",
   "Register exported: %1$s, %2$s.": "登记册已导出：%1$s，%2$s。",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登记册已导出：%2$s，%3$s。"
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d 的登记册已导出：%2$s，%3$s。",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "一份指明另一份对账单的礼物不在下面的下载中。请向教会办公室索取您自己奉献的收据，而不是那份对账单的副本，该对账单列出了其他人的礼物。",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM 无法检查服务器支持哪些语言。请让您的网络主机检查服务器错误日志。",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "需要 MySQL %1$s 或更高版本，或 MariaDB %2$s 或更高版本。推荐 MySQL %3$s+ 或 MariaDB %4$s+。",
+  "Server Language Support": "服务器语言支持",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "服务器不支持此语言。请让您的网络主机安装它，或选择另一种语言。",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？"
 }

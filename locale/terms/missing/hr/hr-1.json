@@ -1,11 +1,6 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "",
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "",
   "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "",
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "",
-  "Server Language Support": "",
-  "The server does not support this language. Ask your web host to install it, or choose another language.": "",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "",
   "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "",
-  "This database already has tables in it. ChurchCRM needs an empty database. Create a new database, or empty this one, then try again.": ""
+  "The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database.": ""
 }

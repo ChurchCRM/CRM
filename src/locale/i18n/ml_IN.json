@@ -6731,7 +6731,6 @@
   "How do I create a database?": "എനിക്ക് എങ്ങനെ ഒരു ഡാറ്റാബേസ് സൃഷ്ടിക്കാം?",
   "How to fix database connection problems": "ഡാറ്റാബേസ് കണക്ഷൻ പ്രശ്നങ്ങൾ എങ്ങനെ പരിഹരിക്കാം",
   "Leave 3306 unless you were given a different number.": "നിങ്ങൾക്ക് മറ്റൊരു നമ്പർ നൽകിയിട്ടില്ലെങ്കിൽ 3306 തന്നെ നിലനിർത്തുക.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "MySQL 8.4 അല്ലെങ്കിൽ അതിനേക്കാൾ പുതിയത്, അല്ലെങ്കിൽ MariaDB 10.11 അല്ലെങ്കിൽ അതിനേക്കാൾ പുതിയത് ആവശ്യമാണ്.",
   "The %s covers the configuration checks.": "%s ക്രമീകരണ പരിശോധനകൾ ഉൾക്കൊള്ളുന്നു.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "ഡാറ്റാബേസ് ഉപയോക്തൃനാമമോ പാസ്‌വേഡ്ോ തെറ്റാണ്. രണ്ടും നിങ്ങളുടെ വെബ് ഹോസ്റ്റുമായി പരിശോധിക്കുക; അവ നിങ്ങളുടെ ഹോസ്റ്റിംഗ് സൈൻ-ഇൻ അല്ല.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "നിങ്ങൾ സൃഷ്ടിച്ച ശൂന്യമായ ഡാറ്റാബേസിന്റെ പേര്. കാണിച്ചിരിക്കുന്നതുപോലെ തന്നെ കൃത്യമായി പകർത്തുക; ചില ഹോസ്റ്റുകൾ നിങ്ങളുടെ അക്കൗണ്ട് പേര് മുൻപിൽ ചേർക്കും.",
@@ -7421,7 +7420,6 @@
   "The Manage places role was added to your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ ചേർത്തു.",
   "The Manage places role was removed from your ChurchCRM account.": "സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിൽ നിന്ന് നീക്കം ചെയ്തു.",
   "Your Manage places role changed": "നിങ്ങളുടെ സ്ഥലങ്ങൾ നിയന്ത്രിക്കുക എന്ന റോൾ മാറി",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "മറ്റൊരു സ്റ്റേറ്റ്മെന്റ് പേരുനൽകുന്ന ഒരു സംഭാവന താഴെയുള്ള ഡൗൺലോഡുകളിൽ ഇല്ല. ആ സ്റ്റേറ്റ്മെന്റിന്റെ ഒരു പകർപ്പിനായി പള്ളി ഓഫീസിനോട് ചോദിക്കുക.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "ഈ ഇറക്കുമതിയിൽ നിന്നുള്ള ഒരു പേയ്‌മെന്റ് ഒരു ഡിപ്പോസിറ്റുമായി ബന്ധിപ്പിച്ചിരിക്കുന്നു. ബാച്ച് നീക്കം ചെയ്യുന്നതിന് മുമ്പ് അത് ഡിപ്പോസിറ്റിൽ നിന്ന് മാറ്റുക.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "ഒരു വ്യക്തിയുടെ പേരിൽ ക്രെഡിറ്റ് ചെയ്തിരിക്കുന്നു. ഇത് മാറ്റാൻ സാമ്പത്തിക ക്രമീകരണങ്ങളിൽ Show Given by ഓൺ ചെയ്യുക.",
   "Emailed statements and Canadian receipts are always per household.": "ഇമെയിൽ ചെയ്ത സ്റ്റേറ്റ്മെന്റുകളും കനേഡിയൻ രസീതുകളും എപ്പോഴും ഓരോ ഗൃഹത്തിനും വെവ്വേറെയാണ്.",
@@ -7749,5 +7747,11 @@
   "No deleted deposits with payments were found.": "പേമെന്റുകളുള്ള ഇല്ലാതാക്കിയ ഡിപ്പോസിറ്റുകളൊന്നും കണ്ടെത്തിയില്ല.",
   "Payments removed when their deposit was deleted": "അവയുടെ ഡിപ്പോസിറ്റ് ഇല്ലാതാക്കിയപ്പോൾ നീക്കം ചെയ്ത പേമെന്റുകൾ",
   "Register exported: %1$s, %2$s.": "രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d-ന്റെ രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d-ന്റെ രജിസ്റ്റർ കയറ്റുമതി ചെയ്തു: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "മറ്റൊരു സ്റ്റേറ്റ്‌മെന്റിനെ പേരെടുത്ത് പറയുന്ന ഒരു സംഭാവന താഴെയുള്ള ഡൗൺലോഡുകളിൽ ഇല്ല. മറ്റ് ആളുകളുടെ സംഭാവനകൾ പട്ടികപ്പെടുത്തുന്ന ആ സ്റ്റേറ്റ്‌മെന്റിന്റെ പകർപ്പല്ല, നിങ്ങളുടെ സ്വന്തം സംഭാവനയുടെ രസീത് സഭാ ഓഫീസിനോട് ചോദിക്കുക.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "സെർവർ ഏതൊക്കെ ഭാഷകളെ പിന്തുണയ്ക്കുന്നുവെന്ന് ChurchCRM-ന് പരിശോധിക്കാനായില്ല. സെർവർ പിശക് ലോഗ് പരിശോധിക്കാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s അല്ലെങ്കിൽ പുതിയത്, അല്ലെങ്കിൽ MariaDB %2$s അല്ലെങ്കിൽ പുതിയത് ആവശ്യമാണ്. MySQL %3$s+ അല്ലെങ്കിൽ MariaDB %4$s+ ശുപാർശ ചെയ്യുന്നു.",
+  "Server Language Support": "സെർവർ ഭാഷാ പിന്തുണ",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "സെർവർ ഈ ഭാഷയെ പിന്തുണയ്ക്കുന്നില്ല. അത് ഇൻസ്റ്റാൾ ചെയ്യാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക, അല്ലെങ്കിൽ മറ്റൊരു ഭാഷ തിരഞ്ഞെടുക്കുക.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ഈ സെർവർ പരിശോധനകൾ പരാജയപ്പെട്ടു. എന്തായാലും ChurchCRM ഇൻസ്റ്റാൾ ചെയ്യണോ?"
 }
