@@ -7787,5 +7787,11 @@
   "No deleted deposits with payments were found.": "Nu s-au găsit depozite șterse cu plăți.",
   "Payments removed when their deposit was deleted": "Plăți eliminate când depozitul lor a fost șters",
   "Register exported: %1$s, %2$s.": "Registru exportat: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registru pentru %1$d exportat: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registru pentru %1$d exportat: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Un dar care numește un alt extras nu se află în descărcările de mai jos. Cereți biroului bisericii o chitanță pentru propriile dvs. donații, nu o copie a acelui extras, care listează daruri de la alte persoane.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nu a putut verifica ce limbi acceptă serverul. Cereți gazdei dvs. web să verifice jurnalul de erori al serverului.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Necesită MySQL %1$s sau mai nou, sau MariaDB %2$s sau mai nou. Se recomandă MySQL %3$s+ sau MariaDB %4$s+.",
+  "Server Language Support": "Asistență lingvistică a serverului",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serverul nu acceptă această limbă. Cereți gazdei dvs. web să o instaleze sau alegeți altă limbă.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Aceste verificări ale serverului au eșuat. Doriți să instalați ChurchCRM oricum?"
 }

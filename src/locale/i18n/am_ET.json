@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "ክፍያ ያላቸው የተሰረዙ ተቀማጭ ገንዘቦች አልተገኙም።",
   "Payments removed when their deposit was deleted": "ተቀማጭ ገንዘቡ ሲሰረዝ የተወገዱ ክፍያዎች",
   "Register exported: %1$s, %2$s.": "መዝገብ ተልኳል: %1$s፣ %2$s።",
-  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።"
+  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "ሌላ መግለጫን የሚጠቅስ ስጦታ ከታች ባሉት ማውረዶች ውስጥ የለም። ያንን መግለጫ ቅጂ ሳይሆን የራስዎን የመስጠት ደረሰኝ ከቤተ ክርስቲያኑ ጽሕፈት ቤት ይጠይቁ፤ እሱ የሌሎች ሰዎች ስጦታዎችን ይዘረዝራል።",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM አገልጋዩ የሚደግፋቸውን ቋንቋዎች ማረጋገጥ አልቻለም። የድር አስተናጋጅዎ የአገልጋዩን የስህተት ምዝገባ እንዲመረምር ይጠይቁ።",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s ወይም አዲስ፣ ወይም MariaDB %2$s ወይም አዲስ ይፈልጋል። MySQL %3$s+ ወይም MariaDB %4$s+ ይመከራል።",
+  "Server Language Support": "የአገልጋይ ቋንቋ ድጋፍ",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "አገልጋዩ ይህን ቋንቋ አይደግፍም። የድር አስተናጋጅዎ እንዲጭነው ይጠይቁ፣ ወይም ሌላ ቋንቋ ይምረጡ።",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "እነዚህ የአገልጋይ ምርመራዎች አልፈዋል። አሁንም ChurchCRM መጫን ይፈልጋሉ?"
 }

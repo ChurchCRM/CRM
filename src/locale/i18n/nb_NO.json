@@ -7747,5 +7747,11 @@
   "No deleted deposits with payments were found.": "Ingen slettede innskudd med betalinger ble funnet.",
   "Payments removed when their deposit was deleted": "Betalinger fjernet da innskuddet deres ble slettet",
   "Register exported: %1$s, %2$s.": "Register eksportert: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register for %1$d eksportert: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "En gave som navngir en annen oversikt, finnes ikke i nedlastingene nedenfor. Be kirkekontoret om en kvittering for dine egne gaver, ikke en kopi av den oversikten, som lister opp gaver fra andre personer.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kunne ikke sjekke hvilke språk serveren støtter. Be webverten din sjekke serverens feillogg.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Krever MySQL %1$s eller nyere, eller MariaDB %2$s eller nyere. MySQL %3$s+ eller MariaDB %4$s+ anbefales.",
+  "Server Language Support": "Språkstøtte på serveren",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serveren støtter ikke dette språket. Be webverten din installere det, eller velg et annet språk.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Disse serversjekkene mislyktes. Vil du installere ChurchCRM likevel?"
 }
