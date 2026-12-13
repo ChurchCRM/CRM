@@ -16,7 +16,7 @@ describe("Family Second Address", () => {
     const createdFamilyIds = [];
 
     const startNewFamily = (familyName) => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         cy.get('input[name="Address1"]').type("11 Primary Street");
@@ -55,7 +55,7 @@ describe("Family Second Address", () => {
 
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         rememberFamilyIdFromUrl().then((familyId) => {
             cy.get("#second-address-card").contains("Mailing Address");
             cy.get("#second-address-card").contains("PO Box 4242 Suite B");
@@ -63,7 +63,7 @@ describe("Family Second Address", () => {
             cy.contains("Primary Address").should("exist");
 
             // Unflag → the card becomes "Second Home".
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#secondAddressSection").should("have.class", "show");
             cy.get("#SecondAddress1").should("have.value", "PO Box 4242 Suite B");
             cy.get("#SecondIsMailing").uncheck();
@@ -73,12 +73,12 @@ describe("Family Second Address", () => {
             cy.get("#second-address-card").should("not.contain", "Mailing Address");
 
             // Clear the second address → the card disappears entirely.
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#SecondAddress1").clear();
             cy.get("#SecondCity").clear();
             cy.get('button[name="FamilySubmit"]').click();
 
-            cy.location("pathname").should("include", "/people/family/");
+            cy.location("pathname").should("match", /\/people\/family\/\d+$/);
             cy.get("#second-address-card").should("not.exist");
             cy.contains("Primary Address").should("not.exist");
         });
@@ -95,7 +95,7 @@ describe("Family Second Address", () => {
         cy.get('button[name="FamilySubmit"]').click();
 
         // Still on the editor, with the validation message shown and the section open.
-        cy.location("pathname").should("include", "FamilyEditor.php");
+        cy.location("pathname").should("include", "/people/family/new");
         cy.get("#SecondAddressError").should(
             "contain",
             "Enter a second address before marking it as the mailing address",
@@ -105,7 +105,7 @@ describe("Family Second Address", () => {
 
     it("shows the mailing address on a member's page when the family has no primary address", () => {
         const familyName = "MailingOnly" + Cypress._.random(0, 1e6);
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         cy.get('input[name="FirstName1"]').type("Mia");
@@ -149,7 +149,7 @@ describe("Family Second Address", () => {
         cy.get("#SecondCity").type("Othertown");
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         rememberFamilyIdFromUrl();
         cy.get("#second-address-card").should("contain", "Apt 7 Othertown,");
     });
@@ -164,7 +164,7 @@ describe("Family Second Address", () => {
         cy.get("#SecondIsMailing").check();
         cy.get('button[name="FamilySubmit"]').click();
 
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         rememberFamilyIdFromUrl().then((familyId) => {
             cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200).then((response) => {
                 expect(response.body.SecondAddress1).to.equal("PO Box 99");
