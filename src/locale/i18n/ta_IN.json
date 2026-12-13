@@ -212,7 +212,8 @@
   "Filter by Deposit": "வைப்பு மூலம் வடிகட்டவும்",
   "All deposits within date range": "அனைத்து வைப்புகளும் தேதி வரம்பிற்குள்",
   "Filter by Payment Type": "கட்டண வகையின்படி வடிகட்டவும்",
-  "Check": "காசோலை",
+  "Check": "சரிபார்",
+  "Check Payment": "காசோலை",
   "Cash": "பணம்",
   "Bank Draft": "வங்கி வரைவு",
   "Other Settings": "பிற அமைப்புகள்",
@@ -6623,7 +6624,6 @@
   "Start setup": "அமைவைத் தொடங்கவும்",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "டெமோ தரவு அழிக்கப்பட்டது. உங்கள் தேவாலயத்தை அமைக்க இயல்புநிலை நிர்வாகி கணக்கில் உள்நுழையவும்.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "நபர் சேமிக்கப்பட்டார், ஆனால் ஒன்று அல்லது அதற்கு மேற்பட்ட குழு ஒதுக்கீடுகள் தோல்வியடைந்தன. கீழுள்ள குழுக்களைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "நபர் சேமிக்கப்பட்டார், ஆனால் ஒன்று அல்லது அதற்கு மேற்பட்ட குழு ஒதுக்கீடுகள் தோல்வியடைந்தன. தோல்வியடைந்த குழுக்கள் கீழே தேர்ந்தெடுக்கப்பட்டுள்ளன. அவற்றை மதிப்பாய்வு செய்து மீண்டும் முயற்சிக்க மீண்டும் சேமிக்கவும்.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "இது டெமோ தரவையும் ஒவ்வொரு அமைப்பையும் அழித்து ChurchCRM-ஐப் புதிய நிறுவலாக மாற்றுகிறது.",
   "You will sign in again with the default administrator account and enter your church information.": "நீங்கள் இயல்புநிலை நிர்வாகி கணக்கில் மீண்டும் உள்நுழைந்து உங்கள் தேவாலயத் தகவலை உள்ளிடுவீர்கள்.",
   "You're exploring ChurchCRM with demo data.": "நீங்கள் டெமோ தரவுடன் ChurchCRM-ஐ ஆராய்ந்து கொண்டிருக்கிறீர்கள்.",
@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s அல்லது அதற்குப் பிந்தையது, அல்லது MariaDB %2$s அல்லது அதற்குப் பிந்தையது தேவை. MySQL %3$s+ அல்லது MariaDB %4$s+ பரிந்துரைக்கப்படுகிறது.",
   "Server Language Support": "சேவையக மொழி ஆதரவு",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "சேவையகம் இந்த மொழியை ஆதரிக்கவில்லை. அதை நிறுவ உங்கள் வலை ஹோஸ்டிடம் கேளுங்கள், அல்லது வேறு மொழியைத் தேர்ந்தெடுங்கள்.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "இந்தச் சேவையகச் சரிபார்ப்புகள் தோல்வியடைந்தன. எப்படியும் ChurchCRM ஐ நிறுவ விரும்புகிறீர்களா?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "இந்தச் சேவையகச் சரிபார்ப்புகள் தோல்வியடைந்தன. எப்படியும் ChurchCRM ஐ நிறுவ விரும்புகிறீர்களா?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "டெமோ சபை இறக்குமதி செய்யப்பட்டது, ஆனால் கொடைப் பதிவுகள் செய்யப்படவில்லை. உங்கள் தரவை அமைக்கவும் என்பதிலிருந்து கொடை இறக்குமதியை மீண்டும் முயற்சிக்கவும்."
 }

@@ -213,6 +213,7 @@
   "All deposits within date range": "日期范围内的所有存款",
   "Filter by Payment Type": "过滤器的付款方式",
   "Check": "查",
+  "Check Payment": "支票",
   "Cash": "现金",
   "Bank Draft": "银行汇票",
   "Other Settings": "其他设置",
@@ -6588,7 +6589,6 @@
   "Start setup": "开始设置",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "演示数据已被清除。使用默认管理员帐户登录，为您的教会进行设置。",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "此人已保存，但一个或多个组分配失败。选择下面的组并重试。",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "此人已保存，但一个或多个组分配失败。失败的组已在下面选中。检查它们并再次保存以重试。",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "这将清除演示数据和所有设置，并将 ChurchCRM 恢复为全新安装。",
   "You will sign in again with the default administrator account and enter your church information.": "您将使用默认管理员帐户再次登录并输入您的教会信息。",
   "You're exploring ChurchCRM with demo data.": "您正在使用演示数据探索 ChurchCRM。",
@@ -7713,5 +7713,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "需要 MySQL %1$s 或更高版本，或 MariaDB %2$s 或更高版本。推荐 MySQL %3$s+ 或 MariaDB %4$s+。",
   "Server Language Support": "服务器语言支持",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "服务器不支持此语言。请让您的网络主机安装它，或选择另一种语言。",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "这些服务器检查失败。您仍要安装 ChurchCRM 吗？",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "演示会众已导入，但奉献记录未导入。请从设置您的数据重试导入奉献记录。"
 }
