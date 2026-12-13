@@ -212,7 +212,8 @@
   "Filter by Deposit": "Filtreer volgens deposito",
   "All deposits within date range": "Alle deposito's binne datumbereik",
   "Filter by Payment Type": "Filtreer volgens betalingstipe",
-  "Check": "Tjek",
+  "Check": "Kontroleer",
+  "Check Payment": "Tjek",
   "Cash": "Kontant",
   "Bank Draft": "Bankkonsep",
   "Other Settings": "Ander instellings",
@@ -6623,7 +6624,6 @@
   "Start setup": "Begin opstelling",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Die demo-data is weg. Teken in met die verstek-beheerderrekening om jou kerk op te stel.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Die persoon is gestoor, maar een of meer groeptoewysings het misluk. Kies die groepe hieronder en probeer weer.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Die persoon is gestoor, maar een of meer groeptoewysings het misluk. Die onsuksesvolle groepe is hieronder gekies. Gaan hulle na en stoor weer om weer te probeer.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Dit vee die demo-data en elke instelling uit en bring ChurchCRM terug na 'n nuwe installasie.",
   "You will sign in again with the default administrator account and enter your church information.": "Jy sal weer met die verstek-beheerderrekening inteken en jou kerkinligting invoer.",
   "You're exploring ChurchCRM with demo data.": "Jy verken ChurchCRM met demo-data.",
@@ -7747,5 +7747,12 @@
   "No deleted deposits with payments were found.": "Geen geskrapte deposito's met betalings gevind nie.",
   "Payments removed when their deposit was deleted": "Betalings wat verwyder is toe hul deposito geskrap is",
   "Register exported: %1$s, %2$s.": "Register uitgevoer: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register vir %1$d uitgevoer: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register vir %1$d uitgevoer: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "'n Gawe wat 'n ander staat noem, is nie in die aflaaie hieronder nie. Vra die kerkkantoor vir 'n kwitansie van jou eie bydraes, nie 'n kopie van daardie staat nie, wat gawes van ander mense lys.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kon nie nagaan watter tale die bediener ondersteun nie. Vra jou webgasheer om die bediener se foutlogboek na te gaan.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vereis MySQL %1$s of nuwer, of MariaDB %2$s of nuwer. MySQL %3$s+ of MariaDB %4$s+ word aanbeveel.",
+  "Server Language Support": "Bediener se taalondersteuning",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Die bediener ondersteun nie hierdie taal nie. Vra jou webgasheer om dit te installeer, of kies 'n ander taal.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Hierdie bedienerkontroles het misluk. Wil jy ChurchCRM in elk geval installeer?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Die demogemeente is ingevoer, maar die bydraerekords is nie. Probeer die invoer van bydraes weer vanaf Stel jou data op."
 }

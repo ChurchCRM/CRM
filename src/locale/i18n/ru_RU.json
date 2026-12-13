@@ -212,7 +212,8 @@
   "Filter by Deposit": "Фильтр по Залог",
   "All deposits within date range": "Все вклады в пределах диапазона дат",
   "Filter by Payment Type": "Фильтр по Тип компенсации",
-  "Check": "чек",
+  "Check": "Проверить",
+  "Check Payment": "чек",
   "Cash": "Наличные",
   "Bank Draft": "Банковский чек",
   "Other Settings": "Другие настройки",
@@ -6693,7 +6694,6 @@
   "Start setup": "Начать настройку",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Демонстрационные данные удалены. Войдите с учётной записью администратора по умолчанию, чтобы настроить свою церковь.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Человек сохранён, но одно или несколько назначений групп не удалось выполнить. Выберите группы ниже и повторите попытку.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Человек сохранён, но одно или несколько назначений групп не удалось выполнить. Неудачные группы выбраны ниже. Проверьте их и сохраните снова, чтобы повторить попытку.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Это удаляет демонстрационные данные и все настройки и возвращает ChurchCRM к состоянию новой установки.",
   "You will sign in again with the default administrator account and enter your church information.": "Вы снова войдёте с учётной записью администратора по умолчанию и введёте информацию о своей церкви.",
   "You're exploring ChurchCRM with demo data.": "Вы знакомитесь с ChurchCRM на демонстрационных данных.",
@@ -7827,5 +7827,12 @@
   "No deleted deposits with payments were found.": "Удалённые депозиты с платежами не найдены.",
   "Payments removed when their deposit was deleted": "Платежи, удалённые при удалении их депозита",
   "Register exported: %1$s, %2$s.": "Реестр экспортирован: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Реестр для %1$d экспортирован: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Реестр для %1$d экспортирован: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Пожертвование, в котором указан другой отчёт, отсутствует в загрузках ниже. Запросите в церковном офисе квитанцию о ваших собственных пожертвованиях, а не копию того отчёта, в котором перечислены пожертвования других людей.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM не смог проверить, какие языки поддерживает сервер. Попросите вашего веб-хостера проверить журнал ошибок сервера.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Требуется MySQL %1$s или новее, или MariaDB %2$s или новее. Рекомендуется MySQL %3$s+ или MariaDB %4$s+.",
+  "Server Language Support": "Поддержка языков сервера",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Сервер не поддерживает этот язык. Попросите вашего веб-хостера установить его или выберите другой язык.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Эти проверки сервера не пройдены. Всё равно установить ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Демонстрационная община была импортирована, а записи о пожертвованиях — нет. Повторите импорт пожертвований из раздела Настройте свои данные."
 }

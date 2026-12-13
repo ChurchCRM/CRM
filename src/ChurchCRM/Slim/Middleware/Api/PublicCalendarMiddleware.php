@@ -167,6 +167,28 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             }
         }
 
+        // Parameter-free requests on the /events and /ics feed routes use the
+        // configured feed defaults. A setting of 0 means unbounded, so an
+        // install that never touches the settings keeps the pre-settings
+        // behavior: the full calendar, no window, no cap. The /fullcalendar
+        // route and the external HTML page share this middleware but never
+        // get the feed defaults — the embedded calendar must keep showing the
+        // full, unfiltered calendar even when an administrator sets bounds.
+        // Date-only and max-only requests keep the behavior they had before
+        // these settings existed.
+        $is_feed_route = preg_match('#/api/public/calendar/[^/]+/(events|ics)$#', $request->getUri()->getPath()) === 1;
+        $apply_feed_defaults = $is_feed_route && !isset($params['start']) && !isset($params['end']) && !isset($params['max']);
+        if ($apply_feed_defaults) {
+            $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
+            $months_ahead = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsAhead'));
+            if ($months_back > 0) {
+                $start_date = (new DateTime('now', $churchTz))->modify("-{$months_back} months")->setTime(0, 0, 0);
+            }
+            if ($months_ahead > 0) {
+                $end_date = (new DateTime('now', $churchTz))->modify("+{$months_ahead} months")->setTime(23, 59, 59);
+            }
+        }
+
         $events = EventQuery::create()
             ->joinCalendarEvent()
             ->useCalendarEventQuery()
@@ -197,6 +219,13 @@ class PublicCalendarMiddleware implements MiddlewareInterface
         if (\array_key_exists('max', $params)) {
             $max_events = InputUtils::filterInt($params['max']);
             $events->limit($max_events);
+        } elseif ($apply_feed_defaults) {
+            // Parameter-free requests are capped by the configured feed
+            // default; 0 (the shipped default) leaves the feed uncapped.
+            $max_events = max(0, SystemConfig::getIntValue('iCalendarFeedMaxEvents'));
+            if ($max_events > 0) {
+                $events->limit($max_events);
+            }
         }
 
         return $events->find();

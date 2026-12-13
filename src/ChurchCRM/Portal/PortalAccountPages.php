@@ -73,15 +73,17 @@ class PortalAccountPages
             throw new PasswordChangeException('New', gettext('You must enter the same password in both boxes'));
         }
 
-        // A wrong current password counts as a failed sign-in, so guessing it locks the account.
-        if (SignInThrottle::isIpThrottled() || $user->isLocked()) {
-            throw new PasswordChangeException('Old', gettext('This account is locked because of too many failed login attempts.'));
+        $waitMinutes = max(SignInThrottle::minutesUntilIpUnblocked(), SignInThrottle::minutesUntilUnlock($user));
+        if ($waitMinutes > 0) {
+            $waitMessage = sprintf(gettext('Minutes until it unlocks by itself: %d'), $waitMinutes);
+            throw new PasswordChangeException('Old', gettext('Too many attempts') . '. ' . $waitMessage);
         }
         try {
             $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
         } catch (PasswordChangeException $e) {
             if ($e->AffectedPassword === 'Old') {
-                SignInThrottle::recordFailure($user);
+                // Keep the IP limit during forced changes so typos cannot lock the only admin account.
+                SignInThrottle::recordFailure($user->getNeedPasswordChange() ? null : $user);
             }
 
             throw $e;

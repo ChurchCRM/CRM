@@ -212,7 +212,8 @@
   "Filter by Deposit": "Filtrar por depósito",
   "All deposits within date range": "Todos los depósitos dentro de un rango de tiempo",
   "Filter by Payment Type": "Filtrar pot tipo de pago",
-  "Check": "Cheque",
+  "Check": "Verificar",
+  "Check Payment": "Cheque",
   "Cash": "Efectivo",
   "Bank Draft": "Giro bancario",
   "Other Settings": "Otros ajustes",
@@ -6623,7 +6624,6 @@
   "Start setup": "Iniciar la configuración",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Los datos de demostración se han eliminado. Inicie sesión con la cuenta de administrador predeterminada para configurar su iglesia.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "La persona se guardó, pero una o más asignaciones de grupos fallaron. Seleccione los grupos siguientes y reinténtelo.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "La persona se guardó, pero una o más asignaciones de grupos fallaron. Los grupos que no se asignaron están seleccionados a continuación. Revíselos y guarde de nuevo para reintentarlo.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Esto borra los datos de demostración y todos los ajustes, y devuelve ChurchCRM a una instalación nueva.",
   "You will sign in again with the default administrator account and enter your church information.": "Volverá a iniciar sesión con la cuenta de administrador predeterminada e ingresará la información de su iglesia.",
   "You're exploring ChurchCRM with demo data.": "Está explorando ChurchCRM con datos de demostración.",
@@ -7747,5 +7747,12 @@
   "No deleted deposits with payments were found.": "No se encontraron depósitos eliminados con pagos.",
   "Payments removed when their deposit was deleted": "Pagos eliminados cuando se eliminó su depósito",
   "Register exported: %1$s, %2$s.": "Registro exportado: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registro de %1$d exportado: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registro de %1$d exportado: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Una donación que menciona otro estado de cuenta no está en las descargas a continuación. Pida en la oficina de la iglesia un recibo de sus propias donaciones, no una copia de ese estado de cuenta, que enumera donaciones de otras personas.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM no pudo comprobar qué idiomas admite el servidor. Pida a su proveedor de alojamiento web que revise el registro de errores del servidor.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Requiere MySQL %1$s o más reciente, o MariaDB %2$s o más reciente. Se recomienda MySQL %3$s+ o MariaDB %4$s+.",
+  "Server Language Support": "Compatibilidad de idiomas del servidor",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "El servidor no admite este idioma. Pida a su proveedor de alojamiento web que lo instale, o elija otro idioma.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Estas comprobaciones del servidor fallaron. ¿Desea instalar ChurchCRM de todos modos?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "La congregación de demostración se importó, pero los registros de donaciones no. Vuelva a intentar la importación de donaciones desde Configure sus datos."
 }

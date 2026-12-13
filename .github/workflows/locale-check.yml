@@ -2,9 +2,12 @@ name: "Locale: check translations"
 
 # The merge gate for locale PRs, which the quick gate path-ignores today.
 # Every locale PR: the locale script tests pass and the checked-in queue
-# (locale/terms) is exactly what locale:missing generates from the PR's own
-# JSON + messages.po — a term left untranslated, or a queue edited by hand,
-# fails here. The generated .po/.mo are not committed, so the gate also
+# (locale/terms) is compared with what locale:missing generates from the PR's
+# own JSON + messages.po. The comparison is advisory only (maintainer
+# decision, Dec 13, 2026): a term left untranslated, or a queue edited by
+# hand, warns here and never fails the PR — locale does not block a change,
+# and the master extraction keeps the queue in sync after merge. The
+# generated .po/.mo are not committed, so the gate also
 # compiles them (locale:compile): a locale PR whose JSON does not build
 # into catalogs fails here instead of at packaging time.
 
@@ -34,12 +37,11 @@ jobs:
       - name: Run the locale script tests
         run: npm run locale:test
 
-      - name: Check the queue is in sync (npm run locale:missing leaves no diff)
+      - name: Check the queue is in sync (advisory only, never fails)
         run: |
           npm run locale:missing
           if ! git diff --exit-code -- locale/terms; then
-            echo "::error::locale/terms is out of sync with the locale JSON and locale/messages.po. Run 'npm run locale:missing' and commit the result (a term may be left untranslated)."
-            exit 1
+            echo "::warning::locale/terms is out of sync with the locale JSON and locale/messages.po. This does not block the PR: the master extraction regenerates the queue after merge. To sync it here, run 'npm run locale:missing' and commit the result (a term may be left untranslated)."
           fi
 
       - name: Check the JSON compiles to .po/.mo (npm run locale:compile)

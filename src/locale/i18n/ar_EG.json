@@ -213,6 +213,7 @@
   "All deposits within date range": "جميع الودائع في نطاق التاريخ",
   "Filter by Payment Type": "فلتر حسب نوع الدفع",
   "Check": "التحقق من",
+  "Check Payment": "شيك",
   "Cash": "نقداً",
   "Bank Draft": "حوالة مصرفية",
   "Other Settings": "اعدادات اخرى",
@@ -6763,7 +6764,6 @@
   "Start setup": "بدء الإعداد",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "اختفت البيانات التجريبية. سجل الدخول بحساب المسؤول الافتراضي لإعداد كنيستك.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "تم حفظ الشخص، لكن فشل تعيين مجموعة واحدة أو أكثر. اختر المجموعات أدناه وحاول مرة أخرى.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "تم حفظ الشخص، لكن فشل تعيين مجموعة واحدة أو أكثر. المجموعات غير الناجحة محددة أدناه. راجعها واحفظ مرة أخرى لإعادة المحاولة.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "هذا يمسح البيانات التجريبية وكل الإعدادات، ويعيد ChurchCRM إلى تثبيت جديد.",
   "You will sign in again with the default administrator account and enter your church information.": "ستسجل الدخول مرة أخرى بحساب المسؤول الافتراضي وتدخل معلومات كنيستك.",
   "You're exploring ChurchCRM with demo data.": "أنت تستكشف ChurchCRM بالبيانات التجريبية.",
@@ -7907,5 +7907,12 @@
   "No deleted deposits with payments were found.": "لم يتم العثور على إيداعات محذوفة تحتوي على مدفوعات.",
   "Payments removed when their deposit was deleted": "المدفوعات التي أُزيلت عند حذف إيداعها",
   "Register exported: %1$s, %2$s.": "تم تصدير السجل: %1$s، %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "تم تصدير سجل %1$d: %2$s، %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "تم تصدير سجل %1$d: %2$s، %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "التبرع الذي يذكر كشفًا آخر غير موجود في التنزيلات أدناه. اطلب من مكتب الكنيسة إيصالًا بتبرعاتك الخاصة، وليس نسخة من ذلك الكشف، الذي يسرد تبرعات أشخاص آخرين.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "تعذّر على ChurchCRM التحقق من اللغات التي يدعمها الخادم. اطلب من مستضيف الويب التحقق من سجل أخطاء الخادم.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "يتطلب MySQL %1$s أو أحدث، أو MariaDB %2$s أو أحدث. يُنصح بـ MySQL %3$s+ أو MariaDB %4$s+.",
+  "Server Language Support": "دعم لغات الخادم",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "الخادم لا يدعم هذه اللغة. اطلب من مستضيف الويب تثبيتها، أو اختر لغة أخرى.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "فشلت فحوصات الخادم هذه. هل تريد تثبيت ChurchCRM على أي حال؟",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "تم استيراد جماعة العرض التجريبي، لكن سجلات العطاء لم تُستورد. أعد محاولة استيراد العطاء من إعداد بياناتك."
 }

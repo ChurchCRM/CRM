@@ -1,16 +1,12 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "",
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "",
-  "Deductible amount": "",
-  "Good-faith estimate of value": "",
-  "Goods or services provided": "",
-  "Goods or services provided in exchange for gifts": "",
-  "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.": "",
-  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "",
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "",
-  "Scouts": "",
-  "Server Language Support": "",
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "",
-  "The server does not support this language. Ask your web host to install it, or choose another language.": "",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": ""
+  "Bring your backup file and ChurchCRM will upgrade it to the current version.": "",
+  "Coming from ChurchInfo?": "",
+  "Giving records": "",
+  "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.": "",
+  "Missed releases include security fixes.": "",
+  "Move from ChurchInfo": "",
+  "Releases behind: %d": "",
+  "Restoring your backup replaces everything in this ChurchCRM installation.": "",
+  "You can only move from ChurchInfo during setup, before adding church data.": "",
+  "Your ChurchInfo data is ready": ""
 }

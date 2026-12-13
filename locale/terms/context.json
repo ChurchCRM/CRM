@@ -1,46 +1,36 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  "Bring your backup file and ChurchCRM will upgrade it to the current version.": [
+    "src/admin/routes/system.php:191",
+    "src/admin/views/setup.php:16",
+    "src/setup/templates/setup-steps.php:42"
   ],
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
-    "webpack/setup.js:516"
+  "Coming from ChurchInfo?": [
+    "src/admin/views/setup.php:15",
+    "src/setup/templates/setup-steps.php:40"
   ],
-  "Deductible amount": [
-    "src/templates/reports/tax-report.html.twig:127"
+  "Giving records": [
+    "src/external/templates/churchinfo-move-complete.php:14"
   ],
-  "Good-faith estimate of value": [
-    "src/templates/reports/tax-report.html.twig:126"
+  "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.": [
+    "src/setup/templates/setup-steps.php:43"
   ],
-  "Goods or services provided": [
-    "src/templates/reports/tax-report.html.twig:124"
+  "Missed releases include security fixes.": [
+    "src/ChurchCRM/Service/NotificationService.php:113"
   ],
-  "Goods or services provided in exchange for gifts": [
-    "src/templates/reports/tax-report.html.twig:118"
+  "Move from ChurchInfo": [
+    "src/admin/routes/system.php:186",
+    "src/admin/views/setup.php:18"
   ],
-  "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:376"
+  "Releases behind: %d": [
+    "src/ChurchCRM/Service/NotificationService.php:111"
   ],
-  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:394"
+  "Restoring your backup replaces everything in this ChurchCRM installation.": [
+    "src/admin/views/restore.php:16"
   ],
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": [
-    "src/setup/templates/setup-steps.php:153"
+  "You can only move from ChurchInfo during setup, before adding church data.": [
+    "src/admin/routes/api/database.php:125"
   ],
-  "Scouts": [
-    "src/admin/demo/events.csv:9",
-    "src/admin/demo/events.csv:10",
-    "src/admin/demo/events.csv:12"
-  ],
-  "Server Language Support": [
-    "src/setup/templates/setup-steps.php:90"
-  ],
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": [
-    "webpack/demo-import.js:200"
-  ],
-  "The server does not support this language. Ask your web host to install it, or choose another language.": [
-    "webpack/setup.js:540"
-  ],
-  "These server checks failed. Do you want to install ChurchCRM anyway?": [
-    "webpack/setup.js:746"
+  "Your ChurchInfo data is ready": [
+    "src/external/templates/churchinfo-move-complete.php:10"
   ]
 }

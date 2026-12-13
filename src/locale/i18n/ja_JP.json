@@ -212,7 +212,8 @@
   "Filter by Deposit": "入金でフィルター",
   "All deposits within date range": "日付範囲内のすべての入金",
   "Filter by Payment Type": "支払いタイプでフィルター",
-  "Check": "小切手",
+  "Check": "確認",
+  "Check Payment": "小切手",
   "Cash": "現金",
   "Bank Draft": "銀行振込",
   "Other Settings": "その他の設定",
@@ -6588,7 +6589,6 @@
   "Start setup": "セットアップを開始",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "デモデータは消去されました。既定の管理者アカウントでサインインして、教会をセットアップしてください。",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "個人は保存されましたが、1 つ以上のグループ割り当てが失敗しました。下のグループを選択して再試行してください。",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "個人は保存されましたが、1 つ以上のグループ割り当てが失敗しました。失敗したグループが下に選択されています。確認して再度保存し、再試行してください。",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "これによりデモデータとすべての設定が消去され、ChurchCRM が新規インストールの状態に戻ります。",
   "You will sign in again with the default administrator account and enter your church information.": "既定の管理者アカウントで再度サインインし、教会情報を入力します。",
   "You're exploring ChurchCRM with demo data.": "デモデータで ChurchCRM を探索しています。",
@@ -7707,5 +7707,12 @@
   "No deleted deposits with payments were found.": "支払いのある削除された入金は見つかりませんでした。",
   "Payments removed when their deposit was deleted": "入金が削除されたときに削除された支払い",
   "Register exported: %1$s, %2$s.": "登録簿をエクスポート: %1$s、%2$s。",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。"
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d の登録簿をエクスポート: %2$s、%3$s。",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "別の明細書を名指しする献金は、以下のダウンロードには含まれていません。その明細書のコピーではなく、ご自身の献金の領収書を教会事務所にお求めください。その明細書には他の人々の献金が記載されています。",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM はサーバーがサポートする言語を確認できませんでした。ウェブホストにサーバーのエラーログの確認を依頼してください。",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s 以降、または MariaDB %2$s 以降が必要です。MySQL %3$s+ または MariaDB %4$s+ を推奨します。",
+  "Server Language Support": "サーバーの言語サポート",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "サーバーはこの言語をサポートしていません。ウェブホストにインストールを依頼するか、別の言語を選択してください。",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "デモ会衆はインポートされましたが、献金記録はインポートされませんでした。データをセットアップから献金のインポートを再試行してください。"
 }

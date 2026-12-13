@@ -77,6 +77,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
         '500':
           description: 'Database error'
       security:
@@ -498,6 +500,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
         '500':
           description: 'Database error'
       security:
@@ -609,6 +613,8 @@ paths:
           description: 'Finance role required'
         '404':
           description: 'Pledge group not found'
+        '409':
+          description: 'Deposit is closed'
       security:
         -
           ApiKeyAuth: []
