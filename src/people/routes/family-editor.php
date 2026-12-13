@@ -154,7 +154,7 @@ function familyEditorBlankMember(int $roleId = 0): array
     return [
         'personId' => 0, 'firstName' => '', 'middleName' => '', 'lastName' => '', 'suffix' => '',
         'gender' => null, 'roleId' => $roleId, 'birthMonth' => 0, 'birthDay' => 0, 'birthYear' => null,
-        'classificationId' => 0, 'gradeId' => null,
+        'classificationId' => 0, 'gradeId' => null, 'deceased' => false,
     ];
 }
 
@@ -220,6 +220,10 @@ function familyEditor(Request $request, Response $response, array $args): Respon
             } catch (\InvalidArgumentException) {
                 throw new HttpBadRequestException($request);
             }
+        }
+
+        foreach ($members as $row => $member) {
+            $members[$row]['deceased'] = isset($existing[$member['personId']]) && $existing[$member['personId']]->isDeceased();
         }
 
         $errors = $familyService->validateRecord($isNew, $form, $members);
@@ -290,6 +294,7 @@ function familyEditor(Request $request, Response $response, array $args): Respon
                     'birthYear' => $birthYear !== null && (int) $birthYear > 0 ? (int) $birthYear : null,
                     'classificationId' => (int) $member->getClsId(),
                     'gradeId' => GradeService::resolve($member->getGradeId()),
+                    'deceased' => $member->isDeceased(),
                 ];
             }
             $customValues = $customFieldService->getFamilyValues($familyId);

@@ -307,6 +307,7 @@ $monthNames = [gettext('January'), gettext('February'), gettext('March'), gettex
                                     <input type="hidden" name="PersonID<?= $row ?>" value="<?= (int) $member['personId'] ?>">
                                     <input name="FirstName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['firstName']) ?>" class="form-control form-control-sm">
                                     <?php $fieldError($memberErrors['firstName'] ?? null); ?>
+                                    <?php if ($member['deceased']) { ?><span class="badge bg-secondary-lt text-secondary mt-1"><?= gettext('Deceased') ?></span><?php } ?>
                                 </td>
                                 <td>
                                     <input name="MiddleName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['middleName']) ?>" class="form-control form-control-sm">
