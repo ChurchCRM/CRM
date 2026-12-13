@@ -6658,7 +6658,6 @@
   "Start setup": "Începe configurarea",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Datele demonstrative au dispărut. Autentificați-vă cu contul de administrator implicit pentru a vă configura biserica.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Persoana a fost salvată, dar una sau mai multe atribuiri la grupuri au eșuat. Selectați grupurile de mai jos și reîncercați.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Persoana a fost salvată, dar una sau mai multe atribuiri la grupuri au eșuat. Grupurile nereușite sunt selectate mai jos. Verificați-le și salvați din nou pentru a reîncerca.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Aceasta șterge datele demonstrative și fiecare setare și readuce ChurchCRM la o instalare nouă.",
   "You will sign in again with the default administrator account and enter your church information.": "Vă veți autentifica din nou cu contul de administrator implicit și veți introduce informațiile bisericii dvs.",
   "You're exploring ChurchCRM with demo data.": "Explorați ChurchCRM cu date demonstrative.",

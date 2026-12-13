@@ -6623,7 +6623,6 @@
   "Start setup": "Anza usanidi",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Data ya majaribio imekwisha. Ingia kwa akaunti chaguomsingi ya msimamizi ili kuweka kanisa lako.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Mtu amehifadhiwa, lakini mgawo mmoja au zaidi wa vikundi umeshindwa. Chagua vikundi vilivyo hapa chini na ujaribu tena.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Mtu amehifadhiwa, lakini mgawo mmoja au zaidi wa vikundi umeshindwa. Vikundi ambavyo havikufanikiwa vimechaguliwa hapa chini. Vikague na uhifadhi tena ili kujaribu tena.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Hii hufuta data ya majaribio na kila mpangilio, na hurudisha ChurchCRM kwenye usakinishaji mpya.",
   "You will sign in again with the default administrator account and enter your church information.": "Utaingia tena kwa akaunti chaguomsingi ya msimamizi na kuweka maelezo ya kanisa lako.",
   "You're exploring ChurchCRM with demo data.": "Unachunguza ChurchCRM ukitumia data ya majaribio.",

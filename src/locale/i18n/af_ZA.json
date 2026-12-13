@@ -6623,7 +6623,6 @@
   "Start setup": "Begin opstelling",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Die demo-data is weg. Teken in met die verstek-beheerderrekening om jou kerk op te stel.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Die persoon is gestoor, maar een of meer groeptoewysings het misluk. Kies die groepe hieronder en probeer weer.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Die persoon is gestoor, maar een of meer groeptoewysings het misluk. Die onsuksesvolle groepe is hieronder gekies. Gaan hulle na en stoor weer om weer te probeer.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Dit vee die demo-data en elke instelling uit en bring ChurchCRM terug na 'n nuwe installasie.",
   "You will sign in again with the default administrator account and enter your church information.": "Jy sal weer met die verstek-beheerderrekening inteken en jou kerkinligting invoer.",
   "You're exploring ChurchCRM with demo data.": "Jy verken ChurchCRM met demo-data.",

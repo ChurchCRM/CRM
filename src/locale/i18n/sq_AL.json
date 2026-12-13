@@ -6623,7 +6623,6 @@
   "Start setup": "Fillo konfigurimin",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Të dhënat demo janë fshirë. Identifikohuni me llogarinë e paracaktuar të administratorit për të konfiguruar kishën tuaj.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Personi u ruajt, por një ose më shumë caktime grupesh dështuan. Zgjidhni grupet më poshtë dhe riprovoni.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Personi u ruajt, por një ose më shumë caktime grupesh dështuan. Grupet e pasuksesshme janë të zgjedhura më poshtë. Rishikojini dhe ruani përsëri për të riprovuar.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Kjo fshin të dhënat demo dhe çdo cilësim, dhe e kthen ChurchCRM në një instalim të ri.",
   "You will sign in again with the default administrator account and enter your church information.": "Do të identifikoheni përsëri me llogarinë e paracaktuar të administratorit dhe do të vendosni informacionin e kishës suaj.",
   "You're exploring ChurchCRM with demo data.": "Po eksploroni ChurchCRM me të dhëna demo.",

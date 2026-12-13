@@ -6623,7 +6623,6 @@
   "Start setup": "സജ്ജീകരണം ആരംഭിക്കുക",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "ഡെമോ ഡാറ്റ ഇല്ലാതായി. നിങ്ങളുടെ പള്ളി സജ്ജീകരിക്കാൻ ഡിഫോൾട്ട് അഡ്മിനിസ്ട്രേറ്റർ അക്കൗണ്ട് ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "വ്യക്തിയെ സംരക്ഷിച്ചു, എന്നാൽ ഒന്നോ അതിലധികമോ ഗ്രൂപ്പ് അസൈൻമെന്റുകൾ പരാജയപ്പെട്ടു. താഴെയുള്ള ഗ്രൂപ്പുകൾ തിരഞ്ഞെടുത്ത് വീണ്ടും ശ്രമിക്കുക.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "വ്യക്തിയെ സംരക്ഷിച്ചു, എന്നാൽ ഒന്നോ അതിലധികമോ ഗ്രൂപ്പ് അസൈൻമെന്റുകൾ പരാജയപ്പെട്ടു. പരാജയപ്പെട്ട ഗ്രൂപ്പുകൾ താഴെ തിരഞ്ഞെടുത്തിരിക്കുന്നു. അവ അവലോകനം ചെയ്ത് വീണ്ടും ശ്രമിക്കാൻ വീണ്ടും സംരക്ഷിക്കുക.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "ഇത് ഡെമോ ഡാറ്റയും എല്ലാ ക്രമീകരണങ്ങളും മായ്ച്ച് ChurchCRM-നെ ഒരു പുതിയ ഇൻസ്റ്റാളിലേക്ക് തിരികെ കൊണ്ടുവരുന്നു.",
   "You will sign in again with the default administrator account and enter your church information.": "നിങ്ങൾ ഡിഫോൾട്ട് അഡ്മിനിസ്ട്രേറ്റർ അക്കൗണ്ട് ഉപയോഗിച്ച് വീണ്ടും സൈൻ ഇൻ ചെയ്ത് നിങ്ങളുടെ പള്ളി വിവരങ്ങൾ നൽകും.",
   "You're exploring ChurchCRM with demo data.": "നിങ്ങൾ ഡെമോ ഡാറ്റ ഉപയോഗിച്ച് ChurchCRM പര്യവേക്ഷണം ചെയ്യുകയാണ്.",

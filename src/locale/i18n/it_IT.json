@@ -6623,7 +6623,6 @@
   "Start setup": "Avvia la configurazione",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "I dati demo sono stati eliminati. Accedi con l'account amministratore predefinito per configurare la tua chiesa.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "La persona è stata salvata, ma una o più assegnazioni ai gruppi non sono riuscite. Seleziona i gruppi qui sotto e riprova.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "La persona è stata salvata, ma una o più assegnazioni ai gruppi non sono riuscite. I gruppi non riusciti sono selezionati qui sotto. Controllali e salva di nuovo per riprovare.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Questo cancella i dati demo e ogni impostazione, e riporta ChurchCRM a una nuova installazione.",
   "You will sign in again with the default administrator account and enter your church information.": "Accederai di nuovo con l'account amministratore predefinito e inserirai le informazioni della tua chiesa.",
   "You're exploring ChurchCRM with demo data.": "Stai esplorando ChurchCRM con i dati demo.",

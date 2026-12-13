@@ -6658,7 +6658,6 @@
   "Start setup": "Zahájit nastavení",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Ukázková data jsou pryč. Přihlaste se výchozím účtem správce a nastavte svůj sbor.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba byla uložena, ale jedno nebo více přiřazení do skupin se nezdařilo. Vyberte skupiny níže a zkuste to znovu.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba byla uložena, ale jedno nebo více přiřazení do skupin se nezdařilo. Neúspěšné skupiny jsou vybrány níže. Zkontrolujte je a uložte znovu pro další pokus.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Tím se smažou ukázková data i veškerá nastavení a ChurchCRM se vrátí do stavu nové instalace.",
   "You will sign in again with the default administrator account and enter your church information.": "Znovu se přihlásíte výchozím účtem správce a zadáte informace o svém sboru.",
   "You're exploring ChurchCRM with demo data.": "Prozkoumáváte ChurchCRM s ukázkovými daty.",

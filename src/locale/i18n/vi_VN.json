@@ -6588,7 +6588,6 @@
   "Start setup": "Bắt đầu thiết lập",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Dữ liệu demo đã biến mất. Đăng nhập bằng tài khoản quản trị viên mặc định để thiết lập nhà thờ của bạn.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Người đã được lưu, nhưng một hoặc nhiều lần phân công Ban/Mục vụ đã thất bại. Chọn các Ban/Mục vụ bên dưới và thử lại.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Người đã được lưu, nhưng một hoặc nhiều lần phân công Ban/Mục vụ đã thất bại. Các Ban/Mục vụ không thành công đã được chọn bên dưới. Xem lại chúng và lưu lại để thử lại.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Thao tác này xóa dữ liệu demo và mọi cài đặt, và đưa ChurchCRM trở về bản cài đặt mới.",
   "You will sign in again with the default administrator account and enter your church information.": "Bạn sẽ đăng nhập lại bằng tài khoản quản trị viên mặc định và nhập thông tin nhà thờ của bạn.",
   "You're exploring ChurchCRM with demo data.": "Bạn đang khám phá ChurchCRM với dữ liệu demo.",
