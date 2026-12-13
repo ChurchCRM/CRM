@@ -21,6 +21,12 @@
   "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification.": [
     "src/people/views/family-wizard.php:247"
   ],
+  "Cannot add a payment to a closed deposit": [
+    "src/ChurchCRM/Service/PledgeWriter.php:116"
+  ],
+  "Cannot delete a payment from a closed deposit": [
+    "src/ChurchCRM/Service/PledgeWriter.php:287"
+  ],
   "Create Family": [
     "src/people/views/family-wizard.php:260"
   ],
@@ -39,14 +45,38 @@
   "Invalid group role": [
     "src/ChurchCRM/Service/FamilyCreateService.php:281"
   ],
+  "Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit.": [
+    "src/ChurchCRM/dto/SystemConfig.php:289"
+  ],
   "Members without a last name get this one.": [
     "src/people/views/family-wizard.php:57"
+  ],
+  "Missed releases include security fixes.": [
+    "src/ChurchCRM/Service/NotificationService.php:113"
+  ],
+  "Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound.": [
+    "src/ChurchCRM/dto/SystemConfig.php:287"
+  ],
+  "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound.": [
+    "src/ChurchCRM/dto/SystemConfig.php:288"
   ],
   "Photos can be added from the family page after it is created.": [
     "src/people/views/family-wizard.php:236"
   ],
   "Please correct the highlighted fields.": [
     "src/api/routes/people/people-families.php:504"
+  ],
+  "Public Calendar Feed - Max Events": [
+    "src/admin/routes/settings.php:82"
+  ],
+  "Public Calendar Feed - Months Ahead": [
+    "src/admin/routes/settings.php:81"
+  ],
+  "Public Calendar Feed - Months Back": [
+    "src/admin/routes/settings.php:80"
+  ],
+  "Releases behind: %d": [
+    "src/ChurchCRM/Service/NotificationService.php:111"
   ],
   "Select Gender": [
     "src/people/views/family-wizard.php:299"

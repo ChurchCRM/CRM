@@ -3208,6 +3208,9 @@ msgstr ""
 msgid "Cannot Delete Event Type"
 msgstr ""
 
+msgid "Cannot add a payment to a closed deposit"
+msgstr ""
+
 msgid "Cannot check in to an inactive event. Activate the event first."
 msgstr ""
 
@@ -3222,6 +3225,9 @@ msgid "Cannot create the tax signature storage folder %s. Make sure the web serv
 msgstr ""
 
 msgid "Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate."
+msgstr ""
+
+msgid "Cannot delete a payment from a closed deposit"
 msgstr ""
 
 #, php-format
@@ -11495,6 +11501,9 @@ msgstr ""
 msgid "Maximum number of People"
 msgstr ""
 
+msgid "Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit."
+msgstr ""
+
 msgid "Maximum number of tax year documents to show per family profile (0 = no limit)"
 msgstr ""
 
@@ -11863,6 +11872,9 @@ msgstr ""
 msgid "Mismatch"
 msgstr ""
 
+msgid "Missed releases include security fixes."
+msgstr ""
+
 msgid "Missing"
 msgstr ""
 
@@ -11975,6 +11987,12 @@ msgid "Monthly, on a weekday"
 msgstr ""
 
 msgid "Months"
+msgstr ""
+
+msgid "Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound."
+msgstr ""
+
+msgid "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound."
 msgstr ""
 
 msgid "Months without a 5th one are skipped."
@@ -15273,6 +15291,15 @@ msgstr ""
 msgid "Public Calendar API"
 msgstr ""
 
+msgid "Public Calendar Feed - Max Events"
+msgstr ""
+
+msgid "Public Calendar Feed - Months Ahead"
+msgstr ""
+
+msgid "Public Calendar Feed - Months Back"
+msgstr ""
+
 #. Context: countries
 msgid "Puerto Rico"
 msgstr ""
@@ -15779,6 +15806,10 @@ msgid "Release notes are unavailable right now."
 msgstr ""
 
 msgid "Releases"
+msgstr ""
+
+#, php-format
+msgid "Releases behind: %d"
 msgstr ""
 
 msgid "Reload"

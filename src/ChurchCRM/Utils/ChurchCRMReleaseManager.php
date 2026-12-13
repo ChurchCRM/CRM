@@ -5,6 +5,7 @@ namespace ChurchCRM\Utils;
 use ChurchCRM\dto\ChurchCRMRelease;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Remote\CentralServices;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\TelemetryService;
@@ -29,6 +30,77 @@ class ChurchCRMReleaseManager
     private const RELEASE_CACHE_TTL = 3600;
     private const RELEASE_RETRY_DELAY = 900;
     private const ALL_STABLE_CACHE = 'releases-all-stable';
+    private const RELEASE_SUMMARY_CACHE = 'release-summary';
+    private const RELEASE_SUMMARY_TTL = 300;
+
+    public static function refreshReleaseSummary(): void
+    {
+        $url = CentralServices::RELEASE_SUMMARY_URL;
+        if (InstallCache::get(self::RELEASE_SUMMARY_CACHE, $url) !== null) {
+            return;
+        }
+
+        InstallCache::put(self::RELEASE_SUMMARY_CACHE, self::fetchReleaseSummary($url), self::RELEASE_SUMMARY_TTL, $url);
+    }
+
+    private static function fetchReleaseSummary(string $url): array
+    {
+        $context = stream_context_create(['http' => ['timeout' => 5]]);
+        $contents = @file_get_contents($url, false, $context);
+        $releases = $contents === false ? null : (json_decode($contents, true)['releases'] ?? null);
+        if (!is_array($releases) || !array_is_list($releases)) {
+            return [];
+        }
+
+        $byVersion = [];
+        foreach ($releases as $release) {
+            $version = $release['version'] ?? null;
+            $headlines = $release['headlines'] ?? null;
+            if (!is_string($version) || preg_match('/\A\d+\.\d+\.\d+\z/', $version) !== 1
+                || isset($byVersion[$version])
+                || DateTimeUtils::parseIsoDate($release['date'] ?? null) === ''
+                || !is_bool($release['security'] ?? null)
+                || !is_array($headlines) || !array_is_list($headlines) || $headlines === [] || count($headlines) > 4
+                || !array_all($headlines, fn ($headline): bool => is_string($headline) && trim($headline) !== '')
+            ) {
+                return [];
+            }
+            $byVersion[$version] = [
+                'version' => $version,
+                'date' => $release['date'],
+                'security' => $release['security'],
+                'headlines' => $headlines,
+            ];
+        }
+
+        uksort($byVersion, fn (string $a, string $b): int => version_compare($b, $a));
+
+        return array_values($byVersion);
+    }
+
+    /**
+     * Keep the last fetched summary available during a session. Sign-in refreshes expired data.
+     *
+     * @return array{releasesBehind: int, security: bool, releases: list<array{version: string, date: string, security: bool, headlines: list<string>}>}|null
+     */
+    public static function getCachedReleaseSummary(?string $installedVersion = null): ?array
+    {
+        $releases = InstallCache::get(self::RELEASE_SUMMARY_CACHE, CentralServices::RELEASE_SUMMARY_URL, allowExpired: true) ?? [];
+        if ($releases === []) {
+            return null;
+        }
+        $installedVersion = ltrim($installedVersion ?? VersionUtils::getInstalledVersion(), 'vV');
+        $missed = array_values(array_filter($releases, fn (array $release): bool => version_compare($release['version'], $installedVersion, '>')));
+        if ($missed === []) {
+            return null;
+        }
+
+        return [
+            'releasesBehind' => count($missed),
+            'security' => array_any($missed, fn (array $release): bool => $release['security']),
+            'releases' => $missed,
+        ];
+    }
 
     private static function gitHubClient(): Client
     {
