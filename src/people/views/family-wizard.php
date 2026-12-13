@@ -1,6 +1,6 @@
 <?php
 /**
- * View: /people/family/new — the guided Add Family wizard.
+ * View: /people/family/wizard — the guided Add Family wizard.
  *
  * Variables injected by the route handler:
  *   $familyProperties ObjectCollection<Property>|array family-class properties; empty without Edit Records
@@ -16,7 +16,7 @@ use ChurchCRM\view\PageHeader;
 
 $rootPath = SystemURLs::getRootPath();
 $sPageHeaderButtons = PageHeader::buttons([
-    ['label' => gettext('Use the full editor'), 'url' => '/FamilyEditor.php', 'icon' => 'fa-pen-to-square', 'class' => 'btn-outline-secondary', 'adminOnly' => false],
+    ['label' => gettext('Use the full editor'), 'url' => '/people/family/new', 'icon' => 'fa-pen-to-square', 'class' => 'btn-outline-secondary', 'adminOnly' => false],
 ]);
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 

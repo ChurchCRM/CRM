@@ -79,7 +79,7 @@ export const FAMILY_CREATE_GATES = [
         id: "family-wizard-page",
         audience: "standard",
         classification: "record-add",
-        page: "/people/family/new",
+        page: "/people/family/wizard",
         allow: addAllow,
         deny: addDeny,
     },

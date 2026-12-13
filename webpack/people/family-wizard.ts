@@ -3,7 +3,7 @@ import { notifyError } from "../common/notify";
 import { escapeHtml } from "../utils/escape-html";
 
 /**
- * The guided Add Family wizard (/people/family/new). Collects family details, address, members,
+ * The guided Add Family wizard (/people/family/wizard). Collects family details, address, members,
  * group assignments, properties, custom fields and a note, then posts everything once to
  * POST /api/families and opens the new family.
  */

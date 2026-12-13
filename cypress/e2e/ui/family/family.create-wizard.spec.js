@@ -16,7 +16,7 @@ describe("Add Family wizard", () => {
 
         it("opens from the People menu's Add New Family", () => {
             cy.visit("/people/dashboard");
-            cy.get(`a[href$="/people/family/new"]`).first().should("exist");
+            cy.get(`a[href$="/people/family/wizard"]`).first().should("exist");
         });
 
         it("clears each old state when the destination country has no state list", () => {
@@ -26,7 +26,9 @@ describe("Add Family wizard", () => {
             ]);
             cy.intercept("GET", "**/api/public/data/countries/us/states", { WA: "Washington" });
             cy.intercept("GET", "**/api/public/data/countries/is/states", {});
-            cy.visit("/people/family/new");
+            cy.visit("/people/family/wizard");
+            // The handoff to the full editor lands on the working MVC create form.
+            cy.contains("a", "Use the full editor").should("have.attr", "href").and("match", /\/people\/family\/new$/);
             cy.get("#wizard-family-name").type("State picker household");
             cy.get("#wizard-next").click();
             cy.get("#wizard-second-toggle").check();
@@ -47,7 +49,7 @@ describe("Add Family wizard", () => {
                 createdGroupIds.push(body.id ?? body.Id);
             });
             cy.intercept("POST", "**/api/families").as("createFamily");
-            cy.visit("/people/family/new");
+            cy.visit("/people/family/wizard");
 
             cy.get("#wizard-next").click();
             cy.get("#wizard-family-name").should("have.class", "is-invalid");
@@ -114,7 +116,7 @@ describe("Add Family wizard", () => {
     context("without the Add Records permission", () => {
         it("sends the user to the access-denied page", () => {
             cy.setupPersonaSession("zero-permission-staff");
-            cy.visit("/people/family/new", { failOnStatusCode: false });
+            cy.visit("/people/family/wizard", { failOnStatusCode: false });
             cy.location("pathname").should("match", /\/v2\/access-denied$/);
         });
     });
