@@ -6623,7 +6623,6 @@
   "Start setup": "Starta installationen",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demodata är borta. Logga in med standardadministratörskontot för att ställa in din församling.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Personen har sparats, men en eller flera grupptilldelningar misslyckades. Välj grupperna nedan och försök igen.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Personen har sparats, men en eller flera grupptilldelningar misslyckades. De misslyckade grupperna är valda nedan. Granska dem och spara igen för att försöka på nytt.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Detta raderar demodata och varje inställning och återställer ChurchCRM till en ny installation.",
   "You will sign in again with the default administrator account and enter your church information.": "Du kommer att logga in igen med standardadministratörskontot och ange din församlingsinformation.",
   "You're exploring ChurchCRM with demo data.": "Du utforskar ChurchCRM med demodata.",
@@ -7747,5 +7746,12 @@
   "No deleted deposits with payments were found.": "Inga raderade insättningar med betalningar hittades.",
   "Payments removed when their deposit was deleted": "Betalningar som togs bort när deras insättning raderades",
   "Register exported: %1$s, %2$s.": "Register exporterat: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register för %1$d exporterat: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register för %1$d exporterat: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "En gåva som namnger ett annat utdrag finns inte i nedladdningarna nedan. Be kyrkans kontor om ett kvitto för ditt eget givande, inte en kopia av det utdraget, som listar gåvor från andra personer.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kunde inte kontrollera vilka språk servern stöder. Be din webbvärd att kontrollera serverns fellogg.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Kräver MySQL %1$s eller nyare, eller MariaDB %2$s eller nyare. MySQL %3$s+ eller MariaDB %4$s+ rekommenderas.",
+  "Server Language Support": "Språkstöd på servern",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Servern stöder inte detta språk. Be din webbvärd att installera det, eller välj ett annat språk.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Dessa serverkontroller misslyckades. Vill du installera ChurchCRM ändå?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demoförsamlingen importerades, men inte givandeposterna. Försök importera givande igen från Ställ in dina data."
 }

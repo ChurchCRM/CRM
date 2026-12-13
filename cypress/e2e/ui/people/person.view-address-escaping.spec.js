@@ -25,7 +25,7 @@ const created = { personIds: [], familyIds: [] };
 
 /** Create a person with no family through the legacy editor. */
 function createPerson(firstName) {
-    cy.visit("/PersonEditor.php");
+    cy.visit("/people/person/new");
     cy.get("#FirstName").type(firstName);
     cy.get("#LastName").type(LAST_NAME);
     cy.get("#Gender").select("1");

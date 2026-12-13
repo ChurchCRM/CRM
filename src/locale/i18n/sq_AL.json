@@ -6623,7 +6623,6 @@
   "Start setup": "Fillo konfigurimin",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Të dhënat demo janë fshirë. Identifikohuni me llogarinë e paracaktuar të administratorit për të konfiguruar kishën tuaj.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Personi u ruajt, por një ose më shumë caktime grupesh dështuan. Zgjidhni grupet më poshtë dhe riprovoni.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Personi u ruajt, por një ose më shumë caktime grupesh dështuan. Grupet e pasuksesshme janë të zgjedhura më poshtë. Rishikojini dhe ruani përsëri për të riprovuar.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Kjo fshin të dhënat demo dhe çdo cilësim, dhe e kthen ChurchCRM në një instalim të ri.",
   "You will sign in again with the default administrator account and enter your church information.": "Do të identifikoheni përsëri me llogarinë e paracaktuar të administratorit dhe do të vendosni informacionin e kishës suaj.",
   "You're exploring ChurchCRM with demo data.": "Po eksploroni ChurchCRM me të dhëna demo.",
@@ -7747,5 +7746,12 @@
   "No deleted deposits with payments were found.": "Nuk u gjetën depozita të fshira me pagesa.",
   "Payments removed when their deposit was deleted": "Pagesat e hequra kur depozita e tyre u fshi",
   "Register exported: %1$s, %2$s.": "Regjistri u eksportua: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Regjistri për %1$d u eksportua: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Regjistri për %1$d u eksportua: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Një dhuratë që përmend një pasqyrë tjetër nuk ndodhet në shkarkimet më poshtë. Kërkojini zyrës së kishës një faturë për dhurimet tuaja, jo një kopje të asaj pasqyre, e cila rendit dhuratat e njerëzve të tjerë.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nuk mundi të kontrollonte se cilat gjuhë mbështet serveri. Kërkojini hostit tuaj të uebit të kontrollojë regjistrin e gabimeve të serverit.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Kërkon MySQL %1$s ose më të ri, ose MariaDB %2$s ose më të ri. Rekomandohet MySQL %3$s+ ose MariaDB %4$s+.",
+  "Server Language Support": "Mbështetja e gjuhëve të serverit",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serveri nuk e mbështet këtë gjuhë. Kërkojini hostit tuaj të uebit ta instalojë, ose zgjidhni një gjuhë tjetër.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Këto kontrolle të serverit dështuan. Dëshironi ta instaloni ChurchCRM gjithsesi?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Bashkësia demo u importua, por të dhënat e dhurimeve jo. Riprovoni importin e dhurimeve nga Konfiguroni të dhënat tuaja."
 }

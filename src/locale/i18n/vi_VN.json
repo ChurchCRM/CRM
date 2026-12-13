@@ -6588,7 +6588,6 @@
   "Start setup": "Bắt đầu thiết lập",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Dữ liệu demo đã biến mất. Đăng nhập bằng tài khoản quản trị viên mặc định để thiết lập nhà thờ của bạn.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Người đã được lưu, nhưng một hoặc nhiều lần phân công Ban/Mục vụ đã thất bại. Chọn các Ban/Mục vụ bên dưới và thử lại.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Người đã được lưu, nhưng một hoặc nhiều lần phân công Ban/Mục vụ đã thất bại. Các Ban/Mục vụ không thành công đã được chọn bên dưới. Xem lại chúng và lưu lại để thử lại.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Thao tác này xóa dữ liệu demo và mọi cài đặt, và đưa ChurchCRM trở về bản cài đặt mới.",
   "You will sign in again with the default administrator account and enter your church information.": "Bạn sẽ đăng nhập lại bằng tài khoản quản trị viên mặc định và nhập thông tin nhà thờ của bạn.",
   "You're exploring ChurchCRM with demo data.": "Bạn đang khám phá ChurchCRM với dữ liệu demo.",
@@ -7707,5 +7706,12 @@
   "No deleted deposits with payments were found.": "Không tìm thấy khoản gửi đã xóa nào có khoản đóng góp.",
   "Payments removed when their deposit was deleted": "Các khoản đóng góp bị xóa khi khoản gửi của chúng bị xóa",
   "Register exported: %1$s, %2$s.": "Sổ đăng ký đã xuất: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Sổ đăng ký cho %1$d đã xuất: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Sổ đăng ký cho %1$d đã xuất: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Một khoản dâng hiến nêu tên một bản sao kê khác không có trong các tệp tải xuống bên dưới. Hãy xin văn phòng nhà thờ biên lai về sự dâng hiến của riêng bạn, chứ không phải bản sao của bản sao kê đó, vốn liệt kê các khoản dâng hiến của người khác.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM không thể kiểm tra máy chủ hỗ trợ những ngôn ngữ nào. Hãy yêu cầu nhà cung cấp lưu trữ web của bạn kiểm tra nhật ký lỗi của máy chủ.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Yêu cầu MySQL %1$s trở lên, hoặc MariaDB %2$s trở lên. Khuyến nghị MySQL %3$s+ hoặc MariaDB %4$s+.",
+  "Server Language Support": "Hỗ trợ ngôn ngữ của máy chủ",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Máy chủ không hỗ trợ ngôn ngữ này. Hãy yêu cầu nhà cung cấp lưu trữ web cài đặt nó, hoặc chọn một ngôn ngữ khác.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Các kiểm tra máy chủ này đã thất bại. Bạn vẫn muốn cài đặt ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Hội thánh demo đã được nhập, nhưng các bản ghi dâng hiến thì chưa. Hãy thử nhập lại phần dâng hiến từ Thiết lập Dữ liệu của Bạn."
 }

@@ -61,7 +61,7 @@ RUN a2enmod rewrite && \
 
 # Configure PHP settings for production
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" 2>/dev/null || true && \
-    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 2M/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 64M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
@@ -182,6 +182,13 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get install -y \
         make \
         python3
+
+# Static docker CLI and compose plugin: scripts/dev/pr-check.sh runs from this
+# image and drives the host's Docker through its socket on Linux and macOS.
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 
 # Install Xdebug for debugging
 RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug

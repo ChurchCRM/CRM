@@ -67,7 +67,7 @@ describe("Staff editor for a person without a family", () => {
     });
 
     it("opens the staff editor for her record", () => {
-        cy.request("/PersonEditor.php?PersonID=95").then((response) => {
+        cy.request("/people/person/95/edit").then((response) => {
             expect(response.status).to.equal(200);
             expect(response.body).to.contain("Judith");
             expect(response.body).not.to.match(/Fatal error|Uncaught|Warning:|Stack trace/);

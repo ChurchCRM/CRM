@@ -1,9 +1,0 @@
-{
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "",
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "",
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "",
-  "Server Language Support": "",
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "",
-  "The server does not support this language. Ask your web host to install it, or choose another language.": "",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": ""
-}

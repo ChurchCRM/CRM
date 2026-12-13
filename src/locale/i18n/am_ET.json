@@ -6623,7 +6623,6 @@
   "Start setup": "ማጠናቀቅ ጀምር",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "የሙከራ ውሂቡ ጠፍቷል። ቤተ ክርስቲያንዎን ለማዘጋጀት በነባሪ የአስተዳዳሪ መለያ ይግቡ።",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ከታች ያሉትን ቡድኖች ይምረጡ እና እንደገና ይሞክሩ።",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ያልተሳኩ ቡድኖች ከታች ተመርጠዋል። ይገምግሟቸው እና እንደገና ለመሞከር እንደገና ያስቀምጡ።",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "ይህ የሙከራ ውሂቡን እና እያንዳንዱን ቅንብር ሰርዞ ChurchCRM ን ወደ አዲስ ጭነት ይመልሳል።",
   "You will sign in again with the default administrator account and enter your church information.": "በነባሪ የአስተዳዳሪ መለያ እንደገና ገብተው የቤተ ክርስቲያንዎን መረጃ ያስገባሉ።",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM ን በሙከራ ውሂብ እያሰሱ ነው።",
@@ -7747,5 +7746,12 @@
   "No deleted deposits with payments were found.": "ክፍያ ያላቸው የተሰረዙ ተቀማጭ ገንዘቦች አልተገኙም።",
   "Payments removed when their deposit was deleted": "ተቀማጭ ገንዘቡ ሲሰረዝ የተወገዱ ክፍያዎች",
   "Register exported: %1$s, %2$s.": "መዝገብ ተልኳል: %1$s፣ %2$s።",
-  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።"
+  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "ሌላ መግለጫን የሚጠቅስ ስጦታ ከታች ባሉት ማውረዶች ውስጥ የለም። ያንን መግለጫ ቅጂ ሳይሆን የራስዎን የመስጠት ደረሰኝ ከቤተ ክርስቲያኑ ጽሕፈት ቤት ይጠይቁ፤ እሱ የሌሎች ሰዎች ስጦታዎችን ይዘረዝራል።",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM አገልጋዩ የሚደግፋቸውን ቋንቋዎች ማረጋገጥ አልቻለም። የድር አስተናጋጅዎ የአገልጋዩን የስህተት ምዝገባ እንዲመረምር ይጠይቁ።",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s ወይም አዲስ፣ ወይም MariaDB %2$s ወይም አዲስ ይፈልጋል። MySQL %3$s+ ወይም MariaDB %4$s+ ይመከራል።",
+  "Server Language Support": "የአገልጋይ ቋንቋ ድጋፍ",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "አገልጋዩ ይህን ቋንቋ አይደግፍም። የድር አስተናጋጅዎ እንዲጭነው ይጠይቁ፣ ወይም ሌላ ቋንቋ ይምረጡ።",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "እነዚህ የአገልጋይ ምርመራዎች አልፈዋል። አሁንም ChurchCRM መጫን ይፈልጋሉ?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "የሙከራ ማህበረሰቡ ገብቷል፣ ነገር ግን የመስጠት መዝገቦች አልገቡም። የመስጠት ማስመጣቱን ከመረጃዎን ያዘጋጁ ጀምረው እንደገና ይሞክሩ።"
 }

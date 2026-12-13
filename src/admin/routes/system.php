@@ -634,7 +634,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sChurchYouTube'   => 'text',
         'sChurchFacebook'  => 'text',
         'sChurchInstagram' => 'text',
-    ]));
+    ]))->add(new CSRFMiddleware('church_info'));
 
     // ── Localization & Formats ───────────────────────────────────────────────
     // System-wide locale, date/time formats, and phone number formats. These
