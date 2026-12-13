@@ -61,6 +61,7 @@ class FamilyWizard {
   private readonly members: Member[] = [];
   private current = 0;
   private nextMemberKey = 0;
+  private readonly stateRequestTokens = new Map<string, number>();
   private saving = false;
 
   constructor(config: WizardConfig, form: HTMLFormElement) {
@@ -153,13 +154,14 @@ class FamilyWizard {
   }
 
   private async loadStates(countrySelect: HTMLSelectElement, state: string): Promise<void> {
-    const current = document.getElementById(countrySelect.dataset.stateTarget ?? "") as
-      | HTMLInputElement
-      | HTMLSelectElement
-      | null;
-    if (!current) {
+    const targetId = countrySelect.dataset.stateTarget ?? "";
+    if (!document.getElementById(targetId)) {
       return;
     }
+    // Only the newest lookup per country picker may touch the DOM.
+    const token = (this.stateRequestTokens.get(targetId) ?? 0) + 1;
+    this.stateRequestTokens.set(targetId, token);
+    const requestedCountry = countrySelect.value;
     let states: Record<string, string> = {};
     if (countrySelect.value !== "") {
       try {
@@ -168,6 +170,13 @@ class FamilyWizard {
       } catch {
         states = {};
       }
+    }
+    if (this.stateRequestTokens.get(targetId) !== token || countrySelect.value !== requestedCountry) {
+      return;
+    }
+    const current = document.getElementById(targetId) as HTMLInputElement | HTMLSelectElement | null;
+    if (!current) {
+      return;
     }
     const keep = state || current.value;
     let replacement: HTMLInputElement | HTMLSelectElement;
