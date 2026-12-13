@@ -6623,7 +6623,6 @@
   "Start setup": "ማጠናቀቅ ጀምር",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "የሙከራ ውሂቡ ጠፍቷል። ቤተ ክርስቲያንዎን ለማዘጋጀት በነባሪ የአስተዳዳሪ መለያ ይግቡ።",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ከታች ያሉትን ቡድኖች ይምረጡ እና እንደገና ይሞክሩ።",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "ግለሰቡ ተቀምጧል፣ ነገር ግን አንድ ወይም ከዚያ በላይ የቡድን ምደባዎች አልተሳኩም። ያልተሳኩ ቡድኖች ከታች ተመርጠዋል። ይገምግሟቸው እና እንደገና ለመሞከር እንደገና ያስቀምጡ።",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "ይህ የሙከራ ውሂቡን እና እያንዳንዱን ቅንብር ሰርዞ ChurchCRM ን ወደ አዲስ ጭነት ይመልሳል።",
   "You will sign in again with the default administrator account and enter your church information.": "በነባሪ የአስተዳዳሪ መለያ እንደገና ገብተው የቤተ ክርስቲያንዎን መረጃ ያስገባሉ።",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM ን በሙከራ ውሂብ እያሰሱ ነው።",
@@ -6731,7 +6730,6 @@
   "How do I create a database?": "ዳታቤዝ እንዴት እፈጥራለሁ?",
   "How to fix database connection problems": "የዳታቤዝ ግንኙነት ችግሮችን እንዴት ማስተካከል እንደሚቻል",
   "Leave 3306 unless you were given a different number.": "ሌላ ቁጥር ካልተሰጥዎት በስተቀር 3306 እንደሆነ ይተዉት።",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "MySQL 8.4 ወይም ከዚያ በላይ የሆነ፣ ወይም MariaDB 10.11 ወይም ከዚያ በላይ የሆነ ይፈልጋል።",
   "The %s covers the configuration checks.": "%s የውቅር ፍተሻዎችን ይሸፍናል።",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "የዳታቤዙ የተጠቃሚ ስም ወይም የይለፍ ቃል ስህተት ነው። ሁለቱንም ከድር አስተናጋጅዎ ጋር ያረጋግጡ፤ እነሱ የማስተናገጃ መግቢያዎ አይደሉም።",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "የፈጠሩት የባዶ ዳታቤዝ ስም። እንደሚታየው በትክክል ይቅዱት፤ አንዳንድ አስተናጋጆች የመለያዎን ስም ከፊት ያክላሉ።",
@@ -7421,7 +7419,6 @@
   "The Manage places role was added to your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ወደ ChurchCRM መለያዎ ተጨምሯል።",
   "The Manage places role was removed from your ChurchCRM account.": "የቦታዎች አስተዳደር ሚና ከChurchCRM መለያዎ ተወግዷል።",
   "Your Manage places role changed": "የቦታዎች አስተዳደር ሚናዎ ተቀይሯል",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "ሌላ መግለጫን የሚሰይም ስጦታ ከታች ባሉት ማውረዶች ውስጥ አይካተትም። የዚያ መግለጫ ቅጂ ለማግኘት የቤተ ክርስቲያን ጽሕፈት ቤትን ይጠይቁ።",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "ከዚህ ማስመጣት የተገኘ ክፍያ ከተቀማጭ ጋር ተገናኝቷል። ባቹን ከማስወገድዎ በፊት ከተቀማጩ ያውጡት።",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "ለአንድ ሰው ተመዝግቧል። ለመቀየር በፋይናንስ ቅንብሮች ውስጥ Show Given by ን ያብሩ።",
   "Emailed statements and Canadian receipts are always per household.": "በኢሜይል የሚላኩ መግለጫዎች እና የካናዳ ደረሰኞች ሁልጊዜ በቤተሰብ ነው።",
@@ -7749,5 +7746,12 @@
   "No deleted deposits with payments were found.": "ክፍያ ያላቸው የተሰረዙ ተቀማጭ ገንዘቦች አልተገኙም።",
   "Payments removed when their deposit was deleted": "ተቀማጭ ገንዘቡ ሲሰረዝ የተወገዱ ክፍያዎች",
   "Register exported: %1$s, %2$s.": "መዝገብ ተልኳል: %1$s፣ %2$s።",
-  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።"
+  "Register for %1$d exported: %2$s, %3$s.": "ለ %1$d መዝገብ ተልኳል: %2$s፣ %3$s።",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "ሌላ መግለጫን የሚጠቅስ ስጦታ ከታች ባሉት ማውረዶች ውስጥ የለም። ያንን መግለጫ ቅጂ ሳይሆን የራስዎን የመስጠት ደረሰኝ ከቤተ ክርስቲያኑ ጽሕፈት ቤት ይጠይቁ፤ እሱ የሌሎች ሰዎች ስጦታዎችን ይዘረዝራል።",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM አገልጋዩ የሚደግፋቸውን ቋንቋዎች ማረጋገጥ አልቻለም። የድር አስተናጋጅዎ የአገልጋዩን የስህተት ምዝገባ እንዲመረምር ይጠይቁ።",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s ወይም አዲስ፣ ወይም MariaDB %2$s ወይም አዲስ ይፈልጋል። MySQL %3$s+ ወይም MariaDB %4$s+ ይመከራል።",
+  "Server Language Support": "የአገልጋይ ቋንቋ ድጋፍ",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "አገልጋዩ ይህን ቋንቋ አይደግፍም። የድር አስተናጋጅዎ እንዲጭነው ይጠይቁ፣ ወይም ሌላ ቋንቋ ይምረጡ።",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "እነዚህ የአገልጋይ ምርመራዎች አልፈዋል። አሁንም ChurchCRM መጫን ይፈልጋሉ?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "የሙከራ ማህበረሰቡ ገብቷል፣ ነገር ግን የመስጠት መዝገቦች አልገቡም። የመስጠት ማስመጣቱን ከመረጃዎን ያዘጋጁ ጀምረው እንደገና ይሞክሩ።"
 }

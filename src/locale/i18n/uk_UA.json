@@ -6693,7 +6693,6 @@
   "Start setup": "Почати налаштування",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Демонстраційні дані зникли. Увійдіть за допомогою стандартного облікового запису адміністратора, щоб налаштувати свою церкву.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Людину збережено, але одне або кілька призначень груп не вдалося виконати. Виберіть групи нижче та повторіть спробу.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Людину збережено, але одне або кілька призначень груп не вдалося виконати. Невдалі групи вибрано нижче. Перегляньте їх і збережіть знову, щоб повторити спробу.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Це видаляє демонстраційні дані та всі налаштування й повертає ChurchCRM до стану нової установки.",
   "You will sign in again with the default administrator account and enter your church information.": "Ви знову ввійдете за допомогою стандартного облікового запису адміністратора та введете інформацію про свою церкву.",
   "You're exploring ChurchCRM with demo data.": "Ви знайомитеся з ChurchCRM на демонстраційних даних.",
@@ -6801,7 +6800,6 @@
   "How do I create a database?": "Як створити базу даних?",
   "How to fix database connection problems": "Як виправити проблеми з підключенням до бази даних",
   "Leave 3306 unless you were given a different number.": "Залиште 3306, якщо вам не надали інший номер.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Потрібен MySQL 8.4 або новіший, або MariaDB 10.11 або новіший.",
   "The %s covers the configuration checks.": "%s охоплює перевірки конфігурації.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Ім'я користувача або пароль бази даних неправильні. Перевірте обидва у свого хостинг-провайдера; це не ваші дані для входу в хостинг.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Назва порожньої бази даних, яку ви створили. Скопіюйте її точно так, як показано; деякі хостинг-провайдери додають на початок назву вашого облікового запису.",
@@ -7491,7 +7489,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Роль «Керування місцями» додано до вашого облікового запису ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Роль «Керування місцями» видалено з вашого облікового запису ChurchCRM.",
   "Your Manage places role changed": "Ваша роль «Керування місцями» змінилася",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "Пожертва, яка посилається на іншу виписку, відсутня у завантаженнях нижче. Попросіть церковний офіс надати копію цієї виписки.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Платіж із цього імпорту пов'язаний із депозитом. Вилучіть його з цього депозиту, перш ніж видаляти пакет.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Зараховано одній особі. Щоб змінити це, увімкніть параметр «Пожертвував» у налаштуваннях фінансів.",
   "Emailed statements and Canadian receipts are always per household.": "Виписки, надіслані електронною поштою, і канадські квитанції завжди формуються на домогосподарство.",
@@ -7829,5 +7826,12 @@
   "No deleted deposits with payments were found.": "Видалених депозитів із платежами не знайдено.",
   "Payments removed when their deposit was deleted": "Платежі, видалені під час видалення їхнього депозита",
   "Register exported: %1$s, %2$s.": "Реєстр експортовано: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Реєстр для %1$d експортовано: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Реєстр для %1$d експортовано: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Пожертва, у якій зазначено інший звіт, відсутня у завантаженнях нижче. Запитайте в церковному офісі квитанцію про ваші власні пожертви, а не копію того звіту, у якому перелічено пожертви інших людей.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM не зміг перевірити, які мови підтримує сервер. Попросіть вашого веб-хостера перевірити журнал помилок сервера.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Потрібна MySQL %1$s або новіша, або MariaDB %2$s або новіша. Рекомендується MySQL %3$s+ або MariaDB %4$s+.",
+  "Server Language Support": "Підтримка мов сервера",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Сервер не підтримує цю мову. Попросіть вашого веб-хостера встановити її або виберіть іншу мову.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ці перевірки сервера не пройдено. Все одно встановити ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Демонстраційну громаду було імпортовано, а записи про пожертви — ні. Повторіть імпорт пожертв із розділу Налаштуйте свої дані."
 }

@@ -1,52 +1,8 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:92"
+  "Missed releases include security fixes.": [
+    "src/ChurchCRM/Service/NotificationService.php:113"
   ],
-  "Calendar year (January to December)": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
-  "Church fiscal year": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": [
-    "webpack/setup.js:516"
-  ],
-  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": [
-    "src/finance/routes/statements.php:44"
-  ],
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": [
-    "src/setup/templates/setup-steps.php:153"
-  ],
-  "Scouts": [
-    "src/admin/demo/events.csv:9",
-    "src/admin/demo/events.csv:10",
-    "src/admin/demo/events.csv:12"
-  ],
-  "Server Language Support": [
-    "src/setup/templates/setup-steps.php:90"
-  ],
-  "Statement year": [
-    "src/finance/routes/statements.php:29"
-  ],
-  "Statement Year": [
-    "src/finance/views/reports/year-end.php:59"
-  ],
-  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": [
-    "src/finance/views/reports/year-end.php:70"
-  ],
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": [
-    "webpack/demo-import.js:200"
-  ],
-  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
-  "The server does not support this language. Ask your web host to install it, or choose another language.": [
-    "webpack/setup.js:540"
-  ],
-  "These server checks failed. Do you want to install ChurchCRM anyway?": [
-    "webpack/setup.js:746"
-  ],
-  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": [
-    "src/finance/routes/statements.php:45"
+  "Releases behind: %d": [
+    "src/ChurchCRM/Service/NotificationService.php:111"
   ]
 }

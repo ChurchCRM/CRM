@@ -1,18 +1,4 @@
 {
-  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "",
-  "Calendar year (January to December)": "",
-  "Church fiscal year": "",
-  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "",
-  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "",
-  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "",
-  "Scouts": "",
-  "Server Language Support": "",
-  "Statement Year": "",
-  "Statement year": "",
-  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "",
-  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "",
-  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "",
-  "The server does not support this language. Ask your web host to install it, or choose another language.": "",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "",
-  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": ""
+  "Missed releases include security fixes.": "",
+  "Releases behind: %d": ""
 }

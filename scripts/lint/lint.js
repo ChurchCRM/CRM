@@ -66,6 +66,16 @@ const checks = {
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
 
+// The Windows CI job passes --node-only: these need Composer or the PHP build. The tooling script tests run there:
+// the ones that need a POSIX shell skip themselves on Windows.
+const beyondNode = ['composer lock', 'PHP regression tests'];
+if (process.argv.includes('--node-only')) {
+    for (const name of beyondNode) {
+        delete checks[name];
+    }
+    console.log(`--node-only: not running ${beyondNode.join(', ')}.`);
+}
+
 function run(name, [command, args]) {
     const started = Date.now();
     return new Promise((resolve) => {

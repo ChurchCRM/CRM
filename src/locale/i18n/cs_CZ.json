@@ -6658,7 +6658,6 @@
   "Start setup": "Zahájit nastavení",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Ukázková data jsou pryč. Přihlaste se výchozím účtem správce a nastavte svůj sbor.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba byla uložena, ale jedno nebo více přiřazení do skupin se nezdařilo. Vyberte skupiny níže a zkuste to znovu.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba byla uložena, ale jedno nebo více přiřazení do skupin se nezdařilo. Neúspěšné skupiny jsou vybrány níže. Zkontrolujte je a uložte znovu pro další pokus.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Tím se smažou ukázková data i veškerá nastavení a ChurchCRM se vrátí do stavu nové instalace.",
   "You will sign in again with the default administrator account and enter your church information.": "Znovu se přihlásíte výchozím účtem správce a zadáte informace o svém sboru.",
   "You're exploring ChurchCRM with demo data.": "Prozkoumáváte ChurchCRM s ukázkovými daty.",
@@ -6766,7 +6765,6 @@
   "How do I create a database?": "Jak vytvořím databázi?",
   "How to fix database connection problems": "Jak opravit problémy s připojením k databázi",
   "Leave 3306 unless you were given a different number.": "Ponechte 3306, pokud vám nebylo přiděleno jiné číslo.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Vyžaduje MySQL 8.4 nebo novější, nebo MariaDB 10.11 nebo novější.",
   "The %s covers the configuration checks.": "%s zahrnuje kontroly konfigurace.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Uživatelské jméno nebo heslo k databázi je nesprávné. Ověřte obojí u svého poskytovatele webhostingu; nejsou to vaše přihlašovací údaje k hostingu.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Název prázdné databáze, kterou jste vytvořili. Zkopírujte jej přesně tak, jak je uveden; někteří poskytovatelé hostingu na začátek přidávají název vašeho účtu.",
@@ -7456,7 +7454,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Role Spravovat místa byla přidána k vašemu účtu ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Role Spravovat místa byla odebrána z vašeho účtu ChurchCRM.",
   "Your Manage places role changed": "Vaše role Spravovat místa se změnila",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "Dar, který odkazuje na jiný výpis, není v souborech ke stažení níže. Požádejte farní kancelář o kopii tohoto výpisu.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Platba z tohoto importu je propojena s vkladem. Před odstraněním dávky ji z tohoto vkladu vyjměte.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Připsáno jedné osobě. Chcete-li to změnit, zapněte v nastavení financí možnost Daroval.",
   "Emailed statements and Canadian receipts are always per household.": "Výpisy zasílané e-mailem a kanadská potvrzení jsou vždy za domácnost.",
@@ -7789,5 +7786,12 @@
   "No deleted deposits with payments were found.": "Nebyly nalezeny žádné smazané vklady s platbami.",
   "Payments removed when their deposit was deleted": "Platby odstraněné při smazání jejich vkladu",
   "Register exported: %1$s, %2$s.": "Registr exportován: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registr pro %1$d exportován: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registr pro %1$d exportován: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Dar, který jmenuje jiný výpis, není v níže uvedených souborech ke stažení. Požádejte kancelář sboru o potvrzení o vašich vlastních darech, ne o kopii onoho výpisu, který uvádí dary jiných lidí.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nemohl zkontrolovat, které jazyky server podporuje. Požádejte svého webhostera, aby zkontroloval protokol chyb serveru.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vyžaduje MySQL %1$s nebo novější, nebo MariaDB %2$s nebo novější. Doporučuje se MySQL %3$s+ nebo MariaDB %4$s+.",
+  "Server Language Support": "Podpora jazyků serveru",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Server tento jazyk nepodporuje. Požádejte svého webhostera, aby jej nainstaloval, nebo zvolte jiný jazyk.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Tyto kontroly serveru selhaly. Chcete ChurchCRM přesto nainstalovat?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Ukázkový sbor byl importován, ale záznamy o darech nikoli. Zkuste import darů znovu z Nastavte svá data."
 }

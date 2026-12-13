@@ -6658,7 +6658,6 @@
   "Start setup": "Započni postavljanje",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demonstracijski podaci su nestali. Prijavite se zadanim administratorskim računom kako biste postavili svoju župu.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Odaberite skupine u nastavku i pokušajte ponovno.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Neuspješne skupine odabrane su u nastavku. Pregledajte ih i ponovno spremite za novi pokušaj.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "To briše demonstracijske podatke i sve postavke te vraća ChurchCRM na novu instalaciju.",
   "You will sign in again with the default administrator account and enter your church information.": "Ponovno ćete se prijaviti zadanim administratorskim računom i unijeti informacije o svojoj župi.",
   "You're exploring ChurchCRM with demo data.": "Istražujete ChurchCRM s demonstracijskim podacima.",
@@ -6766,7 +6765,6 @@
   "How do I create a database?": "Kako mogu stvoriti bazu podataka?",
   "How to fix database connection problems": "Kako riješiti probleme s povezivanjem s bazom podataka",
   "Leave 3306 unless you were given a different number.": "Ostavite 3306, osim ako vam nije dodijeljen drugi broj.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Potreban je MySQL 8.4 ili noviji, ili MariaDB 10.11 ili noviji.",
   "The %s covers the configuration checks.": "%s obuhvaća provjere konfiguracije.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Korisničko ime ili lozinka za bazu podataka nisu točni. Provjerite oboje kod svog davatelja hostinga; to nisu vaši podaci za prijavu na hosting.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Naziv prazne baze podataka koju ste stvorili. Kopirajte ga točno kako je prikazan; neki davatelji hostinga na početak dodaju naziv vašeg računa.",
@@ -7456,7 +7454,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Uloga Upravljanje mjestima dodana je vašem ChurchCRM računu.",
   "The Manage places role was removed from your ChurchCRM account.": "Uloga Upravljanje mjestima uklonjena je s vašeg ChurchCRM računa.",
   "Your Manage places role changed": "Vaša uloga Upravljanje mjestima se promijenila",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "Dar koji navodi drugi izvadak nije među preuzimanjima u nastavku. Zatražite od župnog ureda kopiju tog izvatka.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Uplata iz ovog uvoza povezana je s pologom. Prije uklanjanja skupine izvadite je iz tog pologa.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Pripisano jednoj osobi. Da biste to promijenili, u postavkama financija uključite opciju Dao.",
   "Emailed statements and Canadian receipts are always per household.": "Izvaci poslani e-poštom i kanadske potvrde uvijek se izdaju po kućanstvu.",
@@ -7789,5 +7786,12 @@
   "No deleted deposits with payments were found.": "Nisu pronađene obrisane uplate s plaćanjima.",
   "Payments removed when their deposit was deleted": "Plaćanja uklonjena brisanjem njihove uplate",
   "Register exported: %1$s, %2$s.": "Registar izvezen: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registar za %1$d izvezen: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registar za %1$d izvezen: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Dar koji imenuje drugi izvadak nije u preuzimanjima u nastavku. Zatražite od crkvenog ureda potvrdu o vlastitom davanju, a ne kopiju tog izvatka, koji navodi darove drugih ljudi.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nije mogao provjeriti koje jezike poslužitelj podržava. Zatražite od svog web domaćina da provjeri zapisnik pogrešaka poslužitelja.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Zahtijeva MySQL %1$s ili noviji, ili MariaDB %2$s ili noviji. Preporučuje se MySQL %3$s+ ili MariaDB %4$s+.",
+  "Server Language Support": "Jezična podrška poslužitelja",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Poslužitelj ne podržava ovaj jezik. Zatražite od svog web domaćina da ga instalira ili odaberite drugi jezik.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ove provjere poslužitelja nisu uspjele. Želite li ipak instalirati ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo zajednica je uvezena, ali zapisi o davanju nisu. Ponovno pokušajte uvoz davanja iz Postavite svoje podatke."
 }

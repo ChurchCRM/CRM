@@ -154,7 +154,7 @@ describe('Upgrade via Restore', () => {
             });
 
             cy.get('#db-connection-result').should('be.visible').and('contain.text', 'unchanged');
-            cy.get('#db-connection-help').should('not.be.visible');
+            cy.get('#db-connection-help a').should('be.visible').and('have.attr', 'href').and('include', 'database-setup-troubleshooting');
             cy.get('#setupModal').should('not.be.visible');
             cy.get('#setup-success').should('not.be.visible');
             cy.get('#php-extensions').should('contain.text', 'MySQL 8.0').and('contain.text', 'MariaDB 10.6');

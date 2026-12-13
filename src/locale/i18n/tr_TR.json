@@ -6623,7 +6623,6 @@
   "Start setup": "Kurulumu başlat",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demo verileri gitti. Kilisenizi kurmak için varsayılan yönetici hesabıyla giriş yapın.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Aşağıdaki grupları seçin ve yeniden deneyin.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Başarısız gruplar aşağıda seçilidir. Onları gözden geçirin ve yeniden denemek için tekrar kaydedin.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Bu, demo verilerini ve her ayarı siler ve ChurchCRM'i yeni bir kuruluma döndürür.",
   "You will sign in again with the default administrator account and enter your church information.": "Varsayılan yönetici hesabıyla tekrar giriş yapacak ve kilisenizin bilgilerini gireceksiniz.",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM'i demo verileriyle keşfediyorsunuz.",
@@ -6731,7 +6730,6 @@
   "How do I create a database?": "Nasıl veritabanı oluşturabilirim?",
   "How to fix database connection problems": "Veritabanı bağlantı sorunları nasıl giderilir",
   "Leave 3306 unless you were given a different number.": "Size farklı bir numara verilmedikçe 3306 olarak bırakın.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "MySQL 8.4 veya daha yenisi ya da MariaDB 10.11 veya daha yenisi gerekir.",
   "The %s covers the configuration checks.": "%s, yapılandırma denetimlerini kapsar.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Veritabanı kullanıcı adı veya şifresi yanlış. İkisini de web barındırıcınızla kontrol edin; bunlar barındırma hizmetinizde oturum açmak için kullandıklarınız değildir.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Oluşturduğunuz boş veritabanının adı. Aynen gösterildiği gibi kopyalayın; bazı barındırıcılar başına hesap adınızı ekler.",
@@ -7421,7 +7419,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Yerleri yönet rolü ChurchCRM hesabınıza eklendi.",
   "The Manage places role was removed from your ChurchCRM account.": "Yerleri yönet rolü ChurchCRM hesabınızdan kaldırıldı.",
   "Your Manage places role changed": "Yerleri yönet rolünüz değişti",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "Başka bir bildirimi belirten bir bağış, aşağıdaki indirmelerde yer almıyor. Bu bildirimin bir kopyası için kilise ofisine başvurun.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "Bu içe aktarmadan bir ödeme bir depozitoya bağlı. Grubu kaldırmadan önce ödemeyi depozitodan çıkarın.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Tek bir kişiye kaydedildi. Değiştirmek için finans ayarlarında Bağışı Yapanı Göster seçeneğini açın.",
   "Emailed statements and Canadian receipts are always per household.": "E-postayla gönderilen bildirimler ve Kanada makbuzları her zaman hane bazındadır.",
@@ -7749,5 +7746,12 @@
   "No deleted deposits with payments were found.": "Ödemesi olan silinmiş depozito bulunamadı.",
   "Payments removed when their deposit was deleted": "Depozitoları silindiğinde kaldırılan ödemeler",
   "Register exported: %1$s, %2$s.": "Kayıt dışa aktarıldı: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "%1$d için kayıt dışa aktarıldı: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "%1$d için kayıt dışa aktarıldı: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Başka bir ekstreyi adlandıran bir bağış, aşağıdaki indirmeler arasında değildir. Kilise ofisinden, başkalarının bağışlarını listeleyen o ekstrenin bir kopyasını değil, kendi bağışlarınızın makbuzunu isteyin.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM, sunucunun hangi dilleri desteklediğini kontrol edemedi. Web barındırıcınızdan sunucu hata günlüğünü kontrol etmesini isteyin.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s veya daha yenisi, ya da MariaDB %2$s veya daha yenisi gerekir. MySQL %3$s+ veya MariaDB %4$s+ önerilir.",
+  "Server Language Support": "Sunucu Dil Desteği",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Sunucu bu dili desteklemiyor. Web barındırıcınızdan bunu kurmasını isteyin ya da başka bir dil seçin.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Bu sunucu denetimleri başarısız oldu. ChurchCRM'i yine de kurmak istiyor musunuz?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo cemaati içe aktarıldı, ancak bağış kayıtları aktarılmadı. Bağış içe aktarımını Verilerinizi Kurun bölümünden yeniden deneyin."
 }

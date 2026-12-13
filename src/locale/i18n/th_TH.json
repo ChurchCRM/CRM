@@ -6588,7 +6588,6 @@
   "Start setup": "เริ่มการตั้งค่า",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "ข้อมูลสาธิตหายไปแล้ว เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบเริ่มต้นเพื่อตั้งค่าคริสตจักรของคุณ",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "บันทึกบุคคลแล้ว แต่การมอบหมายกลุ่มหนึ่งรายการหรือมากกว่าล้มเหลว เลือกกลุ่มด้านล่างและลองใหม่",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "บันทึกบุคคลแล้ว แต่การมอบหมายกลุ่มหนึ่งรายการหรือมากกว่าล้มเหลว กลุ่มที่ไม่สำเร็จถูกเลือกไว้ด้านล่าง ตรวจสอบและบันทึกอีกครั้งเพื่อลองใหม่",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "การทำเช่นนี้จะลบข้อมูลสาธิตและการตั้งค่าทุกอย่าง และทำให้ ChurchCRM กลับไปเป็นการติดตั้งใหม่",
   "You will sign in again with the default administrator account and enter your church information.": "คุณจะเข้าสู่ระบบอีกครั้งด้วยบัญชีผู้ดูแลระบบเริ่มต้นและป้อนข้อมูลคริสตจักรของคุณ",
   "You're exploring ChurchCRM with demo data.": "คุณกำลังสำรวจ ChurchCRM ด้วยข้อมูลสาธิต",
@@ -6696,7 +6695,6 @@
   "How do I create a database?": "ฉันจะสร้างฐานข้อมูลได้อย่างไร?",
   "How to fix database connection problems": "วิธีแก้ไขปัญหาการเชื่อมต่อฐานข้อมูล",
   "Leave 3306 unless you were given a different number.": "ให้คงไว้ที่ 3306 เว้นแต่คุณจะได้รับหมายเลขอื่น",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "ต้องใช้ MySQL 8.4 หรือใหม่กว่า หรือ MariaDB 10.11 หรือใหม่กว่า",
   "The %s covers the configuration checks.": "%s ครอบคลุมการตรวจสอบการกำหนดค่า",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "ชื่อผู้ใช้หรือรหัสผ่านของฐานข้อมูลไม่ถูกต้อง โปรดตรวจสอบทั้งสองอย่างกับผู้ให้บริการเว็บโฮสติ้งของคุณ ข้อมูลเหล่านี้ไม่ใช่ข้อมูลที่ใช้เข้าสู่ระบบโฮสติ้งของคุณ",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "ชื่อของฐานข้อมูลว่างที่คุณสร้างขึ้น คัดลอกให้ตรงตามที่แสดงพอดี โฮสต์บางรายจะเติมชื่อบัญชีของคุณไว้ด้านหน้า",
@@ -7386,7 +7384,6 @@
   "The Manage places role was added to your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกเพิ่มไปยังบัญชี ChurchCRM ของคุณแล้ว",
   "The Manage places role was removed from your ChurchCRM account.": "บทบาทจัดการสถานที่ถูกลบออกจากบัญชี ChurchCRM ของคุณแล้ว",
   "Your Manage places role changed": "บทบาทจัดการสถานที่ของคุณเปลี่ยนแปลงแล้ว",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "ของถวายที่ระบุใบแจ้งยอดอื่นไม่ได้อยู่ในรายการดาวน์โหลดด้านล่าง โปรดขอสำเนาใบแจ้งยอดนั้นจากสำนักงานคริสตจักร",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "การชำระเงินจากการนำเข้านี้เชื่อมโยงกับเงินฝาก โปรดย้ายออกจากเงินฝากก่อนลบชุดข้อมูล",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "เครดิตให้บุคคลเดียว เปิด Show Given by ในการตั้งค่าการเงินเพื่อเปลี่ยนแปลง",
   "Emailed statements and Canadian receipts are always per household.": "ใบแจ้งยอดที่ส่งทางอีเมลและใบเสร็จของแคนาดาจะเป็นแบบรายครัวเรือนเสมอ",
@@ -7709,5 +7706,12 @@
   "No deleted deposits with payments were found.": "ไม่พบการฝากที่ถูกลบซึ่งมีการชำระเงิน",
   "Payments removed when their deposit was deleted": "การชำระเงินที่ถูกลบออกเมื่อการฝากที่เกี่ยวข้องถูกลบ",
   "Register exported: %1$s, %2$s.": "ส่งออกทะเบียน: %1$s, %2$s",
-  "Register for %1$d exported: %2$s, %3$s.": "ส่งออกทะเบียนสำหรับ %1$d: %2$s, %3$s"
+  "Register for %1$d exported: %2$s, %3$s.": "ส่งออกทะเบียนสำหรับ %1$d: %2$s, %3$s",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "ของถวายที่ระบุใบแจ้งยอดอื่นไม่ได้อยู่ในรายการดาวน์โหลดด้านล่าง โปรดขอใบเสร็จสำหรับการถวายของคุณเองจากสำนักงานคริสตจักร ไม่ใช่สำเนาของใบแจ้งยอดนั้น ซึ่งแสดงรายการของถวายของผู้อื่น",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM ไม่สามารถตรวจสอบได้ว่าเซิร์ฟเวอร์รองรับภาษาใดบ้าง โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณตรวจสอบบันทึกข้อผิดพลาดของเซิร์ฟเวอร์",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "ต้องใช้ MySQL %1$s หรือใหม่กว่า หรือ MariaDB %2$s หรือใหม่กว่า แนะนำ MySQL %3$s+ หรือ MariaDB %4$s+",
+  "Server Language Support": "การรองรับภาษาของเซิร์ฟเวอร์",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "เซิร์ฟเวอร์ไม่รองรับภาษานี้ โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งติดตั้งให้ หรือเลือกภาษาอื่น",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "การตรวจสอบเซิร์ฟเวอร์เหล่านี้ล้มเหลว คุณยังต้องการติดตั้ง ChurchCRM หรือไม่?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "นำเข้าคริสตจักรสาธิตแล้ว แต่ไม่ได้นำเข้าบันทึกการถวาย ลองนำเข้าการถวายอีกครั้งจากตั้งค่าข้อมูลของคุณ"
 }
