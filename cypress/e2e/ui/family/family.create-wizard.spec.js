@@ -19,6 +19,27 @@ describe("Add Family wizard", () => {
             cy.get(`a[href$="/people/family/new"]`).first().should("exist");
         });
 
+        it("clears each old state when the destination country has no state list", () => {
+            cy.intercept("GET", "**/api/public/data/countries", [
+                { code: "US", name: "United States" },
+                { code: "IS", name: "Iceland" },
+            ]);
+            cy.intercept("GET", "**/api/public/data/countries/us/states", { WA: "Washington" });
+            cy.intercept("GET", "**/api/public/data/countries/is/states", {});
+            cy.visit("/people/family/new");
+            cy.get("#wizard-family-name").type("State picker household");
+            cy.get("#wizard-next").click();
+            cy.get("#wizard-second-toggle").check();
+
+            for (const prefix of ["wizard-family", "wizard-second"]) {
+                cy.get(`#${prefix}-country`).select("IS");
+                cy.get(`#${prefix}-country`).select("US");
+                cy.get(`select#${prefix}-state`).select("WA");
+                cy.get(`#${prefix}-country`).select("IS");
+                cy.get(`input#${prefix}-state`).should("have.value", "").and("be.enabled");
+            }
+        });
+
         it("walks a secretary from family name to the new family's page", () => {
             const familyName = `Wizard${Cypress._.random(0, 1e6)}`;
             // The Groups step only appears when a group exists, and a fresh install has none.

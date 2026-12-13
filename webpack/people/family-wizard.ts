@@ -149,14 +149,19 @@ class FamilyWizard {
     } catch {
       select.add(new Option(country, country, true, true));
     }
-    select.addEventListener("change", () => void this.loadStates(select, ""));
+    select.addEventListener("change", () => void this.loadStates(select, "", true));
     await this.loadStates(select, state);
   }
 
-  private async loadStates(countrySelect: HTMLSelectElement, state: string): Promise<void> {
+  private async loadStates(countrySelect: HTMLSelectElement, state: string, countryChanged = false): Promise<void> {
     const targetId = countrySelect.dataset.stateTarget ?? "";
-    if (!document.getElementById(targetId)) {
+    const current = document.getElementById(targetId) as HTMLInputElement | HTMLSelectElement | null;
+    if (!current) {
       return;
+    }
+    if (countryChanged) {
+      current.value = "";
+      current.disabled = true;
     }
     // Only the newest lookup per country picker may touch the DOM.
     const token = (this.stateRequestTokens.get(targetId) ?? 0) + 1;
@@ -172,10 +177,6 @@ class FamilyWizard {
       }
     }
     if (this.stateRequestTokens.get(targetId) !== token || countrySelect.value !== requestedCountry) {
-      return;
-    }
-    const current = document.getElementById(targetId) as HTMLInputElement | HTMLSelectElement | null;
-    if (!current) {
       return;
     }
     const keep = state || current.value;
