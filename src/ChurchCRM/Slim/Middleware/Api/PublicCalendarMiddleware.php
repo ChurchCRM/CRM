@@ -168,14 +168,21 @@ class PublicCalendarMiddleware implements MiddlewareInterface
         }
 
         // Parameter-free requests (no start/end window and no max) use the
-        // configured feed defaults. Date-only and max-only requests keep the
-        // behavior they had before these settings existed.
+        // configured feed defaults. A setting of 0 means unbounded, so an
+        // install that never touches the settings keeps the pre-settings
+        // behavior: the full calendar, no window, no cap. Date-only and
+        // max-only requests keep the behavior they had before these settings
+        // existed.
         $apply_feed_defaults = !isset($params['start']) && !isset($params['end']) && !isset($params['max']);
         if ($apply_feed_defaults) {
             $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
             $months_ahead = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsAhead'));
-            $start_date = (new DateTime('now', $churchTz))->modify("-{$months_back} months")->setTime(0, 0, 0);
-            $end_date = (new DateTime('now', $churchTz))->modify("+{$months_ahead} months")->setTime(23, 59, 59);
+            if ($months_back > 0) {
+                $start_date = (new DateTime('now', $churchTz))->modify("-{$months_back} months")->setTime(0, 0, 0);
+            }
+            if ($months_ahead > 0) {
+                $end_date = (new DateTime('now', $churchTz))->modify("+{$months_ahead} months")->setTime(23, 59, 59);
+            }
         }
 
         $events = EventQuery::create()
@@ -209,7 +216,8 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             $max_events = InputUtils::filterInt($params['max']);
             $events->limit($max_events);
         } elseif ($apply_feed_defaults) {
-            // Parameter-free requests are capped by the configured feed default.
+            // Parameter-free requests are capped by the configured feed
+            // default; 0 (the shipped default) leaves the feed uncapped.
             $max_events = max(0, SystemConfig::getIntValue('iCalendarFeedMaxEvents'));
             if ($max_events > 0) {
                 $events->limit($max_events);

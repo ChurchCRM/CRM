@@ -1,7 +1,9 @@
 /// <reference types="cypress" />
 // Issue #13276: the public calendar feed defaults (window and max events) are
-// admin settings. Shipped defaults: 1 month back, 12 months ahead, 1000 events.
-// Parameter-free requests use the settings; explicit start/end/max are untouched.
+// admin settings. A setting of 0 means no bound, and 0 is the shipped default,
+// so an install that never touches the settings keeps the pre-settings
+// behavior: the full calendar, no window, no cap. Parameter-free requests use
+// the settings; explicit start/end/max are untouched.
 
 describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     const eventTypeId = 1; // Church Service — seeded in every demo install
@@ -21,15 +23,15 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
         return dateStr(d);
     };
 
-    // Seeded events (oldest first): -3 months (outside 1m back), -15 days,
-    // +3 days (both inside defaults), +15 months (outside 12m ahead).
+    // Seeded events (oldest first): -3 months (outside a 1-month-back window),
+    // -15 days, +3 days (both inside), +15 months (outside a 12-month-ahead
+    // window). With the shipped defaults all four are served.
     const events = [
         { key: "past-3m", dt: monthOffset(-3) },
         { key: "past-15d", dt: monthOffset(0, -15) },
         { key: "future-3d", dt: monthOffset(0, 3) },
         { key: "future-15m", dt: monthOffset(15) },
     ];
-    const inWindowDefaults = ["past-15d", "future-3d"];
 
     let calendarId;
     let accessToken;
@@ -93,9 +95,9 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     after(() => {
         // Restore the shipped defaults so other specs are unaffected. Every
         // call is chained so Cypress awaits the full cleanup.
-        setConfig("iCalendarFeedMonthsBack", "1")
-            .then(() => setConfig("iCalendarFeedMonthsAhead", "12"))
-            .then(() => setConfig("iCalendarFeedMaxEvents", "1000"))
+        setConfig("iCalendarFeedMonthsBack", "0")
+            .then(() => setConfig("iCalendarFeedMonthsAhead", "0"))
+            .then(() => setConfig("iCalendarFeedMaxEvents", "0"))
             .then(() => {
                 if (!calendarId) return null;
                 return cy.wrap(createdEventIds).each((id) =>
@@ -115,7 +117,24 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
             });
     });
 
+    it("keeps the parameter-free feed unbounded with the shipped defaults", () => {
+        setConfig("iCalendarFeedMonthsBack", "0");
+        setConfig("iCalendarFeedMonthsAhead", "0");
+        setConfig("iCalendarFeedMaxEvents", "0");
+        cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(4);
+        });
+        cy.request(`/api/public/calendar/${accessToken}/ics`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            const matches = resp.body.match(/BEGIN:VEVENT/g) || [];
+            expect(matches).to.have.length(4);
+        });
+    });
+
     it("caps the parameter-free feed at the configured max events", () => {
+        setConfig("iCalendarFeedMonthsBack", "1");
+        setConfig("iCalendarFeedMonthsAhead", "12");
         setConfig("iCalendarFeedMaxEvents", "1");
         cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
             expect(resp.status).to.eq(200);
@@ -124,7 +143,7 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
             expect(titles).to.contain("past-15d");
             expect(titles).to.not.contain("future-3d");
         });
-        setConfig("iCalendarFeedMaxEvents", "1000");
+        setConfig("iCalendarFeedMaxEvents", "0");
         cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(2);
@@ -132,6 +151,8 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     });
 
     it("applies the configured months-ahead setting to the parameter-free feed", () => {
+        setConfig("iCalendarFeedMonthsBack", "1");
+        setConfig("iCalendarFeedMaxEvents", "0");
         setConfig("iCalendarFeedMonthsAhead", "24");
         cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
             expect(resp.status).to.eq(200);
@@ -150,6 +171,8 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     });
 
     it("applies the configured months-back setting to the parameter-free feed", () => {
+        setConfig("iCalendarFeedMonthsAhead", "12");
+        setConfig("iCalendarFeedMaxEvents", "0");
         setConfig("iCalendarFeedMonthsBack", "6");
         cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
             expect(resp.status).to.eq(200);
