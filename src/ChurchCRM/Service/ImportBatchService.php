@@ -147,6 +147,7 @@ final class ImportBatchService
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
             'families' => self::sampleFamilies($records, $connection),
+            'attached' => $summary['attached'],
         ];
     }
 
@@ -336,8 +337,7 @@ final class ImportBatchService
      * Rows that deleting these people and families removes, other than rows this batch created.
      *
      * A login is never part of an import. Custom field values have no batch id.
-     * Person property assignments from a later edit, or from another batch, are deleted
-     * with the person and are not in the batch counts.
+     * Person and family properties assigned outside the batch are deleted with their records.
      *
      * @return array{
      *     logins: list<array{personId: int, userName: string, personName: string}>,
@@ -374,26 +374,10 @@ final class ImportBatchService
         }
 
         $customFields = new CustomFieldService();
-        $personPropertyIds = [];
-        foreach (PropertyQuery::create()->filterByProClass('p')->select(['ProId'])->find($connection) as $propertyId) {
-            $personPropertyIds[] = (int) $propertyId;
-        }
-
-        $laterProperties = [];
-        if ($personIds !== [] && $personPropertyIds !== []) {
-            foreach (
-                self::outsideBatch(
-                    RecordPropertyQuery::create()
-                        ->filterByRecordId($personIds, Criteria::IN)
-                        ->filterByPropertyId($personPropertyIds, Criteria::IN)
-                        ->orderByPropertyId()
-                        ->orderByRecordId(),
-                    $id,
-                )->select(['PropertyId', 'RecordId'])->find($connection) as $row
-            ) {
-                $laterProperties[] = [(int) $row['PropertyId'], (int) $row['RecordId']];
-            }
-        }
+        $laterProperties = array_merge(
+            self::laterPropertyKeys($id, PropertyService::CLASS_PERSON, $personIds, $connection),
+            self::laterPropertyKeys($id, PropertyService::CLASS_FAMILY, $familyIds, $connection),
+        );
 
         return [
             'logins' => $logins,
@@ -401,6 +385,34 @@ final class ImportBatchService
             'customFamilies' => $customFields->storedFamilyValueKeys($familyIds, $connection),
             'laterProperties' => $laterProperties,
         ];
+    }
+
+    private static function laterPropertyKeys(int $batchId, string $class, array $recordIds, ConnectionInterface $connection): array
+    {
+        if ($recordIds === []) {
+            return [];
+        }
+
+        $propertyIds = PropertyQuery::create()->filterByProClass($class)->select('ProId')->find($connection)->toArray();
+        if ($propertyIds === []) {
+            return [];
+        }
+
+        $rows = self::outsideBatch(
+            RecordPropertyQuery::create()
+                ->filterByRecordId($recordIds, Criteria::IN)
+                ->filterByPropertyId($propertyIds, Criteria::IN)
+                ->orderByPropertyId()
+                ->orderByRecordId(),
+            $batchId,
+        )->select(['PropertyId', 'RecordId'])->find($connection);
+
+        $keys = [];
+        foreach ($rows as $row) {
+            $keys[] = [(int) $row['PropertyId'], (int) $row['RecordId']];
+        }
+
+        return $keys;
     }
 
     private static function assertIndependent(array $records, int $id, ConnectionInterface $connection): void

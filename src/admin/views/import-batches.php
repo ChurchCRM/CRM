@@ -119,7 +119,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                     <p class="mt-2 mb-0"><?= gettext('There are no records left to delete from this batch.') ?></p>
                 <?php } ?>
                 <?php
-                $extra = $preview['attached'];
+                $extra = $verification['attached'];
                 $showExtra = $extra['logins'] !== [] || $extra['customValues'] > 0 || $extra['properties'] > 0;
                 if ($showExtra) {
                     ?>
