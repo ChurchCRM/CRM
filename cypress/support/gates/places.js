@@ -4,7 +4,7 @@ export const PLACES_GATES = [
         audience: "standard",
         classification: "places",
         page: "/locations/",
-        allow: ["church-admin"],
+        allow: ["church-admin", "places-manager"],
         deny: ["staff-all-but-admin", "zero-permission-staff"],
     },
 ];

@@ -55,7 +55,7 @@ jobs:
     - name: Start Docker (root path)
       run: |
         node scripts/ci/docker-config.js docker/Config.root.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root
 
     - name: Wait for server (root path)
       uses: ./.github/actions/wait-for-server

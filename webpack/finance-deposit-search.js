@@ -208,9 +208,6 @@ import { confirmAction } from "./common/confirm-action";
   // ---------------------------------------------------------------------------
 
   function initNewDepositModal() {
-    // Pre-fill today's date
-    $("#depositDate").val(new Date().toISOString().split("T")[0]);
-
     const params = new URLSearchParams(window.location.search);
     if (params.has("new")) {
       params.delete("new");

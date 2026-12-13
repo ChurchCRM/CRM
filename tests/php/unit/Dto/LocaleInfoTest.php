@@ -30,7 +30,6 @@ Assert::match('en_%a%', setlocale(LC_MESSAGES, '0'), 'LC_MESSAGES moves to an En
 
 $dir = sys_get_temp_dir() . '/locale-info-' . getmypid();
 $catalogDir = $dir . '/' . $locale . '/LC_MESSAGES';
-mkdir($catalogDir, 0777, true);
 register_shutdown_function(static function () use ($dir, $catalogDir, $locale): void {
     @unlink($catalogDir . '/messages.mo');
     @rmdir($catalogDir);
@@ -38,27 +37,7 @@ register_shutdown_function(static function () use ($dir, $catalogDir, $locale): 
     @rmdir($dir);
 });
 
-$entries = ['' => "Content-Type: text/plain; charset=UTF-8\n", 'Hello' => 'Ola'];
-ksort($entries);
-$count = count($entries);
-$ids = implode("\0", array_keys($entries)) . "\0";
-$strings = implode("\0", $entries) . "\0";
-$idsAt = 28 + 16 * $count;
-$stringsAt = $idsAt + strlen($ids);
-$idTable = '';
-$stringTable = '';
-$idPos = 0;
-$stringPos = 0;
-foreach ($entries as $id => $string) {
-    $idTable .= pack('VV', strlen($id), $idsAt + $idPos);
-    $stringTable .= pack('VV', strlen($string), $stringsAt + $stringPos);
-    $idPos += strlen($id) + 1;
-    $stringPos += strlen($string) + 1;
-}
-file_put_contents(
-    $catalogDir . '/messages.mo',
-    pack('V7', 0x950412de, 0, $count, 28, 28 + 8 * $count, 0, 0) . $idTable . $stringTable . $ids . $strings
-);
+writeMessagesCatalog($dir, $locale, ['Hello' => 'Ola']);
 
 bindtextdomain('messages', $dir);
 bind_textdomain_codeset('messages', 'UTF-8');

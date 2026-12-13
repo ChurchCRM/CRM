@@ -34,13 +34,14 @@ name: 'CI: build, test and package (full suite)'
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
 #                       plus MySQL 9.7 (current), 8.0 (warning tier) and 5.7 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
-#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and ChurchCRM 6.0.0,
+#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
 #                       plus MariaDB 11.8 and 11.4, 10.6 (warning tier) and 10.5 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
 #   • Tier assertion: a warning-tier run shows the database security-risk warning on the setup
 #     completion screen (CYPRESS_UPGRADE_EXPECT_DB_WARNING). A run below the minimum stops before
 #     any schema change (CYPRESS_UPGRADE_EXPECT_DB_BLOCK). A fully supported run shows neither.
+#   • MySQL 5.7 also blocks upgrades of a configured ChurchInfo 1.3.1 database.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -255,9 +256,11 @@ jobs:
         docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
 
     - name: Start Docker
+      env:
+        COMPOSE_PROFILE: ${{ matrix.deployment.profile }}
       run: |
         node scripts/ci/docker-config.js ${{ matrix.deployment.config }}
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ${{ matrix.deployment.profile }} up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile "$COMPOSE_PROFILE"
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
@@ -322,7 +325,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (new system)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-new-system
 
     - name: Wait for server (new system)
       uses: ./.github/actions/wait-for-server
@@ -384,7 +387,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (new system subdirectory)
-      run: npm run docker:ci:new-system:subdir:start
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.subdir.yaml --profile ci-new-system
 
     - name: Wait for server (new system subdirectory)
       uses: ./.github/actions/wait-for-server
@@ -444,7 +447,7 @@ jobs:
     - name: Start Docker (root path)
       run: |
         node scripts/ci/docker-config.js docker/Config.root.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-root
 
     - name: Wait for server (root path)
       uses: ./.github/actions/wait-for-server
@@ -500,7 +503,7 @@ jobs:
     - name: Start Docker (subdirectory path)
       run: |
         node scripts/ci/docker-config.js docker/Config.parallel.subdir.php
-        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-subdir up -d
+        node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml --profile ci-subdir
 
     - name: Wait for server (subdirectory path)
       uses: ./.github/actions/wait-for-server
@@ -546,13 +549,25 @@ jobs:
       matrix:
         php: ["8.4", "8.5"]
         db_image: ["mysql:8.4"]
-        schema:
+        schema: &upgrade_snapshots
           - label: ChurchInfo 1.3.1
             slug: churchinfo-1.3.1
             sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
             admin_user: Admin
             admin_pass: churchinfoadmin
             force_password_change: 'true'
+          - label: ChurchCRM 2.10.4
+            slug: churchcrm-2.10.4
+            sql_file: cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+            admin_user: Admin
+            admin_pass: changeme
+            force_password_change: ''
+          - label: ChurchCRM 5.17.0
+            slug: churchcrm-5.17.0
+            sql_file: cypress/fixtures/upgrade/churchcrm-5.17.0.sql
+            admin_user: Admin
+            admin_pass: changeme
+            force_password_change: ''
           - label: ChurchCRM 6.0.0
             slug: churchcrm-6.0.0
             sql_file: cypress/fixtures/upgrade/churchcrm-6.0.0.sql
@@ -596,6 +611,13 @@ jobs:
               admin_user: Admin
               admin_pass: churchinfoadmin
               force_password_change: 'true'
+          - php: "8.4"
+            db_image: mysql:5.7
+            configured_upgrade_block: true
+            schema:
+              label: Configured ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1-configured-block
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -622,7 +644,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (MySQL)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
@@ -632,11 +654,23 @@ jobs:
         docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
         docker-compose-profile: ci-new-system
 
+    - name: Configure the legacy database before the app request
+      if: matrix.configured_upgrade_block
+      env:
+        LEGACY_SQL_FILE: ${{ matrix.schema.sql_file }}
+      run: |
+        docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system exec -T database-new-system sh -c '
+          export MYSQL_PWD="$MYSQL_PASSWORD"
+          exec mysql --user="$MYSQL_USER" "$MYSQL_DATABASE"
+        ' < "$LEGACY_SQL_FILE"
+        sed "s/'database'/'database-new-system'/" docker/Config.php > "$RUNNER_TEMP/Config.upgrade.php"
+        node scripts/ci/docker-config.js "$RUNNER_TEMP/Config.upgrade.php"
+
     - name: Run Cypress upgrade test (MySQL, ${{ matrix.schema.label }})
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
-        spec: cypress/e2e/upgrade/**/*.spec.js
+        spec: ${{ matrix.configured_upgrade_block && 'cypress/e2e/upgrade/02-configured-upgrade-block.spec.js' || 'cypress/e2e/upgrade/01-setup-and-restore.spec.js' }}
         test-name: ${{ matrix.schema.slug }}
         php-version: ${{ matrix.php }}
         deployment: mysql
@@ -672,19 +706,7 @@ jobs:
       matrix:
         php: ["8.4", "8.5"]
         db_image: ["mariadb:10.11"]
-        schema:
-          - label: ChurchInfo 1.3.1
-            slug: churchinfo-1.3.1
-            sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
-            admin_user: Admin
-            admin_pass: churchinfoadmin
-            force_password_change: 'true'
-          - label: ChurchCRM 6.0.0
-            slug: churchcrm-6.0.0
-            sql_file: cypress/fixtures/upgrade/churchcrm-6.0.0.sql
-            admin_user: Admin
-            admin_pass: changeme
-            force_password_change: ''
+        schema: *upgrade_snapshots
         include:
           # The fleet's most-run MariaDB versions above the floor, on the oldest schema.
           - php: "8.4"
@@ -755,7 +777,7 @@ jobs:
       run: node scripts/ci/docker-config.js --remove
 
     - name: Start Docker (MariaDB)
-      run: docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system up -d
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
 
     - name: Wait for server
       uses: ./.github/actions/wait-for-server
@@ -769,7 +791,7 @@ jobs:
       uses: ./.github/actions/run-cypress-tests
       with:
         config-file: cypress/configs/upgrade.config.ts
-        spec: cypress/e2e/upgrade/**/*.spec.js
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
         test-name: ${{ matrix.schema.slug }}
         php-version: ${{ matrix.php }}
         deployment: mariadb

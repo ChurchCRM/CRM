@@ -6870,7 +6870,7 @@ paths:
     get:
       tags:
         - Families
-      summary: 'Search families by name, or by envelope number for finance users (max 15 results)'
+      summary: 'Search families by name or exact family ID, or by envelope number for finance users (max 15 results)'
       parameters:
         -
           name: query
@@ -10925,6 +10925,10 @@ paths:
                 type: object
         '400':
           description: 'Empty or invalid request body'
+        '403':
+          description: 'EditRecords role required'
+        '429':
+          description: 'Too many lookups from this user; nothing was looked up'
       security:
         -
           ApiKeyAuth: []
@@ -12250,6 +12254,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   message: { type: string }
+                  givingFailed: { description: 'True when the congregation imported but the giving records rolled back; POST again to retry without duplicating', type: boolean }
                   imported: { type: object }
                   warnings: { type: array, items: { type: string } }
                   errors: { type: array, items: { type: string } }

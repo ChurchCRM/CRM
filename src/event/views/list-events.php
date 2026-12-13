@@ -164,6 +164,42 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
   </div>
 </div>
 
+<?php if (!empty($undatedEvents)): ?>
+<div class="card mb-3" id="undated-events">
+  <div class="card-header d-flex align-items-center">
+    <h3 class="card-title mb-0">
+      <i class="fa-solid fa-calendar-xmark me-2 text-body-secondary"></i>
+      <?= gettext('Date') ?>: <?= gettext('Not set') ?>
+    </h3>
+    <span class="badge bg-yellow-lt ms-auto"><?= count($undatedEvents) ?></span>
+  </div>
+  <div class="card-body p-0 overflow-visible">
+    <div class="overflow-visible">
+      <table class="table table-hover table-vcenter mb-0">
+        <thead>
+          <tr>
+            <th><?= gettext('Event') ?></th>
+            <th><?= gettext('Type') ?></th>
+            <th class="text-center"><?= gettext('Attendance') ?></th>
+            <th><?= gettext('Headcount') ?></th>
+            <th><?= gettext('Date') ?></th>
+            <th class="text-center"><?= gettext('Status') ?></th>
+            <?php if ($canEditEvents): ?>
+              <th class="text-center no-export"><?= gettext('Actions') ?></th>
+            <?php endif; ?>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($undatedEvents as $event): ?>
+            <?php include __DIR__ . '/partials/event-row.php'; ?>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
+
 <?php
 $hasEvents = !empty($monthlyData);
 

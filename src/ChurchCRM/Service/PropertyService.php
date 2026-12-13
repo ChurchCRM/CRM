@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Central access point for the property_pro / record2property_r2p tables.
@@ -22,6 +23,21 @@ class PropertyService
     public const CLASS_GROUP = 'g';
     public const NAME_MAX_LENGTH = 200;
     public const PROMPT_MAX_LENGTH = 255;
+
+    public static function deleteAssignments(string $class, int $recordId, ConnectionInterface $connection): void
+    {
+        $propertyIds = PropertyQuery::create()
+            ->filterByProClass($class)
+            ->select('ProId')
+            ->find($connection)
+            ->toArray();
+        if ($propertyIds !== []) {
+            RecordPropertyQuery::create()
+                ->filterByRecordId($recordId)
+                ->filterByPropertyId($propertyIds)
+                ->delete($connection);
+        }
+    }
 
     /**
      * RecordProperty rows assigned to the entity. Related Property and
