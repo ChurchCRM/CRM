@@ -247,7 +247,15 @@ class CustomFieldUtils
 
                 foreach ($groupPeople as $p2g2r) {
                     $person = $p2g2r->getPerson();
-                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($person->getFullName()) . '</option>';
+                    $label = $person->getFullName();
+                    if ($person->isDeceased()) {
+                        $label .= ' (' . gettext('Deceased') . ')';
+                    }
+                    $family = $person->getFamily();
+                    if ($family !== null && !$family->isActive()) {
+                        $label .= ' (' . gettext('Inactive') . ')';
+                    }
+                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
                 }
 
                 echo '</select></div>';
