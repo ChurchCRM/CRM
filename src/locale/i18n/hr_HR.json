@@ -6658,7 +6658,6 @@
   "Start setup": "Započni postavljanje",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demonstracijski podaci su nestali. Prijavite se zadanim administratorskim računom kako biste postavili svoju župu.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Odaberite skupine u nastavku i pokušajte ponovno.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Osoba je spremljena, ali jedna ili više dodjela grupa nije uspjela. Neuspješne skupine odabrane su u nastavku. Pregledajte ih i ponovno spremite za novi pokušaj.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "To briše demonstracijske podatke i sve postavke te vraća ChurchCRM na novu instalaciju.",
   "You will sign in again with the default administrator account and enter your church information.": "Ponovno ćete se prijaviti zadanim administratorskim računom i unijeti informacije o svojoj župi.",
   "You're exploring ChurchCRM with demo data.": "Istražujete ChurchCRM s demonstracijskim podacima.",
@@ -7793,5 +7792,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Zahtijeva MySQL %1$s ili noviji, ili MariaDB %2$s ili noviji. Preporučuje se MySQL %3$s+ ili MariaDB %4$s+.",
   "Server Language Support": "Jezična podrška poslužitelja",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Poslužitelj ne podržava ovaj jezik. Zatražite od svog web domaćina da ga instalira ili odaberite drugi jezik.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ove provjere poslužitelja nisu uspjele. Želite li ipak instalirati ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ove provjere poslužitelja nisu uspjele. Želite li ipak instalirati ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo zajednica je uvezena, ali zapisi o davanju nisu. Ponovno pokušajte uvoz davanja iz Postavite svoje podatke."
 }

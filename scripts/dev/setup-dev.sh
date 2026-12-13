@@ -13,7 +13,14 @@ case "${1:-}" in
     [ "$#" -eq 1 ] || { echo 'Use one setup mode.' >&2; exit 2; }
     docker info >/dev/null
     docker compose version
-    docker compose -f docker/docker-compose.dev.yaml up -d --build
+    port="${WEBSERVER_PORT:-80}"
+    if [ -z "$(docker compose -f docker/docker-compose.dev.yaml ps -q webserver 2>/dev/null)" ] &&
+      (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+      echo "Port $port is already in use, often by another ChurchCRM stack (docker compose ls)." >&2
+      echo "Stop it, or set WEBSERVER_PORT to a free port, then run setup again." >&2
+      exit 1
+    fi
+    docker compose -f docker/docker-compose.dev.yaml up -d --build --wait
     # Run as the host user so node_modules, vendor and the build output stay
     # owned by you. The image has node, npm and Composer on PATH; the host needs none.
     # TMPDIR keeps CLI temp files out of /tmp: Apache's fallback log lives there,
@@ -21,6 +28,9 @@ case "${1:-}" in
     docker compose -f docker/docker-compose.dev.yaml exec -T \
       --user "$(id -u):$(id -g)" -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
       'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && node scripts/ci/docker-config.js docker/Config.php && bash scripts/dev/setup-dev.sh'
+    echo "Ready: http://localhost:$port/ (sign in as admin / changeme, seeded demo data)."
+    echo "App logs: docker compose -f docker/docker-compose.dev.yaml exec webserver bash -c 'tail -f /tmp/*churchcrm-app.log'"
+    echo "Before a PR: bash scripts/dev/pr-check.sh"
     exit 0 ;;
   --integration) integration=true ;;
   '') ;;
