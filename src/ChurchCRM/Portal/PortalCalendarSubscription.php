@@ -23,9 +23,11 @@ use DateTimeImmutable;
  * it; the release-day cutover moved them there from `user_usr` (member sign-in
  * design §12, §13):
  *
- *  - `psi_CalendarToken` — 32 random bytes as hex, minted the first time a
- *    member saves a selection and rotated by "Reset link". NULL means this
- *    person has never asked for a feed, and no URL answers for it.
+ *  - `psi_CalendarToken` — the SHA-256 of the feed token, as hex. The token
+ *    itself (32 random bytes as hex) is minted the first time a member saves a
+ *    selection and rotated by "Reset link", and is handed to the member only
+ *    then. NULL means this person has never asked for a feed, and no URL
+ *    answers for it.
  *  - `psi_CalendarSelection` — a JSON array of the ids
  *    `PortalCalendarService::listChoices()` uses, in the `"<type>:<id>"` form
  *    (`"calendar:3"`, `"system:0"`).
@@ -117,9 +119,11 @@ class PortalCalendarSubscription
      *
      * @param array<int, mixed> $ids the ids the member ticked
      *
+     * @return string|null the new token on a first save, null when the member already has one
+     *
      * @throws PortalSelfServiceException when the selection is empty or names a calendar the portal does not share (400)
      */
-    public static function save(PersonSignin $state, array $ids): void
+    public static function save(PersonSignin $state, array $ids): ?string
     {
         $allowed = [];
         foreach (self::choices($state) as $choice) {
@@ -151,30 +155,32 @@ class PortalCalendarSubscription
             );
         }
 
-        if (self::token($state) === null) {
-            $state->setCalendarToken(self::mintToken());
-        }
+        $token = self::hasFeed($state) ? null : self::mintToken($state);
 
         $state->setCalendarSelection(json_encode(array_keys($accepted)));
         $state->save();
+
+        return $token;
     }
 
     /**
      * Rotate the token, leaving the selection alone. The address a member
      * shared by accident stops answering the moment this returns.
+     *
+     * @return string the new token, the only time it is available
      */
-    public static function reset(PersonSignin $state): void
+    public static function reset(PersonSignin $state): string
     {
-        $state->setCalendarToken(self::mintToken());
+        $token = self::mintToken($state);
         $state->save();
+
+        return $token;
     }
 
-    /** The member's token, or null when they have never saved a selection. */
-    public static function token(PersonSignin $state): ?string
+    /** Whether the member has a feed, that is, has saved a selection. */
+    public static function hasFeed(PersonSignin $state): bool
     {
-        $token = trim((string) $state->getCalendarToken());
-
-        return $token === '' ? null : $token;
+        return trim((string) $state->getCalendarToken()) !== '';
     }
 
     /**
@@ -192,7 +198,7 @@ class PortalCalendarSubscription
             return null;
         }
 
-        $state = PersonSigninQuery::create()->filterByCalendarToken($token)->findOne();
+        $state = PersonSigninQuery::create()->filterByCalendarToken(self::hash($token))->findOne();
 
         return $state instanceof PersonSignin && self::maySignIn($state) ? $state : null;
     }
@@ -238,16 +244,11 @@ class PortalCalendarSubscription
     }
 
     /**
-     * The path the feed answers on, relative to the installation root.
-     *
-     * Null when the member has no token: there is no address to hand out, and
-     * inventing one would imply a feed that does not exist.
+     * The path a feed token answers on, relative to the installation root.
      */
-    public static function feedPath(PersonSignin $state): ?string
+    public static function feedPath(string $token): string
     {
-        $token = self::token($state);
-
-        return $token === null ? null : '/api/public/portal-calendar/' . $token . '/calendar.ics';
+        return '/api/public/portal-calendar/' . $token . '/calendar.ics';
     }
 
     /**
@@ -318,8 +319,17 @@ class PortalCalendarSubscription
         return $served;
     }
 
-    private static function mintToken(): string
+    /** Give the member a new token; only its hash is kept. */
+    private static function mintToken(PersonSignin $state): string
     {
-        return bin2hex(random_bytes(self::TOKEN_BYTES));
+        $token = bin2hex(random_bytes(self::TOKEN_BYTES));
+        $state->setCalendarToken(self::hash($token));
+
+        return $token;
+    }
+
+    private static function hash(string $token): string
+    {
+        return hash('sha256', $token);
     }
 }
