@@ -1,0 +1,8 @@
+{
+  "Missed releases include security fixes.": [
+    "src/ChurchCRM/Service/NotificationService.php:113"
+  ],
+  "Releases behind: %d": [
+    "src/ChurchCRM/Service/NotificationService.php:111"
+  ]
+}
