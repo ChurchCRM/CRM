@@ -2250,6 +2250,10 @@ msgstr ""
 msgid "Ask your system administrator to upgrade ChurchCRM to the latest version."
 msgstr ""
 
+#, php-format
+msgid "Ask your web host to switch this site to PHP %s or later. If you manage the server yourself, upgrade PHP."
+msgstr ""
+
 msgid "Asked — your coordinator will confirm it."
 msgstr ""
 
@@ -3547,6 +3551,9 @@ msgstr ""
 msgid "Check out"
 msgstr ""
 
+msgid "Check that Include/Config.php exists and was not changed by hand. If this is a new install, open the setup wizard instead."
+msgstr ""
+
 msgid "Check that the event start/end times are correct"
 msgstr ""
 
@@ -4069,6 +4076,9 @@ msgstr ""
 msgid "ChurchCRM Canadian receipt register export"
 msgstr ""
 
+msgid "ChurchCRM Error"
+msgstr ""
+
 msgid "ChurchCRM System Check"
 msgstr ""
 
@@ -4105,13 +4115,28 @@ msgstr ""
 msgid "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log."
 msgstr ""
 
+msgid "ChurchCRM could not read its configuration file."
+msgstr ""
+
+msgid "ChurchCRM could not read the database. Check the database name and user permissions with your web host."
+msgstr ""
+
 msgid "ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable."
+msgstr ""
+
+msgid "ChurchCRM could not start"
+msgstr ""
+
+msgid "ChurchCRM could not start. The ChurchCRM log has the details."
 msgstr ""
 
 msgid "ChurchCRM files match the release"
 msgstr ""
 
 msgid "ChurchCRM is getting ready"
+msgstr ""
+
+msgid "ChurchCRM is still being installed. Reload this page in a minute."
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
@@ -4179,6 +4204,9 @@ msgstr ""
 
 #, php-format
 msgid "Classifications: %s"
+msgstr ""
+
+msgid "Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)"
 msgstr ""
 
 msgid "Cleaned"
@@ -4412,6 +4440,9 @@ msgstr ""
 
 #. plugin:external-backup:section:1:title
 msgid "Configuration"
+msgstr ""
+
+msgid "Configuration Error"
 msgstr ""
 
 msgid "Configuration item not found"
@@ -5008,6 +5039,9 @@ msgstr ""
 msgid "Current Fiscal Year"
 msgstr ""
 
+msgid "Current PHP version:"
+msgstr ""
+
 msgid "Current Password"
 msgstr ""
 
@@ -5138,7 +5172,13 @@ msgstr ""
 msgid "Database + uploaded photos (larger)"
 msgstr ""
 
+msgid "Database Access Failed"
+msgstr ""
+
 msgid "Database Backup"
+msgstr ""
+
+msgid "Database Connection Failed"
 msgstr ""
 
 msgid "Database Only"
@@ -7999,6 +8039,9 @@ msgstr ""
 msgid "File upload error"
 msgstr ""
 
+msgid "FileInfo extension (image file types)"
+msgstr ""
+
 msgid "Filename Date Format"
 msgstr ""
 
@@ -8527,6 +8570,9 @@ msgstr ""
 
 #. plugin:google-analytics:link:1:label
 msgid "GA4 Setup Guide"
+msgstr ""
+
+msgid "GD library (image handling)"
 msgstr ""
 
 #. Context: countries
@@ -9671,6 +9717,15 @@ msgstr ""
 msgid "Images Root"
 msgstr ""
 
+msgid "Images folder is writeable"
+msgstr ""
+
+msgid "Images/Family folder is writeable"
+msgstr ""
+
+msgid "Images/Person folder is writeable"
+msgstr ""
+
 msgid "Import Added"
 msgstr ""
 
@@ -9837,6 +9892,9 @@ msgstr ""
 msgid "Include family custom properties in global search."
 msgstr ""
 
+msgid "Include folder is writeable (for Config.php)"
+msgstr ""
+
 msgid "Include in Email Export"
 msgstr ""
 
@@ -9955,6 +10013,9 @@ msgid "Installation and upgrade results, previous version on upgrades, and a dai
 msgstr ""
 
 msgid "Installation guide"
+msgstr ""
+
+msgid "Installation in progress"
 msgstr ""
 
 msgid "Installation profile"
@@ -12056,6 +12117,9 @@ msgstr ""
 msgid "Multibuy Items"
 msgstr ""
 
+msgid "Multibyte text (mbstring)"
+msgstr ""
+
 msgid "Multiple"
 msgstr ""
 
@@ -13946,13 +14010,47 @@ msgstr ""
 msgid "PDF temporary storage must be private and writable."
 msgstr ""
 
+#, php-format
+msgid "PHP %s or later"
+msgstr ""
+
 msgid "PHP Active"
+msgstr ""
+
+msgid "PHP Filter (input checking)"
+msgstr ""
+
+msgid "PHP PDO MySQL (database access)"
+msgstr ""
+
+msgid "PHP Phar (archive files)"
+msgstr ""
+
+msgid "PHP Session (sign-in state)"
 msgstr ""
 
 msgid "PHP Version"
 msgstr ""
 
+msgid "PHP Version Not Supported"
+msgstr ""
+
+msgid "PHP XML"
+msgstr ""
+
+msgid "PHP ZipArchive (zip files)"
+msgstr ""
+
+msgid "PHP Zlib (compression)"
+msgstr ""
+
 msgid "PHP format for date picker inputs. Default: Y-m-d"
+msgstr ""
+
+msgid "PHP iconv (text conversion)"
+msgstr ""
+
+msgid "PHP memory limit (memory_limit)"
 msgstr ""
 
 #, php-format
@@ -16020,6 +16118,9 @@ msgstr ""
 msgid "Request failed ({{status}})"
 msgstr ""
 
+msgid "Requested:"
+msgstr ""
+
 msgid "Require 2FA"
 msgstr ""
 
@@ -16033,6 +16134,9 @@ msgid "Require check number on check payments"
 msgstr ""
 
 msgid "Required"
+msgstr ""
+
+msgid "Required PHP version:"
 msgstr ""
 
 msgid "Required Permission"
@@ -17431,6 +17535,9 @@ msgstr ""
 msgid "Setup Required"
 msgstr ""
 
+msgid "Setup failure"
+msgstr ""
+
 msgid "Setup key"
 msgstr ""
 
@@ -18625,6 +18732,9 @@ msgid "Text Settings"
 msgstr ""
 
 msgid "Text Tools"
+msgstr ""
+
+msgid "Text matching with UTF-8 (PCRE)"
 msgstr ""
 
 msgid "Text messaging actions are available from Group and Sunday School class views. Use the \"Text\" dropdown to copy phone numbers or send SMS messages to group members."
@@ -23101,6 +23211,9 @@ msgstr ""
 msgid "Your web host needs to fix something"
 msgstr ""
 
+msgid "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start."
+msgstr ""
+
 #. Context: group_property
 msgid "Youth"
 msgstr ""
@@ -23321,6 +23434,9 @@ msgid "full only"
 msgstr ""
 
 msgid "funds"
+msgstr ""
+
+msgid "gettext (translations)"
 msgstr ""
 
 msgid "goalAmount must be a non-negative number"

@@ -162,7 +162,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('shows a low PHP memory warning and lets the installer continue', () => {
-            const memoryCheck = 'PHP memory_limit';
+            const memoryCheck = 'PHP memory limit (memory_limit)';
             const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
             cy.intercept('GET', '**/setup/SystemPrerequisiteCheck*', (request) => {
                 request.continue((response) => {
@@ -426,7 +426,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
-            const failedCheck = 'Images directory is writeable - Family';
+            const failedCheck = 'Images/Family folder is writeable';
             cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);
