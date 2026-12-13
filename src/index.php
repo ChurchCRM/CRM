@@ -30,7 +30,10 @@ if ($_idx_root === '/' || $_idx_root === '.') {
 try {
     $requiredPhp = VersionUtils::getRequiredPhpVersion();
 } catch (\RuntimeException $e) {
-    header("Location: {$_idx_root}/errors/config-error.php?error=" . rawurlencode($e->getMessage()));
+    error_log('ChurchCRM configuration error: ' . $e->getMessage());
+    require_once __DIR__ . '/errors/template.php';
+    standaloneReportInstallFailure('config_invalid');
+    header("Location: {$_idx_root}/errors/config-error.php");
     exit;
 }
 

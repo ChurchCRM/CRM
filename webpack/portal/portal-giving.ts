@@ -341,7 +341,7 @@ function setButtonLabel(button: HTMLButtonElement, label: string): void {
 
 function methodLabel(method: string): string {
   const labels: Record<string, string> = {
-    CHECK: t("Check"),
+    CHECK: t("Check Payment"),
     CASH: t("Cash"),
     CREDITCARD: t("Credit Card"),
     BANKDRAFT: t("Bank Draft"),
