@@ -165,6 +165,21 @@ try {
         VALUES (4, 40, 28, '2023-07-01', 25.00, 'CASH', 'Payment', 1, 0, 'cash|4')");
     $private = static fn (string $name): ReflectionMethod => new ReflectionMethod(CanadianDonationReceiptService::class, $name);
     $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
+    // The fund fallback and the DRAFT marker print in the church's language, not the signed-in user's.
+    $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', 0, 0, 'cash|5')");
+    bind_textdomain_codeset('messages', 'UTF-8');
+    writeMessagesCatalog($archive . '-locale', 'de_DE', ['Undesignated' => 'Nicht zugewiesen']);
+    bindtextdomain('messages', $archive . '-locale');
+    textdomain('messages');
+    putenv('LANGUAGE=en_US');
+    $churchLanguage = SystemConfig::getValue('sLanguage');
+    SystemConfig::setValue('sLanguage', 'de_DE');
+    $undesignated = array_column($private('snapshot')->invoke(null, GivingStatementService::canadianBatch($answers(40, 'Sam Roy')), 40)['schedule'], 'fund');
+    SystemConfig::setValue('sLanguage', $churchLanguage);
+    Assert::contains('Nicht zugewiesen', $undesignated);
+    Assert::notContains('Undesignated', $undesignated);
+    $db->exec('DELETE FROM pledge_plg WHERE plg_plgID = 5');
     $prepared = $private('prepare')->invoke(null, $batch, 40, $private('snapshot')->invoke(null, $batch, 40), hash('sha256', 'race'), Propel::getWriteConnection('default'));
     Propel::enableInstancePooling();
     $loser = CanadianDonationReceiptQuery::create()->findPk($prepared->getId());
@@ -278,7 +293,7 @@ try {
     Assert::same($bytes, CanadianDonationReceiptService::original($kept->getId())['bytes']);
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    foreach ([$archive, $archive . '-signature'] as $folder) {
+    foreach ([$archive, $archive . '-signature', $archive . '-locale'] as $folder) {
         if (!is_dir($folder)) {
             continue;
         }

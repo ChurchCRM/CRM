@@ -7,6 +7,8 @@ const { spawnSync } = require('node:child_process');
 
 const bootstrap = path.join(__dirname, '../../scripts/dev/pr-check.sh');
 
+const skip = process.platform === 'win32' && 'fake shell binaries need a POSIX shell';
+
 // Runs the bootstrap with only stub tools on PATH (no node), as uname reports `osName`.
 function simulate(osName, { imageHasDocker = true } = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-pr-check-'));
@@ -31,7 +33,7 @@ function simulate(osName, { imageHasDocker = true } = {}) {
     }
 }
 
-test('Linux runs pr-check in the dev image as the host user with the socket group', () => {
+test('Linux runs pr-check in the dev image as the host user with the socket group', { skip }, () => {
     const { status, stderr, calls } = simulate('Linux');
     assert.equal(status, 0, stderr);
     const run = calls.at(-1);
@@ -41,7 +43,7 @@ test('Linux runs pr-check in the dev image as the host user with the socket grou
     assert.match(run, /churchcrm\/crm:php8-debian-dev scripts\/dev\/pr-check.js --page \/x$/);
 });
 
-test('macOS runs pr-check in the dev image through Docker Desktop', () => {
+test('macOS runs pr-check in the dev image through Docker Desktop', { skip }, () => {
     const { status, stderr, calls } = simulate('Darwin');
     assert.equal(status, 0, stderr);
     const run = calls.at(-1);
@@ -50,14 +52,14 @@ test('macOS runs pr-check in the dev image through Docker Desktop', () => {
     assert.match(run, /scripts\/dev\/pr-check.js --page \/x$/);
 });
 
-test('an old dev image without the docker CLI asks for a rebuild', () => {
+test('an old dev image without the docker CLI asks for a rebuild', { skip }, () => {
     const { status, stderr, calls } = simulate('Darwin', { imageHasDocker: false });
     assert.equal(status, 1);
     assert.match(stderr, /setup-dev.sh --docker/);
     assert.equal(calls.length, 1);
 });
 
-test('Windows shells point to WSL 2 or Node', () => {
+test('Windows shells point to WSL 2 or Node', { skip }, () => {
     const { status, stderr, calls } = simulate('MINGW64_NT-10.0');
     assert.equal(status, 1);
     assert.match(stderr, /WSL 2/);

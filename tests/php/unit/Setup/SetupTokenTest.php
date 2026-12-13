@@ -9,14 +9,21 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-$docRoot = dirname(__DIR__, 4) . '/src';
-Assert::false(file_exists($docRoot . '/Include/Config.php'));
+$docRoot = sys_get_temp_dir() . '/crm-setup-token-' . bin2hex(random_bytes(6));
+mkdir($docRoot . '/Include', 0700, true);
+$configFile = $docRoot . '/Include/Config.php';
+register_shutdown_function(static function () use ($docRoot, $configFile): void {
+    if (is_file($configFile)) {
+        unlink($configFile);
+    }
+    rmdir($docRoot . '/Include');
+    rmdir($docRoot);
+});
 $GLOBALS['CHURCHCRM_SETUP_DOC_ROOT'] = $docRoot;
 $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] = '';
-$configFile = $docRoot . '/Include/Config.php';
 
 $app = AppFactory::create();
-require dirname(__DIR__, 4) . '/src/setup/routes/setup.php';
+require APP_ROOT . '/setup/routes/setup.php';
 
 $install = function (array $body) use ($app) {
     $request = (new ServerRequestFactory())->createServerRequest('POST', '/')
@@ -26,7 +33,7 @@ $install = function (array $body) use ($app) {
 };
 
 $valid = [
-    'DB_SERVER_NAME' => 'localhost',
+    'DB_SERVER_NAME' => '127.0.0.1',
     'DB_SERVER_PORT' => '1',
     'DB_NAME' => 'crm',
     'DB_USER' => 'crm',
