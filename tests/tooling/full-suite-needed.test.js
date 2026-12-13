@@ -20,7 +20,7 @@ test('the push rules read from build-test-package.yml', () => {
     assert.ok(!isTestable('docs/design/x.md', patterns));
     assert.ok(!isTestable('.github/workflows/issue-management.yml', patterns));
     assert.ok(!isTestable('playwright/artifacts/manifest.json', patterns));
-    assert.ok(isTestable('src/FamilyEditor.php', patterns));
+    assert.ok(isTestable('src/people/routes/family-editor.php', patterns));
     assert.ok(isTestable('cypress/e2e/ui/a.spec.js', patterns));
     assert.ok(isTestable('src/locale/i18n/de_DE.json', patterns), 'a push builds translations');
     assert.ok(isTestable('.github/workflows/build-test-full.yml', patterns), 'a later pattern re-includes the test workflows');

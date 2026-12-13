@@ -6623,7 +6623,6 @@
   "Start setup": "Installatie starten",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "De demogegevens zijn verdwenen. Meld u aan met het standaardbeheerdersaccount om uw gemeente in te stellen.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "De persoon is opgeslagen, maar een of meer groepstoewijzingen zijn mislukt. Selecteer de groepen hieronder en probeer het opnieuw.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "De persoon is opgeslagen, maar een of meer groepstoewijzingen zijn mislukt. De mislukte groepen zijn hieronder geselecteerd. Controleer ze en sla opnieuw op om het opnieuw te proberen.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Hiermee worden de demogegevens en elke instelling gewist en wordt ChurchCRM teruggebracht naar een nieuwe installatie.",
   "You will sign in again with the default administrator account and enter your church information.": "U meldt zich opnieuw aan met het standaardbeheerdersaccount en voert de gegevens van uw gemeente in.",
   "You're exploring ChurchCRM with demo data.": "U verkent ChurchCRM met demogegevens.",
@@ -7747,5 +7746,12 @@
   "No deleted deposits with payments were found.": "Er zijn geen verwijderde stortingen met betalingen gevonden.",
   "Payments removed when their deposit was deleted": "Betalingen die zijn verwijderd toen hun storting werd verwijderd",
   "Register exported: %1$s, %2$s.": "Register geëxporteerd: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Register voor %1$d geëxporteerd: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Register voor %1$d geëxporteerd: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Een gift die een ander overzicht noemt, staat niet in de downloads hieronder. Vraag het kerkelijk bureau om een bewijs van uw eigen giften, niet om een kopie van dat overzicht, waarin giften van andere mensen staan vermeld.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM kon niet controleren welke talen de server ondersteunt. Vraag uw webhost om het foutenlogboek van de server te controleren.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Vereist MySQL %1$s of nieuwer, of MariaDB %2$s of nieuwer. MySQL %3$s+ of MariaDB %4$s+ wordt aanbevolen.",
+  "Server Language Support": "Taalondersteuning van de server",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "De server ondersteunt deze taal niet. Vraag uw webhost om deze te installeren, of kies een andere taal.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Deze servercontroles zijn mislukt. Wilt u ChurchCRM toch installeren?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "De demogemeente is geïmporteerd, maar de giftrecords niet. Probeer de import van giften opnieuw vanuit Stel uw gegevens in."
 }

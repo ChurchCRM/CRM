@@ -12,13 +12,16 @@ test('the Windows job runs the node-only lint checks on a Windows runner', () =>
     assert.match(workflow, /^ {8}run: node scripts\/lint\/lint\.js --node-only$/m);
 });
 
-test('only pull requests that touch the lint scripts, package.json or the workflow start it', () => {
+test('only pull requests that touch the lint runner, the tooling tests or what they cover start it', () => {
     const trigger = workflow.slice(workflow.indexOf('\non:'), workflow.indexOf('\nconcurrency:'));
     const paths = [...trigger.matchAll(/^ {6}- '(.+)'$/gm)].map((match) => match[1]);
 
     assert.match(trigger, /^ {2}pull_request:$/m);
     assert.doesNotMatch(trigger, /^ {2}push:$/m);
-    assert.deepEqual(paths, ['scripts/lint/**', 'package.json', '.github/workflows/lint-windows.yml']);
+    assert.deepEqual(paths, [
+        'scripts/**', 'tests/tooling/**', 'tests/docker/**', 'docker/**', '.githooks/**', 'locale/scripts/**',
+        '.github/workflows/**', '.github/actions/**', 'package.json',
+    ]);
 });
 
 test('every check --node-only leaves out is a check the lint runner has', () => {
@@ -26,7 +29,7 @@ test('every check --node-only leaves out is a check the lint runner has', () => 
     assert.ok(list, 'lint.js no longer declares beyondNode on one line');
     const names = [...list[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 
-    assert.deepEqual(names, ['composer lock', 'PHP regression tests', 'tooling script tests']);
+    assert.deepEqual(names, ['composer lock', 'PHP regression tests']);
     for (const name of names) {
         // A renamed check would otherwise run on Windows again without anyone choosing that.
         assert.match(runner, new RegExp(`^ {4}'${name}': `, 'm'), `${name} is not a key of checks`);

@@ -32,7 +32,7 @@ test.describe('Family mailing address', () => {
   test('family-view-mailing-address', async ({ page }, testInfo) => {
     // A new family, saved and then removed. The Robinson editor capture stays
     // unsaved so it does not rewrite that shared demo record.
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await expect(page.locator('#FamilyName')).toBeVisible({ timeout: 15000 });
     await humanType(page.locator('#FamilyName'), 'Ellison');
     await humanType(page.locator('#Address1'), '18 Oak Street');

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { validateComposerLock } = require('../../scripts/lint/validate-composer-lock');
 
 // A hook run exports GIT_DIR; the temp repo must not resolve to the real one.
@@ -11,7 +11,11 @@ for (const key of Object.keys(process.env)) {
     if (key.startsWith('GIT_')) delete process.env[key];
 }
 
-test('checks the staged Composer pair even when the working copy is fixed', () => {
+// The Windows lint job runs this suite with Node only; the Linux gate has Composer and runs the test.
+const composer = spawnSync('composer', ['--version'], { stdio: 'ignore', shell: process.platform === 'win32' });
+const skip = composer.status !== 0 && 'Composer is not installed';
+
+test('checks the staged Composer pair even when the working copy is fixed', { skip }, () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'composer-lock-test-'));
     const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
     try {
