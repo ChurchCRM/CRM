@@ -362,6 +362,7 @@ class RestoreJob extends JobBase
             $this->postRestoreCleanup();
             if ($intoFreshInstall) {
                 TelemetryService::captureStartFreshCompleted();
+                TelemetryService::captureDataChoice('restore');
             }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {

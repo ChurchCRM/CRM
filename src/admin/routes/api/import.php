@@ -24,6 +24,7 @@ use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -962,6 +963,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
+            TelemetryService::captureImportCompleted('roster');
             return SlimUtils::renderJSON($response, ['batchId' => $batchId] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
@@ -1547,6 +1549,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
+            TelemetryService::captureImportCompleted('people');
         } catch (DomainException $e) {
             if ($transaction) {
                 $con->rollBack();

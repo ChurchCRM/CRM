@@ -265,6 +265,10 @@ class TelemetryService
     /** Called once a request has built the schema into an empty database. */
     public static function captureSchemaInstalled(bool $installedByWizard): void
     {
+        // Marks a new install, so the first-use milestones below never fire for an upgraded one.
+        if (self::installProfile() !== 'test') {
+            self::claimMilestone('new_install');
+        }
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
         } elseif ($installedByWizard) {
@@ -285,14 +289,67 @@ class TelemetryService
         self::captureMilestone('start_fresh_completed');
     }
 
+    /** Fixed values only: the data choice the setup dashboard offers. */
+    public const DATA_CHOICES = ['demo', 'import', 'empty', 'restore'];
+
+    /** Fixed values only: the import that completed. */
+    public const IMPORT_TYPES = ['people', 'roster', 'finance'];
+
+    /**
+     * The first way a new install got its data: demo data, an import, a restored backup,
+     * or setup finished without either (empty). Once per install; later choices are not reported.
+     */
+    public static function captureDataChoice(string $choice): void
+    {
+        if (in_array($choice, self::DATA_CHOICES, true)) {
+            self::captureFirstUseMilestone('data_choice', ['choice' => $choice]);
+        }
+    }
+
+    /** The first staff sign-in of a new install. */
+    public static function captureFirstLogin(): void
+    {
+        self::captureFirstUseMilestone('first_login');
+    }
+
+    /** The first import a new install completes; it is also the install's data choice when none was made yet. */
+    public static function captureImportCompleted(string $importType): void
+    {
+        if (!in_array($importType, self::IMPORT_TYPES, true)) {
+            return;
+        }
+        self::captureFirstUseMilestone('import_completed', ['import_type' => $importType]);
+        self::captureDataChoice('import');
+    }
+
+    /** First-use milestones count only installs created since milestones were recorded, never an upgraded install. */
+    private static function captureFirstUseMilestone(string $event, array $properties = []): void
+    {
+        try {
+            $recorded = (string) @file_get_contents(self::milestonePath());
+            if (str_contains($recorded, "// $event\n")) {
+                return;
+            }
+            foreach (['new_install', 'setup_completed', 'start_fresh_completed'] as $marker) {
+                if (str_contains($recorded, "// $marker\n")) {
+                    self::captureMilestone($event, $properties);
+
+                    return;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureFirstUseMilestone failed: ' . $e->getMessage());
+        }
+    }
+
     /** At most once per install: the milestone is claimed before the send, so a lost event is not repeated. */
-    private static function captureMilestone(string $event): void
+    private static function captureMilestone(string $event, array $properties = []): void
     {
         try {
             if (self::installProfile() === 'test' || !self::claimMilestone($event)) {
                 return;
             }
-            self::capture($event, self::lifecycleProperties(VersionUtils::getInstalledVersion()));
+            self::capture($event, array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties));
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureMilestone failed: ' . $e->getMessage());
         }
