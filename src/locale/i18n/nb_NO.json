@@ -6624,7 +6624,6 @@
   "Start setup": "Start oppsettet",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demodataene er borte. Logg inn med standard administratorkonto for å sette opp menigheten din.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Personen ble lagret, men én eller flere gruppetildelinger mislyktes. Velg gruppene nedenfor og prøv igjen.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Personen ble lagret, men én eller flere gruppetildelinger mislyktes. De mislykkede gruppene er valgt nedenfor. Se over dem og lagre igjen for å prøve på nytt.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Dette sletter demodataene og hver innstilling, og returnerer ChurchCRM til en ny installasjon.",
   "You will sign in again with the default administrator account and enter your church information.": "Du vil logge inn igjen med standard administratorkonto og skrive inn menighetsinformasjonen din.",
   "You're exploring ChurchCRM with demo data.": "Du utforsker ChurchCRM med demodata.",
@@ -7754,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Krever MySQL %1$s eller nyere, eller MariaDB %2$s eller nyere. MySQL %3$s+ eller MariaDB %4$s+ anbefales.",
   "Server Language Support": "Språkstøtte på serveren",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Serveren støtter ikke dette språket. Be webverten din installere det, eller velg et annet språk.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Disse serversjekkene mislyktes. Vil du installere ChurchCRM likevel?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Disse serversjekkene mislyktes. Vil du installere ChurchCRM likevel?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demomenigheten ble importert, men ikke givertjeneste-postene. Prøv import av gaver på nytt fra Sett opp dataene dine."
 }

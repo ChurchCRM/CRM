@@ -6624,7 +6624,6 @@
   "Start setup": "Alusta seadistamist",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demoandmed on kadunud. Logi sisse vaikimisi administraatori kontoga, et oma kogudus seadistada.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Isik salvestati, kuid üks või mitu grupimääramist ebaõnnestus. Vali allolevad grupid ja proovi uuesti.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Isik salvestati, kuid üks või mitu grupimääramist ebaõnnestus. Ebaõnnestunud grupid on allpool valitud. Vaata need üle ja salvesta uuesti, et uuesti proovida.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "See kustutab demoandmed ja iga sätte ning taastab ChurchCRM-i uue installina.",
   "You will sign in again with the default administrator account and enter your church information.": "Logid uuesti sisse vaikimisi administraatori kontoga ja sisestad oma koguduse teabe.",
   "You're exploring ChurchCRM with demo data.": "Avastad ChurchCRM-i demoandmetega.",
@@ -7754,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nõuab MySQL %1$s või uuemat, või MariaDB %2$s või uuemat. Soovitatav on MySQL %3$s+ või MariaDB %4$s+.",
   "Server Language Support": "Serveri keeletugi",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Server ei toeta seda keelt. Paluge oma veebimajutajal see paigaldada või valige teine keel.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Need serveri kontrollid ebaõnnestusid. Kas soovite ChurchCRM ikkagi installida?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Need serveri kontrollid ebaõnnestusid. Kas soovite ChurchCRM ikkagi installida?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Näidiskogudus imporditi, kuid annetuste kirjeid mitte. Proovige annetuste importi uuesti jaotisest Seadista oma andmed."
 }

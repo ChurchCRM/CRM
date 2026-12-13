@@ -6624,7 +6624,6 @@
   "Start setup": "Kurulumu başlat",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Demo verileri gitti. Kilisenizi kurmak için varsayılan yönetici hesabıyla giriş yapın.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Aşağıdaki grupları seçin ve yeniden deneyin.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Kişi kaydedildi, ancak bir veya daha fazla grup ataması başarısız oldu. Başarısız gruplar aşağıda seçilidir. Onları gözden geçirin ve yeniden denemek için tekrar kaydedin.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Bu, demo verilerini ve her ayarı siler ve ChurchCRM'i yeni bir kuruluma döndürür.",
   "You will sign in again with the default administrator account and enter your church information.": "Varsayılan yönetici hesabıyla tekrar giriş yapacak ve kilisenizin bilgilerini gireceksiniz.",
   "You're exploring ChurchCRM with demo data.": "ChurchCRM'i demo verileriyle keşfediyorsunuz.",
@@ -7754,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s veya daha yenisi, ya da MariaDB %2$s veya daha yenisi gerekir. MySQL %3$s+ veya MariaDB %4$s+ önerilir.",
   "Server Language Support": "Sunucu Dil Desteği",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Sunucu bu dili desteklemiyor. Web barındırıcınızdan bunu kurmasını isteyin ya da başka bir dil seçin.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Bu sunucu denetimleri başarısız oldu. ChurchCRM'i yine de kurmak istiyor musunuz?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Bu sunucu denetimleri başarısız oldu. ChurchCRM'i yine de kurmak istiyor musunuz?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo cemaati içe aktarıldı, ancak bağış kayıtları aktarılmadı. Bağış içe aktarımını Verilerinizi Kurun bölümünden yeniden deneyin."
 }

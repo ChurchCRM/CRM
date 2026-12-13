@@ -6624,7 +6624,6 @@
   "Start setup": "Commencer la configuration",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Les données de démonstration ont disparu. Connectez-vous avec le compte administrateur par défaut pour configurer votre église.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "La personne a été enregistrée, mais une ou plusieurs affectations aux groupes ont échoué. Sélectionnez les groupes ci-dessous et réessayez.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "La personne a été enregistrée, mais une ou plusieurs affectations aux groupes ont échoué. Les groupes en échec sont sélectionnés ci-dessous. Vérifiez-les et enregistrez à nouveau pour réessayer.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Cela efface les données de démonstration et tous les paramètres, et ramène ChurchCRM à une nouvelle installation.",
   "You will sign in again with the default administrator account and enter your church information.": "Vous vous connecterez à nouveau avec le compte administrateur par défaut et saisirez les informations de votre église.",
   "You're exploring ChurchCRM with demo data.": "Vous explorez ChurchCRM avec des données de démonstration.",
@@ -7754,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nécessite MySQL %1$s ou plus récent, ou MariaDB %2$s ou plus récent. MySQL %3$s+ ou MariaDB %4$s+ est recommandé.",
   "Server Language Support": "Prise en charge des langues du serveur",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Le serveur ne prend pas en charge cette langue. Demandez à votre hébergeur web de l'installer, ou choisissez une autre langue.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ces vérifications du serveur ont échoué. Voulez-vous installer ChurchCRM quand même ?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ces vérifications du serveur ont échoué. Voulez-vous installer ChurchCRM quand même ?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "La congrégation de démonstration a été importée, mais pas les enregistrements de dons. Réessayez l'importation des dons depuis Configurez vos données."
 }

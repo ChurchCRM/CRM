@@ -30,7 +30,7 @@ describe("Admin API Database Endpoints", () => {
             const cells = (line) => line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((cell) => cell.replace(/,$/, "").replace(/^"|"$/g, ""));
             let personId;
             cy.setupAdminSession();
-            cy.visit("/PersonEditor.php");
+            cy.visit("/people/person/new");
             cy.get("#FirstName").type("Gil");
             cy.get("#LastName").type("ChmGrade");
             cy.get("#Grade").select("9");

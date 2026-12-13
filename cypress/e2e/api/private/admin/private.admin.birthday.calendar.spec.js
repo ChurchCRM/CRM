@@ -45,10 +45,10 @@ describe("API Private Admin Annual Calendar Activity Filters", () => {
     const expectAnniversary = (visible) => expectCalendarEvent(1, familyId, visible);
 
     before(() => {
-        createFromEditor("/FamilyEditor.php", { Name: "Birthday Calendar Test", WeddingDate: "2000-07-15", FamilySubmit: "" }, /\/people\/family\/(\d+)/)
+        createFromEditor("/people/family/new", { Name: "Birthday Calendar Test", WeddingDate: "2000-07-15", FamilySubmit: "" }, /\/people\/family\/(\d+)/)
             .then((id) => { familyId = id; });
         [true, false].forEach((inFamily) => {
-            cy.then(() => createFromEditor("/PersonEditor.php", {
+            cy.then(() => createFromEditor("/people/person/new", {
                 FirstName: `Birthday${inFamily ? "Family" : "Standalone"}`,
                 LastName: "CalendarTest",
                 Gender: "1",

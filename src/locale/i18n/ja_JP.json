@@ -6589,7 +6589,6 @@
   "Start setup": "セットアップを開始",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "デモデータは消去されました。既定の管理者アカウントでサインインして、教会をセットアップしてください。",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "個人は保存されましたが、1 つ以上のグループ割り当てが失敗しました。下のグループを選択して再試行してください。",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "個人は保存されましたが、1 つ以上のグループ割り当てが失敗しました。失敗したグループが下に選択されています。確認して再度保存し、再試行してください。",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "これによりデモデータとすべての設定が消去され、ChurchCRM が新規インストールの状態に戻ります。",
   "You will sign in again with the default administrator account and enter your church information.": "既定の管理者アカウントで再度サインインし、教会情報を入力します。",
   "You're exploring ChurchCRM with demo data.": "デモデータで ChurchCRM を探索しています。",
@@ -7714,5 +7713,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s 以降、または MariaDB %2$s 以降が必要です。MySQL %3$s+ または MariaDB %4$s+ を推奨します。",
   "Server Language Support": "サーバーの言語サポート",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "サーバーはこの言語をサポートしていません。ウェブホストにインストールを依頼するか、別の言語を選択してください。",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "デモ会衆はインポートされましたが、献金記録はインポートされませんでした。データをセットアップから献金のインポートを再試行してください。"
 }

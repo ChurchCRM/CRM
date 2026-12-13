@@ -6589,7 +6589,6 @@
   "Start setup": "เริ่มการตั้งค่า",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "ข้อมูลสาธิตหายไปแล้ว เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบเริ่มต้นเพื่อตั้งค่าคริสตจักรของคุณ",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "บันทึกบุคคลแล้ว แต่การมอบหมายกลุ่มหนึ่งรายการหรือมากกว่าล้มเหลว เลือกกลุ่มด้านล่างและลองใหม่",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "บันทึกบุคคลแล้ว แต่การมอบหมายกลุ่มหนึ่งรายการหรือมากกว่าล้มเหลว กลุ่มที่ไม่สำเร็จถูกเลือกไว้ด้านล่าง ตรวจสอบและบันทึกอีกครั้งเพื่อลองใหม่",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "การทำเช่นนี้จะลบข้อมูลสาธิตและการตั้งค่าทุกอย่าง และทำให้ ChurchCRM กลับไปเป็นการติดตั้งใหม่",
   "You will sign in again with the default administrator account and enter your church information.": "คุณจะเข้าสู่ระบบอีกครั้งด้วยบัญชีผู้ดูแลระบบเริ่มต้นและป้อนข้อมูลคริสตจักรของคุณ",
   "You're exploring ChurchCRM with demo data.": "คุณกำลังสำรวจ ChurchCRM ด้วยข้อมูลสาธิต",
@@ -7714,5 +7713,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "ต้องใช้ MySQL %1$s หรือใหม่กว่า หรือ MariaDB %2$s หรือใหม่กว่า แนะนำ MySQL %3$s+ หรือ MariaDB %4$s+",
   "Server Language Support": "การรองรับภาษาของเซิร์ฟเวอร์",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "เซิร์ฟเวอร์ไม่รองรับภาษานี้ โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งติดตั้งให้ หรือเลือกภาษาอื่น",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "การตรวจสอบเซิร์ฟเวอร์เหล่านี้ล้มเหลว คุณยังต้องการติดตั้ง ChurchCRM หรือไม่?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "การตรวจสอบเซิร์ฟเวอร์เหล่านี้ล้มเหลว คุณยังต้องการติดตั้ง ChurchCRM หรือไม่?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "นำเข้าคริสตจักรสาธิตแล้ว แต่ไม่ได้นำเข้าบันทึกการถวาย ลองนำเข้าการถวายอีกครั้งจากตั้งค่าข้อมูลของคุณ"
 }
