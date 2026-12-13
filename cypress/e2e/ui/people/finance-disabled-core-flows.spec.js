@@ -23,7 +23,7 @@ const postEditorForm = (fields) =>
         Object.entries({ ...fields, FamilySubmit: "" }).forEach(([key, value]) => body.set(key, value));
         return cy.request({
             method: "POST",
-            url: $form.attr("action"),
+            url: $form[0].action,
             headers: { "content-type": "application/x-www-form-urlencoded" },
             body: body.toString(),
             followRedirect: false,

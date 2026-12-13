@@ -33,8 +33,9 @@ test('checks source violations while ignoring runtime logs, non-source files and
 });
 
 test('a Windows relative path finds its baseline entry', () => {
-    const rel = repoPath('src\\PersonEditor.php');
-    assert.equal(rel, 'src/PersonEditor.php');
+    const entry = Object.keys(baseline.inlineStyles)[0];
+    const rel = repoPath(entry.replaceAll('/', '\\'));
+    assert.equal(rel, entry);
     assert.ok(baseline.inlineStyles[rel] > 0);
 });
 
