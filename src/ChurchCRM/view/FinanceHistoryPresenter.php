@@ -43,6 +43,55 @@ final class FinanceHistoryPresenter
         ], $history);
     }
 
+    /**
+     * @param array<int, array<string, mixed>> $deposits FinanceAuditService::paymentsRemovedWithDeletedDeposits()
+     *
+     * @return array<int, array{depositId: int, date: string, actor: string, total: string, payments: array<int, array{givenBy: string, date: string, method: string, funds: string[], total: string}>}>
+     */
+    public function presentRemovedDeposits(array $deposits): array
+    {
+        $payments = array_merge(...array_column($deposits, 'payments'));
+        $this->loadNames(array_map(static fn (array $payment): array => ['before' => $payment['rows']], $payments));
+
+        return array_map(function (array $deposit): array {
+            $depositTotal = 0.0;
+            $payments = [];
+            foreach ($deposit['payments'] as $payment) {
+                $first = $payment['rows'][0];
+                $total = array_sum(array_map(static fn (array $row): float => (float) $row['amount'], $payment['rows']));
+                $depositTotal += $total;
+                $method = self::methodLabel((string) $first['method']);
+                $payments[] = [
+                    'givenBy' => $this->givenBy($first),
+                    'date'    => $this->value('date', $first['date']),
+                    'method'  => empty($first['checkNo']) ? $method : $method . ' #' . $first['checkNo'],
+                    'funds'   => array_map(fn (array $row): string => $this->fundName($row['fundId']) . ': ' . CurrencyFormatter::format((float) $row['amount']), $payment['rows']),
+                    'total'   => CurrencyFormatter::format($total),
+                ];
+            }
+
+            return [
+                'depositId' => $deposit['depositId'],
+                'date'      => DateTimeUtils::formatDate(new \DateTimeImmutable($deposit['date']), true),
+                'actor'     => $deposit['actor']['name'],
+                'total'     => CurrencyFormatter::format($depositTotal),
+                'payments'  => $payments,
+            ];
+        }, $deposits);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function givenBy(array $row): string
+    {
+        if (!empty($row['personId'])) {
+            return $this->value('personId', $row['personId']);
+        }
+
+        return empty($row['familyId']) ? gettext('Anonymous') : $this->value('familyId', $row['familyId']);
+    }
+
     private function label(string $action): string
     {
         return match ($action) {

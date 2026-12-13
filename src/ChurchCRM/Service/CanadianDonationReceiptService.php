@@ -43,6 +43,7 @@ class CanadianDonationReceiptService
     public const TEMPLATE_VERSION = 'ca-receipt-2';
 
     private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
+    private const EVENT_DETAIL_LIMIT = 500;
 
     /** The PDF the review step previews: every selected family, marked as a draft, with no serial and no signature. */
     public static function draftPdf(array $input): string
@@ -1196,13 +1197,19 @@ class CanadianDonationReceiptService
         if (isset($data['reason'])) {
             $data['reason'] = mb_substr((string) $data['reason'], 0, 300);
         }
+        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $detail = json_encode($data, $flags);
+        while (mb_strlen($detail) > self::EVENT_DETAIL_LIMIT && ($data['reason'] ?? '') !== '') {
+            $data['reason'] = mb_substr($data['reason'], 0, -1);
+            $detail = json_encode($data, $flags);
+        }
         (new CanadianDonationReceiptEvent())
             ->setReceiptId($receipt?->getId())
             ->setYear($receipt?->getYear() ?? $year)
             ->setDate(new \DateTimeImmutable())
             ->setActorPerId(FinanceAuditService::currentActorId())
             ->setAction($action)
-            ->setDetail(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->setDetail($detail)
             ->save($con);
     }
 
@@ -1232,11 +1239,27 @@ class CanadianDonationReceiptService
                 : gettext('The retained original was missing or damaged when it was requested.'),
             'download' => gettext('Original downloaded.'),
             'export' => isset($data['year'])
-                ? sprintf(gettext('Register for %1$d exported: %2$d receipts, %3$d originals.'), (int) $data['year'], (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0))
-                : sprintf(gettext('Register exported: %1$d receipts, %2$d originals.'), (int) ($data['receipts'] ?? 0), (int) ($data['originals'] ?? 0)),
+                ? sprintf(gettext('Register for %1$d exported: %2$s, %3$s.'), (int) $data['year'], ...self::exportCounts($data))
+                : sprintf(gettext('Register exported: %1$s, %2$s.'), ...self::exportCounts($data)),
             'restore' => sprintf(gettext('Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.'), (int) ($data['restored'] ?? 0), (int) ($data['intact'] ?? 0), (int) ($data['rejected'] ?? 0), (int) ($data['absent'] ?? 0)),
             default => (string) $event->getDetail(),
         };
+    }
+
+    /**
+     * The receipt and original counts of a register export, each in its own plural form.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function exportCounts(array $data): array
+    {
+        $receipts = (int) ($data['receipts'] ?? 0);
+        $originals = (int) ($data['originals'] ?? 0);
+
+        return [
+            sprintf(ngettext('%d receipt', '%d receipts', $receipts), $receipts),
+            sprintf(ngettext('%d original', '%d originals', $originals), $originals),
+        ];
     }
 
     private static function annualKey(int $familyId, int $year): string

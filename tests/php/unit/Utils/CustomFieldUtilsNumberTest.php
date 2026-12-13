@@ -31,3 +31,31 @@ Assert::same([true, '1234', ''], validateNumber('/', '1/234'), 'a separator that
 Assert::same([false, 'abc', 'Invalid Number'], validateNumber('.', 'abc'), 'letters are still refused');
 Assert::false(validateNumber('.', '2.147.483.648')[0], 'a number past the integer range is still refused');
 Assert::same([true, '', ''], validateNumber('.', ''), 'an empty field is valid');
+
+// A value that passes is stored as that number; anything else is refused (#12867).
+function storeNumber(string $separator, string $typed): array
+{
+    [$valid, $data, $error] = validateNumber($separator, $typed);
+
+    return [$valid, $valid ? CustomFieldUtils::toColumnValue(NUMBER, $data) : null, $error];
+}
+
+Assert::same([true, '0', ''], storeNumber('.', '0'), 'zero is stored as zero');
+Assert::same([true, '42', ''], storeNumber(',', '0042'), 'leading zeros are dropped, not the number');
+Assert::same([true, '-42', ''], storeNumber('.', '-42'), 'a negative number is stored with its sign');
+Assert::same([true, '1234567890', ''], storeNumber('.', '1.234.567.890'), 'a grouped 10-digit number is stored in full');
+Assert::same([true, '15', ''], storeNumber('', ' 15 '), 'spaces around the number are ignored');
+Assert::same([true, null, ''], storeNumber('.', ''), 'an empty field stores nothing');
+
+foreach ([['.', '1.5'], [',', '1,5'], [',', '1.5'], ['', '1.5'], ['.', '1e3'], [',', '1e3'], ['.', '12.34'], [',', '1,23,456'], ['.', '-'], ['.', '+5'], ['.', '0x1A']] as [$separator, $typed]) {
+    Assert::same([false, null, 'Invalid Number'], storeNumber($separator, $typed), "'$typed' with separator '$separator' is refused");
+}
+
+Assert::same(null, CustomFieldUtils::toColumnValue(9, '0'), 'a Person from Group field still treats 0 as no person');
+Assert::same(null, CustomFieldUtils::toColumnValue(12, '0'), 'a drop-down still treats 0 as no choice');
+Assert::contains('maxlength="14"', (function (): string {
+    ob_start();
+    CustomFieldUtils::renderForm(NUMBER, 'c1', '', null, false);
+
+    return (string) ob_get_clean();
+})(), 'the input fits a grouped 10-digit number with its sign');

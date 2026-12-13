@@ -4,6 +4,7 @@ use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -32,13 +33,14 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
             $view['formValues'] = $formValues;
-            $view['locales'] = LocaleService::getSupportedLocales();
+            $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = is_supported_setup_locale($requestedLocale)
                 ? $requestedLocale
                 : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
                     ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
+            $view['setupToken'] = CSRFUtils::generateToken();
         }
 
         $response = $response->withAddedHeader('Vary', 'Accept-Language');
@@ -80,7 +82,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     })->add($activateCheckLocale);
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
-        $localeInfo = LocaleService::getLocaleSetupInfo();
+        $localeInfo = LocaleService::getLocaleSetupInfo(setup_locale_catalog());
 
         return SlimUtils::renderJSON($response, $localeInfo);
     })->add($activateCheckLocale);
@@ -94,8 +96,28 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
 
         $setupData = (array) $request->getParsedBody();
+        if (!CSRFUtils::verifyRequest($setupData)) {
+            return SlimUtils::renderJSON($response, [
+                'valid'   => false,
+                'correct' => false,
+                'reason'  => 'setup_token_invalid',
+                'message' => gettext('Security token missing. Please refresh the page.'),
+            ], 403);
+        }
         $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
-        $localeIsSupported = is_supported_setup_locale($locale);
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException $e) {
+            activate_setup_locale(LocaleService::DEFAULT_LOCALE);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'locale_catalog_unavailable',
+                'message' => gettext('Files may be modified or missing. Consider re-deploying from an official release.'),
+            ]);
+        }
+        $localeIsSupported = in_array($locale, array_column($catalog, 'locale'), true);
         activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
         // One plain sentence per field the installer has to fix.
@@ -108,7 +130,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
         ];
-        $checks['LOCALE'] = [fn ($value): bool => is_supported_setup_locale($value), gettext('Select a language.')];
+        $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
 
         $errors = [];
@@ -222,7 +244,24 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
 function is_supported_setup_locale(mixed $locale): bool
 {
-    return in_array($locale, array_column(LocaleService::getSupportedLocales(), 'locale'), true);
+    return in_array($locale, array_column(setup_locale_catalog(), 'locale'), true);
+}
+
+/** English only when locales.json is missing or unreadable, so the wizard and its checks still run. */
+function setup_locale_catalog(): array
+{
+    static $catalog = null;
+    if ($catalog === null) {
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException $e) {
+            $catalog = [
+                'English' => ['localeCode' => 'en-US', 'locale' => LocaleService::DEFAULT_LOCALE, 'languageCode' => 'en', 'countryCode' => 'US', 'nativeName' => 'English', 'isRTL' => false],
+            ];
+        }
+    }
+
+    return $catalog;
 }
 
 function activate_setup_locale(string $locale): string

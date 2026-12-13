@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 01:54+0000\n"
+"POT-Creation-Date: 2026-12-12 21:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -308,6 +308,12 @@ msgid "%d open deposits dated in this year. Close them so every gift is final be
 msgstr ""
 
 #, php-format
+msgid "%d original"
+msgid_plural "%d originals"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
 msgid "%d orphaned files were detected on your server."
 msgstr ""
 
@@ -348,6 +354,12 @@ msgstr[1] ""
 #, php-format
 msgid "%d queued"
 msgstr ""
+
+#, php-format
+msgid "%d receipt"
+msgid_plural "%d receipts"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%d releases available since your installed version."
@@ -745,7 +757,7 @@ msgstr ""
 msgid "A geocoding error occurred — try again later"
 msgstr ""
 
-msgid "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement."
+msgid "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people."
 msgstr ""
 
 msgid "A group"
@@ -4072,6 +4084,9 @@ msgstr ""
 msgid "ChurchCRM could not check the server software"
 msgstr ""
 
+msgid "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log."
+msgstr ""
+
 msgid "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord."
 msgstr ""
 
@@ -5560,6 +5575,9 @@ msgstr ""
 
 #, php-format
 msgid "Deleted %d files, %d failed"
+msgstr ""
+
+msgid "Deleted Deposits"
 msgstr ""
 
 msgid "Deleted Files"
@@ -12144,9 +12162,6 @@ msgstr ""
 msgid "Needs Configuration"
 msgstr ""
 
-msgid "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer."
-msgstr ""
-
 msgid "Needs an answer"
 msgstr ""
 
@@ -12489,6 +12504,9 @@ msgid "No custom person fields have been added yet"
 msgstr ""
 
 msgid "No date between the first and last date matches the recurrence"
+msgstr ""
+
+msgid "No deleted deposits with payments were found."
 msgstr ""
 
 msgid "No deposit / create new deposit"
@@ -14165,6 +14183,9 @@ msgstr ""
 msgid "Payments only"
 msgstr ""
 
+msgid "Payments removed when their deposit was deleted"
+msgstr ""
+
 msgid "Pending"
 msgstr ""
 
@@ -15647,11 +15668,11 @@ msgid "Register export (.zip)"
 msgstr ""
 
 #, php-format
-msgid "Register exported: %1$d receipts, %2$d originals."
+msgid "Register exported: %1$s, %2$s."
 msgstr ""
 
 #, php-format
-msgid "Register for %1$d exported: %2$d receipts, %3$d originals."
+msgid "Register for %1$d exported: %2$s, %3$s."
 msgstr ""
 
 msgid "Register your family"
@@ -15981,6 +16002,10 @@ msgid "Requirement"
 msgstr ""
 
 msgid "Requirement not found"
+msgstr ""
+
+#, php-format
+msgid "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended."
 msgstr ""
 
 msgid "Reset"
@@ -17193,6 +17218,9 @@ msgid "Server"
 msgstr ""
 
 msgid "Server Error"
+msgstr ""
+
+msgid "Server Language Support"
 msgstr ""
 
 msgid "Server URL is required."
@@ -18966,6 +18994,9 @@ msgstr ""
 msgid "The default volunteers must be a list"
 msgstr ""
 
+msgid "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data."
+msgstr ""
+
 msgid "The demo data is gone. Sign in with the default administrator account to set up your church."
 msgstr ""
 
@@ -19536,6 +19567,9 @@ msgstr ""
 msgid "The server address from your web host."
 msgstr ""
 
+msgid "The server does not support this language. Ask your web host to install it, or choose another language."
+msgstr ""
+
 msgid "The setup locale is set during installation."
 msgstr ""
 
@@ -19868,6 +19902,9 @@ msgid "These records match an existing or earlier record by type, family, date, 
 msgstr ""
 
 msgid "These scheduled positions still need someone."
+msgstr ""
+
+msgid "These server checks failed. Do you want to install ChurchCRM anyway?"
 msgstr ""
 
 #, php-format

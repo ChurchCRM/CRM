@@ -6,7 +6,7 @@ import { buildAdminAPIUrl } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
 import { escapeHtml } from "./utils/escape-html";
 
-/** `GET /api/families/search/{query}` needs two characters, or an envelope number. */
+/** `GET /api/families/search/{query}` needs two characters, or a family ID or envelope number. */
 const MIN_QUERY_LENGTH = 2;
 
 interface FamilySearchResponse {

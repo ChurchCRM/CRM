@@ -17,10 +17,7 @@ putenv('LANGUAGE');
 Assert::same('C', (new LocaleInfo('C', null))->activate(), 'an installed OS locale is returned as set');
 Assert::same('C', getenv('LANGUAGE'));
 
-$locale = 'pt_PT';
-if (setlocale(LC_ALL, $locale, $locale . '.UTF-8', $locale . '.utf8') !== false) {
-    Environment::skip("{$locale} is installed on this host, so the missing-locale path cannot run.");
-}
+$locale = 'xx_NOWHERE';
 setlocale(LC_ALL, 'C');
 
 Assert::false((new LocaleInfo($locale, null))->activate(), 'a missing OS locale is reported');

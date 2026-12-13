@@ -53,3 +53,64 @@ describe("Person editor custom field values", () => {
         stored().should("eq", "");
     });
 });
+
+/**
+ * A Number custom field stores what was typed or shows an error (#12867).
+ * "Household Size" (c11) is the seeded Number field; the admin locale groups thousands with a comma.
+ */
+describe("Person editor Number custom field", () => {
+    const personId = 2;
+    const field = "c11";
+    const selector = `input[name="${field}"]`;
+    let seeded;
+
+    const submit = (value) => {
+        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.get(selector).clear().type(value);
+        cy.get('button[name="PersonSubmit"]').click();
+    };
+
+    const stored = () =>
+        cy.request(`/api/person/${personId}`).then((response) => {
+            const item = response.body.singlePersonCustom.find((entry) => entry.id === field);
+            return item ? String(item.value) : "";
+        });
+
+    before(() => {
+        cy.setupPersonaSession("church-admin");
+        stored().then((value) => {
+            seeded = value;
+        });
+    });
+
+    beforeEach(() => cy.setupPersonaSession("church-admin"));
+
+    after(() => {
+        cy.setupPersonaSession("church-admin");
+        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.get(selector).clear();
+        if (seeded !== "") {
+            cy.get(selector).type(seeded);
+        }
+        cy.get('button[name="PersonSubmit"]').click();
+    });
+
+    it("stores zero", () => {
+        submit("0");
+        cy.url().should("include", `/people/view/${personId}`);
+        stored().should("eq", "0");
+    });
+
+    it("stores a grouped 10-digit number in full", () => {
+        submit("1,234,567,890");
+        cy.url().should("include", `/people/view/${personId}`);
+        stored().should("eq", "1234567890");
+    });
+
+    it("refuses a decimal and keeps the stored value", () => {
+        submit("7");
+        submit("1.5");
+        cy.contains("Invalid Number").should("be.visible");
+        stored().should("eq", "7");
+    });
+});

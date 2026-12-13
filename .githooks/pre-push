@@ -25,9 +25,16 @@ while IFS= read -r name; do
     unset "$name"
 done < <(git rev-parse --local-env-vars)
 
+source "$(dirname "$0")/lint-runner.sh"
+if [ "${#LINT[@]}" -eq 0 ]; then
+    echo "→ pre-push: this host has no npm and no dev container mounts this checkout, so lint cannot run."
+    echo "  Enable it with: bash scripts/dev/setup-dev.sh --docker — or name lint as not run in the PR body."
+    exit 0
+fi
+
 echo "→ pre-push: running lint (npm run lint)…"
 
-if ! npm run --silent lint; then
+if ! "${LINT[@]}"; then
     echo ""
     echo "✘ pre-push: lint failed."
     echo "  Fix the errors above (or run \`npm run lint:fix\` for formatting) and try again."

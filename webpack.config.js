@@ -109,6 +109,7 @@ module.exports = {
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'admin-setup': './webpack/admin-setup',
+    'demo-import': './webpack/demo-import',
     'first-run': './webpack/first-run',
     'first-walk': './webpack/first-walk',
     'telemetry-consent': './webpack/telemetry-consent',

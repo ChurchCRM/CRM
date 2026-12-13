@@ -225,7 +225,7 @@ class CustomFieldUtils
             case 8:
                 echo '<div class="input-group">' .
                 '<span class="input-group-text"><i class="fa-solid fa-hashtag"></i></span>' .
-                '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="11" value="' . InputUtils::escapeAttribute($data) . '">' .
+                '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="14" value="' . InputUtils::escapeAttribute($data) . '">' .
                 '</div>';
                 break;
 
@@ -340,16 +340,20 @@ class CustomFieldUtils
                 break;
 
             case 8:
-                if (strlen($data) !== 0) {
-                    if ($aLocaleInfo['thousands_sep']) {
-                        $data = str_replace($aLocaleInfo['thousands_sep'], '', $data);
-                    }
-                    if (!is_numeric($data)) {
+                $data = trim((string) $data);
+                if ($data !== '') {
+                    // Whole numbers only; the locale's thousands separator may only sit between groups of three digits.
+                    $separator = (string) ($aLocaleInfo['thousands_sep'] ?? '');
+                    $grouped = $separator !== '' ? '|\d{1,3}(?:' . preg_quote($separator, '/') . '\d{3})+' : '';
+                    $digits = $separator !== '' ? str_replace($separator, '', $data) : $data;
+                    if (!preg_match('/^-?(?:\d+' . $grouped . ')$/u', $data)) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
-                    } elseif ($data < -2_147_483_648 || $data > 2_147_483_647) {
+                    } elseif ($digits < -2_147_483_648 || $digits > 2_147_483_647) {
                         $aErrors[$col_Name] = gettext('Number too large. Must be between -2147483648 and 2147483647');
                         $bErrorFlag = true;
+                    } else {
+                        $data = (string) (int) $digits;
                     }
                 }
                 break;
@@ -404,6 +408,10 @@ class CustomFieldUtils
                 return $data !== 'none' && $data !== '' ? $data : null;
 
             case 8:
+                $number = filter_var(trim($data), FILTER_VALIDATE_INT);
+
+                return $number === false ? null : (string) $number;
+
             case 9:
             case 12:
                 $rawValue = trim($data);

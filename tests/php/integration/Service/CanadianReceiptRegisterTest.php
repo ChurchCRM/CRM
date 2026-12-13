@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptSourceQuery;
@@ -197,6 +198,19 @@ try {
     $issueEvent = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($issued['receiptId'])->filterByAction('issue')->findOne();
     Assert::same('Receipt No. 2023-77-03 issued.', CanadianDonationReceiptService::eventText($issueEvent));
 
+    foreach ([[str_repeat('//"', 100), 300], [str_repeat('é/""""""""', 30), 246]] as [$reason, $expectedLength]) {
+        $data = ['stage' => 'preparation', 'serial' => $failedRow->getSerial(), 'reason' => $reason];
+        $private('log')->invoke(null, 'fail', $failedRow, $data);
+        $event = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($failedRow->getId())
+            ->filterByAction('fail')->orderById('desc')->findOne();
+        $detail = $event->getDetail();
+        Assert::true(mb_strlen($detail) <= 500);
+        Assert::false(str_contains($detail, '\\/'));
+        $stored = json_decode($detail, true, flags: JSON_THROW_ON_ERROR);
+        $data['reason'] = mb_substr($reason, 0, $expectedLength);
+        Assert::same($data, $stored);
+    }
+
     // A one-year export holds only that year; its CSV cells never run as formulas and register.json keeps the text.
     CanadianDonationReceiptService::import(['serial' => '2024-F10', 'year' => '2024', 'familyId' => '10', 'kind' => 'annual', 'donorName' => '=HYPERLINK("http://example.com")',
         'issueDate' => '2024-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => '+1 spoiled'], [], null, $key('import-formula'));
@@ -241,6 +255,11 @@ try {
     $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], true), 'no gifts left');
     $matched = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($outside->getId())->filterByAction('match')->findOne();
     Assert::same('Matched to 1 payment in ChurchCRM.', CanadianDonationReceiptService::eventText($matched));
+
+    // Each count of a register export takes its own plural form.
+    $exportText = static fn (array $data): string => CanadianDonationReceiptService::eventText((new CanadianDonationReceiptEvent())->setAction('export')->setDetail(json_encode($data)));
+    Assert::same('Register for 2023 exported: 1 receipt, 1 original.', $exportText(['year' => 2023, 'receipts' => 1, 'originals' => 1]));
+    Assert::same('Register exported: 2 receipts, 0 originals.', $exportText(['receipts' => 2, 'originals' => 0]));
 
     // The detail page shows an imported receipt in Canadian dollars, and an issued one in the currency it was issued in.
     SystemConfig::setValue('sCurrencySymbol', '€');

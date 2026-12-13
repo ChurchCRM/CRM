@@ -62,13 +62,24 @@ const checks = {
     'supported databases': script('ci/sync-supported-databases.js', '--check'),
     'locale script tests': [node, ['--test', ...localeTests]],
     'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-compile.js')]],
+    'locale terms extracted': script('lint/validate-locale-terms.js'),
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
+
+// The Windows CI job passes --node-only: these need Composer, the PHP build, or a POSIX shell and symlinks.
+const beyondNode = ['composer lock', 'PHP regression tests', 'tooling script tests'];
+if (process.argv.includes('--node-only')) {
+    for (const name of beyondNode) {
+        delete checks[name];
+    }
+    console.log(`--node-only: not running ${beyondNode.join(', ')}.`);
+}
 
 function run(name, [command, args]) {
     const started = Date.now();
     return new Promise((resolve) => {
-        const child = spawn(command, args, { cwd: root, shell: isWindows });
+        // Only npx.cmd needs a shell on Windows; a shell would split node's path at "Program Files".
+        const child = spawn(command, args, { cwd: root, shell: isWindows && command !== node });
         let output = '';
         child.stdout.on('data', (chunk) => {
             output += chunk;
