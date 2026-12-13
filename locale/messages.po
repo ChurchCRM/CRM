@@ -3523,6 +3523,9 @@ msgstr ""
 msgid "Check Out All Students"
 msgstr ""
 
+msgid "Check Payment"
+msgstr ""
+
 msgid "Check everyone out and deactivate all"
 msgstr ""
 

@@ -139,7 +139,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                 <div class="col-lg-3">
                     <label class="form-label" for="Method"><?= gettext('Payment Method') ?></label>
                     <select class="form-select" id="Method" name="Method">
-                        <option value="CHECK"      <?= $pledgeMethod === 'CHECK'      ? 'selected' : '' ?>><?= gettext('Check') ?></option>
+                        <option value="CHECK"      <?= $pledgeMethod === 'CHECK'      ? 'selected' : '' ?>><?= gettext('Check Payment') ?></option>
                         <option value="CASH"       <?= $pledgeMethod === 'CASH'       ? 'selected' : '' ?>><?= gettext('Cash') ?></option>
                         <option value="CREDITCARD" <?= $pledgeMethod === 'CREDITCARD' ? 'selected' : '' ?>><?= gettext('Credit Card') ?></option>
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
