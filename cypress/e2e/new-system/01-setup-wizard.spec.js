@@ -420,7 +420,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
-            const failedCheck = 'Images directory is writeable - Family';
+            const failedCheck = 'Images/Family folder is writeable';
             cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);

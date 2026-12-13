@@ -14,6 +14,17 @@ class DatabaseVersionService
     public const REQUIRED_MYSQL = '8.0';
     public const REQUIRED_MARIADB = '10.6';
 
+    /** Plain-language reason for a database connection failure, keyed by TelemetryService::databaseFailureReason(). */
+    public static function connectionMessage(string $reason): string
+    {
+        return match ($reason) {
+            'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
+            'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
+            'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
+            default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
+        };
+    }
+
     /**
      * @return array{engine: string, version: string}|null null when the server did not report a version
      */
