@@ -30,10 +30,9 @@ describe('API Public PHP Error Page', () => {
     }).then((response) => {
       // Check for dynamic version requirement text (reads from composer.json)
       expect(response.body).to.match(/PHP \d+\.\d+ or later/);
-      expect(response.body).to.include('Contact your hosting provider immediately');
-      expect(response.body).to.include('Current PHP Version');
-      expect(response.body).to.include('Minimum Required');
-      expect(response.body).to.include('hard blocking error');
+      expect(response.body).to.include('Current PHP version:');
+      expect(response.body).to.include('Required PHP version:');
+      expect(response.body).to.include('Ask your web host to switch this site to PHP');
     });
   });
 });
