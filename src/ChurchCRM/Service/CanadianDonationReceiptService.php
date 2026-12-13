@@ -910,6 +910,8 @@ class CanadianDonationReceiptService
     /**
      * Renders the prepared receipt from its snapshot, stores the PDF, then marks it
      * issued. When anything fails the reserved serial is cancelled, never reused.
+     * When another request already issued or cancelled the receipt, it is left as
+     * it is: the PDF this request wrote is removed and the receipt is reported.
      *
      * @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string}
      */
@@ -924,8 +926,12 @@ class CanadianDonationReceiptService
             $stored = CanadianReceiptArchiveService::store((int) $receipt->getYear(), $receipt->getSerial(), $pdf);
             $issued = self::atomically(function (ConnectionInterface $con) use ($receipt, $stored, $reason): CanadianDonationReceipt {
                 $current = self::lockReceipt($receipt->getId(), $con);
-                if ($current === null || $current->getState() !== CanadianDonationReceipt::STATE_PREPARED) {
+                if ($current === null) {
                     throw new RuntimeException(gettext('The receipt was cancelled while it was being prepared.'));
+                }
+                if ($current->getState() !== CanadianDonationReceipt::STATE_PREPARED) {
+                    // Another request finished or cancelled this receipt first.
+                    return $current;
                 }
                 if ($current->getReplacesId() !== null) {
                     $old = self::lockReceipt($current->getReplacesId(), $con);
@@ -951,6 +957,11 @@ class CanadianDonationReceiptService
             });
         } catch (Throwable $error) {
             return self::failed($receipt, $error, $stored['ref'] ?? null);
+        }
+        if ($issued->getPdfRef() !== $stored['ref']) {
+            CanadianReceiptArchiveService::discard($stored['ref']);
+
+            return self::result($issued, true);
         }
 
         return self::result($issued, false);
@@ -982,17 +993,28 @@ class CanadianDonationReceiptService
         } catch (Throwable $cancelError) {
             LoggerUtils::getAppLogger()->error('Prepared Canadian receipt ' . $receipt->getSerial() . ' could not be cancelled after a failure', ['exception' => $cancelError]);
 
-            return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(),
-                'message' => sprintf(gettext('Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.'), $receipt->getSerial())];
+            return self::unrecorded($receipt);
         }
         if ($storedRef !== null && $current?->getPdfRef() !== $storedRef) {
             CanadianReceiptArchiveService::discard($storedRef);
         }
-        if (!$cancelled && $current !== null) {
-            return self::result($current, true);
+        if (!$cancelled) {
+            // Nothing was cancelled here, so never say the serial was.
+            return $current !== null ? self::result($current, true) : self::unrecorded($receipt);
         }
 
         return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(), 'message' => sprintf(gettext('Receipt No. %s was cancelled because it could not be issued: %s'), $receipt->getSerial(), $message)];
+    }
+
+    /**
+     * The failure was not recorded in the register, so the receipt's state is unknown here.
+     *
+     * @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string}
+     */
+    private static function unrecorded(CanadianDonationReceipt $receipt): array
+    {
+        return ['ok' => false, 'repeated' => false, 'receiptId' => $receipt->getId(), 'serial' => $receipt->getSerial(),
+            'message' => sprintf(gettext('Receipt No. %s could not be issued, and the register could not record that. Open it in the receipt register before trying again.'), $receipt->getSerial())];
     }
 
     /** @return array{ok: bool, repeated: bool, receiptId: ?int, serial: ?string, message: string} */
