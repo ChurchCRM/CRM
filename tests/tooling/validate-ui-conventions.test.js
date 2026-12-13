@@ -44,4 +44,5 @@ test('a Windows relative path is skipped like its forward-slash form', () => {
         assert.equal(isSkipped(repoPath(rel)), true, rel);
     }
     assert.equal(isSkipped(repoPath('src\\setup\\templates\\setup-steps.php')), false);
+    assert.equal(isSkipped(repoPath('src\\admin\\views\\feature-toggles.php')), false);
 });

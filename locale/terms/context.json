@@ -1,11 +1,36 @@
 {
-  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": [
-    "src/setup/routes/setup.php:335"
+  "Bring your backup file and ChurchCRM will upgrade it to the current version.": [
+    "src/admin/routes/system.php:191",
+    "src/admin/views/setup.php:16",
+    "src/setup/templates/setup-steps.php:42"
   ],
-  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": [
-    "src/setup/routes/setup.php:334"
+  "Coming from ChurchInfo?": [
+    "src/admin/views/setup.php:15",
+    "src/setup/templates/setup-steps.php:40"
   ],
-  "The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database.": [
-    "src/setup/routes/setup.php:333"
+  "Giving records": [
+    "src/external/templates/churchinfo-move-complete.php:14"
+  ],
+  "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.": [
+    "src/setup/templates/setup-steps.php:43"
+  ],
+  "Missed releases include security fixes.": [
+    "src/ChurchCRM/Service/NotificationService.php:113"
+  ],
+  "Move from ChurchInfo": [
+    "src/admin/routes/system.php:186",
+    "src/admin/views/setup.php:18"
+  ],
+  "Releases behind: %d": [
+    "src/ChurchCRM/Service/NotificationService.php:111"
+  ],
+  "Restoring your backup replaces everything in this ChurchCRM installation.": [
+    "src/admin/views/restore.php:16"
+  ],
+  "You can only move from ChurchInfo during setup, before adding church data.": [
+    "src/admin/routes/api/database.php:125"
+  ],
+  "Your ChurchInfo data is ready": [
+    "src/external/templates/churchinfo-move-complete.php:10"
   ]
 }
