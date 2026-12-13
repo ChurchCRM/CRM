@@ -64,6 +64,13 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    # Apache answers; app readiness is checked by setup and pr-check.
+    healthcheck:
+      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
     hostname: crm-webserver
 
   mailserver:

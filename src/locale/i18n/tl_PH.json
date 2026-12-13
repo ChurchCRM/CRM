@@ -6623,7 +6623,6 @@
   "Start setup": "Simulan ang setup",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Wala na ang demo data. Mag-sign in gamit ang default na account ng tagapangasiwa para i-setup ang iyong simbahan.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Na-save ang tao, ngunit nabigo ang isa o higit pang pagtatalaga sa grupo. Piliin ang mga grupo sa ibaba at subukan muli.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Na-save ang tao, ngunit nabigo ang isa o higit pang pagtatalaga sa grupo. Napili na ang mga hindi matagumpay na grupo sa ibaba. Suriin ang mga ito at i-save muli para subukan muli.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Binubura nito ang demo data at bawat setting, at ibinabalik ang ChurchCRM sa isang bagong install.",
   "You will sign in again with the default administrator account and enter your church information.": "Magsa-sign in ka muli gamit ang default na account ng tagapangasiwa at ilalagay ang impormasyon ng iyong simbahan.",
   "You're exploring ChurchCRM with demo data.": "Ginagalugad mo ang ChurchCRM gamit ang demo data.",
@@ -7753,5 +7752,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Nangangailangan ng MySQL %1$s o mas bago, o MariaDB %2$s o mas bago. Inirerekomenda ang MySQL %3$s+ o MariaDB %4$s+.",
   "Server Language Support": "Suporta sa Wika ng Server",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Hindi sinusuportahan ng server ang wikang ito. Hilingin sa iyong web host na i-install ito, o pumili ng ibang wika.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Nabigo ang mga pagsusuring ito sa server. Gusto mo pa rin bang i-install ang ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Nabigo ang mga pagsusuring ito sa server. Gusto mo pa rin bang i-install ang ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Na-import ang demo na kongregasyon, ngunit hindi ang mga tala ng pagbibigay. Subukang muli ang pag-import ng pagbibigay mula sa I-setup ang Iyong Data."
 }
