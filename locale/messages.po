@@ -3187,6 +3187,9 @@ msgstr ""
 msgid "Cannot Delete Event Type"
 msgstr ""
 
+msgid "Cannot add a payment to a closed deposit"
+msgstr ""
+
 msgid "Cannot check in to an inactive event. Activate the event first."
 msgstr ""
 
@@ -3201,6 +3204,9 @@ msgid "Cannot create the tax signature storage folder %s. Make sure the web serv
 msgstr ""
 
 msgid "Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate."
+msgstr ""
+
+msgid "Cannot delete a payment from a closed deposit"
 msgstr ""
 
 #, php-format

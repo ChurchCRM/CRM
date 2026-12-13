@@ -109,7 +109,7 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
             cy.makePrivateAdminAPICall("POST", "/api/payments/", paymentBody(date, 45, depositId, marker), 409).then((resp) => {
                 expect(resp.body.message).to.equal("Cannot add a payment to a closed deposit");
             });
-            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/pledges`, null, 200)
+            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/payments`, null, 200)
                 .its("body")
                 .should("have.length", 0);
             familyRowsWithComment(marker).should("have.length", 0);
@@ -125,7 +125,7 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
             cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", paymentBody(date, 50, depositId, marker), 409).then((resp) => {
                 expect(resp.body.message).to.equal("Cannot add a payment to a closed deposit");
             });
-            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/pledges`, null, 200)
+            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/payments`, null, 200)
                 .its("body")
                 .should("have.length", 0);
             familyRowsWithComment(marker).should("have.length", 0);
@@ -141,7 +141,7 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
                     createdKeys.push(payment.GroupKey);
                 }
             });
-            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/pledges`, null, 200)
+            cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/payments`, null, 200)
                 .its("body")
                 .should("have.length", 1);
         });
