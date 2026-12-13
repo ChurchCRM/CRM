@@ -109,6 +109,17 @@ Notes:
 - Label PRs on merge so `.github/release.yml` sorts them (user-facing versus `development`/`build`/`ignore-for-release`); unlabelled PRs land under "Other Changes".
 - The review and the Publish click are the release approval. Publishing starts `release-bookkeeping.yml` and the release full CI run.
 
+Include an `Upgrade Summary` section in the approved notes for each stable release. Write two to four short, plain-text bullets about what changes for church staff. Set `Security fixes` to `yes` when the release contains a security fix, including a fix whose advisory is still private. Keep the bullets and the security flag together so bookkeeping can publish them with the release date from GitHub.
+
+```markdown
+## Upgrade Summary
+
+**Security fixes:** yes
+
+- Finance staff can preview giving statements before sending them.
+- Staff can safely regain access after forgetting a password.
+```
+
 ## Phase 4: Release goes out (automatic on Publish)
 
 | # | What happens | Mechanism | Status |
@@ -127,6 +138,7 @@ Notes:
 Notes:
 
 - The in-app release notes (4.2, 4.3) are the widest-reaching copy in the release; keep them user-facing.
+- Verify that the `Publish hosted release summary` job added the release to `release-summary.json` on `External` in the same session as the hosted upgrade message in `notifications.json`. If the job fails, correct the release notes or resolve the branch update and rerun bookkeeping with `tag=<version>`. A version already in the summary is kept as published.
 - `changelog/<version>.md` appears when `release-bookkeeping.yml` finishes; the wizard link resolves after that.
 - Publishing with `prerelease=true` ships a release candidate without notifying admins.
 - Re-run a failed bookkeeping job or backfill a release with `workflow_dispatch` (`tag`). The workflow rejects non-version tags and stops if neither `master` nor a `build/<next>` branch holds a newer version.

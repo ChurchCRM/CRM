@@ -11830,6 +11830,9 @@ msgstr ""
 msgid "Mismatch"
 msgstr ""
 
+msgid "Missed releases include security fixes."
+msgstr ""
+
 msgid "Missing"
 msgstr ""
 
@@ -15755,6 +15758,10 @@ msgid "Release notes are unavailable right now."
 msgstr ""
 
 msgid "Releases"
+msgstr ""
+
+#, php-format
+msgid "Releases behind: %d"
 msgstr ""
 
 msgid "Reload"

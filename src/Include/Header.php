@@ -421,12 +421,13 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                   <div class="crm-notification-title small fw-semibold"><?= InputUtils::escapeHTML($noticeTitle) ?></div>
                   <div class="crm-notification-text text-secondary small"><?= InputUtils::escapeHTML($noticeBody) ?></div>
                   <div class="d-flex gap-2 mt-2 crm-notification-actions">
-                    <?php if ($notification->getUrl()): ?>
-                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
-                    <?php else: ?>
+                    <?php if ($notification->getDetails() !== '' || $notification->getUrl() === ''): ?>
                     <button type="button" class="btn btn-outline-primary btn-sm js-notification-more"
                             data-title="<?= InputUtils::escapeAttribute($notification->getTitle()) ?>"
-                            data-message="<?= InputUtils::escapeAttribute($notification->getMessage()) ?>"><?= gettext('Read more') ?></button>
+                            data-message="<?= InputUtils::escapeAttribute($notification->getDetails() ?: $notification->getMessage()) ?>"
+                            data-url="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>"><?= gettext('Read more') ?></button>
+                    <?php else: ?>
+                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
                     <?php endif; ?>
                   </div>
                 </div>
@@ -490,7 +491,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php endif; ?>
           </div>
           <div class="modal fade" tabindex="-1" id="notificationDetailPanel" aria-labelledby="notificationDetailTitle" aria-hidden="true">
-            <div class="modal-dialog crm-side-panel">
+            <div class="modal-dialog modal-dialog-scrollable crm-side-panel">
               <div class="modal-content">
                 <div class="modal-header">
                   <h5 class="modal-title" id="notificationDetailTitle"></h5>
@@ -498,7 +499,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                 </div>
                 <div class="modal-body">
                   <p id="notificationDetailBody" class="mb-3"></p>
-                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener" hidden><?= gettext('Learn more') ?></a>
+                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden><?= gettext('Learn more') ?></a>
                 </div>
               </div>
             </div>
