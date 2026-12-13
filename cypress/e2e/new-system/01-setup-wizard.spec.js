@@ -481,17 +481,29 @@ describe('01 - Setup Wizard', () => {
             cy.contains('.login-card', 'Se requiere cambio de contraseña').should('be.visible');
         });
 
-        it('should complete forced password change and open the Setup Dashboard', () => {
+        it('completes the required password change after repeated current-password typos', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
 
             cy.url({ timeout: 15000 }).should('include', '/account/password');
 
-            cy.get('#OldPassword').type(adminCredentials.password);
-            cy.get('#NewPassword1').type(newAdminPassword);
-            cy.get('#NewPassword2').type(newAdminPassword);
-            cy.get('button[type=submit]').click();
+            cy.intercept('POST', '**/account/password').as('changePassword');
+            const submitPassword = (currentPassword) => {
+                cy.get('#OldPassword').type(currentPassword, { log: false });
+                cy.get('#NewPassword1').type(newAdminPassword, { log: false });
+                cy.get('#NewPassword2').type(newAdminPassword, { log: false });
+                cy.get('#passwordChangeForm button[type=submit]').click();
+            };
+
+            Cypress._.times(6, () => {
+                submitPassword('mistyped-current-password');
+                cy.wait('@changePassword').its('response.statusCode').should('eq', 200);
+                cy.contains('#passwordChangeForm .text-danger', 'Contraseña para el usuario actual incorrecta').should('be.visible');
+            });
+
+            submitPassword(adminCredentials.password);
+            cy.wait('@changePassword').its('response.statusCode').should('eq', 302);
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#setupLanguage').should('have.value', 'es_MX');

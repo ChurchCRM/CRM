@@ -17,7 +17,12 @@ test('checks source violations while ignoring runtime logs, non-source files and
     fs.copyFileSync(path.join(root, 'scripts/lint/validate-ui-conventions.js'), script);
     fs.writeFileSync(path.join(dir, 'src/logs/runtime.php'), '<div class="ml-2">');
     fs.writeFileSync(path.join(dir, 'src/sample.log'), '<div class="ml-2">');
-    fs.symlinkSync(path.join(dir, 'missing.php'), path.join(dir, 'src/broken.php'));
+    try {
+        fs.symlinkSync(path.join(dir, 'missing.php'), path.join(dir, 'src/broken.php'));
+    } catch (error) {
+        // Windows refuses a symlink without Developer Mode or an elevated shell; the other cases still apply.
+        if (error.code !== 'EPERM') throw error;
+    }
     const run = () => spawnSync(process.execPath, [script], { encoding: 'utf8' });
     let result = run();
     assert.equal(result.status, 0, result.stderr);
