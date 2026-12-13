@@ -256,7 +256,7 @@ class CustomFieldUtils
             case 10:
                 echo '<div class="input-group">';
                 echo '<span class="input-group-text"><i class="fa-solid fa-dollar-sign"></i></span>';
-                echo '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="13" value="' . InputUtils::escapeAttribute($data) . '">';
+                echo '<input class="form-control" type="text" id="' . $fieldAttr . '" name="' . $fieldAttr . '" maxlength="14" value="' . InputUtils::escapeAttribute($data) . '">';
                 echo '</div>';
                 break;
 
@@ -359,16 +359,14 @@ class CustomFieldUtils
                 break;
 
             case 10:
-                if (strlen($data) !== 0) {
-                    if ($aLocaleInfo['mon_thousands_sep']) {
-                        $data = preg_replace('/' . $aLocaleInfo['mon_thousands_sep'] . '/i', '', $data);
-                    }
-                    if (!is_numeric($data)) {
+                $data = trim((string) $data);
+                if ($data !== '') {
+                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.');
+                    if ($amount === null || abs((float) $amount) > 99_999_999.99) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
-                    } elseif ($data > 999_999_999.99) {
-                        $aErrors[$col_Name] = gettext('Money amount too large. Maximum is $999999999.99');
-                        $bErrorFlag = true;
+                    } else {
+                        $data = $amount;
                     }
                 }
                 break;
@@ -384,6 +382,26 @@ class CustomFieldUtils
         }
 
         return !$bErrorFlag;
+    }
+
+    private static function parseMoney(string $data, string $thousands, string $decimal): ?string
+    {
+        // The editors round-trip DECIMAL values with a dot and two fractional digits.
+        if (preg_match('/\A[+-]?[0-9]+(?:\.[0-9]{1,2})?\z/', $data)) {
+            return $data;
+        }
+
+        $decimal = $decimal === '' ? '.' : $decimal;
+        $grouped = $thousands !== '' && $thousands !== $decimal
+            ? '|[0-9]{1,3}(?:' . preg_quote($thousands, '/') . '[0-9]{3})+'
+            : '';
+        if (!preg_match('/\A([+-]?(?:[0-9]+' . $grouped . '))(?:' . preg_quote($decimal, '/') . '([0-9]{1,2}))?\z/', $data, $matches)) {
+            return null;
+        }
+
+        $integer = str_replace($thousands, '', $matches[1]);
+
+        return isset($matches[2]) ? $integer . '.' . $matches[2] : $integer;
     }
 
     /**
