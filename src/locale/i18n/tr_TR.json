@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s veya daha yenisi, ya da MariaDB %2$s veya daha yenisi gerekir. MySQL %3$s+ veya MariaDB %4$s+ önerilir.",
   "Server Language Support": "Sunucu Dil Desteği",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Sunucu bu dili desteklemiyor. Web barındırıcınızdan bunu kurmasını isteyin ya da başka bir dil seçin.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Bu sunucu denetimleri başarısız oldu. ChurchCRM'i yine de kurmak istiyor musunuz?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Bu sunucu denetimleri başarısız oldu. ChurchCRM'i yine de kurmak istiyor musunuz?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo cemaati içe aktarıldı, ancak bağış kayıtları aktarılmadı. Bağış içe aktarımını Verilerinizi Kurun bölümünden yeniden deneyin."
 }

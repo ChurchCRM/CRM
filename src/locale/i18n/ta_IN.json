@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s அல்லது அதற்குப் பிந்தையது, அல்லது MariaDB %2$s அல்லது அதற்குப் பிந்தையது தேவை. MySQL %3$s+ அல்லது MariaDB %4$s+ பரிந்துரைக்கப்படுகிறது.",
   "Server Language Support": "சேவையக மொழி ஆதரவு",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "சேவையகம் இந்த மொழியை ஆதரிக்கவில்லை. அதை நிறுவ உங்கள் வலை ஹோஸ்டிடம் கேளுங்கள், அல்லது வேறு மொழியைத் தேர்ந்தெடுங்கள்.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "இந்தச் சேவையகச் சரிபார்ப்புகள் தோல்வியடைந்தன. எப்படியும் ChurchCRM ஐ நிறுவ விரும்புகிறீர்களா?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "இந்தச் சேவையகச் சரிபார்ப்புகள் தோல்வியடைந்தன. எப்படியும் ChurchCRM ஐ நிறுவ விரும்புகிறீர்களா?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "டெமோ சபை இறக்குமதி செய்யப்பட்டது, ஆனால் கொடைப் பதிவுகள் செய்யப்படவில்லை. உங்கள் தரவை அமைக்கவும் என்பதிலிருந்து கொடை இறக்குமதியை மீண்டும் முயற்சிக்கவும்."
 }

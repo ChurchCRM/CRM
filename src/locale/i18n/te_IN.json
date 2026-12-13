@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s లేదా అంతకంటే కొత్తది, లేదా MariaDB %2$s లేదా అంతకంటే కొత్తది అవసరం. MySQL %3$s+ లేదా MariaDB %4$s+ సిఫార్సు చేయబడింది.",
   "Server Language Support": "సర్వర్ భాషా మద్దతు",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "సర్వర్ ఈ భాషకు మద్దతు ఇవ్వదు. దానిని ఇన్‌స్టాల్ చేయమని మీ వెబ్ హోస్ట్‌ను అడగండి, లేదా మరొక భాషను ఎంచుకోండి.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "ఈ సర్వర్ తనిఖీలు విఫలమయ్యాయి. అయినప్పటికీ ChurchCRMను ఇన్‌స్టాల్ చేయాలనుకుంటున్నారా?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "ఈ సర్వర్ తనిఖీలు విఫలమయ్యాయి. అయినప్పటికీ ChurchCRMను ఇన్‌స్టాల్ చేయాలనుకుంటున్నారా?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "డెమో సంఘం దిగుమతి చేయబడింది, కానీ విరాళాల రికార్డులు చేయబడలేదు. మీ డేటాను సెటప్ చేయండి నుండి విరాళాల దిగుమతిని మళ్లీ ప్రయత్నించండి."
 }

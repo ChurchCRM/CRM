@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s ወይም አዲስ፣ ወይም MariaDB %2$s ወይም አዲስ ይፈልጋል። MySQL %3$s+ ወይም MariaDB %4$s+ ይመከራል።",
   "Server Language Support": "የአገልጋይ ቋንቋ ድጋፍ",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "አገልጋዩ ይህን ቋንቋ አይደግፍም። የድር አስተናጋጅዎ እንዲጭነው ይጠይቁ፣ ወይም ሌላ ቋንቋ ይምረጡ።",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "እነዚህ የአገልጋይ ምርመራዎች አልፈዋል። አሁንም ChurchCRM መጫን ይፈልጋሉ?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "እነዚህ የአገልጋይ ምርመራዎች አልፈዋል። አሁንም ChurchCRM መጫን ይፈልጋሉ?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "የሙከራ ማህበረሰቡ ገብቷል፣ ነገር ግን የመስጠት መዝገቦች አልገቡም። የመስጠት ማስመጣቱን ከመረጃዎን ያዘጋጁ ጀምረው እንደገና ይሞክሩ።"
 }

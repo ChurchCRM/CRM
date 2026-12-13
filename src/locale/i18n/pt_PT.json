@@ -7753,5 +7753,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Requer MySQL %1$s ou mais recente, ou MariaDB %2$s ou mais recente. Recomenda-se MySQL %3$s+ ou MariaDB %4$s+.",
   "Server Language Support": "Suporte de idiomas do servidor",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "O servidor não suporta este idioma. Peça ao seu alojamento web para o instalar, ou escolha outro idioma.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Estas verificações do servidor falharam. Quer instalar o ChurchCRM mesmo assim?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Estas verificações do servidor falharam. Quer instalar o ChurchCRM mesmo assim?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "A congregação de demonstração foi importada, mas os registos de ofertas não. Tente novamente a importação de ofertas a partir de Configure os seus dados."
 }

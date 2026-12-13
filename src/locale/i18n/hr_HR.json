@@ -7793,5 +7793,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Zahtijeva MySQL %1$s ili noviji, ili MariaDB %2$s ili noviji. Preporučuje se MySQL %3$s+ ili MariaDB %4$s+.",
   "Server Language Support": "Jezična podrška poslužitelja",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Poslužitelj ne podržava ovaj jezik. Zatražite od svog web domaćina da ga instalira ili odaberite drugi jezik.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ove provjere poslužitelja nisu uspjele. Želite li ipak instalirati ChurchCRM?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Ove provjere poslužitelja nisu uspjele. Želite li ipak instalirati ChurchCRM?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Demo zajednica je uvezena, ali zapisi o davanju nisu. Ponovno pokušajte uvoz davanja iz Postavite svoje podatke."
 }

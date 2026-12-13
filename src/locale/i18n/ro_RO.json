@@ -7793,5 +7793,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Necesită MySQL %1$s sau mai nou, sau MariaDB %2$s sau mai nou. Se recomandă MySQL %3$s+ sau MariaDB %4$s+.",
   "Server Language Support": "Asistență lingvistică a serverului",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "Serverul nu acceptă această limbă. Cereți gazdei dvs. web să o instaleze sau alegeți altă limbă.",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "Aceste verificări ale serverului au eșuat. Doriți să instalați ChurchCRM oricum?"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Aceste verificări ale serverului au eșuat. Doriți să instalați ChurchCRM oricum?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Congregația demonstrativă a fost importată, dar înregistrările donațiilor nu. Reîncercați importul donațiilor din Configurați-vă datele."
 }

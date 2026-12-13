@@ -7713,5 +7713,6 @@
   "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "MySQL %1$s 以降、または MariaDB %2$s 以降が必要です。MySQL %3$s+ または MariaDB %4$s+ を推奨します。",
   "Server Language Support": "サーバーの言語サポート",
   "The server does not support this language. Ask your web host to install it, or choose another language.": "サーバーはこの言語をサポートしていません。ウェブホストにインストールを依頼するか、別の言語を選択してください。",
-  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？"
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "これらのサーバーチェックに失敗しました。それでも ChurchCRM をインストールしますか？",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "デモ会衆はインポートされましたが、献金記録はインポートされませんでした。データをセットアップから献金のインポートを再試行してください。"
 }
