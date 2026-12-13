@@ -278,7 +278,7 @@ describe("Treasurer chooses who gets a giving statement", () => {
         const stamp = Date.now();
         const giver = { name: `Vera Gone${stamp}`, last: `Gone${stamp}`, address: "48 Birch Rd", city: "Ogdenville" };
         cy.setSystemConfig("bHidePersonAddress", "0");
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Vera");
         cy.get("#LastName").type(giver.last);
         cy.get("#Address1").type(giver.address);
@@ -294,12 +294,12 @@ describe("Treasurer chooses who gets a giving statement", () => {
                         createdKeys.push(created.groupKey);
                     },
                 );
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get("#IsDeceased").check();
                 cy.get("button[name='PersonSubmit']").click();
                 cy.location("pathname").should("include", `/people/view/${personId}`);
                 // The address must still be saved, or leaving it off would prove nothing.
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get("#Address1").should("have.value", giver.address);
                 cy.get("#City").should("have.value", giver.city);
 
