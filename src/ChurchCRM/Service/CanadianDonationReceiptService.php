@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
@@ -49,10 +50,11 @@ class CanadianDonationReceiptService
     public static function draftPdf(array $input): string
     {
         $batch = GivingStatementService::canadianBatch($input);
+        $draft = Bootstrapper::inChurchLocale(static fn (): string => gettext('DRAFT'));
         $entries = [];
         foreach ($batch['families'] as $familyId => $family) {
             $snapshot = self::snapshot($batch, $familyId);
-            $entries[] = ['serial' => gettext('DRAFT'), 'issueDate' => $batch['issueDate'], 'snapshot' => $snapshot, 'grossCents' => self::scheduleCents($snapshot)];
+            $entries[] = ['serial' => $draft, 'issueDate' => $batch['issueDate'], 'snapshot' => $snapshot, 'grossCents' => self::scheduleCents($snapshot)];
         }
 
         return self::render($entries, true, null);
@@ -1091,6 +1093,11 @@ class CanadianDonationReceiptService
 
     /** Everything the receipt prints, frozen at preparation. */
     private static function snapshot(array $batch, int $familyId): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildSnapshot($batch, $familyId));
+    }
+
+    private static function buildSnapshot(array $batch, int $familyId): array
     {
         $family = $batch['families'][$familyId];
 
