@@ -11456,7 +11456,7 @@ msgstr ""
 msgid "Maximum number of People"
 msgstr ""
 
-msgid "Maximum number of events returned by the public external calendar feed when the request does not specify a max. 0 (shipped default) means no limit."
+msgid "Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit."
 msgstr ""
 
 msgid "Maximum number of tax year documents to show per family profile (0 = no limit)"
@@ -11938,10 +11938,10 @@ msgstr ""
 msgid "Months"
 msgstr ""
 
-msgid "Months of past events included in the public external calendar feed when the request does not specify a start and end window. 0 (shipped default) includes past events without a lower bound."
+msgid "Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound."
 msgstr ""
 
-msgid "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. 0 (shipped default) includes upcoming events without an upper bound."
+msgid "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound."
 msgstr ""
 
 msgid "Months without a 5th one are skipped."
