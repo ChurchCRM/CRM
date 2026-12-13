@@ -1,6 +1,6 @@
 {
   "A family needs at least one member.": [
-    "webpack/people/family-wizard.ts:234"
+    "webpack/people/family-wizard.ts:235"
   ],
   "Add a household and its members step by step": [
     "src/people/routes/family.php:202"
@@ -10,7 +10,7 @@
   ],
   "Add at least one family member": [
     "src/ChurchCRM/Service/FamilyCreateService.php:130",
-    "webpack/people/family-wizard.ts:277"
+    "webpack/people/family-wizard.ts:278"
   ],
   "Add members to groups now, or skip this step.": [
     "src/people/views/family-wizard.php:167"
@@ -58,7 +58,7 @@
     "webpack/demo-import.js:200"
   ],
   "The family could not be created.": [
-    "webpack/people/family-wizard.ts:541"
+    "webpack/people/family-wizard.ts:542"
   ],
   "Use the full editor": [
     "src/people/views/family-wizard.php:19"
