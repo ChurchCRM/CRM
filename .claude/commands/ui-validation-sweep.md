@@ -22,13 +22,13 @@ The gate is the CodeRabbit custom check "UI validation recorded" in `.coderabbit
 - Its diff changes at least one UI file: a path under `src/skin/` or `webpack/`, or a Twig template, or a PHP view that renders HTML.
 - Its body does not contain a `## UI validation` section.
 
-Run `gh pr list --repo ChurchCRM/CRM --state open --limit 100 --json number,title,headRefName,body,files` and apply the two rules to the output. Print the list (number, title, branch) before starting Phase 2.
+The list is the open PRs carrying the `ui-validation` label: run `gh pr list --repo ChurchCRM/CRM --state open --label ui-validation --limit 100 --json number,title,headRefName`. Only when the label search returns nothing, fall back to applying the two rules above to the output of `gh pr list --repo ChurchCRM/CRM --state open --limit 100 --json number,title,headRefName,body,files`. Print the list (number, title, branch) before starting Phase 2.
 
 ## Phase 2 — per PR, in this exact order
 
-1. Create a worktree for the branch: `git worktree add ../ui-sweep-<number> <branch>`. Never switch the main checkout off master. Work inside the worktree for steps 2 to 5.
-2. Build: run `npm run build` in the worktree. If it exits non-zero, record the outcome as `BUILD FAILED`, go to step 9, and do not touch the PR further.
-3. Reset the database: run `npm run docker:test:reset:db`. Then open http://localhost, sign in as `admin` / `changeme`, and confirm the dashboard loads. If the reset fails twice or the dashboard does not load, record the outcome as `STACK FAILED`, go to step 9.
+1. Create a worktree for the branch: `git worktree add ../ui-sweep-<number> <branch>`. Never switch the main checkout off master. The running stack serves the main checkout's files, so the browser would never see a worktree's code: every PR gets its own stack, started from its worktree, in steps 2 and 3.
+2. Stop the main stack: `docker compose -p docker stop`. Then run `npm run build` in the worktree. If it exits non-zero, record the outcome as `BUILD FAILED`, restart the main stack with `docker compose -p docker start`, go to step 9, and do not touch the PR further.
+3. Start this PR's stack from the worktree with `npm run docker:test:start`, then reset the database with `npm run docker:test:reset:db`. Open http://localhost, sign in as `admin` / `changeme`, and confirm the dashboard loads. If the reset fails twice or the dashboard does not load, record the outcome as `STACK FAILED`, go to step 9.
 4. List the changed pages: from the PR's changed files, take every UI file from the Phase 1 rule. Write the page list down. Each UI file maps to the page it renders; when a file is a shared partial or layout, check the main page that includes it.
 5. Browser test: create the folder `ui-checks/<number>/`. For every page, at every combination of theme (light, dark) and width (1280, 820, 375), open the page and save a screenshot named `<page>-<theme>-<width>.png` in that folder. That is 6 screenshots per page. For each screenshot record two facts: console errors (none, or the count) and horizontal scroll (no, or yes). Look at every screenshot. A page FAILS when any of these is true in any combination: a console error, horizontal scroll, overlapping or cut-off text, content running off the edge of the screen, a button or menu that cannot be reached, text that cannot be read against its background, a missing or broken-looking element.
 6. Verdict: PASS when every page passed every combination. FAIL when any page failed.
@@ -53,7 +53,7 @@ Run `gh pr list --repo ChurchCRM/CRM --state open --limit 100 --json number,titl
      - [page], [theme], [width]px: [console errors: N / horizontal scroll: yes / what is broken]
      ```
 8. Confirm the gate: wait up to 10 minutes, checking once a minute, for the PR's CodeRabbit pre-merge check result to update. Record whether the gate is now green or still red. Do not edit the block more than twice.
-9. Clean up: delete the `ui-checks/<number>/` folder (the screenshots live on the PR now) and remove the worktree with `git worktree remove ../ui-sweep-<number>`.
+9. Clean up: run `docker compose ls`, find the project whose working directory is this PR's worktree, and remove that stack with `docker compose -p <that project> down -v`. Restart the main stack with `docker compose -p docker start`. Delete the `ui-checks/<number>/` folder (the screenshots live on the PR now) and remove the worktree with `git worktree remove ../ui-sweep-<number>`.
 10. Print exactly one line: `PR <number>: <pages> pages — CLEARED / FAIL RECORDED / BUILD FAILED / STACK FAILED`. Then start the next PR at step 1. The database reset in step 3 happens for every PR, even if the previous PR passed.
 
 ## Rules
