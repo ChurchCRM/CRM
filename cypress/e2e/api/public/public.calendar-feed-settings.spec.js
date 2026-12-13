@@ -166,7 +166,7 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
         setConfig("iCalendarFeedMonthsBack", "0");
         setConfig("iCalendarFeedMonthsAhead", "0");
         setConfig("iCalendarFeedMaxEvents", "1");
-        const start = nextDay(events[0].dt);
+        const start = dateStr(monthOffset(-3, -1));
         const end = nextDay(monthOffset(16));
         cy.request({
             url: `/api/public/calendar/${accessToken}/events`,
@@ -183,6 +183,24 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
         }).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(0);
+        });
+
+        // A max-only request draws from the full calendar — no default window.
+        cy.request({
+            url: `/api/public/calendar/${accessToken}/events`,
+            qs: { max: 10 },
+        }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(4);
+        });
+
+        // A date-only request stays uncapped by the max-events setting.
+        cy.request({
+            url: `/api/public/calendar/${accessToken}/events`,
+            qs: { start, end },
+        }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(4);
         });
     });
 });
