@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const baseline = require('../../scripts/lint/ui-conventions-baseline.json');
+const { repoPath, isSkipped } = require('../../scripts/lint/validate-ui-conventions');
 
 const root = path.resolve(__dirname, '../..');
 
@@ -15,7 +17,12 @@ test('checks source violations while ignoring runtime logs, non-source files and
     fs.copyFileSync(path.join(root, 'scripts/lint/validate-ui-conventions.js'), script);
     fs.writeFileSync(path.join(dir, 'src/logs/runtime.php'), '<div class="ml-2">');
     fs.writeFileSync(path.join(dir, 'src/sample.log'), '<div class="ml-2">');
-    fs.symlinkSync(path.join(dir, 'missing.php'), path.join(dir, 'src/broken.php'));
+    try {
+        fs.symlinkSync(path.join(dir, 'missing.php'), path.join(dir, 'src/broken.php'));
+    } catch (error) {
+        // Windows refuses a symlink without Developer Mode or an elevated shell; the other cases still apply.
+        if (error.code !== 'EPERM') throw error;
+    }
     const run = () => spawnSync(process.execPath, [script], { encoding: 'utf8' });
     let result = run();
     assert.equal(result.status, 0, result.stderr);
@@ -23,4 +30,17 @@ test('checks source violations while ignoring runtime logs, non-source files and
     result = run();
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /src\/page.php:1 Bootstrap 4 class name/);
+});
+
+test('a Windows relative path finds its baseline entry', () => {
+    const rel = repoPath('src\\people\\views\\timeline-events.php');
+    assert.equal(rel, 'src/people/views/timeline-events.php');
+    assert.ok(baseline.inlineStyles[rel] > 0);
+});
+
+test('a Windows relative path is skipped like its forward-slash form', () => {
+    for (const rel of ['src\\skin\\v2\\app.js', 'src\\templates\\reports\\_base.html.twig', 'src\\ChurchCRM\\model\\ChurchCRM\\Base\\Person.php']) {
+        assert.equal(isSkipped(repoPath(rel)), true, rel);
+    }
+    assert.equal(isSkipped(repoPath('src\\PersonEditor.php')), false);
 });

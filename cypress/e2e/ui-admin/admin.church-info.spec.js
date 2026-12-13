@@ -177,6 +177,42 @@ describe("Admin - Church Information Page", () => {
         cy.get("#sChurchAddress").should("have.attr", "required");
     });
 
+    it("should refuse a save without a valid CSRF token", () => {
+        cy.visit("/admin/system/church-info");
+        cy.get('#church-info-form input[name="csrf_token"]').invoke("val").should("not.be.empty");
+
+        cy.get("#sChurchName")
+            .invoke("val")
+            .then((savedName) => {
+                const body = {
+                    sChurchName: "Cross Site Church",
+                    sChurchAddress: "123 Main St",
+                    sChurchCity: "Springfield",
+                    sChurchState: "IL",
+                    sChurchZip: "62701",
+                    sChurchCountry: "US",
+                    sChurchPhone: "(555) 123-4567",
+                    sChurchEmail: "test@example.com",
+                    iChurchLatitude: "39.78",
+                    iChurchLongitude: "-89.65",
+                };
+
+                [body, { ...body, csrf_token: "invalid" }].forEach((forged) => {
+                    cy.request({
+                        method: "POST",
+                        url: "/admin/system/church-info",
+                        form: true,
+                        body: forged,
+                        failOnStatusCode: false,
+                    })
+                        .its("status")
+                        .should("eq", 403);
+                });
+
+                cy.getSystemConfig("sChurchName").should("eq", savedName);
+            });
+    });
+
     // Map coordinates / GPS-pin regression — issue #8528
     // Auto-geocoding via Nominatim fails for many international addresses
     // and for users who only have GPS coordinates. The form must let admins

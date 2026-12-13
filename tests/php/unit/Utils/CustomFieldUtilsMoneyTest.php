@@ -29,9 +29,15 @@ Assert::same('12.50', storeMoney(',', '.', '12.50'));
 Assert::same('0.00', storeMoney('', '', '0.00'));
 Assert::same(null, storeMoney('.', ',', ''));
 
-foreach (['1.23,45', '1.234,5,0', '1,234.50', '12,501', '100.000.000,00', 'abc'] as $invalid) {
-    $GLOBALS['aLocaleInfo'] = ['mon_thousands_sep' => '.', 'mon_decimal_point' => ','];
+$GLOBALS['aLocaleInfo'] = ['mon_thousands_sep' => '.', 'mon_decimal_point' => ','];
+foreach (['1.23,45', '1.234,5,0', '1,234.50', '12,501', 'abc'] as $invalid) {
     $errors = [];
     Assert::false(CustomFieldUtils::validate(MONEY, $invalid, 'c1', $errors));
     Assert::same('Invalid Number', $errors['c1']);
+}
+
+foreach (['100.000.000,00', '-100.000.000,00'] as $outOfRange) {
+    $errors = [];
+    Assert::false(CustomFieldUtils::validate(MONEY, $outOfRange, 'c1', $errors));
+    Assert::same('Each amount must be between -99999999.99 and 99999999.99.', $errors['c1']);
 }

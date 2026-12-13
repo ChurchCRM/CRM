@@ -133,7 +133,10 @@ $selectedOption = static fn ($family): string => $family === null
                     <div class="list-group list-group-flush">
                         <?php foreach ($plan['members'] as $member) { ?>
                             <div class="list-group-item d-flex justify-content-between align-items-center gap-2" data-member-id="<?= (int) $member['id'] ?>">
-                                <a href="<?= InputUtils::escapeAttribute($member['url']) ?>"><?= InputUtils::escapeHTML($member['name']) ?></a>
+                                <span>
+                                    <a href="<?= InputUtils::escapeAttribute($member['url']) ?>"><?= InputUtils::escapeHTML($member['name']) ?></a>
+                                    <?php if ($member['deceased']) { ?><span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php } ?>
+                                </span>
                                 <span class="text-secondary"><?= InputUtils::escapeHTML($member['role']) ?></span>
                             </div>
                         <?php } ?>
@@ -148,7 +151,11 @@ $selectedOption = static fn ($family): string => $family === null
                             <ul class="mb-0">
                                 <?php foreach ($plan['samePeople'] as $pair) { ?>
                                     <li data-same-person="<?= (int) $pair['duplicate']['id'] ?>">
-                                        <?= InputUtils::escapeHTML($pair['winner']['name']) ?> (#<?= (int) $pair['winner']['id'] ?>) · <?= InputUtils::escapeHTML($pair['duplicate']['name']) ?> (#<?= (int) $pair['duplicate']['id'] ?>)
+                                        <?php foreach (['winner', 'duplicate'] as $side) { ?>
+                                            <?= $side === 'duplicate' ? '·' : '' ?>
+                                            <?= InputUtils::escapeHTML($pair[$side]['name']) ?> (#<?= (int) $pair[$side]['id'] ?>)
+                                            <?php if ($pair[$side]['deceased']) { ?><span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Deceased') ?></span><?php } ?>
+                                        <?php } ?>
                                     </li>
                                 <?php } ?>
                             </ul>

@@ -116,6 +116,7 @@ class DemoDataService
         ],
         'warnings' => [],
         'errors' => [],
+        'givingFailed' => false,
         'startTime' => null,
         'endTime' => null
     ];
@@ -1732,6 +1733,7 @@ class DemoDataService
 
     private function importFinancial(): void
     {
+        $this->importResult['givingFailed'] = true;
         $data = $this->loadJsonFile('finance.json');
         if (!$data) {
             $this->addWarning('Financial data import skipped: finance.json missing or invalid');
@@ -1760,6 +1762,7 @@ class DemoDataService
             $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
             return;
         }
+        $this->importResult['givingFailed'] = false;
         $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
         $year = (int) $today->format('Y');

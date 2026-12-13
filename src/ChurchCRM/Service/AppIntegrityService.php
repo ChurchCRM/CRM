@@ -126,7 +126,7 @@ class AppIntegrityService
                 foreach ($signatureData->files as $file) {
                     $currentFile = $documentRoot . '/' . $file->filename;
                     if (is_file($currentFile)) {
-                        $actualHash = sha1_file($currentFile);
+                        $actualHash = @sha1_file($currentFile);
                         if ($actualHash !== $file->sha1) {
                             $logger->info("File hash mismatch: {filename}. Expected: {expectedHash}; Got: {actualHash}", [
                                 'filename' => $file->filename,

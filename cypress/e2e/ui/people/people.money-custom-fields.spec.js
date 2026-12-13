@@ -34,8 +34,8 @@ describe("Money custom fields in a locale that groups thousands with dots", () =
     after(() => setLanguage(""));
 
     [
-        ["Person editor", "/PersonEditor.php?PersonID=2", "c12", "PersonSubmit", "/people/view/2", "1250.00"],
-        ["Family editor", "/FamilyEditor.php?FamilyID=1", "c6", "FamilySubmit", "/people/family/1", "600.00"],
+        ["Person editor", "/people/person/2/edit", "c12", "PersonSubmit", "/people/view/2", "1250.00"],
+        ["Family editor", "/people/family/1/edit", "c6", "FamilySubmit", "/people/family/1", "600.00"],
     ].forEach(([editor, path, field, button, destination, seededAmount]) => {
         context(editor, () => {
             afterEach(() => {

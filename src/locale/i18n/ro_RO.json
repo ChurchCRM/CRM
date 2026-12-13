@@ -6658,7 +6658,6 @@
   "Start setup": "Începe configurarea",
   "The demo data is gone. Sign in with the default administrator account to set up your church.": "Datele demonstrative au dispărut. Autentificați-vă cu contul de administrator implicit pentru a vă configura biserica.",
   "The person was saved, but one or more group assignments failed. Select the groups below and retry.": "Persoana a fost salvată, dar una sau mai multe atribuiri la grupuri au eșuat. Selectați grupurile de mai jos și reîncercați.",
-  "The person was saved, but one or more group assignments failed. The unsuccessful groups are selected below. Review them and save again to retry.": "Persoana a fost salvată, dar una sau mai multe atribuiri la grupuri au eșuat. Grupurile nereușite sunt selectate mai jos. Verificați-le și salvați din nou pentru a reîncerca.",
   "This erases the demo data and every setting, and returns ChurchCRM to a new install.": "Aceasta șterge datele demonstrative și fiecare setare și readuce ChurchCRM la o instalare nouă.",
   "You will sign in again with the default administrator account and enter your church information.": "Vă veți autentifica din nou cu contul de administrator implicit și veți introduce informațiile bisericii dvs.",
   "You're exploring ChurchCRM with demo data.": "Explorați ChurchCRM cu date demonstrative.",
@@ -6766,7 +6765,6 @@
   "How do I create a database?": "Cum creez o bază de date?",
   "How to fix database connection problems": "Cum remediați problemele de conexiune la baza de date",
   "Leave 3306 unless you were given a different number.": "Lăsați 3306, cu excepția cazului în care vi s-a dat un alt număr.",
-  "Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.": "Necesită MySQL 8.4 sau mai nou, sau MariaDB 10.11 sau mai nou.",
   "The %s covers the configuration checks.": "%s acoperă verificările de configurare.",
   "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.": "Numele de utilizator sau parola bazei de date este greșită. Verificați ambele la furnizorul dvs. de găzduire web; nu sunt datele de autentificare pentru găzduire.",
   "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front.": "Numele bazei de date goale pe care ați creat-o. Copiați-l exact așa cum este afișat; unele gazde adaugă numele contului dvs. la început.",
@@ -7456,7 +7454,6 @@
   "The Manage places role was added to your ChurchCRM account.": "Rolul Gestionați locurile a fost adăugat în contul dumneavoastră ChurchCRM.",
   "The Manage places role was removed from your ChurchCRM account.": "Rolul Gestionați locurile a fost eliminat din contul dumneavoastră ChurchCRM.",
   "Your Manage places role changed": "Rolul dumneavoastră Gestionați locurile s-a schimbat",
-  "A gift that names another statement is not in the downloads below. Ask the church office for a copy of that statement.": "O donație care numește un alt extras nu se află în descărcările de mai jos. Solicitați biroului bisericii o copie a acelui extras.",
   "A payment from this import is linked to a deposit. Move it out of the deposit before removing the batch.": "O plată din acest import este legată de un depozit. Mutați-o din depozit înainte de a elimina lotul.",
   "Credited to one person. Turn on Show Given by in the finance settings to change it.": "Atribuit unei singure persoane. Activați «Donat de» în setările financiare pentru a schimba acest lucru.",
   "Emailed statements and Canadian receipts are always per household.": "Extrasele trimise prin e-mail și chitanțele canadiene sunt întotdeauna pe gospodărie.",
@@ -7789,5 +7786,12 @@
   "No deleted deposits with payments were found.": "Nu s-au găsit depozite șterse cu plăți.",
   "Payments removed when their deposit was deleted": "Plăți eliminate când depozitul lor a fost șters",
   "Register exported: %1$s, %2$s.": "Registru exportat: %1$s, %2$s.",
-  "Register for %1$d exported: %2$s, %3$s.": "Registru pentru %1$d exportat: %2$s, %3$s."
+  "Register for %1$d exported: %2$s, %3$s.": "Registru pentru %1$d exportat: %2$s, %3$s.",
+  "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people.": "Un dar care numește un alt extras nu se află în descărcările de mai jos. Cereți biroului bisericii o chitanță pentru propriile dvs. donații, nu o copie a acelui extras, care listează daruri de la alte persoane.",
+  "ChurchCRM could not check which languages the server supports. Ask your web host to check the server error log.": "ChurchCRM nu a putut verifica ce limbi acceptă serverul. Cereți gazdei dvs. web să verifice jurnalul de erori al serverului.",
+  "Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.": "Necesită MySQL %1$s sau mai nou, sau MariaDB %2$s sau mai nou. Se recomandă MySQL %3$s+ sau MariaDB %4$s+.",
+  "Server Language Support": "Asistență lingvistică a serverului",
+  "The server does not support this language. Ask your web host to install it, or choose another language.": "Serverul nu acceptă această limbă. Cereți gazdei dvs. web să o instaleze sau alegeți altă limbă.",
+  "These server checks failed. Do you want to install ChurchCRM anyway?": "Aceste verificări ale serverului au eșuat. Doriți să instalați ChurchCRM oricum?",
+  "The demo congregation was imported, but the giving records were not. Retry the giving import from Set Up Your Data.": "Congregația demonstrativă a fost importată, dar înregistrările donațiilor nu. Reîncercați importul donațiilor din Configurați-vă datele."
 }
