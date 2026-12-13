@@ -167,13 +167,17 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             }
         }
 
-        // Parameter-free requests (no start/end window and no max) use the
+        // Parameter-free requests on the /events and /ics feed routes use the
         // configured feed defaults. A setting of 0 means unbounded, so an
         // install that never touches the settings keeps the pre-settings
-        // behavior: the full calendar, no window, no cap. Date-only and
-        // max-only requests keep the behavior they had before these settings
-        // existed.
-        $apply_feed_defaults = !isset($params['start']) && !isset($params['end']) && !isset($params['max']);
+        // behavior: the full calendar, no window, no cap. The /fullcalendar
+        // route and the external HTML page share this middleware but never
+        // get the feed defaults — the embedded calendar must keep showing the
+        // full, unfiltered calendar even when an administrator sets bounds.
+        // Date-only and max-only requests keep the behavior they had before
+        // these settings existed.
+        $is_feed_route = preg_match('#/api/public/calendar/[^/]+/(events|ics)$#', $request->getUri()->getPath()) === 1;
+        $apply_feed_defaults = $is_feed_route && !isset($params['start']) && !isset($params['end']) && !isset($params['max']);
         if ($apply_feed_defaults) {
             $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
             $months_ahead = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsAhead'));

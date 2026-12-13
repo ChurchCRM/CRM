@@ -2,8 +2,9 @@
 // Issue #13276: the public calendar feed defaults (window and max events) are
 // admin settings. A setting of 0 means no bound, and 0 is the shipped default,
 // so an install that never touches the settings keeps the pre-settings
-// behavior: the full calendar, no window, no cap. Parameter-free requests use
-// the settings; explicit start/end/max are untouched.
+// behavior: the full calendar, no window, no cap. Parameter-free requests on
+// the /events and /ics feed routes use the settings; explicit start/end/max
+// and the /fullcalendar route (which shares the middleware) are untouched.
 
 describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     const eventTypeId = 1; // Church Service — seeded in every demo install
@@ -222,6 +223,18 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
             url: `/api/public/calendar/${accessToken}/events`,
             qs: { start, end },
         }).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(4);
+        });
+    });
+
+    it("leaves the parameter-free fullcalendar route untouched by the settings", () => {
+        setConfig("iCalendarFeedMonthsBack", "1");
+        setConfig("iCalendarFeedMonthsAhead", "12");
+        setConfig("iCalendarFeedMaxEvents", "1");
+        // /fullcalendar shares the middleware but not the feed defaults: the
+        // embedded calendar keeps the full, unfiltered event set.
+        cy.request(`/api/public/calendar/${accessToken}/fullcalendar`).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(4);
         });
