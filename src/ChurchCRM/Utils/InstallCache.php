@@ -17,9 +17,9 @@ class InstallCache
      * @param string       $source         what the value was fetched from; a different source is a miss
      * @param list<string> $allowedClasses classes the value may contain
      *
-     * @return array<mixed>|null null when missing or expired
+     * @return array<mixed>|null null when missing or expired unless expired entries are allowed
      */
-    public static function get(string $name, string $source = '', array $allowedClasses = []): ?array
+    public static function get(string $name, string $source = '', array $allowedClasses = [], bool $allowExpired = false): ?array
     {
         $file = self::path($name);
         $contents = is_file($file) ? @file_get_contents($file) : false;
@@ -31,7 +31,7 @@ class InstallCache
         if (
             !is_array($entry)
             || ($entry['source'] ?? null) !== hash('sha256', $source)
-            || ($entry['expires'] ?? 0) <= time()
+            || (!$allowExpired && ($entry['expires'] ?? 0) <= time())
             || !is_array($entry['value'] ?? null)
         ) {
             return null;

@@ -1,6 +1,7 @@
 {
   "State": "Parish",
-  "Check": "Cheque",
+  "Check": "Check",
+  "Check Payment": "Cheque",
   "Generate Catalog": "Generate Catalogue",
   "Must specify non-zero check number": "Must specify non-zero cheque number",
   "Check number not valid for 'CASH' payment": "Cheque number not valid for 'CASH' payment",
