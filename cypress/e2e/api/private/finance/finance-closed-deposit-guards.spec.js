@@ -146,4 +146,32 @@ describe("Payments on a closed deposit cannot be added or deleted", () => {
                 .should("have.length", 1);
         });
     });
+
+    it("refuses to move a payment into a closed deposit, and both deposits keep their totals", () => {
+        const date = "2024-07-09";
+        const depositTotal = (depositId) =>
+            cy
+                .makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/payments`, null, 200)
+                .then(({ body }) => body.reduce((sum, row) => sum + Number(row.sumAmount), 0));
+        openDeposit().then((sourceId) => {
+            openDeposit().then((destinationId) => {
+                record(paymentBody(date, 60, sourceId)).then((paymentKey) => {
+                    closeDeposit(destinationId);
+
+                    cy.makePrivateAdminAPICall("PUT", writeUrl(paymentKey), paymentBody(date, 60, destinationId), 409).then((resp) => {
+                        expect(resp.body.message).to.equal("Cannot add a payment to a closed deposit");
+                    });
+                    cy.makePrivateAdminAPICall("GET", groupUrl(paymentKey), null, 200).its("body.depositId").should("equal", sourceId);
+                    depositTotal(sourceId).should("be.closeTo", 60, 0.01);
+                    depositTotal(destinationId).should("equal", 0);
+
+                    setDepositClosed(destinationId, false);
+                    cy.makePrivateAdminAPICall("PUT", writeUrl(paymentKey), paymentBody(date, 60, destinationId), 200);
+                    cy.makePrivateAdminAPICall("GET", groupUrl(paymentKey), null, 200).its("body.depositId").should("equal", destinationId);
+                    depositTotal(sourceId).should("equal", 0);
+                    depositTotal(destinationId).should("be.closeTo", 60, 0.01);
+                });
+            });
+        });
+    });
 });
