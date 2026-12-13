@@ -182,7 +182,7 @@ final class FinanceHistoryPresenter
     private static function methodLabel(string $method): string
     {
         return match ($method) {
-            'CHECK'      => gettext('Check'),
+            'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),

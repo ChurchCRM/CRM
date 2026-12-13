@@ -286,7 +286,9 @@ class AuthenticationManager
             $redirectLocation ??= DashboardLandingService::signInPathFor(self::getCurrentUser());
 
             // One-time login tasks: refresh the shared release cache and fetch remote notifications
-            ChurchCRMReleaseManager::checkSystemUpdateAvailable();
+            if (ChurchCRMReleaseManager::checkSystemUpdateAvailable()['available']) {
+                ChurchCRMReleaseManager::refreshReleaseSummary();
+            }
             NotificationService::fetchRemoteNotifications();
 
             $logger->debug(

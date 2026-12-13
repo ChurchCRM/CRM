@@ -1,0 +1,12 @@
+{
+  "Bring your backup file and ChurchCRM will upgrade it to the current version.": "",
+  "Coming from ChurchInfo?": "",
+  "Giving records": "",
+  "Install ChurchCRM below, sign in, then choose Move from ChurchInfo before adding any data.": "",
+  "Missed releases include security fixes.": "",
+  "Move from ChurchInfo": "",
+  "Releases behind: %d": "",
+  "Restoring your backup replaces everything in this ChurchCRM installation.": "",
+  "You can only move from ChurchInfo during setup, before adding church data.": "",
+  "Your ChurchInfo data is ready": ""
+}

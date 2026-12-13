@@ -8,6 +8,17 @@ include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <div class="container-fluid">
+    <?php if ($canMoveFromChurchInfo): ?>
+        <div class="card mb-3" id="setupChoiceChurchInfo">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <div class="flex-fill">
+                    <h3 class="card-title mb-1"><?= gettext('Coming from ChurchInfo?') ?></h3>
+                    <p class="text-secondary mb-0"><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
+                </div>
+                <a href="<?= SystemURLs::getRootPath() ?>/admin/system/restore?context=churchinfo" class="btn btn-primary" id="moveFromChurchInfo"><?= gettext('Move from ChurchInfo') ?></a>
+            </div>
+        </div>
+    <?php endif; ?>
     <div class="row row-cards">
         <div class="col-md-4">
             <div class="card h-100 <?= $demoLoaded ? 'border-warning' : 'border-success' ?>" id="setupChoiceDemo">

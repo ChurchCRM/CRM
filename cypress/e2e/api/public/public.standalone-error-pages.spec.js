@@ -4,7 +4,7 @@ import { basePath } from "../../../support/urls";
 describe("API Public - Standalone error pages", () => {
     const pages = [
         { url: "/errors/php-error.php", status: 503, title: "PHP Version Not Supported" },
-        { url: "/errors/config-error.php?error=Config.php%20is%20not%20readable", status: 503, title: "Configuration Error" },
+        { url: "/errors/config-error.php", status: 503, title: "Configuration Error" },
         { url: "/errors/not-found.php?path=old-page.php", status: 404, title: "Page Not Found" },
     ];
 
@@ -19,6 +19,15 @@ describe("API Public - Standalone error pages", () => {
                 expect(response.body).to.include(`href="${basePath()}/"`);
                 expect(response.body).to.not.include("cdn.jsdelivr.net");
             });
+        });
+    });
+
+    it("config error page ignores a message supplied in the URL", () => {
+        const crafted = "Call 555-0100 to restore your account";
+        cy.request({ url: `/errors/config-error.php?error=${encodeURIComponent(crafted)}`, failOnStatusCode: false }).then((response) => {
+            expect(response.status).to.equal(503);
+            expect(response.body).to.not.include(crafted);
+            expect(response.body).to.include("ChurchCRM could not read its configuration file.");
         });
     });
 
