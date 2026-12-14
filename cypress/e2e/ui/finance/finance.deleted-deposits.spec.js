@@ -43,7 +43,7 @@ describe("Deleted deposits: payments removed with a deposit", () => {
             cy.get(".card-header").should("contain", `#${this.depositId}`).and("contain", "Deleted").and("contain", " by ");
             cy.get(".card-header").should("contain", "95.50");
             cy.get("tbody tr").should("have.length", 2);
-            cy.get("tbody").should("contain", "30.00").and("contain", "45.50").and("contain", "20.00").and("contain", "Check #4512").and("contain", "Check #4513");
+            cy.get("tbody").should("contain", "30.00").and("contain", "45.50").and("contain", "20.00").and("contain", "Check Payment #4512").and("contain", "Check Payment #4513");
         });
     });
 
