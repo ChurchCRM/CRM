@@ -417,7 +417,6 @@
   "Invalid Year": "ปีไม่ถูกต้อง",
   "Invalid Number": "หมายเลขไม่ถูกต้อง",
   "Number too large. Must be between -2147483648 and 2147483647": "หมายเลขใหญ่เกินไป ต้องอยู่ระหว่าง -2147483648 และ 2147483647",
-  "Money amount too large. Maximum is $999999999.99": "จำนวนเงินมากเกินไป สูงสุดคือ $999999999.99",
   "Dashboard": "แดชบอร์ด",
   "Change Password": "เปลี่ยนรหัสผ่าน",
   "Home": "หน้าแรก",
