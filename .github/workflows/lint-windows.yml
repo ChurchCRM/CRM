@@ -1,0 +1,48 @@
+name: 'Lint: node checks on Windows'
+
+# No maintainer machine and no other CI job runs Windows, so a lint check that
+# breaks only there (a path separator, a spawned process, a CRLF checkout) goes
+# unseen until a Windows contributor runs the gate. This job runs the checks
+# that need only Node on a Windows runner, the tooling script tests included
+# (a test that needs a POSIX shell skips itself there). The Composer and PHP
+# checks stay on the Linux gate (--node-only leaves them out by name).
+#
+# It starts for the lint runner, the tooling tests, and what those tests read
+# or run: the scripts, the Docker entrypoints, the git hooks, the locale
+# scripts, and the workflows and actions they check.
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'tests/tooling/**'
+      - 'tests/docker/**'
+      - 'docker/**'
+      - '.githooks/**'
+      - 'locale/scripts/**'
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - 'package.json'
+
+concurrency:
+  group: lint-windows-pr-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  node-checks:
+    timeout-minutes: 15
+    runs-on: windows-latest
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+      - name: Checkout the PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js and install dependencies
+        uses: ./.github/actions/checkout-node-npm
+
+      - name: Run the lint checks that need only Node
+        run: node scripts/lint/lint.js --node-only

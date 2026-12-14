@@ -86,7 +86,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                                     <?php endif; ?>
                                                     <?php $isFirstRow = false; ?>
                                                 <?php endif; ?>
-                                                <td><?= InputUtils::escapeHTML($pledge['fund_name']) ?></td>
+                                                <td>
+                                                    <?= InputUtils::escapeHTML($pledge['fund_name']) ?>
+                                                    <?php $personLines = $pledge['people']; $pledgedKey = 'pledge_amount'; $givenKey = 'payment_amount'; require __DIR__ . '/_person-lines.php'; ?>
+                                                </td>
                                                 <td class="text-end">
                                                     <?= CurrencyFormatter::formatHtml($pledge['pledge_amount']) ?>
                                                 </td>

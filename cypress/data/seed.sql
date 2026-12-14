@@ -160,6 +160,7 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('bUseScannedChecks',''),
 ('iChurchLatitude','39.1111974'),
 ('iChurchLongitude','-94.5838009'),
+('iDoNotEmailPropertyId','31'),
 ('iMaxFailedLoginsPerIP','1000'),
 ('iMemberSignInRequestsPerIP','1000'),
 ('IncludeDataInNewPersonNotifications',''),
@@ -1703,7 +1704,8 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 (912,'Mr','Deactivate','','Target','','','','','','','USA','','','','deactivate.target@example.com',NULL,1,1,1980,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (913,'Ms','Ada','','Adminnofinance','','','','','','','USA','','','','ada.admin.nofinance@example.com',NULL,1,1,1985,NULL,NULL,2,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
 (914,'Mr','Owen','','Allbutfinance','','','','','','','USA','','','','owen.allbutfinance@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
-(915,'Mr','Evan','','Cleanup','','','','','','','USA','','','','email.cleanup@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL);
+(915,'Mr','Evan','','Cleanup','','','','','','','USA','','','','email.cleanup@example.com',NULL,1,1,1986,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL),
+(916,'Ms','Paige','','Placesmanager','','','','','','','USA','','','','paige.placesmanager@example.com',NULL,1,1,1988,NULL,NULL,1,1,0,0,NULL,NULL,'2024-01-01 00:00:00',1,0,NULL,0,NULL,NULL,NULL,NULL,0,NULL);
 
 
 INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg_amount`, `plg_schedule`, `plg_method`, `plg_comment`, `plg_DateLastEdited`, `plg_EditedBy`, `plg_PledgeOrPayment`, `plg_fundID`, `plg_depID`, `plg_CheckNo`, `plg_Problem`, `plg_scanString`, `plg_aut_ID`, `plg_aut_Cleared`, `plg_aut_ResultID`, `plg_NonDeductible`, `plg_GroupKey`) VALUES (1,13,22,'2018-03-04',30.00,'Once','CASH','','2018-03-04',1,'Payment',1,1,NULL,NULL,'',0,0,0,0.00,'cash|0|13|1|2018-03-04'),
@@ -1771,7 +1773,8 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 (27,'f',2,'Test','Who','What do you want'),
 (28,'p',1,'Test','Who','What do you want'),
 (29,'f',2,'Test','Who','What do you want'),
-(30,'p',1,'Test','Who','What do you want');
+(30,'p',1,'Test','Who','What do you want'),
+(31,'p',1,'Do Not Email','does not receive email.','');
 
 INSERT INTO `propertytype_prt` (`prt_ID`, `prt_Class`, `prt_Name`, `prt_Description`) VALUES (1,'p','General','General Person Properties'),
 (2,'f','General','General Family Properties'),
@@ -1815,6 +1818,25 @@ INSERT INTO `tokens` (`token`, `type`, `reference_id`, `valid_until_date`, `rema
 ('63ae25e2b31a7','password',3,'2022-12-30 18:42:26',1);
 
 INSERT INTO `user_settings` (`user_id`, `setting_name`, `setting_value`) VALUES (1,'finance.FY','23'),
+(7,'ui.first.walk','skipped'),
+(8,'ui.first.walk','skipped'),
+(27,'ui.first.walk','skipped'),
+(95,'ui.first.walk','skipped'),
+(96,'ui.first.walk','skipped'),
+(900,'ui.first.walk','skipped'),
+(901,'ui.first.walk','skipped'),
+(902,'ui.first.walk','skipped'),
+(903,'ui.first.walk','skipped'),
+(904,'ui.first.walk','skipped'),
+(905,'ui.first.walk','skipped'),
+(906,'ui.first.walk','skipped'),
+(907,'ui.first.walk','skipped'),
+(910,'ui.first.walk','skipped'),
+(911,'ui.first.walk','skipped'),
+(912,'ui.first.walk','skipped'),
+(913,'ui.first.walk','skipped'),
+(914,'ui.first.walk','skipped'),
+(916,'ui.first.walk','skipped'),
 (1,'finance.show.payments','true'),
 (1,'finance.show.pledges','true'),
 (1,'finance.show.since','2016-01-01'),
@@ -1855,7 +1877,11 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
 (912,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'deactivate.target',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (913,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,1,10,'skin-blue',0,0,'2016-01-01',26,0,'ada.admin.nofinance@example.com','adminNoFinanceApiKeyForTesting12345678901',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
 (914,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,1,1,1,1,0,0,1,1,1,0,10,'skin-blue',0,0,'2016-01-01',26,0,'owen.allbutfinance@example.com','allButFinanceApiKeyForTesting123456789012',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
-(915,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'email.cleanup@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(915,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'email.cleanup@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),
+(916,'$2y$12$e3o8rmvWUYdgzUNB/AAMK.pRvT9rwsIZx4wYB0brOmVPB1UL.HA5S',0,'2024-01-01 00:00:00',0,0,0,0,0,0,0,0,0,0,0,0,10,'skin-blue',0,0,'2016-01-01',26,0,'paige.placesmanager@example.com',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+
+INSERT INTO `user_role_uro` (`uro_usr_ID`, `uro_rol_ID`, `uro_AssignedBy_usr_ID`, `uro_AssignedAt`)
+SELECT 916, `rol_ID`, 1, '2024-01-01 00:00:00' FROM `role_rol` WHERE `rol_Key` = 'places-manager';
 
 INSERT INTO `userconfig_ucfg` (`ucfg_per_id`, `ucfg_id`, `ucfg_name`, `ucfg_value`, `ucfg_type`, `ucfg_tooltip`, `ucfg_permission`, `ucfg_cat`) VALUES (0,0,'bEmailMailto','1','boolean','User permission to send email via mailto: links','TRUE',''),
 (0,10,'bAddEvent','0','boolean','Allow user to add new event','FALSE','SECURITY'),

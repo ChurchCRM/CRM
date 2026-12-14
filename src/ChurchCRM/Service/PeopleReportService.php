@@ -179,7 +179,7 @@ class PeopleReportService
     {
         $options = [];
         foreach (PropertyQuery::create()->filterByProClass('p')->orderByProName()->find() as $property) {
-            $options[(int) $property->getProId()] = $property->getProName();
+            $options[(int) $property->getProId()] = gettext($property->getProName());
         }
 
         return $options;
@@ -367,7 +367,7 @@ class PeopleReportService
             'rows' => $rows,
             'totalEvents' => $total,
             'attendedOnce' => $attendedOnce,
-            'average' => $rows === [] ? 0 : (int) round($attendances * 100 / (count($rows) * $total)),
+            'average' => $rows === [] ? 0 : self::averageAttendancePercentage($attendances, count($rows), $total),
             'belowThreshold' => $belowThreshold,
             'weeks' => $summary['weeks'],
         ];
@@ -380,6 +380,19 @@ class PeopleReportService
     public static function attendancePercentage(int $attended, int $total): int
     {
         return intdiv($attended * 100, $total);
+    }
+
+    /**
+     * Average attendance across everyone in the report, rounded down like each row so the
+     * tile never shows 100% while someone is still missing an event.
+     */
+    public static function averageAttendancePercentage(int $attendances, int $people, int $totalEvents): int
+    {
+        if ($people === 0 || $totalEvents === 0) {
+            return 0;
+        }
+
+        return self::attendancePercentage($attendances, $people * $totalEvents);
     }
 
     /**
@@ -530,7 +543,8 @@ class PeopleReportService
             ->toArray();
         $attended = array_values(array_unique(array_map('intval', $attended)));
 
-        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
+        // A follow-up list: deceased people are left out, as mailing labels already do.
+        $query = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($attended !== []) {
             $query->filterById($attended, Criteria::NOT_IN);
         }

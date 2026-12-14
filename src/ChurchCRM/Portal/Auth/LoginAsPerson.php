@@ -81,6 +81,14 @@ final class LoginAsPerson
         return self::current() !== null;
     }
 
+    /** The administrator's staff account while Login as Person runs, or null. */
+    public static function administrator(): ?User
+    {
+        $userId = self::current()['actorUserId'] ?? null;
+
+        return $userId === null ? null : UserQuery::create()->findPk((int) $userId);
+    }
+
     public static function historyId(): ?int
     {
         return self::current()['historyId'] ?? null;

@@ -87,6 +87,25 @@
         </dl>
     </section>
 
+    {% if portal.canRestartFirstWalk %}
+    <section class="portal-card" id="portal-profile-tour"
+             data-save-url="{{ url('/api/portal/walk') }}"
+             data-error-message="{{ gettext('Your progress was not saved. Try again.') }}">
+        {{ csrf_field() }}
+        <h2 class="portal-card-title">
+            <i class="fa-solid fa-signs-post" aria-hidden="true"></i>
+            <span>{{ gettext('Welcome tour') }}</span>
+        </h2>
+        <p class="portal-card-text">{{ gettext('A short walk through the menu.') }}</p>
+        <p class="portal-action-row">
+            <button type="button" class="portal-button portal-button-quiet js-first-walk-restart" data-next="{{ url('/portal/') }}">
+                {{ gettext('Show the tour again') }}
+            </button>
+        </p>
+    </section>
+    {% if not portal.firstWalk %}<script src="{{ asset('/skin/v2/first-walk.min.js') }}"></script>{% endif %}
+    {% endif %}
+
     {% if member.signedInWithPassword %}
     <section class="portal-card" id="portal-profile-security">
         <h2 class="portal-card-title">

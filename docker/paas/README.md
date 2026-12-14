@@ -19,6 +19,8 @@ opt-in, mount a writable disk at `/var/lib/churchcrm`:
 | `Include/Config.php` | `/var/lib/churchcrm/Config.php` |
 | `Images/Person` | `/var/lib/churchcrm/Person` |
 | `Images/Family` | `/var/lib/churchcrm/Family` |
+| `Images/church-logo.png` | `/var/lib/churchcrm/church-logo.png` |
+| `plugins/community` | `/var/lib/churchcrm/plugins` |
 
 The disk lives outside the web root. Photo access rules refresh from each image;
 the application code remains in the image. Docker named volumes inherit UID 33
@@ -28,9 +30,9 @@ initializes ownership and Apache runs its workers as `www-data`.
 
 Use this mode for a fresh installation. To migrate an existing installation:
 
-1. Back up the database, configuration and photos. Restore the database backup
+1. Back up the database, configuration, photos, church logo and community plugins. Restore the database backup
    into the destination MariaDB service, which has its own `/var/lib/mysql` disk.
-2. Restore `Config.php`, `Person/` and `Family/` to `/var/lib/churchcrm` on the
+2. Restore `Config.php`, `Person/`, `Family/`, `church-logo.png` and `plugins/` to `/var/lib/churchcrm` on the
    application disk with UID 33 ownership, including the restored contents.
 3. Edit the restored `Config.php` to use the destination database host and
    application database password from the setup table below. Update its public

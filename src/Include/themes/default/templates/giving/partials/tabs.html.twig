@@ -1,0 +1,7 @@
+{#
+  My Giving tabs: the gifts and statements, then the pledges. `active`: 'history' or 'pledges'.
+#}
+<nav class="portal-tabs" aria-label="{{ gettext('My Giving') }}">
+    <a class="portal-tab{% if active == 'history' %} is-active{% endif %}" href="{{ url('/portal/giving') }}"{% if active == 'history' %} aria-current="page"{% endif %} data-cy="history-tab">{{ gettext('Giving') }}</a>
+    <a class="portal-tab{% if active == 'pledges' %} is-active{% endif %}" href="{{ url('/portal/giving/pledges') }}"{% if active == 'pledges' %} aria-current="page"{% endif %} data-cy="pledges-tab">{{ gettext('Pledges') }}</a>
+</nav>

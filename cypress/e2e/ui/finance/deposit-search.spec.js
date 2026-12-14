@@ -111,15 +111,14 @@ describe("Deposit Search: page load and search form", () => {
     cy.get("#selectedCount").should("contain.text", "2 rows selected");
     cy.get("#depositsTable tbody .row-select:checked").then(($selected) => {
       const ids = [...$selected].map((row) => row.dataset.depositId).sort();
-      const download = { location: "" };
-      cy.window().then((win) => cy.stub(win, "open").returns(download));
-      cy.intercept("HEAD", "**/api/deposits/csv?*").as("export");
+      cy.intercept("GET", "**/api/deposits/csv?*").as("export");
       cy.get("#btnExportCSV").click();
       cy.wait("@export").then(({ request, response }) => {
         expect(response.statusCode).to.eq(200);
         expect(new URL(request.url).searchParams.get("ids").split(",").sort()).to.deep.equal(ids);
+        const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
+        cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", "Deposit");
       });
-      cy.wrap(download).its("location").should("include", "/api/deposits/csv?ids=");
     });
   });
 

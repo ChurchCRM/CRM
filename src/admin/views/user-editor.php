@@ -10,6 +10,26 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
 
 ?>
 
+<?php if (isset($placesRoleAssigned)): ?>
+<form class="card mb-3" method="post" action="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/users/' . $editorPersonId . '/places-role') ?>">
+    <?= CSRFUtils::getTokenInputField('places_role') ?>
+    <div class="card-header">
+        <h3 class="card-title"><?= gettext('Roles') ?></h3>
+    </div>
+    <div class="card-body">
+        <label class="form-label" for="placesRole"><?= gettext('Manage places') ?></label>
+        <p id="placesRoleDescription" class="text-body-secondary"><?= gettext('Create, edit, and remove places used by the church.') ?></p>
+        <select class="form-select" name="placesRole" id="placesRole" aria-describedby="placesRoleDescription">
+            <option value="unassigned"<?= !$placesRoleAssigned ? ' selected' : '' ?>><?= gettext('Unassigned') ?></option>
+            <option value="assigned"<?= $placesRoleAssigned ? ' selected' : '' ?>><?= gettext('Assigned') ?></option>
+        </select>
+    </div>
+    <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary" id="savePlacesRole"><?= gettext('Save role') ?></button>
+    </div>
+</form>
+<?php endif; ?>
+
 <form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>">
 <?= CSRFUtils::getTokenInputField('user_editor') ?>
 

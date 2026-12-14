@@ -1,0 +1,49 @@
+{#
+  The welcome tour: one step for each navigation entry, shown after a member's
+  first sign-in until they finish or skip it. `portal.firstWalk` is null
+  otherwise. The `data-first-walk-*` hooks are what `first-walk.min.js` reads.
+#}
+{% set walk = portal.firstWalk %}
+{% set total = walk.total %}
+<div class="card mb-3 d-print-none" id="firstWalk" data-step="{{ walk.current }}"
+     data-save-url="{{ url('/api/portal/walk') }}"
+     data-error-message="{{ gettext('Your progress was not saved. Try again.') }}">
+    {{ csrf_field() }}
+    <div class="progress progress-sm card-progress">
+        <div class="progress-bar" data-first-walk-bar style="width: {{ ((walk.current + 1) / total * 100)|round }}%"></div>
+    </div>
+    <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-signs-post me-2" aria-hidden="true"></i>{{ gettext('Welcome to your church account') }}</h2>
+    </div>
+    <div class="card-body" aria-live="polite">
+        {% for step in walk.steps %}
+        <div data-first-walk-step="{{ loop.index0 }}"{% if loop.index0 != walk.current %} class="d-none"{% endif %}>
+            <div class="text-secondary small mb-1">{{ gettext('Step %1$d of %2$d')|format(loop.index, total) }}</div>
+            <h3 class="mb-1"><i class="{{ step.icon }} me-2" aria-hidden="true"></i>{{ step.name }}</h3>
+            <p class="text-secondary mb-3">{{ step.description }}</p>
+            {% if step.path %}
+            <a class="btn btn-outline-primary" data-first-walk-show href="{{ url(step.path) }}">
+                <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>{{ gettext('Show me') }}
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% if walk.exits %}
+        <div data-first-walk-step="{{ total - 1 }}"{% if walk.current != total - 1 %} class="d-none"{% endif %}>
+            <div class="text-secondary small mb-1">{{ gettext('Step %1$d of %2$d')|format(total, total) }}</div>
+            <h3 class="mb-1">{{ gettext('Ready for your church') }}</h3>
+            <div class="btn-list">
+                {% for link in walk.exits %}
+                <a class="btn btn-outline-primary" target="_blank" rel="noopener" href="{{ link.url }}">{{ link.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card-footer d-flex justify-content-between gap-2">
+        <button type="button" class="btn btn-ghost-secondary" data-first-walk-end="skipped">{{ gettext('Skip') }}</button>
+        <button type="button" class="btn btn-primary{% if walk.current == total - 1 %} d-none{% endif %}" data-first-walk-next>{{ gettext('Next') }}</button>
+        <button type="button" class="btn btn-primary{% if walk.current != total - 1 %} d-none{% endif %}" data-first-walk-end="finished">{{ gettext('Finish') }}</button>
+    </div>
+</div>
+<script src="{{ asset('/skin/v2/first-walk.min.js') }}"></script>

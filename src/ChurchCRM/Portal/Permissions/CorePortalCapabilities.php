@@ -2,11 +2,13 @@
 
 namespace ChurchCRM\Portal\Permissions;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Authorization\Scope;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Portal\Permissions\Rules\DirectoryViewerRule;
 use ChurchCRM\Portal\Permissions\Rules\EveryoneRule;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
+use ChurchCRM\Portal\Permissions\Rules\HeadOfHouseholdRule;
 use ChurchCRM\Portal\Permissions\Rules\TeamLeaderRule;
 
 /**
@@ -26,11 +28,14 @@ final class CorePortalCapabilities
     public const VOLUNTEER_USE = 'portal.volunteer.use';
     public const TEAM_MANAGE = 'volunteer.team.manage';
     public const TEAM_SUBSTITUTES = 'volunteer.team.substitutes';
+    public const GIVING_PLEDGES = 'portal.giving.pledges';
+    public const GIVING_HOUSEHOLD = 'portal.giving.household';
 
     public static function register(): void
     {
         $core = PortalCapability::OWNER_CORE;
         $calendarShared = static fn (): bool => PortalCalendarService::hasVisibleCalendars();
+        $finance = static fn (): bool => SystemConfig::getBooleanValue('bEnabledFinance');
 
         foreach ([
             new PortalCapability(self::PROFILE_EDIT, gettext('Edit my details'), gettext('Change their own name, contact details and photo.'), $core),
@@ -44,6 +49,8 @@ final class CorePortalCapabilities
             new PortalCapability(self::VOLUNTEER_USE, gettext('Volunteer'), gettext('See their volunteer schedule, sign up for open places and ask for a substitute.'), $core, Scope::NONE, 'bPortalShowVolunteer'),
             new PortalCapability(self::TEAM_MANAGE, gettext('Manage a team'), gettext('Run a volunteer team: positions, volunteers, schedules, staffing and headcounts.'), $core, Scope::TEAM, 'bPortalShowVolunteer'),
             new PortalCapability(self::TEAM_SUBSTITUTES, gettext('Decide substitute requests'), gettext('Approve or decline substitute requests for a volunteer team.'), $core, Scope::TEAM, 'bPortalShowVolunteer'),
+            new PortalCapability(self::GIVING_PLEDGES, gettext('Record my pledges'), gettext('See their pledges and the gifts toward them, and record, change or end a pledge.'), $core, Scope::NONE, 'bPortalShowGiving', $finance),
+            new PortalCapability(self::GIVING_HOUSEHOLD, gettext('Pledge for the household'), gettext('See the pledges and gifts recorded to the whole family, and pledge for it.'), $core, Scope::FAMILY, 'bPortalShowGiving', $finance),
         ] as $capability) {
             PortalCapabilityRegistry::register($capability);
         }
@@ -52,5 +59,6 @@ final class CorePortalCapabilities
         PortalCapabilityRegistry::registerRule(new FamilyAdultRule());
         PortalCapabilityRegistry::registerRule(new TeamLeaderRule());
         PortalCapabilityRegistry::registerRule(new DirectoryViewerRule());
+        PortalCapabilityRegistry::registerRule(new HeadOfHouseholdRule());
     }
 }

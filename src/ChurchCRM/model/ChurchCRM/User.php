@@ -126,6 +126,11 @@ class User extends BaseUser
         return $this->can('events.create');
     }
 
+    public function isManagePlacesEnabled(): bool
+    {
+        return $this->can('places.manage');
+    }
+
     public function isEmailEnabled(): bool
     {
         return $this->can('email.mailto');

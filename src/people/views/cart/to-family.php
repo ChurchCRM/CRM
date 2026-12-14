@@ -330,7 +330,7 @@ $rootPath       = SystemURLs::getRootPath();
 <?php endif; ?>
 </div><!-- /container-xl -->
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/DropdownManager.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/dropdown-manager.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/CartToFamily.js') ?>"></script>
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
 (function () {

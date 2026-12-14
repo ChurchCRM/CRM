@@ -1,7 +1,7 @@
 /**
  * Church Information Page - Country/State dropdown, map, preview, and copy-defaults handler.
  *
- * Follows the same API-driven pattern as DropdownManager.js:
+ * Follows the same API-driven pattern as dropdown-manager.js:
  * - Countries: GET /api/public/data/countries
  * - States:    GET /api/public/data/countries/{code}/states
  */

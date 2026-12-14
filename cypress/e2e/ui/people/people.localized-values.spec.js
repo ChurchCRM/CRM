@@ -13,6 +13,23 @@ describe("People pages in a non-English language", () => {
         cy.get("tbody bdi[dir=ltr]").should("exist");
     });
 
+    it("translates a stock property name", () => {
+        const personId = 2;
+        const propertyId = 1; // "Disabled", translated in Arabic as "معطل"
+        const unassign = () =>
+            cy.makePrivateAdminAPICall("DELETE", `/api/people/properties/person/${personId}/${propertyId}`, null, [200, 404]);
+
+        cy.setupAdminSession({ forceLogin: true });
+        unassign();
+        cy.visit(`/people/view/${personId}`);
+        cy.get("#add-person-property-btn").click();
+        cy.get("#input-person-properties").select(String(propertyId));
+        cy.get("#prompt-box textarea").type("needs a ramp");
+        cy.get("#assign-property-btn").click();
+        cy.contains(".list-group-item", "معطل", { timeout: 15000 }).should("exist");
+        unassign();
+    });
+
     it("shows anniversaries as translated dates", () => {
         cy.setupAdminSession({ forceLogin: true });
         cy.intercept("GET", "**/api/families/anniversaries*", {

@@ -71,6 +71,8 @@ class ApprovedPluginRegistry
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $cache = null;
 
+    private static ?bool $available = null;
+
     /**
      * Return all approved plugin entries keyed by plugin id.
      * Fetches the remote registry only when the shared cache has expired.
@@ -79,12 +81,39 @@ class ApprovedPluginRegistry
      */
     public static function all(): array
     {
-        self::$cache ??= InstallCache::get(self::CACHE_NAME, self::registrySource());
         if (self::$cache === null) {
-            self::fetchRemoteRegistry();
+            $cached = InstallCache::get(self::CACHE_NAME, self::registrySource());
+            if ($cached !== null) {
+                if (array_key_exists('available', $cached) && is_bool($cached['available']) && is_array($cached['entries'] ?? null)) {
+                    self::$available = $cached['available'];
+                    self::$cache = $cached['entries'];
+                } else {
+                    self::$available = true;
+                    self::$cache = $cached;
+                }
+            } else {
+                self::fetchRemoteRegistry();
+            }
         }
 
         return self::$cache;
+    }
+
+    /**
+     * Whether the registry load succeeded. Distinguishes an unavailable registry
+     * (network/decode failure) from a genuinely empty approved list.
+     */
+    public static function isAvailable(): bool
+    {
+        if (self::$available !== null) {
+            return self::$available;
+        }
+
+        if (self::$cache === null) {
+            self::all();
+        }
+
+        return self::$available ?? true;
     }
 
     /**
@@ -131,7 +160,7 @@ class ApprovedPluginRegistry
                 LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
             } else {
                 $data = json_decode($contents, true, 512);
-                $plugins = $data['plugins'] ?? null;
+                $plugins = is_array($data) && array_key_exists('plugins', $data) ? $data['plugins'] : null;
                 if (is_array($plugins)) {
                     $entries = [];
                     foreach ($plugins as $entry) {
@@ -146,10 +175,11 @@ class ApprovedPluginRegistry
             $entries = null;
         }
 
+        self::$available = ($entries !== null);
         self::$cache = $entries ?? [];
         InstallCache::put(
             self::CACHE_NAME,
-            self::$cache,
+            ['available' => self::$available, 'entries' => self::$cache],
             $entries === null ? self::RETRY_DELAY_SECONDS : self::CACHE_TTL_SECONDS,
             self::registrySource()
         );
@@ -173,6 +203,7 @@ class ApprovedPluginRegistry
     public static function reset(): void
     {
         self::$cache = null;
+        self::$available = null;
     }
 
     /**

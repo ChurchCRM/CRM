@@ -57,6 +57,7 @@ function viewCommunityFeedback(Request $request, Response $response, array $args
     $pageArgs = [
         'sRootPath'       => SystemURLs::getRootPath(),
         'sPageTitle'      => gettext('Review what we are considering'),
+        'sPageSubtitle'   => gettext('What we are building comes first. Ideas that still need a vote are under that.'),
         'aBreadcrumbs'    => PageHeader::breadcrumbs([
             [gettext('Review what we are considering')],
         ]),

@@ -12,6 +12,14 @@ export const ADMIN_GATES = [
         deny: except(STAFF, "church-admin"),
     },
     {
+        id: "import-batches",
+        audience: "admin",
+        classification: "configuration",
+        page: "/admin/import/batches",
+        allow: ["church-admin"],
+        deny: except(STAFF, "church-admin"),
+    },
+    {
         id: "finance-import",
         audience: "admin",
         classification: "configuration",

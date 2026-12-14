@@ -19,3 +19,9 @@ Assert::false(PeopleReportService::attendancePercentage(101, 201) < 50, 'just ov
 Assert::same(0, PeopleReportService::attendancePercentage(0, 4), 'no attendance shows as 0%');
 Assert::same(99, PeopleReportService::attendancePercentage(199, 200), 'missing one event never shows as 100%');
 Assert::same(100, PeopleReportService::attendancePercentage(4, 4), 'full attendance shows as 100%');
+
+Assert::same(99, PeopleReportService::averageAttendancePercentage(398, 2, 200), 'an average just under 100% shows as 99%, not a rounded 100%');
+Assert::same(100, PeopleReportService::averageAttendancePercentage(8, 2, 4), 'full attendance averages 100%');
+Assert::same(0, PeopleReportService::averageAttendancePercentage(0, 0, 4), 'an empty report averages 0%');
+Assert::same(0, PeopleReportService::averageAttendancePercentage(0, 4, 0), 'a report with no events averages 0%');
+Assert::same(43, PeopleReportService::averageAttendancePercentage(7, 4, 4), 'the average is rounded down like each row (7 of 16 is 43%)');

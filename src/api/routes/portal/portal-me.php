@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\Photo;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
@@ -10,6 +11,7 @@ use ChurchCRM\Portal\PortalApiMiddleware;
 use ChurchCRM\Portal\PortalExtension;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Portal\PortalSelfServiceException;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -477,4 +479,34 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
             CorePortalCapabilities::FAMILY_EDIT,
             gettext('Only an adult of your family can change these details. Please contact the church office.')
         ));
+
+    /**
+     * @OA\Post(
+     *     path="/portal/walk",
+     *     operationId="savePortalWalk",
+     *     summary="Save the signed-in member's place in the welcome tour",
+     *     description="A step number while the tour runs, then finished or skipped. 0 starts it again. Member sessions only: a staff session and Login as Person are refused.",
+     *     tags={"Member Portal"},
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(@OA\Property(property="value", type="string", example="skipped"))
+     *     ),
+     *     @OA\Response(response=200, description="Saved",
+     *         @OA\JsonContent(@OA\Property(property="value", type="string"))
+     *     ),
+     *     @OA\Response(response=400, description="Not a step number, finished or skipped"),
+     *     @OA\Response(response=403, description="Not a member session, or a missing CSRF token")
+     * )
+     */
+    $group->post('/walk', function (Request $request, Response $response) use ($portalActor): Response {
+        if (!PortalContext::principal()?->method->appliesMemberRule()) {
+            return SlimUtils::renderErrorJSON($response, gettext('The welcome tour belongs to a member sign-in.'), [], 403);
+        }
+        $value = ((array) $request->getParsedBody())['value'] ?? null;
+        if (!is_string($value) || !FirstWalkService::isValidValue($value)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid setting name or value'), [], 400);
+        }
+        FirstWalkService::saveForPerson((int) $portalActor($request)->getId(), $value);
+
+        return SlimUtils::renderJSON($response, ['value' => $value]);
+    });
 })->add(new CSRFMiddleware())->add(new PortalApiMiddleware())->add(new PortalSessionMiddleware());

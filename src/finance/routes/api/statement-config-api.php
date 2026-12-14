@@ -18,6 +18,8 @@ use Slim\Routing\RouteCollectorProxy;
  */
 
 $allowedKeys = [
+    'sGivingStatementMode',
+    'sGivingStatementPeriod',
     'sGivingStatementOpening',
     'sGivingStatementClosing',
     'sGivingStatementQuestions',

@@ -43,6 +43,11 @@ final class ImportSourceProfiles
         return [...$profile['people'], ...$profile['family']];
     }
 
+    public static function peopleIgnoredHeaders(string $source): array
+    {
+        return self::profiles()[$source]['peopleIgnoredHeaders'] ?? [];
+    }
+
     public static function givingAliases(string $source): array
     {
         return self::profiles()[$source]['giving'];

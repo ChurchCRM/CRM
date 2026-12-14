@@ -2,7 +2,10 @@
 
 namespace ChurchCRM\Portal;
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
@@ -70,7 +73,27 @@ class PortalAccountPages
             throw new PasswordChangeException('New', gettext('You must enter the same password in both boxes'));
         }
 
-        $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
+        $waitMinutes = max(SignInThrottle::minutesUntilIpUnblocked(), SignInThrottle::minutesUntilUnlock($user));
+        if ($waitMinutes > 0) {
+            $waitMessage = sprintf(gettext('Minutes until it unlocks by itself: %d'), $waitMinutes);
+            throw new PasswordChangeException('Old', gettext('Too many attempts') . '. ' . $waitMessage);
+        }
+        try {
+            $user->userChangePassword((string) ($fields['OldPassword'] ?? ''), $newPassword);
+        } catch (PasswordChangeException $e) {
+            if ($e->AffectedPassword === 'Old') {
+                // Keep the IP limit during forced changes so typos cannot lock the only admin account.
+                SignInThrottle::recordFailure($user->getNeedPasswordChange() ? null : $user);
+            }
+
+            throw $e;
+        }
+
+        // Every other session of the account ends; this one keeps working.
+        $provider = AuthenticationManager::getAuthenticationProvider();
+        if ($provider instanceof LocalAuthentication && $provider->getCurrentUser()?->getId() === $user->getId()) {
+            $provider->rememberPassword($user);
+        }
     }
 
     /**

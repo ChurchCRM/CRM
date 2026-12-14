@@ -116,6 +116,7 @@ class DemoDataService
         ],
         'warnings' => [],
         'errors' => [],
+        'givingFailed' => false,
         'startTime' => null,
         'endTime' => null
     ];
@@ -157,10 +158,13 @@ class DemoDataService
             $this->personEmailToId = $emailMap;
 
             $this->importGroups($emailMap, $today);
-            $this->importEvents($this->importCalendars());
+            $calendars = $this->importCalendars();
+            $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+            $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             $this->importFinancial();
             $this->spreadDashboardActivity();
+            $this->shortenDashboardTables();
             DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);
 
             $this->importResult['success'] = true;
@@ -763,6 +767,17 @@ class DemoDataService
         }
     }
 
+    /**
+     * Short dashboard cards for whoever loads the demo. A rows-per-page choice they made stays.
+     */
+    private function shortenDashboardTables(): void
+    {
+        $user = AuthenticationManager::getCurrentUser();
+        if ($user->getSettingValue('ui.table.size') === '') {
+            $user->setSetting('ui.table.size', '5');
+        }
+    }
+
     private function demoSchoolYearStart(DateTimeImmutable $today): DateTimeImmutable
     {
         $year = (int) $today->format('Y');
@@ -1117,7 +1132,7 @@ class DemoDataService
      *
      * @param array<string, Calendar> $calendars calendars.csv id → calendar
      */
-    private function importEvents(array $calendars = []): void
+    private function importEvents(array $calendars, ConnectionInterface $connection): void
     {
         $filepath = self::DATA_PATH . '/events.csv';
         if (!file_exists($filepath)) {
@@ -1140,6 +1155,8 @@ class DemoDataService
 
             return;
         }
+
+        $attendanceBatchId = null;
 
         // Category → EventType ID cache (reuse existing types by name)
         $typeMap = [];
@@ -1222,7 +1239,8 @@ class DemoDataService
                 $event->save();
 
                 if ($end < $now && (float) ($data['attended_fraction'] ?? 0) > 0) {
-                    $this->seedEventAttendance($event, $data);
+                    $attendanceBatchId ??= ImportBatchService::start(basename($filepath), $connection);
+                    $this->seedEventAttendance($event, $data, $attendanceBatchId);
                 }
 
                 $this->importResult['imported']['events']++;
@@ -1232,6 +1250,9 @@ class DemoDataService
         }
 
         fclose($handle);
+        if ($attendanceBatchId !== null) {
+            ImportBatchService::finish($attendanceBatchId, $connection);
+        }
         $this->logger->info('Demo events import complete', [
             'events'           => $this->importResult['imported']['events'],
             'event_types'      => $this->importResult['imported']['event_types'],
@@ -1310,7 +1331,7 @@ class DemoDataService
     /**
      * @param array<string, string> $data Demo event occurrence
      */
-    private function seedEventAttendance(Event $event, array $data): void
+    private function seedEventAttendance(Event $event, array $data, int $batchId): void
     {
         $people = $this->personMap;
         if (($data['attendance_scope'] ?? '') !== 'congregation') {
@@ -1355,7 +1376,7 @@ class DemoDataService
                 $attendance->setEventId($event->getId());
                 $attendance->setPersonId($personId);
                 $attendance->setCheckinDate($event->getStart('Y-m-d H:i:s'));
-                $attendance->save();
+                $attendance->setImportBatchId($batchId)->save();
                 $this->importResult['imported']['event_attendance']++;
             } catch (Exception $e) {
                 $this->addWarning(
@@ -1724,6 +1745,7 @@ class DemoDataService
 
     private function importFinancial(): void
     {
+        $this->importResult['givingFailed'] = true;
         $data = $this->loadJsonFile('finance.json');
         if (!$data) {
             $this->addWarning('Financial data import skipped: finance.json missing or invalid');
@@ -1752,6 +1774,7 @@ class DemoDataService
             $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
             return;
         }
+        $this->importResult['givingFailed'] = false;
         $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
         $year = (int) $today->format('Y');
@@ -1990,8 +2013,12 @@ class DemoDataService
     private function importDemoPortrait(Family|Person $entity, string $asset): void
     {
         $type = $entity instanceof Family ? 'Family' : 'Person';
+        $photo = $entity->getPhoto();
+        if ($photo->hasUploadedPhoto()) {
+            return;
+        }
         try {
-            $destination = $entity->getPhoto()->getStoragePath('jpg');
+            $destination = $photo->getStoragePath('jpg');
         } catch (\RuntimeException $e) {
             $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
 

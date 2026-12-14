@@ -77,6 +77,9 @@ $app->get('/settings', function (Request $request, Response $response): Response
         'bCalendarStrictMonth' => gettext('Month View Shows Only Its Month'),
         'bCalendarStrictPrint' => gettext('Printed Calendar Shows Only Its Month'),
         'sCalendarEmbedOrigins' => gettext('Calendar Embed Origins'),
+        'iCalendarFeedMonthsBack' => gettext('Public Calendar Feed - Months Back'),
+        'iCalendarFeedMonthsAhead' => gettext('Public Calendar Feed - Months Ahead'),
+        'iCalendarFeedMaxEvents' => gettext('Public Calendar Feed - Max Events'),
     ];
 
     $sections = [

@@ -44,6 +44,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                 </div>
             </div>
+            <?php if (!empty($filterPropertyId)): ?>
+                <input type="hidden" id="filterProperty" name="Property" value="<?= (int) $filterPropertyId ?>">
+                <div class="mb-3">
+                    <span class="badge bg-primary-lt text-primary" id="family-property-filter">
+                        <i class="fa-solid fa-tag me-1"></i><?= InputUtils::escapeHTML($filterPropertyName) ?>
+                    </span>
+                </div>
+            <?php endif; ?>
             <div class="row">
                 <div class="col-12">
                     <button id="ClearFamilyFilter" type="button" class="btn btn-secondary w-100">
@@ -127,7 +135,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                     <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                                 </a>
                                 <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
+                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family->getId() ?>/edit">
                                     <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                                 </a>
                                 <?php endif; ?>
@@ -200,6 +208,7 @@ $(document).ready(function() {
         $('#filterState').val('');
         $('#familyActiveStatus').val('all');
         $('#filterGeocoded').val('all');
+        $('#filterProperty').remove();
         // Submit the form to clear filters
         $('#family-filters').submit();
     });

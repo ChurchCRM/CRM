@@ -103,12 +103,18 @@ test -L Include/Config.php
 php -r 'file_put_contents("Include/Config.php", "<?php // persistent config");'
 printf person > Images/Person/photo.jpg
 printf family > Images/Family/photo.jpg
+printf logo > Images/church-logo.png
+mkdir plugins/community/demo
+printf plugin > plugins/community/demo/plugin.json
 `]);
         if (result.status === 0) {
             result = docker([...options, `
 test "$(cat Include/Config.php)" = '<?php // persistent config'
 test "$(cat Images/Person/photo.jpg)" = person
 test "$(cat Images/Family/photo.jpg)" = family
+test "$(cat Images/church-logo.png)" = logo
+test "$(cat plugins/community/demo/plugin.json)" = plugin
+grep -q FilesMatch plugins/community/.htaccess
 test -f Include/LoadConfigs.php
 test ! -L Include/LoadConfigs.php
 test "$(readlink /var/lib/churchcrm/LoadConfigs.php)" = /var/www/html/Include/LoadConfigs.php

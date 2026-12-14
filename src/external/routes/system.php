@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\VersionUtils;
 use Slim\Routing\RouteCollectorProxy;
@@ -28,6 +29,29 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (session_status() !== PHP_SESSION_ACTIVE) {
             @session_start();
         }
+        $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
+        if (is_string($blockedMessage) && $blockedMessage !== '') {
+            try {
+                $dbVersion = VersionUtils::getDBVersion();
+            } catch (\Throwable) {
+                $dbVersion = '';
+            }
+            try {
+                $softwareVersion = VersionUtils::getInstalledVersion();
+            } catch (\Throwable) {
+                $softwareVersion = '';
+            }
+
+            return $renderer->render($response, 'system-db-update.php', [
+                'sRootPath' => SystemURLs::getRootPath(),
+                'sPageTitle' => gettext('Database below the minimum'),
+                'dbVersion' => $dbVersion,
+                'softwareVersion' => $softwareVersion,
+                'errorMessage' => null,
+                'databaseNotice' => null,
+                'blockedMessage' => $blockedMessage,
+            ]);
+        }
         if (!empty($_SESSION['dbUpgradeError'])) {
             $errorMessage = $_SESSION['dbUpgradeError'];
             // Preserve the failure until an administrator repairs it; avoid automatic retry loops.
@@ -36,6 +60,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
 
         $dbVersion = VersionUtils::getDBVersion();
         $softwareVersion = VersionUtils::getInstalledVersion();
+
+        if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
+            $counts = InstallSetupService::getChurchInfoMoveCounts();
+            unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending']);
+            return $renderer->render($response, 'churchinfo-move-complete.php', ['counts' => $counts]);
+        }
 
         if (empty($errorMessage) && !empty($_SESSION['dbUpgradePending']) && version_compare($softwareVersion, $dbVersion, '>')) {
             $response = $response->withHeader('Cache-Control', 'no-store')

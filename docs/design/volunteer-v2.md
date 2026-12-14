@@ -178,7 +178,7 @@ Load-bearing: if one changes, the section that depends on it is revisited.
 | F9 | `POST /api/background/timerjobs` is fired from every authenticated page load; `src/cli/timerjobs.php` is the cron entry point. |
 | F10 | Every core gate is a global boolean on `user_usr`. Object-level checks (`User::canReadFamily()/canReadPerson()/canEditPerson()/canViewFamily()`) are family-scoped. Scoped authorization for V2 lives in `volunteer_scope_vscp` (§4). |
 | F11 | "Ministry" in core is only group-type list option `list_lst (lst_ID=3, lst_OptionID=1)`; "Team" is `(3,2)`. The V2 Ministry is its own entity (§2.3). |
-| F12 | The project has no PHP test suite; behavioural coverage is Cypress E2E. |
+| F12 | Behavioural coverage is Cypress E2E; the project's Nette PHP suite covers only the assertions Cypress cannot make, under the one rule in `tests/php/README.md`. |
 | F13 | Shared UI helpers: `webpack/common/person-select.ts` (person selector) and `window.CRM.buildActionMenu()` (action menus). There is no shared confirm helper beyond bootbox and no shared DataTables init helper (§1 rows P4, U1, U3, U4). |
 | F14 | `Hooks::EVENT_CREATED`, `EVENT_UPDATED` and `EVENT_DELETED` exist in `src/ChurchCRM/Plugin/Hooks.php`. V2 reads event times lazily (E11) and depends on none of them. |
 | F15 | The person-view tab strip is hard-coded in `src/people/views/person-view.php`; there is no `PERSON_VIEW_TABS` filter. |

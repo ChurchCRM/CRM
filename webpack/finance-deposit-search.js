@@ -194,6 +194,7 @@ import { confirmAction } from "./common/confirm-action";
               $.each(validDeposits, (_j, depId) => {
                 window.CRM.VerifyThenLoadAPIContent(
                   `${window.CRM.root}/finance/reports/print-deposit/download?deposit=${depId}`,
+                  { preview: true },
                 );
               });
             }
@@ -207,9 +208,6 @@ import { confirmAction } from "./common/confirm-action";
   // ---------------------------------------------------------------------------
 
   function initNewDepositModal() {
-    // Pre-fill today's date
-    $("#depositDate").val(new Date().toISOString().split("T")[0]);
-
     const params = new URLSearchParams(window.location.search);
     if (params.has("new")) {
       params.delete("new");
@@ -219,10 +217,16 @@ import { confirmAction } from "./common/confirm-action";
     }
 
     $("#addNewDeposit").on("click", () => {
+      const depositDate = $("#depositDate").val();
+      if (!depositDate) {
+        window.CRM.notify(i18next.t("Please select a date"), { type: "warning", delay: 4000 });
+        return;
+      }
+
       createDepositRequest({
         depositType: $("#depositType").val(),
         depositComment: $("#depositComment").val(),
-        depositDate: $("#depositDate").val(),
+        depositDate,
       });
     });
 
@@ -237,11 +241,10 @@ import { confirmAction } from "./common/confirm-action";
         .done((data) => {
           window.location.href = `${window.CRM.root}/finance/deposit/${data.Id}`;
         })
-        .fail((_jqXHR, _textStatus, errorThrown) => {
-          window.CRM.notify(`${i18next.t("Failed to create deposit")}: ${errorThrown || i18next.t("Unknown error")}`, {
-            type: "error",
-            delay: 6000,
-          });
+        .fail((jqXHR) => {
+          const message =
+            jqXHR.responseJSON?.message || jqXHR.responseJSON?.error || i18next.t("Failed to create deposit");
+          window.CRM.notify(window.CRM.escapeHtml(message), { type: "danger", delay: 6000 });
         });
     }
   }

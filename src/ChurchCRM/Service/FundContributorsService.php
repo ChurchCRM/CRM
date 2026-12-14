@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use Psr\Log\LoggerInterface;
@@ -16,6 +17,9 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class FundContributorsService
 {
+    private const ANONYMOUS = 0;
+    private const NO_FAMILY = -1;
+
     private LoggerInterface $logger;
 
     public function __construct()
@@ -65,6 +69,7 @@ class FundContributorsService
             ->filterByFundId($fundId)
             ->filterByPledgeOrPayment('Pledge')
             ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
+            ->leftJoinWithDonor()
             ->orderByFamId();
         if ($fyid > 0) {
             $pledgesQuery->filterByFyId($fyid);
@@ -76,6 +81,7 @@ class FundContributorsService
             ->filterByFundId($fundId)
             ->filterByPledgeOrPayment('Payment')
             ->joinWith('Pledge.Family', Criteria::LEFT_JOIN)
+            ->leftJoinWithDonor()
             ->orderByFamId();
         if ($fyid > 0) {
             $paymentsQuery->filterByFyId($fyid);
@@ -88,7 +94,7 @@ class FundContributorsService
         $paymentFamilyInfo = [];  // famId => ['family_id', 'family_name', 'envelope']
 
         foreach ($payments as $payment) {
-            $famId = (int) $payment->getFamId();
+            $famId = self::bucketOf($payment);
 
             if (!isset($paymentsByFamily[$famId])) {
                 $paymentsByFamily[$famId] = 0.0;
@@ -100,7 +106,7 @@ class FundContributorsService
             }
 
             if (!isset($paymentFamilyInfo[$famId])) {
-                $paymentFamilyInfo[$famId] = $this->familyRow($payment->getFamily());
+                $paymentFamilyInfo[$famId] = $this->familyRow($payment->getFamily(), $famId);
             }
         }
 
@@ -108,11 +114,11 @@ class FundContributorsService
         $contributors = [];  // famId => row
 
         foreach ($pledges as $pledge) {
-            $famId       = (int) $pledge->getFamId();
+            $famId       = self::bucketOf($pledge);
             $pledgeAmount = (float) $pledge->getAmount();
 
             if (!isset($contributors[$famId])) {
-                $contributors[$famId] = $this->familyRow($pledge->getFamily()) + [
+                $contributors[$famId] = $this->familyRow($pledge->getFamily(), $famId) + [
                     'pledged'     => 0.0,
                     'paid'        => $paymentsByFamily[$famId] ?? 0.0,
                     // Known limitation: only the first pledge record's group_key is
@@ -148,7 +154,9 @@ class FundContributorsService
         // the aggregate % stays internally consistent with $totalRemaining.
         $pledgeDeficitCovered = 0.0;
 
-        foreach ($contributors as &$row) {
+        $personLines = $this->personLines($pledges, $payments);
+        foreach ($contributors as $famId => &$row) {
+            $row['people'] = array_values($personLines[$famId] ?? []);
             $pledged = $row['pledged'];
             $paid    = $row['paid'];
 
@@ -223,14 +231,58 @@ class FundContributorsService
      * @return array<string, float|int>
      */
     /**
-     * Rows with no family are anonymous gifts; they share one "Anonymous" line.
+     * What each member pledged and gave toward the family's line, summed over the
+     * fiscal years shown. Gifts to the family as a whole are on no person line.
      *
+     * @param iterable<Pledge> $pledges
+     * @param iterable<Pledge> $payments
+     *
+     * @return array<int, array<int, array{person_id: int, name: string, deceased: bool, pledged: float, paid: float}>>
+     *   family bucket => person id => line
+     */
+    private function personLines(iterable $pledges, iterable $payments): array
+    {
+        $lines = [];
+        foreach ([...$pledges, ...$payments] as $row) {
+            if ($row->getPerId() === null) {
+                continue;
+            }
+            $bucket = self::bucketOf($row);
+            $personId = (int) $row->getPerId();
+            $lines[$bucket][$personId] ??= [
+                'person_id' => $personId,
+                'name'      => $row->getDonor()?->getFullName() ?? '#' . $personId,
+                'deceased'  => (bool) $row->getDonor()?->isDeceased(),
+                'pledged'   => 0.0,
+                'paid'      => 0.0,
+            ];
+            $amount = $row->getPledgeOrPayment() === Pledge::TYPE_PLEDGE ? 'pledged' : 'paid';
+            $lines[$bucket][$personId][$amount] += (float) $row->getAmount();
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Rows with no family share one line: "Anonymous" for gifts credited to no one,
+     * "No family" for gifts from people who belong to no family.
+     */
+    private static function bucketOf(Pledge $row): int
+    {
+        if ($row->getFamId() !== null) {
+            return (int) $row->getFamId();
+        }
+
+        return $row->getPerId() === null ? self::ANONYMOUS : self::NO_FAMILY;
+    }
+
+    /**
      * @return array{family_id: ?int, family_name: string, envelope: string}
      */
-    private function familyRow(?Family $family): array
+    private function familyRow(?Family $family, int $bucket): array
     {
         if ($family === null) {
-            return ['family_id' => null, 'family_name' => gettext('Anonymous'), 'envelope' => ''];
+            return ['family_id' => null, 'family_name' => $bucket === self::NO_FAMILY ? gettext('No family') : gettext('Anonymous'), 'envelope' => ''];
         }
 
         return ['family_id' => (int) $family->getId(), 'family_name' => (string) $family->getName(), 'envelope' => (string) ($family->getEnvelope() ?? '')];

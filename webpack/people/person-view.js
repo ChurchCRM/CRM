@@ -15,6 +15,7 @@ import { formatTimeElements } from "../ministries/components/ui";
 import { initAttendanceHistory } from "./attendance-history";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
 import { initConvertToFamily } from "./person-convert-to-family";
+import { initPersonGivingCard } from "./person-giving-card";
 import { initGroupManager } from "./person-group-manager";
 import { initLoginAsPerson } from "./person-login-as-person";
 import { initPersonPage } from "./person-page";
@@ -29,11 +30,21 @@ document.addEventListener("DOMContentLoaded", () => {
   initLoginAsPerson();
   initConvertToFamily();
   initPersonPage();
+  window.CRM.onLocalesReady(initPersonGivingCard);
   // The Volunteer v2 pane's dates (#9711), in ChurchCRM's locale.
   formatTimeElements();
   const hashPane = document.getElementById(location.hash.slice(1))?.closest(".tab-pane");
   if (hashPane) {
     document.querySelector(`[data-bs-toggle="tab"][href="#${hashPane.id}"]`)?.click();
+  }
+  for (const link of document.querySelectorAll("[data-open-tab]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const tab = document.querySelector(`[data-bs-toggle="tab"][href="#${link.dataset.openTab}"]`);
+      if (!tab) return;
+      tab.click();
+      document.getElementById(link.dataset.openTab)?.scrollIntoView({ behavior: "smooth" });
+    });
   }
   // Map initialisation
   const config = window.CRM?.personMapConfig;

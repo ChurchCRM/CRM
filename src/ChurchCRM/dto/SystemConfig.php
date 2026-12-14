@@ -173,6 +173,7 @@ class   SystemConfig
             'sTimeZone'                            => new ConfigItem('sTimeZone', 'choice', 'America/New_York', gettext('Time zone'), 'https://www.php.net/manual/en/timezones.php', json_encode(['Choices' => timezone_identifiers_list()])),
             'bForceUppercaseZip'                   => new ConfigItem('bForceUppercaseZip', 'boolean', '0', gettext('Save ZIP/postal codes in uppercase.')),
             'bEnableNonDeductible'                 => new ConfigItem('bEnableNonDeductible', 'boolean', '0', gettext('Allow recording of non-tax-deductible payments in the finance module')),
+            'bFinanceShowGivenBy'                  => new ConfigItem('bFinanceShowGivenBy', 'boolean', '1', gettext('Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family.')),
             'bEnableSelfRegistration'              => new ConfigItem('bEnableSelfRegistration', 'boolean', '0', gettext('Allow visitors to create their own family record via the self-registration page')),
             'sPhoneFormat'                         => new ConfigItem('sPhoneFormat', 'text', '(999) 999-9999'),
             'sPhoneFormatWithExt'                  => new ConfigItem('sPhoneFormatWithExt', 'text', '(999) 999-9999 x99999'),
@@ -196,6 +197,8 @@ class   SystemConfig
             'sChurchPhone'                         => new ConfigItem('sChurchPhone', 'text', '', ''),
             'sChurchEmail'                         => new ConfigItem('sChurchEmail', 'text', '', ''),
             
+            'sGivingStatementMode'                 => new ConfigItem('sGivingStatementMode', 'choice', 'household', gettext('Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.'), '', json_encode(['Choices' => [gettext('Household') . ':household', gettext('Individual') . ':individual', gettext('Both') . ':both']])),
+            'sGivingStatementPeriod'               => new ConfigItem('sGivingStatementPeriod', 'choice', 'calendar', gettext('The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.'), '', json_encode(['Choices' => [gettext('Calendar year (January to December)') . ':calendar', gettext('Church fiscal year') . ':fiscal']])),
             'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', 'This letter shows our record of your payments for', gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
             'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', 'Thank you for your help in making a difference. We greatly appreciate your gift!', gettext('Thank-you paragraph of the giving statement.'), '', '', false),
             'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
@@ -206,6 +209,7 @@ class   SystemConfig
             'sReceiptClosing' => new ConfigItem('sReceiptClosing', 'text', 'Sincerely', gettext('Closing printed before the signer on official receipts.')),
             'sTaxSignatureAsset'           => new ConfigItem('sTaxSignatureAsset', 'text', '', gettext('Private giving-statement signature asset identifier. Managed by signature upload.')),
             'sTaxSignatureStoragePath'             => new ConfigItem('sTaxSignatureStoragePath', 'text', '', gettext('Folder where the private giving-statement signature is stored. Leave blank to use the built-in private folder, Images/TaxSignatures, which blocks direct web access. To use another folder, enter an absolute path outside the ChurchCRM folder that the web server can write to.')),
+            'sCanadianReceiptArchivePath'          => new ConfigItem('sCanadianReceiptArchivePath', 'text', '', gettext('Folder for the original PDF of each issued Canadian official receipt. Use an absolute path the web server can write to but never serves, on backed-up storage. Required to issue receipts.')),
             'sTaxSigner'                           => new ConfigItem('sTaxSigner', 'text', '', ''),
             'sReminder1'                           => new ConfigItem('sReminder1', 'text', 'This letter shows our record of your pledge and payments for fiscal year', gettext('Opening paragraph of the pledge reminder letter.'), '', '', false),
             'sReminderSigner'                      => new ConfigItem('sReminderSigner', 'text', '', ''),
@@ -246,6 +250,7 @@ class   SystemConfig
             'bPortalDeveloperMode'                 => new ConfigItem('bPortalDeveloperMode', 'boolean', '0', gettext('Turn off the Member Portal template cache and print the name of each template in an HTML comment. For theme designers; leave off in normal use.')),
             'bPortalShowVolunteer'                 => new ConfigItem('bPortalShowVolunteer', 'boolean', '1', gettext('Show volunteering and team pages in the Member Portal.')),
             'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext('Let members change their own and their family members\' birthdays in the Member Portal.')),
+            'bPortalShowGiving'                    => new ConfigItem('bPortalShowGiving', 'boolean', '0', gettext('Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.')),
             // The calendars the Member Portal shows, as a JSON list of
             // {"type":"calendar"|"system","id":<int>} entries — church and
             // ministry calendars by `calendars.calendar_id`, system calendars
@@ -280,6 +285,9 @@ class   SystemConfig
             'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
             'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
+            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'number', '1', gettext('Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound.')),
+            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'number', '12', gettext('Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound.')),
+            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'number', '1000', gettext('Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit.')),
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
             'sNewPersonNotificationRecipientIDs'   => new ConfigItem('sNewPersonNotificationRecipientIDs', 'text', '', gettext('People to notify when a new family or person is added')),
@@ -316,6 +324,7 @@ class   SystemConfig
             'sLastVolunteerTopUpResult'            => new ConfigItem('sLastVolunteerTopUpResult', 'text', '', gettext('Internal: when the volunteer schedules were last topped up and how many occurrences that created. Do not edit manually.')),
             'bEnabledEmail'                        => new ConfigItem('bEnabledEmail', 'boolean', '1', gettext('Enable email sending from ChurchCRM. Required for password reset, notifications, and email links.')),
             'bEnableBirthdayEmails'                => new ConfigItem('bEnableBirthdayEmails', 'boolean', '0', gettext('Automatically send a birthday greeting email to people on their birthday')),
+            'bEnableDepositPostedNotification'     => new ConfigItem('bEnableDepositPostedNotification', 'boolean', '0', gettext('Send an email to the Copy Church Email address when a deposit is closed')),
             'sLastBirthdayEmailRunDate'            => new ConfigItem('sLastBirthdayEmailRunDate', 'text', '', gettext('Internal: last date birthday emails were sent (YYYY-MM-DD). Do not edit manually.')),
             // School grades (#10189). The promotion date's home is Admin → People Settings.
             'iGradePromotionMonth'                 => new ConfigItem('iGradePromotionMonth', 'choice', '0', gettext('The month in which everyone with a grade moves up one grade. Off turns automatic promotion off.'), '', json_encode(self::getGradePromotionMonthChoices())),

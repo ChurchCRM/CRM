@@ -43,11 +43,17 @@ class iCal
         $now = new \DateTime();
         $UTC = new \DateTimeZone('UTC');
 
+        $start = $event->getStart();
+        if ($start === null) {
+            return '';
+        }
+        $end = $event->getEnd();
+
         return "BEGIN:VEVENT\r\n" .
           'UID:' . $event->getId() . '@' . self::escapeText(ChurchMetaData::getChurchName()) . "\r\n" .
           'DTSTAMP:' . $now->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
-          'DTSTART:' . $event->getStart()->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
-          'DTEND:' . $event->getEnd()->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
+          'DTSTART:' . $start->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
+          ($end === null ? '' : 'DTEND:' . $end->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n") .
           'SUMMARY:' . self::escapeText((string) $event->getTitle()) . "\r\n" .
           "END:VEVENT\r\n";
     }

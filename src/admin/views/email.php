@@ -81,6 +81,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                value="<?= InputUtils::escapeAttribute($settings['sToEmailAddress']) ?>">
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('sToEmailAddress')) ?></small>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="bEnableDepositPostedNotification" name="bEnableDepositPostedNotification" value="1"<?= $settings['bEnableDepositPostedNotification'] ? ' checked' : '' ?>>
+                            <span class="form-check-label"><?= gettext('Deposit Posted Notification') ?></span>
+                        </label>
+                        <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnableDepositPostedNotification')) ?></small>
+                    </div>
+
 
                     <div class="mb-3">
                         <label for="sEmailPreheader"><?= gettext('Default Inbox Preview Text') ?></label>

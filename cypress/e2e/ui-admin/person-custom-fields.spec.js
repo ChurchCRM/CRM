@@ -3,6 +3,21 @@
 const PERSON_EDITOR = "/admin/people/custom-fields";
 const FAMILY_EDITOR = "/admin/people/family-custom-fields";
 
+// gh #12229: at phone width the fields table scrolls inside its card, inputs keep a usable width,
+// and the row action menu stays reachable.
+const checkFieldsTableOnPhone = () => {
+    cy.get(".custom-fields-table").closest(".table-responsive").as("wrapper");
+    cy.get("@wrapper").then(($wrapper) => {
+        const card = $wrapper.closest(".card")[0].getBoundingClientRect();
+        const wrapper = $wrapper[0].getBoundingClientRect();
+        expect(wrapper.right).to.be.at.most(card.right + 1);
+        expect($wrapper[0].scrollWidth).to.be.greaterThan($wrapper[0].clientWidth);
+    });
+    cy.get(".custom-fields-table tbody input[type='text']").first().invoke("outerWidth").should("be.gte", 150);
+    cy.get(".custom-fields-table tbody [data-bs-toggle='dropdown']").first().scrollIntoView().should("be.visible").click();
+    cy.get(".custom-fields-table tbody .dropdown-menu.show").should("be.visible");
+};
+
 [
     { recordType: "person", label: "Person", page: PERSON_EDITOR, listMode: "custom" },
     { recordType: "family", label: "Family", page: FAMILY_EDITOR, listMode: "famcustom" },
@@ -58,9 +73,41 @@ const FAMILY_EDITOR = "/admin/people/family-custom-fields";
                 .and("match", new RegExp(`/admin/system/options\\?mode=${listMode}&ListID=\\d+$`));
         });
 
-        it("saves nothing until a Person from Group field has a group", () => {
+        // gh #12615: a Person from Group field with no group does not block saving other fields.
+        it("saves other fields while an untouched Person from Group field has no group", () => {
             addField(groupFieldName, "9");
             fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", "0");
+            fieldRow(groupFieldName).find(".js-needs-group").should("be.visible");
+
+            fieldRow(listFieldName)
+                .find('select[name$="[fieldSecurity]"]')
+                .then(($select) => {
+                    const other = $select
+                        .find("option")
+                        .toArray()
+                        .map((option) => option.value)
+                        .find((value) => value !== $select.val());
+                    cy.wrap($select).select(other);
+                    cy.get('button[name="saveChanges"]').click();
+                    cy.contains("Changes not saved!").should("not.exist");
+                    cy.visit(page);
+                    fieldRow(listFieldName).find('select[name$="[fieldSecurity]"]').should("have.value", other);
+                });
+            fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", "0");
+            fieldRow(groupFieldName).find(".js-needs-group").should("be.visible");
+        });
+
+        it("still requires a group when the Person from Group field itself is edited", () => {
+            fieldRow(groupFieldName)
+                .find('select[name$="[fieldSecurity]"]')
+                .then(($select) => {
+                    const other = $select
+                        .find("option")
+                        .toArray()
+                        .map((option) => option.value)
+                        .find((value) => value !== $select.val());
+                    cy.wrap($select).select(other);
+                });
             cy.get('button[name="saveChanges"]').click();
             cy.contains("Changes not saved!");
             fieldRow(groupFieldName).contains("You must select a group.");
@@ -74,7 +121,14 @@ const FAMILY_EDITOR = "/admin/people/family-custom-fields";
                     cy.contains("Changes not saved!").should("not.exist");
                     cy.visit(page);
                     fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", groupId);
+                    fieldRow(groupFieldName).find(".js-needs-group").should("not.exist");
                 });
+        });
+
+        it("keeps the fields table inside its card on a phone", () => {
+            cy.viewport(430, 900);
+            cy.visit(page);
+            checkFieldsTableOnPhone();
         });
 
         it("rejects a post without a CSRF token", () => {

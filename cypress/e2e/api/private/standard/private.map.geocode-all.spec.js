@@ -87,19 +87,23 @@ describe("API Private Map — POST /api/map/geocode-all", { retries: 2 }, () => 
             );
         });
 
+        // The live geocoders sometimes rate-limit a CI runner; "unavailable" is the
+        // correct answer then, so it passes. A wrong or missing location does not.
         it("Omitting skip defaults to zero and geocodes the pending address", { retries: 0 }, () => {
-            cy.makePrivateAdminAPICall("POST", "/api/map/geocode-all", {}, 200, 30000).then((response) => {
-                expect(response.body.skip).to.equal(0);
-                expect(response.body.total).to.equal(1);
-                expect(response.body.processed).to.equal(1);
-                expect(response.body.geocoded).to.equal(1);
-                expect(response.body.failed).to.equal(0);
-            });
-
-            cy.makePrivateAdminAPICall("GET", `/api/family/${GEOCODE_TEST_FAMILY_ID}`, null, 200).then((response) => {
-                expect(response.body.Name).to.equal("Geocode Test Family");
-                expect(response.body.Latitude).to.be.closeTo(GEOCODE_TEST_LOCATION.latitude, 0.001);
-                expect(response.body.Longitude).to.be.closeTo(GEOCODE_TEST_LOCATION.longitude, 0.001);
+            cy.makePrivateAdminAPICall("POST", "/api/map/geocode-all", {}, 200, 30000).then(({ body }) => {
+                expect(body.skip).to.equal(0);
+                expect(body.total).to.equal(1);
+                expect(body.processed).to.equal(1);
+                if (body.geocoded === 0) {
+                    expect(body.failures.map((f) => f.reason)).to.deep.equal(["unavailable"]);
+                    return;
+                }
+                expect(body.geocoded).to.equal(1);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${GEOCODE_TEST_FAMILY_ID}`, null, 200).then((response) => {
+                    expect(response.body.Name).to.equal("Geocode Test Family");
+                    expect(response.body.Latitude).to.be.closeTo(GEOCODE_TEST_LOCATION.latitude, 0.001);
+                    expect(response.body.Longitude).to.be.closeTo(GEOCODE_TEST_LOCATION.longitude, 0.001);
+                });
             });
         });
 

@@ -101,6 +101,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
     });
 
     it("edits the comment, closes the deposit, and can no longer add or delete payments", () => {
+        cy.setSystemConfig('bEnableDepositPostedNotification', "false");
         const comment = `Sunday offering ${Date.now()}`;
         createDeposit("Draft").then((id) => {
             addPayment(id, 1, 100);
@@ -110,6 +111,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.get("#paymentsTable tbody .row-select").should("have.length", 1);
             cy.get("#Comment").clear().type(comment);
             cy.get("#Closed").check();
+            cy.intercept('POST', `**/api/deposits/${id}`).as('saveDeposit');
             cy.get("#saveDeposit").click();
 
             cy.get("#Comment", { timeout: 10000 }).should("have.value", comment);
@@ -118,6 +120,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.contains("a.btn", "Add Payment").should("not.exist");
             cy.get("#paymentsTable tbody .row-select").should("not.exist");
 
+            cy.wait('@saveDeposit');
             cy.request(`/api/deposits/${id}`).its("body.Closed").should("be.oneOf", [true, 1, "1"]);
         });
     });
@@ -167,7 +170,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.contains("No Payments on this Deposit");
 
             addPayment(id, 1, 15);
-            cy.intercept("HEAD", `**/finance/reports/print-deposit/download*`).as("pdf");
+            cy.intercept("GET", `**/finance/reports/print-deposit/download*`).as("pdf");
             cy.visit(`/finance/deposit/${id}`);
             cy.wait("@loadPayments");
             cy.get("#generateDepositReport").click();

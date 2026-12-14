@@ -53,9 +53,10 @@ const emailOf = (who) =>
 /**
  * Signs in to the Member Portal with an emailed code, as a person id or an
  * email address; the browser then holds that member's session.
- * `rememberDevice` ticks Stay signed in on this device.
+ * `rememberDevice` ticks Stay signed in on this device. The welcome tour of a
+ * first sign-in is skipped unless `tour` is true.
  */
-Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, acceptLanguage } = {}) => {
+Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, tour = false, acceptLanguage } = {}) => {
     openMemberRule();
     BUCKETS.forEach((bucket) => cy.expireSignInThrottle(bucket));
     cy.clearCookies();
@@ -82,6 +83,9 @@ Cypress.Commands.add("signInAsMember", (who, { rememberDevice = false, acceptLan
         })
         .then((response) => {
             expect(response.status, "code accepted").to.eq(200);
+            if (!tour) {
+                db("UPDATE person_signin_psi SET psi_FirstWalk = 'skipped' WHERE psi_FirstWalk = '0'");
+            }
             return cy.getCookies();
         })
         .then((cookies) => {

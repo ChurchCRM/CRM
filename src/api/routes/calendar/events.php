@@ -756,6 +756,10 @@ function newEvent(Request $request, Response $response, array $args): Response
         return $audienceRefusal;
     }
 
+    if (!eventDatesAreValid($input['Start'] ?? null, $input['End'] ?? null)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid date format'), [], 400);
+    }
+
     // InputSanitizationMiddleware already sanitizes the HTML fields.
     $event = (new EventService())->createEvent($type, [
         'title' => $input['Title'],
@@ -1010,11 +1014,26 @@ function setEventTime(Request $request, Response $response, array $args): Respon
         return $guard;
     }
 
+    if (!eventDatesAreValid($input['startTime'] ?? null, $input['endTime'] ?? null)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Invalid date format'), [], 400);
+    }
+
     $event->setStart($input['startTime']);
     $event->setEnd($input['endTime']);
     $event->save();
 
     return SlimUtils::renderSuccessJSON($response);
+}
+
+function eventDatesAreValid(mixed $start, mixed $end): bool
+{
+    foreach ([$start, $end] as $dateTime) {
+        if (!is_string($dateTime) || DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) === '') {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**

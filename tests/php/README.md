@@ -4,6 +4,24 @@ Nette Tester runs focused PHP regressions against the application classes. Each
 `*Test.php` file runs in its own process. Assertions, discovery, failures and JUnit
 reports come from the framework.
 
+## When a PHP test is allowed
+
+Behavior a staff member or member performs through a route, a page or a job is
+covered by a Cypress spec in the same pull request; a PHP test does not stand in
+for it. Add a PHP test only when a Cypress spec cannot make the assertion
+honestly:
+
+- a pure function or a decision table
+- a security property that is not an HTTP status
+- upgrade and migration mechanics, including a second run and a partial failure
+- a failure mode with no route
+- a stand-in the browser must not need (no network, no database, a memory ceiling)
+
+A new PHP test is a Nette `*Test.php` in the suite it belongs to. It injects
+time, does not bound wall-clock duration, and does not skip because of the
+host's locales or fonts. It stays under a second unless the slowness is the
+property under test, and then a busy machine must not be able to fail it.
+
 ## Setup and commands
 
 Use the shared setup in [DEVELOPING.md](../../DEVELOPING.md). To prepare PHP tests
@@ -43,7 +61,16 @@ where possible; use View for rendered templates and Controller for HTTP flows.
 | `unit/Service/<feature>` | Business rules with controlled collaborators |
 | `unit/Model` | Model behavior independent of persistence |
 | `unit/View/<feature>` | Rendered HTML, escaping and template data |
-| `unit/Data`, `unit/Dto`, `unit/Slim` | Existing application utility packages |
+| `unit/Data`, `unit/Dto`, `unit/Slim`, `unit/Utils` | Existing application utility packages |
+| `unit/Authorization` | Permission predicates and decision tables |
+| `unit/Backup` | Archive and restore file handling |
+| `unit/Bootstrapper` | Startup checks and failure pages |
+| `unit/Emails` | Message content and recipient selection |
+| `unit/OpenApi` | Generated API document checks |
+| `unit/Plugin`, `unit/Plugins` | Plugin registry and bundled plugin behavior |
+| `unit/Portal` | Member portal session and sign-in behavior |
+| `unit/Volunteer` | Volunteer service rules |
+| `integration/Bootstrapper` | Bootstrap against a disposable database |
 | `integration/Service/<feature>` | Database behavior and upgrades |
 | `integration/Controller/<feature>` | Requests through bootstrap and routes |
 
@@ -55,7 +82,9 @@ several tests belong under `Support`.
 
 Unit tests use the production autoloader without loading `Include/Config.php`.
 They need no database, HTTP server or network. Control time explicitly where
-possible. Files run serially to reduce contention during password timing checks.
+possible. The unit runner executes up to four files at once and the integration
+suite one at a time; the contention that can disturb the password timing checks
+is tracked in #13042.
 Each file must perform assertions; let unexpected warnings and exceptions fail.
 
 HTML escaping tests verify template output. PDF layout, fonts, page breaks and

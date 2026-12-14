@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Slim\Middleware\Request\Auth;
 
-use ChurchCRM\Authorization\AuthorizationService;
-
 final class ManagePlacesRoleAuthMiddleware extends BaseAuthRoleMiddleware
 {
     protected function hasRole(): bool
     {
-        return (new AuthorizationService())->can($this->user, 'places.manage');
+        return $this->user->isManagePlacesEnabled();
     }
 
     protected function noRoleMessage(): string

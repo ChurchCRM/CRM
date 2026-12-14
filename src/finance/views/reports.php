@@ -39,6 +39,7 @@ $fyMonthName = $monthNames[$iFYMonth] ?? '';
                 'reports' => [
                     ['href' => '/finance/reports/year-end', 'title' => gettext('Year-End Giving'), 'description' => gettext('Review a fiscal year, then download giving statements.')],
                     ['href' => '/finance/reports/giving-statements', 'title' => gettext('Giving Statements'), 'description' => gettext('Generate annual tax-deductible giving statements for donors. Can be printed or emailed.')],
+                    ['href' => '/finance/reports/giving-by-person', 'title' => gettext('Giving by Person'), 'description' => gettext('What each person pledged and gave, by fund: top contributors and pledge progress per person.')],
                     ['href' => '/finance/reports/zero-givers', 'title' => gettext('Zero Givers'), 'description' => gettext('Identify members who have not made any donations within a date range.')],
                 ],
             ],

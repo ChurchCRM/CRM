@@ -49,7 +49,7 @@ The `locations` table and the `Location` model exist. Nothing in the product let
 | D5 | **Delete is blocked while anything points at the place.** The service counts every stored `location_id` and answers 409: "Used by N records. Deactivate it instead, or reassign them first." A feature that starts storing `location_id` adds its table to that count in the same change. `DELETE` never changes `is_active`. There is no `?force`. |
 | D6 | **`LocationService` is the only writer.** It lives in `src/ChurchCRM/Service/LocationService.php`. Routes stay thin. It does not know about event types, rooms, or calendars. It counts other tables only for D1 and D5. |
 | D7 | **Each place decides whether members see the street address.** New column, default shown. The form says that next to the address, in plain language. Staff who can edit the place always see the address. Who else sees it is the caller's rule. [RFC 0007](0007-event-locations.md) sets that rule for events. |
-| D8 | **Manage places is its own permission.** New `userconfig` security flag `bManagePlaces`, default FALSE, labeled "Manage places", on the same permissions card as `bAddEvent`. `User::isManagePlacesEnabled()` is true for an admin or for that flag, and false for an EditSelf-only user, matching `isAddEventEnabled()`. Add Event does not turn it on, and it does not turn Add Event on. Existing non-admin users do not receive it in the upgrade. The menu, the admin pages, and every write use `ManagePlacesRoleAuthMiddleware`. A signed-in user without it gets 403. When [RFC 0002](0002-rbac-redesign.md) lands, this flag becomes the `places.manage` grant. Listing active places for a picker is not this permission. [RFC 0007](0007-event-locations.md) allows an event editor to list them. That list omits a street address the place hides when the caller cannot manage places. |
+| D8 | **Manage places is its own permission.** The built-in **Manage places** staff role grants `places.manage` for the whole church. Assign it in the **Roles** section of an existing staff account's user editor. Owners and administrators already have place-management access. The upgrade leaves the new staff role unassigned, and Add Event remains independent. The Places menu, pages, and management API require `places.manage`. A signed-in user without it gets 403 on management routes. [RFC 0007](0007-event-locations.md) separately lets event editors list active places for pickers. The picker omits a hidden street address for callers without Manage places. |
 | D9 | **Pages and API are not under events.** API: `/api/locations` in `src/api/routes/locations.php`. Pages: `/locations`, `/locations/new`, `/locations/{id}` in `src/locations/`. Menu label: "Places", its own item, shown only when the user can manage places. It is not inside the Event Types admin block. |
 
 ## 4. Surface
@@ -72,8 +72,8 @@ Two PRs, in order. Neither one changes an event screen.
 
 | PR | Contents | Tests |
 |---|---|---|
-| 1. Data + API | D3 migration, `bManagePlaces`, `schema.xml`, `LocationService`, five routes, OpenAPI | Cypress API spec: create, read, update, 404, 409 on delete, 403 for Add Event without Manage places |
-| 2. Pages | List, new, edit, "Places" menu entry, permissions-card checkbox | Cypress UI spec: the menu is absent without the permission. Playwright capture spec in the same PR. |
+| 1. Data + API | D3 migration, `places.manage`, `schema.xml`, `LocationService`, five routes, OpenAPI | Cypress API spec: create, read, update, 404, 409 on delete, 403 for Add Event without Manage places |
+| 2. Pages | List, new, edit, and "Places" menu entry gated by `places.manage` | Cypress UI spec: the menu is absent without the permission. Playwright capture spec in the same PR. |
 
 UI follows `frontend-development.md` and attaches screenshots. Strings use `gettext()` / `i18next.t()`. One docs tracking issue for the user-visible pages.
 

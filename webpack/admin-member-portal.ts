@@ -322,6 +322,12 @@ function wireSettingsPanels(): void {
         label: t("Show volunteering"),
         tooltip: t("Show the volunteering and team sections in the Member Portal."),
       },
+      {
+        name: "bPortalShowGiving",
+        type: "boolean",
+        label: t("Show giving"),
+        tooltip: t("Show pledges on the Giving page, where members record and follow them. Needs the Finance module."),
+      },
     ],
     onSave: () => void loadPermissionsCatalog(),
   });

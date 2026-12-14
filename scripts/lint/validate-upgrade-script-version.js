@@ -90,6 +90,23 @@ function scriptSets(upgradeJson) {
     return sets;
 }
 
+// The 2.x-5.x steps that bring a database to 6.0.0 are the restored pre-6.0.0 chain (#12214).
+// They shipped long ago, so their files and entries are exempt from the next-release naming rule.
+const RESTORED_CHAIN_END = [6, 0, 0];
+
+function atOrBeforeRestoredChainEnd(version) {
+    if (!version) {
+        return false;
+    }
+    const parts = version.split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+        if (parts[i] !== RESTORED_CHAIN_END[i]) {
+            return parts[i] < RESTORED_CHAIN_END[i];
+        }
+    }
+    return true;
+}
+
 function versionOf(fileName) {
     const match = VERSION_TOKEN.exec(path.posix.basename(fileName));
     return match ? match[1] : null;
@@ -116,7 +133,7 @@ function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, h
             continue;
         }
         const version = versionOf(file);
-        if (version !== nextVersion) {
+        if (version !== nextVersion && !atOrBeforeRestoredChainEnd(version)) {
             const ext = path.posix.extname(file);
             const slug = path.posix.basename(file).replace(VERSION_TOKEN, '').replace(/^-/, '').slice(0, -ext.length || undefined) || 'change';
             problems.push(
@@ -132,7 +149,7 @@ function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, h
     for (const [step, scripts] of headSets) {
         const before = baseSets.get(step) ?? new Set();
         for (const script of scripts) {
-            if (before.has(script)) {
+            if (before.has(script) || (step !== 'current' && atOrBeforeRestoredChainEnd(headJson[step]?.dbVersion))) {
                 continue;
             }
             if (step !== 'current') {

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 // Seed: Natalie (43) and Rhonda (44) Diaz are in family 9.
 describe("Gifts credited to a person (#9313)", () => {
     const date = "2024-09-09";
@@ -32,7 +34,7 @@ describe("Gifts credited to a person (#9313)", () => {
 
     const createPerson = (lastName, familyId = null) => {
         cy.setupAdminSession();
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Giver");
         cy.get("#LastName").type(lastName);
         if (familyId !== null) {
@@ -185,14 +187,123 @@ describe("Gifts credited to a person (#9313)", () => {
         });
     });
 
+    it("finds families and people to credit, and refuses a family-change move from the person's own family", () => {
+        cy.makePrivateAdminAPICall("GET", "/api/payments/givers/search/Diaz", null, 200)
+            .its("body.givers")
+            .then((givers) => {
+                expect(givers).to.deep.include({ type: "family", familyId: 9, personId: null, text: givers.find((giver) => giver.type === "family" && giver.familyId === 9).text });
+                expect(givers.filter((giver) => giver.type === "person" && giver.familyId === 9).map((giver) => giver.personId)).to.include.members([43, 44]);
+            });
+        cy.makePrivateAdminAPICall("GET", `/api/payments/givers/search/${encodeURIComponent("Rhonda Diaz")}`, null, 200)
+            .its("body.givers")
+            .then((givers) => expect(givers.filter((giver) => giver.type === "person").map((giver) => giver.personId)).to.deep.equal([44]));
+        cy.makePrivateAdminAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 9 }, 400);
+        cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
+            .its("body")
+            .should("deep.include", { currentFamily: { familyId: 9, name: "Diaz" } });
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/list", null, 403);
+    });
+
+    it("refuses the giver search and the family-change move to a user without Finance", () => {
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/givers/search/Diaz", null, 403);
+        cy.makePrivateNoFinanceAPICall("GET", "/api/payments/person/44/family-change", null, 403);
+        cy.makePrivateNoFinanceAPICall("POST", "/api/payments/person/44/family-change", { fromFamilyId: 9, toFamilyId: 1 }, 403);
+        cy.makePrivateAdminAPICall("GET", "/api/payments/person/44/family-change", null, 200)
+            .its("body.currentFamily.familyId")
+            .should("eq", 9);
+    });
+
+    it("keeps a moved giver's gift in the family it was recorded in when an edit names the same person", () => {
+        createPerson(`Moved${Date.now()}`, 9).then((mover) => {
+            const number = String(check++);
+            record(payment({ iCheckNo: number }));
+            record(payment({ PersonID: mover })).then(({ groupKey }) => {
+                cy.setupAdminSession();
+                cy.visit(`/people/person/${mover}/edit`);
+                cy.get("#familyId").select("1", { force: true });
+                cy.get("button[name='PersonSubmit']").click();
+                cy.location("pathname").should("match", /\/people\/view\/\d+/);
+
+                const edit = (extra, status) =>
+                    cy.makePrivateAdminAPICall("PUT", `/api/payments/${key(groupKey)}`, payment({ PersonID: mover, FamilyID: null, ...extra }), status);
+                edit({}, 200);
+                group(groupKey).should("include", { personId: mover, familyId: 9 });
+                edit({ iCheckNo: number }, 400).its("body.message").should("contain", "already exists");
+                edit({ FamilyID: 1 }, 200);
+                group(groupKey).should("include", { personId: mover, familyId: 1 });
+            });
+        });
+    });
+
+    it("marks a deactivated family and its people as Inactive in the giver search", () => {
+        const name = `Dormant${Date.now()}`;
+        cy.visit("/people/family/new");
+        cy.get("#FamilyName").type(name);
+        cy.get('input[name="FirstName1"]').type("Sleeper");
+        cy.get('select[name="Classification1"]').select("1", { force: true });
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.location("pathname")
+            .should("match", /\/people\/family\/\d+$/)
+            .then((pathname) => {
+                const familyId = Number(pathname.split("/").pop());
+                createdFamilies.push(familyId);
+                cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/payments/givers/search/${name}`, null, 200)
+                    .its("body.givers")
+                    .then((givers) => {
+                        expect(givers.find((giver) => giver.type === "family").text).to.contain("(Inactive)");
+                        expect(givers.find((giver) => giver.type === "person").text).to.contain(`(${name}, Inactive)`);
+                    });
+            });
+    });
+
+    it("refuses to move gifts onto a family that does not exist", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/family/9/donations/move", { targetFamilyId: 999999 }, 404)
+            .its("body.message")
+            .should("eq", "Target family not found");
+    });
+
+    // Holds the family row and deletes it once the move is waiting on that lock.
+    it("refuses to move gifts onto a family that is removed while the move waits", () => {
+        cy.visit("/people/family/new");
+        cy.get("#FamilyName").type(`LockSrc${Date.now()}`);
+        cy.get('input[name="FirstName1"]').type("Locked");
+        cy.get('select[name="Classification1"]').select("1", { force: true });
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.location("pathname")
+            .should("include", "/people/family/")
+            .then((pathname) => {
+                const familyId = Number(pathname.split("/").pop());
+                createdFamilies.push(familyId);
+                record(payment({ FamilyID: familyId })).then(({ groupKey }) => {
+                    cy.readEnv("admin.api.key").then((apiKey) => {
+                        cy.task("familyRow:deleteWhileRequestWaits", {
+                            url: absoluteUrl(`/api/family/${familyId}/donations/move`),
+                            method: "POST",
+                            headers: {
+                                "X-API-Key": apiKey,
+                                Accept: "application/json",
+                                "Content-Type": "application/json",
+                            },
+                            body: '{"targetFamilyId":FAMILY_ID}',
+                        }).then((result) => {
+                            expect(result.status, result.body).to.equal(404);
+                            expect(result.body).to.include("Target family not found");
+                            group(groupKey).should("include", { familyId });
+                        });
+                    });
+                });
+            });
+    });
+
     it("moves a merged family's gifts to the family it merges into, keeping who gave them", () => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(`Merging${Date.now()}`);
         cy.get('input[name="FirstName1"]').type("Mergee");
         cy.get('select[name="Classification1"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 const familyId = Number(pathname.split("/").pop());
                 createdFamilies.push(familyId);

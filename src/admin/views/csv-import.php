@@ -185,8 +185,29 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <dd class="col-sm-4" id="summary-unmatched-people"></dd>
             <?php endif; ?>
         </dl>
+        <div id="summary-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="card-footer">
+        <a href="#" class="btn btn-primary me-2" id="summary-check-import" data-batch-url="<?= SystemURLs::getRootPath() ?>/admin/import/batches/">
+            <i class="fa-solid fa-list-check me-2"></i><?= gettext('Check Import') ?>
+        </a>
         <?php if ($rosterImport): ?>
         <a href="<?= SystemURLs::getRootPath() ?>/groups/" class="btn btn-success">
             <i class="fa-solid fa-people-group me-2"></i><?= gettext('View Groups') ?>
@@ -307,6 +328,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div id="duplicate-review" class="d-none mb-3">
             <h4 id="duplicate-review-title" tabindex="-1"><?= gettext('Likely Duplicates') ?></h4>
             <p><?= gettext('These look like the same person. Choose what to do for each row. For a matching External Person ID, update the existing record or keep both with the ID on the existing record.') ?></p>
+            <p><?= gettext('For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match.') ?></p>
             <button type="button" class="btn btn-outline-primary mb-3" id="accept-duplicate-recommendations"><?= gettext('Accept All Recommendations') ?></button>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
@@ -329,7 +351,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <p id="preview-existing-groups" class="d-none"><?= gettext('This import will create no groups.') ?></p>
         <div id="preview-people-review" class="d-none mb-3">
             <h4><?= gettext('Review Person Matches') ?></h4>
-            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import ambiguous rows, add unique External Person IDs to the CSV and upload it again.') ?></p>
+            <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.') ?></p>
+            <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
+            <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
+            <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
                     <thead>
@@ -345,6 +370,24 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <?php endif; ?>
         <p class="d-none mb-0" id="preview-unresolved-groups"></p>
+        <div id="preview-blocked-teachers" class="d-none mt-3">
+            <h4><?= gettext('Teacher Rows Skipped') ?></h4>
+            <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Ministry') ?></th>
+                            <th scope="col"><?= gettext('Team') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
         <button class="btn btn-primary" id="execute-group-import"><?= gettext('Import Data') ?></button>

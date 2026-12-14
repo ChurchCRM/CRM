@@ -99,10 +99,10 @@ class MiscUtils
         }
 
         if ($bFlags || empty($per_BirthYear)) {
-            return $birthDate->format(SystemConfig::getValue('sDateFormatNoYear'));
+            return DateTimeUtils::formatWithMonthNames($birthDate, SystemConfig::getValue('sDateFormatNoYear'));
         }
 
-        return $birthDate->format(SystemConfig::getValue('sDateFormatLong'));
+        return DateTimeUtils::formatWithMonthNames($birthDate, SystemConfig::getValue('sDateFormatLong'));
     }
 
     public static function birthDate($year, ?string $month, ?string $day): \DateTimeImmutable

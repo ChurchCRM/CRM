@@ -88,6 +88,13 @@ describe("API Event Hooks - dispatch path regression", () => {
                 expect(resp.body.Start, "retime persisted").to.contain("11:00:00");
             });
 
+            cy.makePrivateAdminAPICall(
+                "POST",
+                `/api/events/${eventId}/time`,
+                { startTime: "2007-00-00 00:00:00", endTime: "2030-06-02 12:00:00" },
+                400,
+            );
+
             // POST /events/{id}/status — a third update path.
             cy.makePrivateAdminAPICall(
                 "POST",

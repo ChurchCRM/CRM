@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Utils\DateTimeUtils;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -57,6 +58,10 @@ final class PortalSessionStarter
             $state ??= (new PersonSignin())->setPersonId($personId);
             if ($state->getFirstSignIn() === null) {
                 $state->setFirstSignIn($now);
+                // A staff sign-in has the staff tour.
+                if ($method->appliesMemberRule() && $state->getFirstWalk() === null) {
+                    $state->setFirstWalk(FirstWalkService::FIRST_STEP);
+                }
             }
             $state->setLastSignIn($now)->setLastMethod($method->value);
             if ($provenEmail !== null) {

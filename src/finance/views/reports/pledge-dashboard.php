@@ -277,6 +277,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                         <?php else: ?>
                                         <?= InputUtils::escapeHTML($family['family_name']) ?>
                                         <?php endif; ?>
+                                        <?php $personLines = $pledge['people']; $pledgedKey = 'pledge_amount'; $givenKey = 'payment_amount'; require __DIR__ . '/../pledges/_person-lines.php'; ?>
                                     </td>
                                     <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')): ?>
                                     <td class="text-body-secondary small">

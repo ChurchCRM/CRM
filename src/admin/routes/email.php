@@ -28,6 +28,7 @@ function adminEmailSettingsFromConfig(): array
         'bSMTPAuth'             => SystemConfig::getBooleanValue('bSMTPAuth'),
         'sSMTPUser'             => SystemConfig::getValue('sSMTPUser'),
         'sToEmailAddress'       => SystemConfig::getValue('sToEmailAddress'),
+        'bEnableDepositPostedNotification' => SystemConfig::getBooleanValue('bEnableDepositPostedNotification'),
         'iDoNotEmailPropertyId' => (string) SystemConfig::getValue('iDoNotEmailPropertyId'),
         'sEmailPreheader'       => SystemConfig::getValue('sEmailPreheader'),
     ];
@@ -83,6 +84,7 @@ $app->post('/email', function (Request $request, Response $response): Response {
         'bSMTPAuth'             => isset($body['bSMTPAuth']),
         'sSMTPUser'             => trim((string) ($body['sSMTPUser'] ?? '')),
         'sToEmailAddress'       => trim((string) ($body['sToEmailAddress'] ?? '')),
+        'bEnableDepositPostedNotification' => isset($body['bEnableDepositPostedNotification']),
         'iDoNotEmailPropertyId' => trim((string) ($body['iDoNotEmailPropertyId'] ?? '')),
         'sEmailPreheader'       => trim((string) ($body['sEmailPreheader'] ?? '')),
     ];
@@ -117,7 +119,7 @@ $app->post('/email', function (Request $request, Response $response): Response {
     }
 
     $emailWorkedBefore = SystemConfig::isEmailEnabled();
-    foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth'] as $name) {
+    foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth', 'bEnableDepositPostedNotification'] as $name) {
         SystemConfig::setValue($name, $settings[$name] ? '1' : '0');
     }
     foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress', 'iDoNotEmailPropertyId', 'sEmailPreheader'] as $name) {

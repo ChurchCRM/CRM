@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\User;
 
@@ -71,6 +72,12 @@ class UserPermissionsService
                         $user->canManageEvents(),
                         $eventsOff ? gettext('Events are turned off for this church') : null
                     ),
+                ],
+            ],
+            [
+                'group' => gettext('Places'),
+                'rows' => [
+                    $row(gettext('Manage places'), (new AuthorizationService())->can($user, 'places.manage')),
                 ],
             ],
             [

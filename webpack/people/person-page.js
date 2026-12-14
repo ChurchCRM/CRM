@@ -81,44 +81,6 @@ function initProperties(page) {
   });
 }
 
-function initGivingSummary(page) {
-  if (!document.getElementById("giving-history-card") || page.famId <= 0) return;
-  const show = (id) => document.getElementById(id)?.classList.remove("d-none");
-  const hide = (id) => document.getElementById(id)?.classList.add("d-none");
-  const showEmpty = () => {
-    hide("giving-history-loading");
-    show("giving-history-empty");
-  };
-
-  window.CRM.APIRequest({ path: `payments/family/${page.famId}/list` })
-    .then((resp) => {
-      const rows = (resp?.data ?? []).filter((row) => row.PledgeOrPayment === "Payment");
-      if (!rows.length) return showEmpty();
-
-      const currentFY = window.CRM.currentFY || "";
-      const ytdTotal = rows
-        .filter((row) => currentFY && row.FormattedFY === currentFY)
-        .reduce((sum, row) => sum + (parseFloat(row.Amount) || 0), 0);
-      const last = rows.reduce((a, b) => (b.Date > a.Date ? b : a));
-      const money = (amount) => window.CRM.currency.format(amount);
-
-      document.getElementById("person-giving-ytd").textContent = money(ytdTotal);
-      if (ytdTotal > 0) {
-        const badge = document.getElementById("person-ytd-total-badge");
-        badge.textContent = `${i18next.t("YTD")} ${money(ytdTotal)}`;
-        badge.classList.remove("d-none");
-      }
-      const amount = money(parseFloat(last.Amount));
-      document.getElementById("person-last-gift").textContent = last.Fund
-        ? `${amount} (${last.Fund}) — ${last.Date || ""}`
-        : `${amount} — ${last.Date || ""}`;
-
-      hide("giving-history-loading");
-      show("giving-history-content");
-    })
-    .catch(showEmpty);
-}
-
 function initMailchimp(page) {
   if (!document.getElementById("mailchimp")) return;
   fetch(`${window.CRM.root}/plugins/status/mailchimp`)
@@ -196,7 +158,6 @@ export function initPersonPage() {
   if (!page) return;
   initToolbar(page);
   initProperties(page);
-  initGivingSummary(page);
   initMailchimp(page);
   initPhoto(page);
   initAppleMapsOption();

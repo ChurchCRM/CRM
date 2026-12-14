@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /**
@@ -28,6 +29,7 @@ ob_start();
 <?php
 $sPageHeaderButtons = ob_get_clean();
 $sPageHeaderButtons .= '<a class="btn btn-outline-primary" href="' . InputUtils::escapeAttribute($sRootPath . '/finance/reports/deposits') . '">' . gettext('Deposit Reports') . '</a>';
+$sPageHeaderButtons .= '<a class="btn btn-outline-secondary" id="deletedDepositsLink" href="' . InputUtils::escapeAttribute($sRootPath . '/finance/deposit/deleted') . '"><i class="fa-solid fa-trash-can-arrow-up me-1"></i>' . gettext('Deleted Deposits') . '</a>';
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
@@ -111,7 +113,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
           </div>
           <div class="mb-3">
             <label for="depositDate" class="form-label"><?= gettext('Deposit Date') ?></label>
-            <input type="date" class="form-control" id="depositDate" name="depositDate">
+            <input type="date" class="form-control" id="depositDate" name="depositDate" value="<?= DateTimeUtils::getTodayDate() ?>">
           </div>
           <div>
             <label for="depositComment" class="form-label"><?= gettext('Deposit Comment') ?></label>

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 /**
  * API tests for the POST /people/cart/to-family route.
  *
@@ -164,6 +166,127 @@ describe("API — Cart to Family", () => {
                     ? latestFamiliesAfter[0].FamilyId
                     : null;
                 expect(latestFamilyIdAfter).to.equal(latestFamilyIdBefore);
+            });
+        });
+    });
+    // ── T10: Markup in cart-created family fields is stripped on save ──────
+    it("T10 — markup in FamilyName is stripped when a family is created from the cart", () => {
+        freshStandardLogin();
+
+        // Add free person 36 to the cart in the browser session (same pattern as T9).
+        cy.request({
+            method: "POST",
+            url: "/api/cart/",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ Persons: [36] }),
+            failOnStatusCode: false,
+        });
+
+        // Create the family with markup in the name and address. Every other
+        // family writer strips tags on save; the cart path must do the same,
+        // because the stored name and address are rendered back to staff,
+        // for example in the people map popup.
+        cy.request({
+            method: "POST",
+            url: ROUTE,
+            form: true,
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            body: {
+                FamilyID: "0",
+                FamilyName: "Cart<b>Markup</b>Family",
+                Address1: "1 Main St <script>alert(1)</script>",
+                role36: "1",
+            },
+            failOnStatusCode: false,
+            followRedirect: true,
+        }).then((postResp) => {
+            expect(postResp.status).to.equal(200);
+        });
+
+        // The newest family is the one just created; its stored name must be
+        // plain text with the tags gone.
+        cy.request({
+            method: "GET",
+            url: "/api/families/latest",
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            failOnStatusCode: false,
+        }).then((resp) => {
+            const families = (resp.body && resp.body.families) ? resp.body.families : [];
+            expect(families.length, "latest families returned").to.be.greaterThan(0);
+            const created = families[0];
+            expect(created.Name).to.not.include("<");
+            expect(created.Name).to.include("CartMarkupFamily");
+            // Remove the created family without deleting its member, which
+            // returns person 36 to per_fam_ID = 0 for the other specs.
+            cy.makePrivateAdminAPICall("DELETE", `/api/family/${created.FamilyId}`, null, [200, 404]);
+        });
+    });
+
+    it("T11 — a family id that does not exist is refused and the cart is kept", () => {
+        freshStandardLogin();
+        cy.request({
+            method: "POST",
+            url: "/api/cart/",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ Persons: [36] }),
+            failOnStatusCode: false,
+        });
+        cy.request({
+            method: "POST",
+            url: ROUTE,
+            form: true,
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            body: { FamilyID: "999999", role36: "1" },
+            failOnStatusCode: false,
+            followRedirect: true,
+        }).then((postResp) => {
+            expect(postResp.status).to.equal(200);
+            expect(postResp.body).to.include("The selected family no longer exists");
+        });
+        cy.request({
+            method: "GET",
+            url: "/api/cart/",
+            headers: { "X-API-Key": Cypress.testEnv("admin.api.key") },
+            failOnStatusCode: false,
+        }).then((resp) => {
+            expect(resp.body.PeopleCart).to.include(36);
+        });
+    });
+
+    // Holds the family row and deletes it once the assignment is waiting on that lock.
+    it("T12 — a family removed while the assignment waits is refused and the cart is kept", () => {
+        freshStandardLogin();
+        cy.request({
+            method: "POST",
+            url: "/api/cart/",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ Persons: [36] }),
+            failOnStatusCode: false,
+        });
+        cy.getCookies().then((cookies) => {
+            const cookie = cookies.map((item) => `${item.name}=${item.value}`).join("; ");
+            cy.readEnv("admin.api.key").then((apiKey) => {
+                cy.task("familyRow:deleteWhileRequestWaits", {
+                    url: absoluteUrl(ROUTE),
+                    method: "POST",
+                    headers: {
+                        Cookie: cookie,
+                        "X-API-Key": apiKey,
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: "FamilyID=FAMILY_ID&role36=1",
+                }).then((result) => {
+                    expect(result.status).to.equal(200);
+                    expect(result.body).to.include("The selected family no longer exists");
+                    cy.request({
+                        method: "GET",
+                        url: "/api/cart/",
+                        headers: { "X-API-Key": apiKey },
+                        failOnStatusCode: false,
+                    }).then((resp) => {
+                        expect(resp.body.PeopleCart).to.include(36);
+                    });
+                });
             });
         });
     });

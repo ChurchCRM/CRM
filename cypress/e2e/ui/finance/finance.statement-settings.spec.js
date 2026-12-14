@@ -27,6 +27,13 @@ describe("Finance Statement Settings", () => {
             cy.wait("@saveSigner").its("response.statusCode").should("eq", 200);
         });
 
+        it("says which statements stay per household under Statements go to", () => {
+            cy.visit("/finance/statements/settings");
+            cy.get("label[for='sGivingStatementMode'] .setting-hint")
+                .should("have.attr", "aria-label")
+                .and("include", "Emailed statements and Canadian receipts are always per household.");
+        });
+
         it("saves and reloads each renamed wording setting", () => {
             for (const key of ["sGivingStatementOpening", "sGivingStatementClosing", "sGivingStatementQuestions"]) {
                 cy.getSystemConfig(key).then((original) => {

@@ -1,0 +1,112 @@
+{#
+  One pledge: an owner, a fiscal year and one or more funds (D13).
+
+  `pledge`: id, fyLabel, ownerLabel, schedule, scheduleLabel, start, end (the year's end when
+  none was chosen; null for a one-time gift, which shows no end date), ended, yearEnd, lines
+  (fundName, amountPerGiftText, pledgedText, givenText, remainingText), pledgedText, givenText,
+  remainingText, given, percent, canEdit, readOnlyReason, json. Dates are ISO; the page's bundle
+  formats every <time data-format>.
+#}
+<section class="portal-card portal-pledge" data-pledge-id="{{ pledge.id }}" data-pledge="{{ pledge.json }}">
+    <div class="portal-pledge-header">
+        <div>
+            <h2 class="portal-card-title">
+                <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+                <span>{{ pledge.fundNames }}</span>
+            </h2>
+            <p class="portal-card-text">{{ pledge.ownerLabel }} · {{ pledge.fyLabel }}</p>
+        </div>
+        <dl class="portal-pledge-meta" data-cy="pledge-dates">
+            <div>
+                <dt>{{ gettext('How often') }}</dt>
+                <dd>{{ pledge.scheduleLabel }}</dd>
+            </div>
+            <div>
+                <dt>{{ gettext('Start Date') }}</dt>
+                <dd><time datetime="{{ pledge.start }}" data-format="date">{{ pledge.start }}</time></dd>
+            </div>
+            {% if pledge.schedule != 'Once' %}
+            <div data-cy="pledge-end">
+                <dt>{{ pledge.ended ? gettext('Ended') : gettext('End Date') }}</dt>
+                <dd><time datetime="{{ pledge.end ?: pledge.yearEnd }}" data-format="date">{{ pledge.end ?: pledge.yearEnd }}</time></dd>
+            </div>
+            {% endif %}
+        </dl>
+    </div>
+
+    <div class="portal-pledge-body">
+        <table class="portal-pledge-lines" data-cy="pledge-lines">
+            <thead>
+                <tr>
+                    <th scope="col">{{ gettext('Fund') }}</th>
+                    <th scope="col">{{ gettext('Per gift') }}</th>
+                    <th scope="col">{{ gettext('Pledged') }}</th>
+                    <th scope="col">{{ gettext('Given') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in pledge.lines %}
+                <tr data-fund-id="{{ line.fundId }}">
+                    <th scope="row">{{ line.fundName }}</th>
+                    <td>{{ line.amountPerGiftText ?: '—' }}</td>
+                    <td>{{ line.pledgedText }}</td>
+                    <td>{{ line.givenText }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="portal-pledge-summary">
+            <progress class="portal-pledge-progress" max="100" value="{{ pledge.percent }}" aria-label="{{ gettext('Given toward this pledge') }}">{{ pledge.percent }}%</progress>
+            <dl class="portal-pledge-totals">
+                <div>
+                    <dt>{{ gettext('Pledged') }}</dt>
+                    <dd data-field="pledged">{{ pledge.pledgedText }}</dd>
+                </div>
+                <div>
+                    <dt>{{ gettext('Given') }}</dt>
+                    <dd data-field="given">{{ pledge.givenText }}</dd>
+                </div>
+                <div>
+                    <dt>{{ gettext('Remaining') }}</dt>
+                    <dd data-field="remaining">{{ pledge.remainingText }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="portal-form-actions portal-pledge-actions">
+        {% if pledge.canEdit %}
+            <button type="button" class="portal-button" data-pledge-action="edit">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                <span>{{ gettext('Edit') }}</span>
+            </button>
+        {% endif %}
+        <button type="button" class="portal-button portal-button-quiet" data-pledge-action="gifts" aria-expanded="false">
+            <i class="fa-solid fa-list" aria-hidden="true"></i>
+            <span>{{ gettext('Show gifts') }}</span>
+        </button>
+        {% if pledgeAgain and pledge.canEdit and pledge.fyId < pledgeAgain.fyId %}
+            <button type="button" class="portal-button portal-button-quiet" data-pledge-action="again">
+                <i class="fa-solid fa-repeat" aria-hidden="true"></i>
+                <span>{{ gettext('Pledge again for %s')|format(pledgeAgain.label) }}</span>
+            </button>
+        {% endif %}
+        {% if pledge.canEdit and not pledge.ended %}
+            <button type="button" class="portal-button portal-button-quiet" data-pledge-action="end">
+                <i class="fa-solid fa-circle-stop" aria-hidden="true"></i>
+                <span>{{ gettext('End') }}</span>
+            </button>
+        {% endif %}
+        {% if pledge.canEdit and pledge.given == 0 %}
+            <button type="button" class="portal-button portal-button-quiet portal-button-danger" data-pledge-action="delete">
+                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                <span>{{ gettext('Delete') }}</span>
+            </button>
+        {% endif %}
+    </div>
+    {% if not pledge.canEdit %}
+    <p class="portal-card-text portal-giving-note" data-cy="pledge-read-only">{{ pledge.readOnlyReason }}</p>
+    {% endif %}
+    <ul class="portal-pledge-gifts" hidden></ul>
+</section>

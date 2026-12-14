@@ -21,6 +21,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
 use ChurchCRM\Service\DashboardLandingService;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 
@@ -339,6 +340,12 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+               data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
+               data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
+               data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
+              <i class="fa-solid fa-signs-post me-2"></i><?= gettext('Quick tour') ?>
+            </a>
             <a href="<?= InputUtils::escapeAttribute(SystemURLs::getSupportURL('', (string) ($sPageTitle ?? ''))) ?>" target="help" class="dropdown-item"
                title="<?= gettext('Documentation') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Documentation') ?>
@@ -414,12 +421,13 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                   <div class="crm-notification-title small fw-semibold"><?= InputUtils::escapeHTML($noticeTitle) ?></div>
                   <div class="crm-notification-text text-secondary small"><?= InputUtils::escapeHTML($noticeBody) ?></div>
                   <div class="d-flex gap-2 mt-2 crm-notification-actions">
-                    <?php if ($notification->getUrl()): ?>
-                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
-                    <?php else: ?>
+                    <?php if ($notification->getDetails() !== '' || $notification->getUrl() === ''): ?>
                     <button type="button" class="btn btn-outline-primary btn-sm js-notification-more"
                             data-title="<?= InputUtils::escapeAttribute($notification->getTitle()) ?>"
-                            data-message="<?= InputUtils::escapeAttribute($notification->getMessage()) ?>"><?= gettext('Read more') ?></button>
+                            data-message="<?= InputUtils::escapeAttribute($notification->getDetails() ?: $notification->getMessage()) ?>"
+                            data-url="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>"><?= gettext('Read more') ?></button>
+                    <?php else: ?>
+                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
                     <?php endif; ?>
                   </div>
                 </div>
@@ -483,7 +491,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php endif; ?>
           </div>
           <div class="modal fade" tabindex="-1" id="notificationDetailPanel" aria-labelledby="notificationDetailTitle" aria-hidden="true">
-            <div class="modal-dialog crm-side-panel">
+            <div class="modal-dialog modal-dialog-scrollable crm-side-panel">
               <div class="modal-content">
                 <div class="modal-header">
                   <h5 class="modal-title" id="notificationDetailTitle"></h5>
@@ -491,7 +499,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                 </div>
                 <div class="modal-body">
                   <p id="notificationDetailBody" class="mb-3"></p>
-                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener" hidden><?= gettext('Learn more') ?></a>
+                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden><?= gettext('Learn more') ?></a>
                 </div>
               </div>
             </div>
@@ -642,6 +650,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     </div><!-- /.page-header -->
     <div class="page-body" id="main-content" tabindex="-1">
       <div class="container-xl">
+<?php require __DIR__ . '/partials/first-walk.php'; ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/first-walk.min.js') ?>"></script>
 <?php
 require __DIR__ . '/PageTelemetry.php';
 

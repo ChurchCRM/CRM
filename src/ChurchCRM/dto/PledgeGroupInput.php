@@ -39,6 +39,7 @@ final class PledgeGroupInput
         public ?int $personId = null,
         public bool $personGiven = false,
         public bool $familyGiven = true,
+        public ?int $importBatchId = null,
     ) {
     }
 

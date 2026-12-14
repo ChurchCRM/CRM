@@ -277,13 +277,7 @@ function wireLocalisedLabels(): void {
 }
 
 function start(): void {
-  // `window.CRM.escapeHtml`, `escapeAttribute` and `buildActionMenu` are defined
-  // by `skin/js/CRMJSOM.js`, which is an ADMIN-shell script the portal
-  // deliberately does not load. Several bundles the portal reuses — the two
-  // volunteer member pages, and MP7's team pages — escape and build row menus
-  // through them and degrade silently when they are missing, which in the portal
-  // would mean no escaping and no row actions at all. Installed here, from the
-  // shared module, before any page bundle runs (#9867, #9868).
+  // Shared volunteer components read these helpers from window.CRM.
   ensureCrmHelpers();
   wireNavigationToggle();
   wireAccountMenu();

@@ -45,8 +45,23 @@ final class FinanceImportService
         foreach ($records as $number => $record) {
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
-            $candidates = $byExternalId[$value] ?? $byEnvelope[$envelope] ?? $byName[$value] ?? [];
-            $matches[$number] = count($candidates) === 1 ? (int) $candidates[0] : null;
+            $found = array_filter([
+                'externalId' => $byExternalId[$value] ?? [],
+                'envelope' => $byEnvelope[$envelope] ?? [],
+                'name' => $byName[$value] ?? [],
+            ]);
+            $via = array_key_first($found);
+            $id = $via !== null && count($found[$via]) === 1 ? (int) $found[$via][0] : null;
+            $overlaps = [];
+            if ($id !== null && $via === 'externalId') {
+                foreach (['envelope', 'name'] as $other) {
+                    $others = array_values(array_diff($found[$other] ?? [], [$id]));
+                    if ($others !== []) {
+                        $overlaps[$other] = $others;
+                    }
+                }
+            }
+            $matches[$number] = ['id' => $id, 'via' => $id === null ? null : $via, 'overlaps' => $overlaps];
         }
 
         return $matches;
@@ -55,19 +70,21 @@ final class FinanceImportService
     public function resolveFamilies(array $matches, array $supplied, array $families): array
     {
         $familyIds = array_fill_keys(array_column($families, 'Id'), true);
-        foreach ($matches as $number => $match) {
-            $selection = $match === null ? ($supplied[$number] ?? '') : $match;
+        $resolved = [];
+        foreach ($matches as $number => ['id' => $match, 'overlaps' => $overlaps]) {
+            $selection = $match === null || $overlaps !== [] ? ($supplied[$number] ?? $match ?? '') : $match;
             if ($selection === 'skip') {
+                $resolved[$number] = null;
                 continue;
             }
             $id = filter_var($selection, FILTER_VALIDATE_INT);
             if ($id === false || !isset($familyIds[$id])) {
                 throw new InvalidArgumentException(sprintf(gettext('Choose an existing family or skip CSV record %d.'), $number));
             }
-            $matches[$number] = $id;
+            $resolved[$number] = $id;
         }
 
-        return $matches;
+        return $resolved;
     }
 
     public function sourceFunds(array $records, array $matches): array
@@ -156,7 +173,7 @@ final class FinanceImportService
         return $result;
     }
 
-    public function commit(string $id, array $records, array $matches, array $funds, array $overrides): array
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, string $filename): array
     {
         AuthService::requireUserGroupMembership('bAdmin');
         AuthService::requireUserGroupMembership('bFinance');
@@ -183,13 +200,14 @@ final class FinanceImportService
             $result = $this->preview($records, $matches, $funds, $overrides, $connection);
             $fundService = new DonationFundService();
             $financialService = new FinancialService();
+            $batchId = ImportBatchService::start($filename, $connection);
             $created = [];
             foreach ($result['included'] as $number) {
                 $record = $records[$number];
                 $fund = $funds[$record['fund']];
                 $nameKey = mb_strtolower($fund['name']);
                 try {
-                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '')->getId());
+                    $fundId = $fund['id'] ?? ($created[$nameKey] ??= $fundService->createFund($fund['name'], '', batchId: $batchId)->getId());
                     $financialService->recordPledgeOrPayment((object) [
                         'type' => $record['type'],
                         'FamilyID' => $matches[$number],
@@ -207,7 +225,7 @@ final class FinanceImportService
                             'NonDeductible' => $record['deductible'] ? 0 : $record['cents'] / 100,
                             'Comment' => $record['note'],
                         ]],
-                    ], historical: true);
+                    ], historical: true, batchId: $batchId);
                 } catch (InvalidArgumentException | UnexpectedValueException $error) {
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %1$d: %2$s'), $number, $error->getMessage()), previous: $error);
                 } catch (Throwable $error) {
@@ -217,7 +235,9 @@ final class FinanceImportService
             }
             unset($result['included'], $result['duplicates']);
             $result['fundsCreated'] = count($created);
+            $result['batchId'] = $batchId;
             $this->saveReceipt($id, $userId, $result, $connection);
+            ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
 
             return $result;
@@ -270,6 +290,23 @@ final class FinanceImportService
             ->setCreatedAt(new \DateTimeImmutable())
             ->setSummary(json_encode($summary, JSON_THROW_ON_ERROR))
             ->save($connection);
+    }
+
+    private static function batchReport(array $result, int $rows): array
+    {
+        $report = ['rows' => $rows, 'expected' => ['funds' => $result['fundsCreated']], 'cents' => []];
+        foreach (['Pledge' => 'pledges', 'Payment' => 'payments'] as $type => $kind) {
+            $totals = $result['byFund'][$type] ?? [];
+            $report['expected'][$kind] = array_sum(array_column($totals, 'count'));
+            $report['cents'][$kind] = array_sum(array_column($totals, 'cents'));
+        }
+        $reasons = array_count_values($result['skipped']);
+        $report['skipped'] = [
+            'unmatchedFamily' => $reasons['unmatched'] ?? 0,
+            'duplicateGift' => $reasons['duplicate'] ?? 0,
+        ];
+
+        return $report;
     }
 
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string

@@ -51,7 +51,7 @@ $letterheadUrl = LetterheadService::getUrlPath();
 
 <div class="row mt-3">
     <div class="col-12">
-        <div id="letter-settings-panel" data-title="<?= InputUtils::escapeAttribute(gettext('Signature Storage')) ?>" data-settings="<?= InputUtils::jsonEncodeForAttribute($letterSettings) ?>"></div>
+        <div id="letter-settings-panel" data-title="<?= InputUtils::escapeAttribute(gettext('Private Storage')) ?>" data-settings="<?= InputUtils::jsonEncodeForAttribute($letterSettings) ?>"></div>
     </div>
 </div>
 

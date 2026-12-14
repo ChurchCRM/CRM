@@ -75,7 +75,7 @@ if ($bCanManageGroups) {
         if (!in_array($propDefObj->getProId(), $rsAssignedPropertyIds, true)) {
             $availableProperties[] = [
                 'pro_ID'     => $propDefObj->getProId(),
-                'pro_Name'   => $propDefObj->getProName(),
+                'pro_Name'   => gettext($propDefObj->getProName()),
                 'pro_Prompt' => (string) $propDefObj->getProPrompt(),
             ];
         }
@@ -426,7 +426,7 @@ if ($bCanManageGroups) {
                                         <div class="dropdown-menu dropdown-menu-end">
                                             <a class="dropdown-item" href="<?= Person::getViewURIForId($child['kidId']) ?>"><i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?></a>
                                             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                            <a class="dropdown-item" href="<?= $sRootPath ?>/PersonEditor.php?PersonID=<?= $child['kidId'] ?>"><i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?></a>
+                                            <a class="dropdown-item" href="<?= $sRootPath ?>/people/person/<?= $child['kidId'] ?>/edit"><i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?></a>
                                             <?php endif; ?>
                                             <?php if ($child['fam_id']): ?>
                                             <a class="dropdown-item" href="<?= $sRootPath ?>/people/family/<?= (int) $child['fam_id'] ?>"><i class="fa-solid fa-users me-2"></i><?= gettext('View Family') ?></a>
@@ -618,7 +618,7 @@ if ($bCanManageGroups) {
                 <div class="list-group-item">
                     <div class="d-flex align-items-start">
                         <div class="me-auto">
-                            <div class="fw-bold"><?= InputUtils::escapeHTML($aRow['pro_Name']) ?></div>
+                            <div class="fw-bold"><?= InputUtils::escapeHTML(gettext($aRow['pro_Name'])) ?></div>
                             <span class="badge bg-secondary-lt text-secondary me-1"><?= InputUtils::escapeHTML($aRow['prt_Name']) ?></span>
                             <?php if (!empty($aRow['r2p_Value'])): ?>
                             <span class="text-body-secondary"><?= InputUtils::escapeHTML($aRow['r2p_Value']) ?></span>

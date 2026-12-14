@@ -17,6 +17,7 @@ use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\GivingAttributionService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -525,16 +526,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     ->filterByFamId($familyId)
                     ->delete($con);
 
-                // Remove family property assignments
-                $familyProps = \ChurchCRM\model\ChurchCRM\PropertyQuery::create()
-                    ->filterByProClass('f')
-                    ->find($con);
-                foreach ($familyProps as $prop) {
-                    \ChurchCRM\model\ChurchCRM\RecordPropertyQuery::create()
-                        ->filterByPropertyId($prop->getProId())
-                        ->filterByRecordId($familyId)
-                        ->delete($con);
-                }
+                PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $familyId, $con);
 
                 if ($deleteMembers) {
                     foreach ($membersToDelete as $member) {
@@ -597,7 +589,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     ),
      *     @OA\Response(response=200, description="Donations moved"),
      *     @OA\Response(response=400, description="Invalid target family"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="Target family not found")
      * )
      */
     $group->post('/donations/move', function (Request $request, Response $response, array $args): Response {
@@ -619,7 +612,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             throw new HttpNotFoundException($request, gettext('Target family not found'));
         }
 
-        $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
+        try {
+            $movedCount = GivingAttributionService::forCurrentUser()->moveFamilyDonations((int) $family->getId(), $targetFamilyId);
+        } catch (\UnexpectedValueException $exception) {
+            throw new HttpNotFoundException($request, $exception->getMessage());
+        }
 
         return SlimUtils::renderJSON($response, [
             'success' => true,
