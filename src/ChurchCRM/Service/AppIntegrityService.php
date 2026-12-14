@@ -210,7 +210,7 @@ class AppIntegrityService
     public static function getApplicationPrerequisites(): array
     {
         $checks = array_merge(self::getPhpPrerequisites(), [
-            new Prerequisite(gettext('Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)'), fn (): bool => self::hasModRewrite()),
+            new Prerequisite('url-rewriting', gettext('Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)'), fn (): bool => self::hasModRewrite()),
         ]);
         $database = self::databaseVersionPrerequisite();
         if ($database !== null) {
@@ -238,6 +238,7 @@ class AppIntegrityService
         $name = gettext('Database version');
         if (!$result['allowed']) {
             return new Prerequisite(
+                'database-version',
                 $name,
                 static fn (): bool => false,
                 warningMessage: DatabaseVersionService::getBlockMessage(),
@@ -246,6 +247,7 @@ class AppIntegrityService
         }
         if (!$result['supported']) {
             return new Prerequisite(
+                'database-version',
                 $name,
                 static fn (): bool => false,
                 soft: true,
@@ -254,7 +256,7 @@ class AppIntegrityService
             );
         }
 
-        return new Prerequisite($name, static fn (): bool => true, docsAnchor: 'database-server');
+        return new Prerequisite('database-version', $name, static fn (): bool => true, docsAnchor: 'database-server');
     }
 
     /**
@@ -267,8 +269,9 @@ class AppIntegrityService
         $requiredPhp = VersionUtils::getRequiredPhpVersion();
 
         return [
-            new Prerequisite(sprintf(gettext('PHP %s or later'), $requiredPhp), fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
+            new Prerequisite('php-version', sprintf(gettext('PHP %s or later'), $requiredPhp), fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
             new Prerequisite(
+                'php-memory-limit',
                 gettext('PHP memory limit (memory_limit)'),
                 static function (): bool {
                     $limit = SystemService::getMemoryLimitMb();
@@ -279,16 +282,17 @@ class AppIntegrityService
                 warningMessage: sprintf(gettext('PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.'), ini_get('memory_limit')),
                 docsAnchor: 'php-memory-limit',
             ),
-            new Prerequisite(gettext('Text matching with UTF-8 (PCRE)'), fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
-            new Prerequisite(gettext('Multibyte text (mbstring)'), fn (): bool => function_exists('mb_strlen')),
-            new Prerequisite(gettext('PHP Phar (archive files)'), fn (): bool => class_exists('PharData')),
-            new Prerequisite(gettext('PHP Session (sign-in state)'), fn (): bool => function_exists('session_start')),
-            new Prerequisite(gettext('PHP XML'), fn (): bool => class_exists('SimpleXMLElement')),
-            new Prerequisite(gettext('PHP iconv (text conversion)'), fn (): bool => function_exists('iconv')),
-            new Prerequisite(gettext('PHP PDO MySQL (database access)'), fn (): bool => extension_loaded('pdo_mysql')),
-            new Prerequisite(gettext('PHP Filter (input checking)'), fn (): bool => extension_loaded('filter')),
-            new Prerequisite(gettext('PHP Zlib (compression)'), fn (): bool => extension_loaded('zlib')),
+            new Prerequisite('pcre-utf8', gettext('Text matching with UTF-8 (PCRE)'), fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
+            new Prerequisite('mbstring', gettext('Multibyte text (mbstring)'), fn (): bool => function_exists('mb_strlen')),
+            new Prerequisite('phar', gettext('PHP Phar (archive files)'), fn (): bool => class_exists('PharData')),
+            new Prerequisite('session', gettext('PHP Session (sign-in state)'), fn (): bool => function_exists('session_start')),
+            new Prerequisite('xml', gettext('PHP XML'), fn (): bool => class_exists('SimpleXMLElement')),
+            new Prerequisite('iconv', gettext('PHP iconv (text conversion)'), fn (): bool => function_exists('iconv')),
+            new Prerequisite('pdo-mysql', gettext('PHP PDO MySQL (database access)'), fn (): bool => extension_loaded('pdo_mysql')),
+            new Prerequisite('filter', gettext('PHP Filter (input checking)'), fn (): bool => extension_loaded('filter')),
+            new Prerequisite('zlib', gettext('PHP Zlib (compression)'), fn (): bool => extension_loaded('zlib')),
             new Prerequisite(
+                'gd',
                 gettext('GD library (image handling)'),
                 fn (): bool =>
                     function_exists('imagecreatetruecolor') &&
@@ -296,15 +300,16 @@ class AppIntegrityService
                     function_exists('imagecopyresampled') &&
                     function_exists('imagepng')
             ),
-            new Prerequisite(gettext('FileInfo extension (image file types)'), fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
-            new Prerequisite('cURL', fn (): bool => function_exists('curl_init')),
+            new Prerequisite('fileinfo', gettext('FileInfo extension (image file types)'), fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
+            new Prerequisite('curl', 'cURL', fn (): bool => function_exists('curl_init')),
             new Prerequisite(
+                'gettext',
                 gettext('gettext (translations)'),
                 fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(),
                 soft: true,
                 warningMessage: gettext('Some text will stay in English until the gettext PHP extension is enabled.'),
             ),
-            new Prerequisite(gettext('PHP ZipArchive (zip files)'), fn (): bool => class_exists('ZipArchive')),
+            new Prerequisite('zip', gettext('PHP ZipArchive (zip files)'), fn (): bool => class_exists('ZipArchive')),
         ];
     }
 
@@ -316,10 +321,10 @@ class AppIntegrityService
         $documentRoot = AppIntegrityService::resolveDocumentRoot();
 
         return [
-            new Prerequisite(gettext('Include folder is writeable (for Config.php)'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Include/')),
-            new Prerequisite(gettext('Images folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/')),
-            new Prerequisite(gettext('Images/Family folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Family')),
-            new Prerequisite(gettext('Images/Person folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Person')),
+            new Prerequisite('include-writable', gettext('Include folder is writeable (for Config.php)'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Include/')),
+            new Prerequisite('images-writable', gettext('Images folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/')),
+            new Prerequisite('images-family-writable', gettext('Images/Family folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Family')),
+            new Prerequisite('images-person-writable', gettext('Images/Person folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Person')),
         ];
     }
 
@@ -356,7 +361,7 @@ class AppIntegrityService
             $unmet = [];
             foreach ($checks as $check) {
                 if (!$check->isPrerequisiteMet()) {
-                    $unmet[] = $check->getName();
+                    $unmet[] = $check->getId();
                 }
             }
             try {
@@ -365,7 +370,7 @@ class AppIntegrityService
                 $localeDetected = false;
             }
             if (!$localeDetected) {
-                $unmet[] = 'Server locale';
+                $unmet[] = 'server-locale';
             }
 
             TelemetryService::captureInstallGaps($missingFiles, $changedFiles, $unmet);

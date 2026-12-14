@@ -211,18 +211,19 @@ Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $GLOBALS['lifecyclePay
 $configs->setValue(null, ['sTelemetryLevel' => $value('default'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureSetupChecksBypassed([]);
-TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
+TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['release-check'], true, 'Release check']);
 Assert::same([], $GLOBALS['lifecyclePayloads']);
 
-$filesystemCheck = 'Images/Family folder is writeable';
+// Checks are reported by fixed id, never by the translated label.
+$filesystemCheck = 'images-family-writable';
 TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
 Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
 Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $GLOBALS['lifecyclePayloads'] = [];
-TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'Release check', 'Release check', 'private/changed.php']);
+TelemetryService::captureSetupChecksBypassed([$filesystemCheck, 'release-check', 'release-check', 'private/changed.php']);
 Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
-Assert::same([$filesystemCheck, 'Release check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
+Assert::same([$filesystemCheck, 'release-check'], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);
 
 $_SERVER['HTTP_HOST'] = 'stmarys.example.org:8080';
 Assert::same(
