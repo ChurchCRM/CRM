@@ -266,7 +266,7 @@ $(document).ready(() => {
 
   function showDuplicateReview(duplicates) {
     const $rows = $("#duplicate-review-rows").empty();
-    for (const { line, name, exact, candidates } of duplicates) {
+    for (const { line, name, exact, nameFromSaved, candidates } of duplicates) {
       const $row = $("<tr>");
       for (const value of [line, name]) {
         $row.append($("<td>").addClass("text-break").text(value));
@@ -291,7 +291,10 @@ $(document).ready(() => {
           exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),
         ]);
       }
-      actions.push(["both", i18next.t("Keep Both")]);
+      // A row with a blank name cell can only update the person its ID names.
+      if (!nameFromSaved) {
+        actions.push(["both", i18next.t("Keep Both")]);
+      }
       for (const [value, action] of actions) {
         const label = value === recommendation ? i18next.t("{{action}} (recommended)", { action }) : action;
         $select.append($("<option>").val(value).text(label));

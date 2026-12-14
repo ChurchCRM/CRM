@@ -284,6 +284,41 @@ describe("An administrator records the church's own member numbers", () => {
         });
     });
 
+    it("refuses to keep a blank-name row as a separate person", () => {
+        const surname = `${lastName}Solo`;
+        const externalId = `${surname}-1`;
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+
+        uploadCsv("solo.csv", `FirstName,LastName,ExternalPersonID\nSolo,${surname},${externalId}\n`);
+        cy.get("#execute-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+
+        peopleByFirstName(surname).then(({ Solo }) => {
+            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            uploadCsv("solo-blank.csv", `FirstName,LastName,ExternalPersonID\n,,${externalId}\n`);
+            cy.get("#execute-import").click();
+            cy.get("#duplicate-review-rows tr").should("have.length", 1).and("contain.text", `Solo ${surname}`);
+            cy.get("#duplicate-review-rows select option").then((options) => {
+                expect([...options].map((option) => option.value)).to.deep.eq(["", String(Solo.Id)]);
+            });
+            cy.get("#accept-duplicate-recommendations").click();
+            // The page offers no Keep Both here, so send the decision the server must refuse.
+            cy.intercept("POST", "**/admin/api/import/csv/execute", (req) => {
+                for (const line of Object.keys(req.body.duplicateDecisions)) {
+                    req.body.duplicateDecisions[line] = "both";
+                }
+            }).as("forged");
+            cy.get("#execute-group-import").click();
+            cy.wait("@forged").its("response").should((response) => {
+                expect(response.statusCode).to.eq(400);
+                expect(response.body.message).to.eq("Review the possible duplicates before importing.");
+            });
+            cy.request(`/api/persons/search/${surname}`).its("body").should((matches) => {
+                expect(matches.map(({ objid }) => Number(objid))).to.deep.eq([Solo.Id]);
+            });
+        });
+    });
+
     it("preserves a custom-field mapping and distinguishes both columns in the template", () => {
         cy.visit("/admin/people/custom-fields");
         cy.get("#newFieldType").select("1");
