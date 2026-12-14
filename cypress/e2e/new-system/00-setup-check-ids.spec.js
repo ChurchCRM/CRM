@@ -51,7 +51,7 @@ describe('00 - Setup checks keyed by a fixed id', () => {
         cy.intercept('GET', `**/${root}/setup/SystemIntegrityCheck*`, { status: 'success', files: [] });
 
         cy.visit(setupPath());
-        cy.get('[data-bs-target="#server-details"]').click();
+        cy.get('#server-details').should('have.class', 'show');
         cy.get('#php-first-check').should('be.visible').within(() => {
             cy.get('td').first().should('have.text', 'Prüfung');
             cy.get('td').last().should('have.class', 'text-success');
