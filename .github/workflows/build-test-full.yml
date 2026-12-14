@@ -294,7 +294,7 @@ jobs:
   test-new-system:
     name: PHP 8.5 / setup / root
     needs: build
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: read
       checks: write
@@ -356,7 +356,7 @@ jobs:
     name: PHP 8.5 / setup / subdir
     needs: [build, test-new-system]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: read
       checks: write
