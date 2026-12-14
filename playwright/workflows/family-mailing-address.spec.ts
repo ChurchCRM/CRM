@@ -39,8 +39,9 @@ test.describe('Family mailing address', () => {
     await humanType(page.locator('#City'), 'Springfield');
     await humanSelect(page.locator('#State'), 'IL');
     await humanType(page.locator('#Zip'), '62704');
-    await humanType(page.locator('input[name="FirstName1"]'), 'Lena');
-    await humanType(page.locator('input[name="LastName1"]'), 'Ellison');
+    const firstMember = page.locator('#familyMembersList .family-member').first();
+    await humanType(firstMember.locator('input[name="FirstName1"]'), 'Lena');
+    await humanType(firstMember.locator('input[name="LastName1"]'), 'Ellison');
 
     const section = page.locator('#secondAddressSection');
     if (!(await section.isVisible())) {

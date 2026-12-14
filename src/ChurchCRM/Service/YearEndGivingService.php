@@ -7,24 +7,24 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
-use ChurchCRM\Utils\FiscalYearUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * What the finance team needs to see before they download a year's giving statements.
- * A chosen year is the fiscal year that ends in that calendar year.
+ * A chosen year is a statement year: the calendar year, or with fiscal-year statements
+ * (sGivingStatementPeriod) the fiscal year that ends in that calendar year.
  */
 class YearEndGivingService
 {
     /**
-     * Fiscal years with payments, each named by the calendar year it ends in, newest first.
-     * The current fiscal year is always offered.
+     * Statement years with payments, each named by the calendar year it ends in, newest first.
+     * The current statement year is always offered.
      *
      * @return int[]
      */
     public static function years(): array
     {
-        $years = [FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId())];
+        $years = [GivingStatementService::currentYear()];
         $rows = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
             ->filterByDate(null, Criteria::ISNOTNULL)
@@ -35,7 +35,7 @@ class YearEndGivingService
             ->select(['PaymentYear', 'PaymentMonth'])
             ->find();
         foreach ($rows as $row) {
-            $years[] = FiscalYearUtils::getEndYearForDate(sprintf('%04d-%02d-01', $row['PaymentYear'], $row['PaymentMonth']));
+            $years[] = GivingStatementService::yearForDate(sprintf('%04d-%02d-01', $row['PaymentYear'], $row['PaymentMonth']));
         }
         $years = array_values(array_unique($years));
         rsort($years);
@@ -71,13 +71,13 @@ class YearEndGivingService
             self::years(),
             $requested,
             FinanceSessionService::rememberedEndYear(),
-            FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
+            GivingStatementService::currentYear() - 1
         );
     }
 
     public static function openDeposits(int $year): int
     {
-        $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+        $period = GivingStatementService::periodForYear($year);
 
         return DepositQuery::create()
             ->filterByClosed(false)
@@ -101,7 +101,7 @@ class YearEndGivingService
      */
     public static function overview(int $year): array
     {
-        $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+        $period = GivingStatementService::periodForYear($year);
         $dateStart = $period['startDate'];
         $dateEnd = $period['endDate'];
 

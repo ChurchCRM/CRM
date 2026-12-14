@@ -13,7 +13,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
 
     $sectionDefinitions = [
         'statementWording' => [gettext('Statement Wording'), 'fa-solid fa-file-lines', [
-            'sGivingStatementMode', 'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
+            'sGivingStatementMode', 'sGivingStatementPeriod', 'sGivingStatementOpening', 'sGivingStatementClosing', 'sGivingStatementQuestions', 'sTaxSigner',
         ]],
         'statementTax' => [gettext('Charity on receipts'), 'fa-solid fa-building-columns', [
             'sCharityLegalName', 'sCharityRegisteredAddress', 'sCharityRegistrationNumber',
@@ -26,6 +26,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
 
     $labels = [
         'sGivingStatementMode' => gettext('Statements go to'),
+        'sGivingStatementPeriod' => gettext('Statement year'),
         'sGivingStatementOpening' => gettext('Opening Line'),
         'sGivingStatementClosing' => gettext('Closing Line'),
         'sGivingStatementQuestions' => gettext('Questions Line'),
@@ -40,6 +41,8 @@ $app->get('/statements/settings', function (Request $request, Response $response
     $help = [
         'sGivingStatementMode' => gettext('Household: one statement per family. Individual: one per person. Both: members who are not a head of household get their own.')
             . ' ' . gettext('Emailed statements and Canadian receipts are always per household.'),
+        'sGivingStatementPeriod' => gettext('Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.')
+            . ' ' . gettext('This applies to Year-End Giving, family statements, emailed statements and the Member Portal.'),
         'sCharityLegalName' => gettext('The name the charity is registered under. It can differ from the church name.'),
         'sCharityRegisteredAddress' => gettext('The charity\'s registered address. Blank uses the address on Church Info.'),
         'sCharityRegistrationNumber' => gettext('The charity registration number printed on official receipts. Blank uses the Tax ID on Church Info.'),

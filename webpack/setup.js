@@ -577,6 +577,8 @@ window.moment = moment;
     database_host_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT"],
     database_login_rejected: ["DB_USER", "DB_PASSWORD"],
     database_not_found: ["DB_NAME"],
+    database_access_denied: ["DB_NAME", "DB_USER"],
+    database_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"],
   };
 
   function showSetupProblem(message, showHelp = true) {
@@ -652,7 +654,7 @@ window.moment = moment;
           showSetupProblem(
             response.message ||
               i18next.t(
-                "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.",
+                "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.",
               ),
           );
           for (const id of FIELDS_FOR_FAILURE[response.reason] ?? []) {
