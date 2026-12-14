@@ -1,0 +1,26 @@
+{
+  "Deductible amount": [
+    "src/templates/reports/tax-report.html.twig:128"
+  ],
+  "Good-faith estimate of value": [
+    "src/templates/reports/tax-report.html.twig:127"
+  ],
+  "Goods or services provided": [
+    "src/templates/reports/tax-report.html.twig:125"
+  ],
+  "Goods or services provided in exchange for gifts": [
+    "src/templates/reports/tax-report.html.twig:119"
+  ],
+  "Goods or services were provided in exchange for the gifts listed below.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  ],
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:448"
+  ],
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  ],
+  "The value shown is our good-faith estimate.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  ]
+}
