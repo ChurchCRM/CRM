@@ -9,7 +9,6 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
-use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
@@ -151,10 +150,10 @@ final class ImportBatchService
     public function remove(int $id, string $confirmation): void
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
-        $photos = $connection->transaction(function () use ($id, $confirmation, $connection): array {
+        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection): array {
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
-                return [];
+                return [[], []];
             }
 
             $records = self::records($id, $connection, lock: true);
@@ -164,12 +163,22 @@ final class ImportBatchService
 
             self::assertIndependent($records, $id, $connection);
             $photos = [];
-            foreach (['attendance', 'memberships', 'group_roles'] as $kind) {
-                $records[$kind]->delete($connection);
+            $groupPropertyTables = [];
+            $groupService = new GroupService();
+            $records['attendance']->delete($connection);
+            foreach ($records['memberships'] as $membership) {
+                $membership->delete($connection);
+                $groupService->removeUserFromGroup($membership->getGroupId(), $membership->getPersonId(), $connection);
             }
+            $records['group_roles']->delete($connection);
             RecordPropertyQuery::create()->filterByImportBatchId($id)->delete($connection);
             self::removeFinance($records, $connection);
-            $records['groups']->delete($connection);
+            foreach ($records['groups'] as $group) {
+                $groupService->deleteGroup($group, $connection);
+                if ($group->getHasSpecialProps()) {
+                    $groupPropertyTables[] = (int) $group->getId();
+                }
+            }
             foreach ($records['people'] as $person) {
                 $photos[] = $person->getPhoto();
                 $person->delete($connection);
@@ -177,15 +186,20 @@ final class ImportBatchService
             foreach ($records['families'] as $family) {
                 $photos[] = $family->getPhoto();
                 PersonDeletionService::assertFamilyNotesCanBeDeleted($family->getId(), $connection);
+                PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $family->getId(), $connection);
                 FamilyCustomQuery::create()->filterByFamId($family->getId())->delete($connection);
                 NoteQuery::create()->filterByFamId($family->getId())->delete($connection);
                 $family->delete($connection);
             }
             $batch->delete($connection);
 
-            return $photos;
+            return [$photos, $groupPropertyTables];
         });
 
+        // DROP TABLE implicitly commits on MySQL and MariaDB.
+        foreach ($groupPropertyTables as $groupId) {
+            (new CustomFieldService())->dropGroupPropertyTable($groupId);
+        }
         foreach ($photos as $photo) {
             $photo?->delete();
         }
@@ -377,11 +391,6 @@ final class ImportBatchService
                 $blockers,
                 VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection),
                 gettext('volunteer teams for these groups')
-            );
-            self::recordBlocker(
-                $blockers,
-                GroupPropMasterQuery::create()->filterByGrpId($groupIds)->exists($connection),
-                gettext('properties of these groups')
             );
         }
 

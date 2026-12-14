@@ -179,7 +179,9 @@ $revision = $draft['revision'] ?? '';
                         };
                         ?>
                         <p><?= gettext('ChurchCRM tries an exact External Family ID first, then an envelope number, then an exact family name.') ?></p>
-                        <p id="finance-family-counts"><?= sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched) ?></p>
+                        <p id="finance-family-counts"><?= $overlapping === []
+                            ? sprintf(gettext('%1$d matched, %2$d to review'), count($draft['matches']) - $unmatched, $unmatched)
+                            : sprintf(gettext('%1$d matched, %2$d to review, %3$d overlapping'), count($draft['matches']) - $unmatched - count($overlapping), $unmatched, count($overlapping)) ?></p>
                         <?php if ($unmatched > 0 || $overlapping !== []): ?>
                             <datalist id="finance-family-options">
                                 <?php foreach ($families as $family): ?>

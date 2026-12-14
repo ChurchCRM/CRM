@@ -208,7 +208,7 @@ Rules live in `frontend-development.md`; check the diff against it.
 
 | Change | Follow-up, not a merge gate |
 |--------|-----------------------------|
-| User-visible feature that could trip a non-technical user, or a complex workflow | Tracking issue on **ChurchCRM/CRM**. Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
+| User-visible feature that could trip a non-technical user, or a complex workflow | Docs tracking issue in ChurchCRM/docs.churchcrm.io (link it from the CRM issue when one exists). Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
 | Demo-worthy feature | Follow-up to add `src/admin/demo/config.json` values |
 | Full end-to-end feature | Flag "ask George if this is a campaign item". George decides. Skip for bug fixes and security-only PRs. |
 | Storage-only admin setting | Say so. Open a consumer follow-up. |
@@ -261,8 +261,8 @@ gh pr review <NUMBER> --comment --body "..."
 When implementing review feedback on a branch you were asked to fix:
 
 1. Confirm each thread is still true on the current HEAD
-2. Fix, show the diff, wait for push approval
-3. After the approved push, resolve the threads that push fixed (`git-workflow.md` → After push)
+2. Fix every thread, commit, and push once under the task approval: no separate push approval (`pr-review-fix.md`)
+3. After the push, resolve the threads it fixed (`git-workflow.md` → After push)
 
 ---
 

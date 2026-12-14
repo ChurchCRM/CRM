@@ -238,7 +238,7 @@ $taskGroups = [
 $statusRows = [
     [gettext('Email'), $root . '/admin/email', $hasEmail, gettext('OK'), gettext('Not set up')],
     ['HTTPS', SystemURLs::attributed('https://docs.churchcrm.io/installation/ssl-https', 'admin_health_https'), $hasHttps, gettext('OK'), gettext('Off')],
-    [gettext('Admin Contact'), $root . '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(), $adminHasEmail, gettext('OK'), gettext('No email')],
+    [gettext('Admin Contact'), $root . '/people/person/' . AuthenticationManager::getCurrentUser()->getId() . '/edit', $adminHasEmail, gettext('OK'), gettext('No email')],
     [gettext('File Integrity'), $root . '/admin/system/debug#debug-integrity', $integrityPassed, gettext('OK'), gettext('Failed')],
     [gettext('Orphaned Files'), $root . '/admin/system/orphaned-files', !$hasOrphanedFiles, gettext('None'), count($orphanedFiles) . ' ' . gettext('found')],
     [gettext('Configuration'), $root . '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
@@ -377,7 +377,7 @@ $statusRows = [
 
 <!-- Load admin dashboard JavaScript -->
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-dashboard.min.js') ?>"></script>
-<script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/demo-import.min.js') ?>"></script>
 
 
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ChurchLogoService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
 
@@ -33,6 +34,7 @@ $socialPlaceholders = [
       action="<?= $sRootPath ?>/admin/system/church-info"
       id="church-info-form"
       novalidate>
+    <?= CSRFUtils::getTokenInputField('church_info') ?>
 
     <!-- Church Identity -->
     <div class="row">

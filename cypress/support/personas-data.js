@@ -72,6 +72,12 @@ export const PERSONAS = {
         login: { username: "john.plainauth@example.com", password: SEED_PASSWORD },
         flags: "Notes",
     },
+    // Holds only the built-in Manage places role, no V1 permission flags.
+    "places-manager": {
+        principal: "staff",
+        login: { username: "paige.placesmanager@example.com", password: SEED_PASSWORD },
+        flags: "none; Manage places role",
+    },
     "zero-permission-staff": {
         principal: "staff",
         apiKey: "noperm.api.key",
