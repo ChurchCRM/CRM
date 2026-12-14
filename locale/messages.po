@@ -4099,7 +4099,7 @@ msgstr ""
 msgid "ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable."
 msgstr ""
 
-msgid "ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or edit each file and add RewriteBase with your install path and the file's folder (for example /crm/api) under RewriteEngine On."
+msgid "ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file."
 msgstr ""
 
 msgid "ChurchCRM files match the release"

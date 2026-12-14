@@ -240,7 +240,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $result = ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning];
         if ($htaccessFailures !== []) {
             $result['htaccessFailures'] = $htaccessFailures;
-            $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or edit each file and add RewriteBase with your install path and the file\'s folder (for example /crm/api) under RewriteEngine On.');
+            $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.');
         }
 
         return SlimUtils::renderJSON($response, $result);

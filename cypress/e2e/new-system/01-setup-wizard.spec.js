@@ -321,7 +321,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('tells the installer when the .htaccess rewrite rules could not be saved', () => {
-            const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or edit each file and add RewriteBase with your install path and the file\'s folder (for example /crm/api) under RewriteEngine On.';
+            const htaccessWarning = 'ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.';
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
                 correct: true,
