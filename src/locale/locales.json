@@ -282,6 +282,21 @@
     "scripts": ["Latin"],
     "pdfFont": "dejavusanscondensed"
   },
+  "French - Canada": {
+    "localeCode": "fr-ca",
+    "locale": "fr_CA",
+    "languageCode": "fr",
+    "countryCode": "CA",
+    "nativeName": "Français (Canada)",
+    "region": "Americas",
+    "dataTables": "fr-FR",
+    "fullCalendar": true,
+    "datePicker": true,
+    "momentLocale": "fr-ca",
+    "isRTL": false,
+    "scripts": ["Latin"],
+    "pdfFont": "dejavusanscondensed"
+  },
   "French - France": {
     "localeCode": "fr",
     "locale": "fr_FR",
