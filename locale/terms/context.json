@@ -27,9 +27,6 @@
   "Calendar year (January to December)": [
     "src/ChurchCRM/dto/SystemConfig.php:201"
   ],
-  "Church fiscal year": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
   "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": [
     "webpack/setup.js:657"
   ],
@@ -69,10 +66,8 @@
   "Send mail to this address": [
     "src/people/views/family-wizard.php:144"
   ],
-  "Statement year": [
-    "src/finance/routes/statements.php:29"
-  ],
   "Statement Year": [
+    "src/finance/routes/statements.php:29",
     "src/finance/views/reports/year-end.php:59"
   ],
   "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": [
