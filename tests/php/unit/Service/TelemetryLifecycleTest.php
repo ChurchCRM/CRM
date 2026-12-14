@@ -214,7 +214,7 @@ TelemetryService::captureSetupChecksBypassed([]);
 TelemetryService::captureSetupChecksBypassed(['credential@example.org', ['Release check'], true]);
 Assert::same([], $GLOBALS['lifecyclePayloads']);
 
-$filesystemCheck = 'Images directory is writeable - Family';
+$filesystemCheck = 'Images/Family folder is writeable';
 TelemetryService::captureSetupChecksBypassed([$filesystemCheck]);
 Assert::same(['setup_checks_bypassed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
 Assert::same([$filesystemCheck], $GLOBALS['lifecyclePayloads'][0]['properties']['failed_checks']);

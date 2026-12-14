@@ -19,6 +19,11 @@ class CanadianDonationReceipt extends BaseCanadianDonationReceipt
     public const STATE_ISSUED = 'issued';
     public const STATE_CANCELLED = 'cancelled';
 
+    // Official bilingual stamps: printed as-is in every UI language, never translated.
+    public const LABEL_CANCELLED = 'CANCELLED / ANNULÉ';
+    public const LABEL_DRAFT = 'DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE — PAS UN REÇU OFFICIEL';
+    public const LABEL_REPLACES = 'This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s';
+
     public const KIND_ANNUAL = 'annual';
     public const KIND_INDIVIDUAL = 'individual';
 

@@ -43,6 +43,8 @@ export default defineConfig({
     'demo.volunteer.email': 'richard.scott2@demo.churchcrm.io',
     'demo.portal.code': '121040',
   },
+  // Moving from ChurchInfo refreshes the progress page once per migration file.
+  redirectionLimit: 100,
   pageLoadTimeout: 120000,
   defaultCommandTimeout: 60000,
   requestTimeout: 120000,

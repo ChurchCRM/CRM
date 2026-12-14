@@ -156,9 +156,10 @@ test.describe('Email composer', () => {
     await page.locator('#City').fill('Springfield');
     await page.locator('#State').selectOption('IL');
     await page.locator('#Zip').fill('62704');
-    await page.locator('input[name="FirstName1"]').fill('Lena');
-    await page.locator('input[name="LastName1"]').fill('Ellison');
-    await page.locator('select[name="Role1"]').selectOption('1');
+    const firstMember = page.locator('#familyMembersList .family-member').first();
+    await firstMember.locator('input[name="FirstName1"]').fill('Lena');
+    await firstMember.locator('input[name="LastName1"]').fill('Ellison');
+    await firstMember.locator('select[name="Role1"]').selectOption('1');
     await humanClick(page.locator('button[name="FamilySubmit"]'));
     await page.waitForURL(/\/people\/family\/(\d+)/, { timeout: 15000 });
     const familyId = Number(page.url().match(/\/people\/family\/(\d+)/)?.[1]);

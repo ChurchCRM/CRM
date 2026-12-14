@@ -103,7 +103,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
     TelemetryService::captureUpgradeInterruption('7.8.3', 10);
     TelemetryService::captureRequirementsFailure(['PHP Filter', 'cURL']);
     TelemetryService::captureRequirementsFailure(['cURL', 'PHP Filter']);
-    TelemetryService::captureInstallGaps(['Include/Config.php.example'], ['skin/v2/setup.min.js'], ['PHP PDO MySQL']);
+    TelemetryService::captureInstallGaps(['Include/Config.php.example'], ['skin/v2/setup.min.js'], ['PHP PDO MySQL (database access)']);
     TelemetryService::captureInstallGaps(['index.php'], [], ['Server locale']);
     TelemetryService::captureInstallGaps(['../secret'], [], []);
     TelemetryService::captureVersionMismatch('7.9.0', 'database_newer');
