@@ -56,6 +56,12 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 - Capabilities (A41): `portal.giving.pledges` "Record my pledges" (Everyone rule) and `portal.giving.household` "Pledge for the household" (family scope, new Head of household rule). Both follow the `bPortalShowGiving` switch (Admin → Member Portal → What members can use, default off) and the Finance module.
 - A pledge (`PortalPledgeService`) is one group: one row per fund, one fiscal year, one owner, one schedule (Once, Weekly, Monthly, Quarterly). Every active fund is offered. One pledge per owner, fund and year (409). Delete only while nothing has been given. An office pledge the page cannot count per gift, or one of several office pledges for the same owner, fund and year, is read-only ("Contact the church office").
 - A pledge card is full width, one per row: funds, owner and year, then How often, Start Date and End Date (the date the member chose, stored as the last installment, or the year's end; a one-time gift has none, so the card and the form leave it out), the fund lines beside the progress and totals, and the actions (Edit first, Delete outlined in the danger colour). Edit fills the form from the card's data, end date included.
+- Access rules for the pledges API (RFC 0004 §2.2, A10, D18, T5):
+  - The actor is the session's portal principal. No person or family id is accepted from the request, and an API key is refused.
+  - A pledge id outside the actor's scope answers 404, on `GET /{id}/gifts` too. A pledge the actor can see but not change (a spouse's pledge under the household grant, a card of several office rows) answers 403 on a change.
+  - A household pledge needs `portal.giving.household`; otherwise 403.
+  - A member changes only their own pledges, and household pledges with the household grant.
+  - The member's statement route (`/portal/giving/{year}/statement`) builds only from the actor's own scope (`GivingScope::forPortal()`).
 - Login as Person (T21): pledges and history show only to an administrator with Finance; every pledge change answers 409, even where Login as Person may change other things. No impersonated write can happen, so the audit log has no impersonator column.
 
 ## 5. Staff pages
@@ -74,6 +80,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 5. D11's move offer is on the person's Giving card, not after each screen that changes a family.
 6. The four #9313 per-person reports are one Giving by Person report with fund and fiscal-year filters.
 7. My Giving has two tabs, Giving first: `/portal/giving` is the giving history (RFC 0005's `/portal/giving/history`) and the pledges view is `/portal/giving/pledges`, not `/portal/giving`.
+8. `GET /api/portal/giving/pledges/{id}/gifts` answers 200 for a pledge the member can see but not change; only a change answers 403. A spouse's pledge or a card of several office rows shows its gifts, because a read stays inside the member's scope.
 
 ## 7. Tests
 

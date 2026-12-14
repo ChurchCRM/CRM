@@ -7,9 +7,12 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\DepositService;
+use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\view\FinanceHistoryPresenter;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -105,6 +108,26 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
         ];
 
         return $renderer->render($response, 'deposits/search.php', $pageArgs);
+    });
+
+    $group->get('/deleted', function (Request $request, Response $response): Response {
+        $depositId = InputUtils::filterInt($request->getQueryParams()['depositId'] ?? '');
+        $removed = (new FinanceAuditService())->paymentsRemovedWithDeletedDeposits($depositId > 0 ? $depositId : null);
+
+        $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+        return $renderer->render($response, 'deposits/deleted.php', [
+            'sRootPath'     => SystemURLs::getRootPath(),
+            'sPageTitle'    => gettext('Deleted Deposits'),
+            'sPageSubtitle' => gettext('Payments removed when their deposit was deleted'),
+            'aBreadcrumbs'  => PageHeader::breadcrumbs([
+                [gettext('Finance'), '/finance/'],
+                [gettext('Deposits'), '/finance/deposit/search'],
+                [gettext('Deleted Deposits')],
+            ]),
+            'depositId'     => $depositId > 0 ? $depositId : null,
+            'deposits'      => (new FinanceHistoryPresenter())->presentRemovedDeposits($removed),
+        ]);
     });
 
     /**

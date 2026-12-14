@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
+use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptSourceQuery;
@@ -164,6 +165,21 @@ try {
         VALUES (4, 40, 28, '2023-07-01', 25.00, 'CASH', 'Payment', 1, 0, 'cash|4')");
     $private = static fn (string $name): ReflectionMethod => new ReflectionMethod(CanadianDonationReceiptService::class, $name);
     $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
+    // The fund fallback and the DRAFT marker print in the church's language, not the signed-in user's.
+    $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', 0, 0, 'cash|5')");
+    bind_textdomain_codeset('messages', 'UTF-8');
+    writeMessagesCatalog($archive . '-locale', 'de_DE', ['Undesignated' => 'Nicht zugewiesen']);
+    bindtextdomain('messages', $archive . '-locale');
+    textdomain('messages');
+    putenv('LANGUAGE=en_US');
+    $churchLanguage = SystemConfig::getValue('sLanguage');
+    SystemConfig::setValue('sLanguage', 'de_DE');
+    $undesignated = array_column($private('snapshot')->invoke(null, GivingStatementService::canadianBatch($answers(40, 'Sam Roy')), 40)['schedule'], 'fund');
+    SystemConfig::setValue('sLanguage', $churchLanguage);
+    Assert::contains('Nicht zugewiesen', $undesignated);
+    Assert::notContains('Undesignated', $undesignated);
+    $db->exec('DELETE FROM pledge_plg WHERE plg_plgID = 5');
     $prepared = $private('prepare')->invoke(null, $batch, 40, $private('snapshot')->invoke(null, $batch, 40), hash('sha256', 'race'), Propel::getWriteConnection('default'));
     Propel::enableInstancePooling();
     $loser = CanadianDonationReceiptQuery::create()->findPk($prepared->getId());
@@ -193,6 +209,80 @@ try {
     unlink($export);
     Assert::same($bytes, CanadianDonationReceiptService::original($issued['receiptId'])['bytes']);
 
+    // History is stored as data and reads in the user's language.
+    $issueEvent = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($issued['receiptId'])->filterByAction('issue')->findOne();
+    Assert::same('Receipt No. 2023-77-03 issued.', CanadianDonationReceiptService::eventText($issueEvent));
+
+    foreach ([[str_repeat('//"', 100), 300], [str_repeat('é/""""""""', 30), 246]] as [$reason, $expectedLength]) {
+        $data = ['stage' => 'preparation', 'serial' => $failedRow->getSerial(), 'reason' => $reason];
+        $private('log')->invoke(null, 'fail', $failedRow, $data);
+        $event = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($failedRow->getId())
+            ->filterByAction('fail')->orderById('desc')->findOne();
+        $detail = $event->getDetail();
+        Assert::true(mb_strlen($detail) <= 500);
+        Assert::false(str_contains($detail, '\\/'));
+        $stored = json_decode($detail, true, flags: JSON_THROW_ON_ERROR);
+        $data['reason'] = mb_substr($reason, 0, $expectedLength);
+        Assert::same($data, $stored);
+    }
+
+    // A one-year export holds only that year; its CSV cells never run as formulas and register.json keeps the text.
+    CanadianDonationReceiptService::import(['serial' => '2024-F10', 'year' => '2024', 'familyId' => '10', 'kind' => 'annual', 'donorName' => '=HYPERLINK("http://example.com")',
+        'issueDate' => '2024-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => '+1 spoiled'], [], null, $key('import-formula'));
+    $export = CanadianDonationReceiptService::export(2024);
+    $zip = new ZipArchive();
+    $zip->open($export);
+    $register = json_decode((string) $zip->getFromName('register.json'), true);
+    Assert::same([2024], array_values(array_unique(array_column($register['receipts'], 'Year'))));
+    Assert::contains('=HYPERLINK("http://example.com")', array_column($register['receipts'], 'DonorName'));
+    $csv = array_values(array_filter(array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim((string) $zip->getFromName('register.csv')))), static fn (array $row): bool => $row[0] === '2024-F10'))[0];
+    Assert::same("\t=HYPERLINK(\"http://example.com\")", $csv[3]);
+    Assert::same("\t+1 spoiled", $csv[12]);
+    $zip->close();
+    unlink($export);
+
+    // A damaged original is reported as missing; a staging copy that cannot be written fails the export.
+    $kept = CanadianDonationReceiptQuery::create()->findPk($issued['receiptId']);
+    Assert::false(CanadianReceiptArchiveService::copyVerified((string) $kept->getPdfRef(), str_repeat('0', 64), $archive . '-unused.pdf'));
+    Assert::exception(fn () => CanadianReceiptArchiveService::copyVerified((string) $kept->getPdfRef(), (string) $kept->getPdfSha256(), $archive . '/missing-folder/copy.pdf'), RuntimeException::class);
+
+    // A historical serial the serial index treats as equal to a generated one counts as used.
+    CanadianDonationReceiptService::import(['serial' => '２０２３-99', 'year' => '2023', 'familyId' => '40', 'kind' => 'annual', 'donorName' => 'Sam Roy',
+        'issueDate' => '2023-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => 'Spoiled'], [], null, $key('import-fullwidth'));
+    Assert::same('2023-99-02', $private('nextSerial')->invoke(null, '2023-99', Propel::getWriteConnection('default')));
+
+    // Gifts an import confirmed were not in ChurchCRM block the family-year until Finance matches them.
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered, fam_Envelope) VALUES (60, 'Wong', NOW(), 0)");
+    $outside = CanadianDonationReceiptService::import(['serial' => 'OUT-1', 'year' => '2023', 'familyId' => '60', 'kind' => 'individual', 'donorName' => 'Kim Wong',
+        'issueDate' => '2023-05-01', 'evidence' => 'Paper copy', 'state' => 'active', 'giftsOutsideLedger' => '1'], [], null, $key('import-outside'));
+    $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (6, 60, 28, '2023-04-01', 100.00, 'CASH', 'Payment', 1, 0, 'cash|6')");
+    $gift = PledgeQuery::create()->findPk(6);
+    Assert::true(CanadianDonationReceiptService::needsMatching($outside));
+    Assert::contains('OUT-1 covers gifts', implode(' ', CanadianDonationReceiptService::conflicts(60, 2023, [$gift])));
+    Assert::contains('not in ChurchCRM', implode(' ', CanadianDonationReceiptService::reviewFlags([$outside])[$outside->getId()] ?? []));
+    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], false), 'none of them');
+    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [4], false), 'Choose only payments');
+    Assert::same([6], array_map(static fn ($payment): int => (int) $payment->getId(), CanadianDonationReceiptService::unreceiptedPayments($outside)));
+    CanadianDonationReceiptService::matchGifts($outside->getId(), [6], false);
+    Assert::false(CanadianDonationReceiptService::needsMatching($outside));
+    Assert::same(['A payment is already on receipt No. OUT-1.'], CanadianDonationReceiptService::conflicts(60, 2023, [$gift]));
+    $refused(fn () => CanadianDonationReceiptService::matchGifts($outside->getId(), [], true), 'no gifts left');
+    $matched = CanadianDonationReceiptEventQuery::create()->filterByReceiptId($outside->getId())->filterByAction('match')->findOne();
+    Assert::same('Matched to 1 payment in ChurchCRM.', CanadianDonationReceiptService::eventText($matched));
+
+    // Each count of a register export takes its own plural form.
+    $exportText = static fn (array $data): string => CanadianDonationReceiptService::eventText((new CanadianDonationReceiptEvent())->setAction('export')->setDetail(json_encode($data)));
+    Assert::same('Register for 2023 exported: 1 receipt, 1 original.', $exportText(['year' => 2023, 'receipts' => 1, 'originals' => 1]));
+    Assert::same('Register exported: 2 receipts, 0 originals.', $exportText(['receipts' => 2, 'originals' => 0]));
+
+    // The detail page shows an imported receipt in Canadian dollars, and an issued one in the currency it was issued in.
+    SystemConfig::setValue('sCurrencySymbol', '€');
+    Assert::contains('$', CanadianDonationReceiptService::amount($outside, 10000));
+    Assert::contains('$', CanadianDonationReceiptService::amount($kept, 4000));
+    Assert::false(str_contains(CanadianDonationReceiptService::amount($kept, 4000), '€'));
+    SystemConfig::setValue('sCurrencySymbol', '$');
+
     // Deleting the family or a payment keeps the receipt and its coverage.
     $db->exec('DELETE FROM pledge_plg WHERE plg_FamID = 30');
     $db->exec('DELETE FROM person_per WHERE per_fam_ID = 30');
@@ -203,7 +293,7 @@ try {
     Assert::same($bytes, CanadianDonationReceiptService::original($kept->getId())['bytes']);
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    foreach ([$archive, $archive . '-signature'] as $folder) {
+    foreach ([$archive, $archive . '-signature', $archive . '-locale'] as $folder) {
         if (!is_dir($folder)) {
             continue;
         }

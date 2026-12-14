@@ -64,6 +64,17 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
 
 <div class="container-fluid">
     <div id="setupState" data-state="<?= $state ?>">
+    <?php if ($canMoveFromChurchInfo): ?>
+        <div class="card mb-3" id="setupChoiceChurchInfo">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <div class="flex-fill">
+                    <h3 class="card-title mb-1"><?= gettext('Coming from ChurchInfo?') ?></h3>
+                    <p class="text-secondary mb-0"><?= gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.') ?></p>
+                </div>
+                <a href="<?= SystemURLs::getRootPath() ?>/admin/system/restore?context=churchinfo" class="btn btn-primary" id="moveFromChurchInfo"><?= gettext('Move from ChurchInfo') ?></a>
+            </div>
+        </div>
+    <?php endif; ?>
         <?php if ($state === 'demo'): ?>
             <div class="card border-warning" id="setupChoiceDemo">
                 <div class="card-status-start bg-warning"></div>
@@ -71,7 +82,15 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                     <div class="d-flex align-items-center mb-3"><span class="avatar bg-warning text-white me-3"><i class="fa-solid fa-flask"></i></span><h3 class="card-title mb-0"><?= gettext("You're exploring demo data") ?></h3></div>
                     <p class="text-secondary"><?= gettext('Everything here is sample data, so click around, add and delete freely.') ?> <?= gettext('Want to build on it? The steps below work with the demo data too.') ?>
                         <?php if ($windowOpen): ?><?= gettext('Or Start Fresh to clear it and set up your own church from scratch.') ?><?php endif; ?></p>
+                        <?php if ($givingIncomplete): ?>
+                            <div class="alert alert-danger" role="alert" id="demoGivingFailed">
+                                <?= gettext('Import failed. Please try again.') ?>
+                            </div>
+                        <?php endif; ?>
                     <div class="btn-list">
+                        <?php if ($givingIncomplete): ?>
+                            <button type="button" class="btn btn-danger" id="retryDemoGiving"><?= gettext('Retry') ?></button>
+                        <?php endif; ?>
                         <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
                         <?php if ($windowOpen): ?>
                             <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
@@ -188,7 +207,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
         </div>
 </div>
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/demo-import.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-setup.min.js') ?>"></script>
 
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

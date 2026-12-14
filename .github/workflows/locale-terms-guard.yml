@@ -10,8 +10,11 @@ run-name: >-
 # pairs where both variants are new in the same PR — code-like strings, over-long strings, and
 # rewordings of catalog terms the PR removes) against the base catalog.
 #
-# Flags fail the check and are posted as one PR comment. A flagged wording that is intentional
-# passes with the `locale-terms-ok` label; the comment then stands as the record of why.
+# Flags are posted as one PR comment and never fail the check: locale does not block a
+# change (maintainer decision, Dec 13, 2026). The master extraction sweeps the flagged
+# strings after merge and queues them for translation; the comment stands as the record
+# of what was flagged. (The `locale-terms-ok` label remains a way to mark a flagged
+# wording as reviewed and intentional.)
 # The guard needs no npm install: its require chain is dependency-free Node.
 
 on:
@@ -93,12 +96,7 @@ jobs:
               core.info('Clean and no earlier guard comment; nothing to post.');
             }
 
-      - name: Pass when the locale-terms-ok label accepts the flags
-        if: steps.guard.outcome == 'failure' && contains(github.event.pull_request.labels.*.name, 'locale-terms-ok')
-        run: echo "::notice::Terms guard flags accepted via the locale-terms-ok label; the guard comment is the record."
-
-      - name: Fail on flagged terms
-        if: steps.guard.outcome == 'failure' && !contains(github.event.pull_request.labels.*.name, 'locale-terms-ok')
+      - name: Advisory only — flagged terms never fail this check
+        if: steps.guard.outcome == 'failure'
         run: |
-          echo "::error::The terms guard flagged new strings in this PR — see the guard comment. Fix the strings in code, or add the locale-terms-ok label with the reason in the PR description."
-          exit 1
+          echo "::warning::The terms guard flagged new strings in this PR — see the guard comment. Locale does not block this change: the flagged terms are extracted on master after merge and queued for translation."

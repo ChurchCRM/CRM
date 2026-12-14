@@ -186,9 +186,14 @@ export const rebuildTasks = {
   /** Stands in for a rebuild that is running. */
   async 'rebuild:hold'() {
     const connection = await openRebuildPause();
-    const [rows] = await connection.query('SELECT GET_LOCK(?, 0) AS taken', [rebuildLockName()]);
+    // GET_LOCK waits out the timeout: a rebuild still draining from an
+    // earlier step (on MySQL the install after Start Fresh runs seconds
+    // past the end of its spec) is not this task's lock to take, but it is
+    // finished long before the timeout. Only a rebuild genuinely still
+    // running after the wait fails the hold.
+    const [rows] = await connection.query('SELECT GET_LOCK(?, 30) AS taken', [rebuildLockName()]);
     if (Number(rows[0].taken) !== 1) {
-      throw new Error('rebuild:hold: another request holds the rebuild lock');
+      throw new Error('rebuild:hold: another request still holds the rebuild lock after 30 seconds');
     }
     return null;
   },

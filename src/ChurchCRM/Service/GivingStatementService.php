@@ -32,6 +32,9 @@ class GivingStatementService
     public const MODE_BOTH = 'both';
     public const MODES = [self::MODE_HOUSEHOLD, self::MODE_INDIVIDUAL, self::MODE_BOTH];
 
+    public const PERIOD_CALENDAR = 'calendar';
+    public const PERIOD_FISCAL = 'fiscal';
+
     private const FIRST_YEAR = 1990;
 
     private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
@@ -57,7 +60,7 @@ class GivingStatementService
                 [
                     'date' => DateTimeUtils::formatDate('2025-06-15'),
                     'fund' => 'Sample Missions Fund',
-                    'method' => gettext('Check') . ' #1234',
+                    'method' => gettext('Check Payment') . ' #1234',
                     'amount' => CurrencyFormatter::format(50),
                 ],
             ],
@@ -75,7 +78,7 @@ class GivingStatementService
      */
     public static function criteriaFromQuery(array $query): array
     {
-        $currentEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
+        $currentEndYear = self::currentYear();
         $year = InputUtils::filterInt(self::scalar($query['year'] ?? ''));
         $familyIds = self::intList($query['family'] ?? []);
         $familyId = InputUtils::filterInt(self::scalar($query['familyId'] ?? ''));
@@ -86,12 +89,12 @@ class GivingStatementService
         $dateStart = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateStart'] ?? '')), self::FIRST_YEAR);
         $dateEnd = DateTimeUtils::parseIsoDate(DateTimeUtils::normalizeDate(self::scalar($query['DateEnd'] ?? '')), self::FIRST_YEAR);
         if ($year >= self::FIRST_YEAR && $year <= $currentEndYear) {
-            $fy = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+            $fy = self::periodForYear($year);
             $dateStart = $fy['startDate'];
             $dateEnd = $fy['endDate'];
         }
         if ($dateStart === '' && $dateEnd === '') {
-            $fy = FiscalYearUtils::previousFiscalYearDates();
+            $fy = self::periodForYear($currentEndYear - 1);
             $dateStart = $fy['startDate'];
             $dateEnd = $fy['endDate'];
         }
@@ -123,6 +126,57 @@ class GivingStatementService
         $mode = SystemConfig::getValue('sGivingStatementMode');
 
         return in_array($mode, self::MODES, true) ? $mode : self::MODE_HOUSEHOLD;
+    }
+
+    /**
+     * Whether a statement year is the calendar tax year, January 1 to December 31
+     * (sGivingStatementPeriod, the default), rather than the church fiscal year. Donors file
+     * taxes on the calendar year whatever month the church's fiscal year starts (iFYMonth).
+     */
+    public static function usesCalendarYear(): bool
+    {
+        return SystemConfig::getValue('sGivingStatementPeriod') !== self::PERIOD_FISCAL;
+    }
+
+    /**
+     * The dates a statement for $year covers: January 1 to December 31 of $year, or, with
+     * fiscal-year statements, the fiscal year that ends in $year. Every statement path (Year-End
+     * Giving, the family profile, the emailed statement and the Member Portal) takes its dates here.
+     *
+     * @return array{startDate: string, endDate: string, label: string}
+     */
+    public static function periodForYear(int $year): array
+    {
+        if (!self::usesCalendarYear()) {
+            $fy = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+
+            return ['startDate' => $fy['startDate'], 'endDate' => $fy['endDate'], 'label' => $fy['label']];
+        }
+
+        return [
+            'startDate' => sprintf('%04d-01-01', $year),
+            'endDate' => sprintf('%04d-12-31', $year),
+            'label' => (string) $year,
+        ];
+    }
+
+    /** The statement year a gift dated $date (YYYY-MM-DD) is on. */
+    public static function yearForDate(string $date): int
+    {
+        if (!self::usesCalendarYear()) {
+            return FiscalYearUtils::getEndYearForDate($date);
+        }
+        $timestamp = strtotime($date);
+
+        return (int) date('Y', $timestamp === false ? time() : $timestamp);
+    }
+
+    /** The statement year today is in: the current calendar year, or the fiscal year that ends next. */
+    public static function currentYear(): int
+    {
+        return self::usesCalendarYear()
+            ? (int) date('Y')
+            : FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
     }
 
     /**
@@ -374,8 +428,8 @@ class GivingStatementService
     /**
      * Who a statement is addressed to, as its letter and its CSV rows show it. A person's statement
      * goes to their own address, or their family's mailing address when they have none. A deceased
-     * person with no family keeps their gifts on a statement, but it is addressed to no one, like
-     * any statement with no family.
+     * person with no family keeps their gifts on a statement, and is addressed to them by name, with no
+     * mailing address.
      *
      * @param Pledge[] $payments
      *
@@ -384,7 +438,8 @@ class GivingStatementService
     private static function recipient(string $key, array $payments): array
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
-        if ($person !== null && $person->getDateDeceased() !== null) {
+        $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
+        if ($deceasedName !== null) {
             $person = null;
         }
         $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
@@ -404,7 +459,7 @@ class GivingStatementService
 
         return $family instanceof Family
             ? ['person' => null, 'salutation' => $family->getName(), 'address' => $family->getMailingAddressParts(), 'envelope' => (string) $family->getEnvelope()]
-            : ['person' => null, 'salutation' => gettext('Dear Friend'), 'address' => [], 'envelope' => ''];
+            : ['person' => null, 'salutation' => $deceasedName ?? gettext('Dear Friend'), 'address' => [], 'envelope' => ''];
     }
 
     /**

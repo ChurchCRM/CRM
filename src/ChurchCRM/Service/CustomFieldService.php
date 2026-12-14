@@ -426,13 +426,13 @@ class CustomFieldService
      * Empties every "Person from Group" value (custom field type 9) that points at a person
      * who has left that group, in person custom fields and in group properties.
      */
-    public function clearGroupMemberReferences(int $groupId, int $personId): void
+    public function clearGroupMemberReferences(int $groupId, int $personId, ConnectionInterface $connection): void
     {
-        foreach (GroupPropMasterQuery::create()->filterByTypeId(9)->filterBySpecial($groupId)->find() as $property) {
-            $this->clearColumn('groupprop_' . $property->getGrpId(), $property->getField(), $personId);
+        foreach (GroupPropMasterQuery::create()->filterByTypeId(9)->filterBySpecial($groupId)->find($connection) as $property) {
+            $this->replaceColumnValue('groupprop_' . $property->getGrpId(), $property->getField(), $personId, null, $connection);
         }
-        foreach (PersonCustomMasterQuery::create()->filterByTypeId(9)->filterBySpecial($groupId)->find() as $field) {
-            $this->clearColumn('person_custom', $field->getId(), $personId);
+        foreach (PersonCustomMasterQuery::create()->filterByTypeId(9)->filterBySpecial($groupId)->find($connection) as $field) {
+            $this->replaceColumnValue('person_custom', $field->getId(), $personId, null, $connection);
         }
     }
 
@@ -522,7 +522,7 @@ class CustomFieldService
 
     public function dropGroupPropertyTable(int $groupId): void
     {
-        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE groupprop_$groupId");
+        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE IF EXISTS groupprop_$groupId");
     }
 
     public function dropFieldColumn(string $table, string $column): void
@@ -533,12 +533,7 @@ class CustomFieldService
         Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("ALTER TABLE `$table` DROP `$column`");
     }
 
-    private function clearColumn(string $table, string $column, int $personId): void
-    {
-        $this->replaceColumnValue($table, $column, $personId, null);
-    }
-
-    private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement): void
+    private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement, ?ConnectionInterface $connection = null): void
     {
         $this->assertTable($table);
         $this->assertColumn($column);
@@ -559,7 +554,7 @@ class CustomFieldService
         $update = new Criteria(PersonCustomTableMap::DATABASE_NAME);
         $update->add($table . '.' . $column, $replacement);
 
-        $select->doUpdate($update, Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
+        $select->doUpdate($update, $connection ?? Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME));
     }
 
     /**

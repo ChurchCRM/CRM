@@ -117,7 +117,7 @@ The screenshot shot list maps to `playwright/workflows/*.spec.ts` (`playwright/R
 ## Recorded-workflow tests
 
 - **Set `storageState` on every project that needs a login.** `dependencies: ['setup']` orders the run and shares no session, so a new project in `playwright.config.ts` sets `storageState: STORAGE_STATE_PATH` in its `use` block, as `recordings` and `screenshots` do
-- **Scope locators past hidden duplicates.** Several pages render the same href or text twice: the visible element plus a hidden decoy in a closed dropdown menu (`family-view.php` "Find Neighbors", `person-view.php` per-member "Edit"), a hidden global widget (`cartview.php` "Map cart items", `/people/map?groupId=0`) or a hidden sidebar link (`nav-link-title` matched by `getByText(groupName)`). A bare `.first()` can land on the hidden one, and `scrollIntoViewIfNeeded` then times out with "element is not visible". Scope to what makes the real element unique: a `.btn` class (`a.btn[href*="PersonEditor.php"]`), a `:not([href*=...])` exclusion, or a containing element (`.text-body-secondary` for a page subtitle)
+- **Scope locators past hidden duplicates.** Several pages render the same href or text twice: the visible element plus a hidden decoy in a closed dropdown menu (`family-view.php` "Find Neighbors", `person-view.php` per-member "Edit"), a hidden global widget (`cartview.php` "Map cart items", `/people/map?groupId=0`) or a hidden sidebar link (`nav-link-title` matched by `getByText(groupName)`). A bare `.first()` can land on the hidden one, and `scrollIntoViewIfNeeded` then times out with "element is not visible". Scope to what makes the real element unique: a `.btn` class (`a.btn[href$="/edit"]`), a `:not([href*=...])` exclusion, or a containing element (`.text-body-secondary` for a page subtitle)
 - **Diagnose with a throwaway script** run from the repo root (so `@playwright/test` resolves), using the saved state `playwright/.auth/admin.json`:
   ```js
   import { chromium } from '@playwright/test';
@@ -125,7 +125,7 @@ The screenshot shot list maps to `playwright/workflows/*.spec.ts` (`playwright/R
   const context = await browser.newContext({ storageState: 'playwright/.auth/admin.json' });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:8081/people/view/139');
-  for (const l of await page.locator('a[href*="PersonEditor.php"]').all()) {
+  for (const l of await page.locator('a[href*="/people/person/"]').all()) {
     console.log({ href: await l.getAttribute('href'), visible: await l.isVisible() });
   }
   await browser.close();

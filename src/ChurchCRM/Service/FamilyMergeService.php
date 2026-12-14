@@ -64,8 +64,8 @@ final class FamilyMergeService
      *     blockers: list<string>,
      *     conflicts: list<array{key: string, label: string, winner: string, duplicate: string}>,
      *     fills: list<array{label: string, value: string}>,
-     *     members: list<array{id: int, name: string, role: string, url: string}>,
-     *     samePeople: list<array{winner: array{id: int, name: string}, duplicate: array{id: int, name: string}}>,
+     *     members: list<array{id: int, name: string, role: string, url: string, deceased: bool}>,
+     *     samePeople: list<array{winner: array{id: int, name: string, deceased: bool}, duplicate: array{id: int, name: string, deceased: bool}}>,
      *     moves: list<array{label: string, count: int}>,
      *     warnings: list<string>,
      *     planHash: string
@@ -133,6 +133,7 @@ final class FamilyMergeService
                 'name' => $member->getFullName(),
                 'role' => (string) $member->getFamilyRoleName(),
                 'url' => $member->getViewURI(),
+                'deceased' => $member->isDeceased(),
             ], $duplicateMembers),
             'samePeople' => $this->samePeople($winnerMembers, $duplicateMembers),
             'moves' => $this->moveCounts($winner, $duplicate, $duplicateMembers, $con),
@@ -336,8 +337,8 @@ final class FamilyMergeService
                 $parts[] = strtoupper($value) === 'TRUE' ? 'TRUE' : 'FALSE';
                 continue;
             }
-            // 0 is a blank envelope. Newsletter FALSE is a stored choice, handled above.
-            $parts[] = $value === '0' ? '' : $value;
+            // 0 is a blank envelope; any other 0, such as an External Family ID, is a value. Newsletter FALSE is a stored choice, handled above.
+            $parts[] = $column === 'Envelope' && $value === '0' ? '' : $value;
         }
 
         return implode('', $parts) === '' ? '' : implode("\x1F", $parts);
@@ -409,7 +410,7 @@ final class FamilyMergeService
      * @param list<Person> $winnerMembers
      * @param list<Person> $duplicateMembers
      *
-     * @return list<array{winner: array{id: int, name: string}, duplicate: array{id: int, name: string}}>
+     * @return list<array{winner: array{id: int, name: string, deceased: bool}, duplicate: array{id: int, name: string, deceased: bool}}>
      */
     private function samePeople(array $winnerMembers, array $duplicateMembers): array
     {
@@ -430,8 +431,8 @@ final class FamilyMergeService
             foreach ($winnerMembers as $winnerMember) {
                 if ($key($winnerMember) === $key($duplicateMember) && $compatible($birthDate($winnerMember), $birthDate($duplicateMember))) {
                     $pairs[] = [
-                        'winner' => ['id' => (int) $winnerMember->getId(), 'name' => $winnerMember->getFullName()],
-                        'duplicate' => ['id' => (int) $duplicateMember->getId(), 'name' => $duplicateMember->getFullName()],
+                        'winner' => ['id' => (int) $winnerMember->getId(), 'name' => $winnerMember->getFullName(), 'deceased' => $winnerMember->isDeceased()],
+                        'duplicate' => ['id' => (int) $duplicateMember->getId(), 'name' => $duplicateMember->getFullName(), 'deceased' => $duplicateMember->isDeceased()],
                     ];
                     break;
                 }
@@ -752,16 +753,18 @@ final class FamilyMergeService
                 $grant->delete($con);
                 continue;
             }
-            $already = PortalGrantQuery::create()
+            $kept = PortalGrantQuery::create()
                 ->filterByPersonId($grant->getPersonId())
                 ->filterByCapability($grant->getCapability())
                 ->filterByScopeType(Scope::FAMILY)
                 ->filterByScopeId($winnerId)
-                ->exists($con);
-            if ($already) {
+                ->findOne($con);
+            if ($kept instanceof PortalGrant && $this->grantIsActive($kept)) {
                 $grant->delete($con);
                 continue;
             }
+            // One row per person, capability and scope: an ended grant on the kept family gives way.
+            $kept?->delete($con);
             $grant->setScopeId($winnerId)->save($con);
         }
     }

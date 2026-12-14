@@ -46,7 +46,7 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     done
     logo="$app/Images/church-logo.png"
     if [ ! -L "$logo" ]; then
-        # A backup restore writes the logo back as a regular file; it is the newest copy.
+        # A regular file here is newer than the copy on the disk.
         if [ -e "$logo" ]; then
             mv -f "$logo" "$data/church-logo.png"
         fi

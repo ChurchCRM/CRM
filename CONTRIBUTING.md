@@ -46,13 +46,22 @@ Using AI tools on your own contribution is welcome:
 - You own the change. You need to understand it, be able to explain it in review, and meet the same testing bar as any other pull request.
 - Never submit AI output you have not read and run yourself.
 
+## Your first pull request
+
+1. Fork the repository and make a partial clone of your fork: `git clone --filter=blob:none https://github.com/<you>/ChurchCRM.git`. The full history is over 3 GB.
+2. With Docker running: `bash scripts/dev/setup-dev.sh --docker`. The app runs at http://localhost/ (sign in as `admin` / `changeme`), and the commit hook runs the lint gate for you. [DEVELOPING.md](DEVELOPING.md) has the details and a native path.
+3. Make the change on a branch, with a Cypress spec for any behavior change.
+4. Run `bash scripts/dev/pr-check.sh --page /the/page/you/changed`. It runs lint and your changed specs, takes the screenshots, and prints the Validation block for your description.
+5. Sync your fork if it is behind (`gh repo sync <you>/ChurchCRM`), push, and open a draft pull request. Paste the Validation block and attach the important screenshots.
+6. Quick CI runs on the draft. When it is green and the work is done, mark the pull request Ready; that starts the full suite. CodeRabbit's review is a first read: fix what is real and say so on the thread.
+
 ## What a pull request needs
 
 - **Link an issue.** Pull requests that change user-visible behavior (features, bug fixes) must link an open issue. CI, docs, tooling, dependency, and trivial pull requests do not need one; say why in the description.
 - **Quick CI green.** Every pull request runs quick CI, and it must pass before merge.
 - **Draft means still working.** Draft pull requests skip the heavy test suites. When the work is finished, mark the pull request Ready yourself; that starts the full CI. The full suite also runs on a schedule and gates releases.
 - **Stack when changes share code.** If your change builds on another open pull request, or touches the same code as one, open yours against that pull request's branch instead of master, and say so in the description (for example: part 2 of 2, base: the other branch). Stacking keeps shared code written once and avoids merge conflicts later. Independent changes stay as separate pull requests against master.
-- **A Cypress spec for behavior changes.** New or changed behavior needs a Cypress end-to-end spec in the same pull request. We do not add new PHP test scripts.
+- **A Cypress spec for behavior changes.** New or changed behavior needs a Cypress end-to-end spec in the same pull request. A PHP test is added only for an assertion a Cypress spec cannot make, such as a pure function, a security property that is not an HTTP status, or upgrade mechanics; the [PHP tests README](tests/php/README.md) states the rule.
 - **Screenshots for UI changes.** Attach desktop screenshots, plus tablet or phone where it matters, and say in the description what you tested, including light and dark themes.
 - **Review blocks only on harm.** Reviewers block a merge only for data loss, wrong money, a workflow a church cannot complete, or a security or permission regression. Style preferences are suggestions, not blockers. [What maintainers look for](docs/contributing/pr-review.md) has the full list.
 - On merge, automation stamps the release milestone on the pull request and its issues. You do not need to set milestones yourself.
