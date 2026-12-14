@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Maaari ka lamang lumipat mula sa ChurchInfo sa panahon ng pag-setup, bago magdagdag ng data ng simbahan.",
   "Your ChurchInfo data is ready": "Handa na ang iyong data ng ChurchInfo",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Gumagamit ang iyong web server ng bersyon ng PHP na hindi sinusuportahan ng ChurchCRM, kaya hindi makapagsimula ang ChurchCRM.",
-  "gettext (translations)": "gettext (mga pagsasalin)"
+  "gettext (translations)": "gettext (mga pagsasalin)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d ang tumugma, %2$d ang susuriin, %3$d ang magkakapatong",
+  "Calendar year (January to December)": "Taong kalendaryo (Enero hanggang Disyembre)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "Hindi makakonekta ang ChurchCRM sa database. Suriin muna ang address at port ng server, pagkatapos ang user name at password, pagkatapos ang pangalan ng database. Makukumpirma ng iyong web host ang bawat isa.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Naghahain ng buwis ang mga donor batay sa taong kalendaryo, kaya saklaw ng mga pahayag bilang default ang Enero 1 hanggang Disyembre 31. Piliin lamang ang taong piskal ng simbahan kung kailangan ng iyong mga donor ng mga pahayag para dito.",
+  "Statement Year": "Taon ng Pahayag",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Sinusunod ng mga pahayag ang taong piskal ng iyong simbahan, na hindi nagsisimula sa Enero 1. Naghahain ng buwis ang mga donor batay sa taong kalendaryo: itakda ang Taon ng Pahayag sa Taong kalendaryo sa Mga Setting ng Pahayag.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Ang panahong saklaw ng isang taon ng pahayag: ang taong buwis sa kalendaryo (Enero 1 hanggang Disyembre 31) o ang taong piskal ng simbahan.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Gumana ang user name at password, ngunit hindi pinapayagan ang user na iyon na gamitin ang database na ito. Suriin ang pangalan ng database, o hilingin sa iyong web host na bigyan ang user ng access dito.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Nalalapat ito sa Pagbibigay sa Katapusan ng Taon, mga pahayag ng pamilya, mga pahayag na ipinadala sa email at ang Portal ng Miyembro."
 }

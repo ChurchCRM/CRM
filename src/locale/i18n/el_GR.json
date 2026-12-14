@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Μπορείτε να μεταφέρετε από το ChurchInfo μόνο κατά τη ρύθμιση, πριν προσθέσετε δεδομένα εκκλησίας.",
   "Your ChurchInfo data is ready": "Τα δεδομένα σας από το ChurchInfo είναι έτοιμα",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Ο διακομιστής ιστού σας εκτελεί μια έκδοση PHP που το ChurchCRM δεν υποστηρίζει, επομένως το ChurchCRM δεν μπορεί να ξεκινήσει.",
-  "gettext (translations)": "gettext (μεταφράσεις)"
+  "gettext (translations)": "gettext (μεταφράσεις)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d αντιστοιχίστηκαν, %2$d προς έλεγχο, %3$d επικαλύπτονται",
+  "Calendar year (January to December)": "Ημερολογιακό έτος (Ιανουάριος έως Δεκέμβριος)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "Το ChurchCRM δεν μπόρεσε να συνδεθεί στη βάση δεδομένων. Ελέγξτε πρώτα τη διεύθυνση και τη θύρα του διακομιστή, μετά το όνομα χρήστη και τον κωδικό πρόσβασης και μετά το όνομα της βάσης δεδομένων. Ο πάροχος φιλοξενίας σας μπορεί να επιβεβαιώσει το καθένα.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Οι δωρητές υποβάλλουν φόρους με βάση το ημερολογιακό έτος, οπότε οι βεβαιώσεις καλύπτουν από προεπιλογή την περίοδο από 1 Ιανουαρίου έως 31 Δεκεμβρίου. Επιλέξτε το οικονομικό έτος της εκκλησίας μόνο αν οι δωρητές σας χρειάζονται βεβαιώσεις για αυτό.",
+  "Statement Year": "Έτος βεβαίωσης",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Οι βεβαιώσεις ακολουθούν το οικονομικό έτος της εκκλησίας σας, το οποίο δεν ξεκινά την 1η Ιανουαρίου. Οι δωρητές υποβάλλουν φόρους με βάση το ημερολογιακό έτος: ορίστε το Έτος βεβαίωσης σε Ημερολογιακό έτος στις Ρυθμίσεις βεβαίωσης.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Η περίοδος που καλύπτει ένα έτος βεβαίωσης: το ημερολογιακό φορολογικό έτος (1 Ιανουαρίου έως 31 Δεκεμβρίου) ή το οικονομικό έτος της εκκλησίας.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Το όνομα χρήστη και ο κωδικός πρόσβασης λειτούργησαν, αλλά αυτός ο χρήστης δεν επιτρέπεται να χρησιμοποιεί αυτή τη βάση δεδομένων. Ελέγξτε το όνομα της βάσης δεδομένων ή ζητήστε από τον πάροχο φιλοξενίας να δώσει στον χρήστη πρόσβαση σε αυτήν.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Αυτό ισχύει για το Προσφορές τέλους έτους, τις οικογενειακές βεβαιώσεις, τις βεβαιώσεις μέσω email και το Πύλη μελών."
 }

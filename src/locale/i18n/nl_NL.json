@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "U kunt alleen tijdens de installatie uit ChurchInfo overzetten, voordat u kerkgegevens toevoegt.",
   "Your ChurchInfo data is ready": "Uw ChurchInfo-gegevens zijn klaar",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Uw webserver draait een PHP-versie die ChurchCRM niet ondersteunt, dus ChurchCRM kan niet starten.",
-  "gettext (translations)": "gettext (vertalingen)"
+  "gettext (translations)": "gettext (vertalingen)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d gekoppeld, %2$d te controleren, %3$d overlappend",
+  "Calendar year (January to December)": "Kalenderjaar (januari tot en met december)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM kon geen verbinding maken met de database. Controleer eerst het serveradres en de poort, daarna de gebruikersnaam en het wachtwoord en daarna de databasenaam. Uw webhost kan elk daarvan bevestigen.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Donateurs doen belastingaangifte over het kalenderjaar, dus verklaringen beslaan standaard 1 januari tot en met 31 december. Kies het boekjaar van de kerk alleen als uw donateurs daar verklaringen voor nodig hebben.",
+  "Statement Year": "Jaar van de verklaring",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Verklaringen volgen het boekjaar van uw kerk, dat niet op 1 januari begint. Donateurs doen belastingaangifte over het kalenderjaar: stel het Jaar van de verklaring in op Kalenderjaar bij Instellingen verklaring.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "De periode die een verklaringsjaar beslaat: het kalenderbelastingjaar (1 januari tot en met 31 december) of het boekjaar van de kerk.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "De gebruikersnaam en het wachtwoord werkten, maar die gebruiker mag deze database niet gebruiken. Controleer de databasenaam, of vraag uw webhost om de gebruiker er toegang toe te geven.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Dit geldt voor Jaarafsluiting giften, gezinsverklaringen, per e-mail verzonden verklaringen en het Ledenportaal."
 }

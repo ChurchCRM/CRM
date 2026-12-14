@@ -7846,5 +7846,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Z ChurchInfo możesz przenieść tylko podczas konfiguracji, przed dodaniem danych kościoła.",
   "Your ChurchInfo data is ready": "Twoje dane ChurchInfo są gotowe",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Twój serwer internetowy używa wersji PHP, której ChurchCRM nie obsługuje, więc ChurchCRM nie może się uruchomić.",
-  "gettext (translations)": "gettext (tłumaczenia)"
+  "gettext (translations)": "gettext (tłumaczenia)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "Dopasowano: %1$d, do sprawdzenia: %2$d, nakłada się: %3$d",
+  "Calendar year (January to December)": "Rok kalendarzowy (od stycznia do grudnia)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM nie mógł połączyć się z bazą danych. Sprawdź najpierw adres i port serwera, potem nazwę użytkownika i hasło, a potem nazwę bazy danych. Twój hostingodawca może potwierdzić każdy z tych elementów.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Darczyńcy rozliczają podatki za rok kalendarzowy, więc zestawienia domyślnie obejmują okres od 1 stycznia do 31 grudnia. Rok finansowy Kościoła wybierz tylko wtedy, gdy Twoi darczyńcy potrzebują zestawień za ten okres.",
+  "Statement Year": "Rok zestawienia",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Zestawienia podążają za rokiem finansowym Twojego Kościoła, który nie zaczyna się 1 stycznia. Darczyńcy rozliczają podatki za rok kalendarzowy: w Ustawieniach zestawienia ustaw Rok zestawienia na Rok kalendarzowy.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Okres, który obejmuje rok zestawienia: kalendarzowy rok podatkowy (od 1 stycznia do 31 grudnia) lub rok finansowy Kościoła.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Nazwa użytkownika i hasło zadziałały, ale ten użytkownik nie ma uprawnień do korzystania z tej bazy danych. Sprawdź nazwę bazy danych lub poproś hostingodawcę, aby przyznał użytkownikowi do niej dostęp.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Dotyczy to Ofiary na koniec roku, zestawień rodzinnych, zestawień wysłanych e-mailem oraz Portal wspólnoty."
 }

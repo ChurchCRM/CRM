@@ -7766,5 +7766,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "您只能在设置期间、在添加教会数据之前从 ChurchInfo 迁移。",
   "Your ChurchInfo data is ready": "您的 ChurchInfo 数据已准备就绪",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "您的网络服务器运行的 PHP 版本不受 ChurchCRM 支持，因此 ChurchCRM 无法启动。",
-  "gettext (translations)": "gettext (翻译)"
+  "gettext (translations)": "gettext (翻译)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d 个已匹配，%2$d 个待审核，%3$d 个重叠",
+  "Calendar year (January to December)": "日历年（1月至12月）",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM 无法连接到数据库。请先检查服务器地址和端口，然后检查用户名和密码，再检查数据库名称。您的网络主机可以确认每一项。",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "捐赠者按日历年报税，因此报表默认涵盖1月1日至12月31日。仅当您的捐赠者需要教会财政年度的报表时，才选择教会财政年度。",
+  "Statement Year": "报表年份",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "报表遵循您教会的财政年度，该年度不是从1月1日开始的。捐赠者按日历年报税：在报表设置中将报表年份设置为日历年。",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "报表年份所涵盖的期间：日历纳税年度（1月1日至12月31日）或教会财政年度。",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "用户名和密码有效，但该用户无权使用此数据库。请检查数据库名称，或请您的网络主机授予该用户访问权限。",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "这适用于年终奉献、家庭报表、通过电子邮件发送的报表和会众门户。"
 }
