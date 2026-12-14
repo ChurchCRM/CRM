@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Utility class for custom field display, form rendering, and validation.
@@ -237,6 +238,7 @@ class CustomFieldUtils
                         ->orderByFirstName()
                     ->endUse()
                     ->joinWithPerson()
+                    ->joinWith('Person.Family', Criteria::LEFT_JOIN)
                     ->find();
 
                 echo '<div class="input-group">';
