@@ -1,6 +1,9 @@
 /// <reference types="cypress" />
 
-import { pdfText } from "../../../support/pdf-text";
+import { pdfPages } from "../../../support/pdf-text";
+
+// The address prints in the envelope window, below the letterhead and above the title.
+const BELOW_LETTERHEAD = 792 - (64 * 72) / 25.4;
 
 // Seed: in the Diaz family (9) Natalie (43) is head of household and Rhonda (44) is spouse.
 // Nothing is recorded in 2016.
@@ -66,13 +69,17 @@ describe("Treasurer chooses who gets a giving statement", () => {
                 url: `/finance/reports/giving-statements/download?DateStart=${year}-01-01&DateEnd=${year}-12-31&datetype=Payment`,
                 encoding: "binary",
             })
-            .then((response) => pdfText(response.body))
-            .then((lines) =>
-                lines
-                    .join(" ")
-                    .split("Giving Statement ")
-                    .slice(1)
-                    .map((letter) => letter.replace(/^.*? through \S+ \d+ \d{4} /, "")),
+            .then((response) => pdfPages(response.body))
+            .then((pages) =>
+                pages.reduce((letters, items) => {
+                    const lines = items.filter(({ text }) => text !== undefined);
+                    const title = lines.findIndex(({ text }) => text === "Giving Statement");
+                    if (title === -1) {
+                        return letters.length ? [...letters.slice(0, -1), `${letters.at(-1)} ${lines.map(({ text }) => text).join(" ")}`] : letters;
+                    }
+                    const address = lines.slice(0, title).filter(({ y }) => y < BELOW_LETTERHEAD);
+                    return [...letters, [...address, ...lines.slice(title + 2)].map(({ text }) => text).join(" ")];
+                }, []),
             );
 
     const letterTo = (letters, salutation) => {

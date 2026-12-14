@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 08:11-0800\n"
+"POT-Creation-Date: 2026-12-14 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8428,6 +8428,10 @@ msgid "France"
 msgstr ""
 
 #. Context: locales
+msgid "French - Canada"
+msgstr ""
+
+#. Context: locales
 msgid "French - France"
 msgstr ""
 
@@ -8987,7 +8991,7 @@ msgstr ""
 msgid "Goods or services provided in exchange for gifts"
 msgstr ""
 
-msgid "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate."
+msgid "Goods or services were provided in exchange for the gifts listed below."
 msgstr ""
 
 #. plugin:google-analytics:summary
@@ -16908,10 +16912,6 @@ msgstr ""
 msgid "Scotland"
 msgstr ""
 
-#. Context: list_lst
-msgid "Scouts"
-msgstr ""
-
 msgid "Search"
 msgstr ""
 
@@ -18774,7 +18774,6 @@ msgstr ""
 msgid "Ten most recent sign-ins"
 msgstr ""
 
-#. Context: family_property
 msgid "Test"
 msgstr ""
 
@@ -19120,6 +19119,9 @@ msgstr ""
 msgid "The amount must be greater than zero."
 msgstr ""
 
+msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
+msgstr ""
+
 msgid "The approved plugin list is empty. There are no third-party plugins available through the verified installer yet."
 msgstr ""
 
@@ -19376,9 +19378,6 @@ msgid "The file contains no records."
 msgstr ""
 
 msgid "The file was refused"
-msgstr ""
-
-msgid "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again."
 msgstr ""
 
 msgid "The first row must have between 2 and 80 column headings."
@@ -19972,6 +19971,9 @@ msgid "The user name and password worked, but there is no database with that nam
 msgstr ""
 
 msgid "The user name for the database. This is not the name you use to sign in to your web host."
+msgstr ""
+
+msgid "The value shown is our good-faith estimate."
 msgstr ""
 
 msgid "The volunteer assignment could not be saved"
@@ -21686,7 +21688,7 @@ msgstr ""
 msgid "Use a CSV with at most 5,000 records per import."
 msgstr ""
 
-msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported."
+msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported."
 msgstr ""
 
 msgid "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file."
