@@ -51,6 +51,12 @@ describe('01 - Setup Wizard', () => {
         });
     });
 
+    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
+        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
+        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
+        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
+    });
+
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -156,7 +162,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('shows a low PHP memory warning and lets the installer continue', () => {
-            const memoryCheck = 'PHP memory_limit';
+            const memoryCheck = 'PHP memory limit (memory_limit)';
             const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
             cy.intercept('GET', '**/setup/SystemPrerequisiteCheck*', (request) => {
                 request.continue((response) => {
@@ -259,10 +265,28 @@ describe('01 - Setup Wizard', () => {
             clickInstallExpecting('database_login_rejected', ['DB_USER', 'DB_PASSWORD']);
 
             fillDatabase({ name: 'churchcrm_missing_db' });
-            clickInstallExpecting('database_not_found', ['DB_NAME']);
+            clickInstallExpecting('database_access_denied', ['DB_NAME', 'DB_USER']);
+            cy.get('#db-connection-result').should('contain.text', 'Check the database name');
 
             cy.visit('/setup');
             cy.get('.setup-logo').should('be.visible');
+        });
+
+        [
+            ['database_not_found', ['DB_NAME'], 'no database with that name'],
+            ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
+        ].forEach(([reason, fields, text]) => {
+            it(`outlines the fields to re-check for ${reason}`, () => {
+                const messages = {
+                    database_not_found: 'The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database.',
+                    database_unreachable: 'ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.',
+                };
+                cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: false, reason, message: messages[reason] }).as('setupPost');
+                openConfigureStep();
+                fillDatabase();
+                clickInstallExpecting(reason, fields);
+                cy.get('#db-connection-result').should('contain.text', text);
+            });
         });
 
         it('names the field to fix when a value is missing', () => {
@@ -444,7 +468,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
-            const failedCheck = 'Images directory is writeable - Family';
+            const failedCheck = 'Images/Family folder is writeable';
             cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);
@@ -557,7 +581,7 @@ describe('01 - Setup Wizard', () => {
     });
 
     describe('Church Info Setup', () => {
-        it('keeps the admin on the Setup Dashboard and its three paths until the church has a name', () => {
+        it('keeps the admin on the Setup Dashboard until the church has a name', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
@@ -566,6 +590,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sidebar').should('not.exist');
             cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');
             cy.location('pathname').should('match', /\/admin\/setup$/);

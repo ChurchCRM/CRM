@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 
 /**
- * Fails when the change adds translatable string literals under src/ or webpack/
- * that are not in the locale/messages.po the change carries.
+ * Reports the translatable string literals the change adds under src/ or
+ * webpack/ that are not in the locale/messages.po the change carries.
+ * Advisory only: it never fails.
  *
- * Terms used to land after the code: the master extraction (locale-generate-terms.yml)
- * swept merged code and opened a separate terms PR, which then sat waiting for a
- * review and a stamp while the strings were already live. This check moves the
- * catalog update into the change itself: run `npm run locale:build` and commit
- * locale/messages.po (and the locale/terms/missing/ queue it rewrites) alongside
- * the code, or reuse a term the catalog already has. The master extraction keeps
- * running as the backstop for the sources a code diff cannot carry (database
- * terms, static data, plugin help) and for strings this scan cannot see, such as
- * a gettext() call split across lines.
+ * Locale does not block a change (maintainer decision, Dec 13, 2026): new
+ * strings land with the code, and the master extraction
+ * (locale-generate-terms.yml) sweeps merged code, opens the terms PR and
+ * queues the terms for translation. Extracting in the change itself is
+ * still welcome (run `npm run locale:build` and commit locale/messages.po
+ * and the locale/terms/missing/ queue it rewrites), and reusing a term the
+ * catalog already has beats adding a near-duplicate; this check exists so
+ * the author sees the new terms before merge, not to gate the merge. The
+ * master extraction is also the backstop for the sources a code diff
+ * cannot carry (database terms, static data, plugin help) and for strings
+ * this scan cannot see, such as a gettext() call split across lines.
  *
  * Literal extraction and catalog parsing are the terms guard's own
  * (locale/scripts/lib/locale-terms-guard.js, dependency-free), so this check and
@@ -23,7 +26,7 @@
  * master), the same base validate-pr-gates.js uses, so the pre-commit hook, a
  * plain `npm run lint`, and CI all judge the whole branch. Without a master ref
  * (a shallow checkout, a detached tree) the check prints a note and passes:
- * it only ever fails on terms it actually found.
+ * it only ever reports terms it actually found.
  */
 
 const { execFileSync } = require('child_process');
@@ -85,14 +88,14 @@ if (require.main === module) {
     if (missing.length === 0) process.exit(0);
     for (const { term, locations } of missing) {
         const where = locations.map((l) => `${l.file}:${l.line}`).join(', ');
-        console.error(`"${term}" is used in code (${where}) but is not in locale/messages.po.`);
+        console.log(`"${term}" is used in code (${where}) but is not in locale/messages.po.`);
     }
-    console.error(
-        `\n${missing.length} new term${missing.length === 1 ? '' : 's'} would reach master unextracted and queue for a separate terms PR.` +
-            '\nRun `npm run locale:build` and commit locale/messages.po (and the locale/terms/missing/ queue it rewrites) in this change,' +
+    console.log(
+        `\n${missing.length} new term${missing.length === 1 ? '' : 's'} will be extracted on master after merge and queue for translation in the terms PR.` +
+            '\nTo extract them in this change instead, run `npm run locale:build` and commit locale/messages.po (and the locale/terms/missing/ queue it rewrites),' +
             '\nor reuse a term the catalog already has. See .agents/skills/churchcrm/i18n-localization.md.',
     );
-    process.exit(1);
+    process.exit(0);
 }
 
 module.exports = { unextractedTerms };

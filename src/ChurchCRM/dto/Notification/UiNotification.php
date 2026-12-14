@@ -21,7 +21,8 @@ class UiNotification implements JsonSerializable
         string $message = '',
         string $url = '',
         string $type = 'info',
-        string $icon = 'info-circle'
+        string $icon = 'info-circle',
+        private string $details = '',
     ) {
         $this->id = $id;
         $this->dismissSettingKey = $dismissSettingKey;
@@ -55,6 +56,11 @@ class UiNotification implements JsonSerializable
     public function getUrl(): string
     {
         return $this->url;
+    }
+
+    public function getDetails(): string
+    {
+        return $this->details;
     }
 
     public function getType(): string

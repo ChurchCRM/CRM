@@ -55,6 +55,8 @@ class CentralServices
      */
     public const NOTIFICATIONS_URL = 'https://raw.githubusercontent.com/ChurchCRM/CRM/External/notifications.json';
 
+    public const RELEASE_SUMMARY_URL = 'https://raw.githubusercontent.com/ChurchCRM/CRM/External/release-summary.json';
+
     /**
      * Curated community-feedback topics shown on the "We Need Your Help" page.
      *
