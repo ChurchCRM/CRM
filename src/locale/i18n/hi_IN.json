@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "आप चर्च डेटा जोड़ने से पहले, केवल सेटअप के दौरान ही ChurchInfo से स्थानांतरित कर सकते हैं।",
   "Your ChurchInfo data is ready": "आपका ChurchInfo डेटा तैयार है",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "आपका वेब सर्वर ऐसा PHP संस्करण चला रहा है जिसका ChurchCRM समर्थन नहीं करता, इसलिए ChurchCRM शुरू नहीं हो सकता।",
-  "gettext (translations)": "gettext (अनुवाद)"
+  "gettext (translations)": "gettext (अनुवाद)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d मिलान हुए, %2$d की समीक्षा करनी है, %3$d ओवरलैप हो रहे हैं",
+  "Calendar year (January to December)": "कैलेंडर वर्ष (जनवरी से दिसंबर)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM डेटाबेस से कनेक्ट नहीं हो सका। पहले सर्वर का पता और पोर्ट जांचें, फिर उपयोगकर्ता नाम और पासवर्ड, फिर डेटाबेस का नाम जांचें। आपका वेब होस्ट इनमें से प्रत्येक की पुष्टि कर सकता है।",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "दाता कैलेंडर वर्ष पर कर दाखिल करते हैं, इसलिए विवरण डिफ़ॉल्ट रूप से 1 जनवरी से 31 दिसंबर तक कवर करते हैं। चर्च का वित्तीय वर्ष केवल तभी चुनें जब आपके दाताओं को इसके लिए विवरण चाहिए हों।",
+  "Statement Year": "विवरण वर्ष",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "विवरण आपके चर्च के वित्तीय वर्ष का पालन करते हैं, जो 1 जनवरी से शुरू नहीं होता। दाता कैलेंडर वर्ष पर कर दाखिल करते हैं: विवरण सेटिंग में विवरण वर्ष को कैलेंडर वर्ष पर सेट करें।",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "वह अवधि जो एक विवरण वर्ष कवर करता है: कैलेंडर कर वर्ष (1 जनवरी से 31 दिसंबर) या चर्च का वित्तीय वर्ष।",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "उपयोगकर्ता नाम और पासवर्ड काम कर गए, लेकिन उस उपयोगकर्ता को इस डेटाबेस का उपयोग करने की अनुमति नहीं है। डेटाबेस का नाम जांचें, या अपने वेब होस्ट से उपयोगकर्ता को इसका एक्सेस देने के लिए कहें।",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "यह वर्षांत दान, परिवार विवरणों, ईमेल किए गए विवरणों और सदस्य पोर्टल पर लागू होता है।"
 }

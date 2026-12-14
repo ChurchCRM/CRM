@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "ChurchInfo-st saate teisaldada ainult seadistamise ajal, enne koguduse andmete lisamist.",
   "Your ChurchInfo data is ready": "Teie ChurchInfo andmed on valmis",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Teie veebiserveris töötab PHP versioon, mida ChurchCRM ei toeta, seega ei saa ChurchCRM käivituda.",
-  "gettext (translations)": "gettext (tõlked)"
+  "gettext (translations)": "gettext (tõlked)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d sobis, %2$d üle vaadata, %3$d kattub",
+  "Calendar year (January to December)": "Kalendriaasta (jaanuar kuni detsember)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM ei saanud andmebaasiga ühendust. Kontrollige esmalt serveri aadressi ja porti, seejärel kasutajanime ja parooli ning seejärel andmebaasi nime. Teie veebimajutaja saab igaüks neist kinnitada.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Annetajad esitavad maksud kalendriaasta alusel, seega katavad tõendid vaikimisi ajavahemikku 1. jaanuarist 31. detsembrini. Valige koguduse eelarveaasta ainult siis, kui teie annetajad vajavad selle kohta tõendeid.",
+  "Statement Year": "Tõendi aasta",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Tõendid järgivad teie koguduse eelarveaastat, mis ei alga 1. jaanuaril. Annetajad esitavad maksud kalendriaasta alusel: määrake tõendi aasta kalendriaastaks tõendi sätetes.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Ajavahemik, mida tõendi aasta katab: kalendaarne maksuaasta (1. jaanuar kuni 31. detsember) või koguduse eelarveaasta.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Kasutajanimi ja parool toimisid, kuid sellel kasutajal ei ole lubatud seda andmebaasi kasutada. Kontrollige andmebaasi nime või paluge oma veebimajutajal anda kasutajale sellele juurdepääs.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "See kehtib Aasta lõpu annetused, peretõendite, e-postiga saadetud tõendite ja Liikmeportaal kohta."
 }

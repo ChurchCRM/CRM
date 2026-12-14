@@ -7886,5 +7886,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Z ChurchInfo môžete presúvať iba počas nastavenia, pred pridaním údajov zboru.",
   "Your ChurchInfo data is ready": "Vaše údaje z ChurchInfo sú pripravené",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Váš webový server používa verziu PHP, ktorú ChurchCRM nepodporuje, takže ChurchCRM sa nemôže spustiť.",
-  "gettext (translations)": "gettext (preklady)"
+  "gettext (translations)": "gettext (preklady)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "Spárovaných: %1$d, na kontrolu: %2$d, %3$d sa prekrýva",
+  "Calendar year (January to December)": "Kalendárny rok (január až december)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM sa nemohol pripojiť k databáze. Najprv skontrolujte adresu a port servera, potom používateľské meno a heslo a potom názov databázy. Každú z týchto hodnôt môže potvrdiť váš webhosting.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Darci podávajú dane za kalendárny rok, takže výpisy v predvolenom nastavení pokrývajú obdobie od 1. januára do 31. decembra. Fiškálny rok cirkvi vyberte iba vtedy, ak preň vaši darci potrebujú výpisy.",
+  "Statement Year": "Rok výpisu",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Výpisy sa riadia fiškálnym rokom vašej cirkvi, ktorý sa nezačína 1. januára. Darci podávajú dane za kalendárny rok: v Nastaveniach výpisu nastavte Rok výpisu na Kalendárny rok.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Obdobie, ktoré rok výpisu pokrýva: kalendárny daňový rok (1. január až 31. december) alebo fiškálny rok cirkvi.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Používateľské meno a heslo fungovali, ale daný používateľ nemá povolenie používať túto databázu. Skontrolujte názov databázy, alebo požiadajte webhosting, aby používateľovi udelil prístup k nej.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Platí pre Dary ku koncu roka, rodinné výpisy, výpisy poslané e-mailom a Portál členov."
 }

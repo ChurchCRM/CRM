@@ -7846,5 +7846,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Z ChurchInfo můžete přesouvat pouze během nastavení, před přidáním dat sboru.",
   "Your ChurchInfo data is ready": "Vaše data z ChurchInfo jsou připravena",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Váš webový server používá verzi PHP, kterou ChurchCRM nepodporuje, takže ChurchCRM nelze spustit.",
-  "gettext (translations)": "gettext (překlady)"
+  "gettext (translations)": "gettext (překlady)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "Shoduje se: %1$d, ke kontrole: %2$d, %3$d se překrývá",
+  "Calendar year (January to December)": "Kalendářní rok (leden až prosinec)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM se nemohl připojit k databázi. Zkontrolujte nejprve adresu a port serveru, poté uživatelské jméno a heslo a poté název databáze. Každou z těchto hodnot může potvrdit váš webhosting.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Dárci podávají daně za kalendářní rok, takže potvrzení ve výchozím nastavení pokrývají období od 1. ledna do 31. prosince. Fiskální rok církve zvolte pouze tehdy, pokud pro něj vaši dárci potvrzení potřebují.",
+  "Statement Year": "Rok potvrzení",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Potvrzení se řídí fiskálním rokem vaší církve, který nezačíná 1. ledna. Dárci podávají daně za kalendářní rok: v Nastavení potvrzení nastavte Rok potvrzení na Kalendářní rok.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Období, které rok potvrzení pokrývá: kalendářní daňový rok (1. ledna až 31. prosince) nebo fiskální rok církve.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Uživatelské jméno a heslo fungovaly, ale daný uživatel nemá povoleno tuto databázi používat. Zkontrolujte název databáze, nebo požádejte webhosting, aby uživateli k ní udělil přístup.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Platí pro Dary na konci roku, rodinná potvrzení, potvrzení e-mailem a Členský portál."
 }

@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Sie können nur während der Einrichtung von ChurchInfo übernehmen, bevor Sie Gemeindedaten hinzufügen.",
   "Your ChurchInfo data is ready": "Ihre ChurchInfo-Daten sind bereit",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Ihr Webserver läuft mit einer PHP-Version, die ChurchCRM nicht unterstützt, daher kann ChurchCRM nicht starten.",
-  "gettext (translations)": "gettext (Übersetzungen)"
+  "gettext (translations)": "gettext (Übersetzungen)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d zugeordnet, %2$d zu prüfen, %3$d überschneiden sich",
+  "Calendar year (January to December)": "Kalenderjahr (Januar bis Dezember)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM konnte keine Verbindung zur Datenbank herstellen. Prüfen Sie zuerst die Serveradresse und den Port, dann den Benutzernamen und das Passwort und dann den Datenbanknamen. Ihr Webhoster kann jeden dieser Werte bestätigen.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Spender reichen ihre Steuern für das Kalenderjahr ein, daher decken Bescheinigungen standardmäßig den Zeitraum vom 1. Januar bis 31. Dezember ab. Wählen Sie das Geschäftsjahr der Gemeinde nur, wenn Ihre Spender Bescheinigungen dafür benötigen.",
+  "Statement Year": "Bescheinigungsjahr",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Bescheinigungen folgen dem Geschäftsjahr Ihrer Gemeinde, das nicht am 1. Januar beginnt. Spender reichen ihre Steuern für das Kalenderjahr ein: Stellen Sie das Bescheinigungsjahr in den Einstellungen für Bescheinigungen auf Kalenderjahr.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Der Zeitraum, den ein Bescheinigungsjahr abdeckt: das Kalendersteuerjahr (1. Januar bis 31. Dezember) oder das Geschäftsjahr der Gemeinde.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Benutzername und Passwort haben funktioniert, aber dieser Benutzer darf diese Datenbank nicht verwenden. Prüfen Sie den Datenbanknamen oder bitten Sie Ihren Webhoster, dem Benutzer Zugriff darauf zu geben.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Dies gilt für Spenden zum Jahresende, Familienbescheinigungen, per E-Mail versendete Bescheinigungen und das Gemeindeportal."
 }

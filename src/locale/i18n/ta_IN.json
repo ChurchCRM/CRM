@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "தேவாலயத் தரவைச் சேர்ப்பதற்கு முன், அமைப்பின் போது மட்டுமே ChurchInfo இலிருந்து நகர முடியும்.",
   "Your ChurchInfo data is ready": "உங்கள் ChurchInfo தரவு தயாராக உள்ளது",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "உங்கள் வலை சேவையகம் ChurchCRM ஆதரிக்காத PHP பதிப்பை இயக்குவதால், ChurchCRM தொடங்க முடியாது.",
-  "gettext (translations)": "gettext (மொழிபெயர்ப்புகள்)"
+  "gettext (translations)": "gettext (மொழிபெயர்ப்புகள்)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d பொருந்தியது, %2$d மதிப்பாய்வு செய்ய வேண்டும், %3$d ஒன்றுடன் ஒன்று பொருந்துகிறது",
+  "Calendar year (January to December)": "நாட்காட்டி ஆண்டு (ஜனவரி முதல் டிசம்பர் வரை)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM தரவுத்தளத்துடன் இணைக்க முடியவில்லை. முதலில் சேவையக முகவரி மற்றும் போர்ட்டைச் சரிபார்க்கவும், பின்னர் பயனர் பெயர் மற்றும் கடவுச்சொல்லை, பின்னர் தரவுத்தளப் பெயரைச் சரிபார்க்கவும். உங்கள் வலை ஹோஸ்ட் ஒவ்வொன்றையும் உறுதிப்படுத்த முடியும்.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "நன்கொடையாளர்கள் நாட்காட்டி ஆண்டின் அடிப்படையில் வரி செலுத்துகிறார்கள், எனவே அறிக்கைகள் இயல்பாக ஜனவரி 1 முதல் டிசம்பர் 31 வரை உள்ளடக்கும். உங்கள் நன்கொடையாளர்களுக்கு அதற்கான அறிக்கைகள் தேவைப்பட்டால் மட்டுமே திருச்சபையின் நிதி ஆண்டைத் தேர்ந்தெடுக்கவும்.",
+  "Statement Year": "அறிக்கை ஆண்டு",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "அறிக்கைகள் ஜனவரி 1 அன்று தொடங்காத உங்கள் திருச்சபையின் நிதி ஆண்டைப் பின்பற்றுகின்றன. நன்கொடையாளர்கள் நாட்காட்டி ஆண்டின் அடிப்படையில் வரி செலுத்துகிறார்கள்: அறிக்கை அமைப்புகளில் அறிக்கை ஆண்டை நாட்காட்டி ஆண்டாக அமைக்கவும்.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "ஒரு அறிக்கை ஆண்டு உள்ளடக்கும் காலம்: நாட்காட்டி வரி ஆண்டு (ஜனவரி 1 முதல் டிசம்பர் 31 வரை) அல்லது திருச்சபையின் நிதி ஆண்டு.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "பயனர் பெயர் மற்றும் கடவுச்சொல் வேலை செய்தன, ஆனால் அந்தப் பயனர் இந்தத் தரவுத்தளத்தைப் பயன்படுத்த அனுமதிக்கப்படவில்லை. தரவுத்தளப் பெயரைச் சரிபார்க்கவும், அல்லது பயனருக்கு அதற்கான அணுகலை வழங்க உங்கள் வலை ஹோஸ்டிடம் கேட்கவும்.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "இது ஆண்டு இறுதி கொடை, குடும்ப அறிக்கைகள், மின்னஞ்சல் செய்யப்பட்ட அறிக்கைகள் மற்றும் உறுப்பினர் போர்ட்டல் ஆகியவற்றுக்குப் பொருந்தும்."
 }

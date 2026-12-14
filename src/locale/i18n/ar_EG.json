@@ -7966,5 +7966,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "لا يمكنك النقل من ChurchInfo إلا أثناء الإعداد، قبل إضافة بيانات الكنيسة.",
   "Your ChurchInfo data is ready": "بيانات ChurchInfo الخاصة بك جاهزة",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "يعمل خادم الويب الخاص بك بإصدار PHP لا يدعمه ChurchCRM، لذا لا يمكن بدء ChurchCRM.",
-  "gettext (translations)": "gettext (الترجمات)"
+  "gettext (translations)": "gettext (الترجمات)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "تمت مطابقة %1$d، و%2$d للمراجعة، و%3$d متداخلة",
+  "Calendar year (January to December)": "السنة التقويمية (من يناير إلى ديسمبر)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "تعذّر على ChurchCRM الاتصال بقاعدة البيانات. تحقق أولاً من عنوان الخادم والمنفذ، ثم من اسم المستخدم وكلمة المرور، ثم من اسم قاعدة البيانات. يمكن لمضيف الويب تأكيد كل منها.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "يقدّم المانحون إقراراتهم الضريبية على أساس السنة التقويمية، لذا تغطي الكشوف افتراضياً من 1 يناير إلى 31 ديسمبر. اختر السنة المالية للكنيسة فقط إذا كان مانحوك يحتاجون إلى كشوف لها.",
+  "Statement Year": "سنة الكشف",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "تتبع الكشوف السنة المالية لكنيستك، التي لا تبدأ في 1 يناير. يقدّم المانحون إقراراتهم الضريبية على أساس السنة التقويمية: عيّن سنة الكشف إلى السنة التقويمية في إعدادات الكشف.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "الفترة التي تغطيها سنة الكشف: سنة الضريبة التقويمية (من 1 يناير إلى 31 ديسمبر) أو السنة المالية للكنيسة.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "عمل اسم المستخدم وكلمة المرور، لكن ذلك المستخدم غير مسموح له باستخدام قاعدة البيانات هذه. تحقق من اسم قاعدة البيانات، أو اطلب من مضيف الويب منح المستخدم حق الوصول إليها.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "ينطبق هذا على عطاء نهاية العام وكشوف العائلات والكشوف المرسلة بالبريد الإلكتروني وبوابة الأعضاء."
 }
