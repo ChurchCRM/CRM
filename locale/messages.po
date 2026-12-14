@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 02:04+0000\n"
+"POT-Creation-Date: 2026-12-14 01:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,6 +47,10 @@ msgstr[1] ""
 
 #, php-format
 msgid "%1$d matched, %2$d to review"
+msgstr ""
+
+#, php-format
+msgid "%1$d matched, %2$d to review, %3$d overlapping"
 msgstr ""
 
 #, php-format
@@ -3019,9 +3023,6 @@ msgstr ""
 msgid "By deleting this field, you will irrevocably lose all person data assigned for this field!"
 msgstr ""
 
-msgid "CANCELLED / ANNULÉ"
-msgstr ""
-
 msgid "CAUTION: Restoring a backup will completely erase the existing database and replace it with the backup data."
 msgstr ""
 
@@ -3085,6 +3086,9 @@ msgid "Calendar saved"
 msgstr ""
 
 msgid "Calendar time zone:"
+msgstr ""
+
+msgid "Calendar year (January to December)"
 msgstr ""
 
 msgid "Calendars"
@@ -4110,6 +4114,9 @@ msgid "ChurchCRM could not check which languages the server supports. Ask your w
 msgstr ""
 
 msgid "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord."
+msgstr ""
+
+msgid "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one."
 msgstr ""
 
 msgid "ChurchCRM could not find the database server. Check the database server address and port with your web host."
@@ -5150,9 +5157,6 @@ msgstr ""
 msgid "DRAFT"
 msgstr ""
 
-msgid "DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE — PAS UN REÇU OFFICIEL"
-msgstr ""
-
 msgid "Daily unfilled-position email time"
 msgstr ""
 
@@ -5983,6 +5987,9 @@ msgid "Donor Families"
 msgstr ""
 
 msgid "Donor Name as Printed"
+msgstr ""
+
+msgid "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it."
 msgstr ""
 
 msgid "Download"
@@ -18234,6 +18241,12 @@ msgstr ""
 msgid "Statement Wording"
 msgstr ""
 
+msgid "Statement Year"
+msgstr ""
+
+msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
+msgstr ""
+
 msgid "Statements go to"
 msgstr ""
 
@@ -19485,6 +19498,9 @@ msgstr ""
 msgid "The people sharing this address have changed. Open Fix shared emails again."
 msgstr ""
 
+msgid "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year."
+msgstr ""
+
 msgid "The permission could not be given."
 msgstr ""
 
@@ -19866,6 +19882,9 @@ msgstr ""
 msgid "The upload limit of the server must be at least the size of this file. An export of one gift year is smaller."
 msgstr ""
 
+msgid "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it."
+msgstr ""
+
 msgid "The user name and password worked, but there is no database with that name. Check the database name, or create the database first."
 msgstr ""
 
@@ -20159,6 +20178,9 @@ msgid "This address could not be changed. Open Fix shared emails again to see wh
 msgstr ""
 
 msgid "This address is no longer shared by people who may sign in."
+msgstr ""
+
+msgid "This applies to Year-End Giving, family statements, emailed statements and the Member Portal."
 msgstr ""
 
 #, php-format
@@ -20526,10 +20548,6 @@ msgid "This receipt is no longer active. Open the register to see what replaced 
 msgstr ""
 
 msgid "This receipt is not valid. Its number is never reused, and its original stays in the archive for the records."
-msgstr ""
-
-#, php-format
-msgid "This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s"
 msgstr ""
 
 msgid "This receipt was prepared but never issued, for example because the server stopped part way. It is not available to anyone until it is finished or cancelled."
@@ -23087,9 +23105,6 @@ msgid "Your church country is Canada, so Canadian official receipts are also ava
 msgstr ""
 
 msgid "Your church country is Canada, so Canadian official receipts are available on Giving Statements and ordinary statements are marked as not an official donation receipt."
-msgstr ""
-
-msgid "Your church fiscal year does not start on January 1. Tax authorities often want receipts for the calendar year: choose Review and Filter and set the dates to January 1 – December 31."
 msgstr ""
 
 msgid "Your code"
