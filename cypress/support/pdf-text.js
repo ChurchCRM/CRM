@@ -97,6 +97,65 @@ const textLines = (content) => {
 export const pdfText = (binaryBody) =>
     streamContents(binaryBody).then((contents) => contents.flatMap(textLines));
 
+const PLACED_OPERATOR =
+    /(?<![\w/])([qQ])(?=\s)|([-\d.]+) [-\d.]+ [-\d.]+ ([-\d.]+) ([-\d.]+) ([-\d.]+) cm|([-\d.]+) ([-\d.]+) Td|\[((?:\\.|[^\\\]])*)\]\s*TJ|\(((?:\\.|[^\\)])*)\)\s*Tj|\/I\d+ Do/g;
+
+const placedItems = (content) => {
+    const items = [];
+    const saved = [];
+    let [scaleX, scaleY, moveX, moveY] = [1, 1, 0, 0];
+    let at = [0, 0];
+    for (const match of content.matchAll(PLACED_OPERATOR)) {
+        const [operator, stack, a, d, e, f, x, y, array, single] = match;
+        if (stack === "q") {
+            saved.push([scaleX, scaleY, moveX, moveY]);
+        } else if (stack === "Q") {
+            [scaleX, scaleY, moveX, moveY] = saved.pop() ?? [1, 1, 0, 0];
+        } else if (a !== undefined) {
+            [scaleX, scaleY, moveX, moveY] = [scaleX * a, scaleY * d, scaleX * e + moveX, scaleY * f + moveY];
+        } else if (x !== undefined) {
+            at = [Number(x), Number(y)];
+        } else if (operator.endsWith("Do")) {
+            items.push({ image: true, x: moveX, y: moveY, width: scaleX, height: scaleY });
+        } else {
+            const text =
+                array !== undefined
+                    ? Array.from(array.matchAll(/\(((?:\\.|[^\\)])*)\)/g), ([, part]) => decodePdfText(part)).join("")
+                    : decodePdfText(single);
+            if (text.trim() !== "") {
+                items.push({ text, x: scaleX * at[0] + moveX, y: scaleY * at[1] + moveY, scale: scaleX });
+            }
+        }
+    }
+    return items;
+};
+
+/**
+ * Each page's text lines and images where they print, top first. A line is `{ text, x, y, scale }`
+ * at its baseline, an image `{ image: true, x, y, width, height }` from its bottom left corner, in
+ * PDF points from the bottom left of the page. `scale` is below 1 when mPDF shrank a positioned
+ * block to fit its box.
+ *
+ * @param {string} binaryBody a cy.request() body fetched with encoding "binary"
+ * @returns {Promise<Array<Array<object>>>}
+ */
+export const pdfPages = (binaryBody) =>
+    streamContents(binaryBody).then((contents) =>
+        contents
+            .map(placedItems)
+            .filter((items) => items.some(({ text }) => text !== undefined))
+            .map((items) => items.sort((first, second) => second.y - first.y || first.x - second.x)),
+    );
+
+/**
+ * Text drawn into a PDF in reading order: each page top to bottom, left to right on a line.
+ *
+ * @param {string} binaryBody a cy.request() body fetched with encoding "binary"
+ * @returns {Promise<string[]>}
+ */
+export const pdfReadingText = (binaryBody) =>
+    pdfPages(binaryBody).then((pages) => pages.flatMap((items) => items.flatMap(({ text }) => (text === undefined ? [] : [text]))));
+
 /**
  * How many rectangles mPDF filled with one colour, such as shaded table cells.
  *

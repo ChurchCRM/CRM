@@ -1,6 +1,7 @@
 {% extends "_letter.html.twig" %}
 {% set show_tax_id = not canadian|default(false) %}
 {% set summary = summary|default(false) %}
+{% set window_address = not canadian|default(false) %}
 {% block letter_body %}
   {% if canadian|default(false) %}
     {% for family in families %}
@@ -61,7 +62,7 @@
       <div class="muted">{{ date_range }}</div>
     </div>
 
-    <div class="recipient">
+    <div class="window-address">
       <strong>{{ family.salutation }}</strong><br>
       {{ family.address|nl2br }}
       {% if family.envelope %}<br><span class="muted">{{ gettext('Envelope') }}: {{ family.envelope }}</span>{% endif %}
