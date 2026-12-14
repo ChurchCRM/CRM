@@ -25,6 +25,7 @@ use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\CsvEncoding;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -773,7 +774,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // when a user manually adds columns to the template). Catch it and
         // return a clean 400 instead of a raw 500.
         try {
-            $csv = Reader::fromPath($tmpPath, 'r');
+            $csv = CsvDelimiter::reader($tmpPath);
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
@@ -921,7 +922,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         try {
             $withGroups = in_array('Group', $mapping, true);
             $type = $withGroups ? csvGroupType($body) : null;
-            $csv = Reader::fromPath(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv', 'r')->setHeaderOffset(0);
+            $csv = CsvDelimiter::reader(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv')->setHeaderOffset(0);
             $con = Propel::getReadConnection(PersonTableMap::DATABASE_NAME);
             $duplicates = csvDuplicateReview($csv, $mapping, new ImportPersonMatcher($con, withContacts: true));
             $contactReview = array_filter($duplicates, static fn (array $row): bool => !$row['exact']);
@@ -966,7 +967,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $transaction = true;
             }
 
-            $csv = Reader::fromPath($tmpPath, 'r')->setHeaderOffset(0);
+            $csv = CsvDelimiter::reader($tmpPath)->setHeaderOffset(0);
             $roster = new GroupRosterImportService($con, $type);
             $plan = $roster->plan($csv, $mapping, $resolutions);
             $previewKey = csvGroupPreviewKey($mapping, $type, $plan);
@@ -1078,7 +1079,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Upload session expired. Please upload the file again.'), [], 400, null, $request);
         }
 
-        $csv = Reader::fromPath($tmpPath, 'r');
+        $csv = CsvDelimiter::reader($tmpPath);
         $csv->setHeaderOffset(0);
 
         // Reject the whole file before writing anything, so a bad row never
