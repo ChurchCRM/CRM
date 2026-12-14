@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Du kan bare flytte fra ChurchInfo under oppsett, før du legger til kirkedata.",
   "Your ChurchInfo data is ready": "ChurchInfo-dataene dine er klare",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Webserveren din kjører en PHP-versjon som ChurchCRM ikke støtter, så ChurchCRM kan ikke starte.",
-  "gettext (translations)": "gettext (oversettelser)"
+  "gettext (translations)": "gettext (oversettelser)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d matchet, %2$d til gjennomgang, %3$d overlapper",
+  "Calendar year (January to December)": "Kalenderår (januar til desember)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM kunne ikke koble til databasen. Kontroller først serveradressen og porten, deretter brukernavnet og passordet, og deretter databasenavnet. Webverten din kan bekrefte hver av dem.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Givere leverer skatt for kalenderåret, så oppgaver dekker som standard 1. januar til 31. desember. Velg kirkens regnskapsår bare hvis giverne dine trenger oppgaver for det.",
+  "Statement Year": "Oppgaveår",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Oppgaver følger kirkens regnskapsår, som ikke starter 1. januar. Givere leverer skatt for kalenderåret: sett Oppgaveår til Kalenderår i Oppgaveinnstillinger.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Perioden et oppgaveår dekker: kalenderskatteåret (1. januar til 31. desember) eller kirkens regnskapsår.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Brukernavnet og passordet fungerte, men den brukeren har ikke lov til å bruke denne databasen. Kontroller databasenavnet, eller be webverten din om å gi brukeren tilgang til den.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Dette gjelder Gaver ved årsslutt, familieoppgaver, oppgaver sendt på e-post og Medlemsportal."
 }

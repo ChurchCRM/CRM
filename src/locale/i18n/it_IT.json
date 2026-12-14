@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Puoi spostare da ChurchInfo solo durante la configurazione, prima di aggiungere i dati della chiesa.",
   "Your ChurchInfo data is ready": "I tuoi dati ChurchInfo sono pronti",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Il tuo server web esegue una versione di PHP non supportata da ChurchCRM, quindi ChurchCRM non può avviarsi.",
-  "gettext (translations)": "gettext (traduzioni)"
+  "gettext (translations)": "gettext (traduzioni)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d abbinati, %2$d da rivedere, %3$d si sovrappongono",
+  "Calendar year (January to December)": "Anno solare (da gennaio a dicembre)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM non è riuscito a connettersi al database. Controlla prima l'indirizzo e la porta del server, poi il nome utente e la password, poi il nome del database. Il tuo host web può confermare ciascuno di essi.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "I donatori presentano le tasse sull'anno solare, quindi le attestazioni coprono per impostazione predefinita il periodo dal 1° gennaio al 31 dicembre. Scegli l'esercizio fiscale della chiesa solo se i tuoi donatori hanno bisogno di attestazioni per esso.",
+  "Statement Year": "Anno dell'attestazione",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Le attestazioni seguono l'esercizio fiscale della tua chiesa, che non inizia il 1° gennaio. I donatori presentano le tasse sull'anno solare: imposta l'Anno dell'attestazione su Anno solare nelle Impostazioni delle attestazioni.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Il periodo coperto da un anno di attestazione: l'anno fiscale solare (dal 1° gennaio al 31 dicembre) o l'esercizio fiscale della chiesa.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Il nome utente e la password hanno funzionato, ma a quell'utente non è consentito usare questo database. Controlla il nome del database, oppure chiedi al tuo host web di dare all'utente l'accesso a esso.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Questo si applica a Offerte di fine anno, alle attestazioni familiari, alle attestazioni inviate via e-mail e al Portale dei fedeli."
 }

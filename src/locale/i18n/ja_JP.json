@@ -7766,5 +7766,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "ChurchInfo から移動できるのは、教会のデータを追加する前のセットアップ中のみです。",
   "Your ChurchInfo data is ready": "ChurchInfo のデータの準備ができました",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "お使いのウェブサーバーは ChurchCRM がサポートしていない PHP バージョンを実行しているため、ChurchCRM を開始できません。",
-  "gettext (translations)": "gettext (翻訳)"
+  "gettext (translations)": "gettext (翻訳)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d 件が一致、%2$d 件が確認待ちです、%3$d 件が重複しています",
+  "Calendar year (January to December)": "暦年（1月から12月）",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM はデータベースに接続できませんでした。まずサーバーのアドレスとポート、次にユーザー名とパスワード、次にデータベース名を確認してください。いずれもウェブホストに確認できます。",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "献金者は暦年で税金を申告するため、明細書はデフォルトで1月1日から12月31日までを対象とします。教会の会計年度は、献金者がその年度の明細書を必要とする場合にのみ選択してください。",
+  "Statement Year": "明細書の年度",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "明細書は、1月1日に始まらない教会の会計年度に従います。献金者は暦年で税金を申告します。明細書の設定で明細書の年度を暦年に設定してください。",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "明細書の年度が対象とする期間：暦年の課税年度（1月1日から12月31日）または教会の会計年度。",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "ユーザー名とパスワードは機能しましたが、そのユーザーはこのデータベースの使用を許可されていません。データベース名を確認するか、ウェブホストにそのユーザーへのアクセス権付与を依頼してください。",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "これは年末献金、家族の明細書、メール送信された明細書、およびメンバーポータルに適用されます。"
 }

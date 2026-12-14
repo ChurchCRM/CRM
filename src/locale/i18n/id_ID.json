@@ -7766,5 +7766,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Anda hanya dapat pindah dari ChurchInfo selama penyiapan, sebelum menambahkan data gereja.",
   "Your ChurchInfo data is ready": "Data ChurchInfo Anda sudah siap",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Server web Anda menjalankan versi PHP yang tidak didukung ChurchCRM, sehingga ChurchCRM tidak dapat dimulai.",
-  "gettext (translations)": "gettext (terjemahan)"
+  "gettext (translations)": "gettext (terjemahan)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d cocok, %2$d untuk ditinjau, %3$d tumpang tindih",
+  "Calendar year (January to December)": "Tahun kalender (Januari hingga Desember)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM tidak dapat terhubung ke basis data. Periksa terlebih dahulu alamat dan port server, lalu nama pengguna dan kata sandi, lalu nama basis data. Host web Anda dapat mengonfirmasi masing-masing.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Donatur melaporkan pajak berdasarkan tahun kalender, jadi laporan secara default mencakup 1 Januari hingga 31 Desember. Pilih tahun fiskal gereja hanya jika donatur Anda memerlukan laporan untuk tahun tersebut.",
+  "Statement Year": "Tahun Laporan",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Laporan mengikuti tahun fiskal gereja Anda, yang tidak dimulai pada 1 Januari. Donatur melaporkan pajak berdasarkan tahun kalender: atur Tahun Laporan ke Tahun kalender di Pengaturan Laporan.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Periode yang dicakup oleh satu tahun laporan: tahun pajak kalender (1 Januari hingga 31 Desember) atau tahun fiskal gereja.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Nama pengguna dan kata sandi berfungsi, tetapi pengguna tersebut tidak diizinkan menggunakan basis data ini. Periksa nama basis data, atau minta host web Anda untuk memberi pengguna akses ke basis data tersebut.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Ini berlaku untuk Pemberian Akhir Tahun, laporan keluarga, laporan yang dikirim melalui email, dan Portal Jemaat."
 }

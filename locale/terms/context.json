@@ -1,7 +1,4 @@
 {
-  "%1$d matched, %2$d to review, %3$d overlapping": [
-    "src/admin/views/finance-import.php:184"
-  ],
   "A family needs at least one member.": [
     "webpack/people/family-wizard.ts:235"
   ],
@@ -24,17 +21,8 @@
   "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification.": [
     "src/people/views/family-wizard.php:247"
   ],
-  "Calendar year (January to December)": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
-  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": [
-    "webpack/setup.js:657"
-  ],
   "Create Family": [
     "src/people/views/family-wizard.php:260"
-  ],
-  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": [
-    "src/finance/routes/statements.php:44"
   ],
   "How did this family find us, or anything staff should know?": [
     "src/people/views/family-wizard.php:219"
@@ -66,24 +54,8 @@
   "Send mail to this address": [
     "src/people/views/family-wizard.php:144"
   ],
-  "Statement Year": [
-    "src/finance/routes/statements.php:29",
-    "src/finance/views/reports/year-end.php:59"
-  ],
-  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": [
-    "src/finance/views/reports/year-end.php:70"
-  ],
   "The family could not be created.": [
     "webpack/people/family-wizard.ts:542"
-  ],
-  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": [
-    "src/ChurchCRM/dto/SystemConfig.php:201"
-  ],
-  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": [
-    "src/ChurchCRM/Service/DatabaseVersionService.php:24"
-  ],
-  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": [
-    "src/finance/routes/statements.php:45"
   ],
   "Use the full editor": [
     "src/people/views/family-wizard.php:19"

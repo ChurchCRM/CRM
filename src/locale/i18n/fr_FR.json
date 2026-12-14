@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Vous ne pouvez migrer depuis ChurchInfo que pendant la configuration, avant d'ajouter les données de l'église.",
   "Your ChurchInfo data is ready": "Vos données ChurchInfo sont prêtes",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Votre serveur web exécute une version de PHP que ChurchCRM ne prend pas en charge, ChurchCRM ne peut donc pas démarrer.",
-  "gettext (translations)": "gettext (traductions)"
+  "gettext (translations)": "gettext (traductions)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d correspondances, %2$d à vérifier, %3$d se chevauchent",
+  "Calendar year (January to December)": "Année civile (janvier à décembre)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM n'a pas pu se connecter à la base de données. Vérifiez d'abord l'adresse et le port du serveur, puis le nom d'utilisateur et le mot de passe, puis le nom de la base de données. Votre hébergeur web peut confirmer chacun d'eux.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Les donateurs déclarent leurs impôts sur l'année civile, donc les attestations couvrent par défaut la période du 1er janvier au 31 décembre. Ne choisissez l'exercice fiscal de l'église que si vos donateurs ont besoin d'attestations pour celui-ci.",
+  "Statement Year": "Année de l'attestation",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Les attestations suivent l'exercice fiscal de votre église, qui ne commence pas le 1er janvier. Les donateurs déclarent leurs impôts sur l'année civile : définissez l'Année de l'attestation sur Année civile dans les Paramètres des attestations.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "La période couverte par une année d'attestation : l'année fiscale civile (1er janvier au 31 décembre) ou l'exercice fiscal de l'église.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Le nom d'utilisateur et le mot de passe ont fonctionné, mais cet utilisateur n'est pas autorisé à utiliser cette base de données. Vérifiez le nom de la base de données, ou demandez à votre hébergeur web de donner à l'utilisateur l'accès à celle-ci.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Ceci s'applique à Dons de fin d'année, aux attestations familiales, aux attestations envoyées par e-mail et au Portail des fidèles."
 }

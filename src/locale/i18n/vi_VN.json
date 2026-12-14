@@ -7766,5 +7766,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Bạn chỉ có thể di chuyển từ ChurchInfo trong quá trình thiết lập, trước khi thêm dữ liệu nhà thờ.",
   "Your ChurchInfo data is ready": "Dữ liệu ChurchInfo của bạn đã sẵn sàng",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Máy chủ web của bạn chạy phiên bản PHP mà ChurchCRM không hỗ trợ, vì vậy ChurchCRM không thể khởi động.",
-  "gettext (translations)": "gettext (bản dịch)"
+  "gettext (translations)": "gettext (bản dịch)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d đã khớp, %2$d cần xem xét, %3$d chồng chéo",
+  "Calendar year (January to December)": "Năm dương lịch (tháng 1 đến tháng 12)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM không thể kết nối với cơ sở dữ liệu. Hãy kiểm tra địa chỉ và cổng của máy chủ trước, sau đó là tên người dùng và mật khẩu, rồi tên cơ sở dữ liệu. Nhà cung cấp lưu trữ web của bạn có thể xác nhận từng mục.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Người dâng hiến khai thuế theo năm dương lịch, vì vậy bản kê mặc định bao gồm từ ngày 1 tháng 1 đến ngày 31 tháng 12. Chỉ chọn năm tài chính của hội thánh nếu người dâng hiến của bạn cần bản kê cho năm đó.",
+  "Statement Year": "Năm bản kê",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Bản kê tuân theo năm tài chính của hội thánh của bạn, năm này không bắt đầu vào ngày 1 tháng 1. Người dâng hiến khai thuế theo năm dương lịch: hãy đặt Năm bản kê thành Năm dương lịch trong Cài đặt bản kê.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Khoảng thời gian mà một năm bản kê bao gồm: năm thuế dương lịch (1 tháng 1 đến 31 tháng 12) hoặc năm tài chính của hội thánh.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Tên người dùng và mật khẩu đã hoạt động, nhưng người dùng đó không được phép sử dụng cơ sở dữ liệu này. Hãy kiểm tra tên cơ sở dữ liệu, hoặc yêu cầu nhà cung cấp lưu trữ web cấp cho người dùng quyền truy cập vào nó.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Điều này áp dụng cho Dâng hiến cuối năm, bản kê gia đình, bản kê gửi qua email và Cổng Hội thánh."
 }

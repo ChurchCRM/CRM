@@ -7766,5 +7766,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "คุณสามารถย้ายจาก ChurchInfo ได้เฉพาะในระหว่างการตั้งค่า ก่อนเพิ่มข้อมูลคริสตจักรเท่านั้น",
   "Your ChurchInfo data is ready": "ข้อมูล ChurchInfo ของคุณพร้อมแล้ว",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "เว็บเซิร์ฟเวอร์ของคุณใช้เวอร์ชัน PHP ที่ ChurchCRM ไม่รองรับ ดังนั้น ChurchCRM จึงไม่สามารถเริ่มทำงานได้",
-  "gettext (translations)": "gettext (การแปล)"
+  "gettext (translations)": "gettext (การแปล)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "จับคู่แล้ว %1$d รายการ, ต้องตรวจสอบ %2$d รายการ และซ้ำกัน %3$d รายการ",
+  "Calendar year (January to December)": "ปีปฏิทิน (มกราคมถึงธันวาคม)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM ไม่สามารถเชื่อมต่อกับฐานข้อมูลได้ โปรดตรวจสอบที่อยู่และพอร์ตของเซิร์ฟเวอร์ก่อน จากนั้นตรวจสอบชื่อผู้ใช้และรหัสผ่าน จากนั้นตรวจสอบชื่อฐานข้อมูล ผู้ให้บริการโฮสติ้งของคุณสามารถยืนยันแต่ละรายการได้",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "ผู้บริจาคยื่นภาษีตามปีปฏิทิน ดังนั้นใบแจ้งจึงครอบคลุมตั้งแต่วันที่ 1 มกราคมถึง 31 ธันวาคมตามค่าเริ่มต้น เลือกปีงบประมาณของคริสตจักรเฉพาะเมื่อผู้บริจาคของคุณต้องการใบแจ้งสำหรับปีนั้นเท่านั้น",
+  "Statement Year": "ปีของใบแจ้ง",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "ใบแจ้งเป็นไปตามปีงบประมาณของคริสตจักรของคุณ ซึ่งไม่ได้เริ่มในวันที่ 1 มกราคม ผู้บริจาคยื่นภาษีตามปีปฏิทิน: ตั้งค่าปีของใบแจ้งเป็นปีปฏิทินในการตั้งค่าใบแจ้ง",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "ช่วงเวลาที่ปีของใบแจ้งครอบคลุม: ปีภาษีปฏิทิน (1 มกราคมถึง 31 ธันวาคม) หรือปีงบประมาณของคริสตจักร",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "ชื่อผู้ใช้และรหัสผ่านใช้งานได้ แต่ผู้ใช้นั้นไม่ได้รับอนุญาตให้ใช้ฐานข้อมูลนี้ โปรดตรวจสอบชื่อฐานข้อมูล หรือขอให้ผู้ให้บริการโฮสติ้งของคุณให้สิทธิ์ผู้ใช้ในการเข้าถึง",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "สิ่งนี้ใช้กับ การถวายสิ้นปี ใบแจ้งของครอบครัว ใบแจ้งที่ส่งทางอีเมล และ พอร์ทัลสมาชิก"
 }
