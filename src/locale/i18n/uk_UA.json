@@ -417,7 +417,6 @@
   "Invalid Year": "Недійсний рік",
   "Invalid Number": "Недійсний номер",
   "Number too large. Must be between -2147483648 and 2147483647": "Номер завеликий. Має бути від -2147483648 до 2147483647",
-  "Money amount too large. Maximum is $999999999.99": "Сума грошей завелика. Максимум - 999999999,99 доларів",
   "Dashboard": "Панель інформаційна",
   "Change Password": "Змінити пароль",
   "Home": "Додому",

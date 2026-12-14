@@ -24,6 +24,21 @@
   "Create Family": [
     "src/people/views/family-wizard.php:260"
   ],
+  "Deductible amount": [
+    "src/templates/reports/tax-report.html.twig:128"
+  ],
+  "Good-faith estimate of value": [
+    "src/templates/reports/tax-report.html.twig:127"
+  ],
+  "Goods or services provided": [
+    "src/templates/reports/tax-report.html.twig:125"
+  ],
+  "Goods or services provided in exchange for gifts": [
+    "src/templates/reports/tax-report.html.twig:119"
+  ],
+  "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  ],
   "How did this family find us, or anything staff should know?": [
     "src/people/views/family-wizard.php:219"
   ],
@@ -42,6 +57,9 @@
   "Members without a last name get this one.": [
     "src/people/views/family-wizard.php:57"
   ],
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:448"
+  ],
   "Photos can be added from the family page after it is created.": [
     "src/people/views/family-wizard.php:236"
   ],
@@ -54,8 +72,14 @@
   "Send mail to this address": [
     "src/people/views/family-wizard.php:144"
   ],
+  "Setup is already complete. Nothing was installed. Sign in with your existing account.": [
+    "webpack/setup.js:630"
+  ],
   "The family could not be created.": [
     "webpack/people/family-wizard.ts:542"
+  ],
+  "This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick \"CSV UTF-8 (Comma delimited)\", then upload it again.": [
+    "src/ChurchCRM/Utils/CsvEncoding.php:17"
   ],
   "Use the full editor": [
     "src/people/views/family-wizard.php:19"
