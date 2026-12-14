@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Jy kan slegs tydens opstelling van ChurchInfo skuif, voordat jy kerkdata byvoeg.",
   "Your ChurchInfo data is ready": "Jou ChurchInfo-data is gereed",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Jou webbediener loop 'n PHP-weergawe wat ChurchCRM nie ondersteun nie, dus kan ChurchCRM nie begin nie.",
-  "gettext (translations)": "gettext (vertalings)"
+  "gettext (translations)": "gettext (vertalings)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d ooreengestem, %2$d om na te gaan, %3$d oorvleuelend",
+  "Calendar year (January to December)": "Kalenderjaar (Januarie tot Desember)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM kon nie aan die databasis koppel nie. Kontroleer eers die bedieneradres en -poort, dan die gebruikersnaam en wagwoord, en dan die databasisnaam. Jou webgasheer kan elkeen bevestig.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Skenkers doen belastingopgawes op die kalenderjaar, so state dek verstekgewys 1 Januarie tot 31 Desember. Kies die kerkboekjaar slegs as jou skenkers state daarvoor nodig het.",
+  "Statement Year": "Staatsjaar",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "State volg jou kerkboekjaar, wat nie op 1 Januarie begin nie. Skenkers doen belastingopgawes op die kalenderjaar: stel Staatsjaar op Kalenderjaar by Staatinstellings.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Die tydperk wat 'n staatjaar dek: die kalenderbelastingjaar (1 Januarie tot 31 Desember) of die kerkboekjaar.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Die gebruikersnaam en wagwoord het gewerk, maar daardie gebruiker mag nie hierdie databasis gebruik nie. Kontroleer die databasisnaam, of vra jou webgasheer om die gebruiker toegang tot dit te gee.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Dit geld vir Jaareindbydraes, gesinstate, ge-e-posde state en die Lidmaatportaal."
 }

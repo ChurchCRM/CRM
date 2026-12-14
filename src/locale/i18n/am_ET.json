@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "የቤተ ክርስቲያን ውሂብ ከመጨመርዎ በፊት በማዋቀር ወቅት ብቻ ከChurchInfo መውሰድ ይችላሉ።",
   "Your ChurchInfo data is ready": "የChurchInfo ውሂብዎ ዝግጁ ነው",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "የድር ሰርቨርዎ ChurchCRM የማይደግፈውን የPHP ስሪት ስለሚያሄድ ChurchCRM መጀመር አይችልም።",
-  "gettext (translations)": "gettext (ትርጉሞች)"
+  "gettext (translations)": "gettext (ትርጉሞች)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d ተዛምደዋል፣ %2$d ለመገምገም, %3$d ተደራርበዋል",
+  "Calendar year (January to December)": "የቀን መቁጠሪያ ዓመት (ከጥር እስከ ታኅሣሥ)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM ከዳታቤዙ ጋር መገናኘት አልቻለም። መጀመሪያ የአገልጋዩን አድራሻና ወደብ፣ ከዚያም የተጠቃሚ ስምና የይለፍ ቃል፣ ከዚያም የዳታቤዙን ስም ያረጋግጡ። የድር አስተናጋጅዎ እያንዳንዱን ማረጋገጥ ይችላል።",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "ለጋሾች ግብር የሚያቀርቡት በቀን መቁጠሪያ ዓመቱ ስለሆነ መግለጫዎች በነባሪ ከጥር 1 እስከ ታኅሣሥ 31 ይሸፍናሉ። ለጋሾችዎ ለእሱ መግለጫ የሚያስፈልጋቸው ከሆነ ብቻ የቤተ ክርስቲያንን የሒሳብ ዓመት ይምረጡ።",
+  "Statement Year": "የመግለጫ ዓመት",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "መግለጫዎች በጥር 1 የማይጀምረውን የቤተ ክርስቲያንዎን የሒሳብ ዓመት ይከተላሉ። ለጋሾች ግብር የሚያቀርቡት በቀን መቁጠሪያ ዓመቱ ነው፦ የመግለጫ ዓመቱን በመግለጫ ቅንብሮች ውስጥ ወደ የቀን መቁጠሪያ ዓመት ያዘጋጁ።",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "የመግለጫ ዓመት የሚሸፍነው ጊዜ፦ የቀን መቁጠሪያ የግብር ዓመት (ከጥር 1 እስከ ታኅሣሥ 31) ወይም የቤተ ክርስቲያን የሒሳብ ዓመት።",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "የተጠቃሚ ስሙና የይለፍ ቃሉ ሰርተዋል፣ ነገር ግን ያ ተጠቃሚ ይህን ዳታቤዝ እንዲጠቀም አልተፈቀደለትም። የዳታቤዙን ስም ያረጋግጡ፣ ወይም የድር አስተናጋጅዎ ለተጠቃሚው ወደ እሱ መዳረሻ እንዲሰጠው ይጠይቁ።",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "ይህ ለየዓመት መጨረሻ ስጦታ፣ ለቤተሰብ መግለጫዎች፣ በኢሜይል ለተላኩ መግለጫዎችና ለየአባላት ፖርታል ይሠራል።"
 }

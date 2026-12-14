@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "ChurchInfo'dan yalnızca kurulum sırasında, kilise verilerini eklemeden önce taşıyabilirsiniz.",
   "Your ChurchInfo data is ready": "ChurchInfo verileriniz hazır",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Web sunucunuz ChurchCRM'nin desteklemediği bir PHP sürümünü çalıştırıyor, bu nedenle ChurchCRM başlatılamıyor.",
-  "gettext (translations)": "gettext (çeviriler)"
+  "gettext (translations)": "gettext (çeviriler)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d eşleşti, %2$d incelenecek, %3$d çakışıyor",
+  "Calendar year (January to December)": "Takvim yılı (Ocak-Aralık)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM veritabanına bağlanamadı. Önce sunucu adresini ve bağlantı noktasını, ardından kullanıcı adını ve parolayı, ardından veritabanı adını kontrol edin. Web barındırıcınız bunların her birini doğrulayabilir.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Bağışçılar vergilerini takvim yılına göre beyan eder, bu nedenle bildirimler varsayılan olarak 1 Ocak ile 31 Aralık arasını kapsar. Kilise mali yılını yalnızca bağışçılarınızın bunun için bildirimlere ihtiyacı varsa seçin.",
+  "Statement Year": "Bildirim Yılı",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Bildirimler, 1 Ocak'ta başlamayan kilisenizin mali yılını izler. Bağışçılar vergilerini takvim yılına göre beyan eder: Bildirim ayarlarında Bildirim Yılı'nı Takvim yılı olarak ayarlayın.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Bir bildirim yılının kapsadığı dönem: takvim vergi yılı (1 Ocak ile 31 Aralık arası) veya kilise mali yılı.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Kullanıcı adı ve parola çalıştı, ancak o kullanıcının bu veritabanını kullanmasına izin verilmiyor. Veritabanı adını kontrol edin veya web barındırıcınızdan kullanıcıya erişim vermesini isteyin.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Bu, Yıl sonu bağışları, aile bildirimleri, e-postayla gönderilen bildirimler ve Üye Portalı için geçerlidir."
 }

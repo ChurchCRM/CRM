@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Voit siirtää ChurchInfo-palvelusta vain asennuksen aikana, ennen seurakunnan tietojen lisäämistä.",
   "Your ChurchInfo data is ready": "ChurchInfo-tietosi ovat valmiit",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Verkkopalvelimesi käyttää PHP-versiota, jota ChurchCRM ei tue, joten ChurchCRM ei voi käynnistyä.",
-  "gettext (translations)": "gettext (käännökset)"
+  "gettext (translations)": "gettext (käännökset)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d osui, %2$d tarkistettavana, %3$d päällekkäistä",
+  "Calendar year (January to December)": "Kalenterivuosi (tammikuusta joulukuuhun)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM ei voinut muodostaa yhteyttä tietokantaan. Tarkista ensin palvelimen osoite ja portti, sitten käyttäjätunnus ja salasana ja sitten tietokannan nimi. Verkkopalveluntarjoajasi voi vahvistaa jokaisen niistä.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Lahjoittajat tekevät veroilmoituksen kalenterivuodelta, joten todistukset kattavat oletusarvoisesti ajanjakson 1. tammikuuta – 31. joulukuuta. Valitse seurakunnan tilikausi vain, jos lahjoittajasi tarvitsevat todistuksia sitä varten.",
+  "Statement Year": "Todistuksen vuosi",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Todistukset noudattavat seurakuntasi tilikautta, joka ei ala 1. tammikuuta. Lahjoittajat tekevät veroilmoituksen kalenterivuodelta: aseta Todistuksen vuosi todistusten asetuksissa arvoon Kalenterivuosi.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Ajanjakso, jonka todistuksen vuosi kattaa: kalenteriverovuosi (1. tammikuuta – 31. joulukuuta) tai seurakunnan tilikausi.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Käyttäjätunnus ja salasana toimivat, mutta kyseinen käyttäjä ei saa käyttää tätä tietokantaa. Tarkista tietokannan nimi tai pyydä verkkopalveluntarjoajaasi antamaan käyttäjälle käyttöoikeus siihen.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Tämä koskee kohteita Vuoden lopun lahjoitukset, perhetodistuksia, sähköpostilla lähetettyjä todistuksia ja Jäsenportaali:tä."
 }
