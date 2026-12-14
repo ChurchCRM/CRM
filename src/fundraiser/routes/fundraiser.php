@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -101,6 +102,8 @@ $app->get('/', function (Request $request, Response $response): Response {
     $summaries   = $service->getListSummaries($allIds);
     $widgetStats = $service->getWidgetStats();
 
+    $flash = FlashService::take();
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'fundraiser-list.php', [
@@ -119,6 +122,8 @@ $app->get('/', function (Request $request, Response $response): Response {
         'dateEnd'             => $dateEnd,
         'filterStatus'        => $filterStatus,
         'filterType'          => $filterType,
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 });
 
@@ -426,7 +431,18 @@ $app->post('/{fundraiserId}/delete', function (Request $request, Response $respo
     if ($fundraiserId > 0) {
         $fundraiser = FundRaiserQuery::create()->findPk($fundraiserId);
         if ($fundraiser) {
-            $fundraiser->delete();
+            $itemCount = DonatedItemQuery::create()->filterByFrId($fundraiserId)->count();
+            if ($itemCount > 0) {
+                FlashService::set(
+                    sprintf(
+                        gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                        $itemCount
+                    ),
+                    'danger'
+                );
+            } else {
+                $fundraiser->delete();
+            }
         }
     }
 

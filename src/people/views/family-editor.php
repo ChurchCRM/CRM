@@ -28,6 +28,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
             <?php if ($memberName !== '') { ?>
             <span class="text-body-secondary ms-2"><?= InputUtils::escapeHTML($memberName) ?></span>
             <?php } ?>
+            <?php if ($member['deceased']) { ?><span class="badge bg-secondary-lt text-secondary ms-2"><?= gettext('Deceased') ?></span><?php } ?>
         </div>
         <div class="px-3 py-2">
             <div class="row g-2">
