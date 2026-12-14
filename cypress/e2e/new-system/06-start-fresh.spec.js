@@ -129,7 +129,11 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
                             return;
                         }
                         win.$(win.document).off('ajaxComplete', onComplete);
-                        resolve(xhr);
+                        // Resolve with a plain snapshot, not the jqXHR itself: a jqXHR is a
+                        // thenable, so the promise would adopt its rejected state and cy.wrap
+                        // would fail this test with the jqXHR as the thrown object, even though
+                        // the page handled the 500 correctly.
+                        resolve({ status: xhr.status, responseJSON: xhr.responseJSON });
                     };
                     // win.document, not document: the bare name is the Cypress runner
                     // document, and the app's jQuery fires ajaxComplete on its own.
