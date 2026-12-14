@@ -757,8 +757,10 @@ describe('02 - Demo Data Import', () => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);
                 }).then((lines) => {
-                    const title = lines.indexOf('Giving Statement');
-                    expect(lines[title + 2]).to.eq('Hernandez');
+                    // The recipient name prints in the #10 envelope window block, which sits
+                    // above the title on the page, so its line no longer follows the title at
+                    // a fixed offset in the extracted text. Assert it is present as its own line.
+                    expect(lines).to.include('Hernandez');
                     expect(lines).to.include('Total contributions');
                     expect(lines).to.include('Building Fund');
                 });
