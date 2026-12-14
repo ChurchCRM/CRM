@@ -7,6 +7,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
@@ -308,7 +309,9 @@ class GivingStatementService
         $byPaymentDate['byDepositDate'] = false;
         $payments = iterator_to_array(
             self::paymentQuery($byPaymentDate)
-                ->where('NOT EXISTS (SELECT 1 FROM deposit_dep undeposited_dep WHERE undeposited_dep.dep_ID = ' . PledgeTableMap::COL_PLG_DEPID . ')')
+                // The payment-date query left-joins the deposit (PledgeQuery::filterByDateRange),
+                // so a payment on no deposit carries a null deposit id on the joined row.
+                ->where(DepositTableMap::COL_DEP_ID . ' IS NULL')
                 ->find()
         );
         $cents = 0;
@@ -321,25 +324,83 @@ class GivingStatementService
     }
 
     /**
-     * The warning a deposit-date run shows before generation when recorded payments in the period
-     * are on no deposit and so are left out (#13186). Empty when nothing is left out.
+     * Payments recorded in the period that are on a deposit dated outside the period, so a
+     * deposit-date run leaves them out even though they are deposited: the run reaches a
+     * payment only through its deposit's date (PledgeQuery::filterByDateRange inner-joins
+     * the deposit and filters on the deposit date). Same gating and payment-date filters
+     * as undepositedExcluded(), and disjoint from it (a payment either has a deposit or it
+     * does not), so the run's gifts plus both excluded groups reconcile against the
+     * period's payments by Payment Date.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop deposited payments
+     */
+    public static function outsidePeriodDepositExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        if (empty($criteria['dateStart']) && empty($criteria['dateEnd'])) {
+            // An unbounded run drops nothing on a deposit: every deposit date is in range.
+            return ['count' => 0, 'total' => CurrencyFormatter::format(0)];
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $query = self::paymentQuery($byPaymentDate)
+            ->where(DepositTableMap::COL_DEP_ID . ' IS NOT NULL');
+        $outside = [];
+        if (!empty($criteria['dateStart'])) {
+            $query->condition('beforeStart', DepositTableMap::COL_DEP_DATE . ' < ?', $criteria['dateStart']);
+            $outside[] = 'beforeStart';
+        }
+        if (!empty($criteria['dateEnd'])) {
+            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', $criteria['dateEnd']);
+            $outside[] = 'afterEnd';
+        }
+        $payments = iterator_to_array($query->where($outside, Criteria::LOGICAL_OR)->find());
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * The warning a deposit-date run shows before generation when recorded payments in the
+     * period are left out (#13186): payments on no deposit, and payments on a deposit dated
+     * outside the period. The two groups are named separately because their recoveries
+     * differ. Empty when nothing is left out.
      */
     public static function undepositedWarning(array $criteria): string
     {
+        $parts = [];
         $excluded = self::undepositedExcluded($criteria);
-        if ($excluded === null || $excluded['count'] === 0) {
-            return '';
+        if ($excluded !== null && $excluded['count'] > 0) {
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.',
+                    '%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them.',
+                    $excluded['count']
+                ),
+                $excluded['count'],
+                $excluded['total']
+            );
+        }
+        $outside = self::outsidePeriodDepositExcluded($criteria);
+        if ($outside !== null && $outside['count'] > 0) {
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
+                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement. Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                    $outside['count']
+                ),
+                $outside['count'],
+                $outside['total']
+            );
         }
 
-        return sprintf(
-            ngettext(
-                '%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.',
-                '%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them.',
-                $excluded['count']
-            ),
-            $excluded['count'],
-            $excluded['total']
-        );
+        return implode(' ', $parts);
     }
 
     /**
