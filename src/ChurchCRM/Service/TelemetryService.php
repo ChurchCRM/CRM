@@ -256,6 +256,12 @@ class TelemetryService
         ];
     }
 
+    /** The wizard's first render; once per install, however often the page is reloaded. */
+    public static function captureSetupStarted(): void
+    {
+        self::captureMilestone('setup_started');
+    }
+
     /** Called once a request has built the schema into an empty database. */
     public static function captureSchemaInstalled(bool $installedByWizard): void
     {
@@ -408,6 +414,7 @@ class TelemetryService
         'database_host_unreachable',
         'database_login_rejected',
         'database_not_found',
+        'database_access_denied',
         'config_not_writable',
         'config_invalid',
     ];
@@ -427,9 +434,9 @@ class TelemetryService
     {
         return match (true) {
             $errorCode === 1045 => 'database_login_rejected',
-            // 1044 is access denied to that database after the password was accepted. A user granted
-            // only their own database gets 1044, not 1049, when the name is wrong.
-            in_array($errorCode, [1044, 1049], true) => 'database_not_found',
+            // 1044: the password was accepted but the account has no rights on that database.
+            $errorCode === 1044 => 'database_access_denied',
+            $errorCode === 1049 => 'database_not_found',
             in_array($errorCode, [2001, 2002, 2003, 2005, 2006, 2013], true) => 'database_host_unreachable',
             default => 'database_unreachable',
         };

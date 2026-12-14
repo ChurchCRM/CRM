@@ -45,6 +45,15 @@ $newInstall = static function (string $profile = 'production') use ($configs, $p
 };
 $events = static fn (): array => array_column($GLOBALS['milestonePayloads'], 'event');
 
+// The first wizard render reports the start once, with the shared property set.
+$newInstall();
+TelemetryService::captureSetupStarted();
+TelemetryService::captureSetupStarted();
+Assert::same(['setup_started'], $events());
+Assert::same('church-guid', $GLOBALS['milestonePayloads'][0]['distinct_id']);
+Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
+Assert::true(isset($GLOBALS['milestonePayloads'][0]['properties']['crm_version']));
+
 // A wizard install reports setup once, however often the schema is rebuilt.
 $newInstall();
 TelemetryService::captureSchemaInstalled(true);

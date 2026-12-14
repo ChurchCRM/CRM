@@ -40,8 +40,10 @@ try {
     $sRootPath = $config->getRootPath();
     $URL = $config->getUrls();
 } catch (RuntimeException $e) {
-    $errorParam = urlencode($e->getMessage());
-    header("Location: {$_crm_root}/errors/config-error.php?error={$errorParam}");
+    error_log('ChurchCRM configuration error: ' . $e->getMessage());
+    require_once __DIR__ . '/../errors/template.php';
+    standaloneReportInstallFailure('config_invalid');
+    header("Location: {$_crm_root}/errors/config-error.php");
     exit;
 }
 

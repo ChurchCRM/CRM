@@ -38,6 +38,14 @@ final class SignInThrottle
         return self::ipLimiter()->tooManyAttempts(RateLimiter::clientIpKey());
     }
 
+    public static function minutesUntilIpUnblocked(): int
+    {
+        $limiter = self::ipLimiter();
+        $key = RateLimiter::clientIpKey();
+
+        return $limiter->tooManyAttempts($key) ? (int) ceil($limiter->availableIn($key) / 60) : 0;
+    }
+
     /**
      * A failed sign-in. With a user it counts toward the account lock, which
      * starts, with a notice to the user, when the count reaches the maximum.

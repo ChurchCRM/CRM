@@ -302,9 +302,11 @@ describe("Canadian reviewed receipts", () => {
             const setClosed = (closed) => cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`,
                 { depositType: "Bank", depositComment: "Canadian receipt fixture", depositDate: "2025-02-03", depositClosed: closed }, 200);
             later(() => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
-            addPayment({ Date: "2025-02-01", iMethod: "CREDITCARD", DepositID: depositId }, [{ FundID: "1", Amount: 10, NonDeductible: 0 }]);
-            // Reopen first so the payment and the deposit can be deleted afterwards.
-            later(() => setClosed(false));
+            // Register the reopen after addPayment registers its delete: the undo
+            // list runs in reverse, so the deposit reopens before the payment is
+            // deleted (a payment on a closed deposit cannot be deleted).
+            addPayment({ Date: "2025-02-01", iMethod: "CREDITCARD", DepositID: depositId }, [{ FundID: "1", Amount: 10, NonDeductible: 0 }])
+                .then(() => later(() => setClosed(false)));
             cy.freshAdminFormLogin({ enabled: true });
             refusal({}, "CanadianReceiptFixture", "not closed yet");
             setClosed(true);
