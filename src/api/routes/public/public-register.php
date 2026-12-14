@@ -33,15 +33,16 @@ const PUBLIC_REGISTER_MAX_PEOPLE = 20;
  */
 function throttlePublicRegistration(Response $response): ?Response
 {
-    $limiter = new RateLimiter('public-register.ip', 10, 3600);
+    $limiter = new RateLimiter('public-register.ip', 20, 3600);
     $client = RateLimiter::clientIpKey();
     if ($limiter->attempt($client)) {
         return null;
     }
 
-    return SlimUtils::renderJSON(
+    return SlimUtils::renderErrorJSON(
         $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($client))),
-        ['error' => gettext('Too many registrations from this address. Please try again later.')],
+        gettext('Too many registrations from this address. Please try again later.'),
+        [],
         429
     );
 }
@@ -106,7 +107,7 @@ function throttlePublicRegistration(Response $response): ?Response
  *     ),
  *     @OA\Response(response=401, description="Person validation error or registration disabled"),
  *     @OA\Response(response=429, description="Too many registrations from this address; nothing was saved",
- *         @OA\JsonContent(@OA\Property(property="error", type="string"))
+ *         @OA\JsonContent(@OA\Property(property="message", type="string"))
  *     )
  * )
  */
@@ -119,9 +120,10 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
 
     $body = (array) $request->getParsedBody();
     if (is_array($body['people'] ?? null) && count($body['people']) > PUBLIC_REGISTER_MAX_PEOPLE) {
-        return SlimUtils::renderJSON(
+        return SlimUtils::renderErrorJSON(
             $response,
-            ['error' => sprintf(gettext('A registration can include at most %d family members.'), PUBLIC_REGISTER_MAX_PEOPLE)],
+            sprintf(gettext('A registration can include at most %d family members.'), PUBLIC_REGISTER_MAX_PEOPLE),
+            [],
             400
         );
     }
@@ -293,7 +295,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
  *         )
  *     ),
  *     @OA\Response(response=429, description="Too many registrations from this address; nothing was saved",
- *         @OA\JsonContent(@OA\Property(property="error", type="string"))
+ *         @OA\JsonContent(@OA\Property(property="message", type="string"))
  *     )
  * )
  */

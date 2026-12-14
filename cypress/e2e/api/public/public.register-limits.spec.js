@@ -2,12 +2,12 @@
 
 describe("API Public Registration limits", () => {
     const BUCKET = "public-register.ip";
-    const LIMIT = 10;
+    const LIMIT = 20;
     const MAX_PEOPLE = 20;
     const created = { persons: [], families: [] };
     const unique = (prefix) => `${prefix}${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
-    const member = (n) => ({ firstName: `Member${n}`, lastName: "Limits", gender: 1, role: 1, email: "" });
+    const member = (n, lastName = "Limits") => ({ firstName: `Member${n}`, lastName, gender: 1, role: 1, email: "" });
     const family = (name, people) => ({
         Name: name,
         Address1: "1 Limit St",
@@ -24,7 +24,6 @@ describe("API Public Registration limits", () => {
             .makePrivateAdminAPICall("GET", "/api/families/self-register", null, 200)
             .then((response) => response.body.families);
 
-    // Every spec shares one client address, so leave the window empty for the rest of the run.
     beforeEach(() => cy.expireSignInThrottle(BUCKET));
     after(() => {
         cy.expireSignInThrottle(BUCKET);
@@ -34,17 +33,17 @@ describe("API Public Registration limits", () => {
 
     it("rejects a family carrying more people than the cap and saves nothing", () => {
         const name = unique("TooBig");
-        const people = Array.from({ length: MAX_PEOPLE + 1 }, (_, n) => member(n));
+        const people = Array.from({ length: MAX_PEOPLE + 1 }, (_, n) => member(n, name));
 
         register("family", family(name, people)).then((resp) => {
             expect(resp.status).to.eq(400);
-            expect(resp.body.error).to.contain(String(MAX_PEOPLE));
+            expect(resp.body.message).to.contain(String(MAX_PEOPLE));
         });
         pendingFamilies().then((families) => {
             expect(families.map((f) => f.Name)).not.to.include(name);
         });
         cy.makePrivateAdminAPICall("GET", "/api/persons/self-register", null, 200).then((response) => {
-            expect(response.body.people.filter((p) => p.LastName === "Limits")).to.have.length(0);
+            expect(response.body.people.filter((p) => p.LastName === name)).to.have.length(0);
         });
     });
 
@@ -80,7 +79,7 @@ describe("API Public Registration limits", () => {
         register("family", family(name, [member(0)])).then((resp) => {
             expect(resp.status).to.eq(429);
             expect(Number(resp.headers["retry-after"])).to.be.greaterThan(0);
-            expect(resp.body.error).to.be.a("string").and.not.be.empty;
+            expect(resp.body.message).to.be.a("string").and.not.be.empty;
         });
         register("person", { firstName: "Late", lastName: name, gender: 1 }).its("status").should("eq", 429);
         pendingFamilies().then((families) => {
