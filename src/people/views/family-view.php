@@ -134,7 +134,12 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
 </div>
 <?php } ?>
 
-<?php $currentUser = AuthenticationManager::getCurrentUser(); ?>
+<?php
+if (!empty($addressSuggestion)) {
+    require __DIR__ . '/partials/address-suggestion-banner.php';
+}
+$currentUser = AuthenticationManager::getCurrentUser();
+?>
 <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
     <a href="<?= SystemURLs::getRootPath()?>/people/family" class="btn btn-outline-secondary btn-sm">
         <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Back to Families'); ?>
