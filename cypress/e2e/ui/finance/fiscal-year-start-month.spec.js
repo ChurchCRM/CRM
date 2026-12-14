@@ -138,7 +138,7 @@ describe("Giving statements follow the statement period, not only the fiscal yea
         cy.setupAdminSession();
         cy.restoreSystemConfig("sGivingStatementPeriod", "calendar");
         cy.visit("/finance/statements/settings");
-        cy.contains("Statement year").should("be.visible");
+        cy.contains("Statement Year").should("be.visible");
         cy.getSystemConfig("sGivingStatementPeriod").should("eq", "calendar");
     });
 
