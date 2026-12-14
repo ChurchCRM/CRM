@@ -24,20 +24,27 @@ describe("Year-End Giving", () => {
 });
 
 // Seed payments from June 2017 and March 2018 fall in 2017/18; the April 2021 gifts, which have no giver, in 2021/22.
-describe("Year-End Giving with an April fiscal year", () => {
+// Statements follow the fiscal year only when the church chooses fiscal-year statements (#13184).
+describe("Year-End Giving with an April fiscal year and fiscal-year statements", () => {
     let originalMonth;
+    let originalPeriod;
 
     before(() => {
         cy.setupAdminSession();
         cy.getSystemConfig("iFYMonth").then((value) => {
             originalMonth = value;
         });
+        cy.getSystemConfig("sGivingStatementPeriod").then((value) => {
+            originalPeriod = value;
+        });
         cy.makePrivateAdminAPICall("POST", "admin/api/system/config/iFYMonth", { value: "4" }, 200);
+        cy.makePrivateAdminAPICall("POST", "admin/api/system/config/sGivingStatementPeriod", { value: "fiscal" }, 200);
     });
 
     after(() => {
         cy.setupAdminSession();
         cy.restoreSystemConfig("iFYMonth", originalMonth);
+        cy.restoreSystemConfig("sGivingStatementPeriod", originalPeriod);
     });
 
     beforeEach(() => cy.setupAdminSession());

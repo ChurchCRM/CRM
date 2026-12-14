@@ -4,6 +4,8 @@ use ChurchCRM\Backup\BackupDownloader;
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -14,11 +16,13 @@ use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Routing\RouteCollectorProxy;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
@@ -108,12 +112,30 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         }
     });
 
-    $group->post('/restore', function (Request $request, Response $response, array $args): Response {
+    $restore = function (Request $request, Response $response): Response {
+        $isChurchInfoMove = $request->getAttribute('churchInfoMove', false);
         try {
             // Constructing the job stages the upload, so a refused request must not get that far.
-            $RestoreJob = SchemaRebuildLock::run(function (): RestoreJob {
+            $RestoreJob = SchemaRebuildLock::run(function () use ($isChurchInfoMove): RestoreJob {
+                if ($isChurchInfoMove) {
+                    if (!(AuthenticationManager::getAuthenticationProvider() instanceof LocalAuthentication)) {
+                        throw new \RuntimeException(gettext('Log in to ChurchCRM as an administrator'), 403);
+                    }
+                    if (!InstallSetupService::canMoveFromChurchInfo()) {
+                        throw new \RuntimeException(gettext('You can only move from ChurchInfo during setup, before adding church data.'), 409);
+                    }
+                }
                 $job = new RestoreJob();
+                if ($isChurchInfoMove) {
+                    // The setup account must never carry over to the restored database.
+                    AuthenticationManager::endStaffSession();
+                    $_SESSION = [];
+                    session_regenerate_id(true);
+                }
                 $job->execute();
+                if ($isChurchInfoMove) {
+                    $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY] = true;
+                }
 
                 return $job;
             });
@@ -141,7 +163,13 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             $message = $e->getMessage() ?: gettext('Database restore failed');
             return SlimUtils::renderErrorJSON($response, $message, [], $status, $e, $request);
         }
-    });
+    };
+    $group->post('/restore', $restore);
+    $group->post('/restore/churchinfo', $restore)
+        ->add(function (Request $request, RequestHandlerInterface $handler): Response {
+            return $handler->handle($request->withAttribute('churchInfoMove', true));
+        })
+        ->add(new CSRFMiddleware());
 
     $group->post('/download/{filename}', function (Request $request, Response $response, array $args): Response {
         $filename = $args['filename'];
