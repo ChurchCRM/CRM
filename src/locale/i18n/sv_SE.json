@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Du har inte behörighet att lägga till anteckningar",
   "You do not have permission to assign properties": "Du har inte behörighet att tilldela egenskaper",
   "You do not have permission to manage groups": "Du har inte behörighet att hantera grupper",
-  "Zip": "Postnummer"
+  "Zip": "Postnummer",
+  "Deductible amount": "Avdragsgillt belopp",
+  "French - Canada": "Franska - Kanada",
+  "Good-faith estimate of value": "Uppskattning i god tro av värdet",
+  "Goods or services provided": "Varor eller tjänster som tillhandahållits",
+  "Goods or services provided in exchange for gifts": "Varor eller tjänster som tillhandahållits i utbyte mot gåvor",
+  "Goods or services were provided in exchange for the gifts listed below.": "Varor eller tjänster tillhandahölls i utbyte mot gåvorna som anges nedan.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Inga varor eller tjänster tillhandahölls i utbyte mot dina andra bidrag på detta utdrag, förutom immateriella religiösa fördelar.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Beloppet för var och en av dessa gåvor som är avdragsgillt för federal inkomstskatt är begränsat till det belopp med vilket bidraget överstiger värdet av de varor eller tjänster som tillhandahållits.",
+  "The value shown is our good-faith estimate.": "Det visade värdet är vår uppskattning i god tro."
 }

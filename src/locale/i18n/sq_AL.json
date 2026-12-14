@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Nuk keni leje për të shtuar shënime",
   "You do not have permission to assign properties": "Nuk keni leje për të caktuar cilësime",
   "You do not have permission to manage groups": "Nuk keni leje për të menaxhuar grupet",
-  "Zip": "Kodi ZIP"
+  "Zip": "Kodi ZIP",
+  "Deductible amount": "Shuma e zbritshme",
+  "French - Canada": "Frëngjisht - Kanada",
+  "Good-faith estimate of value": "Vlerësim me mirëbesim i vlerës",
+  "Goods or services provided": "Mallra ose shërbime të ofruara",
+  "Goods or services provided in exchange for gifts": "Mallra ose shërbime të ofruara në këmbim të dhurimeve",
+  "Goods or services were provided in exchange for the gifts listed below.": "U ofruan mallra ose shërbime në këmbim të dhurimeve të listuara më poshtë.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Nuk u ofruan mallra apo shërbime në këmbim të kontributeve tuaja të tjera në këtë pasqyrë, përveç përfitimeve fetare të paprekshme.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Shuma e secilit prej këtyre dhurimeve që është e zbritshme për qëllime të tatimit federal mbi të ardhurat kufizohet në tepricën e shumës së kontribuar mbi vlerën e mallrave ose shërbimeve të ofruara.",
+  "The value shown is our good-faith estimate.": "Vlera e treguar është vlerësimi ynë me mirëbesim."
 }

@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Teil ei ole õigust märkmeid lisada",
   "You do not have permission to assign properties": "Teil ei ole õigust omadusi määrata",
   "You do not have permission to manage groups": "Teil ei ole õigust rühmi hallata",
-  "Zip": "Sihtnumber"
+  "Zip": "Sihtnumber",
+  "Deductible amount": "Mahaarvatav summa",
+  "French - Canada": "prantsuse keel – Kanada",
+  "Good-faith estimate of value": "Väärtuse heauskne hinnang",
+  "Goods or services provided": "Pakutud kaubad või teenused",
+  "Goods or services provided in exchange for gifts": "Annetuste eest pakutud kaubad või teenused",
+  "Goods or services were provided in exchange for the gifts listed below.": "Allpool loetletud annetuste eest pakuti kaupu või teenuseid.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Teie teiste annetuste eest sellel väljavõttel ei antud kaupu ega teenuseid, välja arvatud mittemateriaalsed usulised hüved.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Iga sellise annetuse summa, mis on föderaalse tulumaksu eesmärgil mahaarvatav, on piiratud summaga, mille võrra annetus ületab pakutud kaupade või teenuste väärtust.",
+  "The value shown is our good-faith estimate.": "Näidatud väärtus on meie heauskne hinnang."
 }

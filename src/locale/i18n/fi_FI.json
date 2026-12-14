@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Sinulla ei ole oikeutta lisätä muistiinpanoja",
   "You do not have permission to assign properties": "Sinulla ei ole oikeutta määrittää ominaisuuksia",
   "You do not have permission to manage groups": "Sinulla ei ole oikeutta hallita ryhmiä",
-  "Zip": "Postinumero"
+  "Zip": "Postinumero",
+  "Deductible amount": "Vähennyskelpoinen summa",
+  "French - Canada": "Ranska - Kanada",
+  "Good-faith estimate of value": "Vilpittömässä mielessä tehty arvio arvosta",
+  "Goods or services provided": "Toimitetut tavarat tai palvelut",
+  "Goods or services provided in exchange for gifts": "Lahjoitusten vastineeksi toimitetut tavarat tai palvelut",
+  "Goods or services were provided in exchange for the gifts listed below.": "Alla lueteltujen lahjoitusten vastineeksi toimitettiin tavaroita tai palveluita.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Tämän tiliotteen muista lahjoituksistasi ei tarjottu tavaroita tai palveluita, lukuun ottamatta aineettomia uskonnollisia etuja.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Kunkin näistä lahjoituksista se määrä, joka on vähennyskelpoinen liittovaltion tuloverotuksessa, rajoittuu määrään, jolla lahjoitus ylittää toimitettujen tavaroiden tai palveluiden arvon.",
+  "The value shown is our good-faith estimate.": "Näytetty arvo on vilpittömässä mielessä tekemämme arvio."
 }

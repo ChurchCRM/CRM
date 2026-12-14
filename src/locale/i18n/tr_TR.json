@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Not ekleme izniniz yok",
   "You do not have permission to assign properties": "Özellik atama izniniz yok",
   "You do not have permission to manage groups": "Grupları yönetme izniniz yok",
-  "Zip": "Posta Kodu"
+  "Zip": "Posta Kodu",
+  "Deductible amount": "Düşülebilir tutar",
+  "French - Canada": "Fransızca - Kanada",
+  "Good-faith estimate of value": "Değerin iyi niyetli tahmini",
+  "Goods or services provided": "Sağlanan mal veya hizmetler",
+  "Goods or services provided in exchange for gifts": "Bağışlar karşılığında sağlanan mal veya hizmetler",
+  "Goods or services were provided in exchange for the gifts listed below.": "Aşağıda listelenen bağışlar karşılığında mal veya hizmetler sunulmuştur.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Bu bildirimdeki diğer bağışlarınız karşılığında, manevi dini yararlar dışında mal veya hizmet sunulmamıştır.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Bu bağışların her birinin federal gelir vergisi amaçlarıyla düşülebilir tutarı, katkıda bulunulan tutarın sağlanan mal veya hizmetlerin değerini aşan kısmıyla sınırlıdır.",
+  "The value shown is our good-faith estimate.": "Gösterilen değer, iyi niyetli tahminimizdir."
 }
