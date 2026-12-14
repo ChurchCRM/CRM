@@ -25,12 +25,17 @@ describe('00 - Setup with an unavailable locale catalog', () => {
         ROOT_PATH: '',
     });
 
-    const expectJsonWithoutServerPath = (response, label) => {
+    const expectJsonWithoutServerPath = (response, label, allowCatalogPath = false) => {
         expect(response.status, label).to.eq(200);
         expect(response.headers['content-type'], label).to.include('application/json');
         const text = JSON.stringify(response.body);
         expect(response.body, label).not.to.have.property('error');
-        expect(text, label).not.to.include('locales.json');
+        // SystemIntegrityCheck reports file integrity, so it legitimately names the
+        // catalog by its relative path, locale/locales.json. Allow exactly that one
+        // relative path there; any other mention of locales.json still fails, and the
+        // server-path checks below always run against the full response text.
+        const checkedText = allowCatalogPath ? text.split('locale/locales.json').join('') : text;
+        expect(checkedText, label).not.to.include('locales.json');
         expect(text, label).not.to.match(/\/(var\/www|home\/ChurchCRM)\b/);
         expect(text, label).not.to.include(`/${root}/`);
     };
@@ -67,7 +72,7 @@ describe('00 - Setup with an unavailable locale catalog', () => {
             CHECKS.forEach((check) => {
                 ['', '?locale=es_MX'].forEach((query) => {
                     cy.request({ url: setupPath(check + query), failOnStatusCode: false })
-                        .then((response) => expectJsonWithoutServerPath(response, check + query));
+                        .then((response) => expectJsonWithoutServerPath(response, check + query, check === 'SystemIntegrityCheck'));
                 });
             });
 
