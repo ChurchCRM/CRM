@@ -41,7 +41,7 @@ function throttlePublicRegistration(Response $response): ?Response
 
     return SlimUtils::renderErrorJSON(
         $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($client))),
-        gettext('Too many registrations from this address. Please try again later.'),
+        gettext('Too many registrations from this IP address'),
         [],
         429
     );
