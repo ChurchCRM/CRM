@@ -307,7 +307,7 @@ class User extends BaseUser
 
     /**
      * Update password using secure bcrypt hashing.
-     * Also rotates the API key so that any previously-stolen key is revoked
+     * Also revokes the API key so that any previously-stolen key stops working
      * (GHSA-f2fq-4rmp-9x8c: password reset must invalidate compromised API keys).
      * Callers are responsible for calling save() to persist both changes.
      *
@@ -320,7 +320,9 @@ class User extends BaseUser
         }
 
         $this->setPassword($this->hashPassword($password));
-        $this->setApiKey(self::randomApiKey());
+        // Revoke rather than reissue: a key nobody was shown would only clutter the account page.
+        $this->setApiKey(null);
+        $this->setApiKeyPrefix(null);
     }
 
     /**
@@ -482,6 +484,24 @@ class User extends BaseUser
     public static function randomApiKey(): string
     {
         return MiscUtils::randomToken();
+    }
+
+    public static function hashApiKey(string $key): string
+    {
+        return hash('sha256', $key);
+    }
+
+    /**
+     * Generate a new API key, store only its hash plus a display prefix, and return the plain key.
+     * Callers must save() and show the returned key once; it cannot be recovered later.
+     */
+    public function issueApiKey(): string
+    {
+        $key = self::randomApiKey();
+        $this->setApiKey(self::hashApiKey($key));
+        $this->setApiKeyPrefix(substr($key, 0, 8));
+
+        return $key;
     }
 
     public function postInsert(?ConnectionInterface $con = null): void

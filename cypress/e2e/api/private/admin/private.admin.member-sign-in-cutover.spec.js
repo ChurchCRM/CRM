@@ -56,10 +56,10 @@ const addAccount = (key, { editSelf, admin, notes, addRecords }, index) => {
     ).then(({ insertId }) => {
         per[key] = insertId;
         db(
-            "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_EditSelf, usr_Admin, " +
+            "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_apiKeyPrefix, usr_EditSelf, usr_Admin, " +
                 "usr_Notes, usr_AddRecords, usr_PortalCalendarToken, usr_PortalCalendarSelection, usr_LastPortalActivity) " +
-                "VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, '2026-03-04 05:06:07')",
-            [insertId, SHARED_CHANGEME_HASH, `${key}.${tag}`, `${key}${tag}ApiKey`, editSelf, admin, notes, addRecords, feeds[key], '["calendar:1"]'],
+                "VALUES (?, ?, 0, ?, SHA2(?, 256), LEFT(?, 8), ?, ?, ?, ?, ?, ?, '2026-03-04 05:06:07')",
+            [insertId, SHARED_CHANGEME_HASH, `${key}.${tag}`, `${key}${tag}ApiKey`, `${key}${tag}ApiKey`, editSelf, admin, notes, addRecords, feeds[key], '["calendar:1"]'],
         );
     });
 };
@@ -326,9 +326,9 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
         addPerson("subject");
         cy.then(() =>
             db(
-                "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_EditSelf, usr_Admin) " +
-                    "VALUES (?, ?, 0, ?, ?, 1, 0)",
-                [id.author, SHARED_CHANGEME_HASH, `author.${prefix}`, `${prefix}ApiKey`],
+                "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_apiKeyPrefix, usr_EditSelf, usr_Admin) " +
+                    "VALUES (?, ?, 0, ?, SHA2(?, 256), LEFT(?, 8), 1, 0)",
+                [id.author, SHARED_CHANGEME_HASH, `author.${prefix}`, `${prefix}ApiKey`, `${prefix}ApiKey`],
             ),
         );
 

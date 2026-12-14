@@ -22,7 +22,7 @@ $app->group('/public/user', function (RouteCollectorProxy $group): void {
  *     path="/public/user/login",
  *     operationId="userLogin",
  *     summary="Log in and retrieve an API key",
- *     description="Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.",
+ *     description="Authenticates a user by username and password and returns a newly issued API key for use in subsequent authenticated requests. Each successful login issues a new key and revokes the previous one.",
  *     tags={"Auth"},
  *     @OA\RequestBody(
  *         required=true,
@@ -123,10 +123,11 @@ function userLogin(Request $request, Response $response, array $args): Response
     }
 
     // Full authentication complete — reset failed login counter
+    $key = $user->issueApiKey();
     $user->setFailedLogins(0);
     $user->save();
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $user->getApiKey()]);
+    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }
 
 /**

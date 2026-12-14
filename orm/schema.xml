@@ -787,6 +787,7 @@
         <column name="usr_UserName" phpName="UserName" type="VARCHAR" size="50" required="true"/>
         <column name="usr_Style" phpName="UserStyle" type="VARCHAR" size="50" />
         <column name="usr_ApiKey" phpName="ApiKey" type="VARCHAR" size="255" />
+        <column name="usr_ApiKeyPrefix" phpName="ApiKeyPrefix" type="VARCHAR" size="16" />
         <column name="usr_TwoFactorAuthSecret" phpName="TwoFactorAuthSecret" type="VARCHAR" size="255" />
         <column name="usr_TwoFactorAuthLastKeyTimestamp" phpName="TwoFactorAuthLastKeyTimestamp" type="SMALLINT" size="9" />
         <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
