@@ -26,9 +26,9 @@ The list is the open PRs carrying the `ui-validation` label: run `gh pr list --r
 
 ## Phase 2 — per PR, in this exact order
 
-1. Create a worktree for the branch: `git worktree add ../ui-sweep-<number> <branch>`. Never switch the main checkout off master. The running stack serves the main checkout's files, so the browser would never see a worktree's code: every PR gets its own stack, started from its worktree, in steps 2 and 3.
-2. Stop the main stack: `docker compose -p docker stop`. Then run `npm run build` in the worktree. If it exits non-zero, record the outcome as `BUILD FAILED`, restart the main stack with `docker compose -p docker start`, go to step 9, and do not touch the PR further.
-3. Start this PR's stack from the worktree with `npm run docker:test:start`, then reset the database with `npm run docker:test:reset:db`. Open http://localhost, sign in as `admin` / `changeme`, and confirm the dashboard loads. If the reset fails twice or the dashboard does not load, record the outcome as `STACK FAILED`, go to step 9.
+1. Check out the PR branch in the main checkout: `gh pr checkout <number> --repo ChurchCRM/CRM`. The main stack (compose project `docker`) serves the main checkout's files, so this is the only way the browser sees the PR's code. Never create a worktree and never start a second stack. Confirm `git branch --show-current` names the PR branch.
+2. Run `npm run build` in the main checkout. The main stack stays up. If it exits non-zero, record the outcome as `BUILD FAILED`, go to step 9, and do not touch the PR further.
+3. Reset the database on the main stack with `npm run docker:test:reset:db`. Open http://localhost, sign in as `admin` / `changeme`, and confirm the dashboard loads. If the reset fails twice or the dashboard does not load, record the outcome as `STACK FAILED`, go to step 9.
 4. List the changed pages: from the PR's changed files, take every UI file from the Phase 1 rule. Write the page list down. Each UI file maps to the page it renders; when a file is a shared partial or layout, check the main page that includes it.
 5. Browser test: create the folder `ui-checks/<number>/`. For every page, at every combination of theme (light, dark) and width (1280, 820, 375), open the page and save a screenshot named `<page>-<theme>-<width>.png` in that folder. That is 6 screenshots per page. For each screenshot record two facts: console errors (none, or the count) and horizontal scroll (no, or yes). Look at every screenshot. A page FAILS when any of these is true in any combination: a console error, horizontal scroll, overlapping or cut-off text, content running off the edge of the screen, a button or menu that cannot be reached, text that cannot be read against its background, a missing or broken-looking element.
 6. Verdict: PASS when every page passed every combination. FAIL when any page failed.
@@ -53,12 +53,12 @@ The list is the open PRs carrying the `ui-validation` label: run `gh pr list --r
      - [page], [theme], [width]px: [console errors: N / horizontal scroll: yes / what is broken]
      ```
 8. Confirm the gate: wait up to 10 minutes, checking once a minute, for the PR's CodeRabbit pre-merge check result to update. Record whether the gate is now green or still red. Do not edit the block more than twice.
-9. Clean up: run `docker compose ls`, find the project whose working directory is this PR's worktree, and remove that stack with `docker compose -p <that project> down -v`. Restart the main stack with `docker compose -p docker start`. Delete the `ui-checks/<number>/` folder (the screenshots live on the PR now) and remove the worktree with `git worktree remove ../ui-sweep-<number>`.
+9. Clean up: run `git checkout master` in the main checkout (the PR branch is never left checked out). Leave the main stack running. Delete the `ui-checks/<number>/` folder only after its screenshots are attached to the PR. Never use `docker compose down -v` on the main stack.
 10. Print exactly one line: `PR <number>: <pages> pages — CLEARED / FAIL RECORDED / BUILD FAILED / STACK FAILED`. Then start the next PR at step 1. The database reset in step 3 happens for every PR, even if the previous PR passed.
 
 ## Rules
 
-- One PR at a time. Never run two worktrees or two stacks at once.
+- One PR at a time. Use only the main stack (compose project `docker`) and the main checkout. Never create a worktree or start a second stack; the main checkout returns to `master` after each PR.
 - Only record a PASS for pages you actually opened and viewed at all 6 combinations.
 - Fork branches: validate and comment exactly as above, but never push commits to them.
 - No merges, no approvals, no label changes, no comments other than the two in step 7.

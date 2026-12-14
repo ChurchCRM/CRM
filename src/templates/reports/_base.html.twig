@@ -15,6 +15,10 @@
     .muted { color: #555; font-size: 9.5pt; }
     .meta { margin: 4mm 0 5mm 0; }
     .recipient { margin: 0 0 6mm 0; }
+    /* A #10 window always shows 63.5-80.4mm down and 22-111mm across a folded Letter page, and at most reaches 92mm down. */
+    .letterhead-window { position: absolute; top: 18mm; left: 16mm; right: 16mm; height: 48.5mm; overflow: auto; }
+    .window-address { position: absolute; top: 67mm; left: 25mm; width: 85mm; height: 13mm; overflow: auto; line-height: 1.1; }
+    .window-spacer { height: 72mm; }
     table.gifts { width: 100%; border-collapse: collapse; margin: 4mm 0 2mm 0; }
     table.gifts th { border-bottom: 0.6pt solid #1a1a1a; font-size: 8.5pt; color: #555; text-transform: uppercase; letter-spacing: 0.4px; padding: 2mm 1.5mm; text-align: left; }
     table.gifts td { border-bottom: 0.2pt solid #ddd; padding: 1.6mm 1.5mm; font-size: 10pt; }
