@@ -880,7 +880,7 @@ class FinancialService
     }
 
     /**
-     * Get distinct calendar years with payments for a specific family.
+     * Get distinct statement years (GivingStatementService::yearForDate) with payments for a specific family.
      *
      * Returns years in descending order (most recent first), limited to $maxYears.
      * Pass 0 for $maxYears for no limit.
@@ -901,7 +901,7 @@ class FinancialService
 
         $years = [];
         foreach ($payments as $payment) {
-            $endYear = FiscalYearUtils::getEndYearForDate($payment->getDate('Y-m-d'));
+            $endYear = GivingStatementService::yearForDate($payment->getDate('Y-m-d'));
             if ($endYear > 1990) {
                 $years[$endYear] = true;
             }

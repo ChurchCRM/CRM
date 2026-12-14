@@ -50,13 +50,14 @@ require_once __DIR__ . '/../../Include/Header.php';
                     <th><?= gettext('Name') ?></th>
                     <th><?= gettext('Description') ?></th>
                     <th><?= gettext('Prompt') ?></th>
+                    <th class="text-center w-1"><?= gettext('Count') ?></th>
                     <th class="text-center w-1"><?= gettext('Actions') ?></th>
                 </tr>
             </thead>
             <tbody>
             <?php if (empty($groups)): ?>
                 <tr>
-                    <td colspan="4" class="text-center text-body-secondary py-5">
+                    <td colspan="5" class="text-center text-body-secondary py-5">
                         <i class="fa-solid fa-inbox fa-3x mb-3 d-block"></i>
                         <?= gettext('No properties defined yet') ?>
                         <br>
@@ -68,7 +69,7 @@ require_once __DIR__ . '/../../Include/Header.php';
             <?php else: ?>
                 <?php foreach ($groups as $group): ?>
                     <tr class="table-active">
-                        <td colspan="4">
+                        <td colspan="5">
                             <span class="fw-bold text-secondary">
                                 <i class="fa-solid fa-folder-open me-1"></i><?= InputUtils::escapeHTML($group['name']) ?>
                             </span>
@@ -80,6 +81,20 @@ require_once __DIR__ . '/../../Include/Header.php';
                         <td><strong><?= InputUtils::escapeHTML($prop['pro_Name']) ?></strong></td>
                         <td class="text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Description']) ?></td>
                         <td class="text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Prompt']) ?></td>
+                        <td class="text-center property-count">
+                            <?php
+                            $countHref = match ($sType) {
+                                'p' => $sRootPath . '/people/list?Property=' . (int) $prop['pro_ID'] . '&personActiveStatus=all&familyActiveStatus=all',
+                                'f' => $sRootPath . '/people/family/?Property=' . (int) $prop['pro_ID'] . '&familyActiveStatus=all',
+                                default => null,
+                            };
+                            ?>
+                            <?php if ($countHref !== null): ?>
+                                <a href="<?= InputUtils::escapeAttribute($countHref) ?>" class="property-count-link"><?= (int) $prop['count'] ?></a>
+                            <?php else: ?>
+                                <?= (int) $prop['count'] ?>
+                            <?php endif; ?>
+                        </td>
                         <td class="text-center w-1">
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-ghost-secondary" type="button" data-bs-toggle="dropdown" data-bs-display="static">

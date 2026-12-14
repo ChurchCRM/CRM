@@ -65,8 +65,13 @@ foreach ($ListItem as $element) {
 $ListItem = PropertyQuery::create()->filterByProClass("p")->find();
 $PropertyList = [];
 foreach ($ListItem as $element) {
-    $PropertyList[] = $element->getProName();
+    $PropertyList[] = gettext($element->getProName());
 }
+
+// The route already narrowed $members to the property given by id; this URL drops that filter.
+$clearPropertyQuery = $_GET;
+unset($clearPropertyQuery['Property']);
+$clearPropertyUrl = SystemURLs::getRootPath() . '/people/list' . (empty($clearPropertyQuery) ? '' : '?' . http_build_query($clearPropertyQuery));
 
 $option_name = fn (string $t1, string $t2): string => $t1 . ':' . $t2;
 
@@ -269,6 +274,14 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 </div>
             </div>
         </div>
+        <?php if (!empty($filterByPropertyId)): ?>
+            <div class="mt-3">
+                <span class="badge bg-primary-lt text-primary" id="person-property-filter">
+                    <i class="fa-solid fa-tag me-1"></i><?= InputUtils::escapeHTML($filterByPropertyName) ?>
+                    <a href="<?= InputUtils::escapeAttribute($clearPropertyUrl) ?>" class="ms-1 text-reset" aria-label="<?= gettext('Clear Filter') ?>"><i class="fa-solid fa-xmark"></i></a>
+                </span>
+            </div>
+        <?php endif; ?>
         <div class="mt-3">
             <button id="ClearFilter" type="button" class="btn btn-secondary w-100">
                 <i class="fa-solid fa-xmark me-1"></i> <span id="clear-filter-text"></span>
@@ -554,7 +567,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                                 <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                             </a>
                             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $person->getId() ?>">
+                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $person->getId() ?>/edit">
                                 <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                             </a>
                             <?php endif; ?>
@@ -614,9 +627,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
         }
 
         // setup filters
-        var filterByClsId = '<?= $filterByClsId ?>';
-        var filterByFmrId = '<?= $filterByFmrId ?>';
-        var filterByGender = '<?= $filterByGender ?>';
+        var filterByGender = <?= InputUtils::jsonEncodeForScript($filterByGender) ?>;
 
         // Set all i18next translations
         $('#filters-title').text(i18next.t('Filters'));
@@ -846,6 +857,8 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             DeceasedStatusList: <?= InputUtils::jsonEncodeForScript([gettext('Living'), gettext('Deceased')]) ?>,
             filterByGender: <?= InputUtils::jsonEncodeForScript($filterByGender) ?>,
             filterByGradeId: <?= InputUtils::jsonEncodeForScript($filterByGradeId) ?>,
+            filterByPropertyId: <?= (int) $filterByPropertyId ?>,
+            clearPropertyUrl: <?= InputUtils::jsonEncodeForScript($clearPropertyUrl) ?>,
             filterByClsId: <?= InputUtils::jsonEncodeForScript($filterByClsOptionId) ?>,
             filterByFmrId: <?= InputUtils::jsonEncodeForScript($filterByFmrOptionId) ?>,
             familyActiveStatus: <?= InputUtils::jsonEncodeForScript($familyActiveStatus) ?>
@@ -888,6 +901,10 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                     instance.ts.clear(); // default silent=false: onChange fires and filterColumn() resets the DataTable
                 }
             });
+            // The property filter is applied on the server, so clearing it needs a reload without it.
+            if (serverVars.filterByPropertyId !== 0) {
+                window.location.href = serverVars.clearPropertyUrl;
+            }
         });
 
         // Helper function to collect all filtered people IDs from the table
@@ -1037,8 +1054,9 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 }
             }
 
-            // Default: hide deceased — only show Living persons unless filter is cleared
-            if (tomSelectInstances['Deceased Status']) {
+            // Default: hide deceased — only show Living persons unless filter is cleared.
+            // Skipped when arriving from a property count link: that count includes deceased people.
+            if (serverVars.filterByPropertyId === 0 && tomSelectInstances['Deceased Status']) {
                 tomSelectInstances['Deceased Status'].ts.setValue(serverVars.DeceasedStatusList[0], false);
             }
         }, 100);

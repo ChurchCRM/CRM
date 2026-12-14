@@ -6,13 +6,14 @@ use ChurchCRM\Emails\GivingStatementEmail;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\Service\CanadianDonationReceiptService;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\YearEndGivingService;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
@@ -50,7 +51,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             $years,
             $requested,
             FinanceSessionService::rememberedEndYear(),
-            FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId()) - 1
+            GivingStatementService::currentYear() - 1
         );
         if (in_array($requested, $years, true)) {
             FinanceSessionService::rememberEndYear($requested);
@@ -74,8 +75,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         ]);
     });
 
-    // Giving Statements page. The Canadian download renders it again, with the
-    // treasurer's answers kept, when a receipt cannot be generated.
+    // Giving Statements page. The Canadian preview and issue render it again, with
+    // the treasurer's answers kept, when a receipt cannot be made.
     $renderStatements = function (Response $response, array $query, string $canadianError = '', int $status = 200): Response {
         $canadianEnabled = GivingStatementService::isCanadianChurch();
         $canadian = ($query['template'] ?? '') === 'canadian' && $canadianEnabled;
@@ -111,14 +112,16 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 [gettext('Year-End Giving'), '/finance/reports/year-end'],
                 [gettext('Giving Statements')],
             ]),
-            'sPageHeaderButtons' => PageHeader::buttons([
+            'sPageHeaderButtons' => PageHeader::buttons(array_merge([
                 ['label' => gettext('Statement Settings'), 'url' => '/finance/statements/settings', 'icon' => 'fa-cog'],
                 ['label' => gettext('Report Settings'), 'url' => '/admin/system/report-settings', 'icon' => 'fa-signature'],
-            ]),
+            ], $canadianEnabled ? [['label' => gettext('Receipt Register'), 'url' => '/finance/receipts', 'icon' => 'fa-book', 'adminOnly' => false]] : [])),
             'canadianEnabled' => $canadianEnabled,
             'canadian' => $canadian,
             'canadianReview' => $canadianReview,
             'canadianError' => $canadianError,
+            'canadianIssueProblems' => $canadianReview !== [] ? CanadianDonationReceiptService::issuanceProblems((int) ($query['calendarYear'] ?? 0)) : [],
+            'idempotencyKey' => bin2hex(random_bytes(16)),
             'query' => $query,
             'criteria' => $criteria,
             'summary' => $summary,
@@ -165,9 +168,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('A reviewed POST with a valid CSRF token is required.'), [], 403);
             }
             try {
-                $document = GivingStatementService::canadianDocument($input);
-                $pdf = (new MpdfRenderer())->renderToString('tax-report', $document);
-                return PdfResponse::create($response, $pdf, 'CanadianReceipts-' . $document['gift_year']);
+                return PdfResponse::create($response, CanadianDonationReceiptService::draftPdf($input), 'CanadianReceipts-DRAFT-' . (int) ($input['calendarYear'] ?? 0));
             } catch (InvalidArgumentException $error) {
                 // Show the review page again, with the answers kept and the reason named.
                 return $renderStatements($response, $input, $error->getMessage(), 400);
@@ -197,6 +198,30 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         return PdfResponse::create($response, $pdf, $label);
     });
 
+    // Issue the reviewed Canadian receipts into the register: one per family, each
+    // stored as its retained original. The results page lists every family.
+    $group->post('/giving-statements/issue', function (Request $request, Response $response) use ($renderStatements): Response {
+        $input = (array) $request->getParsedBody();
+        try {
+            $results = CanadianDonationReceiptService::issue($input, is_string($input['idempotencyKey'] ?? null) ? $input['idempotencyKey'] : '');
+        } catch (InvalidArgumentException $error) {
+            return $renderStatements($response, $input, $error->getMessage(), 400);
+        }
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'receipts/issued.php', [
+            'sRootPath' => SystemURLs::getRootPath(),
+            'sPageTitle' => gettext('Issued Receipts'),
+            'sPageSubtitle' => gettext('Each receipt is kept as its original PDF in the receipt register.'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Year-End Giving'), '/finance/reports/year-end'],
+                [gettext('Receipt Register'), '/finance/receipts'],
+                [gettext('Issued Receipts')],
+            ]),
+            'results' => $results,
+            'year' => (int) ($input['calendarYear'] ?? 0),
+        ]);
+    })->add(new CSRFMiddleware());
+
     // Email one family's giving statement for a year (Family profile → Finance menu).
     $group->post('/giving-statements/email', function (Request $request, Response $response): Response {
         $body = (array) $request->getParsedBody();
@@ -204,7 +229,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $year = InputUtils::filterInt($body['year'] ?? '');
         $token = (string) ($body['csrf_token'] ?? '');
 
-        $currentEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
+        $currentEndYear = GivingStatementService::currentYear();
         if ($familyId <= 0 || $year < 1991 || $year > $currentEndYear || !CSRFUtils::validateToken($token, 'tax_email_' . $year, true)) {
             RedirectUtils::redirect('finance/reports');
         }

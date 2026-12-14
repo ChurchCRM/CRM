@@ -133,7 +133,6 @@ describe("Canadian statement review form", () => {
         cy.visit(`${statementsPath}?template=canadian`);
         cy.get("#calendarYear").clear().type("2025");
         cy.get("#canadianFamily").select("1");
-        cy.get("#copyKind").select("duplicate");
         cy.get('[name="review"]').click();
         // Prefilled from the heads of household, and still editable.
         cy.get('[name="donorNames[1]"]').invoke("val").should("include", "Mathew").and("include", "Alice");
@@ -144,7 +143,7 @@ describe("Canadian statement review form", () => {
         cy.get('fieldset[data-family-id="1"] [name="family[]"]').should("be.disabled").and("not.be.checked");
         cy.get("#canadianBlocked").should("be.visible");
         cy.get("#canadianDownload").should("be.disabled");
-        cy.get("#issueDate").should("have.value", "");
+        cy.get("#canadianIssue").should("be.disabled").and("have.attr", "formaction").and("include", "/issue");
         cy.get("#DateStart, #DateEnd, #fundsList, #deposit, #minimum").should("not.exist");
         cy.get("#canadianDownload").should("have.attr", "formaction").and("include", "/download");
         cy.get("#canadianReportForm").should("have.attr", "method", "post");

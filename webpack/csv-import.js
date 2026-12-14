@@ -199,19 +199,34 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
     const $rows = $("#preview-people-review-rows").empty();
-    const ambiguousMatch = i18next.t("Ambiguous match. Row will be skipped.");
+    const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
+    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
         line,
         name,
         match:
           matchedLine === null
-            ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
-            : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
+            ? i18next.t("{{name}} (person ID {{id}})", {
+                name: matchedName,
+                id: personId,
+                interpolation: { escapeValue: false },
+              })
+            : i18next.t("{{name}} (CSV row {{row}})", {
+                name: matchedName,
+                row: matchedLine,
+                interpolation: { escapeValue: false },
+              }),
       })),
-      ...ambiguousPeople.map(({ line, name }) => ({ line, name, match: ambiguousMatch })),
+      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
+        line,
+        name,
+        match: inChurchCRM ? existingName : repeatedName,
+      })),
+      ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
     for (const { line, name, match } of people.sort((first, second) => first.line - second.line)) {
       const $row = $("<tr>");
@@ -222,6 +237,12 @@ $(document).ready(() => {
     }
     $("#preview-people-review").toggleClass("d-none", people.length === 0);
     $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    $("#preview-repeated-name-help").toggleClass(
+      "d-none",
+      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+    );
+    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
   function showBlockedTeachers(selector, blockedTeachers = []) {
@@ -259,7 +280,11 @@ $(document).ready(() => {
         .append($("<option>").val("").text(i18next.t("Select an Action")));
       const actions = [];
       for (const { id, name: matchedName, evidence } of candidates) {
-        const person = i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id });
+        const person = i18next.t("{{name}} (person ID {{id}})", {
+          name: matchedName,
+          id,
+          interpolation: { escapeValue: false },
+        });
         $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
         actions.push([
           String(id),
@@ -323,6 +348,7 @@ $(document).ready(() => {
       showPeopleReview({
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
+        newNamesakes: data.newNamesakes ?? [],
       });
       showDuplicateReview(duplicates);
     }
@@ -407,6 +433,8 @@ $(document).ready(() => {
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
         $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
+        const $check = $("#summary-check-import");
+        $check.attr("href", $check.data("batch-url") + Number(data.batchId));
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {

@@ -179,7 +179,7 @@ class PeopleReportService
     {
         $options = [];
         foreach (PropertyQuery::create()->filterByProClass('p')->orderByProName()->find() as $property) {
-            $options[(int) $property->getProId()] = $property->getProName();
+            $options[(int) $property->getProId()] = gettext($property->getProName());
         }
 
         return $options;
@@ -543,7 +543,8 @@ class PeopleReportService
             ->toArray();
         $attended = array_values(array_unique(array_map('intval', $attended)));
 
-        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
+        // A follow-up list: deceased people are left out, as mailing labels already do.
+        $query = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($attended !== []) {
             $query->filterById($attended, Criteria::NOT_IN);
         }

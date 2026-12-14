@@ -43,10 +43,6 @@ const targets = {
         [/(MIN_MYSQL = ')([\d.]+)(')/g, 'mysql'],
         [/(MIN_MARIADB = ')([\d.]+)(')/g, 'mariadb'],
     ],
-    'src/setup/templates/setup-steps.php': [
-        [/(Needs MySQL )([\d.]+)( or newer)/g, 'mysql'],
-        [/(or MariaDB )([\d.]+)( or newer)/g, 'mariadb'],
-    ],
 };
 
 const stale = [];

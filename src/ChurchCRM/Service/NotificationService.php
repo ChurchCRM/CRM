@@ -103,16 +103,33 @@ class NotificationService
         $message = $isAdmin
             ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
             : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
+        $message .= ' ' . gettext('Security updates and support are provided for the latest version only.');
+
+        $details = '';
+        $summary = ChurchCRMReleaseManager::getCachedReleaseSummary();
+        if ($summary !== null) {
+            $preview = sprintf(gettext('Releases behind: %d'), $summary['releasesBehind']);
+            if ($summary['security']) {
+                $preview .= ' ' . gettext('Missed releases include security fixes.');
+            }
+            $sections = [$preview, $message];
+            foreach ($summary['releases'] as $release) {
+                $sections[] = $release['version'] . "\n• " . implode("\n• ", $release['headlines']);
+            }
+            $message = $preview;
+            $details = implode("\n\n", $sections);
+        }
 
         $id = 'system-update-available';
         self::add(new UiNotification(
             $id,
             self::dismissalSettingKey($id),
             gettext('System Update Available'),
-            $message . ' ' . gettext('Security updates and support are provided for the latest version only.'),
+            $message,
             SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
             'warning',
             'refresh',
+            details: $details,
         ));
     }
 
@@ -124,7 +141,7 @@ class NotificationService
      * badge; once dismissed it no longer renders for that user. It clears for
      * everyone when the database reaches a supported version.
      *
-     * @return array{title: string, message: string, dismissed: bool}|null
+     * @return array{id: string, title: string, message: string, dismissed: bool}|null
      */
     public static function getDatabaseSupportWarning(): ?array
     {
@@ -132,12 +149,24 @@ class NotificationService
         if (!$currentUser->isAdmin()) {
             return null;
         }
+        $block = DatabaseVersionService::getBlockMessage();
+        if ($block !== null) {
+            $id = 'database-below-minimum';
+
+            return [
+                'id'        => $id,
+                'title'     => gettext('Database below the minimum'),
+                'message'   => $block,
+                'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey($id)) === 'true',
+            ];
+        }
         $message = DatabaseVersionService::getSecurityRiskMessage();
         if ($message === null) {
             return null;
         }
 
         return [
+            'id'        => 'database-out-of-support',
             'title'     => gettext('Database out of support'),
             'message'   => $message,
             'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey('database-out-of-support')) === 'true',
@@ -158,8 +187,8 @@ class NotificationService
         }
 
         self::add(new UiNotification(
-            'database-out-of-support',
-            self::dismissalSettingKey('database-out-of-support'),
+            $warning['id'],
+            self::dismissalSettingKey($warning['id']),
             $warning['title'],
             $warning['message'],
             '',

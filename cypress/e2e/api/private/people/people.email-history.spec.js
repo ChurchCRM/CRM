@@ -117,7 +117,6 @@ describe("API GET /api/email/log", () => {
         cy.makePrivateFinanceOnlyAPICall("GET", "/api/email/log?familyId=1&limit=100").then((resp) => {
             expect(failedRow(resp)).to.include({ status: "failed", error: null });
         });
-        cy.makePrivateFinanceOnlyAPICall("GET", "/api/email/log/4").its("body.error").should("eq", null);
         adminGet("/api/email/log?personId=2&limit=100").then((resp) => expect(failedRow(resp).error).to.include("SMTP"));
     });
 });

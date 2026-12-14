@@ -81,8 +81,9 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                 </h5>
                 <span class="badge bg-info text-white ms-auto"><?= count($fields) ?> <?= gettext('fields') ?></span>
             </div>
-            <div class="card-body overflow-visible">
-                    <table class="table table-hover table-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm card-table mb-0 custom-fields-table">
                         <thead>
                             <tr>
                                 <th><?= gettext('Type') ?></th>
@@ -120,6 +121,8 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                 </select>
                                 <?php if (isset($errors[$id]['special'])) : ?>
                                     <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['special']) ?></small>
+                                <?php elseif (!isset($groups[$field['special']])) : ?>
+                                    <small class="text-warning d-block mt-1 js-needs-group"><?= gettext('This field has no group. Select one to use it.') ?></small>
                                 <?php endif; ?>
                             <?php elseif ($field['typeId'] === 12) : ?>
                                 <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=custom&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>
@@ -158,6 +161,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
 
                         </tbody>
                     </table>
+                </div>
             </div>
         </div>
         <div class="d-flex justify-content-center my-3">

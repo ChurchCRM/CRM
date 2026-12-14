@@ -51,7 +51,7 @@ test.describe('People & Families', () => {
     purpose: 'Show creating a new family and its resulting profile page',
   });
   test('people-family-new-family', peopleFamilyNewFamilyCapture, async ({ page }, testInfo) => {
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await humanPause(page, 500);
 
     await humanType(page.locator('#FamilyName'), 'Whitfield');
@@ -61,9 +61,10 @@ test.describe('People & Families', () => {
     await humanType(page.locator('#Zip'), '62704');
     await humanType(page.locator('#HomePhone'), '(555) 010-1000');
 
-    await humanType(page.locator('input[name="FirstName1"]'), 'Michael');
-    await humanType(page.locator('input[name="LastName1"]'), 'Whitfield');
-    await humanSelect(page.locator('select[name="Gender1"]'), '1');
+    const firstMember = page.locator('#familyMembersList .family-member').first();
+    await humanType(firstMember.locator('input[name="FirstName1"]'), 'Michael');
+    await humanType(firstMember.locator('input[name="LastName1"]'), 'Whitfield');
+    await humanSelect(firstMember.locator('select[name="Gender1"]'), '1');
 
     await humanPause(page, 500);
     // Saving geocodes the new address, which can take longer than the

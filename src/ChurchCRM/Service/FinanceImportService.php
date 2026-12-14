@@ -235,8 +235,9 @@ final class FinanceImportService
             }
             unset($result['included'], $result['duplicates']);
             $result['fundsCreated'] = count($created);
+            $result['batchId'] = $batchId;
             $this->saveReceipt($id, $userId, $result, $connection);
-            ImportBatchService::finish($batchId, $connection);
+            ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
 
             return $result;
@@ -289,6 +290,23 @@ final class FinanceImportService
             ->setCreatedAt(new \DateTimeImmutable())
             ->setSummary(json_encode($summary, JSON_THROW_ON_ERROR))
             ->save($connection);
+    }
+
+    private static function batchReport(array $result, int $rows): array
+    {
+        $report = ['rows' => $rows, 'expected' => ['funds' => $result['fundsCreated']], 'cents' => []];
+        foreach (['Pledge' => 'pledges', 'Payment' => 'payments'] as $type => $kind) {
+            $totals = $result['byFund'][$type] ?? [];
+            $report['expected'][$kind] = array_sum(array_column($totals, 'count'));
+            $report['cents'][$kind] = array_sum(array_column($totals, 'cents'));
+        }
+        $reasons = array_count_values($result['skipped']);
+        $report['skipped'] = [
+            'unmatchedFamily' => $reasons['unmatched'] ?? 0,
+            'duplicateGift' => $reasons['duplicate'] ?? 0,
+        ];
+
+        return $report;
     }
 
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string

@@ -185,7 +185,7 @@ function getProperties(Response $response, string $type, int $id): Response
         if ($rawProp->getProClass() === $type) {
             $tempProp = [];
             $tempProp['id'] = $property->getPropertyId();
-            $tempProp['name'] = $rawProp->getProName();
+            $tempProp['name'] = gettext($rawProp->getProName());
             $tempProp['value'] = $property->getPropertyValue();
             if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
                 $tempProp['allowEdit'] = !empty(trim($rawProp->getProPrompt()));

@@ -7,6 +7,37 @@ describe("Finance Deposits", () => {
         cy.setupAdminSession();
     });
 
+    for (const [format, path, text] of [
+        ["CSV", "/api/deposits/csv?ids=5", "Deposit"],
+        ["OFX", "/api/deposits/5/ofx", "OFXHEADER:100"],
+    ]) {
+        it(`downloads ${format} when the server rejects HEAD requests`, () => {
+            cy.intercept("HEAD", `**${path}`, { statusCode: 405 }).as("head");
+            cy.intercept("GET", `**${path}`).as("download");
+            cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+            cy.get('tr[data-deposit-id="5"] .row-select').check();
+            cy.get(`#btnExport${format}`).click();
+            cy.wait("@download").then(({ response }) => {
+                expect(response.statusCode).to.equal(200);
+                const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
+                cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", text);
+            });
+            cy.get("@head.all").should("have.length", 0);
+        });
+    }
+
+    it("shows the server error when a deposit export fails", () => {
+        cy.intercept("GET", "**/api/deposits/5/ofx", {
+            statusCode: 404,
+            body: { message: "No Payments on this Deposit" },
+        }).as("exportError");
+        cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+        cy.get('tr[data-deposit-id="5"] .row-select').check();
+        cy.get("#btnExportOFX").click();
+        cy.wait("@exportError");
+        cy.get('#crm-toasts [role="alert"]').should("contain.text", "No Payments on this Deposit");
+    });
+
     it("Create Deposit on the Finance Dashboard opens the new-deposit form and lands on the editor", () => {
         const comment = "From dashboard " + Date.now();
         cy.visit("/finance/");
@@ -48,6 +79,31 @@ describe("Finance Deposits", () => {
         cy.get("#newDepositModal").should("be.visible");
         cy.location("pathname").should("eq", `${basePath()}/finance/deposit/search`);
         cy.get("@createDeposit.all").should("have.length", 0);
+    });
+
+    describe("in a church time zone where the date is not the UTC date", () => {
+        const timeZone = new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+        let savedTimeZone;
+
+        before(() => {
+            cy.getSystemConfig("sTimeZone").then((zone) => {
+                savedTimeZone = zone;
+            });
+            cy.setSystemConfig("sTimeZone", timeZone);
+        });
+
+        after(() => {
+            cy.restoreSystemConfig("sTimeZone", savedTimeZone);
+        });
+
+        it("The New Deposit dialog pre-fills today's date in the church time zone", () => {
+            cy.visit("/finance/deposit/search");
+            cy.get("[data-bs-target='#newDepositModal']").click();
+            cy.get("#newDepositModal").should("be.visible");
+            cy.get("#depositDate").should(($input) => {
+                expect($input.val()).to.eq(new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date()));
+            });
+        });
     });
 
     it("The New Deposit dialog shows the server message when a deposit is refused", () => {

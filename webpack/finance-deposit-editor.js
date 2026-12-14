@@ -251,6 +251,7 @@ import { confirmAction } from "./common/confirm-action";
           }
           window.CRM.VerifyThenLoadAPIContent(
             `${window.CRM.root}/finance/reports/print-deposit/download?deposit=${depositId}`,
+            { preview: true },
           );
         })
         .fail((jqXHR) => {

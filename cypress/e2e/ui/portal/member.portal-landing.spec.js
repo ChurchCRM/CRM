@@ -18,6 +18,26 @@ const login = () => {
 };
 
 describe("Member Portal — member landing", () => {
+    it("renders disabled action buttons and links with their reason", () => {
+        login();
+        const reason = `Unavailable for "A&B" <members>`;
+        cy.window().its("CRM.buildActionMenu").should("be.a", "function");
+        cy.window().then((win) => {
+            const menu = win.document.createElement("div");
+            menu.innerHTML = win.CRM.buildActionMenu([
+                { type: "button", label: "Delete", disabledReason: reason },
+                { type: "link", label: "Edit", href: "#edit", disabledReason: reason },
+                { type: "link", label: "View", href: "#view" },
+            ]);
+            const disabledItems = menu.querySelectorAll('.dropdown-item[aria-disabled="true"]');
+            expect(disabledItems).to.have.length(2);
+            for (const item of disabledItems) {
+                expect(item.getAttribute("title")).to.equal(reason);
+            }
+            expect(menu.querySelector('[href="#view"]').hasAttribute("aria-disabled")).to.be.false;
+        });
+    });
+
     it("The web root sends a member session to /portal", () => {
         cy.signInAsMember(LENA);
         cy.visit("/");

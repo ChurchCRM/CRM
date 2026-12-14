@@ -768,6 +768,10 @@ class PluginManager
                 $currentValue = SystemConfig::getValue($configKey) ?? '';
                 $hasValue = !empty($currentValue);
             }
+            // Show the declared default until a value is saved, so saving the form unchanged keeps it.
+            if ($currentValue === '' && $settingType !== 'password' && is_scalar($setting['default'] ?? null)) {
+                $currentValue = is_bool($setting['default']) ? ($setting['default'] ? '1' : '0') : (string) $setting['default'];
+            }
 
             // For password fields, don't expose the actual value in HTML
             // Instead, indicate whether a value is set

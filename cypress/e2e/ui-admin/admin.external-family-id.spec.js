@@ -24,7 +24,7 @@ describe("An administrator records the church's own household numbers", () => {
     const family = (familyId) => cy.request(`/api/family/${familyId}`).its("body");
 
     const createFamily = (firstName, externalId) => {
-        cy.visit("FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(lastName);
         cy.get("#ExternalID").type(externalId);
         cy.get('input[name="FirstName1"]').type(firstName);
@@ -104,7 +104,7 @@ describe("An administrator records the church's own household numbers", () => {
             });
 
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
-            cy.visit(`FamilyEditor.php?FamilyID=${editedFamilyId}`);
+            cy.visit(`/people/family/${editedFamilyId}/edit`);
             cy.get("#ExternalID").should("have.value", editedId).clear();
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#family-profile-header").should("be.visible");
@@ -147,7 +147,7 @@ describe("An administrator records the church's own household numbers", () => {
         const tooLong = `${fifty}名`;
 
         createFamily("Limited", `09${run}`).then((familyId) => {
-            cy.visit(`FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             // Types past the input's maxlength so the server check is what stops it.
             cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", tooLong);
             cy.get('button[name="FamilySubmit"]').click();

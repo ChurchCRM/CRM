@@ -197,6 +197,15 @@ final class GroupImportService
         ];
     }
 
+    public static function skipReasons(array $summary): array
+    {
+        return [
+            'existingMembership' => $summary['membershipsSkipped'],
+            'unresolvedGroup' => $summary['unresolvedGroupRows'],
+            'teacher' => count($summary['blockedTeachers']),
+        ];
+    }
+
     private static function key(string $value): string
     {
         return 'name:' . mb_convert_case(trim($value), MB_CASE_FOLD);

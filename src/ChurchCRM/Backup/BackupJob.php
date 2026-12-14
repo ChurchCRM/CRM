@@ -9,6 +9,7 @@ use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
+use FilesystemIterator;
 use Ifsnop\Mysqldump\Mysqldump;
 use PharData;
 use RecursiveDirectoryIterator;
@@ -141,15 +142,15 @@ class BackupJob extends JobBase
     {
         $imagesAddedToArchive = [];
         $directoriesAddedToArchive = [];
-        $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
+        $imageFiles = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(SystemURLs::getImagesRoot(), FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
         foreach ($imageFiles as $imageFile) {
             $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
             if ($imageFile->isDir()) {
-                // Add directories to preserve structure, even if empty
-                if ($imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
-                    $phar->addEmptyDir($localName);
-                    $directoriesAddedToArchive[] = $localName;
-                }
+                $phar->addEmptyDir($localName);
+                $directoriesAddedToArchive[] = $localName;
             } elseif ($this->shouldBackupImageFile($imageFile)) {
                 $phar->addFile($imageFile->getRealPath(), $localName);
                 $imagesAddedToArchive[] = $localName;

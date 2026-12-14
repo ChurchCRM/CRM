@@ -69,12 +69,20 @@ final class GivingAttributionService
      * person credits included: the source family is being merged away.
      *
      * @return int rows moved
+     *
+     * @throws \UnexpectedValueException when the target family does not exist
      */
     public function moveFamilyDonations(int $fromFamilyId, int $toFamilyId): int
     {
         $con = $this->connection();
 
         return $con->transaction(function () use ($fromFamilyId, $toFamilyId, $con): int {
+            // Family row before the pledge rows: the order a family merge and
+            // family delete lock, so this write waits instead of deadlocking.
+            PersonDeletionService::lockFamily($toFamilyId, $con);
+            if (!FamilyQuery::create()->filterById($toFamilyId)->exists($con)) {
+                throw new \UnexpectedValueException(gettext('Target family not found'));
+            }
             $rows = PledgeQuery::create()->filterByFamId($fromFamilyId)->orderById()->lockForUpdate()->find($con);
             foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
                 $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_MERGE, null, $toFamilyId, $con, keepPerson: true);

@@ -15,3 +15,11 @@ test('refuses an edit to a shipped upgrade script', () => {
 test('allows edits to the next release script and to files outside the upgrade folder', () => {
     assert.deepEqual(check(['src/mysql/upgrade/7.9.0-drop-fam-email.sql', 'src/mysql/install/Install.sql']), []);
 });
+
+test('allows the restored pre-6.0.0 chain but not a new script named for a shipped 7.x release', () => {
+    const base = { current: json.current };
+    const head = { 'pre-3.4.0': { versions: ['3.3.2'], scripts: ['/mysql/upgrade/3.4.0.sql'], dbVersion: '3.4.0' }, current: json.current };
+    assert.deepEqual(checkUpgradeScriptVersions({ addedFiles: ['src/mysql/upgrade/3.4.0.sql'], changedFiles: [], baseJson: base, headJson: head }), []);
+    const added = checkUpgradeScriptVersions({ addedFiles: ['src/mysql/upgrade/7.8.3-x.sql'], changedFiles: [], baseJson: json, headJson: json });
+    assert.equal(added.length, 1);
+});

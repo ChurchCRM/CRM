@@ -148,6 +148,11 @@
   transform: none;
 }
 
+#notificationDetailBody {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 #notificationCenterMenuItem .crm-notification-icon {
   flex: 0 0 1.75rem;
   padding-top: 0.125rem;

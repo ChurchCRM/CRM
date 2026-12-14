@@ -14,7 +14,7 @@ const example = subdirComment
   .filter((line) => line.startsWith("# "))
   .map((line) => line.slice(2))
   .join("\n");
-const apps = ["portal", "people", "groups", "event", "ministries", "fundraiser"];
+const apps = ["portal", "people", "groups", "event", "ministries", "locations", "fundraiser"];
 
 // Read the actual path matchers and try_files fallbacks instead of maintaining
 // a duplicate routing table that could keep passing after the Caddyfile breaks.
@@ -77,6 +77,7 @@ for (const [name, config, prefix] of [
       "/groups/views/internal.php",
       "/event/views/internal.php",
       "/ministries/views/internal.php",
+      "/locations/views/internal.php",
       "/fundraiser/views/internal.php",
       "/admin/views/internal.php",
       "/finance/views/internal.php",

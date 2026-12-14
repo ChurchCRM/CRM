@@ -10,6 +10,8 @@ use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
+use ChurchCRM\Service\DatabaseBelowMinimumException;
+use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
@@ -130,8 +132,15 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
-        $schemaInstalled = $isDatabaseEmpty
-            && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+        $schemaInstalled = false;
+        try {
+            $schemaInstalled = $isDatabaseEmpty
+                && self::installIntoEmptyDatabase($installedByWizard ? $setupLocale : null);
+        } catch (DatabaseBelowMinimumException $e) {
+            self::stopForUnsupportedDatabase($e->getMessage());
+
+            return;
+        }
         self::initSession();
 
         // A rebuild can start after the check above and take the tables away.
@@ -162,7 +171,7 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure('ChurchCRM is still being installed. Reload this page in a minute.', 'Installation in progress');
+                self::systemFailure(gettext('ChurchCRM is still being installed. Reload this page in a minute.'), gettext('Installation in progress'));
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -192,6 +201,10 @@ class Bootstrapper
                             return;
                         }
                         self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
+                    } catch (DatabaseBelowMinimumException $e) {
+                        self::stopForUnsupportedDatabase($e->getMessage());
+
+                        return;
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
                             $_SESSION['dbUpgradePending'] = true;
@@ -290,8 +303,7 @@ class Bootstrapper
             ]);
         }
         
-        // Display error to user
-        self::systemFailure(InputUtils::escapeHTML($e->getMessage()), $context);
+        self::systemFailure(gettext('ChurchCRM could not start. The ChurchCRM log has the details.'), gettext('ChurchCRM could not start'));
     }
     
     /**
@@ -455,7 +467,8 @@ class Bootstrapper
             SystemConfig::init();
         }
         LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
-        self::systemFailure('Could not connect to MySQL on <strong>' . InputUtils::escapeHTML(self::$databaseServerName) . '</strong> on port <strong>' . InputUtils::escapeHTML($portDisplay) . '</strong> as <strong>' . InputUtils::escapeHTML(self::$databaseUser) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>MySQL Error: ' . InputUtils::escapeHTML($error), 'Database Connection Failed', TelemetryService::databaseFailureReason($errorCode), $errorCode);
+        $reason = TelemetryService::databaseFailureReason($errorCode);
+        self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
         exit;
     }
     private static function initPropel(): void
@@ -496,13 +509,17 @@ class Bootstrapper
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
-            self::systemFailure('Could not access the MySQL database <strong>' . InputUtils::escapeHTML(self::$databaseName) . '</strong>. Please check the settings in <strong>Include/Config.php</strong>.<br/>Error: ' . InputUtils::escapeHTML($e->getMessage()), 'Database Access Failed', 'database_access_failed');
+            self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
             return true; // This line won't be reached due to systemFailure() calling exit()
         }
     }
     /** True when this request installed the schema. */
     private static function installIntoEmptyDatabase(?string $setupLocale): bool
     {
+        $blockMessage = DatabaseVersionService::getBlockMessage();
+        if ($blockMessage !== null) {
+            throw new DatabaseBelowMinimumException($blockMessage);
+        }
         if (!SchemaRebuildLock::acquire()) {
             self::gettingReady();
         }
@@ -527,6 +544,30 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * The server is below the minimum. Nothing has been written to the database.
+     * A request that is already on the notice page stays there; any other request is sent to it.
+     */
+    private static function stopForUnsupportedDatabase(string $message): void
+    {
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $_SESSION['dbUpgradeBlocked'] = $message;
+        unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError']);
+
+        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+        if ($path !== $upgradePath) {
+            RedirectUtils::redirect('external/system/db-upgrade');
+        }
+        self::$initialized = true;
     }
 
     /**
@@ -703,7 +744,7 @@ class Bootstrapper
      * @param string|null $reportReason fixed reason code for standaloneReportInstallFailure(); never the message
      * @param int|null    $reportErrorCode MySQL error number for a database failure
      */
-    public static function systemFailure(string $message, string $header = 'Setup failure', ?string $reportReason = null, ?int $reportErrorCode = null): void
+    public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null): void
     {
         while (ob_get_level() > 0) {
             ob_end_clean();
@@ -724,14 +765,14 @@ class Bootstrapper
             if (str_starts_with($reportReason ?? '', 'database_')) {
                 $message .= '<br/><a href="' . SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting', 'database_error_help') . '" target="_blank" rel="noopener noreferrer">' . gettext('How to fix database connection problems') . '</a>';
             }
-            $title = gettext($header);
+            $title = $header !== '' ? $header : gettext('Setup failure');
             $content = '<div class="alert alert-danger mb-0" role="alert">' . $message . '</div>';
             // Added after buildGitHubIssueBody(), which replaces every URL in the body.
-            $issueBody = buildGitHubIssueBody($header, '### ' . $header . "\n\nThe message is left out because it names this server and database.")
+            $issueBody = buildGitHubIssueBody($header, '### ' . $header . "\n\nThe message is left out because it can name this server and database.")
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
             renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody);
         } catch (\Throwable) {
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>ChurchCRM Error</title></head><body><h1>ChurchCRM Error</h1><p>' . $message . '</p></body></html>';
+            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
         }
         exit();
     }

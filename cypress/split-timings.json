@@ -113,6 +113,10 @@
       "duration": 8000
     },
     {
+      "spec": "cypress/e2e/api/private/admin/private.admin.family-merge.spec.js",
+      "duration": 9000
+    },
+    {
       "spec": "cypress/e2e/api/private/admin/private.admin.feature-toggles.spec.js",
       "duration": 2872
     },
@@ -899,6 +903,10 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.family-conversion.spec.js",
       "duration": 4313
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.family-merge.spec.js",
+      "duration": 12000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.family-view-sign-in-status.spec.js",

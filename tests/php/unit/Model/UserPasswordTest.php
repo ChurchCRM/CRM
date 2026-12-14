@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\User;
 use Tester\Assert;
 
@@ -38,8 +37,18 @@ $sha = new User();
 $sha->setPassword(hash('sha256', 'correct horse'));
 $checkPassword('legacy SHA-256 account, wrong password', $sha, 'wrong', false);
 
-// A hash saved before PHP 8.4 has cost 10, about a quarter of the refusals'
-// cost-12 check. A wrong password against it must take about as long.
+// A hash saved before PHP 8.4 has cost 10. A wrong password against it must
+// take about as long as the refusals' cost-12 check, so verifyAtTimingCost()
+// pads the cost-10 verify by waiting out the two missing cost steps: bcrypt
+// work doubles per step, so the padded check takes about four times the raw
+// cost-10 verify. Assert that stretch against the raw verify, not against
+// the refusal's wall-clock time: the refusal is all CPU work while the
+// padded check is a quarter CPU plus a usleep() wait, so runner load
+// stretches the two sides differently and a ratio between them flakes on a
+// busy runner. The padding is a multiple of the measured verify time, so
+// both sides of this ratio scale together under load and load cancels out.
+// With the padding removed the ratio is about 1; with only one of the two
+// missing steps waited out it is about 2.
 $timed = static function (callable $work): float {
     $start = hrtime(true);
     $work();
@@ -50,22 +59,14 @@ $cost10 = new User();
 $cost10->setPassword(password_hash('correct horse', PASSWORD_BCRYPT, ['cost' => 10]));
 // Warm up both paths once: a first call can carry one-off class-loading
 // costs that are not bcrypt work.
-$timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
+$timed(static fn () => password_verify('wrong', $cost10->getPassword()));
 $timed(static fn () => $cost10->isPasswordValid('wrong'));
 $ratios = [];
 for ($sample = 0; $sample < 7; $sample++) {
-    $refusalMs = $timed(static fn () => SignInThrottle::spendPasswordCheckTime('wrong'));
-    $cost10Ms = $timed(static fn () => $cost10->isPasswordValid('wrong'));
-    $ratios[] = $cost10Ms / $refusalMs;
+    $rawMs = $timed(static fn () => password_verify('wrong', $cost10->getPassword()));
+    $paddedMs = $timed(static fn () => $cost10->isPasswordValid('wrong'));
+    $ratios[] = $paddedMs / $rawMs;
 }
 sort($ratios);
-// Median paired ratio: each pair runs back to back, so runner load at that
-// moment slows both sides together and cancels out of the ratio. Comparing
-// the fastest sample of each side instead (the earlier approach) can pair a
-// fast sample of one side with a slow sample of the other: the refusal side
-// is all CPU work, while the cost-10 side is a quarter CPU plus a usleep()
-// wait in verifyAtTimingCost(), so load skews the two sides differently.
-// With the timing padding removed each pair's ratio is about 0.25, so the
-// median still catches that regression.
 Assert::false($cost10->isPasswordValid('wrong'));
-Assert::true($ratios[3] >= 0.6, 'Cost-10 refusal time matches the sign-in refusal work');
+Assert::true($ratios[3] >= 2.5, 'Cost-10 check is padded to the sign-in refusal cost');

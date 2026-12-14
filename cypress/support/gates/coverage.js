@@ -56,6 +56,7 @@ export const COVERAGE = {
     "src/api/routes/people/people-person.php": { rows: ["person-photo-upload-api", "person-activate-api", "person-role-api", "person-approve-review-api", "person-add-to-cart-api", "person-photo-delete-api", "person-delete-api"] },
     "src/api/routes/people/people-sign-in-email.php": { rows: ["sign-in-email-api"] },
     "src/api/routes/people/people-persons.php": { rows: ["persons-duplicate-emails-api", "persons-self-register-approve-api", "people-emails-api"] },
+    "src/api/routes/geocoder.php": { rows: ["geocoder-address-api"] },
     "src/api/routes/map.php": { spec: "cypress/e2e/api/private/standard/private.map.geocode-all.spec.js" },
     "src/api/routes/system/report-presets.php": { spec: "cypress/e2e/ui/reports/report-presets.spec.js" },
     "src/api/routes/cart.php": { rows: ["cart-emails-api"] },
@@ -79,6 +80,7 @@ export const COVERAGE = {
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/locations/index.php": { rows: ["places-app"] },
     "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 
     "src/api/routes/ministries/ministries-assignment.php": { spec: `${VOLUNTEER}.assignment.spec.js` },
