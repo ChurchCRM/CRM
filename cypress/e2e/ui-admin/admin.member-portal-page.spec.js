@@ -292,6 +292,9 @@ describe("Admin → Member Portal page", () => {
         it("Check shows what it found under the checked theme, on the Themes tab", () => {
             openThemesTab();
             themeFindings(GOOD_THEME).should("not.be.visible");
+            cy.get(`#portalThemesTable tr[data-theme="${GOOD_THEME}"] .portal-theme-check`).should(($button) => {
+                expect($button.text().trim()).to.eq("Check");
+            });
             themeRowAction(GOOD_THEME, "check");
             themeFindings(GOOD_THEME).should("be.visible").and("contain.text", "This theme has no problems.");
             themeStatus(GOOD_THEME).should("contain.text", "Valid");

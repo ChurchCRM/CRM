@@ -253,22 +253,11 @@ class FundRaiserService
         $buyersThisYear = 0;
 
         if (!empty($yearIds)) {
-            // Item stats for this fiscal year's fundraisers
-            $itemRow = DonatedItemQuery::create()
-                ->filterByFrId($yearIds)
-                ->addAsColumn('items', 'COUNT(*)')
-                ->addAsColumn(
-                    'raised',
-                    'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-                )
-                ->select(['items', 'raised'])
-                ->findOne();
+            $itemsThisYear = DonatedItemQuery::create()->filterByFrId($yearIds)->count();
 
-            $raisedThisYear = (float) ($itemRow['raised'] ?? 0);
-            $itemsThisYear  = (int)   ($itemRow['items']  ?? 0);
-
+            foreach ($this->getSingleBuyerSales($yearIds) as $sales) {
+                $raisedThisYear += array_sum($sales);
+            }
             foreach ($this->getMultibuySales($yearIds) as $sales) {
                 $raisedThisYear += array_sum(array_column($sales, 'total'));
             }

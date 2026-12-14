@@ -6,6 +6,13 @@ import { pdfText } from "../../../support/pdf-text";
 const SEEDED_AUCTION = 3;
 const SEEDED_RAFFLE = 5;
 
+const raisedThisYear = () =>
+    cy
+        .contains(".card-sm", "Raised This Fiscal Year")
+        .find(".fw-medium")
+        .invoke("text")
+        .then((text) => Number(text.replace(/[^0-9.]/g, "")));
+
 /**
  * E2E tests for the /fundraiser/* Slim MVC module.
  *
@@ -223,13 +230,6 @@ describe("Fund Raiser", () => {
                 }),
             );
 
-        const raisedThisYear = () =>
-            cy
-                .contains(".card-sm", "Raised This Fiscal Year")
-                .find(".fw-medium")
-                .invoke("text")
-                .then((text) => Number(text.replace(/[^0-9.]/g, "")));
-
         after(() => {
             const { id, field, paddleUrl } = created;
             if (!id) {
@@ -327,6 +327,8 @@ describe("Fund Raiser", () => {
         });
 
         it("keeps the sale on the item, leaves it out of Raised and flags it for review", () => {
+            cy.visit("/fundraiser/");
+            raisedThisYear().as("raisedBefore");
             cy.request("POST", "/api/fundraisers", { title: `Orphan sale ${Date.now()}`, goalAmount: 100 }).then((res) => {
                 const id = res.body.fundraiser.id;
                 created.id = id;
@@ -345,6 +347,8 @@ describe("Fund Raiser", () => {
                     cy.visit(`/fundraiser/view/${id}`);
                     cy.contains(".card", "Fundraising").should("contain.text", "50.00");
                     cy.contains("tr", "Single buyer quilt").should("contain.text", "Sold");
+                    cy.visit("/fundraiser/");
+                    cy.get("@raisedBefore").then((before) => raisedThisYear().should("eq", before + 50));
 
                     postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
 
@@ -354,6 +358,8 @@ describe("Fund Raiser", () => {
                         .and("contain.text", "Unassigned")
                         .and("not.contain.text", "Unsold");
                     cy.contains(".card", "Fundraising").should("not.contain.text", "50.00");
+                    cy.visit("/fundraiser/");
+                    cy.get("@raisedBefore").then((before) => raisedThisYear().should("eq", before));
                 });
             });
         });

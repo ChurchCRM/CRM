@@ -32,15 +32,16 @@ test.describe('Family mailing address', () => {
   test('family-view-mailing-address', async ({ page }, testInfo) => {
     // A new family, saved and then removed. The Robinson editor capture stays
     // unsaved so it does not rewrite that shared demo record.
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await expect(page.locator('#FamilyName')).toBeVisible({ timeout: 15000 });
     await humanType(page.locator('#FamilyName'), 'Ellison');
     await humanType(page.locator('#Address1'), '18 Oak Street');
     await humanType(page.locator('#City'), 'Springfield');
     await humanSelect(page.locator('#State'), 'IL');
     await humanType(page.locator('#Zip'), '62704');
-    await humanType(page.locator('input[name="FirstName1"]'), 'Lena');
-    await humanType(page.locator('input[name="LastName1"]'), 'Ellison');
+    const firstMember = page.locator('#familyMembersList .family-member').first();
+    await humanType(firstMember.locator('input[name="FirstName1"]'), 'Lena');
+    await humanType(firstMember.locator('input[name="LastName1"]'), 'Ellison');
 
     const section = page.locator('#secondAddressSection');
     if (!(await section.isVisible())) {

@@ -6,6 +6,8 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '../..');
 const script = path.join(root, 'scripts/ci/ci-test-image.sh');
+// From PowerShell or cmd, bash is the WSL launcher or nothing: only a Git Bash terminal has one that runs this.
+const skip = process.platform === 'win32' && 'the script needs a POSIX shell';
 
 function read(relative) {
     return fs.readFileSync(path.join(root, relative), 'utf8');
@@ -15,7 +17,7 @@ function run(args) {
     return spawnSync('bash', [script, ...args], { encoding: 'utf8' });
 }
 
-test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', () => {
+test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', { skip }, () => {
     const pinned = run(['php-image', '8.4']);
     assert.equal(pinned.status, 0, pinned.stderr);
     assert.match(pinned.stdout, /^php:8\.4\.27-apache-trixie@sha256:[a-f0-9]{64}$/);
@@ -26,7 +28,7 @@ test('pins PHP 8.4 and leaves 8.5 on the Dockerfile default', () => {
     assert.notEqual(rejected.status, 0);
 });
 
-test('names each image from the Dockerfile, Apache config, and PHP pin', () => {
+test('names each image from the Dockerfile, Apache config, and PHP pin', { skip }, () => {
     const first = run(['ref', '8.4']);
     const second = run(['ref', '8.4']);
     const other = run(['ref', '8.5']);
