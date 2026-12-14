@@ -12,7 +12,6 @@
   "Must specify non-zero check number": "Must specify non-zero cheque number",
   "Check number not valid for 'CASH' payment": "Cheque number not valid for 'CASH' payment",
   "Fall": "Autumn",
-  "Money amount too large. Maximum is $999999999.99": "Money amount too large. Maximum is R 999999999.99",
   "Cell Phone": "Cellphone",
   "Paid by (  ) Cash    (  ) Check    (  ) Credit card __ __ __ __    __ __ __ __    __ __ __ __    __ __ __ __  Exp __ / __": "Paid by (  ) Cash    (  ) Cheque    (  ) Credit card __ __ __ __    __ __ __ __    __ __ __ __    __ __ __ __  Exp __ / __",
   "Mobile": "Cell",
