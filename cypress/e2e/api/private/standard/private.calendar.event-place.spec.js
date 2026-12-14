@@ -128,7 +128,7 @@ describe("API event place, room and link", () => {
                     URL: "https://example.org/private-meeting",
                 });
                 createEvent({ Title: `${prefix}hidden`, LocationId: hidden.Id, Room: "Den" });
-                cy.request(`/api/public/calendar/${token}/events`).then(({ body }) => {
+                cy.request(`/api/public/calendar/${token}/events?start=2030-01-01&end=2030-12-31`).then(({ body }) => {
                     const byTitle = Object.fromEntries(body.map((event) => [event.Title, event]));
                     expect(byTitle[`${prefix}visible`].Location).to.eq(`${visible.Name} · Gym, 10 Oak St, Salem`);
                     expect(byTitle[`${prefix}hidden`].Location).to.eq("Contact the leader for more info");
@@ -142,7 +142,7 @@ describe("API event place, room and link", () => {
                         expect(visibleEvent.extendedProps.location).to.eq(`${visible.Name} · Gym, 10 Oak St, Salem`);
                         expect(JSON.stringify(events)).not.to.include("private-meeting");
                     });
-                cy.request(`/api/public/calendar/${token}/ics`).its("body").then((ics) => {
+                cy.request(`/api/public/calendar/${token}/ics?start=2030-01-01&end=2030-12-31`).its("body").then((ics) => {
                     expect(ics).to.include(`LOCATION:${prefix}Visible · Gym\\, 10 Oak St\\, Salem`);
                     expect(ics).to.include("LOCATION:Contact the leader for more info");
                     expect(ics).not.to.include("5 Elm St");
