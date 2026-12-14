@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "使用“是”或“否”表示是否可抵税。",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "使用“是”或“否”、“真”或“假”，或 1 或 0。空白值使用标准的全额可抵扣金额。",
   "Use a CSV with at most 5,000 records per import.": "每次导入最多使用包含 5,000 条记录的 CSV。",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "使用一个最多包含 5,000 条记录、大小为 4 MB 或更小的 UTF-8 文件。支持逗号和制表符分隔符。",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "使用类别、活动或基金列。将此项留空可为文件选择一个基金。",
   "Use a supported payment method or leave that column unmapped.": "使用受支持的付款方式，或将该列留空不映射。",
   "Use a valid date with a four-digit year and the selected date order.": "使用带四位年份的有效日期和所选的日期顺序。",

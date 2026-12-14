@@ -1,4 +1,24 @@
 {
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "Cannot delete a closed deposit": "",
   "Church fiscal year": "",
-  "Statement year": ""
+  "Statement year": "",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "",
+  "Undeposited payments left out": "",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": ""
 }

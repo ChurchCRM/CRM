@@ -1,8 +1,27 @@
 {
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:382"
+  ],
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:394"
+  ],
+  "Cannot delete a closed deposit": [
+    "src/api/routes/finance/finance-deposits.php:382"
+  ],
   "Church fiscal year": [
     "src/finance/views/reports/year-end.php:59"
   ],
   "Statement year": [
     "src/finance/views/reports/year-end.php:59"
+  ],
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:63"
+  ],
+  "Undeposited payments left out": [
+    "src/finance/views/reports/giving-statements.php:116",
+    "src/finance/views/reports/giving-statements.php:308"
+  ],
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": [
+    "src/admin/views/finance-import.php:121"
   ]
 }

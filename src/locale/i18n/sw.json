@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Tumia Ndiyo au Hapana kwa kukatwa kodi.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Tumia Ndiyo au Hapana, Kweli au Si Kweli, au 1 au 0. Thamani tupu hutumia kiasi cha kawaida kinachokatwa kikamilifu.",
   "Use a CSV with at most 5,000 records per import.": "Tumia CSV yenye rekodi zisizozidi 5,000 kwa kila uingizaji.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi hadi 5,000 na ukubwa wa MB 4 au chini. Vitenganishi vya koma na tab vinakubaliwa.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Tumia safu wima ya aina, kampeni, au mfuko. Acha hii tupu ili kuchagua mfuko mmoja kwa faili.",
   "Use a supported payment method or leave that column unmapped.": "Tumia njia ya malipo inayokubaliwa au acha safu wima hiyo bila kupangwa.",
   "Use a valid date with a four-digit year and the selected date order.": "Tumia tarehe sahihi yenye mwaka wa tarakimu nne na mpangilio wa tarehe uliochaguliwa.",

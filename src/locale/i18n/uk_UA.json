@@ -7029,7 +7029,6 @@
   "Use Yes or No for tax deductibility.": "Для податкового вирахування використовуйте Так або Ні.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Використовуйте Так або Ні, Правда або Неправда, або 1 або 0. Порожнє значення використовує стандартну суму, що повністю підлягає вирахуванню.",
   "Use a CSV with at most 5,000 records per import.": "Використовуйте CSV щонайбільше з 5 000 записами на один імпорт.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Використовуйте файл UTF-8 щонайбільше з 5 000 записами та розміром 4 МБ або менше. Підтримуються роздільники кома й табуляція.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Використовуйте стовпець категорії, кампанії або фонду. Залиште це поле порожнім, щоб вибрати один фонд для файлу.",
   "Use a supported payment method or leave that column unmapped.": "Використовуйте підтримуваний спосіб оплати або залиште цей стовпець без зіставлення.",
   "Use a valid date with a four-digit year and the selected date order.": "Використовуйте дійсну дату з чотиризначним роком і вибраним порядком дат.",

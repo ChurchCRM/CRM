@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Gamitin ang Oo o Hindi para sa maaaring ibawas sa buwis.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Gamitin ang Oo o Hindi, Totoo o Mali, o 1 o 0. Gumagamit ang blangkong halaga ng karaniwang halagang ganap na maaaring ibawas.",
   "Use a CSV with at most 5,000 records per import.": "Gumamit ng CSV na may hindi hihigit sa 5,000 rekord bawat import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Gumamit ng UTF-8 file na may hanggang 5,000 rekord at laki na 4 MB o mas mababa. Sinusuportahan ang comma at tab delimiter.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Gumamit ng column ng kategorya, kampanya, o pondo. Iwan itong blangko upang pumili ng isang pondo para sa file.",
   "Use a supported payment method or leave that column unmapped.": "Gumamit ng sinusuportahang paraan ng pagbabayad o iwanang hindi naka-map ang column na iyon.",
   "Use a valid date with a four-digit year and the selected date order.": "Gumamit ng wastong petsa na may apat na digit na taon at ang napiling ayos ng petsa.",

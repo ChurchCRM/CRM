@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "Gunakan Ya atau Tidak untuk pengurangan pajak.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Gunakan Ya atau Tidak, Benar atau Salah, atau 1 atau 0. Nilai kosong menggunakan jumlah standar yang dapat dikurangkan sepenuhnya.",
   "Use a CSV with at most 5,000 records per import.": "Gunakan CSV dengan paling banyak 5.000 catatan per impor.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Gunakan berkas UTF-8 dengan hingga 5.000 catatan dan ukuran 4 MB atau kurang. Pemisah koma dan tab didukung.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Gunakan kolom kategori, kampanye, atau dana. Biarkan kosong untuk memilih satu dana untuk berkas.",
   "Use a supported payment method or leave that column unmapped.": "Gunakan metode pembayaran yang didukung atau biarkan kolom tersebut tidak dipetakan.",
   "Use a valid date with a four-digit year and the selected date order.": "Gunakan tanggal yang valid dengan tahun empat digit dan urutan tanggal yang dipilih.",
