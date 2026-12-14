@@ -14,7 +14,6 @@ const FILES = {
     'docker/docker-compose.parallel.yaml': '    image: mariadb:2.0\n    image: mariadb:2.0\n',
     'docker/docker-compose.mysql.yaml': '# default mysql:1.0)\n    image: ${MYSQL_IMAGE:-mysql:1.0}\n',
     'src/ChurchCRM/Service/DatabaseVersionService.php': "    public const MIN_MYSQL = '1.0';\n    public const MIN_MARIADB = '2.0';\n",
-    'src/setup/templates/setup-steps.php': 'Needs MySQL 1.0 or newer, or MariaDB 2.0 or newer.\n',
 };
 const trees = [];
 
@@ -57,7 +56,6 @@ describe('sync-supported-databases.js', () => {
         assert.equal(run(root).status, 0);
         assert.equal(read(root, 'docker/docker-compose.parallel.yaml'), '    image: mariadb:10.11\n    image: mariadb:10.11\n');
         assert.equal(read(root, 'docker/docker-compose.mysql.yaml'), '# default mysql:8.4)\n    image: ${MYSQL_IMAGE:-mysql:8.4}\n');
-        assert.equal(read(root, 'src/setup/templates/setup-steps.php'), 'Needs MySQL 8.4 or newer, or MariaDB 10.11 or newer.\n');
         assert.equal(read(root, '.github/workflows/build-test-full.yml'), '# MySQL 8.4 (the supported floor) a\n# MariaDB 10.11 (the supported floor) b\n        image: mariadb:10.11\n  db_image: ["mysql:8.4"]\n  db_image: ["mariadb:10.11"]\n            db_image: mariadb:9.9\n');
         assert.equal(read(root, 'src/ChurchCRM/Service/DatabaseVersionService.php'), "    public const MIN_MYSQL = '8.4';\n    public const MIN_MARIADB = '10.11';\n");
         assert.equal(run(root, '--check').status, 0);

@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const { classify, skipGroups } = require('../../scripts/ci/quick-changes');
 
@@ -42,9 +44,19 @@ test('translation, docs and agent changes skip every test group', () => {
     ]);
 });
 
-test('generated locale data files are no-app changes', () => {
-    assert.equal(classify(['src/locale/locales.json']).class, 'none');
+test('the locale catalog runs everything; the generated completeness file is a no-app change', () => {
+    // The app reads locales.json at runtime (text direction, PDF font, calendar flags).
+    const catalog = classify(['src/locale/locales.json']);
+    assert.equal(catalog.class, 'full');
+    assert.deepEqual(skipGroups(catalog), []);
     assert.equal(classify(['src/locale/locale-stats.json', 'docs/guide.md']).class, 'none');
+});
+
+test('a pull request that changes only the locale catalog starts quick CI', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const pullRequestPaths = workflow.slice(workflow.indexOf('  pull_request:'), workflow.indexOf('  push:'));
+    assert.match(pullRequestPaths, /'!src\/locale\/locale-stats\.json'/);
+    assert.doesNotMatch(pullRequestPaths, /'!src\/locale\/locales\.json'/);
 });
 
 test('PHP test changes skip Cypress; integration runs only for integration tests', () => {

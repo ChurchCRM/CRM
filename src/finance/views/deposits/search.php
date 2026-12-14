@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /**
@@ -112,7 +113,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
           </div>
           <div class="mb-3">
             <label for="depositDate" class="form-label"><?= gettext('Deposit Date') ?></label>
-            <input type="date" class="form-control" id="depositDate" name="depositDate">
+            <input type="date" class="form-control" id="depositDate" name="depositDate" value="<?= DateTimeUtils::getTodayDate() ?>">
           </div>
           <div>
             <label for="depositComment" class="form-label"><?= gettext('Deposit Comment') ?></label>

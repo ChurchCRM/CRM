@@ -13,6 +13,10 @@ Translations live in the repo: `src/locale/i18n/<locale>.json` is the source of 
 Extract job: `.github/workflows/locale-generate-terms.yml` (`Locale: extract terms`: waits 15 minutes after the last merge to `master`, then `npm run locale:build` (extract, prune, missing queue) and one terms PR, `locale: new terms from code (+N / -M) - <date>`, on `locale/terms/<version>`).
 The terms PR body lists each new and removed msgid, where it is in the code, and **Needs a look** flags (code-like, HTML, whitespace, near-duplicate, reworded term that loses translations). Generator: `locale/scripts/lib/locale-terms-diff.js`; run it locally with `node locale/scripts/lib/locale-terms-diff.js --base HEAD` after `npm run locale:build` to see what your PR will add.
 
+## Reports and PDFs
+
+Downloaded and generated PDFs and reports render in the church's configured locale, never the signed-in user's; a report path reading the session locale is a defect ([report-locale.md](../../../docs/design/report-locale.md)).
+
 ## Feature PR
 
 1. Wrap PHP UI text in `gettext()`

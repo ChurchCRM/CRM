@@ -18,7 +18,6 @@ use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -114,12 +113,12 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         );
     }
 
-    $previousEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1);
+    $previousEndYear = GivingStatementService::currentYear() - 1;
     $year = (int) ($request->getQueryParams()['year'] ?? $previousEndYear);
     if ($year < 1990 || $year > 9999) {
         $year = $previousEndYear;
     }
-    $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+    $period = GivingStatementService::periodForYear($year);
 
     $family = $actor->getFamily();
     $isHousehold = PortalSelfService::isAdultOf($family, $actor);
@@ -146,19 +145,19 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
     $showGifts = $portalGivingTabs($actor);
     $family = $actor?->getFamily();
     $householdStatement = $family !== null && PortalSelfService::isAdultOf($family, $actor);
-    $currentYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
-    $previousYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1);
+    $currentYear = GivingStatementService::currentYear();
+    $previousYear = $currentYear - 1;
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
 
     $yearValues = [$currentYear => true];
     $givingYears = [];
     if ($householdStatement) {
-        $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
+        $firstYear = min($currentYear, GivingStatementService::yearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
         for ($value = $currentYear; $value >= $firstYear; --$value) {
             $yearValues[$value] = true;
         }
         foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $giftYear = FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'));
+            $giftYear = GivingStatementService::yearForDate($gift->getDate('Y-m-d'));
             $givingYears[$giftYear] = true;
             // A gift can be dated before the family record was created.
             $yearValues[$giftYear] = true;
@@ -171,7 +170,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
     krsort($yearValues);
     $years = array_map(static fn (int $value): array => [
         'value'     => $value,
-        'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
+        'label'     => GivingStatementService::periodForYear($value)['label'],
         'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
         'hasGiving' => isset($givingYears[$value]),
     ], array_keys($yearValues));
