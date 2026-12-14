@@ -399,14 +399,21 @@ class GivingStatementService
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
 
             $gifts = [];
+            $quidProQuo = [];
             foreach ($payments as $pledge) {
+                $date = DateTimeUtils::formatDate($pledge->getDate('Y-m-d'));
+                $fund = $pledge->getDonationFund()?->getName() ?? gettext('Undesignated');
                 $gifts[] = [
-                    'date' => DateTimeUtils::formatDate($pledge->getDate('Y-m-d')),
-                    'fund' => $pledge->getDonationFund()?->getName() ?? gettext('Undesignated'),
+                    'date' => $date,
+                    'fund' => $fund,
                     'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
                 ];
+                $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
+                if ($quidProQuoGift !== null) {
+                    $quidProQuo[] = $quidProQuoGift;
+                }
             }
 
             $families[] = [
@@ -417,12 +424,53 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
                 'deductible' => CurrencyFormatter::format(($totals['total'] - $totals['nonDeductible']) / 100),
-                'disclosure' => $totals['nonDeductible'] > 0 ? '' : gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.'),
+                'disclosure' => self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments)),
                 'gifts' => $gifts,
+                'quid_pro_quo' => $quidProQuo,
+                'quid_pro_quo_note' => $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
 
         return $families;
+    }
+
+    /**
+     * The affirmation printed under a statement's totals. With no goods or services on the statement it
+     * covers every gift; when some gifts had goods or services in return (IRS Publication 1771, IRC 6115),
+     * it covers only the other gifts, and is left out when every gift had goods or services in return.
+     */
+    private static function disclosure(bool $hasQuidProQuo, bool $hasPureGifts): string
+    {
+        if (!$hasQuidProQuo) {
+            return gettext('No goods or services were provided in exchange for these contributions, other than intangible religious benefits.');
+        }
+
+        return $hasPureGifts ? gettext('No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.') : '';
+    }
+
+    /**
+     * A gift's quid pro quo disclosure row when goods or services were given in return for it: the
+     * description recorded on the gift (its fund when none was), the good-faith estimate of their value
+     * (the gift's non-deductible amount) and the deductible portion. Null for a gift with none.
+     *
+     * @return array{date: string, description: string, amount: string, goods_services: string, deductible: string}|null
+     */
+    private static function quidProQuoGift(Pledge $pledge, string $date, string $fund): ?array
+    {
+        $goodsCents = (int) round((float) $pledge->getNondeductible() * 100);
+        if ($goodsCents <= 0) {
+            return null;
+        }
+        $amountCents = (int) round((float) $pledge->getAmount() * 100);
+        $description = trim((string) $pledge->getComment());
+
+        return [
+            'date' => $date,
+            'description' => $description !== '' ? $description : $fund,
+            'amount' => CurrencyFormatter::format($amountCents / 100),
+            'goods_services' => CurrencyFormatter::format($goodsCents / 100),
+            'deductible' => CurrencyFormatter::format(max(0, $amountCents - $goodsCents) / 100),
+        ];
     }
 
     /**
