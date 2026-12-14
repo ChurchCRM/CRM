@@ -417,7 +417,6 @@
   "Invalid Year": "שנה לא חוקית",
   "Invalid Number": "מספר לא חוקי",
   "Number too large. Must be between -2147483648 and 2147483647": "המספר גדול מדי. חייב להיות בין -2147483648 ל-2147483647",
-  "Money amount too large. Maximum is $999999999.99": "סכום הכסף גדול מדי. המקסימום הוא 999,999,999.99$",
   "Dashboard": "לוח בקרה",
   "Change Password": "שנה סיסמה",
   "Home": "דף הבית",

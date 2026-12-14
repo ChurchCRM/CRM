@@ -417,7 +417,6 @@
   "Invalid Year": "Année Invalide",
   "Invalid Number": "Numéro invalide",
   "Number too large. Must be between -2147483648 and 2147483647": "Nombre trop grand. Il doit être entre -2147483648 et 2147483647",
-  "Money amount too large. Maximum is $999999999.99": "Le montant indiqué est trop important. Le maximum est 999999999.99&#8364;",
   "Dashboard": "Tableau de bord",
   "Change Password": "Modifier Mot de Passe",
   "Home": "Accueil",

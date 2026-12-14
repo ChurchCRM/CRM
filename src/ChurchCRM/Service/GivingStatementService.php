@@ -291,6 +291,58 @@ class GivingStatementService
     }
 
     /**
+     * Payments recorded in the period that are on no deposit, so a deposit-date run
+     * (PledgeQuery::filterByDateRange inner-joins the deposit) leaves them out. Only a
+     * deposit-date run over a date range can drop them: payment-date runs keep them, and a
+     * single chosen deposit never includes them. The payment-date filters of the run
+     * (period, funds, families, classifications) apply, so the count matches the run.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop undeposited payments
+     */
+    public static function undepositedExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $payments = iterator_to_array(
+            self::paymentQuery($byPaymentDate)
+                ->where('NOT EXISTS (SELECT 1 FROM deposit_dep undeposited_dep WHERE undeposited_dep.dep_ID = ' . PledgeTableMap::COL_PLG_DEPID . ')')
+                ->find()
+        );
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * The warning a deposit-date run shows before generation when recorded payments in the period
+     * are on no deposit and so are left out (#13186). Empty when nothing is left out.
+     */
+    public static function undepositedWarning(array $criteria): string
+    {
+        $excluded = self::undepositedExcluded($criteria);
+        if ($excluded === null || $excluded['count'] === 0) {
+            return '';
+        }
+
+        return sprintf(
+            ngettext(
+                '%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.',
+                '%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them.',
+                $excluded['count']
+            ),
+            $excluded['count'],
+            $excluded['total']
+        );
+    }
+
+    /**
      * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
     private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string

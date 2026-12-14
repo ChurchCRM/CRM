@@ -417,7 +417,6 @@
   "Invalid Year": "올바르지 않은 연도입니다.",
   "Invalid Number": "올바르지 않은 숫자입니다.",
   "Number too large. Must be between -2147483648 and 2147483647": "숫자가 너무 큽니다. -2147483648에서 2147483647 사이여야 합니다.",
-  "Money amount too large. Maximum is $999999999.99": "금액이 너무 큽니다. 최대 $999999999.99까지 입력할 수 있습니다.",
   "Dashboard": "대시보드",
   "Change Password": "비밀번호 변경",
   "Home": "홈",

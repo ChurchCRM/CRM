@@ -1,4 +1,7 @@
 {
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:336"
+  ],
   "A family needs at least one member.": [
     "webpack/people/family-wizard.ts:235"
   ],
@@ -24,6 +27,21 @@
   "Create Family": [
     "src/people/views/family-wizard.php:260"
   ],
+  "Deductible amount": [
+    "src/templates/reports/tax-report.html.twig:127"
+  ],
+  "Good-faith estimate of value": [
+    "src/templates/reports/tax-report.html.twig:126"
+  ],
+  "Goods or services provided": [
+    "src/templates/reports/tax-report.html.twig:124"
+  ],
+  "Goods or services provided in exchange for gifts": [
+    "src/templates/reports/tax-report.html.twig:118"
+  ],
+  "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:482"
+  ],
   "How did this family find us, or anything staff should know?": [
     "src/people/views/family-wizard.php:219"
   ],
@@ -42,11 +60,19 @@
   "Members without a last name get this one.": [
     "src/people/views/family-wizard.php:57"
   ],
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:500"
+  ],
   "Photos can be added from the family page after it is created.": [
     "src/people/views/family-wizard.php:236"
   ],
   "Please correct the highlighted fields.": [
     "src/api/routes/people/people-families.php:504"
+  ],
+  "Scouts": [
+    "src/admin/demo/events.csv:9",
+    "src/admin/demo/events.csv:10",
+    "src/admin/demo/events.csv:12"
   ],
   "Select Gender": [
     "src/people/views/family-wizard.php:299"
@@ -54,8 +80,18 @@
   "Send mail to this address": [
     "src/people/views/family-wizard.php:144"
   ],
+  "Setup is already complete. Nothing was installed. Sign in with your existing account.": [
+    "webpack/setup.js:630"
+  ],
   "The family could not be created.": [
     "webpack/people/family-wizard.ts:542"
+  ],
+  "This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick \"CSV UTF-8 (Comma delimited)\", then upload it again.": [
+    "src/ChurchCRM/Utils/CsvEncoding.php:17"
+  ],
+  "Undeposited payments left out": [
+    "src/finance/views/reports/giving-statements.php:116",
+    "src/finance/views/reports/giving-statements.php:308"
   ],
   "Use the full editor": [
     "src/people/views/family-wizard.php:19"

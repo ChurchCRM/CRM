@@ -417,7 +417,6 @@
   "Invalid Year": "السنة غير صحيحة",
   "Invalid Number": "رقم غير صالح",
   "Number too large. Must be between -2147483648 and 2147483647": "عدد كبير جدا. يجب أن يكون بين -2147483648 2147483647 و",
-  "Money amount too large. Maximum is $999999999.99": "مبلغ من المال كبير جدا. الحد الأقصى هو $ 999٬999٬999،99",
   "Dashboard": "لوحة المعلومات",
   "Change Password": "تغيير كلمة السر",
   "Home": "الرئيسية",
