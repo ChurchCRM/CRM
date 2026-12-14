@@ -3,7 +3,6 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\GivingStatementService;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -57,10 +56,10 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
     <form method="GET" class="card mb-3" id="yearForm">
         <div class="card-body d-flex flex-wrap align-items-end gap-3">
             <div>
-                <label for="year" class="form-label fw-bold mb-1"><?= gettext('Church Fiscal Year') ?></label>
+                <label for="year" class="form-label fw-bold mb-1"><?= GivingStatementService::usesCalendarYear() ? gettext('Statement Year') : gettext('Church Fiscal Year') ?></label>
                 <select name="year" id="year" class="form-select">
                     <?php foreach ($years as $option) : ?>
-                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(FiscalYearUtils::getFiscalYearDatesForCalendarYear($option)['label']) ?></option>
+                        <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::periodForYear($option)['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -68,7 +67,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
             <span class="text-body-secondary small mb-2"><?= InputUtils::escapeHTML($overview['label']) ?> · <?= InputUtils::escapeHTML($overview['startDate']) ?> – <?= InputUtils::escapeHTML($overview['endDate']) ?></span>
             <?php if (substr($overview['startDate'], 5) !== '01-01') : ?>
                 <div class="w-100 text-body-secondary small" id="fiscalYearNote">
-                    <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Your church fiscal year does not start on January 1. Tax authorities often want receipts for the calendar year: choose Review and Filter and set the dates to January 1 – December 31.') ?>
+                    <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.') ?>
                 </div>
             <?php endif; ?>
         </div>

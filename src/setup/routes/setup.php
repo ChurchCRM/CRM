@@ -318,22 +318,12 @@ function connect_to_database(string $host, string $port, string $name, string $u
         $code = TelemetryService::databaseErrorCode($e);
         $reason = TelemetryService::databaseFailureReason($code);
 
-        return ['version' => null, 'reason' => $reason, 'message' => database_connection_message($reason), 'code' => $code];
+        return ['version' => null, 'reason' => $reason, 'message' => DatabaseVersionService::connectionMessage($reason), 'code' => $code];
     } finally {
         if ($previousReadTimeout !== false) {
             ini_set('mysqlnd.net_read_timeout', $previousReadTimeout);
         }
     }
-}
-
-function database_connection_message(string $reason): string
-{
-    return match ($reason) {
-        'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
-        'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
-        'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
-        default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
-    };
 }
 
 function sanitize_db_field($value)
