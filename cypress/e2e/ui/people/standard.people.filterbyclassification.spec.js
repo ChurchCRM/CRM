@@ -48,6 +48,32 @@ describe("People classification filters", () => {
             .and("not.contain", "(staff)");
     });
 
+    describe("with an apostrophe in the classification name", () => {
+        const optionUrl = "/admin/api/options/1/1";
+        let originalName;
+
+        before(() => {
+            cy.makePrivateAdminAPICall("GET", "/admin/api/options/1", null, 200).then((resp) => {
+                originalName = resp.body.find((option) => option.optionId === 1).optionName;
+                cy.makePrivateAdminAPICall("PATCH", optionUrl, { name: "Member's Circle" }, 200);
+            });
+        });
+
+        after(() => {
+            cy.makePrivateAdminAPICall("PATCH", optionUrl, { name: originalName }, 200);
+        });
+
+        it("still loads and filters the list from a Classification link", () => {
+            cy.visit("people/list?Classification=1&familyActiveStatus=all");
+
+            cy.get(".filter-Classification")
+                .siblings(".ts-wrapper")
+                .find(".ts-control .item")
+                .should("contain", "Member's Circle");
+            cy.get("#members tbody tr", { timeout: 10000 }).should("have.length.greaterThan", 0);
+        });
+    });
+
     it("filter-by-dropdown-choice filters table to matching row", () => {
         cy.visit("people/list?familyActiveStatus=all");
 

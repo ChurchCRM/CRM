@@ -109,6 +109,15 @@ Write the notes to `changelog/$TAG.md` in the main checkout from the first draft
 
 ---
 
+## Upgrade Summary
+
+**Security fixes:** [yes or no]
+
+- [Short, plain-text headline about a church workflow.]
+- [Short, plain-text headline about another change.]
+
+---
+
 ## ✨ Exciting New Features
 
 ### [Emoji] [Feature Name]
@@ -164,7 +173,7 @@ Write the notes to `changelog/$TAG.md` in the main checkout from the first draft
 *Thank you for being part of our global community as we continue building an intuitive, supportive, and reliable workspace for your ministry!* 🌿
 ```
 
-The release workflow builds the CHANGELOG.md summary from the `**Theme**:` line, so always include it.
+Keep the `**Theme**:` line for `CHANGELOG.md`. Include two to four plain-text bullets in `Upgrade Summary` for the in-app update notice. Use `**Security fixes:** yes` when the release ships a security fix, including fixes with private advisories. Use `**Security fixes:** no` otherwise.
 
 ### Writing rules
 

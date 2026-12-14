@@ -22,8 +22,10 @@ $page = (string) shell_exec(sprintf(
 Assert::contains('Database Connection Failed', $page);
 Assert::contains('card-status-top bg-danger', $page, 'the page uses the shared error layout');
 Assert::notContains('127.0.0.1', substr($page, (int) strpos($page, 'issues/new')), 'the public issue link names no server');
-Assert::contains('as <strong>&lt;b&gt;admin&lt;/b&gt;</strong>', $page, 'the database user is shown as text');
-Assert::notContains('<b>admin</b>', $page, 'markup from the settings is never written into the page');
+foreach (['127.0.0.1', '<b>admin</b>', '&lt;b&gt;admin', 'secret', 'MySQL'] as $detail) {
+    Assert::notContains($detail, substr($page, 0, (int) strpos($page, 'issues/new')), "the page does not show '$detail'");
+}
+Assert::contains('ChurchCRM could not', $page, 'the page gives a plain-language reason');
 
 $issueLink = substr($page, (int) strpos($page, 'issues/new'));
 Assert::contains('href="https://docs.churchcrm.io/administration/logging-and-diagnostics"', $page, 'the page links the logging docs');

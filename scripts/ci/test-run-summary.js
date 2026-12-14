@@ -43,14 +43,21 @@ function render(jobs, artifacts, runUrl) {
 }
 
 const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+const cypressGroups = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
 
-function check(needs, localePR, skipGroups = []) {
+function check(needs, localePR, skipGroups = [], draftPR = false) {
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
-    const bad = required.filter(name => needs[name]?.result !== 'success' && !gated(name));
+    // A draft PR never starts the Cypress groups, so a skipped Cypress group
+    // is the expected state there, not a failure. Marking the PR ready starts
+    // a fresh full run where the groups are required again. Only 'skipped' is
+    // excused: a Cypress group that ran and failed still fails a draft.
+    const draftSkipped = name => draftPR && cypressGroups.includes(name) && needs[name]?.result === 'skipped';
+    const bad = required.filter(name => needs[name]?.result !== 'success' && !gated(name) && !draftSkipped(name));
     if (!bad.length) {
         const skipped = required.filter(gated);
         const note = skipped.length ? ` Groups skipped by the change filter: ${skipped.join(', ')}.` : '';
-        return { ok: true, summary: `**Overall: ✅ PASSED**${note}\n` };
+        const draftNote = required.some(draftSkipped) ? ' Cypress groups skipped: draft PR (they run when the PR is marked ready).' : '';
+        return { ok: true, summary: `**Overall: ✅ PASSED**${note}${draftNote}\n` };
     }
     if (localePR && required.every(name => needs[name]?.result === 'skipped')) {
         return { ok: true, summary: '**Overall: ✅ LOCALE BRANCH SKIP**\nBuild and Cypress groups were skipped by the locale branch policy.\n' };
@@ -81,7 +88,7 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 
 function main() {
     if (process.argv[2] === 'check') {
-        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean));
+        const result = check(JSON.parse(process.env.NEEDS_JSON), process.env.LOCALE_PR === 'true', (process.env.SKIP_GROUPS || '').split(',').filter(Boolean), process.env.DRAFT_PR === 'true');
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n${result.summary}`);
         process.exitCode = result.ok ? 0 : 1;
         return;

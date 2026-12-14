@@ -27,6 +27,9 @@ use Propel\Runtime\Propel;
  * so two runs at the same time never send the same row. A failure the server may get over
  * (no connection, timeout, 4xx) puts the row back in the queue for a later attempt, up to
  * MAX_ATTEMPTS; a refused address or a 5xx reply fails it at once.
+ *
+ * A row can wait in the queue for a long time, so each one is checked again right before it
+ * is sent: a recipient who is now excluded is skipped, and the message goes to the current address.
  */
 class EmailQueueService
 {
@@ -118,11 +121,11 @@ class EmailQueueService
      *
      * @param ?string $batch only this batch (the composer); null for every batch
      *
-     * @return array{sent: int, failed: int, retrying: int}
+     * @return array{sent: int, failed: int, retrying: int, skipped: int}
      */
     public function drain(?string $batch = null, ?int $maxSeconds = null, ?int $maxMessages = null): array
     {
-        $counts = ['sent' => 0, 'failed' => 0, 'retrying' => 0];
+        $counts = ['sent' => 0, 'failed' => 0, 'retrying' => 0, 'skipped' => 0];
         if (!SystemConfig::isEmailEnabled()) {
             return $counts;
         }
@@ -292,10 +295,21 @@ class EmailQueueService
      * Sends one claimed row. BaseEmail::send() records sent or failed on the row; a
      * failure that may pass later is then put back in the queue.
      *
-     * @return 'sent'|'failed'|'retrying'
+     * @return 'sent'|'failed'|'retrying'|'skipped'
      */
     private function deliver(EmailLog $row): string
     {
+        $skipReason = $this->refreshRecipient($row);
+        if ($skipReason !== null) {
+            $row->setStatus(EmailLogService::STATUS_SKIPPED);
+            $row->setError($skipReason);
+            $row->setNextAttempt(null);
+            $row->save();
+            LoggerUtils::getAppLogger()->info('Queued email skipped', ['emailLogId' => $row->getId(), 'reason' => $skipReason]);
+
+            return 'skipped';
+        }
+
         $permanent = false;
         try {
             $email = new ComposerEmail(
@@ -356,6 +370,37 @@ class EmailQueueService
             ->filterByStatus(EmailLogService::STATUS_SENDING)
             ->filterByNextAttempt($now, Criteria::LESS_THAN)
             ->update(['Status' => EmailLogService::STATUS_QUEUED, 'Error' => $interrupted, 'NextAttempt' => $now]);
+    }
+
+    /**
+     * Resolves the row's person or family again with the composer's rules, now, and puts the
+     * current address on the row. A row for neither is sent as it was queued.
+     *
+     * @return ?string the EmailComposerService::SKIP_* reason when the row must not be sent
+     */
+    private function refreshRecipient(EmailLog $row): ?string
+    {
+        $personId = $row->getPerId() !== null ? (int) $row->getPerId() : null;
+        $familyId = $row->getFamId() !== null ? (int) $row->getFamId() : null;
+        if ($personId === null && $familyId === null) {
+            return null;
+        }
+
+        $resolved = (new EmailComposerService())->resolveRecipients(
+            $personId !== null ? [$personId] : [],
+            $personId === null ? [$familyId] : [],
+        );
+        if ($resolved['recipients'] === []) {
+            return $resolved['skipped'][0]['reason'] ?? EmailComposerService::SKIP_NOT_FOUND;
+        }
+        // The composer does not skip a deactivated person yet (#12773); the queue must not mail one.
+        if ($personId !== null && PersonQuery::create()->findPk($personId)?->isActive() === false) {
+            return EmailComposerService::SKIP_INACTIVE;
+        }
+
+        $row->setAddress(mb_substr($resolved['recipients'][0]['email'], 0, 255));
+
+        return null;
     }
 
     /** The To name, read at send time from the record the row is for. */

@@ -37,6 +37,14 @@ describe("API Private Family", () => {
             );
         });
 
+        it("Finds a family by its exact ID", () => {
+            cy.makePrivateAdminAPICall("GET", "/api/families/search/1", null, 200).then(
+                (response) => {
+                    expect(response.body.Families.map((family) => family.Id)).to.include(1);
+                },
+            );
+        });
+
         it("Returns empty array for no matches", () => {
             cy.makePrivateAdminAPICall(
                 "GET",
