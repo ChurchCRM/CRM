@@ -444,7 +444,9 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
-            const failedCheck = 'Images/Family folder is writeable';
+            // The server checks answer in the language the wizard is rendered in
+            // (es_MX here), so the check is reported under its Spanish name.
+            const failedCheck = 'La carpeta Images/Family tiene permisos de escritura';
             cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
                 request.continue((response) => {
                     const prerequisite = response.body.find((check) => check.Name === failedCheck);
