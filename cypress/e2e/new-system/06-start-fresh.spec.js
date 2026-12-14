@@ -128,10 +128,12 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
                         if (!String(settings.url).includes('/database/restore/churchinfo')) {
                             return;
                         }
-                        win.$(document).off('ajaxComplete', onComplete);
+                        win.$(win.document).off('ajaxComplete', onComplete);
                         resolve(xhr);
                     };
-                    win.$(document).on('ajaxComplete', onComplete);
+                    // win.document, not document: the bare name is the Cypress runner
+                    // document, and the app's jQuery fires ajaxComplete on its own.
+                    win.$(win.document).on('ajaxComplete', onComplete);
                 });
                 cy.get('#restoreFile').selectFile(damaged, { force: true });
                 cy.get('#submitRestore').click();
