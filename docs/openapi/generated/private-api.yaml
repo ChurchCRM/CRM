@@ -739,7 +739,7 @@ paths:
         '404':
           description: 'Pledge group not found'
         '409':
-          description: 'Deposit is closed — payment cannot be edited'
+          description: "The payment's deposit or the deposit it would move to is closed"
       security:
         -
           ApiKeyAuth: []
@@ -1230,6 +1230,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
       security:
         -
           ApiKeyAuth: []
