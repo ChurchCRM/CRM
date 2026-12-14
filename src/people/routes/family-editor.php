@@ -340,17 +340,6 @@ function familyEditor(Request $request, Response $response, array $args): Respon
         'familyRoles' => $familyRoles,
         'classifications' => $classifications,
         'canAddRecords' => $user->isAddRecordsEnabled(),
-        'scriptConfig' => [
-            'familyRoles' => array_map(static fn ($role): array => ['id' => (int) $role->getOptionId(), 'name' => $role->getOptionName()], iterator_to_array($familyRoles)),
-            'classifications' => array_map(static fn ($c): array => ['id' => (int) $c->getOptionId(), 'name' => $c->getOptionName()], iterator_to_array($classifications)),
-            'grades' => array_map(static fn ($id, $name): array => ['id' => $id, 'name' => $name], array_keys(GradeService::names()), GradeService::names()),
-            'memberCount' => count($members),
-            'canAddMembers' => $isNew,
-            'labels' => [
-                'male' => gettext('Male'),
-                'female' => gettext('Female'),
-                'months' => [gettext('January'), gettext('February'), gettext('March'), gettext('April'), gettext('May'), gettext('June'), gettext('July'), gettext('August'), gettext('September'), gettext('October'), gettext('November'), gettext('December')],
-            ],
-        ],
+        'scriptConfig' => ['memberCount' => count($members)],
     ]);
 }

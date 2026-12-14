@@ -18,6 +18,101 @@ $fieldError = static function (?string $message): void {
 };
 $zipClass = SystemConfig::getBooleanValue('bForceUppercaseZip') ? ' text-uppercase' : '';
 $monthNames = [gettext('January'), gettext('February'), gettext('March'), gettext('April'), gettext('May'), gettext('June'), gettext('July'), gettext('August'), gettext('September'), gettext('October'), gettext('November'), gettext('December')];
+// The row is a number for a saved member and "__row__" for the "add member" template.
+$memberBlock = static function (int|string $row, array $member, array $memberErrors) use ($fieldError, $monthNames, $familyRoles, $classifications): void {
+    $memberName = trim($member['firstName'] . ' ' . $member['lastName']); ?>
+    <div class="family-member border rounded mb-3">
+        <input type="hidden" name="PersonID<?= $row ?>" value="<?= $member['personId'] > 0 ? (int) $member['personId'] : '' ?>">
+        <div class="px-3 py-1 border-bottom rounded-top bg-body-tertiary">
+            <span class="fw-bold"><?= gettext('Family Member') ?> <?= $row ?></span>
+            <?php if ($memberName !== '') { ?>
+            <span class="text-body-secondary ms-2"><?= InputUtils::escapeHTML($memberName) ?></span>
+            <?php } ?>
+        </div>
+        <div class="px-3 py-2">
+            <div class="row g-2">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label class="form-label small mb-1" for="FirstName<?= $row ?>"><?= gettext('First') ?></label>
+                    <input name="FirstName<?= $row ?>" id="FirstName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['firstName']) ?>" class="form-control form-control-sm">
+                    <?php $fieldError($memberErrors['firstName'] ?? null); ?>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-2">
+                    <label class="form-label small mb-1" for="MiddleName<?= $row ?>"><?= gettext('Middle') ?></label>
+                    <input name="MiddleName<?= $row ?>" id="MiddleName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['middleName']) ?>" class="form-control form-control-sm">
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label class="form-label small mb-1" for="LastName<?= $row ?>"><?= gettext('Last') ?></label>
+                    <input name="LastName<?= $row ?>" id="LastName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['lastName']) ?>" class="form-control form-control-sm">
+                </div>
+                <div class="col-4 col-sm-2 col-xl-1">
+                    <label class="form-label small mb-1" for="Suffix<?= $row ?>"><?= gettext('Suffix') ?></label>
+                    <input name="Suffix<?= $row ?>" id="Suffix<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['suffix']) ?>" class="form-control form-control-sm" maxlength="50">
+                </div>
+                <div class="col-8 col-sm-4 col-xl-2">
+                    <label class="form-label small mb-1" for="Gender<?= $row ?>"><?= gettext('Gender') ?></label>
+                    <select name="Gender<?= $row ?>" id="Gender<?= $row ?>" class="form-select form-select-sm">
+                        <option value="0" <?= $member['gender'] === 0 ? 'selected' : '' ?>>-</option>
+                        <option value="1" <?= $member['gender'] === 1 ? 'selected' : '' ?>><?= gettext('Male') ?></option>
+                        <option value="2" <?= $member['gender'] === 2 ? 'selected' : '' ?>><?= gettext('Female') ?></option>
+                    </select>
+                </div>
+            </div>
+            <div class="row g-2 mt-0">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label class="form-label small mb-1" for="Role<?= $row ?>"><?= gettext('Role') ?></label>
+                    <select name="Role<?= $row ?>" id="Role<?= $row ?>" class="form-select form-select-sm">
+                        <option value="0" <?= (int) $member['roleId'] === 0 ? 'selected' : '' ?>>-</option>
+                        <?php foreach ($familyRoles as $role) { ?>
+                            <option value="<?= (int) $role->getOptionId() ?>" <?= (int) $member['roleId'] === (int) $role->getOptionId() ? 'selected' : '' ?>><?= InputUtils::escapeHTML($role->getOptionName()) ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-5 col-sm-3 col-xl-2">
+                    <label class="form-label small mb-1" for="BirthMonth<?= $row ?>"><?= gettext('Birth Month') ?></label>
+                    <select name="BirthMonth<?= $row ?>" id="BirthMonth<?= $row ?>" class="form-select form-select-sm">
+                        <option value="0" <?= (int) $member['birthMonth'] === 0 ? 'selected' : '' ?>>-</option>
+                        <?php foreach ($monthNames as $index => $monthName) { ?>
+                            <option value="<?= sprintf('%02d', $index + 1) ?>" <?= (int) $member['birthMonth'] === $index + 1 ? 'selected' : '' ?>><?= $monthName ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-3 col-sm-2 col-xl-1">
+                    <label class="form-label small mb-1" for="BirthDay<?= $row ?>"><?= gettext('Birth Day') ?></label>
+                    <select name="BirthDay<?= $row ?>" id="BirthDay<?= $row ?>" class="form-select form-select-sm">
+                        <option value="0">-</option>
+                        <?php for ($day = 1; $day < 32; $day++) { ?>
+                            <option value="<?= sprintf('%02d', $day) ?>" <?= (int) $member['birthDay'] === $day ? 'selected' : '' ?>><?= $day ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-4 col-sm-2 col-xl-1">
+                    <label class="form-label small mb-1" for="BirthYear<?= $row ?>"><?= gettext('Birth Year') ?></label>
+                    <input name="BirthYear<?= $row ?>" id="BirthYear<?= $row ?>" type="text" value="<?= $member['birthYear'] === null ? '' : (int) $member['birthYear'] ?>" class="form-control form-control-sm" maxlength="4">
+                    <?php $fieldError($memberErrors['birthDate'] ?? null); ?>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label class="form-label small mb-1" for="Classification<?= $row ?>"><?= gettext('Classification') ?></label>
+                    <select name="Classification<?= $row ?>" id="Classification<?= $row ?>" class="form-select form-select-sm">
+                        <option value="0" <?= (int) $member['classificationId'] === 0 ? 'selected' : '' ?>>-</option>
+                        <option value="" disabled>-----------------------</option>
+                        <?php foreach ($classifications as $classification) { ?>
+                            <option value="<?= (int) $classification->getOptionId() ?>" <?= (int) $member['classificationId'] === (int) $classification->getOptionId() ? 'selected' : '' ?>><?= InputUtils::escapeHTML($classification->getOptionName()) ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-2">
+                    <label class="form-label small mb-1" for="Grade<?= $row ?>"><?= gettext('Grade') ?></label>
+                    <select name="Grade<?= $row ?>" id="Grade<?= $row ?>" class="form-select form-select-sm">
+                        <option value="">-</option>
+                        <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
+                            <option value="<?= (int) $gradeId ?>"<?= $member['gradeId'] === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php };
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" id="familyEditor">
     <?= CSRFUtils::getTokenInputField() ?>
@@ -282,99 +377,13 @@ $monthNames = [gettext('January'), gettext('February'), gettext('March'), gettex
                     <i class="fa-solid fa-circle-info"></i> <?= gettext('You may create family members now or add them later. All entries will become new person records.') ?>
                 </div>
                 <?php } ?>
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr class="text-center">
-                                <th><?= gettext('First') ?></th>
-                                <th><?= gettext('Middle') ?></th>
-                                <th><?= gettext('Last') ?></th>
-                                <th><?= gettext('Suffix') ?></th>
-                                <th><?= gettext('Gender') ?></th>
-                                <th><?= gettext('Role') ?></th>
-                                <th><?= gettext('Birth Month') ?></th>
-                                <th><?= gettext('Birth Day') ?></th>
-                                <th><?= gettext('Birth Year') ?></th>
-                                <th><?= gettext('Classification') ?></th>
-                                <th><?= gettext('Grade') ?></th>
-                            </tr>
-                        </thead>
-                        <tbody id="familyMembersTbody">
-                        <?php foreach ($members as $row => $member) {
-                            $memberErrors = $errors['members'][$row] ?? []; ?>
-                            <tr>
-                                <td>
-                                    <input type="hidden" name="PersonID<?= $row ?>" value="<?= (int) $member['personId'] ?>">
-                                    <input name="FirstName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['firstName']) ?>" class="form-control form-control-sm">
-                                    <?php $fieldError($memberErrors['firstName'] ?? null); ?>
-                                </td>
-                                <td>
-                                    <input name="MiddleName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['middleName']) ?>" class="form-control form-control-sm">
-                                </td>
-                                <td>
-                                    <input name="LastName<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['lastName']) ?>" class="form-control form-control-sm">
-                                </td>
-                                <td>
-                                    <input name="Suffix<?= $row ?>" type="text" value="<?= InputUtils::escapeAttribute($member['suffix']) ?>" class="form-control form-control-sm" maxlength="50">
-                                </td>
-                                <td>
-                                    <select name="Gender<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="0" <?= $member['gender'] === 0 ? 'selected' : '' ?>>-</option>
-                                        <option value="1" <?= $member['gender'] === 1 ? 'selected' : '' ?>><?= gettext('Male') ?></option>
-                                        <option value="2" <?= $member['gender'] === 2 ? 'selected' : '' ?>><?= gettext('Female') ?></option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <select name="Role<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="0" <?= (int) $member['roleId'] === 0 ? 'selected' : '' ?>>-</option>
-                                        <?php foreach ($familyRoles as $role) { ?>
-                                            <option value="<?= (int) $role->getOptionId() ?>" <?= (int) $member['roleId'] === (int) $role->getOptionId() ? 'selected' : '' ?>><?= InputUtils::escapeHTML($role->getOptionName()) ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                                <td>
-                                    <select name="BirthMonth<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="0" <?= (int) $member['birthMonth'] === 0 ? 'selected' : '' ?>>-</option>
-                                        <?php foreach ($monthNames as $index => $monthName) { ?>
-                                            <option value="<?= sprintf('%02d', $index + 1) ?>" <?= (int) $member['birthMonth'] === $index + 1 ? 'selected' : '' ?>><?= $monthName ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                                <td>
-                                    <select name="BirthDay<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="0">-</option>
-                                        <?php for ($day = 1; $day < 32; $day++) { ?>
-                                            <option value="<?= sprintf('%02d', $day) ?>" <?= (int) $member['birthDay'] === $day ? 'selected' : '' ?>><?= $day ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input name="BirthYear<?= $row ?>" type="text" value="<?= $member['birthYear'] === null ? '' : (int) $member['birthYear'] ?>" class="form-control form-control-sm" maxlength="4">
-                                    <?php $fieldError($memberErrors['birthDate'] ?? null); ?>
-                                </td>
-                                <td>
-                                    <select name="Classification<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="0" <?= (int) $member['classificationId'] === 0 ? 'selected' : '' ?>>-</option>
-                                        <option value="" disabled>-----------------------</option>
-                                        <?php foreach ($classifications as $classification) { ?>
-                                            <option value="<?= (int) $classification->getOptionId() ?>" <?= (int) $member['classificationId'] === (int) $classification->getOptionId() ? 'selected' : '' ?>><?= InputUtils::escapeHTML($classification->getOptionName()) ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                                <td>
-                                    <select name="Grade<?= $row ?>" class="form-select form-select-sm">
-                                        <option value="">-</option>
-                                        <?php foreach (GradeService::names() as $gradeId => $gradeName) { ?>
-                                            <option value="<?= (int) $gradeId ?>"<?= $member['gradeId'] === $gradeId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($gradeName) ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </td>
-                            </tr>
-                        <?php } ?>
-                        </tbody>
-                    </table>
+                <div id="familyMembersList">
+                <?php foreach ($members as $row => $member) {
+                    $memberBlock($row, $member, $errors['members'][$row] ?? []);
+                } ?>
                 </div>
                 <?php if ($isNew) { ?>
+                <template id="familyMemberTemplate"><?php $memberBlock('__row__', familyEditorBlankMember(), []); ?></template>
                 <div class="mt-3">
                     <button type="button" class="btn btn-outline-primary btn-sm" id="addFamilyMemberRow">
                         <i class="fa-solid fa-plus"></i><?= gettext('Add Another Family Member') ?>
