@@ -50,28 +50,42 @@ function driverError(err: any) {
 const FAMILY_ID_TOKEN = 'FAMILY_ID';
 
 /**
- * True when another transaction is waiting on a family_fam row lock.
- * The request under test is the only such waiter on this stack.
+ * True when a statement that locks the given family_fam row is running on
+ * another connection. While this connection holds that row FOR UPDATE, such
+ * a statement can only be waiting on it.
  */
-async function familyRowLockIsWaitedOn(connection: any): Promise<boolean> {
-  // A prepared statement often leaves trx_query empty, so a lock-table hit
+function locksHeldFamilyRow(queryText: string | null, familyId: number): boolean {
+  const text = queryText || '';
+  const onRow = new RegExp('\\bfamily_fam\\b[\\s\\S]*\\bfam_ID\\s*=\\s*[\'"]?' + familyId + '(?!\\d)', 'i');
+  return onRow.test(text) && /\b(?:FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE)\b/i.test(text);
+}
+
+/**
+ * True when another connection is waiting on the family_fam row this
+ * connection holds. The lock tables need PROCESS, which the app user lacks;
+ * PROCESSLIST still shows the app's own sessions because they use the same
+ * user. This connection's polling query is excluded, so it never counts itself.
+ */
+async function familyRowLockIsWaitedOn(connection: any, familyId: number): Promise<boolean> {
+  // A prepared statement often leaves trx_query empty, so a lock on the row
   // counts too. INNODB_LOCKS is MariaDB; a server without it falls through.
   try {
     const [trx] = await connection.query(
-      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'",
+      "SELECT trx_query AS queryText FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT' AND trx_mysql_thread_id <> CONNECTION_ID()",
     );
     const waiting = trx as { queryText: string | null }[];
-    if (waiting.some((row) => (row.queryText || '').includes('family_fam'))) {
+    if (waiting.some((row) => locksHeldFamilyRow(row.queryText, familyId))) {
       return true;
     }
     if (waiting.length > 0) {
       const [locks] = await connection.query(
-        `SELECT r.lock_table AS lockTable
-         FROM information_schema.INNODB_TRX t
-         JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id
-         WHERE t.trx_state = 'LOCK WAIT'`,
+        "SELECT r.lock_table AS lockTable, r.lock_data AS lockData FROM information_schema.INNODB_TRX t " +
+        "JOIN information_schema.INNODB_LOCKS r ON r.lock_id = t.trx_requested_lock_id " +
+        "WHERE t.trx_state = 'LOCK WAIT' AND t.trx_mysql_thread_id <> CONNECTION_ID()",
       );
-      if ((locks as { lockTable: string | null }[]).some((row) => (row.lockTable || '').includes('family_fam'))) {
+      if ((locks as { lockTable: string | null; lockData: string | null }[]).some(
+        (row) => (row.lockTable || '').includes('family_fam') && String(row.lockData ?? '').trim() === String(familyId),
+      )) {
         return true;
       }
     }
@@ -80,9 +94,9 @@ async function familyRowLockIsWaitedOn(connection: any): Promise<boolean> {
   }
   try {
     const [procs] = await connection.query(
-      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE INFO LIKE '%family_fam%' AND INFO LIKE '%FOR UPDATE%'",
+      "SELECT INFO AS queryText FROM information_schema.PROCESSLIST WHERE ID <> CONNECTION_ID() AND COMMAND = 'Query' AND INFO LIKE '%family_fam%'",
     );
-    return (procs as { queryText: string | null }[]).length > 0;
+    return (procs as { queryText: string | null }[]).some((row) => locksHeldFamilyRow(row.queryText, familyId));
   } catch {
     return false;
   }
@@ -289,18 +303,15 @@ export const dbTasks = {
       const deadline = Date.now() + 10000;
       let waited = false;
       while (settled === null && Date.now() < deadline) {
-        if (await familyRowLockIsWaitedOn(connection)) {
+        if (await familyRowLockIsWaitedOn(connection, familyId)) {
           waited = true;
           break;
         }
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
-      // The app user often cannot see another session's query text. A request
-      // still running after this hold is waiting on the only lock we have,
-      // the family row. One that already finished never took it.
-      if (!waited && settled === null) {
-        waited = true;
-      }
+      // Elapsed time proves nothing: a request still running at the deadline
+      // may be slow rather than waiting. Only an observed waiter on this row counts.
+      const pendingAtDeadline = settled === null;
       // Delete before releasing the lock so a request that never reached the
       // family lock cannot commit people or gifts onto this row either.
       await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);
@@ -310,6 +321,7 @@ export const dbTasks = {
         const snippet = result.body.replace(/\s+/g, ' ').slice(0, 200);
         throw new Error(
           `familyRow:deleteWhileRequestWaits: the write did not wait on the family row\n` +
+          (pendingAtDeadline ? '  still running after 10 s with no waiter seen on the row\n' : '  finished without waiting on the row\n') +
           `  url: ${familyUrl}\n` +
           `  familyId: ${familyId}\n` +
           `  status: ${result.status}\n` +

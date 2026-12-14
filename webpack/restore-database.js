@@ -188,7 +188,6 @@ function handleRestoreSubmit($form) {
       }, 1000);
     })
     .fail((xhr, _status, _error) => {
-      $("#submitRestore").prop("disabled", false);
       let errorMessage = i18next.t("Restore failed. Please check the backup file and try again.");
 
       if (xhr.responseJSON?.message) {
@@ -196,6 +195,18 @@ function handleRestoreSubmit($form) {
       }
 
       setRestoreStatus("error", errorMessage);
+
+      // The database was replaced and the setup session is gone. Leave the message
+      // on screen, then open the sign-in page.
+      const signIn = `${window.CRM.root}/session/begin`;
+      if (xhr.responseJSON?.signIn === signIn) {
+        window.setTimeout(() => {
+          window.location.assign(signIn);
+        }, 2500);
+        return;
+      }
+
+      $("#submitRestore").prop("disabled", false);
     });
 }
 
