@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "കുറിപ്പുകൾ ചേർക്കാൻ നിങ്ങൾക്ക് അനുമതിയില്ല",
   "You do not have permission to assign properties": "സ്വഭാവങ്ങൾ നിയോഗിക്കാൻ നിങ്ങൾക്ക് അനുമതിയില്ല",
   "You do not have permission to manage groups": "ഗ്രൂപ്പുകൾ നിയന്ത്രിക്കാൻ നിങ്ങൾക്ക് അനുമതിയില്ല",
-  "Zip": "ZIP കോഡ്"
+  "Zip": "ZIP കോഡ്",
+  "Deductible amount": "കിഴിവ് ലഭിക്കുന്ന തുക",
+  "French - Canada": "ഫ്രഞ്ച് - കാനഡ",
+  "Good-faith estimate of value": "മൂല്യത്തിന്റെ സത്യസന്ധമായ കണക്കാക്കൽ",
+  "Goods or services provided": "നൽകിയ സാധനങ്ങൾ അല്ലെങ്കിൽ സേവനങ്ങൾ",
+  "Goods or services provided in exchange for gifts": "സംഭാവനകൾക്ക് പകരമായി നൽകിയ സാധനങ്ങൾ അല്ലെങ്കിൽ സേവനങ്ങൾ",
+  "Goods or services were provided in exchange for the gifts listed below.": "താഴെ പട്ടികപ്പെടുത്തിയിരിക്കുന്ന സംഭാവനകൾക്ക് പകരമായി സാധനങ്ങളോ സേവനങ്ങളോ നൽകിയിട്ടുണ്ട്.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "അദൃശ്യമായ മതപരമായ ആനുകൂല്യങ്ങൾ ഒഴികെ, ഈ പ്രസ്താവനയിലെ നിങ്ങളുടെ മറ്റ് സംഭാവനകൾക്ക് പകരമായി സാധനങ്ങളോ സേവനങ്ങളോ നൽകിയിട്ടില്ല.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "ഫെഡറൽ ആദായനികുതി ആവശ്യങ്ങൾക്കായി കിഴിവ് ലഭിക്കുന്ന ഈ സംഭാവനകളിൽ ഓരോന്നിന്റെയും തുക, നൽകിയ സാധനങ്ങളുടെയോ സേവനങ്ങളുടെയോ മൂല്യത്തേക്കാൾ കൂടുതലായി സംഭാവന ചെയ്ത തുകയുടെ അധികത്തിലേക്ക് പരിമിതപ്പെടുത്തിയിരിക്കുന്നു.",
+  "The value shown is our good-faith estimate.": "കാണിച്ചിരിക്കുന്ന മൂല്യം ഞങ്ങളുടെ സത്യസന്ധമായ കണക്കാക്കലാണ്."
 }

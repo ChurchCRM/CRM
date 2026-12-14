@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Você não tem permissão para adicionar notas",
   "You do not have permission to assign properties": "Você não tem permissão para atribuir propriedades",
   "You do not have permission to manage groups": "Você não tem permissão para gerenciar grupos",
-  "Zip": "CEP"
+  "Zip": "CEP",
+  "Deductible amount": "Valor dedutível",
+  "French - Canada": "Francês - Canadá",
+  "Good-faith estimate of value": "Estimativa de boa-fé do valor",
+  "Goods or services provided": "Bens ou serviços fornecidos",
+  "Goods or services provided in exchange for gifts": "Bens ou serviços fornecidos em troca de doações",
+  "Goods or services were provided in exchange for the gifts listed below.": "Bens ou serviços foram fornecidos em troca das doações listadas abaixo.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Nenhum bem ou serviço foi fornecido em troca das suas outras contribuições neste extrato, além de benefícios religiosos intangíveis.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "O valor de cada uma dessas doações que é dedutível para fins do imposto de renda federal é limitado ao excesso do valor contribuído sobre o valor dos bens ou serviços fornecidos.",
+  "The value shown is our good-faith estimate.": "O valor mostrado é a nossa estimativa de boa-fé."
 }

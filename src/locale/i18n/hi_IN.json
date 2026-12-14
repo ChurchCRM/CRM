@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "आपको नोट जोड़ने की अनुमति नहीं है",
   "You do not have permission to assign properties": "आपको गुण निर्दिष्ट करने की अनुमति नहीं है",
   "You do not have permission to manage groups": "आपको समूह प्रबंधित करने की अनुमति नहीं है",
-  "Zip": "ZIP कोड"
+  "Zip": "ZIP कोड",
+  "Deductible amount": "कटौती योग्य राशि",
+  "French - Canada": "फ्रेंच - कनाडा",
+  "Good-faith estimate of value": "मूल्य का सद्भावपूर्ण अनुमान",
+  "Goods or services provided": "प्रदान की गई वस्तुएँ या सेवाएँ",
+  "Goods or services provided in exchange for gifts": "दान के बदले प्रदान की गई वस्तुएँ या सेवाएँ",
+  "Goods or services were provided in exchange for the gifts listed below.": "नीचे सूचीबद्ध दानों के बदले वस्तुएँ या सेवाएँ प्रदान की गईं।",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "अमूर्त धार्मिक लाभों के अतिरिक्त, इस विवरण पर आपके अन्य दानों के बदले कोई वस्तु या सेवा नहीं दी गई।",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "इन दानों में से प्रत्येक की वह राशि जो संघीय आयकर के प्रयोजनों के लिए कटौती योग्य है, दी गई वस्तुओं या सेवाओं के मूल्य से अधिक योगदान की गई राशि तक सीमित है।",
+  "The value shown is our good-faith estimate.": "दर्शाया गया मूल्य हमारा सद्भावपूर्ण अनुमान है।"
 }

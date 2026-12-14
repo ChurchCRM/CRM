@@ -7921,5 +7921,14 @@
   "You do not have permission to add notes": "У вас немає дозволу додавати примітки",
   "You do not have permission to assign properties": "У вас немає дозволу призначати властивості",
   "You do not have permission to manage groups": "У вас немає дозволу керувати групами",
-  "Zip": "Поштовий індекс"
+  "Zip": "Поштовий індекс",
+  "Deductible amount": "Сума, що підлягає вирахуванню",
+  "French - Canada": "Французька - Канада",
+  "Good-faith estimate of value": "Добросовісна оцінка вартості",
+  "Goods or services provided": "Надані товари або послуги",
+  "Goods or services provided in exchange for gifts": "Товари або послуги, надані в обмін на пожертви",
+  "Goods or services were provided in exchange for the gifts listed below.": "В обмін на пожертви, перелічені нижче, було надано товари або послуги.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "В обмін на інші ваші пожертви в цій виписці не надано товарів чи послуг, окрім нематеріальних релігійних благ.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Сума кожної з цих пожертв, що підлягає вирахуванню для цілей федерального податку на доходи, обмежена перевищенням внесеної суми над вартістю наданих товарів або послуг.",
+  "The value shown is our good-faith estimate.": "Зазначена вартість є нашою добросовісною оцінкою."
 }

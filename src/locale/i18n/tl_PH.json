@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Wala kang pahintulot na magdagdag ng mga tala",
   "You do not have permission to assign properties": "Wala kang pahintulot na magtalaga ng mga property",
   "You do not have permission to manage groups": "Wala kang pahintulot na mamahala ng mga grupo",
-  "Zip": "ZIP Code"
+  "Zip": "ZIP Code",
+  "Deductible amount": "Halagang mababawas",
+  "French - Canada": "Pranses - Canada",
+  "Good-faith estimate of value": "Tapat na pagtatantya ng halaga",
+  "Goods or services provided": "Mga kalakal o serbisyong ibinigay",
+  "Goods or services provided in exchange for gifts": "Mga kalakal o serbisyong ibinigay kapalit ng mga kaloob",
+  "Goods or services were provided in exchange for the gifts listed below.": "May mga kalakal o serbisyong ibinigay kapalit ng mga kaloob na nakalista sa ibaba.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Walang kalakal o serbisyong ibinigay kapalit ng iyong iba pang mga kontribusyon sa pahayag na ito, maliban sa mga di-nasasalat na relihiyosong benepisyo.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Ang halaga ng bawat isa sa mga kaloob na ito na mababawas para sa layunin ng pederal na buwis sa kita ay limitado sa labis ng halagang iniambag kaysa sa halaga ng mga kalakal o serbisyong ibinigay.",
+  "The value shown is our good-faith estimate.": "Ang halagang ipinapakita ay ang aming tapat na pagtatantya."
 }

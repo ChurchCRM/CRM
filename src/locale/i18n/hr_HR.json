@@ -7881,5 +7881,14 @@
   "You do not have permission to add notes": "Nemate dopuštenje za dodavanje bilješki",
   "You do not have permission to assign properties": "Nemate dopuštenje za dodjelu svojstava",
   "You do not have permission to manage groups": "Nemate dopuštenje za upravljanje grupama",
-  "Zip": "Poštanski broj"
+  "Zip": "Poštanski broj",
+  "Deductible amount": "Iznos koji se može odbiti",
+  "French - Canada": "Francuski - Kanada",
+  "Good-faith estimate of value": "Procjena vrijednosti u dobroj vjeri",
+  "Goods or services provided": "Pružene robe ili usluge",
+  "Goods or services provided in exchange for gifts": "Robe ili usluge pružene u zamjenu za darove",
+  "Goods or services were provided in exchange for the gifts listed below.": "U zamjenu za darove navedene u nastavku pružene su robe ili usluge.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "U zamjenu za vaše ostale doprinose na ovom izvodu nisu pružene robe ili usluge, osim nematerijalnih vjerskih pogodnosti.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Iznos svakog od ovih darova koji se može odbiti za potrebe saveznog poreza na dohodak ograničen je na iznos za koji doprinos premašuje vrijednost pruženih roba ili usluga.",
+  "The value shown is our good-faith estimate.": "Prikazana vrijednost naša je procjena u dobroj vjeri."
 }
