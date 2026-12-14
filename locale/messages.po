@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 01:39+0000\n"
+"POT-Creation-Date: 2026-12-14 18:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5409,6 +5409,9 @@ msgstr ""
 msgid "Declined"
 msgstr ""
 
+msgid "Deductible amount"
+msgstr ""
+
 msgid "Default"
 msgstr ""
 
@@ -8425,6 +8428,10 @@ msgid "France"
 msgstr ""
 
 #. Context: locales
+msgid "French - Canada"
+msgstr ""
+
+#. Context: locales
 msgid "French - France"
 msgstr ""
 
@@ -8972,7 +8979,19 @@ msgstr ""
 msgid "Good"
 msgstr ""
 
+msgid "Good-faith estimate of value"
+msgstr ""
+
 msgid "Goods and services"
+msgstr ""
+
+msgid "Goods or services provided"
+msgstr ""
+
+msgid "Goods or services provided in exchange for gifts"
+msgstr ""
+
+msgid "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate."
 msgstr ""
 
 #. plugin:google-analytics:summary
@@ -12019,9 +12038,6 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
-msgid "Money amount too large. Maximum is $999999999.99"
-msgstr ""
-
 #. Context: countries
 msgid "Mongolia (Монгол)"
 msgstr ""
@@ -12761,6 +12777,9 @@ msgid "No giving history found."
 msgstr ""
 
 msgid "No goods or services were provided in exchange for these contributions, other than intangible religious benefits."
+msgstr ""
+
+msgid "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits."
 msgstr ""
 
 msgid "No group assignments yet."
@@ -17596,13 +17615,13 @@ msgstr ""
 msgid "Setup Complete"
 msgstr ""
 
-msgid "Setup is already complete. Nothing was installed. Sign in with your existing account."
-msgstr ""
-
 msgid "Setup Required"
 msgstr ""
 
 msgid "Setup failure"
+msgstr ""
+
+msgid "Setup is already complete. Nothing was installed. Sign in with your existing account."
 msgstr ""
 
 msgid "Setup key"

@@ -417,7 +417,6 @@
   "Invalid Year": "അസാധുവായ വർഷം",
   "Invalid Number": "അസാധുവായ നമ്പർ",
   "Number too large. Must be between -2147483648 and 2147483647": "നമ്പർ വളരെ വലുതാണ്. -2147483648 നും 2147483647 നും ഇടയിൽ ആയിരിക്കണം",
-  "Money amount too large. Maximum is $999999999.99": "പണ തുക വളരെ വലുതാണ്. പരമാവധി $999999999.99",
   "Dashboard": "ഡാഷ്‌ബോർഡ്",
   "Change Password": "പാസ്‌വേഡ് മാറ്റുക",
   "Home": "ഹോം",
