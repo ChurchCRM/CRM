@@ -51,10 +51,10 @@
 2. Every online gift credited to a person, a family or no one, from the portal or the public page (office entry: RFC 0004).
 3. Two more tabs on RFC 0004's portal **Giving** page. **Give:** funds (split allowed), fee estimate and offer to cover, recurring (Monthly default; Weekly or Annually; chosen day) where supported, recurring notices with More Info and Cancel, Apple/Google Pay where the gateway allows, and Pay my pledge (D22). **Giving History:** by calendar year with totals, scoped by D3.
 4. Public anonymous give page (D4).
-5. The non-cash section of statements, portal statement downloads and online reports, on RFC 0004's statement service.
+5. Crypto on statements at its value when received, portal statement downloads and online reports, on RFC 0004's statement service.
 6. Fundraiser balances payable online.
 7. Deposits with gross, fees and net; review queue; refunds; disputes; webhook health.
-8. US-compliant receipts; crypto as non-cash property.
+8. US-compliant receipts; crypto receipted at its value when received, with what was sent.
 
 **Non-goals (v1):** a second ledger; multiple currencies; recurring on the public page; Omnipay (no subscriptions support); pledges themselves (RFC 0004); everything marked Defer or Reject in §9.
 
@@ -72,7 +72,7 @@
 | D6 | **The first recurring charge falls on the chosen day**, not today unless today is that day (Stripe "Last day" chosen on a 28th–30th starts on the next last day, F3). The UI reads "First gift on Oct 1, then monthly on the 1st". Days 1–28, plus "Last day". |
 | D7 | PayPal recurring uses **Subscriptions v1 REST**, the current replacement for PayPal's older NVP "Recurring Payment profiles". |
 | D8 | Give, public and return pages **stay overridable** by themes like any portal template. With hosted redirect the PCI SAQ-A script criterion does not apply (FAQ 1588 covers embedded iframes, not redirects). Remaining control: the server builds the redirect URL and accepts only the gateway's hosts. Stricter script controls come only with GIV-60 and cover only a small payment partial, not the layout. |
-| D9 | Deposits get **one new `dep_Type`, 'Online'**, no 'Crypto'. `dep_Gateway` separates BTCPay deposits. Crypto handling (non-cash, excluded from cash totals, no value on receipts) follows from `plg_method = 'CRYPTO'` and the row's `giving_noncash_gnc` record. |
+| D9 | Deposits get **one new `dep_Type`, 'Online'**, no 'Crypto'. `dep_Gateway` separates BTCPay deposits. **To the giver, crypto is money:** a gift counts at its value in the church's currency when the coin arrived (the invoice amount at the gateway's rate), with a note of what was sent ("0.00025 BTC"), on receipts, statements, the portal, pledge progress and giving reports. **For the books, each crypto gateway has a setting, `cryptoGifts` ("Crypto received")**, which core adds to every gateway whose capabilities say `nonCash`: **keep** (default) means the church holds the coin, so its rows are `plg_method = 'CRYPTO'`, stay out of bank deposit totals, the slip, payout totals and OFX, and show as a crypto holding; **convert** means a processor accepts the crypto and pays out local currency, so its rows are CREDITCARD in the payout deposit and reconcile with the payout like card gifts. Either way the charge keeps its `giving_noncash_gnc` record of what was sent; `gnc_Converted` says which applied. The setting is read when a charge settles, so changing it affects later gifts only. |
 | D10 | **Gateway SDKs live inside the plugin.** The loader optionally loads `src/plugins/<core\|community>/<id>/vendor/autoload.php`. Stripe's own `composer.json` holds `stripe/stripe-php`, which needs no other Composer package, so no version conflicts. The release build runs `composer install` in each plugin with a `composer.json`; Dependabot gets one entry per plugin. PayPal and BTCPay use core's Guzzle (`php-http/guzzle7-adapter` in `src/composer.json`). Why not `stripe/stripe-php` in `src/composer.json`: every install would ship and update a payment SDK even if it never takes online gifts, and a community gateway plugin could not bring its own SDK the same way. Cost: a loader change, a per-plugin install step in the release build, a CI duplicate-package check and one Dependabot entry per plugin (GIV-09). If this is refused, the fallback is `stripe/stripe-php` in `src/composer.json` (question 3). |
 | D11 | Moved to RFC 0004 (adult child who starts a family). This RFC adds: new and recurring gifts go to the new family from the next charge, because the family is looked up at charge time. |
 | D12 | This design is posted for feedback only, with one proposal issue. No epic or child issues are filed until the maintainer accepts the direction. |
@@ -113,7 +113,7 @@
 | A29 | Stable `sGivingInstallId` UUID in metadata; a cloned DB forces test mode. | A URL hash would orphan subscriptions after a domain change. |
 | A30 | Public page `/portal/give` with anonymous-safe Twig and a signed return token. | Themes reused; no session needed after checkout. |
 | A31 | Moved to RFC 0004 (attribution changes only through the audited service). This RFC adds: recurring charges use the owner's family at charge time (D11). | History never shifts silently. |
-| A32 | Moved to RFC 0004 (one `GivingStatementService`). This RFC reuses it for portal downloads (GIV-30) and adds the non-cash section (GIV-24). | |
+| A32 | Moved to RFC 0004 (one `GivingStatementService`). This RFC reuses it for portal downloads (GIV-30) and adds crypto lines at their value with what was sent (GIV-24). | |
 | A40 | `plg_PledgeID` (NULL) on `Payment` rows links a payment to an RFC 0004 pledge row of the same fund. `gint_plg_ID` and `grec_plg_ID` carry the link from Pay my pledge to F0, which writes it while the pledge is not ended and is in the charge's fiscal year, else NULL. A linked payment counts toward that pledge only, overriding RFC 0004's matching rule (D21). A pledge with linked payments can be ended, not deleted: the portal Delete and an office edit that drops that fund answer 409. | Pay my pledge fulfils the pledge the member chose, even where the matching rule would pick another. RFC 0004 keeps pledge row ids stable (A34). |
 
 ---
@@ -197,7 +197,7 @@ interface PaymentGatewayInterface
 | `methods` | card, ach, apple_pay, google_pay, paypal, btc_onchain, btc_lightning |
 | `applePay`, `googlePay`, `walletRecurring` | bool |
 | `refunds`, `partialRefunds` | Api, ClaimLink, None; bool |
-| `asyncSettlement`, `nonCash` | bool |
+| `asyncSettlement`, `nonCash` | bool; a `nonCash` gateway gets core's `cryptoGifts` setting (D9) |
 | `checkoutModes` | Redirect, Embedded, Modal |
 | `customerPortal` | bool |
 | `payout` | Itemized, Batch |
@@ -301,6 +301,7 @@ src/plugins/core/stripe/
   routes/webhook.php public POST only
 ```
 - PayPal: `mode`, `clientId`, `clientSecret` (secret), `webhookId`, fees. BTCPay: `serverUrl`, `storeId`, `apiKey` (secret, least privilege), `webhookSecret` (secret), `speedPolicy`, `enableLightning`. Neither has a `composer.json`.
+- `cryptoGifts` (keep | convert, D9) is not in any manifest: `PluginManager` adds it to every registered gateway whose capabilities say `nonCash` (BTCPay here), stored as `plugin.{id}.cryptoGifts`.
 - Caches: `plugin.stripe.productId_{mode}`, `plugin.paypal.plan.{mode}.{freq}.{ccy}`.
 - Stored keys are `plugin.{id}.{key}` (`PluginManager::getPluginConfigKeyMap()`, `updatePluginSetting()`) in `config_cfg.cfg_name varchar(50)`: the whole string must be ≤ 50 characters (`plugin.paypal.plan.live.annually.USD` is 36).
 - **Plugin-local vendor (GIV-09):** `PluginManager::loadPlugin()` requires `{plugin}/vendor/autoload.php` if present, before the PSR-4 autoloader (`registerPluginAutoloader()`). The `composer:install` script in `package.json` also installs each `src/plugins/core/*/composer.json` (`--no-dev`), and `build:signatures` moves after it (`build` runs PHP and frontend in parallel today) so `signatures.json` covers plugin vendor. CI fails if a plugin lock duplicates a core or other-plugin package. One Dependabot `composer` entry per plugin. New `src/plugins/core/.htaccess` mirrors `community/.htaccess` (deny direct PHP); Caddy already blocks both (the `@pluginPhp` matcher in `docker/examples/frankenphp/Caddyfile`).
@@ -326,7 +327,7 @@ src/plugins/core/stripe/
 
 **Propel.** RFC 0004 (GIV-05) names the two FKs from `pledge_plg` to `person_per`. `plg_PledgeID` is a self-reference; GIV-14 names it `phpName="FulfilledPledge"`, `refPhpName="FulfillingPayment"`.
 
-**Mapping:** card, Apple Pay, Google Pay, PayPal → CREDITCARD; ACH → BANKDRAFT; bitcoin → CRYPTO + `gnc`. All → `dep_Type` 'Online' with `dep_Gateway`. The label ("Visa •••• 4242") lives on `gtxn`.
+**Mapping:** card, Apple Pay, Google Pay, PayPal → CREDITCARD; ACH → BANKDRAFT; bitcoin kept → CRYPTO + `gnc`; bitcoin converted by the gateway → CREDITCARD + `gnc` (D9). All → `dep_Type` 'Online' with `dep_Gateway`. The label ("Visa •••• 4242") lives on `gtxn`.
 
 ### 3.2 New tables
 utf8mb4 InnoDB, `int(11)` ids, real FKs between new tables; `person_per`/`family_fam` references are `mediumint(9) unsigned NULL` with no DB FK: person delete clears them in code (§6), family delete keeps them (§5.4); money never cascades.
@@ -383,7 +384,7 @@ utf8mb4 InnoDB, `int(11)` ids, real FKs between new tables; `person_per`/`family
 - `giving_customer_gcus`: gateway, mode, customer ref, `gcus_per_ID` (NULL once the person is deleted); UQ(gateway, mode, ref) and UQ(gateway, mode, per_ID).
 - `giving_webhook_event_gwhe`: `gwhe_ID bigint`, gateway, mode, `gwhe_EventRef` (UQ with gateway), `gwhe_Source` (webhook, reconcile, return), type, object ref, `gwhe_Status` (received, held, processed, ignored, failed, review), attempts, sanitised last error, payload hash, `gwhe_Payload` (encrypted, 90 days), timestamps.
 - `giving_notification_gntf` (outbox): `gntf_Type` (receipt, refund, recurring_created/cancelled/failed, fundraiser_receipt, admin_alert), `gntf_DedupeKey varchar(190) UQ` (`receipt:{gtxn}`), to-email, per/fam/gtxn/grec ids, scheduled-for, `gntf_Status` (pending, sent, failed, skipped), attempts, last error, sent-at. Standalone (Volunteer v2's `volunteer_notification_vntf` is similar).
-- `giving_noncash_gnc` (1:1 with a crypto charge `gtxn`, shared by all its rows): `gnc_gtxn_ID` PK/FK, `gnc_Asset`, `gnc_Quantity decimal(24,12)`, `gnc_Network enum('onchain','lightning')`, `gnc_Rate decimal(20,8)`, `gnc_RateSource`, `gnc_TxIds`, `gnc_AppraisalFlag` (> $5,000, Form 8283 Section B), `gnc_DisposedDate`, `gnc_DisposalProceeds`, `gnc_Form8282FiledDate`.
+- `giving_noncash_gnc` (1:1 with a crypto charge `gtxn`, kept or converted, shared by all its rows): `gnc_gtxn_ID` PK/FK, `gnc_Asset`, `gnc_Quantity decimal(24,12)`, `gnc_Network enum('onchain','lightning')`, `gnc_Rate decimal(20,8)`, `gnc_RateSource`, `gnc_TxIds`, `gnc_AppraisalFlag` (> $5,000, Form 8283 Section B), `gnc_Converted tinyint(1)` (1 when the gateway converted it, D9), `gnc_DisposedDate`, `gnc_DisposalProceeds`, `gnc_Form8282FiledDate` (disposal fields apply to kept crypto).
 - `finance_audit_faud`: moved to RFC 0004 (GIV-03). GIV-13 adds `faud_IpHash` (HMAC, keyed outside the DB, §3.4).
 - `system_ratelimit_srl`: `srl_Key varchar(191) PK` (hashed bucket), window start, count; one atomic UPDATE per hit.
 
@@ -397,7 +398,7 @@ utf8mb4 InnoDB, `int(11)` ids, real FKs between new tables; `person_per`/`family
 - **I7** A payout deposit is `balanced` when Σ rows − `dep_FeeAmount` = `dep_NetAmount`, with `dep_FeeAmount` = every fee balance transaction in the payout, including Stripe's separate `stripe_fee` (Billing) lines.
 - **I8** Recurring gifts are cancelled locally only after the gateway confirms, or says already cancelled or not found.
 - **I9** No test-mode rows in live books after go-live.
-- **I10** Every CRYPTO row's `plg_gtxn_ID` (for a refund, its `gtxn_Parent_ID`) has a `gnc` row; cash totals exclude CRYPTO.
+- **I10** Every CRYPTO row's `plg_gtxn_ID` (for a refund, its `gtxn_Parent_ID`) has a `gnc` row with `gnc_Converted = 0`. Bank and deposit totals (deposit, slip, payout, OFX) exclude CRYPTO; giving totals (statements, receipts, pledge progress, giving reports) include it at its value.
 - **I11** Report totals = ledger totals, refunds included.
 - **I14** A `plg_PledgeID` names a `Pledge` row of the same fund, and only `Payment` rows carry one.
 
@@ -521,11 +522,11 @@ The HMAC key for IP hashes and return tokens is not a setting. It is derived fro
 | Event / state | Result |
 |---|---|
 | `InvoiceProcessing` | `gint` processing; History "Confirming" |
-| `InvoiceSettled` | F0: CRYPTO row in the BTCPay Online deposit, `plg_amount` = invoice fiat (bookkeeping); `gnc` quantity, rate, source, txids; flag > $5,000 |
+| `InvoiceSettled` | F0: `plg_amount` = the invoice amount at the invoice rate, the gift's value; `gnc` quantity, rate, source, txids; flag > $5,000. Kept: CRYPTO row in the BTCPay Online deposit. Converted: CREDITCARD row, filed with its payout (D9) |
 | PaidOver, PaidLate, Marked, Expired + partial | review, no rows yet: **Accept as received** (GIV-40) or **Refund via claim link** (GIV-41) |
 | `InvoiceExpired` unpaid / `InvoiceInvalid` | `gint` expired / failed |
 
-Receipts and statements show asset, quantity, date and invoice/tx id, **no value**; excluded from cash totals (I10).
+Receipts and statements show the gift **at its value when received**, with the asset and quantity sent ("0.00025 BTC"), date and invoice/tx id; a gift's rows for one fund and their refunds make one line with the net value and net quantity. A late payment accepted as received keeps the invoice rate. Kept crypto stays out of bank and deposit totals (I10).
 
 **F12. Fundraisers**
 - **Balance:** `FundraiserBalanceService::forPaddle(pnId)` = Σ `di_sellprice` won + Σ `mb_count × di_sellprice` − Σ (`plg_amount` − `plg_FeeCovered`) with `plg_pn_ID` = that paddle; FMV = matching Σ `di_estprice`. Household view sums the family's paddles. Keying on the paddle, not on `plg_PerID`, means a payment entered as family-level (the only mode when `bFinanceShowGivenBy` = 0) or paid by the HoH still lowers the right balance.
@@ -539,7 +540,7 @@ Receipts and statements show asset, quantity, date and invoice/tx id, **no value
 - **Payout (Stripe, GIV-42):** rows wait with `plg_depID` NULL; `payout.reconciliation_completed` → `listPayoutLines()` → deposit on UQ(gateway, payout ref), date = arrival; attach only NULL-deposit rows (else discrepancy); set fee, net, recon status (I7).
 - Closing fires `DEPOSIT_CLOSED`. `Deposit::preDelete()` (which deletes every row on the deposit today) refuses closed deposits (GIV-01) and gateway or gateway-row deposits (GIV-16). Gateway deposit type is fixed; reopening is audited; staff cannot create 'Online' deposits (the `depositType` enum on `POST /api/deposits`).
 - **Test purge (Go live, GIV-15):** `GivingTestPurgeService` runs in one transaction, audited. It deletes only `gtxn` with `gtxn_Mode = 'test'`, their pledge rows, `gint`, `grec`, `gnc` and `gntf` rows, and deposits that hold only test-mode rows (the "[TEST] …" deposits), closed or not. It bypasses the delete guards above and `Pledge::preDelete()` on purpose; no other path does.
-- The slip shows CRYPTO under "Non-cash property" at bookkeeping value, outside the cash total (D9).
+- The slip leaves kept crypto out of its total and fund totals and lists it as "Crypto kept separately, not in the total" (D9). Converted crypto is in the payout deposit with card gifts.
 
 **F14. Reconcile.** `GivingReconcileService` is a `SystemService::runTimerJobs()` step, a **Sync now** action, and a 2-call step after each webhook. Per run, ≤ 20 API calls:
 1. Intents: `created` > 24 h → expired. `redirected` > 2 h with no processing event → `completeReturn()` → completed, processing or abandoned. `processing` intents wait for the gateway (never abandoned, not counted by the circuit breaker, not purged). When a recurring `gint` becomes abandoned or expired, its `pending` `grec` → expired (F3.6).
@@ -563,7 +564,7 @@ Cron is the supported scheduler (`src/cli/timerjobs.php`). Admin page loads are 
 - **Templates:** `giving/{give,history,return,public,public-return}.html.twig`; partials `tabs, recurring-notice, more-info-dialog, receipt, fund-lines`; all overridable (D8), documented with the portal template contract (`member-portal-design.md`). A `money` filter in `PortalExtension::getFilters()` over `CurrencyFormatter`. Dates preformatted in PHP.
 - **API** `src/api/routes/portal/portal-giving.php` (created by RFC 0004): `quote, intents, intents/{uuid}, recurring/{uuid}, …/cancel, …/manage` behind `CSRFMiddleware` + `PortalApiMiddleware`; no person or family ids (the `portal-me.php` invariant). During Login as User (member sign-in §6.5), writes use a giving no-masquerade middleware: 409 "Giving is not available while viewing as another person", even when the church allows changes during Login as User. Bundle `portal-giving` with `portal-forms.ts`, `portal-toast.ts`, native `<dialog>`.
 - **Give tab order:** recurring notices; fundraiser balance card; presets and fund lines (+ Add another fund, ≤ 5; `fun_Description` help); Give as (HoH); gateway/method (hidden if one); recurring panel with live sentence; fee cover with `aria-live` estimate; button "Give $103.30" (one-time) or "Give $104.05 monthly" (recurring, F9); non-HoH note "Gifts you make are also visible to your head of household"; privacy and refund links; TEST banner.
-- **Giving History (D3):** RFC 0004's `GivingScope::forPortalActor()` (GIV-07): HoH (actor in `Family::getHeadPeople()`, which reads the `sDirRoleHead` list) → `plg_FamID = fam OR plg_PerID = actor`; others → `plg_PerID = actor`. Payments, online or office. Heading "Giving for the Smith household" or "Gifts credited to you — household gifts appear in the head of household's history". Calendar-year sections, newest first: total and per-fund subtotals; Date | Given by (HoH) | For | Method ("Online" badge) | Amount | Status; pending marked and excluded from totals; refunds negative; "Non-cash gifts" block without value or total.
+- **Giving History (D3):** RFC 0004's `GivingScope::forPortalActor()` (GIV-07): HoH (actor in `Family::getHeadPeople()`, which reads the `sDirRoleHead` list) → `plg_FamID = fam OR plg_PerID = actor`; others → `plg_PerID = actor`. Payments, online or office. Heading "Giving for the Smith household" or "Gifts credited to you — household gifts appear in the head of household's history". Calendar-year sections, newest first: total and per-fund subtotals; Date | Given by (HoH) | For | Method ("Online" badge) | Amount | Status; pending marked and excluded from totals; refunds negative; crypto in the same table at its value, with what was sent under the amount, and in the totals.
 - **Download:** "{year} statement" (PDF/CSV) is what `GivingStatementService` would mail that person under `sGivingStatementMode`; if the mode gives them none (non-HoH in Household) it is a "Giving summary (not a tax statement)". Current year is year-to-date.
 - **Login as User** (member sign-in §6.5): reads only if the administrator `User::isFinanceEnabled()`; writes 409; audited with the administrator in `faud_ImpersonatorPerId`.
 
@@ -585,13 +586,13 @@ See F2. Framing stays forbidden (`X-Frame-Options: SAMEORIGIN`; cross-site ifram
   - **Households:** families with gifts but no living, active head.
 - Finance dashboard card; family view Source column (the pledges and payments DataTable in `FamilyView.js`; the "Given by" column, the person Giving card and the fund toggle are RFC 0004's GIV-06 and GIV-80); `DepositSlipEditor.php` gross/fees/net; `PledgeDetails.php` "Online transaction" panel; paddle list Send payment link, Paid, Balance.
 
-**Statements.** Moved to RFC 0004 §5 (`GivingStatementService`, the Household, Individual and Both modes, the tax-statements route and view, and the head-list fixes). This RFC adds: crypto in a non-cash section without value (GIV-24); covered fees included; refunds netted; the same service behind the portal downloads (GIV-30).
+**Statements.** Moved to RFC 0004 §5 (`GivingStatementService`, the Household, Individual and Both modes, the tax-statements route and view, and the head-list fixes). This RFC adds: crypto lines at their value when received with what was sent, and a footnote that crypto is shown at its market value when received, plus a qualified-appraisal line (IRS Form 8283, above $5,000) on US statements (GIV-24); covered fees included; refunds netted; the same service behind the portal downloads (GIV-30).
 
 ### 5.4 Reports
 - Moved to RFC 0004 §5: the "Anonymous" label, the LEFT JOINs and refund netting in the pledge summaries (GIV-02), and the donor count (GIV-05). They are what make this RFC's negative rows net.
-- Deposit PDF totals CREDITCARD, BANKDRAFT and CRYPTO (non-cash) beside the CHECK and CASH totals (`Deposit::getTotalChecks()`, `getTotalCash()` and the counts), plus an Online gross/fees/net summary. CSV adds person, source, gateway, external ref, fee. OFX uses `sGivingCurrency`.
-- Advanced Deposit: CRYPTO label in the method blocks of all three sort layouts (deposit, fund, family) of `AdvancedDepositService` (`METHOD_LABELS`); Given by, Source, Gateway filters.
-- **New (GIV-44):** online by gateway (gross, covered, fees, net); recurring forecast; past-due; disputes; non-cash register (8283/8282). #9313's per-person reports are RFC 0004's GIV-43.
+- Deposit PDF totals CREDITCARD and BANKDRAFT beside the CHECK and CASH totals (`Deposit::getTotalChecks()`, `getTotalCash()` and the counts), lists kept CRYPTO apart, outside the totals, and adds an Online gross/fees/net summary. CSV adds person, source, gateway, external ref, fee. OFX uses `sGivingCurrency`.
+- Advanced Deposit: a "Crypto kept" label in the method blocks of all three sort layouts (deposit, fund, family) of `AdvancedDepositService` (`METHOD_LABELS`), with what was sent in the memo and kept crypto outside the totals; Given by, Source, Gateway filters.
+- **New (GIV-44):** online by gateway (gross, covered, fees, net); recurring forecast; past-due; disputes; crypto register, kept and converted (8283/8282). #9313's per-person reports are RFC 0004's GIV-43.
 - **Families:** RFC 0004 §5 covers family delete and the family donation move. This RFC adds: the move is refused while the family owns a pending, active, past_due or review recurring gift.
 
 ---
@@ -632,7 +633,7 @@ See F2. Framing stays forbidden (`X-Frame-Options: SAMEORIGIN`; cross-site ifram
 - **Person delete:** RFC 0004 (GIV-05) clears `plg_PerID` and refuses while a payment of theirs has `plg_FamID` NULL. This RFC also clears `gtxn_per_ID`, `gint_per_ID`, `grec_per_ID` and `gcus_per_ID` (audited), and refuses while the person owns a pending, active, past_due or review recurring gift. Family delete: §5.4.
 - **Retention:** pledge rows, `gtxn`, `gnc`, `faud` permanent · `gwhe_Payload` 90 days · IP hashes 30 days · abandoned `gint` 180 days · sent `gntf` 1 year.
 
-**Receipts (US).** Organisation, amount, date, number, goods-and-services wording. Each receipt is the contemporaneous acknowledgment for a single gift of $250+ (gifts are not aggregated). Over $75 with goods: deductible limited to the excess over the good-faith FMV (`di_estprice`). Crypto is property: asset and quantity, no value; > $5,000 flagged for Form 8283 Section B (qualified appraisal, church signs the donee part); disposal within 3 years tracked for Form 8282.
+**Receipts (US).** Organisation, amount, date, number, goods-and-services wording. Each receipt is the contemporaneous acknowledgment for a single gift of $250+ (gifts are not aggregated). Over $75 with goods: deductible limited to the excess over the good-faith FMV (`di_estprice`). Crypto shows at its value when received, with the asset and quantity sent; > $5,000 flagged for Form 8283 Section B (the donor's qualified appraisal, church signs the donee part); disposal of kept crypto within 3 years tracked for Form 8282. A Canadian official receipt lists crypto as a gift in kind at its fair market value when received, from the processor's exchange rate, not appraised.
 
 **Sources (checked 2026-09-24):** https://raw.githubusercontent.com/php/frankenphp/main/frankenphp.stub.php · https://www.php.net/manual/en/ref.fpm.php · https://github.com/paypal/PayPal-PHP-Server-SDK · https://docs.stripe.com/apple-pay?platform=web · https://docs.stripe.com/payments/payment-methods/pmd-registration · https://docs.stripe.com/reports/balance-transaction-types · https://docs.stripe.com/standalone-fees · https://docs.stripe.com/payments/checkout/billing-cycle?payment-ui=stripe-hosted · https://developer.paypal.com/api/rest/webhooks/event-names/ · https://developer.paypal.com/api/subscriptions/v1/subscriptions-transactions · https://docs.btcpayserver.org/Subscriptions/ · https://raw.githubusercontent.com/stripe/stripe-php/master/composer.json · https://blog.pcisecuritystandards.org/faq-clarifies-new-saq-a-eligibility-criteria-for-e-commerce-merchants · https://mailchimp.com/developer/marketing/api/list-members/add-or-update-list-member/ · https://www.irs.gov/pub/irs-pdf/p1771.pdf · https://www.irs.gov/instructions/i8283
 
@@ -791,7 +792,7 @@ Each requirement and each proposed product choice (D1–D12, D22), with the sect
 | R36 | Refresh clears the notice | F5.5 | |
 | R37 | History lists gifts | §5.1 | Online and office |
 | R38 | By calendar year | §5.1 | |
-| R39 | Totals by year | §5.1, I10 | Pending and crypto excluded |
+| R39 | Totals by year | §5.1, I10 | Pending excluded; settled crypto at its value |
 | R40 | Non-HoH sees own gifts only | D3, A10 (RFC 0004), §5.1 | Spouse included |
 | R41 | HoH sees whole family | D3, A10, D11 (RFC 0004), §5.1 | Incl. family-level |
 | R42 | Admin reports updated similarly | Moved to RFC 0004; online reports §5.4, GIV-44 | |
