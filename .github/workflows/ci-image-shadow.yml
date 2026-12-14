@@ -8,9 +8,7 @@ name: "CI: prebuilt image shadow test"
 # new-system Cypress suite against it.
 #
 # Matrix: PHP 8.4 and 8.5 (the two published images) x MySQL 8.4 and
-# MariaDB 10.11 (the compose DB override the upgrade jobs use). The database
-# is a compose service, not part of the test image, so two images cover all
-# four combinations.
+# the MariaDB floor from Compose. Two webserver images cover all four combinations.
 #
 # A publish-triggered run checks out the commit that publish built, so the app,
 # the image hash, and the pushed tag agree even after master moves. Scheduled
@@ -54,12 +52,9 @@ jobs:
         php: ["8.4", "8.5"]
         db:
           - name: MySQL
-            image: "mysql:8.4"
-            compose: "-f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml"
+            mysql-image: "mysql:8.4"
             files: "docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml"
           - name: MariaDB
-            image: "mariadb:10.11"
-            compose: "-f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml"
             files: "docker/docker-compose.yaml,docker/docker-compose.parallel.yaml"
     steps:
     - name: Checkout
@@ -96,8 +91,10 @@ jobs:
 
     - name: Start Docker (new system, ${{ matrix.db.name }})
       env:
-        MYSQL_IMAGE: ${{ matrix.db.image }}
-      run: docker compose ${{ matrix.db.compose }} --profile ci-new-system up -d
+        MYSQL_IMAGE: ${{ matrix.db.mysql-image }}
+        COMPOSE_FILE: ${{ matrix.db.files }}
+        COMPOSE_PATH_SEPARATOR: ","
+      run: node scripts/ci/start-test-compose.js --profile ci-new-system
 
     - name: Wait for server (new system)
       uses: ./.github/actions/wait-for-server

@@ -116,6 +116,7 @@ class DemoDataService
         ],
         'warnings' => [],
         'errors' => [],
+        'givingFailed' => false,
         'startTime' => null,
         'endTime' => null
     ];
@@ -163,6 +164,7 @@ class DemoDataService
             $this->importVolunteers($emailMap);
             $this->importFinancial();
             $this->spreadDashboardActivity();
+            $this->shortenDashboardTables();
             DemoMemberSignIn::seed($isFreshInstall ? $this->personMap : []);
 
             $this->importResult['success'] = true;
@@ -762,6 +764,17 @@ class DemoDataService
             if (isset($notes[$i])) {
                 NoteQuery::create()->filterById($notes[$i])->update(['DateEntered' => $stamp($day(-$ago))]);
             }
+        }
+    }
+
+    /**
+     * Short dashboard cards for whoever loads the demo. A rows-per-page choice they made stays.
+     */
+    private function shortenDashboardTables(): void
+    {
+        $user = AuthenticationManager::getCurrentUser();
+        if ($user->getSettingValue('ui.table.size') === '') {
+            $user->setSetting('ui.table.size', '5');
         }
     }
 
@@ -1732,6 +1745,7 @@ class DemoDataService
 
     private function importFinancial(): void
     {
+        $this->importResult['givingFailed'] = true;
         $data = $this->loadJsonFile('finance.json');
         if (!$data) {
             $this->addWarning('Financial data import skipped: finance.json missing or invalid');
@@ -1760,6 +1774,7 @@ class DemoDataService
             $this->addWarning("Demo finance import rolled back: {$e->getMessage()}");
             return;
         }
+        $this->importResult['givingFailed'] = false;
         $this->importResult['imported'] = array_replace($this->importResult['imported'], $counts);
 
         $year = (int) $today->format('Y');

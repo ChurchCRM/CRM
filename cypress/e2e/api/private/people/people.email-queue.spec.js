@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
 import { absoluteUrl } from "../../../../support/urls";
 
 /**
@@ -245,5 +246,115 @@ describe("Batch access", () => {
         cy.makePrivateAdminAPICall("POST", `${batchUrl(unknown)}/send`, null, 404);
         cy.makePrivateFinanceOnlyAPICall("GET", batchUrl(unknown), null, 403);
         cy.request({ url: batchUrl(unknown), failOnStatusCode: false }).its("status").should("eq", 401);
+    });
+});
+
+describe("A queued message is checked again when it is sent (#12774)", () => {
+    const tag = `crm-12774-${Date.now()}`;
+    const people = [];
+    const families = [];
+    let savedSelfReg;
+
+    /** A person of our own with an address, so a change to them touches no other spec. */
+    const person = (name) =>
+        createPersonInEditor({ FirstName: name, LastName: tag, Gender: 1, Classification: 1, Email: `${name.toLowerCase()}.${tag}@example.org` }).then(
+            (id) => {
+                people.push(id);
+                return id;
+            },
+        );
+
+    /** Queues a message to a new person, makes `change` to them, then sends the batch. */
+    const queueChangeSend = (name, change) => {
+        const subject = `${tag}-${name}`;
+        return person(name)
+            .then((id) =>
+                queue([id], subject).then((sent) => {
+                    change(id);
+                    return cy.makePrivateAdminAPICall("POST", `${batchUrl(sent.batch)}/send`);
+                }),
+            )
+            .then((resp) => ({ subject, progress: resp.body }));
+    };
+
+    const expectSkipped = (name, change, reason) =>
+        queueChangeSend(name, change).then(({ subject, progress }) => {
+            expect(progress).to.include({ total: 1, skipped: 1, sent: 0, queued: 0, done: true });
+            historyRows(subject).then((rows) => {
+                expect(rows.map((r) => [r.status, r.error])).to.deep.equal([["skipped", reason]]);
+            });
+            mailpitMessages(subject).should("have.length", 0);
+        });
+
+    after(() => {
+        cy.cleanupPeople(people);
+        cy.cleanupFamilies(families);
+        cy.restoreSystemConfig("bEnableSelfRegistration", savedSelfReg);
+    });
+
+    it("skips a person marked Do Not Email after the message was queued", () => {
+        cy.getSystemConfig("iDoNotEmailPropertyId").then((propertyId) => {
+            expectSkipped("Dne", (id) => cy.makePrivateAdminAPICall("POST", `/api/people/properties/person/${id}/${propertyId}`, {}), "do-not-email");
+        });
+    });
+
+    it("skips a person recorded deceased after the message was queued", () => {
+        expectSkipped("Gone", (id) => savePersonEditor(id, { IsDeceased: true }).its("status").should("eq", 302), "deceased");
+    });
+
+    it("skips a person deactivated after the message was queued", () => {
+        expectSkipped("Away", (id) => cy.makePrivateAdminAPICall("POST", `/api/person/${id}/activate/false`, null, 200), "inactive");
+    });
+
+    it("sends to the address the person has now, not the one it was queued with", () => {
+        const newAddress = `corrected.${tag}@example.org`;
+        queueChangeSend("Moved", (id) => savePersonEditor(id, { Email: newAddress }).its("status").should("eq", 302)).then(({ subject, progress }) => {
+            expect(progress).to.include({ total: 1, sent: 1, skipped: 0, done: true });
+            historyRows(subject).then((rows) => {
+                expect(rows.map((r) => [r.status, r.address])).to.deep.equal([["sent", newAddress]]);
+            });
+            mailpitMessages(subject).then((messages) => {
+                expect(messages.map((m) => m.To[0].Address)).to.deep.equal([newAddress]);
+            });
+        });
+    });
+
+    it("skips a family deactivated after the message was queued", () => {
+        const subject = `${tag}-Family`;
+        cy.getSystemConfig("bEnableSelfRegistration").then((value) => {
+            savedSelfReg = value;
+        });
+        cy.makePrivateAdminAPICall("POST", "admin/api/system/config/bEnableSelfRegistration", { value: "1" });
+        cy.request({
+            method: "POST",
+            url: "/api/public/register/family",
+            body: {
+                Name: `Queue${tag}`,
+                Address1: "1 Test St",
+                City: "Testville",
+                State: "TS",
+                Country: "US",
+                Zip: "00000",
+                people: [{ firstName: "Head", lastName: `Queue${tag}`, gender: 1, role: 1, email: `head.${tag}@example.org` }],
+            },
+        })
+            .its("body.Id")
+            .then((familyId) => {
+                families.push(familyId);
+                cy.readEnv("admin.api.key")
+                    .then((key) => cy.makePrivateAPICall(key, "POST", "/api/email/send", { familyIds: [familyId], subject, body: "Queued message" }))
+                    .then((resp) => {
+                        expect(resp.body.counts).to.include({ queued: 1 });
+                        cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
+                        return cy.makePrivateAdminAPICall("POST", `${batchUrl(resp.body.batch)}/send`);
+                    })
+                    .then((resp) => {
+                        expect(resp.body).to.include({ total: 1, skipped: 1, sent: 0, queued: 0, done: true });
+                    });
+            });
+        historyRows(subject).then((rows) => {
+            expect(rows.map((r) => [r.status, r.error])).to.deep.equal([["skipped", "inactive"]]);
+        });
+        mailpitMessages(subject).should("have.length", 0);
     });
 });

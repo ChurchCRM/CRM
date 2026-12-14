@@ -92,7 +92,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                     case 4:
                         $families = $service->families();
                         $details = $service->matchFamilies($draft['records'], $families);
-                        $draft['familyChoices'] = financeImportChoices($body, 'family');
+                        $familyChoices = financeImportChoices($body, 'family');
+                        // Refuse a malformed choice before it reaches the draft, which the page renders as text.
+                        foreach ($familyChoices as $number => $choice) {
+                            if (!is_string($choice) && !is_int($choice)) {
+                                throw new InvalidArgumentException(sprintf(gettext('Choose an existing family or skip CSV record %d.'), (int) $number));
+                            }
+                        }
+                        $draft['familyChoices'] = $familyChoices;
                         $previousDetails = $draft['matchDetails'] ?? [];
                         if ($details !== $previousDetails) {
                             foreach ($details as $number => $detail) {

@@ -16,7 +16,7 @@ describe("School grades", () => {
     };
     const setGrades = (levels) =>
         Object.entries(levels).forEach(([key, level]) => {
-            cy.visit(`/PersonEditor.php?PersonID=${people[key]}`);
+            cy.visit(`/people/person/${people[key]}/edit`);
             editGrade(level);
         });
 
@@ -28,7 +28,7 @@ describe("School grades", () => {
             ["second", "Sam", 7],
             ["seventh", "Sev", 12],
         ].forEach(([key, firstName, level]) => {
-            cy.visit("/PersonEditor.php");
+            cy.visit("/people/person/new");
             cy.get("#FirstName").type(firstName);
             cy.get("#LastName").type("Gradeling");
             editGrade(level);

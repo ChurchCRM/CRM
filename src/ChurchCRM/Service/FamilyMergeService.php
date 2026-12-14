@@ -64,8 +64,8 @@ final class FamilyMergeService
      *     blockers: list<string>,
      *     conflicts: list<array{key: string, label: string, winner: string, duplicate: string}>,
      *     fills: list<array{label: string, value: string}>,
-     *     members: list<array{id: int, name: string, role: string, url: string}>,
-     *     samePeople: list<array{winner: array{id: int, name: string}, duplicate: array{id: int, name: string}}>,
+     *     members: list<array{id: int, name: string, role: string, url: string, deceased: bool}>,
+     *     samePeople: list<array{winner: array{id: int, name: string, deceased: bool}, duplicate: array{id: int, name: string, deceased: bool}}>,
      *     moves: list<array{label: string, count: int}>,
      *     warnings: list<string>,
      *     planHash: string
@@ -133,6 +133,7 @@ final class FamilyMergeService
                 'name' => $member->getFullName(),
                 'role' => (string) $member->getFamilyRoleName(),
                 'url' => $member->getViewURI(),
+                'deceased' => $member->isDeceased(),
             ], $duplicateMembers),
             'samePeople' => $this->samePeople($winnerMembers, $duplicateMembers),
             'moves' => $this->moveCounts($winner, $duplicate, $duplicateMembers, $con),
@@ -409,7 +410,7 @@ final class FamilyMergeService
      * @param list<Person> $winnerMembers
      * @param list<Person> $duplicateMembers
      *
-     * @return list<array{winner: array{id: int, name: string}, duplicate: array{id: int, name: string}}>
+     * @return list<array{winner: array{id: int, name: string, deceased: bool}, duplicate: array{id: int, name: string, deceased: bool}}>
      */
     private function samePeople(array $winnerMembers, array $duplicateMembers): array
     {
@@ -430,8 +431,8 @@ final class FamilyMergeService
             foreach ($winnerMembers as $winnerMember) {
                 if ($key($winnerMember) === $key($duplicateMember) && $compatible($birthDate($winnerMember), $birthDate($duplicateMember))) {
                     $pairs[] = [
-                        'winner' => ['id' => (int) $winnerMember->getId(), 'name' => $winnerMember->getFullName()],
-                        'duplicate' => ['id' => (int) $duplicateMember->getId(), 'name' => $duplicateMember->getFullName()],
+                        'winner' => ['id' => (int) $winnerMember->getId(), 'name' => $winnerMember->getFullName(), 'deceased' => $winnerMember->isDeceased()],
+                        'duplicate' => ['id' => (int) $duplicateMember->getId(), 'name' => $duplicateMember->getFullName(), 'deceased' => $duplicateMember->isDeceased()],
                     ];
                     break;
                 }

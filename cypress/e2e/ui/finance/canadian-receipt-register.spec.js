@@ -154,6 +154,20 @@ describe("Canadian receipt register", () => {
             expect(body).to.include("already issued by this request");
             expect(issuedId(body)).to.eq(firstReceipt);
         });
+        // Finishing a receipt another request already issued reports it and changes nothing.
+        detail(firstReceipt).then(($before) => {
+            const sha = $before.find("#originalSha").text().trim();
+            registerPost(`/${firstReceipt}/finish`, {}).then(({ body }) => {
+                const $page = Cypress.$("<div>").html(body);
+                expect($page.find("#receiptFlash").text()).to.include("already issued by this request").and.not.include("cancelled");
+                expect($page.find("#receiptCancelled").length).to.eq(0);
+                expect($page.find("#originalSha").text().trim()).to.eq(sha);
+            });
+        });
+        // No serial was cancelled for this family by the repeated requests.
+        cy.request(`${register}?year=${year}&state=cancelled`).then(({ body }) => {
+            expect(String(body)).to.not.include(`${year}-${envelope}`);
+        });
         issue([familyId], ["Élodie Marie Tremblay"], newKey(), 400).then(({ body }) => {
             expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include(`receipt No. ${year}-${envelope}`);
         });

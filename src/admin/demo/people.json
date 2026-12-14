@@ -96,7 +96,14 @@
           "gender": "female",
           "email": "nancy.hernandez@demo.churchcrm.io",
           "phone": "(951) 875-1398",
-          "notes": [],
+          "notes": [
+            {
+              "type": "note",
+              "text": "First visit on Sunday. Asked about small groups; follow up this week.",
+              "date": "2024-02-01T08:00:00.000Z",
+              "private": false
+            }
+          ],
           "createdAt": "2024-01-03T08:00:00.000Z",
           "birthMonth": 3,
           "birthDay": 15,
@@ -284,6 +291,12 @@
           "text": "Volunteered for greeting team",
           "date": "2024-01-05T08:00:00.000Z",
           "private": false
+        },
+        {
+          "type": "note",
+          "text": "Dropped off a welcome basket. They would love an invitation to the next potluck.",
+          "date": "2024-02-01T08:00:00.000Z",
+          "private": false
         }
       ],
       "createdAt": "2024-01-03",
@@ -348,7 +361,14 @@
           "gender": "female",
           "email": "mary.williams@demo.churchcrm.io",
           "phone": null,
-          "notes": [],
+          "notes": [
+            {
+              "type": "note",
+              "text": "Recovering well after surgery. Meals arranged through Friday.",
+              "date": "2024-02-01T08:00:00.000Z",
+              "private": false
+            }
+          ],
           "createdAt": "2024-01-06T08:00:00.000Z",
           "birthMonth": 1,
           "birthDay": 13,
@@ -417,6 +437,12 @@
           "text": "Added to prayer list for job transition",
           "date": "2024-01-06T08:00:00.000Z",
           "private": false
+        },
+        {
+          "type": "note",
+          "text": "Family would like a visit after the holidays.",
+          "date": "2024-02-01T08:00:00.000Z",
+          "private": false
         }
       ],
       "createdAt": "2024-01-04",
@@ -460,6 +486,12 @@
               "type": "member",
               "text": "Became a church member",
               "date": "2024-01-07T08:00:00.000Z",
+              "private": false
+            },
+            {
+              "type": "note",
+              "text": "Interested in joining the choir. Passed their name to the music director.",
+              "date": "2024-02-01T08:00:00.000Z",
               "private": false
             }
           ],
@@ -613,6 +645,12 @@
               "text": "Became a church member",
               "date": "2024-01-08T08:00:00.000Z",
               "private": false
+            },
+            {
+              "type": "note",
+              "text": "Called to say thank you for the hospital visit.",
+              "date": "2024-02-01T08:00:00.000Z",
+              "private": false
             }
           ],
           "createdAt": "2024-01-07T08:00:00.000Z",
@@ -756,7 +794,14 @@
           "familyRole": 3
         }
       ],
-      "notes": [],
+      "notes": [
+        {
+          "type": "note",
+          "text": "Moved to a new home nearby and asked for a house blessing.",
+          "date": "2024-02-01T08:00:00.000Z",
+          "private": false
+        }
+      ],
       "createdAt": "2024-01-07",
       "weddingDate": "2016-07-15T00:00:00.000Z",
       "active": true,
@@ -832,6 +877,12 @@
               "type": "member",
               "text": "Became a church member",
               "date": "2024-01-11T08:00:00.000Z",
+              "private": false
+            },
+            {
+              "type": "note",
+              "text": "Offered to help with the food pantry on Saturday mornings.",
+              "date": "2024-02-01T08:00:00.000Z",
               "private": false
             }
           ],
@@ -958,6 +1009,12 @@
               "type": "member",
               "text": "Became a church member",
               "date": "2024-01-11T08:00:00.000Z",
+              "private": false
+            },
+            {
+              "type": "note",
+              "text": "Met for coffee. Asked us to pray for a job interview next week.",
+              "date": "2024-02-01T08:00:00.000Z",
               "private": false
             }
           ],
@@ -1204,6 +1261,12 @@
           "text": "Volunteered for greeting team",
           "date": "2024-01-12T08:00:00.000Z",
           "private": false
+        },
+        {
+          "type": "note",
+          "text": "New baby! Added to the meal train and sent a card.",
+          "date": "2024-02-01T08:00:00.000Z",
+          "private": false
         }
       ],
       "createdAt": "2024-01-10",
@@ -1335,6 +1398,12 @@
               "type": "member",
               "text": "Became a church member",
               "date": "2024-01-14T08:00:00.000Z",
+              "private": false
+            },
+            {
+              "type": "note",
+              "text": "Wants to learn about membership classes starting next month.",
+              "date": "2024-02-01T08:00:00.000Z",
               "private": false
             }
           ],
@@ -1572,6 +1641,12 @@
               "type": "member",
               "text": "Became a church member",
               "date": "2024-01-16T08:00:00.000Z",
+              "private": false
+            },
+            {
+              "type": "note",
+              "text": "Volunteered to drive neighbors to the Sunday service.",
+              "date": "2024-02-01T08:00:00.000Z",
               "private": false
             }
           ],

@@ -174,7 +174,7 @@ describe("Member records and follows a pledge in the Member Portal", () => {
 
         cy.reload();
         card().find('[data-pledge-action="gifts"]').click();
-        card().find(".portal-pledge-gifts").should("contain", "Check").and("not.contain", "CHECK");
+        card().find(".portal-pledge-gifts").should("contain", "Check Payment").and("not.contain", "CHECK");
 
         card().find('[data-pledge-action="edit"]').click();
         cy.get('#portal-pledge-lines select[name="fund"]').find("option:selected").should("have.text", fundA.name);
