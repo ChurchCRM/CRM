@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 19:46+0000\n"
+"POT-Creation-Date: 2026-12-14 21:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4072,6 +4072,9 @@ msgid "Church events of a type"
 msgstr ""
 
 msgid "Church events of a type are added on the church calendar. Check the schedule's event type, title and dates."
+msgstr ""
+
+msgid "Church fiscal year"
 msgstr ""
 
 msgid "Church information saved successfully"
@@ -18318,6 +18321,9 @@ msgid "Statement Wording"
 msgstr ""
 
 msgid "Statement Year"
+msgstr ""
+
+msgid "Statement year"
 msgstr ""
 
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
