@@ -1,0 +1,80 @@
+{
+  "A family needs at least one member.": [
+    "webpack/people/family-wizard.ts:235"
+  ],
+  "Add a household and its members step by step": [
+    "src/people/routes/family.php:202"
+  ],
+  "Add a second address": [
+    "src/people/views/family-wizard.php:114"
+  ],
+  "Add at least one family member": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:130",
+    "webpack/people/family-wizard.ts:278"
+  ],
+  "Add members to groups now, or skip this step.": [
+    "src/people/views/family-wizard.php:167"
+  ],
+  "Add the new members to the cart": [
+    "src/people/views/family-wizard.php:233"
+  ],
+  "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification.": [
+    "src/people/views/family-wizard.php:247"
+  ],
+  "Create Family": [
+    "src/people/views/family-wizard.php:260"
+  ],
+  "How did this family find us, or anything staff should know?": [
+    "src/people/views/family-wizard.php:219"
+  ],
+  "Invalid classification": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:246"
+  ],
+  "Invalid family role": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:243"
+  ],
+  "Invalid gender": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:240"
+  ],
+  "Invalid group role": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:281"
+  ],
+  "Members without a last name get this one.": [
+    "src/people/views/family-wizard.php:57"
+  ],
+  "Photos can be added from the family page after it is created.": [
+    "src/people/views/family-wizard.php:236"
+  ],
+  "Please correct the highlighted fields.": [
+    "src/api/routes/people/people-families.php:504"
+  ],
+  "Select Gender": [
+    "src/people/views/family-wizard.php:299"
+  ],
+  "Send mail to this address": [
+    "src/people/views/family-wizard.php:144"
+  ],
+  "The family could not be created.": [
+    "webpack/people/family-wizard.ts:542"
+  ],
+  "Use the full editor": [
+    "src/people/views/family-wizard.php:19"
+  ],
+  "User must have Add Records permission": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/AddRecordsRoleAuthMiddleware.php:14"
+  ],
+  "You do not have permission to add notes": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:137"
+  ],
+  "You do not have permission to assign properties": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:296"
+  ],
+  "You do not have permission to manage groups": [
+    "src/ChurchCRM/Service/FamilyCreateService.php:262"
+  ],
+  "Zip": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:307",
+    "src/ChurchCRM/Service/PersonMergeService.php:344",
+    "src/people/views/family-wizard.php:107"
+  ]
+}
