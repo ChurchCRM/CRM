@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "U hebt geen toestemming om notities toe te voegen",
   "You do not have permission to assign properties": "U hebt geen toestemming om eigenschappen toe te wijzen",
   "You do not have permission to manage groups": "U hebt geen toestemming om groepen te beheren",
-  "Zip": "Postcode"
+  "Zip": "Postcode",
+  "Deductible amount": "Aftrekbaar bedrag",
+  "French - Canada": "Frans - Canada",
+  "Good-faith estimate of value": "Schatting te goeder trouw van de waarde",
+  "Goods or services provided": "Geleverde goederen of diensten",
+  "Goods or services provided in exchange for gifts": "Goederen of diensten geleverd in ruil voor giften",
+  "Goods or services were provided in exchange for the gifts listed below.": "Er zijn goederen of diensten geleverd in ruil voor de hieronder vermelde giften.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Er zijn geen goederen of diensten geleverd in ruil voor uw andere bijdragen op dit overzicht, behalve immateriële religieuze voordelen.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Het bedrag van elk van deze giften dat aftrekbaar is voor de federale inkomstenbelasting is beperkt tot het bedrag waarmee de bijdrage de waarde van de geleverde goederen of diensten overstijgt.",
+  "The value shown is our good-faith estimate.": "De getoonde waarde is onze schatting te goeder trouw."
 }

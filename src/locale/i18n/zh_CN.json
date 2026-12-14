@@ -7801,5 +7801,14 @@
   "You do not have permission to add notes": "您没有添加注释的权限",
   "You do not have permission to assign properties": "您没有分配属性的权限",
   "You do not have permission to manage groups": "您没有管理组的权限",
-  "Zip": "邮政编码"
+  "Zip": "邮政编码",
+  "Deductible amount": "可抵扣金额",
+  "French - Canada": "法语 - 加拿大",
+  "Good-faith estimate of value": "价值的善意估计",
+  "Goods or services provided": "提供的商品或服务",
+  "Goods or services provided in exchange for gifts": "为换取赠礼而提供的商品或服务",
+  "Goods or services were provided in exchange for the gifts listed below.": "为换取下列赠礼，提供了商品或服务。",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "除无形宗教利益外，未为本报表中您的其他奉献提供任何商品或服务。",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "这些赠礼中每一笔出于联邦所得税目的可抵扣的金额，仅限于所捐金额超过所提供商品或服务价值的超额部分。",
+  "The value shown is our good-faith estimate.": "所示价值是我们善意的估计。"
 }

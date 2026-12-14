@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "குறிப்புகளைச் சேர்க்க உங்களுக்கு அனுமதி இல்லை",
   "You do not have permission to assign properties": "பண்புகளை ஒதுக்க உங்களுக்கு அனுமதி இல்லை",
   "You do not have permission to manage groups": "குழுக்களை நிர்வகிக்க உங்களுக்கு அனுமதி இல்லை",
-  "Zip": "ZIP குறியீடு"
+  "Zip": "ZIP குறியீடு",
+  "Deductible amount": "விலக்குத் தொகை",
+  "French - Canada": "பிரெஞ்சு - கனடா",
+  "Good-faith estimate of value": "மதிப்பின் நேர்மையான மதிப்பீடு",
+  "Goods or services provided": "வழங்கப்பட்ட பொருள்கள் அல்லது சேவைகள்",
+  "Goods or services provided in exchange for gifts": "நன்கொடைகளுக்குப் பதிலாக வழங்கப்பட்ட பொருள்கள் அல்லது சேவைகள்",
+  "Goods or services were provided in exchange for the gifts listed below.": "கீழே பட்டியலிடப்பட்டுள்ள நன்கொடைகளுக்குப் பதிலாக பொருள்கள் அல்லது சேவைகள் வழங்கப்பட்டன.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "அருவமான மத நன்மைகளைத் தவிர, இந்த அறிக்கையில் உள்ள உங்கள் மற்ற நன்கொடைகளுக்குப் பதிலாக பொருள்களோ சேவைகளோ வழங்கப்படவில்லை.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "கூட்டாட்சி வருமான வரி நோக்கங்களுக்காக விலக்குப் பெறக்கூடிய இந்த நன்கொடைகள் ஒவ்வொன்றின் தொகையும், வழங்கப்பட்ட பொருள்கள் அல்லது சேவைகளின் மதிப்பை விட பங்களிக்கப்பட்ட தொகையின் அதிகப்படியான அளவிற்கு மட்டுமே வரையறுக்கப்பட்டுள்ளது.",
+  "The value shown is our good-faith estimate.": "காட்டப்பட்டுள்ள மதிப்பு எங்கள் நேர்மையான மதிப்பீடு ஆகும்."
 }

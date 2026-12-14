@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "Nincs engedélye jegyzetek hozzáadásához",
   "You do not have permission to assign properties": "Nincs engedélye tulajdonságok hozzárendeléséhez",
   "You do not have permission to manage groups": "Nincs engedélye csoportok kezeléséhez",
-  "Zip": "Irányítószám"
+  "Zip": "Irányítószám",
+  "Deductible amount": "Levonható összeg",
+  "French - Canada": "Francia - Kanada",
+  "Good-faith estimate of value": "Jóhiszemű értékbecslés",
+  "Goods or services provided": "Nyújtott áruk vagy szolgáltatások",
+  "Goods or services provided in exchange for gifts": "Adományokért cserébe nyújtott áruk vagy szolgáltatások",
+  "Goods or services were provided in exchange for the gifts listed below.": "Az alább felsorolt adományokért cserébe árut vagy szolgáltatást nyújtottak.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "E kimutatáson szereplő egyéb adományaiért árut vagy szolgáltatást nem nyújtottak, csak nem anyagi jellegű vallási juttatást.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Ezen adományok mindegyikének a szövetségi jövedelemadó szempontjából levonható összege arra a többletre korlátozódik, amellyel az adomány meghaladja a nyújtott áruk vagy szolgáltatások értékét.",
+  "The value shown is our good-faith estimate.": "A feltüntetett érték a mi jóhiszemű becslésünk."
 }

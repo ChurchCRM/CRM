@@ -7801,5 +7801,14 @@
   "You do not have permission to add notes": "คุณไม่มีสิทธิ์เพิ่มบันทึก",
   "You do not have permission to assign properties": "คุณไม่มีสิทธิ์กำหนดคุณสมบัติ",
   "You do not have permission to manage groups": "คุณไม่มีสิทธิ์จัดการกลุ่ม",
-  "Zip": "รหัส ZIP"
+  "Zip": "รหัส ZIP",
+  "Deductible amount": "จำนวนที่หักลดหย่อนได้",
+  "French - Canada": "ฝรั่งเศส - แคนาดา",
+  "Good-faith estimate of value": "การประเมินมูลค่าโดยสุจริต",
+  "Goods or services provided": "สินค้าหรือบริการที่ให้",
+  "Goods or services provided in exchange for gifts": "สินค้าหรือบริการที่ให้แลกกับของถวาย",
+  "Goods or services were provided in exchange for the gifts listed below.": "มีการให้สินค้าหรือบริการแลกกับของถวายที่ระบุไว้ด้านล่าง",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "ไม่มีสินค้าหรือบริการที่ให้แลกกับการถวายอื่น ๆ ของคุณในใบแจ้งยอดนี้ นอกจากประโยชน์ทางศาสนาที่จับต้องไม่ได้",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "จำนวนของถวายแต่ละรายการที่หักลดหย่อนภาษีเงินได้ของรัฐบาลกลางได้ จะจำกัดอยู่เพียงส่วนที่เกินจากมูลค่าของสินค้าหรือบริการที่ให้ จากจำนวนที่ถวาย",
+  "The value shown is our good-faith estimate.": "มูลค่าที่แสดงเป็นการประเมินโดยสุจริตของเรา"
 }

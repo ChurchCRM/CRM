@@ -7881,5 +7881,14 @@
   "You do not have permission to add notes": "Nemáte oprávnění přidávat poznámky",
   "You do not have permission to assign properties": "Nemáte oprávnění přiřazovat vlastnosti",
   "You do not have permission to manage groups": "Nemáte oprávnění spravovat skupiny",
-  "Zip": "PSČ"
+  "Zip": "PSČ",
+  "Deductible amount": "Odečitatelná částka",
+  "French - Canada": "Francouzština - Kanada",
+  "Good-faith estimate of value": "Odhad hodnoty v dobré víře",
+  "Goods or services provided": "Poskytnuté zboží nebo služby",
+  "Goods or services provided in exchange for gifts": "Zboží nebo služby poskytnuté výměnou za dary",
+  "Goods or services were provided in exchange for the gifts listed below.": "Za dary uvedené níže bylo poskytnuto zboží nebo služby.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Za vaše ostatní příspěvky na tomto výpisu nebylo poskytnuto žádné zboží ani služby, kromě nehmotných náboženských výhod.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Částka každého z těchto darů, kterou lze odečíst pro účely federální daně z příjmu, je omezena na částku, o kterou příspěvek převyšuje hodnotu poskytnutého zboží nebo služeb.",
+  "The value shown is our good-faith estimate.": "Uvedená hodnota je naším odhadem v dobré víře."
 }

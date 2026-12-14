@@ -8001,5 +8001,14 @@
   "You do not have permission to add notes": "ليس لديك إذن بإضافة ملاحظات",
   "You do not have permission to assign properties": "ليس لديك إذن بتعيين الخصائص",
   "You do not have permission to manage groups": "ليس لديك إذن بإدارة المجموعات",
-  "Zip": "الرمز البريدي"
+  "Zip": "الرمز البريدي",
+  "Deductible amount": "المبلغ القابل للخصم",
+  "French - Canada": "الفرنسية - كندا",
+  "Good-faith estimate of value": "تقدير حسن النية للقيمة",
+  "Goods or services provided": "السلع أو الخدمات المقدمة",
+  "Goods or services provided in exchange for gifts": "السلع أو الخدمات المقدمة مقابل العطايا",
+  "Goods or services were provided in exchange for the gifts listed below.": "تم تقديم سلع أو خدمات مقابل العطايا المذكورة أدناه.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "لم يتم تقديم أي سلع أو خدمات مقابل مساهماتك الأخرى في هذا الكشف، بخلاف الفوائد الدينية غير الملموسة.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "يقتصر المبلغ القابل للخصم من كل من هذه العطايا لأغراض ضريبة الدخل الفيدرالية على الزيادة في المبلغ المساهم به عن قيمة السلع أو الخدمات المقدمة.",
+  "The value shown is our good-faith estimate.": "القيمة الموضحة هي تقديرنا بحسن نية."
 }

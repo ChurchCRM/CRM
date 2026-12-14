@@ -7801,5 +7801,14 @@
   "You do not have permission to add notes": "메모를 추가할 권한이 없습니다",
   "You do not have permission to assign properties": "속성을 할당할 권한이 없습니다",
   "You do not have permission to manage groups": "그룹을 관리할 권한이 없습니다",
-  "Zip": "우편번호"
+  "Zip": "우편번호",
+  "Deductible amount": "공제 가능 금액",
+  "French - Canada": "프랑스어 - 캐나다",
+  "Good-faith estimate of value": "선의의 가치 추정",
+  "Goods or services provided": "제공된 상품 또는 서비스",
+  "Goods or services provided in exchange for gifts": "헌금의 대가로 제공된 상품 또는 서비스",
+  "Goods or services were provided in exchange for the gifts listed below.": "아래에 나열된 헌금의 대가로 상품 또는 서비스가 제공되었습니다.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "이 명세서에 있는 귀하의 다른 헌금에 대해 무형의 종교적 혜택 외에 상품이나 서비스가 제공되지 않았습니다.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "이 헌금 각각에 대해 연방 소득세 목적으로 공제 가능한 금액은 제공된 상품 또는 서비스의 가치를 초과하여 기부한 금액으로 제한됩니다.",
+  "The value shown is our good-faith estimate.": "표시된 가치는 저희의 선의의 추정입니다."
 }

@@ -7841,5 +7841,14 @@
   "You do not have permission to add notes": "గమనికలను జోడించడానికి మీకు అనుమతి లేదు",
   "You do not have permission to assign properties": "లక్షణాలను కేటాయించడానికి మీకు అనుమతి లేదు",
   "You do not have permission to manage groups": "సమూహాలను నిర్వహించడానికి మీకు అనుమతి లేదు",
-  "Zip": "ZIP కోడ్"
+  "Zip": "ZIP కోడ్",
+  "Deductible amount": "మినహాయింపు మొత్తం",
+  "French - Canada": "ఫ్రెంచ్ - కెనడా",
+  "Good-faith estimate of value": "విలువ యొక్క చిత్తశుద్ధితో కూడిన అంచనా",
+  "Goods or services provided": "అందించిన వస్తువులు లేదా సేవలు",
+  "Goods or services provided in exchange for gifts": "విరాళాలకు బదులుగా అందించిన వస్తువులు లేదా సేవలు",
+  "Goods or services were provided in exchange for the gifts listed below.": "క్రింద జాబితా చేసిన విరాళాలకు బదులుగా వస్తువులు లేదా సేవలు అందించబడ్డాయి.",
+  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "అమూర్త మతపరమైన ప్రయోజనాలు తప్ప, ఈ ప్రకటనలోని మీ ఇతర విరాళాలకు బదులుగా ఏ వస్తువులు లేదా సేవలు ఇవ్వబడలేదు.",
+  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "ఫెడరల్ ఆదాయపు పన్ను ప్రయోజనాల కోసం మినహాయించదగిన ఈ విరాళాలలో ప్రతి దాని మొత్తం, అందించిన వస్తువులు లేదా సేవల విలువ కంటే ఎక్కువగా అందించిన మొత్తం యొక్క అదనపు మొత్తానికి మాత్రమే పరిమితం.",
+  "The value shown is our good-faith estimate.": "చూపిన విలువ మా చిత్తశుద్ధితో కూడిన అంచనా."
 }
