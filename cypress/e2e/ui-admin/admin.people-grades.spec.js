@@ -26,7 +26,7 @@ describe("School grades", () => {
         });
     const restoreSeededGrades = () =>
         Object.entries(SEEDED_GRADES).forEach(([personId, level]) => {
-            cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+            cy.visit(`/people/person/${personId}/edit`);
             editGrade(level);
         });
 
