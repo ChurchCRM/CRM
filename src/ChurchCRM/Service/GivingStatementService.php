@@ -60,7 +60,7 @@ class GivingStatementService
                 [
                     'date' => DateTimeUtils::formatDate('2025-06-15'),
                     'fund' => 'Sample Missions Fund',
-                    'method' => gettext('Check') . ' #1234',
+                    'method' => gettext('Check Payment') . ' #1234',
                     'amount' => CurrencyFormatter::format(50),
                 ],
             ],

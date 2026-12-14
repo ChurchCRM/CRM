@@ -7,7 +7,7 @@ describe("Family editor marks members who have died", () => {
     const ids = {};
     let familyId;
     const editUrl = () => `/people/family/${familyId}/edit`;
-    const badgeFor = ($page, personId) => $page.find(`input[name^="PersonID"][value="${personId}"]`).closest("td").find(".badge");
+    const badgeFor = ($page, personId) => $page.find(`input[name^="PersonID"][value="${personId}"]`).closest(".family-member").find(".badge");
 
     before(() => {
         cy.setupAdminSession();
@@ -40,13 +40,13 @@ describe("Family editor marks members who have died", () => {
 
     beforeEach(() => cy.setupAdminSession());
 
-    it("shows the Deceased badge on the deceased member's row only", () => {
+    it("shows the Deceased badge on the deceased member's block only", () => {
         cy.visit(editUrl());
-        cy.get("#familyMembersTbody").then(($tbody) => {
-            expect(badgeFor($tbody, ids.deceased).text()).to.eq("Deceased");
-            expect(badgeFor($tbody, ids.living)).to.have.length(0);
+        cy.get("#familyMembersList").then(($list) => {
+            expect(badgeFor($list, ids.deceased).text()).to.eq("Deceased");
+            expect(badgeFor($list, ids.living)).to.have.length(0);
         });
-        cy.get("#familyMembersTbody .badge").should("have.length", 1);
+        cy.get("#familyMembersList .badge").should("have.length", 1);
     });
 
     it("keeps the badge when the form comes back with a validation error", () => {

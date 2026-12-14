@@ -186,7 +186,7 @@ final class PortalGivingHistoryService
     private static function methodLabel(Pledge $row): string
     {
         return match ($row->getMethod()) {
-            'CHECK'      => gettext('Check'),
+            'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
