@@ -479,7 +479,7 @@ class GivingStatementService
                 'disclosure' => self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments)),
                 'gifts' => $gifts,
                 'quid_pro_quo' => $quidProQuo,
-                'quid_pro_quo_note' => $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate.'),
+                'quid_pro_quo_note' => $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
 

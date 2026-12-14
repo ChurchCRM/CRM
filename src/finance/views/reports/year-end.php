@@ -56,7 +56,7 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
     <form method="GET" class="card mb-3" id="yearForm">
         <div class="card-body d-flex flex-wrap align-items-end gap-3">
             <div>
-                <label for="year" class="form-label fw-bold mb-1"><?= GivingStatementService::usesCalendarYear() ? gettext('Statement Year') : gettext('Church Fiscal Year') ?></label>
+                <label for="year" class="form-label fw-bold mb-1"><?= GivingStatementService::usesCalendarYear() ? gettext('Statement year') : gettext('Church fiscal year') ?></label>
                 <select name="year" id="year" class="form-select">
                     <?php foreach ($years as $option) : ?>
                         <option value="<?= (int) $option ?>" <?= $option === $year ? 'selected' : '' ?>><?= InputUtils::escapeHTML(GivingStatementService::periodForYear($option)['label']) ?></option>

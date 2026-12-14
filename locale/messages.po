@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 07:55-0800\n"
+"POT-Creation-Date: 2026-12-14 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,12 +56,6 @@ msgstr ""
 #, php-format
 msgid "%1$d of %2$d receipts issued for %3$d."
 msgstr ""
-
-#, php-format
-msgid "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it."
-msgid_plural "%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them."
-msgstr[0] ""
-msgstr[1] ""
 
 #, php-format
 msgid "%1$s added %2$s to the %3$s volunteer pool."
@@ -8434,6 +8428,10 @@ msgid "France"
 msgstr ""
 
 #. Context: locales
+msgid "French - Canada"
+msgstr ""
+
+#. Context: locales
 msgid "French - France"
 msgstr ""
 
@@ -8993,7 +8991,7 @@ msgstr ""
 msgid "Goods or services provided in exchange for gifts"
 msgstr ""
 
-msgid "Goods or services were provided in exchange for the gifts listed below. The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided. The value shown is our good-faith estimate."
+msgid "Goods or services were provided in exchange for the gifts listed below."
 msgstr ""
 
 #. plugin:google-analytics:summary
@@ -16914,10 +16912,6 @@ msgstr ""
 msgid "Scotland"
 msgstr ""
 
-#. Context: list_lst
-msgid "Scouts"
-msgstr ""
-
 msgid "Search"
 msgstr ""
 
@@ -18780,7 +18774,6 @@ msgstr ""
 msgid "Ten most recent sign-ins"
 msgstr ""
 
-#. Context: family_property
 msgid "Test"
 msgstr ""
 
@@ -19124,6 +19117,9 @@ msgid "The address is selected — copy it with your keyboard."
 msgstr ""
 
 msgid "The amount must be greater than zero."
+msgstr ""
+
+msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
 msgstr ""
 
 msgid "The approved plugin list is empty. There are no third-party plugins available through the verified installer yet."
@@ -19975,6 +19971,9 @@ msgid "The user name and password worked, but there is no database with that nam
 msgstr ""
 
 msgid "The user name for the database. This is not the name you use to sign in to your web host."
+msgstr ""
+
+msgid "The value shown is our good-faith estimate."
 msgstr ""
 
 msgid "The volunteer assignment could not be saved"
@@ -21349,9 +21348,6 @@ msgid "Unclassified"
 msgstr ""
 
 msgid "Unconfirmed email"
-msgstr ""
-
-msgid "Undeposited payments left out"
 msgstr ""
 
 msgid "Underpaid"
