@@ -3,6 +3,8 @@
 describe("Deposit OFX export", () => {
     const date = "2024-06-03";
     const amount = "123.45";
+    const secondAmount = "10.00";
+    const total = "133.45";
     const familyId = 9;
     const createdDeposits = [];
     let fyId;
@@ -40,6 +42,7 @@ describe("Deposit OFX export", () => {
                     DepositID: depositId,
                     FundSplit: JSON.stringify([
                         { FundID: "1", Amount: Number(amount), NonDeductible: 0, Comment: "" },
+                        { FundID: "2", Amount: Number(secondAmount), NonDeductible: 0, Comment: "" },
                     ]),
                 },
                 200
@@ -50,11 +53,14 @@ describe("Deposit OFX export", () => {
                 expect(content).to.include(`<TRNUID>deposit-${depositId}`);
                 expect(content).to.include(`<ACCTID>deposit-${depositId}`);
                 expect(content).to.include(`<FITID>deposit-${depositId}-1`);
+                expect(content).to.include(`<FITID>deposit-${depositId}-2`);
                 expect(content).to.include("<DTSTART>20240603");
                 expect(content).to.include("<DTEND>20240603");
                 expect(content).to.include(`<TRNAMT>${amount}`);
-                expect(content).to.include(`<BALAMT>${amount}`);
+                expect(content).to.include(`<TRNAMT>${secondAmount}`);
+                expect(content).to.include(`<BALAMT>${total}`);
                 expect(content).to.include("<NAME>OFX structure &amp; escaping");
+                expect(content).to.not.include("&amp;amp;");
                 expect(content).to.not.include("</STMTTRNRS></BANKTRANLIST>");
 
                 for (const tag of [
@@ -66,10 +72,11 @@ describe("Deposit OFX export", () => {
                     "</STMTTRNRS>",
                     "<LEDGERBAL>",
                     "</LEDGERBAL>",
-                    "<STMTTRN>",
-                    "</STMTTRN>",
                 ]) {
                     expect(content.split(tag), tag).to.have.length(2);
+                }
+                for (const tag of ["<STMTTRN>", "</STMTTRN>"]) {
+                    expect(content.split(tag), tag).to.have.length(3);
                 }
 
                 let previous = -1;

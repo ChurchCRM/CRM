@@ -151,7 +151,8 @@ class Deposit extends BaseDeposit
 
     private static function ofxText(string $value): string
     {
-        $value = preg_replace('/[\r\n]+/', ' ', $value) ?? $value;
+        $value = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $value = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $value) ?? $value;
         $value = htmlspecialchars(trim($value), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return mb_encode_numericentity($value, [0x80, 0x10FFFF, 0, 0x1FFFFF], 'UTF-8');
