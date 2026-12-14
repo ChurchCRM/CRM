@@ -21,6 +21,7 @@ class DatabaseVersionService
             'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
             'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
             'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
+            'database_access_denied' => gettext('The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.'),
             default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
         };
     }

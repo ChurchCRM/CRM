@@ -116,7 +116,7 @@ describe("Person and Family editor dropdowns", () => {
             cy.get("#addFamilyMemberRow").click();
             checkEmptyOptions(String(Number(count) + 1), "Role");
         });
-        cy.get("#familyMembersTbody tr")
+        cy.get("#familyMembersList .family-member")
             .last()
             .within(() => {
                 cy.get(`select[name^="Classification"] option[value="${created.classificationId}"]`).should(
