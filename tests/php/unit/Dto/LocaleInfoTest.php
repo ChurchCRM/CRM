@@ -28,6 +28,11 @@ if (!$hasEnglish) {
 }
 Assert::match('en_%a%', setlocale(LC_MESSAGES, '0'), 'LC_MESSAGES moves to an English locale');
 
+// Catalog lookup through LANGUAGE is a GNU gettext behavior.
+if (PHP_OS_FAMILY === 'Darwin') {
+    return;
+}
+
 $dir = sys_get_temp_dir() . '/locale-info-' . getmypid();
 $catalogDir = $dir . '/' . $locale . '/LC_MESSAGES';
 register_shutdown_function(static function () use ($dir, $catalogDir, $locale): void {

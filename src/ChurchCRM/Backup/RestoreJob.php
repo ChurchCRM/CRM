@@ -21,6 +21,7 @@ class RestoreJob extends JobBase
 {
     private \SplFileInfo $RestoreFile;
     public array $Messages = [];
+    private bool $databaseReplaced = false;
 
     private function isIncomingFileFailed(): bool
     {
@@ -89,11 +90,25 @@ class RestoreJob extends JobBase
             
             // Allow common backup file MIME types
             $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar'];
-            if (!in_array($mimeType, $allowedMimeTypes)) {
+            // A short or truncated gzip is still a gzip. libmagic reports that as
+            // application/octet-stream, and decompress is what reports the damage.
+            if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
                 throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
             }
         }
+    }
+
+    private function hasGzipMagic(string $tmpPath): bool
+    {
+        $handle = fopen($tmpPath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        $magic = fread($handle, 2);
+        fclose($handle);
+
+        return $magic === "\x1f\x8b";
     }
 
     private function discoverBackupType(): void
@@ -117,6 +132,7 @@ class RestoreJob extends JobBase
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
         $connection = Propel::getConnection();
+        $this->databaseReplaced = true;
 
         // A restore REPLACES the database, so clear the existing schema first.
         // Do not rely on the dump carrying its own DROP TABLE statements — ChurchCRM's
@@ -338,6 +354,11 @@ class RestoreJob extends JobBase
         }
 
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
+    }
+
+    public function databaseWasReplaced(): bool
+    {
+        return $this->databaseReplaced;
     }
 
     public function execute(): void
