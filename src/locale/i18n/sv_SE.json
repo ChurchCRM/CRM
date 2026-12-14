@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Du kan bara flytta från ChurchInfo under installationen, innan du lägger till kyrkdata.",
   "Your ChurchInfo data is ready": "Dina ChurchInfo-data är redo",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Din webbserver kör en PHP-version som ChurchCRM inte stöder, så ChurchCRM kan inte starta.",
-  "gettext (translations)": "gettext (översättningar)"
+  "gettext (translations)": "gettext (översättningar)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d matchade, %2$d att granska, %3$d överlappar",
+  "Calendar year (January to December)": "Kalenderår (januari till december)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM kunde inte ansluta till databasen. Kontrollera först serverns adress och port, sedan användarnamnet och lösenordet och sedan databasens namn. Ditt webbhotell kan bekräfta var och en av dem.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Givare lämnar in skatt för kalenderåret, så intyg täcker som standard 1 januari till 31 december. Välj kyrkans räkenskapsår endast om dina givare behöver intyg för det.",
+  "Statement Year": "Intygsår",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Intyg följer kyrkans räkenskapsår, som inte börjar den 1 januari. Givare lämnar in skatt för kalenderåret: ställ in Intygsår på Kalenderår i Intygsinställningar.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Perioden som ett intygsår täcker: kalenderskatteåret (1 januari till 31 december) eller kyrkans räkenskapsår.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Användarnamnet och lösenordet fungerade, men den användaren får inte använda den här databasen. Kontrollera databasens namn, eller be ditt webbhotell att ge användaren åtkomst till den.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Detta gäller Gåvor vid årsskiftet, familjeintyg, intyg som skickats via e-post och Medlemsportal."
 }

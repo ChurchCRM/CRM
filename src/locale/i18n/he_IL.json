@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "ניתן להעביר מ-ChurchInfo רק במהלך ההגדרה, לפני הוספת נתוני הכנסייה.",
   "Your ChurchInfo data is ready": "נתוני ChurchInfo שלכם מוכנים",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "שרת האינטרנט שלכם מריץ גרסת PHP ש-ChurchCRM אינו תומך בה, ולכן ChurchCRM אינו יכול להתחיל.",
-  "gettext (translations)": "gettext (תרגומים)"
+  "gettext (translations)": "gettext (תרגומים)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d הותאמו, %2$d לבדיקה, %3$d חופפות",
+  "Calendar year (January to December)": "שנה קלנדרית (ינואר עד דצמבר)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM לא הצליח להתחבר למסד הנתונים. בדקו תחילה את כתובת השרת והפורט, אחר כך את שם המשתמש והסיסמה, ואחר כך את שם מסד הנתונים. מארח האינטרנט שלכם יכול לאשר כל אחד מהם.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "תורמים מגישים מיסים על פי השנה הקלנדרית, ולכן הדוחות מכסים כברירת מחדל מ-1 בינואר עד 31 בדצמבר. בחרו את שנת הכספים של הכנסייה רק אם התורמים שלכם זקוקים לדוחות עבורה.",
+  "Statement Year": "שנת הדוח",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "הדוחות עוקבים אחר שנת הכספים של הכנסייה שלכם, שאינה מתחילה ב-1 בינואר. תורמים מגישים מיסים על פי השנה הקלנדרית: הגדירו את שנת הדוח לשנה קלנדרית בהגדרות הדוח.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "התקופה ששנת דוח מכסה: שנת המס הקלנדרית (1 בינואר עד 31 בדצמבר) או שנת הכספים של הכנסייה.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "שם המשתמש והסיסמה עבדו, אך למשתמש זה אסור להשתמש במסד נתונים זה. בדקו את שם מסד הנתונים, או בקשו ממארח האינטרנט שלכם לתת למשתמש גישה אליו.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "זה חל על תרומות סוף שנה, דוחות משפחה, דוחות שנשלחו בדוא\"ל והפורטל החברים."
 }

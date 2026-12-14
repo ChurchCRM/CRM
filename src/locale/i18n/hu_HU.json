@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Csak a beállítás során, a gyülekezeti adatok hozzáadása előtt helyezhet át a ChurchInfo alkalmazásból.",
   "Your ChurchInfo data is ready": "A ChurchInfo adatai készen állnak",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "A webszerver olyan PHP-verziót futtat, amelyet a ChurchCRM nem támogat, ezért a ChurchCRM nem tud elindulni.",
-  "gettext (translations)": "gettext (fordítások)"
+  "gettext (translations)": "gettext (fordítások)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d egyezik, %2$d felülvizsgálatra vár, %3$d átfedésben van",
+  "Calendar year (January to December)": "Naptári év (januártól decemberig)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "A ChurchCRM nem tudott csatlakozni az adatbázishoz. Először ellenőrizze a kiszolgáló címét és portját, majd a felhasználónevet és a jelszót, végül az adatbázis nevét. Mindegyiket megerősítheti a webtárhely-szolgáltatója.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Az adományozók a naptári év alapján adóznak, ezért az igazolások alapértelmezés szerint január 1-től december 31-ig terjednek. Csak akkor válassza az egyház pénzügyi évét, ha adományozóinak igazolásokra van szükségük ahhoz.",
+  "Statement Year": "Igazolás éve",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Az igazolások az egyháza pénzügyi évét követik, amely nem január 1-jén kezdődik. Az adományozók a naptári év alapján adóznak: állítsa az Igazolás évét Naptári évre az Igazolás beállításaiban.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Az az időszak, amelyet egy igazolási év lefed: a naptári adóév (január 1-től december 31-ig) vagy az egyház pénzügyi éve.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "A felhasználónév és a jelszó működött, de az a felhasználó nem használhatja ezt az adatbázist. Ellenőrizze az adatbázis nevét, vagy kérje meg webtárhely-szolgáltatóját, hogy adjon hozzáférést a felhasználónak hozzá.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Ez a Év végi adakozás szolgáltatásra, a családi igazolásokra, az e-mailben küldött igazolásokra és a Tagi portál felületre vonatkozik."
 }

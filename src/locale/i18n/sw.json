@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Unaweza kuhama kutoka ChurchInfo tu wakati wa usanidi, kabla ya kuongeza data ya kanisa.",
   "Your ChurchInfo data is ready": "Data yako ya ChurchInfo iko tayari",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Seva yako ya wavuti inaendesha toleo la PHP ambalo ChurchCRM halitumii, kwa hivyo ChurchCRM haiwezi kuanza.",
-  "gettext (translations)": "gettext (tafsiri)"
+  "gettext (translations)": "gettext (tafsiri)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d zimefanana, %2$d za kukagua, %3$d zinaingiliana",
+  "Calendar year (January to December)": "Mwaka wa kalenda (Januari hadi Desemba)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM haikuweza kuunganika kwenye hifadhidata. Angalia kwanza anwani ya seva na mlango, kisha jina la mtumiaji na nenosiri, kisha jina la hifadhidata. Mwenyeji wako wa wavuti anaweza kuthibitisha kila moja.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Wafadhili huwasilisha kodi kwa mwaka wa kalenda, kwa hiyo taarifa hugharamia kwa chaguo-msingi kuanzia Januari 1 hadi Desemba 31. Chagua mwaka wa fedha wa kanisa tu ikiwa wafadhili wako wanahitaji taarifa kwa ajili yake.",
+  "Statement Year": "Mwaka wa taarifa",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Taarifa hufuata mwaka wa fedha wa kanisa lako, ambao hauanzii Januari 1. Wafadhili huwasilisha kodi kwa mwaka wa kalenda: weka Mwaka wa taarifa kuwa Mwaka wa kalenda katika Mipangilio ya taarifa.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Kipindi ambacho mwaka wa taarifa hugharamia: mwaka wa kodi wa kalenda (Januari 1 hadi Desemba 31) au mwaka wa fedha wa kanisa.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Jina la mtumiaji na nenosiri vilifanya kazi, lakini mtumiaji huyo haruhusiwi kutumia hifadhidata hii. Angalia jina la hifadhidata, au mwombe mwenyeji wako wa wavuti ampe mtumiaji ufikiaji wake.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Hii inatumika kwa Utoaji wa mwisho wa mwaka, taarifa za familia, taarifa zilizotumwa kwa barua pepe na Tovuti ya Washirika."
 }

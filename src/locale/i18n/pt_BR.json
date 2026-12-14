@@ -7806,5 +7806,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Você só pode mover do ChurchInfo durante a configuração, antes de adicionar dados da igreja.",
   "Your ChurchInfo data is ready": "Seus dados do ChurchInfo estão prontos",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Seu servidor web executa uma versão do PHP que o ChurchCRM não suporta, portanto o ChurchCRM não consegue iniciar.",
-  "gettext (translations)": "gettext (traduções)"
+  "gettext (translations)": "gettext (traduções)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "%1$d correspondentes, %2$d para revisar, %3$d se sobrepõem",
+  "Calendar year (January to December)": "Ano civil (janeiro a dezembro)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "O ChurchCRM não conseguiu se conectar ao banco de dados. Verifique primeiro o endereço e a porta do servidor, depois o nome de usuário e a senha, e depois o nome do banco de dados. Seu provedor de hospedagem pode confirmar cada um deles.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Os doadores declaram impostos pelo ano civil, portanto os relatórios abrangem, por padrão, de 1º de janeiro a 31 de dezembro. Escolha o ano fiscal da igreja apenas se seus doadores precisarem de relatórios para esse período.",
+  "Statement Year": "Ano do relatório",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Os relatórios seguem o ano fiscal da sua igreja, que não começa em 1º de janeiro. Os doadores declaram impostos pelo ano civil: defina o Ano do relatório como Ano civil nas Configurações da declaração.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "O período que um ano de relatório abrange: o ano fiscal civil (1º de janeiro a 31 de dezembro) ou o ano fiscal da igreja.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "O nome de usuário e a senha funcionaram, mas esse usuário não tem permissão para usar este banco de dados. Verifique o nome do banco de dados ou peça ao seu provedor de hospedagem que dê acesso ao usuário.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Isto se aplica a Contribuições de fim de ano, relatórios de família, relatórios enviados por e-mail e ao Portal do Membro."
 }

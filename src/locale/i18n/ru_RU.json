@@ -7886,5 +7886,14 @@
   "You can only move from ChurchInfo during setup, before adding church data.": "Перенос из ChurchInfo возможен только во время настройки, до добавления данных церкви.",
   "Your ChurchInfo data is ready": "Ваши данные ChurchInfo готовы",
   "Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.": "Ваш веб-сервер использует версию PHP, которую ChurchCRM не поддерживает, поэтому ChurchCRM не может запуститься.",
-  "gettext (translations)": "gettext (переводы)"
+  "gettext (translations)": "gettext (переводы)",
+  "%1$d matched, %2$d to review, %3$d overlapping": "Сопоставлено: %1$d, к проверке: %2$d, %3$d пересекаются",
+  "Calendar year (January to December)": "Календарный год (с января по декабрь)",
+  "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "ChurchCRM не удалось подключиться к базе данных. Сначала проверьте адрес и порт сервера, затем имя пользователя и пароль, а затем имя базы данных. Ваш веб-хостинг может подтвердить каждое из этих значений.",
+  "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "Жертвователи подают налоги за календарный год, поэтому выписки по умолчанию охватывают период с 1 января по 31 декабря. Выбирайте финансовый год церкви только в том случае, если вашим жертвователям нужны выписки за него.",
+  "Statement Year": "Год выписки",
+  "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "Выписки следуют финансовому году вашей церкви, который не начинается 1 января. Жертвователи подают налоги за календарный год: в Параметрах выписки установите Год выписки на Календарный год.",
+  "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "Период, который охватывает год выписки: календарный налоговый год (с 1 января по 31 декабря) или финансовый год церкви.",
+  "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "Имя пользователя и пароль сработали, но этому пользователю не разрешено использовать эту базу данных. Проверьте имя базы данных или попросите свой веб-хостинг предоставить пользователю доступ к ней.",
+  "This applies to Year-End Giving, family statements, emailed statements and the Member Portal.": "Это относится к Пожертвования на конец года, семейным выпискам, выпискам, отправленным по электронной почте, и Портал общины."
 }
