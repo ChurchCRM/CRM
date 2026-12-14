@@ -1,12 +1,12 @@
 /// <reference types="cypress" />
 
 /**
- * The Member Portal calendar feed token is stored as its SHA-256. A stored
+ * The Member Portal calendar feed token is stored as "sha256:" plus its SHA-256. A stored
  * value read from the database opens no feed, and the 7.9.0 upgrade block
  * (src/mysql/upgrade/7.9.0-portal-calendar-token-hash.sql, task
  * db:upgradeBlock) hashes the tokens already stored, so the addresses members
  * use keep working, and clears the plain copies the 7.8.3 cutover left in
- * user_usr.
+ * user_usr. Running the block again leaves stored hashes as they are.
  */
 const BLOCK = { script: "7.9.0-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
 const MEMBER_PERSON_ID = 100;
@@ -22,7 +22,7 @@ const db = (sql, params = []) =>
 const storedToken = () =>
     db("SELECT psi_CalendarToken AS token FROM person_signin_psi WHERE psi_per_ID = ?", [MEMBER_PERSON_ID]).its("0.token");
 
-const sha256 = (value) => db("SELECT SHA2(?, 256) AS hash", [value]).its("0.hash");
+const storedHash = (value) => db("SELECT CONCAT('sha256:', SHA2(?, 256)) AS hash", [value]).its("0.hash");
 
 const feedStatus = (path) => {
     cy.clearCookies();
@@ -41,14 +41,7 @@ const subscribe = () => {
     });
 };
 
-/** Run the block on Lena's row only: it hashes every stored token, and the other rows already hold hashes. */
-const runBlockOnMemberRow = () =>
-    db("SELECT psi_per_ID AS id, psi_CalendarToken AS token FROM person_signin_psi WHERE psi_CalendarToken IS NOT NULL AND psi_per_ID <> ?", [
-        MEMBER_PERSON_ID,
-    ]).then((others) => {
-        cy.task("db:upgradeBlock", BLOCK).its("error").should("be.null");
-        others.forEach(({ id, token }) => db("UPDATE person_signin_psi SET psi_CalendarToken = ? WHERE psi_per_ID = ?", [token, id]));
-    });
+const runBlock = () => cy.task("db:upgradeBlock", BLOCK).its("error").should("be.null");
 
 describe("Portal calendar feed tokens are stored as hashes", () => {
     let memberFeed = [];
@@ -71,7 +64,7 @@ describe("Portal calendar feed tokens are stored as hashes", () => {
             const token = url.match(/portal-calendar\/([0-9a-f]{64})\/calendar\.ics$/)[1];
             storedToken().then((stored) => {
                 expect(stored).to.not.eq(token);
-                sha256(token).should("eq", stored);
+                storedHash(token).should("eq", stored);
                 feedStatus(feedPath(stored)).should("eq", 404);
             });
             feedStatus(feedPath(token)).should("eq", 200);
@@ -84,10 +77,26 @@ describe("Portal calendar feed tokens are stored as hashes", () => {
         db("UPDATE person_signin_psi SET psi_CalendarToken = ? WHERE psi_per_ID = ?", [plain, MEMBER_PERSON_ID]);
         db("UPDATE user_usr SET usr_PortalCalendarToken = ? WHERE usr_per_ID = 1", [plain]);
 
-        runBlockOnMemberRow();
+        runBlock();
 
-        sha256(plain).then((hash) => storedToken().should("eq", hash));
+        storedHash(plain).then((hash) => storedToken().should("eq", hash));
         db("SELECT usr_PortalCalendarToken AS token FROM user_usr WHERE usr_per_ID = 1").its("0.token").should("be.null");
         feedStatus(feedPath(plain)).should("eq", 200);
+
+        runBlock();
+
+        storedHash(plain).then((hash) => storedToken().should("eq", hash));
+        feedStatus(feedPath(plain)).should("eq", 200);
+    });
+
+    it("leaves a feed saved by this version working when the upgrade block runs again", () => {
+        subscribe().then((url) => {
+            const token = url.match(/portal-calendar\/([0-9a-f]{64})\/calendar\.ics$/)[1];
+            storedToken().then((stored) => {
+                runBlock();
+                storedToken().should("eq", stored);
+            });
+            feedStatus(feedPath(token)).should("eq", 200);
+        });
     });
 });

@@ -1537,7 +1537,7 @@ CREATE TABLE `person_signin_psi` (
   `psi_LastSignIn`        datetime                       DEFAULT NULL,
   `psi_LastMethod`        varchar(20)                    DEFAULT NULL,
   `psi_LastActivity`      datetime                       DEFAULT NULL,
-  `psi_CalendarToken`     varchar(64)                    DEFAULT NULL,
+  `psi_CalendarToken`     varchar(71)                    DEFAULT NULL,
   `psi_CalendarSelection` text                           DEFAULT NULL,
   `psi_Language`          varchar(20)                    DEFAULT NULL,
   `psi_FirstWalk`         varchar(20)                    DEFAULT NULL,

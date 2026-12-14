@@ -23,7 +23,8 @@ use DateTimeImmutable;
  * it; the release-day cutover moved them there from `user_usr` (member sign-in
  * design §12, §13):
  *
- *  - `psi_CalendarToken` — the SHA-256 of the feed token, as hex. The token
+ *  - `psi_CalendarToken` — `sha256:` plus the SHA-256 of the feed token, as
+ *    hex; the prefix lets the 7.9.0 upgrade tell converted rows apart. The token
  *    itself (32 random bytes as hex) is minted the first time a member saves a
  *    selection and rotated by "Reset link", and is handed to the member only
  *    then. NULL means this person has never asked for a feed, and no URL
@@ -55,6 +56,8 @@ class PortalCalendarSubscription
 {
     /** 32 bytes of entropy, written as 64 hex characters. */
     private const TOKEN_BYTES = 32;
+
+    private const HASH_PREFIX = 'sha256:';
 
     /** The feed starts three months back, so a member's app keeps recent history. */
     private const WINDOW_MONTHS_BACK = 3;
@@ -330,6 +333,6 @@ class PortalCalendarSubscription
 
     private static function hash(string $token): string
     {
-        return hash('sha256', $token);
+        return self::HASH_PREFIX . hash('sha256', $token);
     }
 }
