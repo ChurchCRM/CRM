@@ -110,6 +110,14 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
 </form>
 <?php else : ?>
 
+<?php if ($undepositedWarning !== '') : ?>
+<div class="alert alert-warning" role="alert" id="undepositedWarning">
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+    <strong><?= gettext('Undeposited payments left out') ?></strong>
+    <?= InputUtils::escapeHTML($undepositedWarning) ?>
+    <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
+</div>
+<?php endif; ?>
 <?php if ($summary !== null && $summary['gifts'] === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
@@ -295,6 +303,10 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                         <div class="text-secondary"><?= gettext('Total') ?></div>
                         <div class="h2 mb-0" id="modalTotal"></div>
                     </div>
+                </div>
+                <div class="alert alert-warning d-none" id="modalUndeposited" role="alert">
+                    <strong><?= gettext('Undeposited payments left out') ?></strong>
+                    <span id="modalUndepositedText"></span>
                 </div>
                 <div class="alert alert-warning mb-0 d-none" id="modalEmpty" role="alert">
                     <strong><?= gettext('No Data Found') ?></strong>

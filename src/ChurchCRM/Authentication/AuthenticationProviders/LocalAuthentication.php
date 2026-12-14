@@ -319,6 +319,28 @@ class LocalAuthentication implements IAuthenticationProvider
         return $authenticationResult;
     }
 
+    /**
+     * The page a user must finish before anything else, or null: a forced password
+     * change, then a mandatory 2FA enrollment whose grace period is over. Sessions,
+     * API keys and the public login all apply it.
+     */
+    public static function forcedStepPath(User $user): ?string
+    {
+        if ($user->getNeedPasswordChange()) {
+            return self::STAFF_PASSWORD_PATH;
+        }
+        $graceStatus = $user->getTwoFactorGraceStatus();
+
+        return $graceStatus === 'expired' || $graceStatus === 'immediate' ? self::STAFF_TWO_FACTOR_PATH : null;
+    }
+
+    public static function forcedStepMessage(string $forcedStepPath): string
+    {
+        return $forcedStepPath === self::STAFF_PASSWORD_PATH
+            ? gettext('You must set a new password before continuing.')
+            : gettext('Set up two-factor authentication to continue.');
+    }
+
     public function validateUserSessionIsActive(bool $updateLastOperationTimestamp): AuthenticationResult
     {
         $authenticationResult = new AuthenticationResult();
@@ -381,26 +403,12 @@ class LocalAuthentication implements IAuthenticationProvider
         // compared, without the query string or a trailing slash (#8405), so a query
         // that names a forced page cannot skip the step.
         $requestPath = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
-        $passwordChangePath = self::STAFF_PASSWORD_PATH;
-        if ($user->getNeedPasswordChange() && $requestPath !== SystemURLs::getRootPath() . $passwordChangePath) {
-            LoggerUtils::getAuthLogger()->info('User needs password change; redirecting to password change', $logCtx);
-            $authenticationResult->isAuthenticated = false;
-            $authenticationResult->nextStepURL = SystemURLs::getRootPath() . $passwordChangePath;
+        $forcedStep = self::forcedStepPath($user);
+        if ($forcedStep !== null && $requestPath !== SystemURLs::getRootPath() . $forcedStep) {
+            LoggerUtils::getAuthLogger()->info('User must finish a forced step; redirecting', $logCtx + ['step' => $forcedStep]);
+            $authenticationResult->nextStepURL = SystemURLs::getRootPath() . $forcedStep;
         }
-
-        // If 2FA is required and user hasn't enrolled, check grace period status.
-        // block only when the grace window has expired or no grace period is configured.
-        $enrollmentPath = self::STAFF_TWO_FACTOR_PATH;
-        $enrollmentURL = SystemURLs::getRootPath() . $enrollmentPath;
-        $isOnEnrollmentPage = $requestPath === $enrollmentURL;
-        if (!$user->getNeedPasswordChange() && $user->isTwoFactorAuthMandated() && !$user->is2FactorAuthEnabled() && !$isOnEnrollmentPage) {
-            $graceStatus = $user->getTwoFactorGraceStatus();
-            if ($graceStatus === 'expired' || $graceStatus === 'immediate') {
-                LoggerUtils::getAuthLogger()->info('2FA grace period expired or immediate; redirecting to enrollment', $logCtx);
-                $authenticationResult->nextStepURL = $enrollmentURL;
-            }
-            // 'within-grace' → allow through; the banner in Header.php handles the warning.
-        }
+        // A 2FA grace period that is still running lets the user through; the banner in Header.php warns them.
 
         // Finally, if the above tests pass, this user "is authenticated"
         $authenticationResult->isAuthenticated = true;
