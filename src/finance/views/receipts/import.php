@@ -8,7 +8,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 /**
- * @var array<int, array{id: int, label: string}> $families
+ * @var array<int, array{id: int, label: string, inactive: bool}> $families
  * @var int $familyId
  * @var int $year
  * @var \ChurchCRM\model\ChurchCRM\Pledge[] $payments the family's payments in the year, once both are chosen
@@ -28,7 +28,7 @@ require __DIR__ . '/_flash.php';
                 <select class="form-select" id="importFamily" name="familyId" required>
                     <option value=""><?= gettext('Select') ?></option>
                     <?php foreach ($families as $option) : ?>
-                    <option value="<?= (int) $option['id'] ?>" <?= (int) $option['id'] === $familyId ? 'selected' : '' ?>><?= InputUtils::escapeHTML($option['label']) ?></option>
+                    <option value="<?= (int) $option['id'] ?>" <?= (int) $option['id'] === $familyId ? 'selected' : '' ?>><?= InputUtils::escapeHTML($option['inactive'] ? sprintf(gettext('%s (Inactive)'), $option['label']) : $option['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

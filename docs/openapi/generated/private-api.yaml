@@ -77,6 +77,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
         '500':
           description: 'Database error'
       security:
@@ -498,6 +500,8 @@ paths:
           description: Unauthorized
         '403':
           description: 'Finance role required'
+        '409':
+          description: 'Deposit is closed'
         '500':
           description: 'Database error'
       security:
@@ -609,6 +613,8 @@ paths:
           description: 'Finance role required'
         '404':
           description: 'Pledge group not found'
+        '409':
+          description: 'Deposit is closed'
       security:
         -
           ApiKeyAuth: []
@@ -1979,6 +1985,10 @@ paths:
                 type: object
         '400':
           description: 'Empty or invalid request body'
+        '403':
+          description: 'EditRecords role required'
+        '429':
+          description: 'Too many lookups from this user; nothing was looked up'
       security:
         -
           ApiKeyAuth: []
@@ -4668,7 +4678,7 @@ paths:
     get:
       tags:
         - Families
-      summary: 'Search families by name, or by envelope number for finance users (max 15 results)'
+      summary: 'Search families by name or exact family ID, or by envelope number for finance users (max 15 results)'
       parameters:
         -
           name: query
@@ -5710,6 +5720,8 @@ paths:
           description: 'Invalid target family'
         '403':
           description: 'Finance role required'
+        '404':
+          description: 'Target family not found'
       security:
         -
           ApiKeyAuth: []
@@ -12913,6 +12925,7 @@ paths:
                 properties:
                   success: { type: boolean }
                   message: { type: string }
+                  givingFailed: { description: 'True when the congregation imported but the giving records rolled back; POST again to retry without duplicating', type: boolean }
                   imported: { type: object }
                   warnings: { type: array, items: { type: string } }
                   errors: { type: array, items: { type: string } }
@@ -13256,10 +13269,11 @@ paths:
                   fileName: { type: string }
                   fullPath: { type: string }
                   releaseNotes: { type: string }
-                  sha1: { type: string }
+                  version: { type: string }
+                  sha256: { description: 'SHA-256 of the archive, matching the digest published with the release', type: string }
                 type: object
         '400':
-          description: 'Error downloading release'
+          description: 'Error downloading release, the release is older than the installed version, or the archive does not match its published digest'
         '401':
           description: Unauthorized
         '403':
@@ -13282,8 +13296,8 @@ paths:
                 fullPath:
                   description: 'Full path to the upgrade file'
                   type: string
-                sha1:
-                  description: 'SHA1 hash for verification'
+                version:
+                  description: 'Version the administrator chose; must match the version this session downloaded'
                   type: string
               type: object
       responses:

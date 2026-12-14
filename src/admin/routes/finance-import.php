@@ -92,7 +92,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                     case 4:
                         $families = $service->families();
                         $details = $service->matchFamilies($draft['records'], $families);
-                        $draft['familyChoices'] = financeImportChoices($body, 'family');
+                        $familyChoices = financeImportChoices($body, 'family');
+                        // Refuse a malformed choice before it reaches the draft, which the page renders as text.
+                        foreach ($familyChoices as $number => $choice) {
+                            if (!is_string($choice) && !is_int($choice)) {
+                                throw new InvalidArgumentException(sprintf(gettext('Choose an existing family or skip CSV record %d.'), (int) $number));
+                            }
+                        }
+                        $draft['familyChoices'] = $familyChoices;
                         $previousDetails = $draft['matchDetails'] ?? [];
                         if ($details !== $previousDetails) {
                             foreach ($details as $number => $detail) {
@@ -128,8 +135,21 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         $draft['step'] = 5;
                         break;
                     case 5:
-                        $draft['fundChoices'] = financeImportChoices($body, 'fund');
-                        $draft['fundNames'] = financeImportChoices($body, 'fundName');
+                        $fundChoices = financeImportChoices($body, 'fund');
+                        $fundNames = financeImportChoices($body, 'fundName');
+                        // Refuse a malformed choice or name before it reaches the draft, which the page renders as text.
+                        foreach ($fundChoices as $choice) {
+                            if (!is_string($choice) && !is_int($choice)) {
+                                throw new InvalidArgumentException(gettext('Choose an existing fund or create one for each source value.'));
+                            }
+                        }
+                        foreach ($fundNames as $name) {
+                            if (!is_string($name) && !is_int($name)) {
+                                throw new InvalidArgumentException(gettext('Enter a name of 1 to 30 characters for each new fund.'));
+                            }
+                        }
+                        $draft['fundChoices'] = $fundChoices;
+                        $draft['fundNames'] = $fundNames;
                         $draft['funds'] = $service->mapFunds($draft['sources'], $draft['fundChoices'], $draft['fundNames']);
                         $draft['overrides'] = [];
                         $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds']);

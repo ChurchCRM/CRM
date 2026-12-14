@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyCustomMasterTableMap;
@@ -83,8 +84,28 @@ class CustomFieldDefinitionService
     }
 
     /**
+     * True for a Person from Group field that still has no group (never chosen, or the group was
+     * deleted) and whose name and security the administrator left unchanged. Such a field is not
+     * saved and does not block the save; editing it, or clearing a group that exists, still does.
+     *
+     * @param array{name: string, fieldSecurity: int, special?: int} $values submitted, name already sanitized
+     */
+    private function isUntouchedWithoutGroup(array $values, int $storedGroupId, string $storedName, int $storedSecurity): bool
+    {
+        if (($values['special'] ?? null) !== 0) {
+            return false;
+        }
+        if ($storedGroupId > 0 && GroupQuery::create()->findPk($storedGroupId) !== null) {
+            return false;
+        }
+
+        return $values['name'] === $storedName && $values['fieldSecurity'] === $storedSecurity;
+    }
+
+    /**
      * Saves the name, security option and group of the submitted person custom fields.
-     * Nothing is saved when any of them is refused.
+     * Nothing is saved when any of them is refused. A Person from Group field with no group is
+     * left as it is when the administrator did not change it, so it does not block other edits.
      *
      * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
      *
@@ -104,6 +125,9 @@ class CustomFieldDefinitionService
                 unset($values['special']);
             }
             $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($this->isUntouchedWithoutGroup($values, (int) $field->getSpecial(), (string) $field->getName(), (int) $field->getFieldSecurity())) {
+                continue;
+            }
             if ($values['name'] === '') {
                 $errors[$id]['name'] = gettext('You must enter a name');
             }
@@ -165,7 +189,8 @@ class CustomFieldDefinitionService
 
     /**
      * Saves the name, security option and group of the submitted family custom fields.
-     * Nothing is saved when any of them is refused.
+     * Nothing is saved when any of them is refused. A Person from Group field with no group is
+     * left as it is when the administrator did not change it, so it does not block other edits.
      *
      * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
      *
@@ -185,6 +210,9 @@ class CustomFieldDefinitionService
                 unset($values['special']);
             }
             $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($this->isUntouchedWithoutGroup($values, (int) $field->getCustomSpecial(), (string) $field->getName(), (int) $field->getFieldSecurity())) {
+                continue;
+            }
             if ($values['name'] === '') {
                 $errors[$id]['name'] = gettext('You must enter a name');
             }

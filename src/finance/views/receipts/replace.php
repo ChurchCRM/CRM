@@ -37,7 +37,7 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
     <input type="hidden" name="snapshot[<?= $id ?>]" value="<?= InputUtils::escapeAttribute($review['snapshot']) ?>">
     <div class="card mb-3"><div class="card-body">
         <p><?= InputUtils::escapeHTML(sprintf(gettext('The replacement covers every gift recorded for %1$d now: %2$s. Today\'s date, %3$s, is its issue date.'), (int) $receipt->getYear(), sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total']), DateTimeUtils::formatDate(DateTimeUtils::getTodayDate()))) ?></p>
-        <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %1$s covered %2$s.'), $receipt->getSerial(), CanadianDonationReceiptService::formatCents((int) $receipt->getGrossCents()))) ?></p>
+        <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %1$s covered %2$s.'), $receipt->getSerial(), CanadianDonationReceiptService::amount($receipt, (int) $receipt->getGrossCents()))) ?></p>
         <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
         <label class="form-label" for="replaceReason"><?= gettext('Reason for the replacement') ?></label>
         <textarea class="form-control mb-3" id="replaceReason" name="reason" maxlength="400" rows="2" required><?= InputUtils::escapeHTML($answer('reason')) ?></textarea>

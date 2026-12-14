@@ -155,11 +155,8 @@ class RestoreJob extends JobBase
                     $this->validateExtractedImages($imagesDir);
                 }
 
-                LoggerUtils::getAppLogger()->debug('Removing images from live instance');
-                FileSystemUtils::recursiveRemoveDirectory(SystemURLs::getDocumentRoot() . '/Images');
-                LoggerUtils::getAppLogger()->debug('Removal complete; Copying restored images to live instance');
-                FileSystemUtils::recursiveCopyDirectory($extractDir . '/Images/', SystemURLs::getImagesRoot());
-                LoggerUtils::getAppLogger()->debug('Finished copying images');
+                $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
+                LoggerUtils::getAppLogger()->debug('Finished restoring images');
             } else {
                 throw new Exception(gettext('Backup archive does not contain a database') . ': ' . $this->RestoreFile);
             }
@@ -171,6 +168,43 @@ class RestoreJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Finished restoring full archive');
     }
 
+
+    // A symlinked file or folder (the persistent disk) keeps its link: the files behind it are replaced.
+    private function replaceImages(string $restored, string $live): void
+    {
+        $this->removeImageFiles($live);
+        if (is_dir($restored)) {
+            $this->copyImages($restored, $live);
+        }
+    }
+
+    // Only image files go: the restore brings back images, so access guards such as .htaccess stay.
+    private function removeImageFiles(string $dir): void
+    {
+        foreach (new \FilesystemIterator($dir) as $entry) {
+            $path = $entry->getPathname();
+            if (is_dir($path)) {
+                $this->removeImageFiles($path);
+            } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension()) && !unlink(realpath($path))) {
+                throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
+
+    private function copyImages(string $source, string $target): void
+    {
+        if (!is_dir($target) && !mkdir($target, 0755, true)) {
+            throw new Exception('Restore aborted: could not create folder ' . basename($target) . '. Check file permissions.');
+        }
+        foreach (new \FilesystemIterator($source) as $entry) {
+            $to = $target . '/' . $entry->getFilename();
+            if ($entry->isDir()) {
+                $this->copyImages($entry->getPathname(), $to);
+            } elseif (!copy($entry->getPathname(), $to)) {
+                throw new Exception('Restore aborted: could not write image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
 
     /**
      * Reject symlinks and path traversal (..) entries after extraction.

@@ -73,9 +73,41 @@ const checkFieldsTableOnPhone = () => {
                 .and("match", new RegExp(`/admin/system/options\\?mode=${listMode}&ListID=\\d+$`));
         });
 
-        it("saves nothing until a Person from Group field has a group", () => {
+        // gh #12615: a Person from Group field with no group does not block saving other fields.
+        it("saves other fields while an untouched Person from Group field has no group", () => {
             addField(groupFieldName, "9");
             fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", "0");
+            fieldRow(groupFieldName).find(".js-needs-group").should("be.visible");
+
+            fieldRow(listFieldName)
+                .find('select[name$="[fieldSecurity]"]')
+                .then(($select) => {
+                    const other = $select
+                        .find("option")
+                        .toArray()
+                        .map((option) => option.value)
+                        .find((value) => value !== $select.val());
+                    cy.wrap($select).select(other);
+                    cy.get('button[name="saveChanges"]').click();
+                    cy.contains("Changes not saved!").should("not.exist");
+                    cy.visit(page);
+                    fieldRow(listFieldName).find('select[name$="[fieldSecurity]"]').should("have.value", other);
+                });
+            fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", "0");
+            fieldRow(groupFieldName).find(".js-needs-group").should("be.visible");
+        });
+
+        it("still requires a group when the Person from Group field itself is edited", () => {
+            fieldRow(groupFieldName)
+                .find('select[name$="[fieldSecurity]"]')
+                .then(($select) => {
+                    const other = $select
+                        .find("option")
+                        .toArray()
+                        .map((option) => option.value)
+                        .find((value) => value !== $select.val());
+                    cy.wrap($select).select(other);
+                });
             cy.get('button[name="saveChanges"]').click();
             cy.contains("Changes not saved!");
             fieldRow(groupFieldName).contains("You must select a group.");
@@ -89,6 +121,7 @@ const checkFieldsTableOnPhone = () => {
                     cy.contains("Changes not saved!").should("not.exist");
                     cy.visit(page);
                     fieldRow(groupFieldName).find('select[name$="[special]"]').should("have.value", groupId);
+                    fieldRow(groupFieldName).find(".js-needs-group").should("not.exist");
                 });
         });
 

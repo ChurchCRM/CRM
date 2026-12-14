@@ -144,7 +144,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
                 $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
                 $multibuyQuantity = $viewModel['multibuyQuantities'][$item->getId()] ?? 0;
-                $isSold = $multibuyQuantity > 0 || ((int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0);
+                $isUnassigned = in_array($item->getId(), $viewModel['unassignedSaleItemIds'] ?? [], true);
+                $isSold = !$isUnassigned && ($multibuyQuantity > 0 || ((int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0));
             ?>
               <tr>
                 <td class="font-monospace"><?= InputUtils::escapeHTML($item->getItem() ?: '~') ?></td>
@@ -161,7 +162,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <?php if ($multibuyQuantity > 0): ?>
                     <span class="text-nowrap"><?= (int) $multibuyQuantity ?> &times; <?= CurrencyFormatter::formatHtml((float) $item->getSellprice()) ?></span>
                   <?php else: ?>
-                    <?= $isSold ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
+                    <?= ($isSold || $isUnassigned) ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
                   <?php endif; ?>
                 </td>
                 <td>
@@ -176,6 +177,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <td>
                   <?php if ($isSold): ?>
                     <span class="badge bg-green-lt text-green"><?= gettext('Sold') ?></span>
+                  <?php elseif ($isUnassigned): ?>
+                    <span class="badge bg-yellow-lt text-yellow"><?= gettext('Unassigned') ?></span>
                   <?php else: ?>
                     <span class="badge bg-secondary-lt"><?= gettext('Unsold') ?></span>
                   <?php endif; ?>

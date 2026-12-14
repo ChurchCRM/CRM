@@ -256,4 +256,4 @@ gh issue close 8056 --repo ChurchCRM/CRM \
 gh issue edit 8056 --milestone "" --repo ChurchCRM/CRM
 ```
 
-Issue closure follows `CLAUDE.md`: close only when the maintainer answers yes to a direct question.
+Issue closure follows `AGENTS.md`: close only when the maintainer answers yes to a direct question.

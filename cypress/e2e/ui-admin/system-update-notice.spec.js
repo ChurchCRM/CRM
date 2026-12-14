@@ -1,25 +1,6 @@
 /// <reference types="cypress" />
 
-// System update notice for all staff (#11599).
-//
-// Why these tests do not assert the banner itself: the notice is computed
-// server-side from the shared cache of the live GitHub release feed
-// (ChurchCRMReleaseManager::getCachedUpdate). CI always runs the
-// in-development version (e.g. 7.8.5 while 7.8.4 is the latest release), and
-// the release manager explicitly reports "no upgrade available" for a
-// development version that is at or ahead of the newest release
-// (getNextReleaseStep returns null). The banner therefore legitimately never
-// renders in CI, and cy.intercept cannot stub a server-side check.
-// What CI can pin down deterministically is covered here: the staff releases
-// page renders exactly what the upgrade preview API reports, staff never see
-// upgrade controls, and the session-dismissal endpoint accepts a CSRF-checked
-// POST and keeps the notice gone for the rest of the session. Banner
-// presence, the admin/staff wording, and its return on the next login are
-// verified on a behind-version install (release walkthrough), not in CI.
-//
-// These are full browser/session checks: do not use setupAdminSession /
-// setupStandardSession here, because the shared login helper intentionally
-// dismisses notifications.
+// The shared login helper dismisses notices, so sign in through the form.
 const login = (role) => {
     cy.readEnv(`${role}.username`).then((username) => {
         cy.readEnv(`${role}.password`).then((password) => {
@@ -40,6 +21,9 @@ const csrfFrom = (html) => {
     expect(match, "CSRF token on the page").to.not.eq(null);
     return match[1];
 };
+
+const releaseFixture = (mode) => cy.exec(`php cypress/support/release-summary-fixture.php ${mode}`);
+const updateNotice = '[data-notification-id="system-update-available"]';
 
 // The releases page is server-rendered from the same preview payload the
 // admin wizard uses, newest first. Assert the page matches the payload
@@ -107,5 +91,28 @@ describe("System update notice for all staff", () => {
         cy.get('[data-notification-id="system-update-available"]').should("not.exist");
         cy.reload();
         cy.get('[data-notification-id="system-update-available"]').should("not.exist");
+    });
+});
+
+describe("An admin catching up on missed releases", () => {
+    afterEach(() => releaseFixture("restore"));
+
+    it("reads the release headlines and can open the upgrade page from the notice", () => {
+        login("admin");
+        releaseFixture("plain");
+        cy.visit("/people/dashboard");
+        cy.get("#notificationCenterMenu").click();
+        cy.contains(updateNotice, "Version 99.0.1 is available").should("be.visible");
+        cy.get(updateNotice).contains("Learn more").should("have.attr", "href").and("match", /\/admin\/system\/upgrade$/);
+
+        releaseFixture("summary");
+        cy.reload();
+        cy.get("#notificationCenterMenu").click();
+        cy.contains(updateNotice, "Releases behind: 2").should("be.visible");
+        cy.get(updateNotice).contains("Read more").click();
+        cy.get("#notificationDetailBody").should("be.visible").and("contain.text", "Missed releases include security fixes.")
+            .and("contain.text", "99.0.1\n• Preview giving statements")
+            .and("contain.text", "99.0.0\n• Safer staff sign-in");
+        cy.get("#notificationDetailLink").should("be.visible").and("have.attr", "href").and("match", /\/admin\/system\/upgrade$/);
     });
 });

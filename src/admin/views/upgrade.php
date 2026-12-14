@@ -294,8 +294,8 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                         <div class="datagrid-content" id="updateFileName"></div>
                                     </div>
                                     <div class="datagrid-item">
-                                        <div class="datagrid-title"><?= gettext('SHA1 Hash') ?></div>
-                                        <div class="datagrid-content"><code id="updateSHA1"></code></div>
+                                        <div class="datagrid-title"><?= gettext('SHA-256 checksum') ?></div>
+                                        <div class="datagrid-content"><code id="updateSHA256"></code></div>
                                     </div>
                                     <div class="datagrid-item">
                                         <div class="datagrid-title"><?= gettext('Full Path') ?></div>

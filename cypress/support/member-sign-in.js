@@ -132,17 +132,47 @@ export const waitForMail = (address, count = 1, waited = 0) =>
 /** The six-digit code, read from the large code block so the church's language does not matter. */
 export const codeInEmail = (html) => html.match(/font-size: 32px[^>]*>\s*(\d{6})\s*</);
 
-/** The code and link in the newest sign-in email to an address. */
-export const signInEmail = (address) =>
+const readSignInEmail = (id) =>
+    cy.task("mail:get", { id }).then(({ body }) => {
+        const text = `${body.Text || ""}`;
+        const html = `${body.HTML || ""}`;
+        const code = codeInEmail(html);
+        const link = `${html} ${text}`.match(/\/portal\/login\/confirm\/([0-9a-f]{64})/);
+        return { code: code?.[1] ?? null, link: link?.[0] ?? null, token: link?.[1] ?? "", text, html };
+    });
+
+/** Whether the token belongs to the address's newest sign-in request, which cancelled every earlier one. */
+const isNewestRequest = (address, token) =>
+    fixtureDb(
+        "SELECT psr_TokenHash = SHA2(?, 256) AS newest FROM person_signin_request_psr WHERE LOWER(psr_Email) = LOWER(?) ORDER BY psr_ID DESC LIMIT 1",
+        [token, address],
+    ).then((rows) => rows.length === 0 || Number(rows[0].newest) === 1);
+
+const newestRequestEmail = (address, messages) => {
+    if (messages.length === 0) {
+        return cy.wrap(null, { log: false });
+    }
+    return readSignInEmail(messages[0].ID).then((email) =>
+        isNewestRequest(address, email.token).then((newest) => (newest ? email : newestRequestEmail(address, messages.slice(1)))),
+    );
+};
+
+/**
+ * The code and link in the email for the address's newest sign-in request.
+ * Cypress repeats a request whose connection dropped, so the email of the
+ * request it replaced can arrive too, and that code no longer works.
+ */
+export const signInEmail = (address, waited = 0) =>
     waitForMail(address).then((messages) => {
         expect(messages, `sign-in email to ${address}`).to.not.be.empty;
-        return cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
-            const text = `${body.Text || ""}`;
-            const html = `${body.HTML || ""}`;
-            const code = codeInEmail(html);
-            const link = `${html} ${text}`.match(/\/portal\/login\/confirm\/[0-9a-f]{64}/);
-            expect(code, "code in the email").to.not.eq(null);
-            expect(link, "link in the email").to.not.eq(null);
-            return { code: code[1], link: link[0], text, html };
+        return newestRequestEmail(address, messages).then((email) => {
+            if (email === null && waited < MAIL_WAIT_MS) {
+                return cy.wait(MAIL_POLL_MS, { log: false }).then(() => signInEmail(address, waited + MAIL_POLL_MS));
+            }
+            expect(email, `email for the newest sign-in request to ${address}`).to.not.eq(null);
+            expect(email.code, "code in the email").to.not.eq(null);
+            expect(email.link, "link in the email").to.not.eq(null);
+            const { code, link, text, html } = email;
+            return { code, link, text, html };
         });
     });
