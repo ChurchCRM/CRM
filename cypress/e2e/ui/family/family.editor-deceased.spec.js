@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { createPersonInEditor } from "../../../support/person-editor";
+import { stripBasePath } from "../../../support/urls";
 
 describe("Family editor marks members who have died", () => {
     const suffix = `${Date.now()}`.slice(-6);
@@ -57,7 +58,8 @@ describe("Family editor marks members who have died", () => {
             body.set("FamilySubmit", "");
             cy.request({
                 method: "POST",
-                url: $form.attr("action"),
+                // the action carries the install path, which cy.request adds again from baseUrl
+                url: stripBasePath($form.attr("action")),
                 headers: { "content-type": "application/x-www-form-urlencoded" },
                 body: body.toString(),
                 followRedirect: false,
