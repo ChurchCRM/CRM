@@ -1,11 +1,9 @@
 {
   "%1$d matched, %2$d to review, %3$d overlapping": "",
   "Calendar year (January to December)": "",
-  "Church fiscal year": "",
   "ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.": "",
   "Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.": "",
   "Statement Year": "",
-  "Statement year": "",
   "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings.": "",
   "The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.": "",
   "The user name and password worked, but that user is not allowed to use this database. Check the database name, or ask your web host to give the user access to it.": "",
