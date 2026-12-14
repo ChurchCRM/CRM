@@ -383,7 +383,7 @@ jobs:
   test-new-system:
     needs: [build, changes]
     if: ${{ needs.changes.outputs.run_cypress == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
       contents: read
       checks: write

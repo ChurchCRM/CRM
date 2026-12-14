@@ -26,7 +26,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
 
     $labels = [
         'sGivingStatementMode' => gettext('Statements go to'),
-        'sGivingStatementPeriod' => gettext('Statement year'),
+        'sGivingStatementPeriod' => gettext('Statement Year'),
         'sGivingStatementOpening' => gettext('Opening Line'),
         'sGivingStatementClosing' => gettext('Closing Line'),
         'sGivingStatementQuestions' => gettext('Questions Line'),
