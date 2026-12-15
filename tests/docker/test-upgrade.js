@@ -157,9 +157,14 @@ try {
     docker(['rm', '-f', webName]);
 
     startWeb(newImage, true);
-    const status = request('/');
+    // The app runs one upgrade script per request and the progress page refreshes, so keep requesting like a browser.
+    let status = '';
+    let newVersion = oldVersion;
+    for (let attempt = 0; attempt < 60 && newVersion === oldVersion; attempt++) {
+        status = request('/');
+        newVersion = sql('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1');
+    }
     check('new image answers on the old stack', status === '200', status);
-    const newVersion = sql('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1');
     check('database migrated to the new version', newVersion !== oldVersion, `${oldVersion} -> ${newVersion}`);
     check('person rows kept', sql('SELECT COUNT(*) FROM person_per') === personCount);
     check('admin password hash kept', sql('SELECT usr_Password FROM user_usr WHERE usr_per_ID = 1') === adminHash);
