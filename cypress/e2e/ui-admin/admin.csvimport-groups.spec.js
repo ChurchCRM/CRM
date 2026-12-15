@@ -72,6 +72,12 @@ describe("Import people and their groups", () => {
         preview();
         cy.get("#preview-group-names li").should("have.length", 1).and("have.text", newGroup);
         cy.get("#preview-unresolved-groups").should("contain.text", "4");
+        cy.get("#preview-unknown-roles").should("be.visible").find("tbody tr").should(($rows) => {
+            expect([...$rows].map((row) => [...row.cells].map((cell) => cell.textContent))).to.deep.eq([
+                ["2", `Amelia ${lastName}`, newGroup, "teacher"],
+                ["3", `Noah ${lastName}`, existingGroup, "Unknown role"],
+            ]);
+        });
         cy.get("#preview-people-review-rows tr").should("have.length", 2).each(($row, index) => {
             cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
             cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
@@ -105,6 +111,7 @@ describe("Import people and their groups", () => {
         cy.get("#restart-import-summary").click();
         upload(`FirstName,LastName,ExternalPersonID,Group,Group Role\nNoah,${lastName},,,\nNoah,${lastName},,${newGroup},`);
         preview();
+        cy.get("#preview-unknown-roles").should("not.be.visible");
         cy.get("#preview-people-review-rows tr").should("have.length", 2)
             .first().should("contain.text", "A new person will be added.");
         cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("be.visible");

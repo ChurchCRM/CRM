@@ -113,6 +113,10 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         );
     }
 
+    if (GivingStatementService::statementsBlocked()) {
+        throw new HttpNotFoundException($request);
+    }
+
     $previousEndYear = GivingStatementService::currentYear() - 1;
     $year = (int) ($request->getQueryParams()['year'] ?? $previousEndYear);
     if ($year < 1990 || $year > 9999) {
@@ -202,6 +206,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
+            'statementsBlocked'  => GivingStatementService::statementsBlocked(),
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
             'funds'              => array_map(static fn (array $fund): array => $fund + ['totalText' => $money($fund['total'])], $data['funds'] ?? []),
             'totalText'          => $money($data['total'] ?? 0.0),
@@ -233,7 +238,7 @@ $group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Res
         throw new HttpNotFoundException($request);
     }
     $year = (int) $args['year'];
-    $found = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
+    $found = GivingStatementService::statementsBlocked() ? null : (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
     if ($found === null) {
         throw new HttpNotFoundException($request);
     }

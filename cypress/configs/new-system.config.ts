@@ -54,7 +54,7 @@ const isolatedSetupTasks = {
     cpSync(join(srcRoot, 'setup'), join(isolatedRoot, 'setup'), { recursive: true })
     // The installer stamps RewriteBase for the shared root; this copy lives one folder deeper.
     const htaccess = join(isolatedRoot, 'setup/.htaccess')
-    writeFileSync(htaccess, readFileSync(htaccess, 'utf8').replace(/^s*RewriteBase.*$/gm, ''))
+    writeFileSync(htaccess, readFileSync(htaccess, 'utf8').replace(/^[ \t]*RewriteBase\b.*$/gm, ''))
     mkdirSync(join(isolatedRoot, 'locale'))
     for (const entry of readdirSync(join(srcRoot, 'locale'))) {
       if (entry !== 'locales.json') {
@@ -78,6 +78,53 @@ const isolatedSetupTasks = {
   'isolatedSetup:remove'() {
     rmSync(isolatedRoot, { recursive: true, force: true })
     return null
+  },
+}
+
+// Real server responses for the setup wizard's database diagnostics: an account that may connect to
+// any schema (a missing database answers 1049) and one the server refuses outright (an error the
+// wizard has no message for). Both are dropped again after the spec.
+const SETUP_DB_ACCOUNTS = {
+  anyDatabase: { user: 'cypress_setup_any', password: 'changeme' },
+  locked: { user: 'cypress_setup_locked', password: 'changeme' },
+}
+
+async function openSetupRootConnection() {
+  const mysql = require('mysql2/promise')
+  return mysql.createConnection({
+    host: process.env.DATABASE_HOST || '127.0.0.1',
+    port: Number(process.env.DATABASE_PORT || 3308),
+    user: 'root',
+    password: process.env.MYSQL_ROOT_PASSWORD || 'changeme',
+  })
+}
+
+const setupDatabaseTasks = {
+  async 'setupDb:createAccounts'() {
+    const connection = await openSetupRootConnection()
+    try {
+      for (const { user, password } of Object.values(SETUP_DB_ACCOUNTS)) {
+        await connection.query(`DROP USER IF EXISTS '${user}'@'%'`)
+        await connection.query(`CREATE USER '${user}'@'%' IDENTIFIED BY '${password}'`)
+      }
+      const { anyDatabase, locked } = SETUP_DB_ACCOUNTS
+      await connection.query(`GRANT ALL PRIVILEGES ON *.* TO '${anyDatabase.user}'@'%'`)
+      await connection.query(`ALTER USER '${locked.user}'@'%' ACCOUNT LOCK`)
+      return SETUP_DB_ACCOUNTS
+    } finally {
+      await connection.end()
+    }
+  },
+  async 'setupDb:dropAccounts'() {
+    const connection = await openSetupRootConnection()
+    try {
+      for (const { user } of Object.values(SETUP_DB_ACCOUNTS)) {
+        await connection.query(`DROP USER IF EXISTS '${user}'@'%'`)
+      }
+      return null
+    } finally {
+      await connection.end()
+    }
   },
 }
 
@@ -113,7 +160,7 @@ export default defineConfig({
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);
       }
-      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks });
+      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks });
     }
   }
 })

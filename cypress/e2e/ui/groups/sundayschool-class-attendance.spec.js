@@ -90,6 +90,29 @@ describe("Attendance month headings follow the church's language", () => {
             );
         });
     });
+
+    it("fr_FR church: Juin and Juillet each head their own Sundays", () => {
+        setChurchLocale("fr_FR");
+        setUserLocale("en_US");
+        cy.request({
+            url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=2027-06-06&LastSunday=2027-07-25&NoSchool1=2027-07-04`),
+            encoding: "binary",
+        })
+            .then((response) => Promise.all([pdfDrawing(response.body), pdfFillCount(response.body, CLOSED_SHADE)]))
+            .then(([drawing, shaded]) => {
+                const juin = drawing.findIndex((item) => item.text === "Juin");
+                expect(juin, "Juin heading").to.be.at.least(0);
+                const header = drawing.slice(juin);
+                const juil = header.find((item) => item.text === "Juil");
+                const days = header.filter((item) => /^\d\d$/.test(item.text)).slice(0, 8);
+                expect(juil, "Juil heading").to.exist;
+                expect(days.map((day) => day.text)).to.deep.eq(["06", "13", "20", "27", "04", "11", "18", "25"]);
+                expect(header[0].x).to.be.within(days[0].x, days[3].x);
+                expect(juil.x).to.be.within(days[4].x, days[7].x);
+                expect(juil.x - days[4].x, "both headings centred over four Sundays").to.be.closeTo(header[0].x - days[0].x, 3);
+                expect(shaded).to.be.greaterThan(3);
+            });
+    });
 });
 
 describe("Attendance portraits and configured initials", () => {

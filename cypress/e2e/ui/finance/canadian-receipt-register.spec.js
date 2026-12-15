@@ -134,6 +134,7 @@ describe("Canadian receipt register", () => {
                 const text = lines.join(" ");
                 [`${year}-${envelope}`, "Élodie Marie Tremblay", "125.00", "Authorized Treasurer", "Reçu officiel"].forEach((value) => expect(text).to.include(value));
                 expect(text).to.not.include("DRAFT");
+                expect(text).to.include("Amount of advantages").and.not.include("None / Aucun");
             });
             cy.wrap(sha256(first.body)).then((hash) => {
                 detail(firstReceipt).then(($page) => expect($page.find("#originalSha").text().trim()).to.eq(hash));
