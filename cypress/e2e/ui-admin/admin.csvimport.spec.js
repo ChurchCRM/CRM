@@ -99,6 +99,13 @@ describe(
             });
         });
 
+        it("Verify the import page shows the example rows the template no longer carries", () => {
+            visitPeopleImport();
+            cy.get("#csv-template-example summary").click();
+            cy.get("#csv-template-example").should("contain.text", "The template starts empty")
+                .find("tbody tr").should("have.length", 3).first().should("contain.text", "1001").and("contain.text", "Smith");
+        });
+
         it("Verify CSV Import waits until First Name and Last Name are both mapped", () => {
             visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
