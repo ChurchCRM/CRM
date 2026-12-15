@@ -3383,7 +3383,6 @@
   "Find the line": "Pronađi redak",
   "Grant individual permissions": "Dodijeli pojedinačne dozvole",
   "How to Fix": "Kako popraviti",
-  "Import failed: %s": "Uvoz nije uspio: %s",
   "Include your API key in requests using the x-api-key header": "Uključite svoj API ključ u zahtjeve pomoću zaglavlja x-api-key",
   "Local development": "Lokalni razvoj",
   "Minimum Total Amount": "Minimalni ukupni iznos",

@@ -3357,7 +3357,6 @@
   "Find the line": "行を検索",
   "Grant individual permissions": "個別に権限を付与する",
   "How to Fix": "修正方法",
-  "Import failed: %s": "インポートに失敗しました：%s",
   "Include your API key in requests using the x-api-key header": "x-api-key ヘッダーを使用してリクエストに API キーを含めてください",
   "Local development": "ローカル開発",
   "Minimum Total Amount": "最低合計金額",

@@ -3370,7 +3370,6 @@
   "Find the line": "വരി കണ്ടെത്തുക",
   "Grant individual permissions": "വ്യക്തിഗത അനുമതികൾ നൽകുക",
   "How to Fix": "എങ്ങനെ പരിഹരിക്കാം",
-  "Import failed: %s": "ഇറക്കുമതി പരാജയപ്പെട്ടു: %s",
   "Include your API key in requests using the x-api-key header": "x-api-key ഹെഡർ ഉപയോഗിച്ച് അഭ്യർത്ഥനകളിൽ നിങ്ങളുടെ API കീ ഉൾപ്പെടുത്തുക",
   "Local development": "പ്രാദേശിക വികസനം",
   "Minimum Total Amount": "കുറഞ്ഞ മൊത്തം തുക",

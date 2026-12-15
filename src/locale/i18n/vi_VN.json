@@ -3357,7 +3357,6 @@
   "Find the line": "Tìm dòng",
   "Grant individual permissions": "Cấp quyền cá nhân",
   "How to Fix": "Cách khắc phục",
-  "Import failed: %s": "Nhập thất bại: %s",
   "Include your API key in requests using the x-api-key header": "Thêm khóa API của bạn vào yêu cầu bằng tiêu đề x-api-key",
   "Local development": "Phát triển cục bộ",
   "Minimum Total Amount": "Tổng số tiền tối thiểu",

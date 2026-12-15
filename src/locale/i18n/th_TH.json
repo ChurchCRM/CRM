@@ -3357,7 +3357,6 @@
   "Find the line": "ค้นหาบรรทัด",
   "Grant individual permissions": "มอบสิทธิ์รายบุคคล",
   "How to Fix": "วิธีแก้ไข",
-  "Import failed: %s": "การนำเข้าล้มเหลว: %s",
   "Include your API key in requests using the x-api-key header": "ใส่ API key ของคุณในคำขอโดยใช้ส่วนหัว x-api-key",
   "Local development": "การพัฒนาในเครื่อง",
   "Minimum Total Amount": "จำนวนเงินรวมขั้นต่ำ",

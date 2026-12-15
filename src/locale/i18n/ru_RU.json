@@ -3396,7 +3396,6 @@
   "Find the line": "Найти строку",
   "Grant individual permissions": "Предоставить индивидуальные права доступа",
   "How to Fix": "Как исправить",
-  "Import failed: %s": "Импорт не выполнен: %s",
   "Include your API key in requests using the x-api-key header": "Включите ваш ключ API в запросы, используя заголовок x-api-key",
   "Local development": "Локальная разработка",
   "Minimum Total Amount": "Минимальная общая сумма",

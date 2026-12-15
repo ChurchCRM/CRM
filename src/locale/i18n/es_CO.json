@@ -3383,7 +3383,6 @@
   "Find the line": "Encontrar la línea",
   "Grant individual permissions": "Otorgar permisos individuales",
   "How to Fix": "Cómo corregirlo",
-  "Import failed: %s": "Importación fallida: %s",
   "Include your API key in requests using the x-api-key header": "Incluya su clave API en las solicitudes usando el encabezado x-api-key",
   "Local development": "Desarrollo local",
   "Minimum Total Amount": "Monto total mínimo",

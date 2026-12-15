@@ -3370,7 +3370,6 @@
   "Find the line": "Etsi rivi",
   "Grant individual permissions": "Myönnä yksittäisiä oikeuksia",
   "How to Fix": "Kuinka korjata",
-  "Import failed: %s": "Tuonti epäonnistui: %s",
   "Include your API key in requests using the x-api-key header": "Sisällytä API-avaimesi pyyntöihin käyttämällä x-api-key-otsikkoa",
   "Local development": "Paikallinen kehitys",
   "Minimum Total Amount": "Vähimmäiskokonaissumma",
