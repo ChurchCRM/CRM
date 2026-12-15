@@ -45,6 +45,9 @@ jobs:
         env:
           FLAVOR: ${{ matrix.flavor }}
         run: node tests/docker/test-production-image.js "churchcrm-check:$FLAVOR" "$FLAVOR"
+      - name: Test the production stack keeps setup closed across container replacement
+        if: matrix.flavor == 'apache'
+        run: node tests/docker/test-production-compose.js churchcrm-check:apache
       - name: Build Render adapter from the latest release
         if: matrix.flavor == 'apache'
         run: docker build --pull -f docker/paas/render/Dockerfile -t churchcrm-check:render .

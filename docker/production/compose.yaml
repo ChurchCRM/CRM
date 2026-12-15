@@ -47,6 +47,16 @@ services:
       db:
         condition: service_healthy
     environment:
+      # The entrypoint writes Include/Config.php from these on every start, so
+      # a replaced or upgraded container keeps the install and the setup
+      # wizard stays closed. Keep Include/Config.php unmounted: a read-only
+      # bind mount there stops the container from starting. The values match
+      # the db service, so the database credentials live only in .env.
+      CHURCHCRM_DB_HOST: db
+      CHURCHCRM_DB_NAME: ${CHURCHCRM_DB_NAME:?set CHURCHCRM_DB_NAME in .env}
+      CHURCHCRM_DB_USER: ${CHURCHCRM_DB_USER:?set CHURCHCRM_DB_USER in .env}
+      CHURCHCRM_DB_PASSWORD: ${CHURCHCRM_DB_PASSWORD:?set CHURCHCRM_DB_PASSWORD in .env}
+      CHURCHCRM_URL: ${CHURCHCRM_URL:?set CHURCHCRM_URL in .env}
       # Install provenance only: read once at install time and stamped into
       # config as sInstallSource (see TelemetryService); never read again
       # afterwards. A hosting panel using this file names itself in .env.
@@ -62,17 +72,10 @@ services:
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
-      #
-      # OPTIONAL - keeps Include/Config.php across container replacement so
-      # you are not sent back to /setup. Complete the wizard once, then:
-      #   docker compose cp web:/var/www/html/Include/Config.php ./config/Config.php
-      #   chmod 600 ./config/Config.php      # it contains the DB password
-      # then uncomment the next line and `docker compose up -d`.
-      # - ./config/Config.php:/var/www/html/Include/Config.php:ro
     healthcheck:
       # The image ships curl but no wget, and defines no HEALTHCHECK of its own.
-      # `GET /` answers 302 before setup and 302 after it; curl without -L
-      # treats a 302 as success, so this works in both states.
+      # `GET /` answers 302 (to the login page); curl without -L treats a
+      # 302 as success.
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 15s
       timeout: 5s
@@ -82,10 +85,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    # NOTE: `read_only: true` works only AFTER setup is complete and only with
-    # the Config.php bind-mount above. Enabling it before setup makes the
-    # wizard silently fail (it answers HTTP 200 and writes nothing).
-    # See QUICKSTART-VERIFIED.md, "Trap 5".
+    # Leave the root filesystem writable (no `read_only: true`): the entrypoint
+    # writes Include/Config.php on every start.
 
 volumes:
   db-data:

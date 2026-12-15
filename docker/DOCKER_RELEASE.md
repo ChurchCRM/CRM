@@ -70,26 +70,24 @@ installer, updater and plugin operations. Non-root execution therefore does not
 prevent a compromised PHP process from changing application code. A read-only
 root filesystem needs an explicit writable-path design and application-level
 setup, upload, plugin and upgrade testing before it can become the default.
-Mount an existing production `Include/Config.php` read-only where possible, keep
-credentials out of images, and provision volume ownership for UID/GID 33.
+The production Compose stack writes `Include/Config.php` from its environment on
+every start. Keep credentials out of images, and provision volume ownership for UID/GID 33.
 Use image replacement for container upgrades; back up the database, configuration
 and uploaded data first.
 
 The persistence and restore behaviour has now been exercised against
 `7.8.0-php8-apache`, and `docker/production/compose.yaml` is the result. What was
 verified: the database and photo volumes survive `--force-recreate` and `down`
-followed by `up`; a `mariadb-dump --single-transaction` round trip restores into
-a fresh volume (all 59 tables are InnoDB); and re-running the setup wizard
-against a populated database is non-destructive, because the wizard route only
-writes the config file and the schema installer is gated on an empty database —
-a before/after fingerprint of the table list, row counts, person rows, admin
-password hash and schema version came back byte-identical.
+followed by `up`; and a `mariadb-dump --single-transaction` round trip restores
+into a fresh volume (all 59 tables are InnoDB).
 
-Two caveats remain. A cross-version upgrade has not been tested, since 7.8.0 is
-the first release with images and there is nothing newer to upgrade to. And
-`read_only: true` silently breaks the setup wizard: the route returns HTTP 200
-without checking whether `file_put_contents` succeeded, so the operator loops
-back to `/setup` with no error shown.
+The web service writes `Include/Config.php` from `.env` on every start, so a
+replaced or upgraded container serves the app and the setup wizard stays closed.
+`tests/docker/test-production-compose.js` checks this on every Docker change.
+The setup wizard is unauthenticated: an install that has lost its configuration
+is an incident, recovered with the site unreachable from untrusted networks,
+never a routine upgrade step. The root filesystem stays writable because the
+entrypoint writes the configuration.
 
 ## Publishing
 
