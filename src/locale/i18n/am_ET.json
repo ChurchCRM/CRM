@@ -3370,7 +3370,6 @@
   "Find the line": "መስመሩን ያግኙ",
   "Grant individual permissions": "ለግለሰብ ፈቃዶች ይስጡ",
   "How to Fix": "እንዴት ማስተካከል",
-  "Import failed: %s": "ማስመጣት አልተሳካም፦ %s",
   "Include your API key in requests using the x-api-key header": "API ቁልፍዎን በጥያቄዎች ውስጥ በ x-api-key ራስጌ ያካትቱ",
   "Local development": "አካባቢያዊ ልማት",
   "Minimum Total Amount": "አነስተኛ ጠቅላላ መጠን",

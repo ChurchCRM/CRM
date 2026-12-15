@@ -3396,7 +3396,6 @@
   "Find the line": "Nájdite riadok",
   "Grant individual permissions": "Udeliť individuálne oprávnenia",
   "How to Fix": "Ako opraviť",
-  "Import failed: %s": "Import zlyhal: %s",
   "Include your API key in requests using the x-api-key header": "Zahrňte svoj API kľúč do požiadaviek pomocou hlavičky x-api-key",
   "Local development": "Lokálny vývoj",
   "Minimum Total Amount": "Minimálna celková suma",

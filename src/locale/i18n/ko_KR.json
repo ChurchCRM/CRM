@@ -3357,7 +3357,6 @@
   "Find the line": "줄 찾기",
   "Grant individual permissions": "개별 권한 부여",
   "How to Fix": "해결 방법",
-  "Import failed: %s": "가져오기 실패: %s",
   "Include your API key in requests using the x-api-key header": "x-api-key 헤더를 사용하여 요청에 API 키를 포함하세요",
   "Local development": "로컬 개발",
   "Minimum Total Amount": "최소 총액",

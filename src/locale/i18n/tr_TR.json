@@ -3370,7 +3370,6 @@
   "Find the line": "Satırı bul",
   "Grant individual permissions": "Bireysel izinler ver",
   "How to Fix": "Nasıl Düzeltilir",
-  "Import failed: %s": "İçe aktarma başarısız: %s",
   "Include your API key in requests using the x-api-key header": "İsteklerinize x-api-key başlığını kullanarak API anahtarınızı ekleyin",
   "Local development": "Yerel geliştirme",
   "Minimum Total Amount": "Minimum Toplam Tutar",
