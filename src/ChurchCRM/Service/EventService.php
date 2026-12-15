@@ -12,12 +12,14 @@ use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
+use ChurchCRM\model\ChurchCRM\LocationQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\Collection;
 use Propel\Runtime\Connection\ConnectionInterface;
+use InvalidArgumentException;
 use Propel\Runtime\Propel;
 
 /**
@@ -102,6 +104,7 @@ class EventService
      *   rangeStart: string,
      *   rangeEnd: string,
      *   linkedGroupId?: int,
+     *   place?: array{LocationId?: int, Room?: ?string, URL?: ?string},
      *   ministryId?: int|null,
      *   pinnedCalendars?: int[],
      *   inactive?: int,
@@ -233,6 +236,7 @@ class EventService
                 if ($ministryId > 0) {
                     $event->setMinistryId($ministryId);
                 }
+                $this->applyPlace($event, $data['place'] ?? []);
 
                 // Always pass the transaction's connection: a default read
                 // connection could not see these uncommitted rows.
@@ -322,6 +326,7 @@ class EventService
                 $event->setInActive((int) $data['inactive']);
             }
             $event->setMinistryId($data['ministryId'] ?? null);
+            $this->applyPlace($event, $data['place'] ?? []);
             if (isset($data['calendars'])) {
                 $event->setCalendars($data['calendars']);
             }
@@ -340,6 +345,56 @@ class EventService
         }
 
         return $event;
+    }
+
+    /**
+     * Checked place, room and link from request input. Keys the input leaves out stay out.
+     * A place must be active unless the event already uses it.
+     *
+     * @return array{LocationId?: int, Room?: ?string, URL?: ?string}
+     *
+     * @throws InvalidArgumentException
+     */
+    public function placeFields(array $input, ?Event $current = null): array
+    {
+        $fields = [];
+        if (array_key_exists('LocationId', $input)) {
+            $locationId = filter_var($input['LocationId'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if ($locationId === false) {
+                throw new InvalidArgumentException(gettext('Choose a place from the list.'));
+            }
+            if ($locationId !== 0 && $locationId !== (int) $current?->getLocationId()) {
+                $place = LocationQuery::create()->findPk($locationId);
+                if ($place === null || !$place->getIsActive()) {
+                    throw new InvalidArgumentException(gettext('Choose a place from the list.'));
+                }
+            }
+            $fields['LocationId'] = $locationId;
+        }
+        if (array_key_exists('Room', $input)) {
+            $room = trim((string) ($input['Room'] ?? ''));
+            if (mb_strlen($room) > 100) {
+                throw new InvalidArgumentException(gettext('Room must be 100 characters or fewer.'));
+            }
+            $fields['Room'] = $room === '' ? null : $room;
+        }
+        if (array_key_exists('URL', $input)) {
+            $url = trim((string) ($input['URL'] ?? ''));
+            if ($url !== '' && preg_match('#^https?://\S+$#i', $url) !== 1) {
+                throw new InvalidArgumentException(gettext('Link must start with http:// or https://'));
+            }
+            $fields['URL'] = $url === '' ? null : $url;
+        }
+
+        return $fields;
+    }
+
+    /** @param array{LocationId?: int, Room?: ?string, URL?: ?string} $fields from placeFields() */
+    public function applyPlace(Event $event, array $fields): void
+    {
+        foreach ($fields as $field => $value) {
+            $event->{'set' . $field}($value);
+        }
     }
 
     /**

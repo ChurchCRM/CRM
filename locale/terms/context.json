@@ -1,26 +1,48 @@
 {
-  "Deductible amount": [
-    "src/templates/reports/tax-report.html.twig:128"
+  "A family with this property...": [
+    "src/admin/routes/properties.php:83"
   ],
-  "Good-faith estimate of value": [
-    "src/templates/reports/tax-report.html.twig:127"
+  "A group with this property...": [
+    "src/admin/routes/properties.php:84"
   ],
-  "Goods or services provided": [
-    "src/templates/reports/tax-report.html.twig:125"
+  "A person with this property...": [
+    "src/admin/routes/properties.php:82"
   ],
-  "Goods or services provided in exchange for gifts": [
-    "src/templates/reports/tax-report.html.twig:119"
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": [
+    "src/admin/views/import-batches.php:129"
   ],
-  "Goods or services were provided in exchange for the gifts listed below.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  "Family Property Editor": [
+    "src/admin/routes/properties.php:78"
   ],
-  "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:448"
+  "Group Property Editor": [
+    "src/admin/routes/properties.php:79"
   ],
-  "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": [
+    "src/admin/routes/api/import.php:978",
+    "src/admin/routes/api/import.php:1133",
+    "webpack/csv-import.js:403"
   ],
-  "The value shown is our good-faith estimate.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:430"
+  "Person Property Editor": [
+    "src/admin/routes/properties.php:77"
+  ],
+  "Statements are not available yet. Please contact the church office if you need one.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:97"
+  ],
+  "Statements cannot be generated until the church name is filled in on Church Information.": [
+    "src/finance/views/reports/giving-statements.php:114",
+    "src/finance/views/reports/year-end.php:146",
+    "src/people/views/family-view.php:132"
+  ],
+  "Still missing for the statement letterhead: %s.": [
+    "src/finance/views/reports/year-end.php:32"
+  ],
+  "The church name and address are filled in for the statement letterhead.": [
+    "src/finance/views/reports/year-end.php:31"
+  ],
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": [
+    "src/admin/views/csv-import.php:393"
+  ],
+  "Unrecognized Group Roles": [
+    "src/admin/views/csv-import.php:392"
   ]
 }

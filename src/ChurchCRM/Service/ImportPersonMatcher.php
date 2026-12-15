@@ -21,12 +21,12 @@ final class ImportPersonMatcher
 
     public function __construct(ConnectionInterface $connection, bool $withContacts = false)
     {
-        $columns = ['Id', 'ExternalId', 'FirstName', 'LastName', 'DateDeceased'];
+        $columns = ['Id', 'ExternalId', 'FirstName', 'MiddleName', 'LastName', 'DateDeceased'];
         $people = PersonQuery::create()->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS] : $columns)->find($connection);
         foreach ($people as $person) {
             $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
             $living = $person['DateDeceased'] === null;
-            $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living);
+            $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
             if ($withContacts && $living) {
                 foreach (self::contactKeys($person) as $key => $value) {
                     $this->contacts[self::nameKey($name)][$key][$person['Id']] = $value;
@@ -139,6 +139,44 @@ final class ImportPersonMatcher
         return $this->names[self::nameKey($value)] ?? null;
     }
 
+    /**
+     * A person written in one cell: "First Last", or "Last, First" with an optional
+     * trailing middle name or initial. The middle name never picks between people: it
+     * only rules out a person whose saved middle name starts with another letter.
+     */
+    public function byWrittenName(string $value): ?int
+    {
+        $personId = $this->byName($value);
+        if ($personId !== null || !str_contains($value, ',')) {
+            return $personId;
+        }
+
+        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
+        if ($last === '' || $given === []) {
+            return null;
+        }
+        $personId = $this->byName(implode(' ', $given) . ' ' . $last);
+        if ($personId !== null || count($given) < 2) {
+            return $personId;
+        }
+
+        $middle = array_pop($given);
+        $personId = $this->byName(implode(' ', $given) . ' ' . $last);
+        if (!$personId) {
+            return $personId;
+        }
+        return $this->middleNameFits($personId, $middle) ? $personId : null;
+    }
+
+    private function middleNameFits(int $personId, string $written): bool
+    {
+        $saved = $this->people[$personId]['middle'] ?? '';
+        $initial = static fn (string $name): string => mb_convert_case(mb_substr(trim($name), 0, 1), MB_CASE_FOLD);
+
+        return $saved === '' || $initial($saved) === $initial($written);
+    }
+
     public function hasSavedName(string $value): bool
     {
         return isset($this->savedNames[self::nameKey($value)]);
@@ -159,9 +197,9 @@ final class ImportPersonMatcher
         return $this->people[$personId]['living'] ?? false;
     }
 
-    public function remember(int $personId, string $externalId, string $name, bool $living = true): void
+    public function remember(int $personId, string $externalId, string $name, bool $living = true, string $middleName = ''): void
     {
-        $this->people[$personId] = ['name' => $name, 'living' => $living];
+        $this->people[$personId] = ['name' => $name, 'living' => $living, 'middle' => trim($middleName)];
         if ($externalId !== '') {
             $this->ids[$externalId] = isset($this->ids[$externalId]) ? 0 : $personId;
         }

@@ -7,6 +7,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
@@ -14,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\PortalGivingHistoryService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -291,6 +293,123 @@ class GivingStatementService
     }
 
     /**
+     * Payments recorded in the period that are on no deposit, so a deposit-date run
+     * (PledgeQuery::filterByDateRange inner-joins the deposit) leaves them out. Only a
+     * deposit-date run over a date range can drop them: payment-date runs keep them, and a
+     * single chosen deposit never includes them. The payment-date filters of the run
+     * (period, funds, families, classifications) apply, so the count matches the run.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop undeposited payments
+     */
+    public static function undepositedExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $payments = iterator_to_array(
+            self::paymentQuery($byPaymentDate)
+                // The payment-date query left-joins the deposit (PledgeQuery::filterByDateRange),
+                // so a payment on no deposit carries a null deposit id on the joined row.
+                ->where(DepositTableMap::COL_DEP_ID . ' IS NULL')
+                ->find()
+        );
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * Payments recorded in the period that are on a deposit dated outside the period, so a
+     * deposit-date run leaves them out even though they are deposited: the run reaches a
+     * payment only through its deposit's date (PledgeQuery::filterByDateRange inner-joins
+     * the deposit and filters on the deposit date). Same gating and payment-date filters
+     * as undepositedExcluded(), and disjoint from it (a payment either has a deposit or it
+     * does not), so the run's gifts plus both excluded groups reconcile against the
+     * period's payments by Payment Date.
+     *
+     * @return array{count: int, total: string}|null null when the run cannot drop deposited payments
+     */
+    public static function outsidePeriodDepositExcluded(array $criteria): ?array
+    {
+        if (!$criteria['byDepositDate'] || $criteria['depositId'] > 0) {
+            return null;
+        }
+        if (empty($criteria['dateStart']) && empty($criteria['dateEnd'])) {
+            // An unbounded run drops nothing on a deposit: every deposit date is in range.
+            return ['count' => 0, 'total' => CurrencyFormatter::format(0)];
+        }
+        $byPaymentDate = $criteria;
+        $byPaymentDate['byDepositDate'] = false;
+        $query = self::paymentQuery($byPaymentDate)
+            ->where(DepositTableMap::COL_DEP_ID . ' IS NOT NULL');
+        $outside = [];
+        if (!empty($criteria['dateStart'])) {
+            $query->condition('beforeStart', DepositTableMap::COL_DEP_DATE . ' < ?', $criteria['dateStart']);
+            $outside[] = 'beforeStart';
+        }
+        if (!empty($criteria['dateEnd'])) {
+            $query->condition('afterEnd', DepositTableMap::COL_DEP_DATE . ' > ?', $criteria['dateEnd']);
+            $outside[] = 'afterEnd';
+        }
+        $payments = iterator_to_array($query->where($outside, Criteria::LOGICAL_OR)->find());
+        $cents = 0;
+        foreach ($payments as $payment) {
+            $cents += (int) round((float) $payment->getAmount() * 100);
+        }
+
+        // Counted the way the preview counts Payments: one per payment row.
+        return ['count' => count($payments), 'total' => CurrencyFormatter::format($cents / 100)];
+    }
+
+    /**
+     * The warning a deposit-date run shows before generation when recorded payments in the
+     * period are left out (#13186): payments on no deposit, and payments on a deposit dated
+     * outside the period. The two groups are named separately because their recoveries
+     * differ. Empty when nothing is left out.
+     */
+    public static function undepositedWarning(array $criteria): string
+    {
+        $parts = [];
+        $excluded = self::undepositedExcluded($criteria);
+        if ($excluded !== null && $excluded['count'] > 0) {
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.',
+                    '%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them.',
+                    $excluded['count']
+                ),
+                $excluded['count'],
+                $excluded['total']
+            );
+        }
+        $outside = self::outsidePeriodDepositExcluded($criteria);
+        if ($outside !== null && $outside['count'] > 0) {
+            // One gettext call per sentence: the combined notice was too long to translate (terms PR #13381).
+            $parts[] = sprintf(
+                ngettext(
+                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.',
+                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement.',
+                    $outside['count']
+                ),
+                $outside['count'],
+                $outside['total']
+            ) . ' ' . ngettext(
+                'Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
+                'Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                $outside['count']
+            );
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
      * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
      */
     private static function statementKey(Pledge $pledge, string $mode, array $recipients): ?string
@@ -406,7 +525,7 @@ class GivingStatementService
                 $gifts[] = [
                     'date' => $date,
                     'fund' => $fund,
-                    'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
+                    'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
                 ];
@@ -622,21 +741,26 @@ class GivingStatementService
 
     /**
      * Summary the preview page shows before anything is downloaded: how many statements the run
-     * makes (one per family or person, by the statement mode), its gifts and their total.
+     * makes (one per family or person, by the statement mode), how many go to inactive families,
+     * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, gifts: int, total: string}
+     * @return array{statements: int, inactive: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
         $gifts = 0;
         $cents = 0;
+        $inactive = 0;
         foreach ($groups as $payments) {
             $gifts += count($payments);
             $cents += self::totals($payments)['total'];
+            if ($payments[0]->getFamily()?->isActive() === false) {
+                $inactive++;
+            }
         }
 
-        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
@@ -664,6 +788,31 @@ class GivingStatementService
             'signer' => 'Sample Authorized Signer (fictional)',
             'setup_problems' => self::canadianSetupProblems(),
         ]);
+    }
+
+    /**
+     * Church Info a giving statement's letterhead still lacks. The church name names
+     * the organization acknowledging the gift, so statements are refused without it
+     * (statementsBlocked); a missing address is reported but does not block.
+     *
+     * @return string[]
+     */
+    public static function statementSetupProblems(): array
+    {
+        $problems = [];
+        if (self::statementsBlocked()) {
+            $problems[] = gettext('Church Name');
+        }
+        if (trim(ChurchMetaData::getChurchAddress()) === '' || trim(ChurchMetaData::getChurchCity()) === '') {
+            $problems[] = gettext('Church Address');
+        }
+
+        return $problems;
+    }
+
+    public static function statementsBlocked(): bool
+    {
+        return trim(ChurchMetaData::getChurchName()) === '';
     }
 
     /** What a Canadian church still has to fill in before official receipts can be generated. */

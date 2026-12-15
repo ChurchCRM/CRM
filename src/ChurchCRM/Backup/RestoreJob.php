@@ -41,10 +41,11 @@ class RestoreJob extends JobBase
         $rawUploadedFile = $_FILES['restoreFile'];
         
         // Security: Validate file extension and MIME type before processing
-        $sanitizedFilename = $this->sanitizeUploadedFilename($rawUploadedFile['name']);
+        $backupExtension = $this->backupExtension($rawUploadedFile['name']);
         $this->validateUploadedFile($rawUploadedFile['tmp_name']);
         
-        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/' . $sanitizedFilename);
+        // The uploaded name is only used for its type; the staged copy gets a generated name.
+        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/churchcrm_restore_upload_' . bin2hex(random_bytes(8)) . '.' . $backupExtension);
         LoggerUtils::getAppLogger()->debug('Moving ' . $rawUploadedFile['tmp_name'] . ' to ' . $this->RestoreFile);
         move_uploaded_file($rawUploadedFile['tmp_name'], $this->RestoreFile);
         LoggerUtils::getAppLogger()->debug('File move complete');
@@ -54,24 +55,18 @@ class RestoreJob extends JobBase
     }
 
     /**
-     * Sanitize uploaded filename to prevent path traversal and malicious file uploads.
+     * The backup type the uploaded name ends with: sql, sql.gz or tar.gz.
      *
-     * @param string $filename The original filename from the upload
-     * @return string Sanitized filename
-     * @throws \Exception If the filename is invalid or has a disallowed extension
+     * @throws \Exception If the name ends with any other extension
      */
-    private function sanitizeUploadedFilename(string $filename): string
+    private function backupExtension(string $filename): string
     {
-        // Use basename to strip any path components (prevents path traversal)
-        $filename = basename($filename);
-        
-        // Validate against allowed backup file patterns (strict whitelist)
-        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)$/i', $filename)) {
+        if (!preg_match('/\.(sql|sql\.gz|tar\.gz)$/i', $filename, $match)) {
             LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
-            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.', 400);
+            throw new \Exception(gettext('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.'), 400);
         }
-        
-        return $filename;
+
+        return strtolower($match[1]);
     }
 
     /**
@@ -94,7 +89,7 @@ class RestoreJob extends JobBase
             // application/octet-stream, and decompress is what reports the damage.
             if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
-                throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
+                throw new \Exception(gettext('Invalid file type. The uploaded file does not appear to be a valid backup file.'), 400);
             }
         }
     }
