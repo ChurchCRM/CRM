@@ -66,6 +66,8 @@ src/ChurchCRM/model/ChurchCRM/Base
 src/ChurchCRM/model/ChurchCRM/Map
 
 src/integrityCheck.json
+# Throwaway setup root built by cypress/configs/new-system.config.ts
+src/cypress-isolated-setup/
 src/logs/*.log
 
 cypress/screenshots

@@ -10,9 +10,12 @@
  *   3. i2FAGracePeriodDays accepts 0 (immediate enforcement mode).
  *   4. With grace=7 and mandate on, an unenrolled user can reach the
  *      dashboard (within-grace pass-through) and sees the grace notice.
- *   5. With grace=0 and mandate on, an unenrolled user is immediately
- *      redirected to the enrollment page.
- *   6. With mandate off, no grace notice is shown.
+ *   5. With mandate off, no grace notice is shown.
+ *
+ * Immediate enforcement (grace=0) is tested with the per-user mandate in
+ * 2fa-per-user-required.spec.js: with the system-wide mandate and no grace,
+ * the administrator's own API key is refused too, so this spec could not
+ * switch the mandate back off.
  *
  * TODO (require Docker environment with direct DB access):
  *   - Verify that an unenrolled user whose grace start is >N days in the
@@ -148,20 +151,6 @@ describe("2FA Grace Period — enforcement", () => {
         cy.get('[data-notification-id="two-fa-grace"]', { timeout: 10000 }).should("exist");
         cy.get('[data-notification-id="two-fa-grace"]').should("contain.text", "day");
         cy.get('[data-notification-id="two-fa-grace"] a').should("have.attr", "href").and("include", "/account/2fa");
-    });
-
-    it("grace=0, mandate on: unenrolled user is immediately redirected to enrollment", () => {
-        disableUser2FA(3);
-        setRequire2FA(true);
-        setGraceDays(0);
-
-        cy.clearCookies();
-        cy.visit("/session/begin");
-        cy.get("input[name=User]").type(Cypress.testEnv("standard.username"));
-        cy.get("input[name=Password]").type(Cypress.testEnv("standard.password") + "{enter}");
-
-        // Immediate mode: no grace window, must redirect to /account/2fa
-        cy.url({ timeout: 15000 }).should("include", "/account/2fa");
     });
 
     // TODO: add a test for the expired-grace block path once a supported API
