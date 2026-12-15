@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Az adóból levonhatósághoz használjon Igen vagy Nem értéket.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Használjon Igen vagy Nem, True vagy False, vagy 1 vagy 0 értéket. Az üres érték a szokásos teljesen levonható összeget használja.",
   "Use a CSV with at most 5,000 records per import.": "Importálásonként legfeljebb 5 000 rekordot tartalmazó CSV-t használjon.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Használjon legfeljebb 5 000 rekordot tartalmazó, 4 MB vagy kisebb méretű UTF-8 fájlt. A vessző és a tabulátor elválasztók támogatottak.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Használjon kategória-, kampány- vagy alaposzlopot. Hagyja üresen, ha egy alapot szeretne választani a fájlhoz.",
   "Use a supported payment method or leave that column unmapped.": "Használjon támogatott fizetési módot, vagy hagyja azt az oszlopot hozzárendelés nélkül.",
   "Use a valid date with a four-digit year and the selected date order.": "Használjon érvényes dátumot négyjegyű évvel és a kiválasztott dátumsorrenddel.",

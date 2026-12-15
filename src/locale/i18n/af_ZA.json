@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Gebruik Ja of Nee vir belastingaftrekbaarheid.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Gebruik Ja of Nee, Waar of Onwaar, of 1 of 0. 'n Leë waarde gebruik die standaard ten volle aftrekbare bedrag.",
   "Use a CSV with at most 5,000 records per import.": "Gebruik 'n CSV met hoogstens 5 000 rekords per invoer.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van 4 MB of minder. Komma- en tab-skeidingstekens word ondersteun.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Gebruik 'n kategorie-, veldtog- of fondskolom. Laat dit leeg om een fonds vir die lêer te kies.",
   "Use a supported payment method or leave that column unmapped.": "Gebruik 'n ondersteunde betaalmetode of laat daardie kolom ongekoppel.",
   "Use a valid date with a four-digit year and the selected date order.": "Gebruik 'n geldige datum met 'n vier-syfer jaar en die gekose datumvolgorde.",

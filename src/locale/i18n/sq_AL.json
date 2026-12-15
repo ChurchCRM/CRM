@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Përdorni Po ose Jo për zbritshmërinë nga taksat.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Përdorni Po ose Jo, True ose False, ose 1 ose 0. Një vlerë boshe përdor shumën standarde plotësisht të zbritshme.",
   "Use a CSV with at most 5,000 records per import.": "Përdorni një CSV me maksimumi 5,000 regjistrime për importim.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5,000 regjistrime dhe madhësi 4 MB ose më pak. Mbështeten ndarësit me presje dhe tab.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Përdorni një kolonë kategorie, fushate ose fondi. Lëreni këtë bosh për të zgjedhur një fond për skedarin.",
   "Use a supported payment method or leave that column unmapped.": "Përdorni një metodë pagese të mbështetur ose lëreni atë kolonë pa hartuar.",
   "Use a valid date with a four-digit year and the selected date order.": "Përdorni një datë të vlefshme me një vit katërshifror dhe rendin e zgjedhur të datave.",

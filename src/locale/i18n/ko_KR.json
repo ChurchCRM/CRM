@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "세금 공제 가능 여부에는 예 또는 아니요를 사용하세요.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "예 또는 아니요, True 또는 False, 또는 1 또는 0을 사용하세요. 빈 값은 표준 전액 공제 금액을 사용합니다.",
   "Use a CSV with at most 5,000 records per import.": "가져오기당 최대 5,000개의 기록이 있는 CSV를 사용하세요.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "최대 5,000개의 기록과 4 MB 이하 크기의 UTF-8 파일을 사용하세요. 쉼표와 탭 구분 기호가 지원됩니다.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "카테고리, 캠페인 또는 헌금 항목 열을 사용하세요. 파일에 하나의 헌금 항목을 선택하려면 여기를 비워 두세요.",
   "Use a supported payment method or leave that column unmapped.": "지원되는 결제 방법을 사용하거나 해당 열을 매핑하지 마세요.",
   "Use a valid date with a four-digit year and the selected date order.": "네 자리 연도와 선택한 날짜 순서로 유효한 날짜를 사용하세요.",

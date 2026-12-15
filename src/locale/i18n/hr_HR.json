@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Za odbitak od poreza koristite Da ili Ne.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Koristite Da ili Ne, Točno ili Netočno, ili 1 ili 0. Prazna vrijednost koristi standardni iznos koji se u cijelosti odbija od poreza.",
   "Use a CSV with at most 5,000 records per import.": "Koristite CSV s najviše 5.000 zapisa po uvozu.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od 4 MB ili manjom. Podržani su razdjelnici zarez i tabulator.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Koristite stupac kategorije, kampanje ili fonda. Ostavite ovo prazno da biste za datoteku odabrali jedan fond.",
   "Use a supported payment method or leave that column unmapped.": "Koristite podržani način plaćanja ili ostavite taj stupac nemapiran.",
   "Use a valid date with a four-digit year and the selected date order.": "Koristite valjani datum s četveroznamenkastom godinom i odabranim redoslijedom datuma.",

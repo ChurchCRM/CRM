@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "வரி விலக்குக்கு ஆம் அல்லது இல்லை என்பதைப் பயன்படுத்தவும்.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "ஆம் அல்லது இல்லை, True அல்லது False, அல்லது 1 அல்லது 0 ஐப் பயன்படுத்தவும். வெற்று மதிப்பு நிலையான முழு விலக்கு பெறக்கூடிய தொகையைப் பயன்படுத்துகிறது.",
   "Use a CSV with at most 5,000 records per import.": "ஒரு இறக்குமதிக்கு அதிகபட்சம் 5,000 பதிவுகள் கொண்ட CSV ஐப் பயன்படுத்தவும்.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "அதிகபட்சம் 5,000 பதிவுகள் மற்றும் 4 MB அல்லது அதற்குக் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். கமா மற்றும் டேப் பிரிப்பான்கள் ஆதரிக்கப்படுகின்றன.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ஒரு வகை, பிரச்சாரம் அல்லது நிதி நெடுவரிசையைப் பயன்படுத்தவும். கோப்பிற்கு ஒரு நிதியைத் தேர்ந்தெடுக்க இதை வெறுமையாக விடவும்.",
   "Use a supported payment method or leave that column unmapped.": "ஆதரிக்கப்படும் பணம் செலுத்தும் முறையைப் பயன்படுத்தவும் அல்லது அந்த நெடுவரிசையை வரைபடமாக்காமல் விடவும்.",
   "Use a valid date with a four-digit year and the selected date order.": "நான்கு இலக்க ஆண்டு மற்றும் தேர்ந்தெடுக்கப்பட்ட தேதி வரிசையுடன் செல்லுபடியாகும் தேதியைப் பயன்படுத்தவும்.",

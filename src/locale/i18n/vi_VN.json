@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "Sử dụng Có hoặc Không cho khấu trừ thuế.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Sử dụng Có hoặc Không, Đúng hoặc Sai, hoặc 1 hoặc 0. Giá trị trống sử dụng số tiền tiêu chuẩn được khấu trừ toàn bộ.",
   "Use a CSV with at most 5,000 records per import.": "Sử dụng tệp CSV có tối đa 5.000 bản ghi cho mỗi lần nhập.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Sử dụng tệp UTF-8 có tối đa 5.000 bản ghi và kích thước 4 MB trở xuống. Hỗ trợ dấu phẩy và dấu tab làm dấu phân cách.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Sử dụng cột danh mục, chiến dịch hoặc quỹ. Để trống mục này để chọn một quỹ cho tệp.",
   "Use a supported payment method or leave that column unmapped.": "Sử dụng phương thức thanh toán được hỗ trợ hoặc để cột đó chưa được ánh xạ.",
   "Use a valid date with a four-digit year and the selected date order.": "Sử dụng ngày hợp lệ với năm có bốn chữ số và thứ tự ngày đã chọn.",

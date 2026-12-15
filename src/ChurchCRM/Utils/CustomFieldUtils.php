@@ -372,8 +372,11 @@ class CustomFieldUtils
                 $data = trim((string) $data);
                 if ($data !== '') {
                     $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.');
-                    if ($amount === null || abs((float) $amount) > 99_999_999.99) {
+                    if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
+                        $bErrorFlag = true;
+                    } elseif (abs((float) $amount) > 99_999_999.99) {
+                        $aErrors[$col_Name] = sprintf(gettext('Each amount must be between %s and %s.'), CurrencyFormatter::format(-99_999_999.99), CurrencyFormatter::format(99_999_999.99));
                         $bErrorFlag = true;
                     } else {
                         $data = $amount;

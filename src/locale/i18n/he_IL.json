@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "השתמשו ב-Yes או ב-No לניכוי מס.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "השתמשו ב-Yes או ב-No, True או False, או 1 או 0. ערך ריק משתמש בסכום הסטנדרטי הניתן לניכוי מלא.",
   "Use a CSV with at most 5,000 records per import.": "השתמשו בקובץ CSV עם לכל היותר 5,000 רשומות לייבוא.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של 4 MB או פחות. נתמכים מפרידי פסיק וטאב.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "השתמשו בעמודת קטגוריה, קמפיין או קרן. השאירו זאת ריק כדי לבחור קרן אחת עבור הקובץ.",
   "Use a supported payment method or leave that column unmapped.": "השתמשו באמצעי תשלום נתמך או השאירו עמודה זו ללא מיפוי.",
   "Use a valid date with a four-digit year and the selected date order.": "השתמשו בתאריך תקין עם שנה בת ארבע ספרות וסדר התאריכים שנבחר.",

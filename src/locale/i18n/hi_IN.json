@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "कर कटौती योग्यता के लिए Yes या No का उपयोग करें।",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Yes या No, True या False, या 1 या 0 का उपयोग करें। एक खाली मान मानक पूरी तरह कटौती योग्य राशि का उपयोग करता है।",
   "Use a CSV with at most 5,000 records per import.": "प्रति आयात अधिकतम 5,000 रिकॉर्ड वाली CSV का उपयोग करें।",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "5,000 तक रिकॉर्ड और 4 MB या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम और टैब सीमांकक समर्थित हैं।",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "एक श्रेणी, अभियान, या निधि कॉलम का उपयोग करें। फ़ाइल के लिए एक निधि चुनने के लिए इसे खाली छोड़ दें।",
   "Use a supported payment method or leave that column unmapped.": "एक समर्थित भुगतान विधि का उपयोग करें या उस कॉलम को बिना मैप किए छोड़ दें।",
   "Use a valid date with a four-digit year and the selected date order.": "चार अंकों के वर्ष और चयनित तिथि क्रम के साथ एक वैध तिथि का उपयोग करें।",

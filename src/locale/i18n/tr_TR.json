@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Vergiden düşülebilirlik için Yes veya No kullanın.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Yes veya No, True veya False ya da 1 veya 0 kullanın. Boş bir değer, standart tamamen düşülebilir tutarı kullanır.",
   "Use a CSV with at most 5,000 records per import.": "İçe aktarma başına en fazla 5.000 kayıt içeren bir CSV kullanın.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu 4 MB veya daha az olan bir UTF-8 dosyası kullanın. Virgül ve sekme ayırıcıları desteklenir.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Bir kategori, kampanya veya fon sütunu kullanın. Dosya için tek bir fon seçmek üzere bunu boş bırakın.",
   "Use a supported payment method or leave that column unmapped.": "Desteklenen bir ödeme yöntemi kullanın veya o sütunu eşleştirmeden bırakın.",
   "Use a valid date with a four-digit year and the selected date order.": "Dört basamaklı bir yıl ve seçilen tarih sırasıyla geçerli bir tarih kullanın.",

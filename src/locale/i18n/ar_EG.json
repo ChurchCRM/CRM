@@ -7099,7 +7099,6 @@
   "Use Yes or No for tax deductibility.": "استخدم Yes أو No لقابلية الخصم الضريبي.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "استخدم Yes أو No أو True أو False أو 1 أو 0. تستخدم القيمة الفارغة المبلغ القياسي القابل للخصم الكامل.",
   "Use a CSV with at most 5,000 records per import.": "استخدم ملف CSV يحتوي على 5,000 سجل كحد أقصى لكل استيراد.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وبحجم 4 MB أو أقل. يتم دعم فواصل الفاصلة وعلامة التبويب.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "استخدم عمود فئة أو حملة أو صندوق. اترك هذا فارغًا لاختيار صندوق واحد للملف.",
   "Use a supported payment method or leave that column unmapped.": "استخدم طريقة دفع مدعومة أو اترك ذلك العمود دون تعيين.",
   "Use a valid date with a four-digit year and the selected date order.": "استخدم تاريخًا صالحًا بسنة من أربع خانات وترتيب التاريخ المحدد.",

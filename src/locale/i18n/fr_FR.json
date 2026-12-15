@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Utilisez Yes ou No pour la déductibilité fiscale.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Utilisez Yes ou No, True ou False, ou 1 ou 0. Une valeur vide utilise le montant standard entièrement déductible.",
   "Use a CSV with at most 5,000 records per import.": "Utilisez un fichier CSV avec au maximum 5 000 enregistrements par importation.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Utilisez un fichier UTF-8 avec jusqu'à 5 000 enregistrements et une taille de 4 Mo ou moins. Les délimiteurs virgule et tabulation sont pris en charge.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Utilisez une colonne de catégorie, de campagne ou de fonds. Laissez ce champ vide pour choisir un fonds pour le fichier.",
   "Use a supported payment method or leave that column unmapped.": "Utilisez un mode de paiement pris en charge ou laissez cette colonne non associée.",
   "Use a valid date with a four-digit year and the selected date order.": "Utilisez une date valide avec une année à quatre chiffres et l'ordre des dates sélectionné.",

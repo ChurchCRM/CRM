@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "税控除対象かどうかには「はい」または「いいえ」を使用してください。",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "「はい」または「いいえ」、「True」または「False」、または 1 または 0 を使用してください。空の値は標準の全額控除対象金額を使用します。",
   "Use a CSV with at most 5,000 records per import.": "1 回のインポートにつき最大 5,000 レコードの CSV を使用してください。",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "最大 5,000 レコード、サイズ 4 MB 以下の UTF-8 ファイルを使用してください。カンマとタブの区切り文字がサポートされています。",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "カテゴリ、キャンペーン、または基金の列を使用してください。ファイルに 1 つの基金を選択するには、ここを空にしてください。",
   "Use a supported payment method or leave that column unmapped.": "サポートされている支払い方法を使用するか、その列をマッピングしないでください。",
   "Use a valid date with a four-digit year and the selected date order.": "4 桁の年と選択した日付順序で有効な日付を使用してください。",
