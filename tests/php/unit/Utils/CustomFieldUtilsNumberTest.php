@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CustomFieldUtils;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
+
+SystemURLs::init('', ['https://crm.example.org'], APP_ROOT);
+SystemConfig::init();
 
 const NUMBER = 8;
 
@@ -46,6 +51,11 @@ Assert::false(validateMoney('100000000.00'), 'an amount past DECIMAL(10,2) is re
 Assert::false(validateMoney('999999999.99'), 'the old limit is refused');
 Assert::true(validateMoney('-99999999.99'), 'the most negative amount the column holds is valid');
 Assert::false(validateMoney('-100000000'), 'a negative amount past DECIMAL(10,2) is refused');
+
+$errors = [];
+$typed = '100000000';
+CustomFieldUtils::validate(10, $typed, 'c1', $errors);
+Assert::same("Each amount must be between $\u{00A0}-99,999,999.99 and $\u{00A0}99,999,999.99.", $errors['c1'], 'the error names the range the column holds, in the church currency format');
 
 // A value that passes is stored as that number; anything else is refused (#12867).
 function storeNumber(string $separator, string $typed): array

@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { pdfText } from "../../../support/pdf-text";
+import { pdfReadingText } from "../../../support/pdf-text";
 import { absoluteUrl } from "../../../support/urls";
 
 // Links are browser paths and already include the install root. Cypress
@@ -18,7 +18,7 @@ const pdfLines = (selector) =>
     download(selector).then((response) => {
         expect(response.status).to.equal(200);
         expect(response.headers["content-type"]).to.contain("application/pdf");
-        return pdfText(response.body);
+        return pdfReadingText(response.body);
     });
 
 const statementRequest = (year) => {
@@ -26,6 +26,9 @@ const statementRequest = (year) => {
     cy.get('[data-cy="household-statement"]').should("have.attr", "href").and("match", new RegExp(`/portal/giving/statement\\?year=${year}$`));
     return download('[data-cy="household-statement"]');
 };
+
+// The household name opens the address, printed in the envelope window under the letterhead.
+const householdName = (lines) => lines[lines.indexOf("Instagram") + 1];
 
 const statementLines = (year) => {
     cy.visit(`/portal/giving?year=${year}`);
@@ -65,9 +68,9 @@ describe("Member chooses a contribution statement year", () => {
         cy.get('#history-year option:selected').should("have.value", String(new Date().getFullYear() - 1));
 
         statementLines(2018).then((lines) => {
-            const title = lines.indexOf("Giving Statement");
+            const name = lines.indexOf("Black");
             // mPDF may split one letterhead line across several text runs.
-            const letterhead = lines.slice(lines.indexOf("Main St. Cathedral"), title).join("");
+            const letterhead = lines.slice(lines.indexOf("Main St. Cathedral"), name).join("");
             expect(letterhead, "church letterhead").to.equal(
                 [
                     "Main St. Cathedral",
@@ -77,15 +80,15 @@ describe("Member chooses a contribution statement year", () => {
                     "https://churchcrm.io · X · YouTube · Facebook · Instagram",
                 ].join(""),
             );
-            expect(lines[title + 2], "household name").to.equal("Black");
+            expect(lines.indexOf("Giving Statement"), "title below the address").to.be.above(name);
             const gifts = lines.indexOf("AMOUNT") + 1;
             expect(lines.slice(gifts, gifts + 24), "family 20 payments on 2018-03-04").to.deep.equal([
-                "March 04 2018", "General Fund", "CHECK #100", "$ 500.00",
-                "March 04 2018", "New Building Fund", "CHECK #100", "$ 100.00",
-                "March 04 2018", "Music Ministry", "CHECK #100", "$ 100.00",
-                "March 04 2018", "General Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "New Building Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "Music Ministry", "CHECK #5532", "$ 25.00",
+                "March 04 2018", "General Fund", "Check Payment #100", "$ 500.00",
+                "March 04 2018", "New Building Fund", "Check Payment #100", "$ 100.00",
+                "March 04 2018", "Music Ministry", "Check Payment #100", "$ 100.00",
+                "March 04 2018", "General Fund", "Check Payment #5532", "$ 25.00",
+                "March 04 2018", "New Building Fund", "Check Payment #5532", "$ 25.00",
+                "March 04 2018", "Music Ministry", "Check Payment #5532", "$ 25.00",
             ]);
             const total = lines.indexOf("Total contributions", gifts);
             expect(lines.slice(total, total + 6), "statement totals").to.deep.equal([
@@ -96,8 +99,7 @@ describe("Member chooses a contribution statement year", () => {
         });
 
         statementLines(2025).then((lines) => {
-            const name = lines.indexOf("Black");
-            expect(lines[name + 4]).to.equal("No contributions were recorded for this period.");
+            expect(lines[lines.indexOf("Giving Statement") + 3]).to.equal("No contributions were recorded for this period.");
         });
     });
 
@@ -109,7 +111,7 @@ describe("Member chooses a contribution statement year", () => {
 
     it("prints a check number, the non-deductible amount and the adjusted totals, without the no-goods disclosure", () => {
         statementLines(2017).then((lines) => {
-            expect(lines).to.include("CHECK #2041");
+            expect(lines).to.include("Check Payment #2041");
             const total = lines.indexOf("Total contributions");
             expect(lines.slice(total, total + 6), "totals").to.deep.equal([
                 "Total contributions", "$ 200.00",
@@ -187,7 +189,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
                 .and("match", new RegExp(`/portal/giving/statement\\?year=${year}$`));
         });
         pdfLines('[data-cy="household-statement"]').then((lines) => {
-            expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Campbell");
+            expect(householdName(lines), "household name").to.equal("Campbell");
             expect(lines.join(" ")).to.contain("40.00");
         });
         cy.visit("/portal/giving/pledges");
@@ -206,7 +208,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             expect(lines.join(" ")).to.contain("15.00");
         });
         statementLines(2018).then((lines) => {
-            expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Black");
+            expect(householdName(lines), "household name").to.equal("Black");
         });
     });
 
@@ -231,7 +233,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             cy.get(".portal-tabs").should("not.exist");
             cy.get('[data-cy="history-statement"]').should("not.exist");
             statementLines(2018).then((lines) => {
-                expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Black");
+                expect(householdName(lines), "household name").to.equal("Black");
             });
             cy.visit("/portal/giving/pledges");
             cy.location("pathname").should("match", /\/portal\/giving$/);

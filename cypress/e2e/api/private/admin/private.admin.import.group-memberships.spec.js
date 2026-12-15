@@ -9,6 +9,8 @@ describe("Admin API group membership imports", () => {
     const refusedGroup = `${surname} Ambiguous`;
     const secondRefusedGroup = `${surname} Also Ambiguous`;
     const taylorId = `${surname}-003`;
+    const rosterFirst = `${surname} Names A`;
+    const rosterSecond = `${surname} Names B`;
 
     function upload(mode, token, csv) {
         const boundary = "ChurchCRMGroupImportBoundary";
@@ -62,7 +64,7 @@ describe("Admin API group membership imports", () => {
             }
         });
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
-            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup].includes(Name)).forEach(({ Id }) => {
+            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup, rosterFirst, rosterSecond].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
             });
         });
@@ -102,11 +104,13 @@ describe("Admin API group membership imports", () => {
                 });
             });
 
-            const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Student\n${linked},${surname}-T,Teacher`;
+            const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Pupil\n${linked},${surname}-T,Teacher`;
             upload("roster", csrf, roster).then((token) => {
                 const request = { token, mapping: { Group: "Group", Person: "Person", GroupRole: "GroupRole" } };
                 post("roster/preview", csrf, request).should((body) => {
                     expect(body.blockedTeachers).to.deep.eq([blocked]);
+                    expect(body.unknownRoles).to.have.length(1);
+                    expect(body.unknownRoles[0]).to.include({ line: 2, group: linked, role: "Pupil" });
                     expect(body.groups[0]).to.include({ membershipsAdded: 0, membershipsSkipped: 1 });
                 });
                 post("roster/execute", csrf, request).should("deep.include", {
@@ -147,6 +151,7 @@ describe("Admin API group membership imports", () => {
                     ambiguousPeople: [{ line: 4, name: `Jordan ${surname}`, inChurchCRM: false }],
                     newNamesakes: [],
                     blockedTeachers: [],
+                    unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", {
                     imported: 4, updated: 0, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
@@ -170,7 +175,7 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [],
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });
@@ -184,6 +189,7 @@ describe("Admin API group membership imports", () => {
                     unresolved: [],
                     unmatched: [{ line: 3, person: "No matching person", group: sunday }],
                     blockedTeachers: [],
+                    unknownRoles: [],
                 });
                 post("roster/execute", csrf, request, 400).its("success").should("eq", false);
                 post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
@@ -223,6 +229,46 @@ describe("Admin API group membership imports", () => {
         });
     });
 
+    it("matches roster names written Last, First with a trailing middle name, and leaves the rest to manual resolving", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const people = [
+                "FirstName,MiddleName,LastName,ExternalPersonID,Group",
+                `Riley,,${surname},${surname}-R,`,
+                `Morgan,Quinn,${surname},${surname}-M,`,
+                `Sky,,${surname},${surname}-S1,`,
+                `Sky,,${surname},${surname}-S2,`,
+            ].join("\n");
+            upload("csv", csrf, people).then((token) => {
+                const mapping = { FirstName: "FirstName", MiddleName: "MiddleName", LastName: "LastName", ExternalPersonID: "ExternalPersonID", Group: "Group" };
+                post("csv/preview-groups", csrf, { token, mapping }).its("reusedPeople").should("deep.eq", []);
+                post("csv/execute", csrf, { token, mapping }).its("imported").should("eq", 4);
+            });
+
+            const roster = [
+                "Group,Person",
+                `${rosterFirst},"${surname}, Riley"`,
+                `${rosterSecond},"${surname}, Riley J."`,
+                `${rosterFirst},"${surname}, Morgan Q"`,
+                `${rosterSecond},"${surname}, Morgan Lee"`,
+                `${rosterFirst},"${surname}, Sky"`,
+                `${rosterSecond},Morgan ${surname}`,
+            ].join("\n");
+            upload("roster", csrf, roster).then((token) => {
+                post("roster/preview", csrf, { token, mapping: { Group: "Group", Person: "Person" }, groupType: 3 }).should((body) => {
+                    expect(body.unmatched).to.deep.eq([
+                        { line: 5, person: `${surname}, Morgan Lee`, group: rosterSecond },
+                        { line: 6, person: `${surname}, Sky`, group: rosterFirst },
+                    ]);
+                    expect(body.groups.map(({ name, membershipsAdded }) => [name, membershipsAdded])).to.have.deep.members([
+                        [rosterFirst, 2],
+                        [rosterSecond, 2],
+                    ]);
+                });
+            });
+        });
+    });
+
     it("skips both same-name group rows without IDs and imports a blank Group row as a new person", () => {
         cy.freshAdminFormLogin({ timeout: 10000 });
         cy.sessionCsrfToken().then((csrf) => {
@@ -247,6 +293,7 @@ describe("Admin API group membership imports", () => {
                     newGroups: [],
                     unresolved: [2, 3, 5],
                     blockedTeachers: [],
+                    unknownRoles: [],
                     reusedPeople: [],
                     ambiguousPeople: [
                         { line: 2, name: `John ${surname}`, inChurchCRM: false },
@@ -277,6 +324,19 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `${header}\nana,${surname},`).then((token) => {
                 post("csv/preview-groups", csrf, { token, mapping })
                     .its("newNamesakes").should("deep.eq", [{ line: 2, name: `ana ${surname}` }]);
+            });
+        });
+    });
+
+    it("refuses a people import until First Name and Last Name are both mapped", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            upload("csv", csrf, `FirstName,LastName,Group\nNoName,${surname},`).then((token) => {
+                const message = "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.";
+                post("csv/preview-groups", csrf, { token, mapping: { FirstName: "FirstName" } }, 400)
+                    .its("message").should("eq", message);
+                post("csv/execute", csrf, { token, mapping: { LastName: "LastName", Group: "Group" } }, 400)
+                    .its("message").should("eq", message);
             });
         });
     });
