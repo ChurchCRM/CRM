@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\PortalGivingHistoryService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -524,7 +525,7 @@ class GivingStatementService
                 $gifts[] = [
                     'date' => $date,
                     'fund' => $fund,
-                    'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
+                    'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
                 ];
