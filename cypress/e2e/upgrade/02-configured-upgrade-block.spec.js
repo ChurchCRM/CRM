@@ -1,9 +1,13 @@
 describe('Upgrade on a configured database below the minimum', () => {
+    before(() => {
+        cy.rememberTestEnv(['UPGRADE_BLOCK_DETECTED_VERSION']);
+    });
+
     it('shows the upgrade block before writing version history or progress', () => {
         // The block message names the detected version. It defaults to the
         // MySQL 5.7 stop of the tier journey; the MariaDB lane passes its
         // own (CYPRESS_UPGRADE_BLOCK_DETECTED_VERSION=MariaDB 10.5).
-        const detectedVersion = Cypress.env('UPGRADE_BLOCK_DETECTED_VERSION') || 'MySQL 5.7';
+        const detectedVersion = Cypress.testEnv('UPGRADE_BLOCK_DETECTED_VERSION') || 'MySQL 5.7';
         cy.visit('/', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
         cy.location('pathname').should('eq', '/external/system/db-upgrade');
         cy.get('#db-version-block')
