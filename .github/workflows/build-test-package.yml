@@ -1,14 +1,14 @@
 name: 'CI: build, test and package (quick)'
 
 concurrency:
-  # PRs: de-dup by PR number (cancel superseded runs).
-  # Pushes: per-commit group so back-to-back master/branch pushes all run
-  # concurrently without waiting or cancelling each other.
-  group: >-
-    ${{ github.event_name == 'pull_request'
-        && format('pr-{0}', github.event.number)
-        || format('{0}-{1}', github.workflow, github.sha) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # One run at a time, repo-wide: with the org's 20-job cap, interleaved runs
+  # starve each other and everything crawls. A single group serializes the
+  # suite; queue: max keeps every waiting run pending (consuming nothing)
+  # instead of dropping all but the latest, and nothing in progress is ever
+  # cancelled, so a started run always gets the full lane and finishes.
+  group: churchcrm-quick-ci
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
