@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 02:48+0000\n"
+"POT-Creation-Date: 2026-12-15 15:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1538,6 +1538,12 @@ msgid "Additional Information"
 msgstr ""
 
 msgid "Address"
+msgstr ""
+
+msgid "Address 1"
+msgstr ""
+
+msgid "Address 2"
 msgstr ""
 
 msgid "Address Line 2"
@@ -5393,14 +5399,11 @@ msgid "Deactivated Ministries"
 msgstr ""
 
 #, php-format
-msgid ""
-"Dear %s Family,\n"
-"\n"
-"Please find your %s giving statement from %s attached to this email.\n"
-"\n"
-"If you have any questions, please contact the church office.\n"
-"\n"
-"Thank you for your generosity."
+msgid "Dear %s Family,"
+msgstr ""
+
+#, php-format
+msgid "Dear %s,"
 msgstr ""
 
 msgid "Dear Friend"
@@ -7378,6 +7381,9 @@ msgstr ""
 
 #, php-format
 msgid "External ID can be at most %d characters. This one has %d."
+msgstr ""
+
+msgid "External Person ID"
 msgstr ""
 
 msgid "External calendar sharing is disabled"
@@ -10214,6 +10220,9 @@ msgstr ""
 msgid "Invalid assignment type"
 msgstr ""
 
+msgid "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed."
+msgstr ""
+
 msgid "Invalid class"
 msgstr ""
 
@@ -10263,6 +10272,9 @@ msgid "Invalid fields or selections. Changes not saved! Please correct and try a
 msgstr ""
 
 msgid "Invalid file path"
+msgstr ""
+
+msgid "Invalid file type. The uploaded file does not appear to be a valid backup file."
 msgstr ""
 
 msgid "Invalid format"
@@ -13189,9 +13201,6 @@ msgstr ""
 msgid "None (one-time event)"
 msgstr ""
 
-msgid "None / Aucun"
-msgstr ""
-
 msgid "None of the recipients can be emailed"
 msgstr ""
 
@@ -14894,6 +14903,15 @@ msgid "Please enter at least two characters."
 msgstr ""
 
 msgid "Please fill in all required fields correctly."
+msgstr ""
+
+#, php-format
+msgid ""
+"Please find your %s giving statement from %s attached to this email.\n"
+"\n"
+"If you have any questions, please contact the church office.\n"
+"\n"
+"Thank you for your generosity."
 msgstr ""
 
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
@@ -17029,10 +17047,28 @@ msgstr ""
 msgid "Second Address"
 msgstr ""
 
+msgid "Second Address 1"
+msgstr ""
+
+msgid "Second Address 2"
+msgstr ""
+
+msgid "Second City"
+msgstr ""
+
+msgid "Second Country"
+msgstr ""
+
 msgid "Second Fiscal Year"
 msgstr ""
 
 msgid "Second Home"
+msgstr ""
+
+msgid "Second State"
+msgstr ""
+
+msgid "Second Zip"
 msgstr ""
 
 msgid "Second date, left"
