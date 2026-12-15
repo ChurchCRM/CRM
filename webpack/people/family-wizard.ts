@@ -27,6 +27,7 @@ interface WizardConfig {
   spouseRoleId: number;
   childRoleId: number;
   defaults: { city: string; state: string; zip: string; country: string };
+  formats: { date: string; currencySymbol: string; currencyPosition: string };
   csrfToken: string;
 }
 
@@ -52,6 +53,37 @@ function fillSelect(select: HTMLSelectElement, options: Option[], blankLabel: st
   for (const option of options) {
     select.add(new Option(option.name, String(option.id), false, option.id === selected));
   }
+}
+
+function formatDate(iso: string, pattern: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) {
+    return iso;
+  }
+  const [, year, month, day] = match;
+  const tokens: Record<string, string> = {
+    yyyy: year,
+    yy: year.slice(2),
+    mm: month,
+    m: String(Number(month)),
+    dd: day,
+    d: String(Number(day)),
+  };
+  return pattern.replace(/yyyy|yy|mm|m|dd|d/g, (token) => tokens[token]);
+}
+
+function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
+  const amount = Number(raw.replace(/,/g, ""));
+  if (raw.trim() === "" || Number.isNaN(amount)) {
+    return raw;
+  }
+  const number = new Intl.NumberFormat(String(window.CRM?.lang ?? "") || undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+  return formats.currencyPosition === "after"
+    ? `${number} ${formats.currencySymbol}`
+    : `${formats.currencySymbol}${number}`;
 }
 
 class FamilyWizard {
@@ -402,6 +434,36 @@ class FamilyWizard {
     return values;
   }
 
+  private countryName(name: string): string {
+    const field = this.field(name);
+    return field instanceof HTMLSelectElement && field.value
+      ? (field.selectedOptions[0]?.text ?? field.value)
+      : field.value;
+  }
+
+  private customFieldDisplay(wrapper: HTMLElement): string {
+    const id = wrapper.dataset.customField ?? "";
+    const value = this.customFieldValues()[id] ?? "";
+    const radio = wrapper.querySelector<HTMLInputElement>(`input[type=radio][name="${id}"]:checked`);
+    if (radio) {
+      return radio.value === ""
+        ? ""
+        : (wrapper.querySelector(`label[for="${radio.id}"]`)?.textContent?.trim() ?? value);
+    }
+    const select = wrapper.querySelector<HTMLSelectElement>(`select[name="${id}"]`);
+    if (select) {
+      return value === "" || value === "0" || value === "none" ? "" : (select.selectedOptions[0]?.text ?? value);
+    }
+    const input = wrapper.querySelector<HTMLInputElement>(`input[name="${id}"]:not([type=radio])`);
+    if (input?.type === "date") {
+      return formatDate(value, this.config.formats.date);
+    }
+    if (wrapper.querySelector(".fa-dollar-sign")) {
+      return formatMoney(value, this.config.formats);
+    }
+    return value;
+  }
+
   private payload(): Record<string, unknown> {
     const address = (prefix: string): Record<string, string> => ({
       address1: this.value(`${prefix}.address1`),
@@ -452,13 +514,27 @@ class FamilyWizard {
       return;
     }
     const optionName = (options: Option[], id: number): string => options.find((o) => o.id === id)?.name ?? "";
-    const address = [
-      this.value("family.address1"),
-      this.value("family.address2"),
-      [this.value("family.city"), this.value("family.state"), this.value("family.zip")].filter(Boolean).join(" "),
-    ]
-      .filter(Boolean)
-      .join(", ");
+    const formatAddress = (prefix: string): string =>
+      [
+        this.value(`${prefix}.address1`),
+        this.value(`${prefix}.address2`),
+        [this.value(`${prefix}.city`), this.value(`${prefix}.state`), this.value(`${prefix}.zip`)]
+          .filter(Boolean)
+          .join(" "),
+        this.countryName(`${prefix}.country`),
+      ]
+        .filter(Boolean)
+        .join(", ");
+    const address = formatAddress("family");
+    const secondOn = (document.getElementById("wizard-second-toggle") as HTMLInputElement | null)?.checked ?? false;
+    const secondAddress = secondOn ? formatAddress("family.secondAddress") : "";
+    const secondIsMailing = secondAddress !== "" && this.checked("family.secondAddress.isMailing");
+    const addressRow = (label: string, value: string, mailing: boolean): string =>
+      value
+        ? `<dt class="col-5 col-md-3">${escapeHtml(label)}</dt><dd class="col-7 col-md-9">${escapeHtml(value)}${
+            mailing ? ` <span class="badge bg-blue-lt text-blue ms-1">${escapeHtml(t("Mailing Address"))}</span>` : ""
+          }</dd>`
+        : "";
     const row = (label: string, value: string): string =>
       value
         ? `<dt class="col-5 col-md-3">${escapeHtml(label)}</dt><dd class="col-7 col-md-9">${escapeHtml(value)}</dd>`
@@ -467,9 +543,11 @@ class FamilyWizard {
     const members = this.namedMembers()
       .map((member) => {
         const role = optionName(this.config.familyRoles, Number(this.memberInput(member, "roleId").value));
-        const groups = Array.from(member.groups.keys())
-          .map((id) => optionName(this.config.groups, id))
-          .join(", ");
+        const groups = Array.from(member.groups, ([groupId, roleId]) => {
+          const group = this.config.groups.find((g) => g.id === groupId);
+          const roleName = optionName(group?.roles ?? [], roleId);
+          return roleName ? `${group?.name ?? ""} · ${roleName}` : (group?.name ?? "");
+        }).join(", ");
         return `<li class="list-group-item"><strong>${escapeHtml(this.memberName(member))}</strong>
           ${role ? `<span class="badge bg-secondary-lt text-secondary ms-1">${escapeHtml(role)}</span>` : ""}
           ${groups ? `<div class="small text-secondary"><i class="fa-solid fa-user-group me-1"></i>${escapeHtml(groups)}</div>` : ""}</li>`;
@@ -481,7 +559,7 @@ class FamilyWizard {
       .join(", ");
     const customFields = Array.from(this.form.querySelectorAll<HTMLElement>("[data-custom-field]"))
       .map((wrapper) => {
-        const value = this.customFieldValues()[wrapper.dataset.customField ?? ""];
+        const value = this.customFieldDisplay(wrapper);
         return value ? `${wrapper.dataset.customLabel}: ${value}` : "";
       })
       .filter(Boolean)
@@ -491,8 +569,9 @@ class FamilyWizard {
       <dl class="row mb-3">
         ${row(t("Family Name"), this.value("family.name"))}
         ${row(t("Home Phone"), this.value("family.homePhone"))}
-        ${row(t("Wedding Date"), this.value("family.weddingDate"))}
-        ${row(t("Address"), address)}
+        ${row(t("Wedding Date"), formatDate(this.value("family.weddingDate"), this.config.formats.date))}
+        ${addressRow(t("Address"), address, !secondIsMailing)}
+        ${addressRow(t("Second Address"), secondAddress, secondIsMailing)}
         ${row(t("Properties"), properties)}
         ${row(t("Custom Fields"), customFields)}
         ${row(t("Note"), this.value("note.text"))}

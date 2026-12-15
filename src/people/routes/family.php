@@ -26,6 +26,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -223,6 +224,11 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'state' => AddressDefaults::state(),
                 'zip' => AddressDefaults::zip(),
                 'country' => Countries::toISO(AddressDefaults::country()),
+            ],
+            'formats' => [
+                'date' => DateTimeUtils::datePickerJsFormat(),
+                'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
+                'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
             ],
             'csrfToken' => CSRFUtils::generateToken('family_wizard'),
         ],
