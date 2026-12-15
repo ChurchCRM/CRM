@@ -152,7 +152,7 @@ describe("Giving statements follow the statement period, not only the fiscal yea
             cy.contains("Your fiscal year starts in July").should("be.visible");
 
             cy.visit("/finance/reports/year-end?year=2018");
-            cy.get("#yearForm").should("contain.text", "Statement Year").and("contain.text", "2018 · 2018-01-01 – 2018-12-31");
+            cy.get("#yearForm").should("contain.text", "Statement year").and("contain.text", "2018 · 2018-01-01 – 2018-12-31");
             cy.get("#fiscalYearNote").should("not.exist");
             cy.get("#yearPdf").should("have.attr", "href").and("include", "DateStart=2018-01-01").and("include", "DateEnd=2018-12-31");
 
@@ -215,7 +215,7 @@ describe("Giving statements follow the statement period, not only the fiscal yea
             setConfig("sGivingStatementPeriod", "fiscal");
 
             cy.visit("/finance/reports/year-end?year=2018");
-            cy.get("#yearForm").should("contain.text", "Church Fiscal Year").and("contain.text", "2017/18 · 2017-07-01 – 2018-06-30");
+            cy.get("#yearForm").should("contain.text", "Church fiscal year").and("contain.text", "2017/18 · 2017-07-01 – 2018-06-30");
             cy.get("#fiscalYearNote").should("be.visible");
 
             cy.visit("/people/family/20");

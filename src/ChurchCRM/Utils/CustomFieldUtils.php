@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Utility class for custom field display, form rendering, and validation.
@@ -237,6 +238,7 @@ class CustomFieldUtils
                         ->orderByFirstName()
                     ->endUse()
                     ->joinWithPerson()
+                    ->joinWith('Person.Family', Criteria::LEFT_JOIN)
                     ->find();
 
                 echo '<div class="input-group">';
@@ -247,7 +249,15 @@ class CustomFieldUtils
 
                 foreach ($groupPeople as $p2g2r) {
                     $person = $p2g2r->getPerson();
-                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($person->getFullName()) . '</option>';
+                    $label = $person->getFullName();
+                    if ($person->isDeceased()) {
+                        $label .= ' (' . gettext('Deceased') . ')';
+                    }
+                    $family = $person->getFamily();
+                    if ($family !== null && !$family->isActive()) {
+                        $label .= ' (' . gettext('Inactive') . ')';
+                    }
+                    echo '<option value="' . $person->getId() . '"' . ($data == $person->getId() ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
                 }
 
                 echo '</select></div>';
