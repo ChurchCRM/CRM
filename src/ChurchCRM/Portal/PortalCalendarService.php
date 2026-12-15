@@ -16,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\SystemCalendars\AnniversariesCalendar;
 use ChurchCRM\SystemCalendars\BirthdaysCalendar;
 use ChurchCRM\SystemCalendars\StaffOnlySystemCalendar;
@@ -175,7 +176,7 @@ class PortalCalendarService
         $accepted = [];
         foreach ($entries as $entry) {
             if (!is_array($entry) || !isset($entry['type'], $entry['id'])) {
-                throw new \InvalidArgumentException(gettext('Each calendar must be given as a type and an id.'));
+                throw new \InvalidArgumentException(gettext('Each calendar must be given as a type and an ID.'));
             }
 
             $type = (string) $entry['type'];
@@ -187,7 +188,7 @@ class PortalCalendarService
             }
 
             if (!is_numeric($entry['id'])) {
-                throw new \InvalidArgumentException(gettext('A calendar id must be a number.'));
+                throw new \InvalidArgumentException(gettext('A calendar ID must be a number.'));
             }
             $id = (int) $entry['id'];
 
@@ -195,8 +196,8 @@ class PortalCalendarService
             if (!isset($known[$key])) {
                 throw new \InvalidArgumentException(sprintf(
                     $type === self::TYPE_SYSTEM
-                        ? gettext('There is no system calendar with id %d.')
-                        : gettext('There is no church calendar with id %d.'),
+                        ? gettext('There is no system calendar with ID %d.')
+                        : gettext('There is no church calendar with ID %d.'),
                     $id
                 ));
             }
@@ -224,11 +225,16 @@ class PortalCalendarService
      * and none is editable.
      *
      * @param array<string, bool>|null $only `"<type>:<id>"` keys to limit to; null for all
+     * @param bool $externalFeed true for a calendar subscription, which another app stores and shows
      *
      * @return array<int, array<string, mixed>>
      */
-    public static function eventsBetween(DateTimeInterface $from, DateTimeInterface $to, ?array $only = null): array
-    {
+    public static function eventsBetween(
+        DateTimeInterface $from,
+        DateTimeInterface $to,
+        ?array $only = null,
+        bool $externalFeed = false
+    ): array {
         $entries = self::visible();
         if ($only !== null) {
             $entries = array_filter(
@@ -258,7 +264,7 @@ class PortalCalendarService
                     continue;
                 }
                 foreach (self::churchCalendarEvents($calendar, $from, $to) as $event) {
-                    $events[] = self::shape($event, $calendar, self::TYPE_CALENDAR, (int) $calendar->getId(), $calendar->getName());
+                    $events[] = self::shape($event, $calendar, self::TYPE_CALENDAR, (int) $calendar->getId(), $calendar->getName(), $externalFeed);
                 }
                 continue;
             }
@@ -274,7 +280,8 @@ class PortalCalendarService
                     $propelCalendar,
                     self::TYPE_SYSTEM,
                     (int) $systemCalendar->getId(),
-                    $systemCalendar->getName()
+                    $systemCalendar->getName(),
+                    $externalFeed
                 );
             }
         }
@@ -436,7 +443,7 @@ class PortalCalendarService
      */
     private static function churchCalendarEvents(Calendar $calendar, DateTimeInterface $from, DateTimeInterface $to): iterable
     {
-        return EventQuery::create()
+        $events = EventQuery::create()
             ->joinCalendarEvent()
             ->useCalendarEventQuery()
                 ->filterByCalendar($calendar)
@@ -453,6 +460,9 @@ class PortalCalendarService
             ->filterByStart($to, Criteria::LESS_THAN)
             ->orderBy(EventTableMap::COL_EVENT_START)
             ->find();
+        (new LocationService())->preloadPlaces($events);
+
+        return $events;
     }
 
     /**
@@ -489,7 +499,8 @@ class PortalCalendarService
         Calendar $calendar,
         string $sourceType,
         int $sourceId,
-        string $sourceName
+        string $sourceName,
+        bool $externalFeed
     ): array {
         $shaped = (array) FullCalendarEvent::createFromEvent($event, $calendar);
 
@@ -502,7 +513,8 @@ class PortalCalendarService
         $extendedProps['calendarType'] = $sourceType;
         $extendedProps['calendarId'] = $sourceId;
         $extendedProps['calendarName'] = $sourceName;
-        $extendedProps['location'] = self::locationName($event);
+        // A subscription is copied into a member's external calendar, so a hidden address gets the contact note, not the room.
+        $extendedProps['location'] = $externalFeed ? $event->getFeedLocation() : $event->getPlaceLabel();
 
         $shaped['id'] = $sourceType . '-' . $sourceId . '-' . $event->getId();
         $shaped['title'] = self::displayTitle($event, $sourceType, $sourceId);
@@ -584,24 +596,5 @@ class PortalCalendarService
         $lastName = trim($lastName);
 
         return $lastName === '' ? '' : mb_substr($lastName, 0, 1) . '.';
-    }
-
-    /**
-     * The event's location name, or '' when it has none. Most events carry
-     * `location_id = 0`, which is not a row.
-     */
-    private static function locationName(Event $event): string
-    {
-        if ((int) $event->getLocationId() === 0) {
-            return '';
-        }
-
-        try {
-            $location = $event->getLocation();
-        } catch (Throwable $e) {
-            return '';
-        }
-
-        return $location === null ? '' : (string) $location->getLocationName();
     }
 }

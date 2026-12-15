@@ -36,7 +36,7 @@ describe("Standard User Settings Page", () => {
             cy.contains("Account status").should("exist");
             cy.contains("Password status").should("exist");
             cy.contains("Failed login attempts").should("exist");
-            cy.contains("Last login").should("exist");
+            cy.contains("Last Login").should("exist");
         });
     });
 

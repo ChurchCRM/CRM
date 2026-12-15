@@ -130,13 +130,13 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
   <button type="button" class="kiosk-fab kiosk-fab-refresh" id="refreshBtn" title="<?= gettext('Refresh member list') ?>">
     <i class="fa-solid fa-arrows-rotate"></i>
   </button>
-  <button type="button" class="kiosk-fab kiosk-fab-guest d-none" id="registerGuestBtn" title="<?= InputUtils::escapeAttribute(gettext('Register walk-in guest')) ?>">
+  <button type="button" class="kiosk-fab kiosk-fab-guest d-none" id="registerGuestBtn" title="<?= InputUtils::escapeAttribute(gettext('Register Walk-In Guest')) ?>">
     <i class="fa-solid fa-user-plus"></i>
   </button>
   <button type="button" class="kiosk-fab kiosk-fab-alert" id="alertAllBtn" title="<?= gettext('Send alert to all families') ?>">
     <i class="fa-solid fa-bullhorn"></i>
   </button>
-  <button type="button" class="kiosk-fab kiosk-fab-checkout" id="checkoutAllBtn" title="<?= gettext('Checkout all students') ?>">
+  <button type="button" class="kiosk-fab kiosk-fab-checkout" id="checkoutAllBtn" title="<?= gettext('Check Out All Students') ?>">
     <i class="fa-solid fa-right-from-bracket"></i>
   </button>
 </div>
@@ -216,11 +216,11 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
           </div>
           <div class="col-md-6">
             <label class="form-label" for="guestPhone"><?= gettext('Phone') ?></label>
-            <input type="tel" class="form-control" id="guestPhone" autocomplete="tel" placeholder="<?= gettext('Phone number') ?>">
+            <input type="tel" class="form-control" id="guestPhone" autocomplete="tel" placeholder="<?= gettext('Phone Number') ?>">
           </div>
           <div class="col-md-6">
             <label class="form-label" for="guestEmail"><?= gettext('Email') ?></label>
-            <input type="email" class="form-control" id="guestEmail" autocomplete="email" placeholder="<?= gettext('Email address') ?>">
+            <input type="email" class="form-control" id="guestEmail" autocomplete="email" placeholder="<?= gettext('Email Address') ?>">
           </div>
         </div>
         </form>

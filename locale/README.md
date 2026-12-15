@@ -5,7 +5,7 @@
 Wrap new UI strings in `gettext()` / `i18next.t()` and commit the source only.
 Do not run `npm run locale:build` and do not commit `locale/terms/messages.po`.
 
-Extraction runs on every merge to `master`:
+Extraction runs after merges to `master` settle (a scheduler outside Actions dispatches it), or on demand:
 `.github/workflows/locale-generate-terms.yml`
 
 Locale list: `src/locale/locales.json`.

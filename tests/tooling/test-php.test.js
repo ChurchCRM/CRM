@@ -23,11 +23,11 @@ test('selects a package and rejects escaping or misspelled targets', (t) => {
     }
 });
 
-test('preserves test failures, requests serial execution and writes JUnit', (t) => {
+test('preserves test failures, runs unit tests in parallel and writes JUnit', (t) => {
     const repo = fixture(t);
     const status = run(options(['unit', '--junit'], repo), { repo, env: {}, spawn: (bin, args, config) => {
         assert.equal(bin, 'php');
-        assert.equal(args[args.indexOf('-j') + 1], '1');
+        assert.equal(args[args.indexOf('-j') + 1], '4');
         assert.ok(args.includes(`junit:${path.join(repo, 'temp/php-tests/unit.xml')}`));
         assert.equal(config.env.PHP_TEST_APP_ROOT, path.join(repo, 'src'));
         return { status: 1 };

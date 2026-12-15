@@ -30,7 +30,7 @@ describe("Delete Person control and recorded history (#10485)", () => {
             cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/note`, { text: "Keep this history" }, 201);
             cy.setupAdminSession({ forceLogin: true });
             deleteFromProfile(personId);
-            cy.contains("Deactivate the person instead").should("be.visible");
+            cy.contains("Set the person inactive instead").should("be.visible");
             cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200);
         });
     });

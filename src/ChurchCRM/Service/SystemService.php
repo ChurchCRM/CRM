@@ -370,6 +370,13 @@ class SystemService
         }
     }
 
+    public static function getMemoryLimitMb(): float
+    {
+        $memoryLimit = trim((string) ini_get('memory_limit'));
+
+        return $memoryLimit === '-1' ? -1.0 : self::parseSize($memoryLimit) / (1024 ** 2);
+    }
+
     private static function parseSize(string $size): float
     {
         $size = trim($size);

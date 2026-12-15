@@ -16,7 +16,7 @@ describe("Mailing address on mailed reports", () => {
      * which lists people, not families.
      */
     const createFamilyWithMailingAddress = (familyName, { secondCity = "Othertown", members = [], birthMonth = null } = {}) => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         members.forEach((firstName, index) => {
@@ -45,7 +45,7 @@ describe("Mailing address on mailed reports", () => {
         cy.get("#SecondIsMailing").should("not.be.disabled").check();
 
         cy.get('button[name="FamilySubmit"]').click();
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
 
         return cy.location("pathname").then((pathname) => {
             const id = Number(pathname.split("/").pop());
@@ -280,7 +280,7 @@ describe("Mailing address on mailed reports", () => {
 
         beforeEach(() => {
             cy.clearDirectoryReportPrefs();
-            cy.visit("/DirectoryReports.php");
+            cy.visit("/people/reports/directory");
         });
 
         it("relabels the address option and offers an indented mailing-address sub-option", () => {
@@ -312,7 +312,7 @@ describe("Mailing address on mailed reports", () => {
         it("generates a directory with the mailing address option off", () => {
             const familyName = "MailDirOff" + Cypress._.random(0, 1e6);
             createFamilyWithMailingAddress(familyName, { members: ["Ann", "Ben"] }).then(() => {
-                cy.visit("/DirectoryReports.php");
+                cy.visit("/people/reports/directory");
                 submitDirectoryForm().then((lines) => {
                     const at = lines.findIndex((line) => line.includes(familyName));
                     expect(at, `the ${familyName} entry`).to.be.greaterThan(-1);
@@ -327,7 +327,7 @@ describe("Mailing address on mailed reports", () => {
         it("prints the mailing address under the primary one when the option is on", () => {
             const familyName = "MailDirOn" + Cypress._.random(0, 1e6);
             createFamilyWithMailingAddress(familyName, { members: ["Ann", "Ben"] }).then(() => {
-                cy.visit("/DirectoryReports.php");
+                cy.visit("/people/reports/directory");
                 cy.get("#bDirMailingAddress").check();
                 submitDirectoryForm().then((lines) => {
                     const at = lines.findIndex((line) => /Mailing Address: PO Box 1204$/.test(line));

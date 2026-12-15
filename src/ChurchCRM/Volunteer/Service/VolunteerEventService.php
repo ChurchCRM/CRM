@@ -273,13 +273,13 @@ class VolunteerEventService
         } else {
             $raw = $input['calendarIds'];
             if (!is_array($raw)) {
-                throw VolunteerException::invalid(gettext('calendarIds must be a list of calendar ids'));
+                throw VolunteerException::invalid(gettext('calendarIds must be a list of calendar IDs'));
             }
             $ids = [];
             foreach ($raw as $value) {
                 $id = $this->positiveInt($value);
                 if ($id === null) {
-                    throw VolunteerException::invalid(gettext('calendarIds must be a list of calendar ids'));
+                    throw VolunteerException::invalid(gettext('calendarIds must be a list of calendar IDs'));
                 }
                 $ids[$id] = $id;
             }

@@ -40,7 +40,7 @@ class BirthdayEmail extends BaseEmail
         $body = gettext('Happy Birthday') . ', ' . $this->person->getFullName() . '!';
         $body .= "\n\n";
         if ($age > 0) {
-            $body .= sprintf(gettext('Wishing you a wonderful %d year birthday!'), $age);
+            $body .= sprintf(gettext('Wishing you a wonderful birthday as you turn %d!'), $age);
         } else {
             $body .= gettext('Wishing you a wonderful birthday!');
         }

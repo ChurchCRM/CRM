@@ -38,12 +38,6 @@ describe("Pledge Reminders report", () => {
         });
     });
 
-    it("is no longer offered on the legacy report picker", () => {
-        cy.visit("/FinancialReports.php?ReportType=Pledge%20Reminders");
-        cy.get("#FinancialReportTypes").should("exist");
-        cy.get('#FinancialReportTypes option[value="Pledge Reminders"]').should("not.exist");
-    });
-
     it("downloads the letters for the filters a treasurer picks on the form", () => {
         cy.visit("/finance/reports/pledge-reminders");
         cy.get("#FYID").select("23");

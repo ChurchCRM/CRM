@@ -55,7 +55,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
             <?php if ($latestCampaignDate) : ?>
             <div class="text-end text-body-secondary small">
-                <i class="fa-solid fa-paper-plane me-1"></i><?= gettext('Last campaign') ?>: 
+                <i class="fa-solid fa-paper-plane me-1"></i><?= gettext('Last Campaign') ?>: 
                 <strong><?= date('M j, Y', strtotime($latestCampaignDate)) ?></strong>
             </div>
             <?php endif; ?>

@@ -184,7 +184,7 @@ window.CRM.onLocalesReady(() => {
   };
 
   $(document).ready(() => {
-    window.CRM.settingsPanel.init({
+    new window.CRM.SettingsPanel().init({
       container: "#logSettings",
       title: i18next.t("Log Settings"),
       autoSave: true,

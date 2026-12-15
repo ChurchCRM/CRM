@@ -110,7 +110,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 ->withHeader('Content-Disposition', AdvancedDepositService::csvContentDisposition())
                 ->withHeader('Cache-Control', 'private, no-store');
         }
-        $pdf = (new MpdfRenderer())->renderToString('advanced-deposit', AdvancedDepositService::document($records, $criteria));
+        $pdf = (new MpdfRenderer())->renderToString('advanced-deposit', fn (): array => AdvancedDepositService::document($records, $criteria));
 
         return PdfResponse::create($response, $pdf, AdvancedDepositService::fileLabel());
     };

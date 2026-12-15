@@ -65,7 +65,7 @@ class SQLUtils
      *
      * @param string $fileName path to sql file
      */
-    public static function sqlImport(string $fileName, $mysqli): void
+    public static function sqlImport(string $fileName, $connection): void
     {
         $delimiter = ';';
         $fileHandle = fopen($fileName, 'r');
@@ -108,7 +108,7 @@ class SQLUtils
                     $offset = $delimiterOffset + strlen($delimiter);
                 } else {
                     $sql = trim($sql . ' ' . trim(mb_substr($row, 0, $delimiterOffset)));
-                    self::query($sql, $mysqli);
+                    self::query($sql, $connection);
                     $row = mb_substr($row, $delimiterOffset + strlen($delimiter));
                     $offset = 0;
                     $sql = '';
@@ -117,7 +117,7 @@ class SQLUtils
             $sql = trim($sql . ' ' . $row);
         }
         if (strlen($sql) > 0) {
-            self::query($sql, $mysqli);
+            self::query($sql, $connection);
         }
 
         fclose($fileHandle);
@@ -190,18 +190,18 @@ class SQLUtils
         return $isQuoted;
     }
 
-    private static function query(string $sql, $mysqli): void
+    private static function query(string $sql, $connection): void
     {
         if (preg_match("/DEFINER\s*=.*@.*/", $sql)) {
             return;
         }
         try {
-            $query = $mysqli->query($sql);
+            $result = $connection->query($sql);
         } catch (\PDOException $e) {
             throw new SQLImportException($sql, $e->getMessage(), $e);
         }
-        if (!$query) {
-            throw new SQLImportException($sql, (string) $mysqli->error);
+        if ($result === false) {
+            throw new SQLImportException($sql, (string) ($connection->errorInfo()[2] ?? ''));
         }
     }
 }

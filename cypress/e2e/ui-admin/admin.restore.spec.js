@@ -15,6 +15,79 @@ describe('Admin Restore Database', () => {
         cy.get('.card').should('exist');
     });
 
+    for (const [context, path] of [
+        ['standard', '/admin/system/restore'],
+        ['onboarding', '/admin/system/restore?context=onboarding'],
+    ]) {
+        it(`warns about restoring member photos before file selection in the ${context} restore flow`, () => {
+            cy.visit(path);
+            cy.get('#restoreFile').should('have.value', '');
+            cy.get('#photoRestoreWarning')
+                .should('be.visible')
+                .and('contain.text', 'use a full backup (.tar.gz) that includes the database and photo files')
+                .and('contain.text', 'Member photos will no longer appear if you restore a SQL-only backup made before ChurchCRM changed how it names photo files.');
+        });
+    }
+
+    it('should warn how to raise the limit when the selected file is too large', () => {
+        cy.visit('/admin/system/restore');
+        cy.get('#uploadLimitWarning').should('not.be.visible');
+        // jQuery binds the page handlers asynchronously, possibly after the load event
+        cy.get("#restoreFile").should(($input) => {
+            const win = $input[0].ownerDocument.defaultView;
+            expect(win.jQuery._data($input[0], "events")).to.have.property("change");
+        });
+        cy.window().then((win) => {
+            win.CRM.maxUploadSizeBytes = '10';
+        });
+        cy.get('#restoreFile').selectFile(
+            { contents: Cypress.Buffer.from('-- larger than ten bytes'), fileName: 'big.sql' },
+            { force: true },
+        );
+        cy.get('#uploadLimitWarning').should('be.visible').and('contain', 'upload_max_filesize');
+        cy.contains('#uploadLimitWarning a', 'How to restore a larger backup')
+            .should('be.visible')
+            .and('have.attr', 'href')
+            .and('include', 'docs.churchcrm.io/administration/backup-restore')
+            .and('include', 'backup-too-large');
+
+        cy.get('#restoreFile').selectFile(
+            { contents: Cypress.Buffer.from('--'), fileName: 'small.sql' },
+            { force: true },
+        );
+        cy.get('#uploadLimitWarning').should('not.be.visible');
+    });
+
+    it('accepts a backup whose file name has spaces, and reports a damaged file as damaged', () => {
+        cy.visit('/admin/system/restore');
+        cy.get('#restoreFile').should(($input) => {
+            const win = $input[0].ownerDocument.defaultView;
+            expect(win.jQuery._data($input[0], 'events')).to.have.property('change');
+        });
+        // A truncated gzip: the name is accepted, then decompressing fails before the database changes.
+        cy.fixture('upgrade/damaged.sql.gz', null).as('damaged');
+        cy.get('#restoreFile').selectFile({ contents: '@damaged', fileName: 'Church Backup.sql.gz' }, { force: true });
+        cy.get('#submitRestore').click();
+        // Not intercepted: Cypress rewrites an intercepted multipart body and breaks the gzip bytes.
+        cy.get('#errorMessage', { timeout: 30000 }).should('contain', 'damaged or incomplete');
+    });
+
+    it('refuses a file that is not a backup type, in words that name the allowed types', () => {
+        cy.intercept('POST', '**/database/restore*').as('restore');
+        cy.visit('/admin/system/restore');
+        cy.get('#restoreFile').should(($input) => {
+            const win = $input[0].ownerDocument.defaultView;
+            expect(win.jQuery._data($input[0], 'events')).to.have.property('change');
+        });
+        cy.get('#restoreFile').selectFile(
+            { contents: Cypress.Buffer.from('-- notes'), fileName: 'Church Backup.txt' },
+            { force: true },
+        );
+        cy.get('#submitRestore').click();
+        cy.wait('@restore').its('response.statusCode').should('eq', 400);
+        cy.get('#errorMessage').should('contain', 'Only .sql, .sql.gz, .tar.gz files are allowed.');
+    });
+
     it('should show the standard warning card on the normal restore page', () => {
         cy.visit('/admin/system/restore');
         cy.contains('Important Warning').should('be.visible');

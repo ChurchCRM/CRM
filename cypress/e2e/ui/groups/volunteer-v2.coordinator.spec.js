@@ -60,7 +60,7 @@ function freshAdminLogin() {
     cy.visit("/session/begin");
     // Let the login page settle before typing: starting keyboard simulation
     // while the document is still being replaced after cy.visit is the
-    // Cypress runner KeyboardEvent flake (nightly run 44217282398).
+    // Cypress runner KeyboardEvent flake (full CI run 44217282398).
     cy.url().should("include", "/session/begin");
     cy.get("input[name=User]").should("be.visible").click().type(Cypress.testEnv("admin.username"));
     cy.get("input[name=Password]").should("be.visible").click().type(Cypress.testEnv("admin.password") + "{enter}");

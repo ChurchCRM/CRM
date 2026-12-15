@@ -7,12 +7,16 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const script = path.join(root, 'scripts/release/notify-docs-release.js');
+// Windows does not start a script named gh: the real gh would send the request.
+const skip = process.platform === 'win32' && 'fake shell binaries need a POSIX shell';
 
 describe('notify-docs-release', () => {
-    it('exits nonzero when gh rejects the dispatch', () => {
+    it('exits nonzero when gh rejects the dispatch', { skip }, () => {
         const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-gh-'));
         fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\necho "dispatch refused" >&2\nexit 1\n');
         fs.chmodSync(path.join(bin, 'gh'), 0o755);
+        // Skips the script's 20 second wait before its retry.
+        fs.writeFileSync(path.join(bin, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
         const result = spawnSync(process.execPath, [script], {
             encoding: 'utf8',
             env: {

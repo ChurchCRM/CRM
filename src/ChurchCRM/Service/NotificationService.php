@@ -6,17 +6,17 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Notification\UiNotification;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
+use ChurchCRM\Utils\ChurchCRMReleaseManager;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Generic notification registry.
  *
- * On login, AuthenticationManager sets session state:
- *  - $_SESSION['systemUpdateAvailable'] (system upgrade check)
- *  - $_SESSION['SystemNotifications']   (remote GitHub JSON fetch)
+ * On login, AuthenticationManager refreshes the shared release cache and stores
+ * $_SESSION['SystemNotifications'] (remote GitHub JSON fetch).
  *
  * On every page load, Header.php calls loadSessionNotifications() which
- * hydrates the in-memory registry from both session sources.
+ * hydrates the in-memory registry from both sources.
  * No external HTTP calls happen in the render path.
  */
 class NotificationService
@@ -69,8 +69,8 @@ class NotificationService
     }
 
     /**
-     * Hydrate the registry from all session-cached notification sources.
-     * Called on every page load from Header.php — reads session only, no HTTP.
+     * Hydrate the registry from all cached notification sources.
+     * Called on every page load from Header.php — reads caches only, no HTTP.
      */
     public static function loadSessionNotifications(bool $includeRemote = false): void
     {
@@ -81,7 +81,7 @@ class NotificationService
         }
     }
 
-    // ─── Source 1: System upgrade (session set at login) ────────────────
+    // ─── Source 1: System upgrade (shared release cache) ────────────────
 
     /**
      * Show the system upgrade notification to every logged-in user.
@@ -89,33 +89,47 @@ class NotificationService
      */
     private static function loadUpgradeNotification(): void
     {
-        if (($_SESSION['systemUpdateAvailable'] ?? false) !== true
-            || ($_SESSION['systemUpdateNoticeDismissed'] ?? false) === true) {
+        if (($_SESSION['systemUpdateNoticeDismissed'] ?? false) === true) {
             return;
         }
 
-        $currentUser = AuthenticationManager::getCurrentUser();
-        $version = isset($_SESSION['systemUpdateVersion'])
-            ? (string) $_SESSION['systemUpdateVersion']
-            : '';
-        $isAdmin = $currentUser->isAdmin();
+        $update = ChurchCRMReleaseManager::getCachedUpdate();
+        if ($update === null) {
+            return;
+        }
+
+        $version = (string) $update;
+        $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
         $message = $isAdmin
-            ? ($version !== ''
-                ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
-                : gettext('A system update is available. Please upgrade your installation.'))
-            : ($version !== ''
-                ? sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version)
-                : gettext('A system update is available. Please ask your administrator to upgrade your installation.'));
+            ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
+            : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
+        $message .= ' ' . gettext('Security updates and support are provided for the latest version only.');
+
+        $details = '';
+        $summary = ChurchCRMReleaseManager::getCachedReleaseSummary();
+        if ($summary !== null) {
+            $preview = sprintf(gettext('Releases behind: %d'), $summary['releasesBehind']);
+            if ($summary['security']) {
+                $preview .= ' ' . gettext('Missed releases include security fixes.');
+            }
+            $sections = [$preview, $message];
+            foreach ($summary['releases'] as $release) {
+                $sections[] = $release['version'] . "\n• " . implode("\n• ", $release['headlines']);
+            }
+            $message = $preview;
+            $details = implode("\n\n", $sections);
+        }
 
         $id = 'system-update-available';
         self::add(new UiNotification(
             $id,
             self::dismissalSettingKey($id),
             gettext('System Update Available'),
-            $message . ' ' . gettext('Security updates and support are provided for the latest version only.'),
+            $message,
             SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
             'warning',
             'refresh',
+            details: $details,
         ));
     }
 
@@ -127,7 +141,7 @@ class NotificationService
      * badge; once dismissed it no longer renders for that user. It clears for
      * everyone when the database reaches a supported version.
      *
-     * @return array{title: string, message: string, dismissed: bool}|null
+     * @return array{id: string, title: string, message: string, dismissed: bool}|null
      */
     public static function getDatabaseSupportWarning(): ?array
     {
@@ -135,12 +149,24 @@ class NotificationService
         if (!$currentUser->isAdmin()) {
             return null;
         }
+        $block = DatabaseVersionService::getBlockMessage();
+        if ($block !== null) {
+            $id = 'database-below-minimum';
+
+            return [
+                'id'        => $id,
+                'title'     => gettext('Database below the minimum'),
+                'message'   => $block,
+                'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey($id)) === 'true',
+            ];
+        }
         $message = DatabaseVersionService::getSecurityRiskMessage();
         if ($message === null) {
             return null;
         }
 
         return [
+            'id'        => 'database-out-of-support',
             'title'     => gettext('Database out of support'),
             'message'   => $message,
             'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey('database-out-of-support')) === 'true',
@@ -161,8 +187,8 @@ class NotificationService
         }
 
         self::add(new UiNotification(
-            'database-out-of-support',
-            self::dismissalSettingKey('database-out-of-support'),
+            $warning['id'],
+            self::dismissalSettingKey($warning['id']),
             $warning['title'],
             $warning['message'],
             '',

@@ -351,7 +351,7 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
             cy.visit(ministryUrl());
             openVolunteersTab();
 
-            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Ticks save as you make them.");
+            cy.get("#volunteers-save-hint").should("be.visible").and("contain", "Checkmarks save as you make them.");
             cy.get("#volunteers button").each(($button) => {
                 expect($button.text().trim()).to.not.eq("Save");
             });
@@ -497,7 +497,7 @@ describe("Volunteer v2 ministry page, round three (#9701)", () => {
 
             cy.wait("@addPool").its("response.statusCode").should("be.oneOf", [200, 201]);
             cy.get("#addVolunteerModal").should("not.be.visible");
-            cy.get("#crm-toasts .toast[data-type='success']").should("contain", "now tick the positions they can serve");
+            cy.get("#crm-toasts .toast[data-type='success']").should("contain", "now check the positions they can serve");
 
             // Force-refreshed, so the new person is a ROW — with no ticks on it.
             cy.get(

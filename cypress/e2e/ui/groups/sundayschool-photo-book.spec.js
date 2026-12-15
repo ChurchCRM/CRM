@@ -32,6 +32,7 @@ describe("Sunday School photo book", () => {
         cy.setupAdminSession();
         cy.request({ url: "groups/reports/photo-book", encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
+            expect(response.body.slice(0, 5)).to.eq("%PDF-");
         });
     });
 

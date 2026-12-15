@@ -14,7 +14,7 @@ function fixture(t) {
     const cwd = path.join(dir, 'repo');
     fs.mkdirSync(cwd);
     fs.cpSync(path.join(root, 'locale/scripts'), path.join(cwd, 'locale/scripts'), { recursive: true });
-    fs.symlinkSync(path.join(root, 'node_modules'), path.join(cwd, 'node_modules'), 'dir');
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(cwd, 'node_modules'), 'junction');
     const write = (name, text) => {
         const file = path.join(cwd, name);
         fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -23,7 +23,6 @@ function fixture(t) {
     write('.gitignore', 'node_modules/\n');
     write('package.json', '{"version":"1.0.0"}');
     write('locale/messages.po', 'msgid "Hello"\nmsgstr ""\n\nmsgid "Total: %d"\nmsgstr ""\n');
-    write('locale/terms/english-ok.json', '{}\n');
     write('src/locale/locales.json', JSON.stringify({ French: { localeCode: 'fr', locale: 'fr_FR', languageCode: 'fr', scripts: ['Latin'] } }));
     write('src/locale/i18n/fr_FR.json', '{}\n');
     write('locale/terms/missing/fr/fr-1.json', '{"Hello":"Bonjour"}\n');
@@ -114,7 +113,7 @@ test('keeps rejected values in the batch without committing or pushing them', (t
     assert.equal(f.git('rev-parse', '@{u}'), sha);
 });
 
-test('pre-push clears inherited repository paths before lint starts', (t) => {
+test('pre-push clears inherited repository paths before lint starts', { skip: process.platform === 'win32' && 'fake shell binaries need a POSIX shell' }, (t) => {
     const f = fixture(t);
     const bin = path.join(f.dir, 'bin');
     fs.mkdirSync(bin);

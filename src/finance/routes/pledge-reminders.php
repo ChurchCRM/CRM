@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceReportOptions;
+use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\PledgeReminderService;
@@ -34,14 +35,14 @@ $app->group('/reports/pledge-reminders', function (RouteCollectorProxy $group): 
 
     $group->get('', function (Request $request, Response $response) use ($page): Response {
         return $page($response, PledgeReminderService::criteriaFromInput(
-            $request->getQueryParams() + ['FYID' => $_SESSION['idefaultFY'] ?? '']
+            $request->getQueryParams() + ['FYID' => FinanceSessionService::reportFiscalYearId() ?? '']
         ));
     });
 
     $group->map(['GET', 'POST'], '/download', function (Request $request, Response $response) use ($page): Response {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
         $criteria = PledgeReminderService::criteriaFromInput($input);
-        $_SESSION['idefaultFY'] = $criteria['fiscalYearId'];
+        FinanceSessionService::rememberReportFiscalYearId($criteria['fiscalYearId']);
 
         $document = PledgeReminderService::document($criteria);
         if ($document['letters'] === []) {

@@ -12,6 +12,12 @@ $downloadUrl = SystemURLs::getRootPath() . '/finance/reports/missing-pledges/dow
     <div class="alert alert-warning" role="alert" id="missingPledgesMessage"><?= InputUtils::escapeHTML($message) ?></div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'missing-pledges';
+$presetForm = 'missingPledgesForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="get" action="<?= InputUtils::escapeAttribute($downloadUrl) ?>" id="missingPledgesForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Fiscal Years') ?></h3></div>

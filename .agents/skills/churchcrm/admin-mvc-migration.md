@@ -170,10 +170,9 @@ $setupChecklist[] = [
 
 Call `PluginManager::init()` before plugin state checks (`plugin-system.md`). The card hides when every step is done; keep the Quick Start shortcuts in the same order.
 
-## Get Started pages
+## Data setup pages
 
-- `GET /admin/get-started` (landing) is registered in `src/admin/routes/dashboard.php`; view `src/admin/views/get-started.php`; assets `webpack/get-started.js` and `webpack/get-started.css`. Cards use `.gs-card` with a colour modifier inside `.gs-wrap`, and are `<a role="button">` elements so card padding holds.
-- `GET /admin/get-started/manual` is the only route in `src/admin/routes/get-started.php`; view `src/admin/views/get-started-manual.php`. It explains Family first, then People; giving is recorded at family level.
+`/admin/setup` (`views/setup.php`) chooses how to add data; `/admin/import` (`views/import.php`) lists the import sources.
 
 ## Styling
 

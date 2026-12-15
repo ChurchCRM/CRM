@@ -37,6 +37,14 @@ describe("API Private Family", () => {
             );
         });
 
+        it("Finds a family by its exact ID", () => {
+            cy.makePrivateAdminAPICall("GET", "/api/families/search/1", null, 200).then(
+                (response) => {
+                    expect(response.body.Families.map((family) => family.Id)).to.include(1);
+                },
+            );
+        });
+
         it("Returns empty array for no matches", () => {
             cy.makePrivateAdminAPICall(
                 "GET",
@@ -75,7 +83,7 @@ describe("API Private Family", () => {
                     expect(response.body).to.have.property("Name");
                     expect(response.body).to.have.property("Address1");
                     expect(response.body).to.have.property("HomePhone");
-                    expect(response.body).to.have.property("Email");
+                    expect(response.body).to.not.have.property("Email");
                     // Verify removed fields are NOT present
                     expect(response.body).to.not.have.property("CellPhone");
                     expect(response.body).to.not.have.property("WorkPhone");

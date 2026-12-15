@@ -29,7 +29,8 @@ async function setThemeMode(page: import('@playwright/test').Page, mode: 'auto' 
 
 test.describe('Dark Mode', () => {
   test('dashboard-hero-dark', async ({ page }, testInfo) => {
-    await page.goto('/people/dashboard');
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/people\/dashboard$/);
     await expect(page.locator('h2').first()).toBeVisible({ timeout: 15000 });
 
     try {

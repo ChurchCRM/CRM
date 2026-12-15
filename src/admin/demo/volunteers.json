@@ -2,7 +2,7 @@
   "ministries": [
     {
       "name": "Worship",
-      "description": "Leads the congregation in song and runs the sound, slides and livestream every Sunday.",
+      "description": "Leads the congregation in song every Sunday.",
       "coordinators": ["margaret.rodriguez@demo.churchcrm.io"],
       "pool": ["charles.rivera@demo.churchcrm.io", "linda.nelson@demo.churchcrm.io"],
       "teams": [
@@ -23,7 +23,8 @@
                 "jessica.flores@demo.churchcrm.io",
                 "nancy.harris@demo.churchcrm.io",
                 "betty.harris66@demo.churchcrm.io",
-                "michelle.thompson@demo.churchcrm.io"
+                "michelle.thompson@demo.churchcrm.io",
+                "sharon.king@demo.churchcrm.io"
               ]
             },
             {
@@ -33,7 +34,8 @@
                 "paul.flores14@demo.churchcrm.io",
                 "edward.lee@demo.churchcrm.io",
                 "richard.harris@demo.churchcrm.io",
-                "daniel.rivera@demo.churchcrm.io"
+                "daniel.rivera@demo.churchcrm.io",
+                "richard.scott2@demo.churchcrm.io"
               ]
             }
           ],
@@ -54,6 +56,11 @@
                 { "position": "Vocalist", "min": 2, "max": 3 },
                 { "position": "Musician", "min": 2, "max": 2 }
               ],
+              "history": {
+                "Worship Leader": ["jennifer.lee@demo.churchcrm.io"],
+                "Vocalist": ["karen.flores@demo.churchcrm.io", "sharon.king@demo.churchcrm.io"],
+                "Musician": ["edward.lee@demo.churchcrm.io", "richard.scott2@demo.churchcrm.io"]
+              },
               "assignments": [
                 {
                   "occurrence": 1,
@@ -114,25 +121,75 @@
                   "position": "Musician",
                   "email": "paul.flores14@demo.churchcrm.io",
                   "status": "accepted"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Vocalist",
+                  "email": "sharon.king@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Musician",
+                  "email": "richard.scott2@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Vocalist",
+                  "email": "jessica.flores@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Vocalist",
+                  "email": "michelle.thompson@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Musician",
+                  "email": "daniel.rivera@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Musician",
+                  "email": "richard.scott2@demo.churchcrm.io",
+                  "status": "accepted"
                 }
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "Production",
+      "description": "Makes Sunday worship audible in the room and accessible online.",
+      "coordinators": ["timothy.torres@demo.churchcrm.io"],
+      "teams": [
         {
           "name": "Sound & Media",
           "description": "Runs the sound desk, the slides and the livestream.",
+          "leaders": ["robert.brown63@demo.churchcrm.io"],
           "positions": [
             {
               "name": "Sound Engineer",
-              "qualified": ["robert.brown63@demo.churchcrm.io", "kenneth.harris@demo.churchcrm.io"]
+              "qualified": [
+                "robert.brown63@demo.churchcrm.io",
+                "kenneth.harris@demo.churchcrm.io",
+                "andrew.adams@demo.churchcrm.io"
+              ]
             },
             {
               "name": "Slides & Livestream",
               "qualified": [
                 "jennifer.rivera@demo.churchcrm.io",
                 "mark.thompson@demo.churchcrm.io",
-                "christopher.rodriguez@demo.churchcrm.io"
+                "christopher.rodriguez@demo.churchcrm.io",
+                "andrew.baker@demo.churchcrm.io",
+                "christopher.lopez@demo.churchcrm.io"
               ]
             }
           ],
@@ -152,6 +209,10 @@
                 },
                 { "position": "Slides & Livestream", "min": 1, "max": 1 }
               ],
+              "history": {
+                "Sound Engineer": ["kenneth.harris@demo.churchcrm.io"],
+                "Slides & Livestream": ["christopher.lopez@demo.churchcrm.io"]
+              },
               "assignments": [
                 {
                   "occurrence": 1,
@@ -169,6 +230,12 @@
                   "occurrence": 3,
                   "position": "Slides & Livestream",
                   "email": "christopher.rodriguez@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Slides & Livestream",
+                  "email": "andrew.baker@demo.churchcrm.io",
                   "status": "accepted"
                 }
               ]
@@ -195,12 +262,19 @@
                 "mary.nguyen@demo.churchcrm.io",
                 "patricia.brown87@demo.churchcrm.io",
                 "ryan.brown@demo.churchcrm.io",
-                "donna.hernandez48@demo.churchcrm.io"
+                "donna.hernandez48@demo.churchcrm.io",
+                "ashley.baker@demo.churchcrm.io",
+                "george.clark@demo.churchcrm.io"
               ]
             },
             {
               "name": "Welcome Desk",
-              "qualified": ["cynthia.thomas@demo.churchcrm.io", "stephanie.adams@demo.churchcrm.io"]
+              "qualified": [
+                "cynthia.thomas@demo.churchcrm.io",
+                "stephanie.adams@demo.churchcrm.io",
+                "susan.thomas@demo.churchcrm.io",
+                "richard.scott2@demo.churchcrm.io"
+              ]
             }
           ],
           "schedules": [
@@ -214,6 +288,10 @@
                 { "position": "Door Greeter", "min": 2, "max": 3 },
                 { "position": "Welcome Desk", "min": 1, "max": 1 }
               ],
+              "history": {
+                "Door Greeter": ["ashley.baker@demo.churchcrm.io", "george.clark@demo.churchcrm.io"],
+                "Welcome Desk": ["stephanie.adams@demo.churchcrm.io"]
+              },
               "assignments": [
                 {
                   "occurrence": 1,
@@ -246,6 +324,12 @@
                   "status": "accepted"
                 },
                 {
+                  "occurrence": 2,
+                  "position": "Door Greeter",
+                  "email": "george.clark@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
                   "occurrence": 3,
                   "position": "Door Greeter",
                   "email": "ryan.brown@demo.churchcrm.io",
@@ -256,6 +340,36 @@
                   "position": "Door Greeter",
                   "email": "donna.hernandez48@demo.churchcrm.io",
                   "status": "declined"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Door Greeter",
+                  "email": "ashley.baker@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Welcome Desk",
+                  "email": "richard.scott2@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Door Greeter",
+                  "email": "donna.hernandez48@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Door Greeter",
+                  "email": "patricia.brown87@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Welcome Desk",
+                  "email": "cynthia.thomas@demo.churchcrm.io",
+                  "status": "accepted"
                 }
               ]
             }
@@ -272,7 +386,8 @@
               "qualified": [
                 "betty.thompson@demo.churchcrm.io",
                 "daniel.thompson@demo.churchcrm.io",
-                "melissa.lewis@demo.churchcrm.io"
+                "melissa.lewis@demo.churchcrm.io",
+                "emily.evans@demo.churchcrm.io"
               ]
             },
             {
@@ -280,7 +395,8 @@
               "qualified": [
                 "michael.jones@demo.churchcrm.io",
                 "joseph.hernandez@demo.churchcrm.io",
-                "ashley.jones61@demo.churchcrm.io"
+                "ashley.jones61@demo.churchcrm.io",
+                "dorothy.johnson@demo.churchcrm.io"
               ]
             }
           ],
@@ -300,6 +416,10 @@
                 },
                 { "position": "Setup & Cleanup", "min": 1, "max": 2 }
               ],
+              "history": {
+                "Barista": ["betty.thompson@demo.churchcrm.io", "emily.evans@demo.churchcrm.io"],
+                "Setup & Cleanup": ["joseph.hernandez@demo.churchcrm.io"]
+              },
               "assignments": [
                 {
                   "occurrence": 1,
@@ -330,6 +450,24 @@
                   "position": "Setup & Cleanup",
                   "email": "ashley.jones61@demo.churchcrm.io",
                   "status": "pending"
+                },
+                {
+                  "occurrence": 3,
+                  "position": "Barista",
+                  "email": "emily.evans@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Barista",
+                  "email": "melissa.lewis@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Setup & Cleanup",
+                  "email": "dorothy.johnson@demo.churchcrm.io",
+                  "status": "accepted"
                 }
               ]
             }
@@ -353,7 +491,11 @@
             {
               "name": "Assistant Teacher",
               "description": "Helps with the story, the craft and snack time.",
-              "qualified": ["nancy.hernandez@demo.churchcrm.io", "linda.nguyen@demo.churchcrm.io"]
+              "qualified": [
+                "nancy.hernandez@demo.churchcrm.io",
+                "linda.nguyen@demo.churchcrm.io",
+                "elizabeth.king@demo.churchcrm.io"
+              ]
             }
           ],
           "schedules": [
@@ -371,6 +513,10 @@
                 },
                 { "position": "Assistant Teacher", "min": 1, "max": 1 }
               ],
+              "history": {
+                "Teacher": ["carol.williams@demo.churchcrm.io"],
+                "Assistant Teacher": ["linda.nguyen@demo.churchcrm.io"]
+              },
               "assignments": [
                 {
                   "occurrence": 1,
@@ -391,6 +537,12 @@
                   "status": "pending"
                 },
                 {
+                  "occurrence": 3,
+                  "position": "Assistant Teacher",
+                  "email": "elizabeth.king@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
                   "occurrence": 4,
                   "position": "Assistant Teacher",
                   "email": "nancy.hernandez@demo.churchcrm.io",
@@ -408,7 +560,11 @@
           "positions": [
             {
               "name": "Assistant Teacher",
-              "qualified": ["ryan.nguyen@demo.churchcrm.io", "sandra.rodriguez81@demo.churchcrm.io"]
+              "qualified": [
+                "ryan.nguyen@demo.churchcrm.io",
+                "sandra.rodriguez81@demo.churchcrm.io",
+                "rebecca.garcia@demo.churchcrm.io"
+              ]
             }
           ],
           "schedules": [
@@ -441,6 +597,12 @@
                   "status": "pending"
                 },
                 {
+                  "occurrence": 2,
+                  "position": "Assistant Teacher",
+                  "email": "rebecca.garcia@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
                   "occurrence": 3,
                   "position": "Teacher",
                   "email": "jason.johnson85@demo.churchcrm.io",
@@ -450,6 +612,18 @@
                   "occurrence": 3,
                   "position": "Assistant Teacher",
                   "email": "sandra.rodriguez81@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Teacher",
+                  "email": "jason.johnson85@demo.churchcrm.io",
+                  "status": "accepted"
+                },
+                {
+                  "occurrence": 4,
+                  "position": "Assistant Teacher",
+                  "email": "ryan.nguyen@demo.churchcrm.io",
                   "status": "accepted"
                 }
               ]

@@ -89,7 +89,6 @@ class AppIntegrityService
                 $logger->warning("Signature definition file is not readable: {signatureFile}", [
                     'signatureFile' => $signatureFile,
                 ]);
-                TelemetryService::captureInstallGaps([], [], ['signature_unreadable']);
 
                 return [
                     'status'  => 'failure',
@@ -107,14 +106,12 @@ class AppIntegrityService
             try {
                 $signatureFileContents = file_get_contents($signatureFile);
                 MiscUtils::throwIfFailed($signatureFileContents);
-                $signatureData = json_decode($signatureFileContents, null, 512);
+                $signatureData = json_decode($signatureFileContents, null, 512, JSON_THROW_ON_ERROR);
             } catch (\Exception $e) {
                 $logger->warning("Error decoding signature definition file: {signatureFile}", [
                     'signatureFile' => $signatureFile,
                     'exception' => $e,
                 ]);
-
-                TelemetryService::captureInstallGaps([], [], ['signature_invalid']);
 
                 return [
                     'status'  => 'failure',
@@ -124,13 +121,14 @@ class AppIntegrityService
                     'changedFiles' => [],
                 ];
             }
-            if (sha1(json_encode($signatureData->files, JSON_UNESCAPED_SLASHES)) === $signatureData->sha1) {
+            if (is_array($signatureData->files ?? null)
+                && sha1(json_encode($signatureData->files, JSON_UNESCAPED_SLASHES)) === ($signatureData->sha1 ?? null)) {
                 foreach ($signatureData->files as $file) {
                     $currentFile = $documentRoot . '/' . $file->filename;
                     if (is_file($currentFile)) {
-                        $actualHash = sha1_file($currentFile);
+                        $actualHash = @sha1_file($currentFile);
                         if ($actualHash !== $file->sha1) {
-                            $logger->warning("File hash mismatch: {filename}. Expected: {expectedHash}; Got: {actualHash}", [
+                            $logger->info("File hash mismatch: {filename}. Expected: {expectedHash}; Got: {actualHash}", [
                                 'filename' => $file->filename,
                                 'expectedHash' => $file->sha1,
                                 'actualHash' => $actualHash,
@@ -138,7 +136,7 @@ class AppIntegrityService
                             $changedFiles[] = (string) $file->filename;
                         }
                     } else {
-                        $logger->warning("File Missing: {filename}", [
+                        $logger->info("File Missing: {filename}", [
                             'filename' => $file->filename,
                         ]);
                         $missingFiles[] = (string) $file->filename;
@@ -146,7 +144,6 @@ class AppIntegrityService
                 }
             } else {
                 $logger->warning('Signature definition file signature failed validation');
-                TelemetryService::captureInstallGaps([], [], ['signature_invalid']);
 
                 return [
                     'status'  => 'failure',
@@ -157,7 +154,7 @@ class AppIntegrityService
                 ];
             }
         } else {
-            $logger->warning("Signature definition file not found at: {signatureFile}", [
+            $logger->info("Signature definition file not found at: {signatureFile}", [
                 'signatureFile' => $signatureFile,
             ]);
 
@@ -170,9 +167,9 @@ class AppIntegrityService
             ];
         }
 
-        if ($missingFiles !== [] || $changedFiles !== []) {
-            TelemetryService::captureInstallGaps($missingFiles, $changedFiles, []);
+        self::reportInstallGaps($missingFiles, $changedFiles);
 
+        if ($missingFiles !== [] || $changedFiles !== []) {
             return [
                 'status'  => 'failure',
                 'message' => $missingFiles !== []
@@ -201,10 +198,10 @@ class AppIntegrityService
             return true;
         }
 
-        $logger->warning("Directory is not writeable: {path}", [
+        $logger->info("Directory is not writeable: {path}", [
             'path' => $path,
         ]);
-        return  false;
+        return false;
     }
 
     /**
@@ -212,9 +209,52 @@ class AppIntegrityService
      */
     public static function getApplicationPrerequisites(): array
     {
-        return array_merge(self::getPhpPrerequisites(), [
-            new Prerequisite('URL Rewriting (mod_rewrite / nginx / LiteSpeed)', fn (): bool => self::hasModRewrite()),
+        $checks = array_merge(self::getPhpPrerequisites(), [
+            new Prerequisite(gettext('Clean web addresses (URL rewriting: mod_rewrite, nginx or LiteSpeed)'), fn (): bool => self::hasModRewrite()),
         ]);
+        $database = self::databaseVersionPrerequisite();
+        if ($database !== null) {
+            $checks[] = $database;
+        }
+
+        return $checks;
+    }
+
+    /**
+     * The same version decision install and upgrade use. Absent until a server version can be read,
+     * so a check that runs before database credentials exist does not report a pass or a failure.
+     */
+    private static function databaseVersionPrerequisite(): ?Prerequisite
+    {
+        try {
+            $result = DatabaseVersionService::check(SystemService::getDBServerVersion());
+        } catch (\Throwable) {
+            return null;
+        }
+        if ($result['version'] === '') {
+            return null;
+        }
+
+        $name = gettext('Database version');
+        if (!$result['allowed']) {
+            return new Prerequisite(
+                $name,
+                static fn (): bool => false,
+                warningMessage: DatabaseVersionService::getBlockMessage(),
+                docsAnchor: 'database-server',
+            );
+        }
+        if (!$result['supported']) {
+            return new Prerequisite(
+                $name,
+                static fn (): bool => false,
+                soft: true,
+                warningMessage: DatabaseVersionService::getSecurityRiskMessage(),
+                docsAnchor: 'database-server',
+            );
+        }
+
+        return new Prerequisite($name, static fn (): bool => true, docsAnchor: 'database-server');
     }
 
     /**
@@ -227,29 +267,44 @@ class AppIntegrityService
         $requiredPhp = VersionUtils::getRequiredPhpVersion();
 
         return [
-            new Prerequisite('PHP ' . $requiredPhp . '+', fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
-            new Prerequisite('PCRE and UTF-8 Support', fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
-            new Prerequisite('Multibyte Encoding', fn (): bool => function_exists('mb_strlen')),
-            new Prerequisite('PHP Phar', fn (): bool => class_exists('PharData')),
-            new Prerequisite('PHP Session', fn (): bool => function_exists('session_start')),
-            new Prerequisite('PHP XML', fn (): bool => class_exists('SimpleXMLElement')),
-            new Prerequisite('PHP iconv', fn (): bool => function_exists('iconv')),
-            new Prerequisite('PHP PDO MySQL', fn (): bool => extension_loaded('pdo_mysql')),
-            new Prerequisite('PHP Filter', fn (): bool => extension_loaded('filter')),
-            new Prerequisite('PHP Zlib', fn (): bool => extension_loaded('zlib')),
+            new Prerequisite(sprintf(gettext('PHP %s or later'), $requiredPhp), fn (): bool => version_compare(PHP_VERSION, $requiredPhp, '>=')),
             new Prerequisite(
-                'GD Library for image manipulation',
+                gettext('PHP memory limit (memory_limit)'),
+                static function (): bool {
+                    $limit = SystemService::getMemoryLimitMb();
+
+                    return $limit === -1.0 || $limit >= 256;
+                },
+                soft: true,
+                warningMessage: sprintf(gettext('PHP memory_limit is %s. Set it to at least 256 MB, or ask your web host to change it.'), ini_get('memory_limit')),
+                docsAnchor: 'php-memory-limit',
+            ),
+            new Prerequisite(gettext('Text matching with UTF-8 (PCRE)'), fn (): bool => function_exists('preg_match') && @preg_match('/^.$/u', 'ñ') && @preg_match('/^\pL$/u', 'ñ')),
+            new Prerequisite(gettext('Multibyte text (mbstring)'), fn (): bool => function_exists('mb_strlen')),
+            new Prerequisite(gettext('PHP Phar (archive files)'), fn (): bool => class_exists('PharData')),
+            new Prerequisite(gettext('PHP Session (sign-in state)'), fn (): bool => function_exists('session_start')),
+            new Prerequisite(gettext('PHP XML'), fn (): bool => class_exists('SimpleXMLElement')),
+            new Prerequisite(gettext('PHP iconv (text conversion)'), fn (): bool => function_exists('iconv')),
+            new Prerequisite(gettext('PHP PDO MySQL (database access)'), fn (): bool => extension_loaded('pdo_mysql')),
+            new Prerequisite(gettext('PHP Filter (input checking)'), fn (): bool => extension_loaded('filter')),
+            new Prerequisite(gettext('PHP Zlib (compression)'), fn (): bool => extension_loaded('zlib')),
+            new Prerequisite(
+                gettext('GD library (image handling)'),
                 fn (): bool =>
                     function_exists('imagecreatetruecolor') &&
                     function_exists('imagecreatefromstring') &&
                     function_exists('imagecopyresampled') &&
                     function_exists('imagepng')
             ),
-            new Prerequisite('FileInfo Extension for image manipulation', fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
+            new Prerequisite(gettext('FileInfo extension (image file types)'), fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type')),
             new Prerequisite('cURL', fn (): bool => function_exists('curl_init')),
-            new Prerequisite('locale gettext', fn (): bool => function_exists('bindtextdomain') && function_exists('gettext')),
-            new Prerequisite('PHP ZipArchive', fn (): bool => class_exists('ZipArchive')),
-            new Prerequisite('Mysqli Functions', fn (): bool => function_exists('mysqli_connect')),
+            new Prerequisite(
+                gettext('gettext (translations)'),
+                fn (): bool => function_exists('gettext') && (new \ReflectionFunction('gettext'))->isInternal(),
+                soft: true,
+                warningMessage: gettext('Some text will stay in English until the gettext PHP extension is enabled.'),
+            ),
+            new Prerequisite(gettext('PHP ZipArchive (zip files)'), fn (): bool => class_exists('ZipArchive')),
         ];
     }
 
@@ -261,10 +316,10 @@ class AppIntegrityService
         $documentRoot = AppIntegrityService::resolveDocumentRoot();
 
         return [
-            new Prerequisite('Include/Config file is writeable', fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Include/')),
-            new Prerequisite('Images directory is writeable', fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/')),
-            new Prerequisite('Images directory is writeable - Family', fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Family')),
-            new Prerequisite('Images directory is writeable - Person', fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Person')),
+            new Prerequisite(gettext('Include folder is writeable (for Config.php)'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Include/')),
+            new Prerequisite(gettext('Images folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/')),
+            new Prerequisite(gettext('Images/Family folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Family')),
+            new Prerequisite(gettext('Images/Person folder is writeable'), fn (): bool => AppIntegrityService::verifyDirectoryWriteable($documentRoot . '/Images/Person')),
         ];
     }
 
@@ -282,21 +337,41 @@ class AppIntegrityService
             $allPrerequisites,
             fn (Prerequisite $prereq): bool => !$prereq->isPrerequisiteMet()
         );
-        self::reportUnmet($unmet);
+        if ($unmet !== []) {
+            self::getIntegrityCheckData();
+        }
+        $unmet = array_filter($unmet, fn (Prerequisite $prereq): bool => !$prereq->isSoft());
 
         return $unmet;
     }
 
-    /** @param Prerequisite[] $prerequisites */
-    public static function reportUnmet(array $prerequisites): void
+    private static function reportInstallGaps(array $missingFiles, array $changedFiles): void
     {
-        $names = [];
-        foreach ($prerequisites as $prereq) {
-            if (!$prereq->isPrerequisiteMet()) {
-                $names[] = $prereq->getName();
+        try {
+            if (TelemetryService::installProfile() === 'test') {
+                return;
             }
+
+            $checks = array_merge(self::getApplicationPrerequisites(), self::getFilesystemPrerequisites());
+            $unmet = [];
+            foreach ($checks as $check) {
+                if (!$check->isPrerequisiteMet()) {
+                    $unmet[] = $check->getName();
+                }
+            }
+            try {
+                $localeDetected = LocaleService::getAvailableSystemLocales() !== [];
+            } catch (\RuntimeException) {
+                $localeDetected = false;
+            }
+            if (!$localeDetected) {
+                $unmet[] = 'Server locale';
+            }
+
+            TelemetryService::captureInstallGaps($missingFiles, $changedFiles, $unmet);
+        } catch (\Throwable) {
+            // Reporting must leave the integrity result available.
         }
-        TelemetryService::captureInstallGaps([], [], $names);
     }
 
     public static function arePrerequisitesMet(): bool
@@ -528,6 +603,7 @@ class AppIntegrityService
             '/^composer\.lock$/',
             '/^Include\/Config\.php$/',
             '/^Include\/SystemID\.php$/',
+            '/^Include\/TelemetryMilestones\.php$/',
             '/^propel\/propel\.php$/',
             '/^integrityCheck\.json$/',
             '/^Images\/Person\/thumbnails\//',

@@ -105,7 +105,7 @@ function initializeSelfRegister() {
           {
             title: canApprove
               ? '<input type="checkbox" class="form-check-input" id="selectAll" aria-label="' +
-                window.CRM.escapeHtml(i18next.t("Select all")) +
+                window.CRM.escapeHtml(i18next.t("Select All")) +
                 '">'
               : "",
             data: null,

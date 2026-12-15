@@ -14,8 +14,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             : gettext('The public registration form is turned off. Existing registrations are listed below.') ?></span>
     </div>
     <?php if ($isAdmin): ?>
-        <a href="<?= $sRootPath ?>/admin/people" class="btn btn-sm btn-outline-secondary">
-            <i class="fa-solid fa-sliders me-1"></i><?= gettext('Change in People Settings') ?>
+        <a href="<?= $sRootPath ?>/admin/system/feature-toggles" class="btn btn-sm btn-outline-secondary">
+            <i class="fa-solid fa-sliders me-1"></i><?= gettext('Feature Toggles') ?>
         </a>
     <?php endif; ?>
 </div>

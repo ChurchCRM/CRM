@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Authentication\AuthenticationProviders;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\AuthenticationResult;
 use ChurchCRM\Authentication\Requests\AuthenticationRequest;
@@ -10,8 +11,13 @@ use ChurchCRM\Authentication\Requests\LocalUsernamePasswordRequest;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\FinanceSessionService;
+use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Endroid\QrCode\QrCode;
@@ -27,6 +33,7 @@ class LocalAuthentication implements IAuthenticationProvider
     private ?int $tPendingTwoFactorStarted = null;
     private bool $authenticated = false;
     private ?int $tLastOperationTimestamp = null;
+    private ?string $passwordStamp = null;
 
     public function __serialize(): array
     {
@@ -38,6 +45,7 @@ class LocalAuthentication implements IAuthenticationProvider
             'tPendingTwoFactorStarted' => $this->tPendingTwoFactorStarted,
             'authenticated' => $this->authenticated,
             'tLastOperationTimestamp' => $this->tLastOperationTimestamp,
+            'passwordStamp' => $this->passwordStamp,
         ];
     }
 
@@ -49,6 +57,7 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->tPendingTwoFactorStarted = $data['tPendingTwoFactorStarted'] ?? null;
         $this->authenticated = $data['authenticated'] ?? false;
         $this->tLastOperationTimestamp = $data['tLastOperationTimestamp'] ?? null;
+        $this->passwordStamp = $data['passwordStamp'] ?? null;
     }
 
     public function getPasswordChangeURL(): string
@@ -88,6 +97,16 @@ class LocalAuthentication implements IAuthenticationProvider
         return $this->currentUser;
     }
 
+    /**
+     * A session is valid only while the stored password hash is the one it signed in with,
+     * so any password change ends every other session of the account. Only a digest of the
+     * hash is kept in the session.
+     */
+    public function rememberPassword(User $user): void
+    {
+        $this->passwordStamp = hash('sha256', $user->getPassword());
+    }
+
     private function setCurrentUser(?User $user): void
     {
         $this->currentUser = $user;
@@ -97,8 +116,9 @@ class LocalAuthentication implements IAuthenticationProvider
     public function endSession(): void
     {
         $user = $this->getCurrentUser();
-        if ($user instanceof User && isset($_SESSION['iCurrentDeposit'])) {
-            $user->setCurrentDeposit($_SESSION['iCurrentDeposit']);
+        $depositId = FinanceSessionService::selectedDepositId();
+        if ($user instanceof User && $depositId !== null) {
+            $user->setCurrentDeposit($depositId);
             $user->save();
         }
         $this->setCurrentUser(null);
@@ -118,21 +138,31 @@ class LocalAuthentication implements IAuthenticationProvider
 
         // Set the LastLogin and Increment the LoginCount
         $date = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());
+        // The login count marks a first sign-in, so it stays at zero until the tour has started.
+        $retryTourAtNextSignIn = (int) $this->currentUser->getLoginCount() === 0
+            && !FirstWalkService::startForNewAccount($this->currentUser);
         $this->currentUser->setLastLogin($date->format('Y-m-d H:i:s'));
-        $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        if (!$retryTourAtNextSignIn) {
+            $this->currentUser->setLoginCount($this->currentUser->getLoginCount() + 1);
+        }
         $this->currentUser->setFailedLogins(0);
         $this->currentUser->save();
         $this->currentUser->createTimeLineNote('login');
 
-        // Create the Cart
-        $_SESSION['aPeopleCart'] = [];
+        if ($this->currentUser->getSetting(UserSetting::UI_LOCALE) === null) {
+            $locale = LocaleService::preferredLocale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+            if ($locale !== null) {
+                UserService::saveLocale($this->currentUser->getId(), $locale, onlyIfUnset: true);
+            }
+        }
+
+        Cart::emptyAll();
 
         // Initialize session variables (global message will be set only when needed)
         $this->tLastOperationTimestamp = time();
+        $this->rememberPassword($this->currentUser);
 
-        // Pledge and payment preferences
-        //$_SESSION['idefaultFY'] = CurrentFY(); // Improve the chance of getting the correct fiscal year assigned to new transactions
-        $_SESSION['iCurrentDeposit'] = $this->currentUser->getCurrentDeposit();
+        FinanceSessionService::selectDeposit($this->currentUser->getCurrentDeposit());
     }
 
     public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult
@@ -186,6 +216,10 @@ class LocalAuthentication implements IAuthenticationProvider
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->nextStepURL = SystemURLs::getRootPath() . '/session/two-factor';
                 $this->setCurrentUser($user);
+                // Stamp the password this attempt just verified, so a password
+                // change during the two-factor window ends the attempt instead
+                // of letting it complete against the new password.
+                $this->rememberPassword($user);
                 $this->bPendingTwoFactorAuth = true;
                 $this->tPendingTwoFactorStarted = time();
                 LoggerUtils::getAuthLogger()->info('User partially authenticated, pending 2FA', $logCtx);
@@ -212,6 +246,20 @@ class LocalAuthentication implements IAuthenticationProvider
                 $this->setCurrentUser(null);
                 $authenticationResult->isAuthenticated = false;
                 $authenticationResult->nextStepURL = AuthenticationManager::getStaffSignInURL();
+                return $authenticationResult;
+            }
+            // The attempt is stamped with the password it verified. If that
+            // password changed while the attempt waited for its second factor,
+            // the attempt is over: the new password has to sign in itself.
+            if ($this->passwordStamp !== null && !hash_equals($this->passwordStamp, hash('sha256', $this->currentUser->getPassword()))) {
+                LoggerUtils::getAuthLogger()->info('Password changed during two-factor sign-in; expiring pending attempt', $logCtx);
+                $this->bPendingTwoFactorAuth = false;
+                $this->tPendingTwoFactorStarted = null;
+                $this->passwordStamp = null;
+                $this->setCurrentUser(null);
+                $authenticationResult->isAuthenticated = false;
+                $authenticationResult->nextStepURL = AuthenticationManager::getStaffSignInURL();
+
                 return $authenticationResult;
             }
             // Guard: if the account is already locked (e.g. from a prior OTP failure in
@@ -271,6 +319,28 @@ class LocalAuthentication implements IAuthenticationProvider
         return $authenticationResult;
     }
 
+    /**
+     * The page a user must finish before anything else, or null: a forced password
+     * change, then a mandatory 2FA enrollment whose grace period is over. Sessions,
+     * API keys and the public login all apply it.
+     */
+    public static function forcedStepPath(User $user): ?string
+    {
+        if ($user->getNeedPasswordChange()) {
+            return self::STAFF_PASSWORD_PATH;
+        }
+        $graceStatus = $user->getTwoFactorGraceStatus();
+
+        return $graceStatus === 'expired' || $graceStatus === 'immediate' ? self::STAFF_TWO_FACTOR_PATH : null;
+    }
+
+    public static function forcedStepMessage(string $forcedStepPath): string
+    {
+        return $forcedStepPath === self::STAFF_PASSWORD_PATH
+            ? gettext('You must set a new password before continuing.')
+            : gettext('Set up two-factor authentication to continue.');
+    }
+
     public function validateUserSessionIsActive(bool $updateLastOperationTimestamp): AuthenticationResult
     {
         $authenticationResult = new AuthenticationResult();
@@ -299,6 +369,18 @@ class LocalAuthentication implements IAuthenticationProvider
 
             return $authenticationResult;
         }
+        // Every sign-in path stamps the session with the password it verified,
+        // so a session with no stamp predates the stamp. It cannot show it
+        // signed in with the current password, and adopting the current
+        // password here would let it survive a password change made in
+        // another session, so it signs in again instead.
+        if ($this->passwordStamp === null || !hash_equals($this->passwordStamp, hash('sha256', $user->getPassword()))) {
+            LoggerUtils::getAuthLogger()->info('Password changed since sign-in, or session predates the password stamp; expiring session', ['userId' => $this->currentUserId]);
+            AuthenticationManager::endSession(true);
+            $authenticationResult->isAuthenticated = false;
+
+            return $authenticationResult;
+        }
         $logCtx = [
             'username'     => $user->getUserName(),
             'userFullName' => $user->getName(),
@@ -321,26 +403,12 @@ class LocalAuthentication implements IAuthenticationProvider
         // compared, without the query string or a trailing slash (#8405), so a query
         // that names a forced page cannot skip the step.
         $requestPath = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
-        $passwordChangePath = self::STAFF_PASSWORD_PATH;
-        if ($user->getNeedPasswordChange() && $requestPath !== SystemURLs::getRootPath() . $passwordChangePath) {
-            LoggerUtils::getAuthLogger()->info('User needs password change; redirecting to password change', $logCtx);
-            $authenticationResult->isAuthenticated = false;
-            $authenticationResult->nextStepURL = SystemURLs::getRootPath() . $passwordChangePath;
+        $forcedStep = self::forcedStepPath($user);
+        if ($forcedStep !== null && $requestPath !== SystemURLs::getRootPath() . $forcedStep) {
+            LoggerUtils::getAuthLogger()->info('User must finish a forced step; redirecting', $logCtx + ['step' => $forcedStep]);
+            $authenticationResult->nextStepURL = SystemURLs::getRootPath() . $forcedStep;
         }
-
-        // If 2FA is required and user hasn't enrolled, check grace period status.
-        // block only when the grace window has expired or no grace period is configured.
-        $enrollmentPath = self::STAFF_TWO_FACTOR_PATH;
-        $enrollmentURL = SystemURLs::getRootPath() . $enrollmentPath;
-        $isOnEnrollmentPage = $requestPath === $enrollmentURL;
-        if (!$user->getNeedPasswordChange() && $user->isTwoFactorAuthMandated() && !$user->is2FactorAuthEnabled() && !$isOnEnrollmentPage) {
-            $graceStatus = $user->getTwoFactorGraceStatus();
-            if ($graceStatus === 'expired' || $graceStatus === 'immediate') {
-                LoggerUtils::getAuthLogger()->info('2FA grace period expired or immediate; redirecting to enrollment', $logCtx);
-                $authenticationResult->nextStepURL = $enrollmentURL;
-            }
-            // 'within-grace' → allow through; the banner in Header.php handles the warning.
-        }
+        // A 2FA grace period that is still running lets the user through; the banner in Header.php warns them.
 
         // Finally, if the above tests pass, this user "is authenticated"
         $authenticationResult->isAuthenticated = true;

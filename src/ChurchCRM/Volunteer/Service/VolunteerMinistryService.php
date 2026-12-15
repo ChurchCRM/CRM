@@ -1432,7 +1432,7 @@ class VolunteerMinistryService
         foreach (array_unique(array_map('intval', $positionIds)) as $positionId) {
             $position = VolunteerPositionQuery::create()->findPk($positionId);
             if ($position === null || (int) $position->getTeamId() !== $teamId) {
-                throw VolunteerException::invalid(gettext('Only positions of this team can be ticked'));
+                throw VolunteerException::invalid(gettext('Only positions of this team can be checked'));
             }
             $positions[] = $position;
         }

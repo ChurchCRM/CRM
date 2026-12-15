@@ -93,12 +93,6 @@ test('normalizeKey ignores case and trailing punctuation', () => {
     assert.equal(normalizeKey('Missing People:'), normalizeKey('missing people'));
 });
 
-test('prefill fills allowlisted terms with themselves', () => {
-    const result = prefill({ Offline: '', Save: '' }, {}, new Set(['Offline']));
-    assert.deepEqual(result.filled, { Offline: 'Offline' });
-    assert.deepEqual(result.fromAllowlist, ['Offline']);
-});
-
 test('prefill reuses a translation that differs only in inner case or trailing punctuation', () => {
     const translated = { 'Membership anniversaries': 'Maadhimisho ya uanachama', 'Send email.': 'Tuma barua pepe' };
     const result = prefill({ 'Membership Anniversaries': '', 'Send email': '' }, translated);

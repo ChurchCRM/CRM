@@ -68,6 +68,7 @@ const SIGN_IN_NUMBERS = [
 ];
 const SIGN_IN_CHECKBOX_LISTS = ["sMemberSignInFamilyRoles", "sMemberSignInClassifications"];
 const SIGN_IN_OFFICE_LIST = "sMemberSignInNotificationRecipientIDs";
+const SIGN_IN_WEB_ROOT = "sWebRootLanding";
 
 interface SignInSaveResponse {
   success?: boolean;
@@ -321,6 +322,12 @@ function wireSettingsPanels(): void {
         label: t("Show volunteering"),
         tooltip: t("Show the volunteering and team sections in the Member Portal."),
       },
+      {
+        name: "bPortalShowGiving",
+        type: "boolean",
+        label: t("Show giving"),
+        tooltip: t("Show pledges on the Giving page, where members record and follow them. Needs the Finance module."),
+      },
     ],
     onSave: () => void loadPermissionsCatalog(),
   });
@@ -490,6 +497,15 @@ function signInControls(form: HTMLFormElement): Map<string, SignInControl> {
         for (const box of boxes) {
           box.checked = ids.includes(box.value);
         }
+      },
+    });
+  }
+  const webRoot = form.querySelector<HTMLSelectElement>(`select[name="${SIGN_IN_WEB_ROOT}"]`);
+  if (webRoot) {
+    controls.set(SIGN_IN_WEB_ROOT, {
+      read: () => webRoot.value,
+      write: (stored) => {
+        webRoot.value = stored;
       },
     });
   }
@@ -667,6 +683,10 @@ function wireSignInTab(): void {
     const memberSignIn = form.querySelector<HTMLInputElement>('input[name="bMemberSignIn"]');
     if (memberSignIn && !memberSignIn.checked && document.getElementById("memberSignInEmailProblem")) {
       memberSignIn.disabled = true;
+    }
+    const webRoot = form.querySelector<HTMLSelectElement>(`select[name="${SIGN_IN_WEB_ROOT}"]`);
+    if (webRoot) {
+      webRoot.disabled = saved.bMemberSignIn !== "1";
     }
     notifySaved();
     refreshAfterSignInSave();

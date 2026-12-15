@@ -143,7 +143,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?php foreach ($itemList as $item):
                 $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
                 $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
-                $isSold = (int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0;
+                $multibuyQuantity = $viewModel['multibuyQuantities'][$item->getId()] ?? 0;
+                $isUnassigned = in_array($item->getId(), $viewModel['unassignedSaleItemIds'] ?? [], true);
+                $isSold = !$isUnassigned && ($multibuyQuantity > 0 || ((int) $item->getBuyerId() > 0 && (float) $item->getSellprice() > 0));
             ?>
               <tr>
                 <td class="font-monospace"><?= InputUtils::escapeHTML($item->getItem() ?: '~') ?></td>
@@ -157,10 +159,16 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </td>
                 <td class="text-end"><?= CurrencyFormatter::formatHtml($item->getEstprice() !== null ? (float) $item->getEstprice() : null) ?></td>
                 <td class="text-end">
-                  <?= $isSold ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
+                  <?php if ($multibuyQuantity > 0): ?>
+                    <span class="text-nowrap"><?= (int) $multibuyQuantity ?> &times; <?= CurrencyFormatter::formatHtml((float) $item->getSellprice()) ?></span>
+                  <?php else: ?>
+                    <?= ($isSold || $isUnassigned) ? CurrencyFormatter::formatHtml((float) $item->getSellprice()) : '<span class="text-body-secondary">—</span>' ?>
+                  <?php endif; ?>
                 </td>
                 <td>
-                  <?php if ($buyer): ?>
+                  <?php if ($multibuyQuantity > 0): ?>
+                    <span class="text-body-secondary"><?= gettext('Multiple') ?></span>
+                  <?php elseif ($buyer): ?>
                     <?= InputUtils::escapeHTML($buyer->getFirstName() . ' ' . $buyer->getLastName()) ?>
                   <?php else: ?>
                     <span class="text-body-secondary">—</span>
@@ -169,6 +177,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <td>
                   <?php if ($isSold): ?>
                     <span class="badge bg-green-lt text-green"><?= gettext('Sold') ?></span>
+                  <?php elseif ($isUnassigned): ?>
+                    <span class="badge bg-yellow-lt text-yellow"><?= gettext('Unassigned') ?></span>
                   <?php else: ?>
                     <span class="badge bg-secondary-lt"><?= gettext('Unsold') ?></span>
                   <?php endif; ?>

@@ -40,8 +40,10 @@ Assert::true($admin['Manage Fundraisers']['granted']);
 Assert::null($admin['Manage Fundraisers']['reason']);
 Assert::false($admin['Manage Donations and Finance']['granted'], 'a module that is off is off for an administrator too');
 Assert::same('Finance is turned off for this church', $admin['Manage Donations and Finance']['reason']);
-Assert::true($admin['View events']['granted'], 'administrators see events while the module is off, as ViewEventsRoleAuthMiddleware allows');
-Assert::true($admin['Add and edit events']['granted']);
+Assert::false($admin['View events']['granted']);
+Assert::same('Events are turned off for this church', $admin['View events']['reason']);
+Assert::false($admin['Add and edit events']['granted']);
+Assert::same('Events are turned off for this church', $admin['Add and edit events']['reason']);
 Assert::true($admin['Manage all ministries']['granted']);
 Assert::true($admin['Email people and groups']['granted']);
 

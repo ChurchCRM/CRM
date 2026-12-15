@@ -75,7 +75,7 @@ if (geocodeAllBtn) {
   // long lists stay scannable.
   const buildFailureRow = (f) => {
     const row = document.createElement("a");
-    // editUrl is fully server-constructed (/FamilyEditor.php?FamilyID=<int>)
+    // editUrl is fully server-constructed (/people/family/<int>/edit)
     // with no user-injectable components — assign directly as a URL property.
     row.href = f.editUrl;
     // Open in a new tab so the admin keeps the failure list while fixing addresses.
@@ -459,7 +459,7 @@ if (cfg && document.getElementById("map")) {
     });
 
     marker.bindPopup(() => {
-      let html = `<strong><a href="${item.profileUrl}">${item.salutation}</a></strong><br>${item.address}`;
+      let html = `<strong><a href="${window.CRM.escapeHtml(item.profileUrl)}">${window.CRM.escapeHtml(item.salutation)}</a></strong><br>${window.CRM.escapeHtml(item.address)}`;
       if (item.phone) {
         html += `<br><a href="tel:${encodeURIComponent(item.phone)}">${window.CRM.escapeHtml(item.phone)}</a>`;
       }

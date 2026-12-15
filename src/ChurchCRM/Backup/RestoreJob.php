@@ -4,6 +4,8 @@ namespace ChurchCRM\Backup;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\SystemService;
@@ -17,10 +19,9 @@ use Propel\Runtime\Propel;
 
 class RestoreJob extends JobBase
 {
-    private const array ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
     private \SplFileInfo $RestoreFile;
     public array $Messages = [];
+    private bool $databaseReplaced = false;
 
     private function isIncomingFileFailed(): bool
     {
@@ -31,8 +32,8 @@ class RestoreJob extends JobBase
     public function __construct()
     {
         LoggerUtils::getAppLogger()->info('Beginning to process incoming archive for restoration');
-        if ($this->isIncomingFileFailed()) {
-            $message = 'The selected file exceeds this servers maximum upload size of: ' . SystemService::getMaxUploadFileSize();
+        if ($this->isIncomingFileFailed() || ($_FILES['restoreFile']['error'] ?? null) === UPLOAD_ERR_INI_SIZE) {
+            $message = 'The selected file exceeds this server\'s maximum upload size of: ' . SystemService::getMaxUploadFileSize();
             LoggerUtils::getAppLogger()->error($message);
 
             throw new \Exception($message, 500);
@@ -40,10 +41,11 @@ class RestoreJob extends JobBase
         $rawUploadedFile = $_FILES['restoreFile'];
         
         // Security: Validate file extension and MIME type before processing
-        $sanitizedFilename = $this->sanitizeUploadedFilename($rawUploadedFile['name']);
+        $backupExtension = $this->backupExtension($rawUploadedFile['name']);
         $this->validateUploadedFile($rawUploadedFile['tmp_name']);
         
-        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/' . $sanitizedFilename);
+        // The uploaded name is only used for its type; the staged copy gets a generated name.
+        $this->RestoreFile = new \SplFileInfo(sys_get_temp_dir() . '/churchcrm_restore_upload_' . bin2hex(random_bytes(8)) . '.' . $backupExtension);
         LoggerUtils::getAppLogger()->debug('Moving ' . $rawUploadedFile['tmp_name'] . ' to ' . $this->RestoreFile);
         move_uploaded_file($rawUploadedFile['tmp_name'], $this->RestoreFile);
         LoggerUtils::getAppLogger()->debug('File move complete');
@@ -53,24 +55,18 @@ class RestoreJob extends JobBase
     }
 
     /**
-     * Sanitize uploaded filename to prevent path traversal and malicious file uploads.
+     * The backup type the uploaded name ends with: sql, sql.gz or tar.gz.
      *
-     * @param string $filename The original filename from the upload
-     * @return string Sanitized filename
-     * @throws \Exception If the filename is invalid or has a disallowed extension
+     * @throws \Exception If the name ends with any other extension
      */
-    private function sanitizeUploadedFilename(string $filename): string
+    private function backupExtension(string $filename): string
     {
-        // Use basename to strip any path components (prevents path traversal)
-        $filename = basename($filename);
-        
-        // Validate against allowed backup file patterns (strict whitelist)
-        if (!preg_match('/^[\w\-\.]+\.(sql|sql\.gz|tar\.gz)$/i', $filename)) {
+        if (!preg_match('/\.(sql|sql\.gz|tar\.gz)$/i', $filename, $match)) {
             LoggerUtils::getAppLogger()->warning('Blocked invalid backup filename: ' . $filename);
-            throw new \Exception('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.', 400);
+            throw new \Exception(gettext('Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.'), 400);
         }
-        
-        return $filename;
+
+        return strtolower($match[1]);
     }
 
     /**
@@ -89,11 +85,25 @@ class RestoreJob extends JobBase
             
             // Allow common backup file MIME types
             $allowedMimeTypes = ['application/gzip', 'application/x-gzip', 'text/plain', 'text/x-sql', 'application/sql', 'application/x-tar'];
-            if (!in_array($mimeType, $allowedMimeTypes)) {
+            // A short or truncated gzip is still a gzip. libmagic reports that as
+            // application/octet-stream, and decompress is what reports the damage.
+            if (!in_array($mimeType, $allowedMimeTypes, true) && !$this->hasGzipMagic($tmpPath)) {
                 LoggerUtils::getAppLogger()->warning('Blocked file with invalid MIME type: ' . $mimeType);
-                throw new \Exception('Invalid file type. The uploaded file does not appear to be a valid backup file.', 400);
+                throw new \Exception(gettext('Invalid file type. The uploaded file does not appear to be a valid backup file.'), 400);
             }
         }
+    }
+
+    private function hasGzipMagic(string $tmpPath): bool
+    {
+        $handle = fopen($tmpPath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+        $magic = fread($handle, 2);
+        fclose($handle);
+
+        return $magic === "\x1f\x8b";
     }
 
     private function discoverBackupType(): void
@@ -117,6 +127,7 @@ class RestoreJob extends JobBase
     private function restoreSQLBackup(string $SQLFileInfo): void
     {
         $connection = Propel::getConnection();
+        $this->databaseReplaced = true;
 
         // A restore REPLACES the database, so clear the existing schema first.
         // Do not rely on the dump carrying its own DROP TABLE statements — ChurchCRM's
@@ -155,11 +166,8 @@ class RestoreJob extends JobBase
                     $this->validateExtractedImages($imagesDir);
                 }
 
-                LoggerUtils::getAppLogger()->debug('Removing images from live instance');
-                FileSystemUtils::recursiveRemoveDirectory(SystemURLs::getDocumentRoot() . '/Images');
-                LoggerUtils::getAppLogger()->debug('Removal complete; Copying restored images to live instance');
-                FileSystemUtils::recursiveCopyDirectory($extractDir . '/Images/', SystemURLs::getImagesRoot());
-                LoggerUtils::getAppLogger()->debug('Finished copying images');
+                $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
+                LoggerUtils::getAppLogger()->debug('Finished restoring images');
             } else {
                 throw new Exception(gettext('Backup archive does not contain a database') . ': ' . $this->RestoreFile);
             }
@@ -171,6 +179,43 @@ class RestoreJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Finished restoring full archive');
     }
 
+
+    // A symlinked file or folder (the persistent disk) keeps its link: the files behind it are replaced.
+    private function replaceImages(string $restored, string $live): void
+    {
+        $this->removeImageFiles($live);
+        if (is_dir($restored)) {
+            $this->copyImages($restored, $live);
+        }
+    }
+
+    // Only image files go: the restore brings back images, so access guards such as .htaccess stay.
+    private function removeImageFiles(string $dir): void
+    {
+        foreach (new \FilesystemIterator($dir) as $entry) {
+            $path = $entry->getPathname();
+            if (is_dir($path)) {
+                $this->removeImageFiles($path);
+            } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension()) && !unlink(realpath($path))) {
+                throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
+
+    private function copyImages(string $source, string $target): void
+    {
+        if (!is_dir($target) && !mkdir($target, 0755, true)) {
+            throw new Exception('Restore aborted: could not create folder ' . basename($target) . '. Check file permissions.');
+        }
+        foreach (new \FilesystemIterator($source) as $entry) {
+            $to = $target . '/' . $entry->getFilename();
+            if ($entry->isDir()) {
+                $this->copyImages($entry->getPathname(), $to);
+            } elseif (!copy($entry->getPathname(), $to)) {
+                throw new Exception('Restore aborted: could not write image ' . $entry->getFilename() . '. Check file permissions.');
+            }
+        }
+    }
 
     /**
      * Reject symlinks and path traversal (..) entries after extraction.
@@ -218,9 +263,7 @@ class RestoreJob extends JobBase
             }
 
             $filePath = $file->getPathname();
-            $extension = strtolower($file->getExtension());
-
-            if (!\in_array($extension, self::ALLOWED_IMAGE_EXTENSIONS, true)) {
+            if (!ImageSupportUtils::isAllowedExtension($file->getExtension())) {
                 LoggerUtils::getAppLogger()->warning('Restore: removing file with non-image extension from backup: ' . $filePath);
                 if (!unlink($filePath)) {
                     throw new Exception('Restore aborted: could not remove non-image file from backup (' . $file->getFilename() . '). Check file permissions.');
@@ -246,9 +289,14 @@ class RestoreJob extends JobBase
     {
         LoggerUtils::getAppLogger()->debug('Decompressing gzipped SQL file: ' . $this->RestoreFile);
         $sqlFile = sys_get_temp_dir() . '/churchcrm_restore_sql_' . bin2hex(random_bytes(8)) . '.sql';
-        file_put_contents($sqlFile, gzdecode(file_get_contents($this->RestoreFile)));
-        $this->restoreSQLBackup($sqlFile);
-        unlink($sqlFile);
+        try {
+            GzipFile::decompress($this->RestoreFile->getPathname(), $sqlFile);
+            $this->restoreSQLBackup($sqlFile);
+        } finally {
+            if (file_exists($sqlFile)) {
+                unlink($sqlFile);
+            }
+        }
     }
 
     private function postRestoreCleanup(): void
@@ -274,6 +322,10 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
+
+        // Restored photos keep their file names. A photo still stored under its legacy
+        // {id}.ext name moves to the record's GUID name the first time it is shown or
+        // changed after the restore (ChurchCRM\dto\Photo), never in bulk here.
     }
 
     /**
@@ -285,6 +337,10 @@ class RestoreJob extends JobBase
      */
     private function getUserFacingError(\Throwable $ex): string
     {
+        if ($ex instanceof GzipException) {
+            return gettext('Restore failed: the compressed backup file is damaged or incomplete. The database was not changed.');
+        }
+
         $message = $ex->getMessage();
 
         // MySQL 1064 (syntax) / 1146 (missing table): the dump is not valid SQL, or is truncated.
@@ -295,9 +351,17 @@ class RestoreJob extends JobBase
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
     }
 
+    public function databaseWasReplaced(): bool
+    {
+        return $this->databaseReplaced;
+    }
+
     public function execute(): void
     {
         LoggerUtils::getAppLogger()->info('Executing restore job');
+
+        // Read before the restore replaces the database.
+        $intoFreshInstall = InstallSetupService::needsChurchSetup();
 
         try {
             switch ($this->BackupType) {
@@ -312,6 +376,9 @@ class RestoreJob extends JobBase
                     break;
             }
             $this->postRestoreCleanup();
+            if ($intoFreshInstall) {
+                TelemetryService::captureStartFreshCompleted();
+            }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');
         } catch (\Throwable $ex) {
             LoggerUtils::getAppLogger()->error('Error restoring backup: ' . $ex);

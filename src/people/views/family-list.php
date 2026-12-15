@@ -19,7 +19,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-lg-6">
                     <div class="mb-3">
                         <label for="filterCity"><?= gettext('City') ?></label>
-                        <input type="text" class="form-control family-filter-field" id="filterCity" name="City" value="<?= InputUtils::escapeAttribute($filterCity ?? '') ?>" placeholder="<?= gettext('City') ?>">
+                        <input type="text" class="form-control family-filter-field" id="filterCity" name="City" value="<?= htmlspecialchars($filterCity ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= gettext('City') ?>">
                     </div>
                     <div class="mb-3">
                         <label for="familyActiveStatus"><?= gettext('Status') ?></label>
@@ -33,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <div class="col-lg-6">
                     <div class="mb-3">
                         <label for="filterState"><?= gettext('State') ?></label>
-                        <input type="text" class="form-control family-filter-field" id="filterState" name="State" value="<?= InputUtils::escapeAttribute($filterState ?? '') ?>" placeholder="<?= gettext('State') ?>">
+                        <input type="text" class="form-control family-filter-field" id="filterState" name="State" value="<?= htmlspecialchars($filterState ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= gettext('State') ?>">
                     </div>
                     <div class="mb-3">
                         <label for="filterGeocoded"><?= gettext('Address Status') ?></label>
@@ -44,6 +44,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     </div>
                 </div>
             </div>
+            <?php if (!empty($filterPropertyId)): ?>
+                <input type="hidden" id="filterProperty" name="Property" value="<?= (int) $filterPropertyId ?>">
+                <div class="mb-3">
+                    <span class="badge bg-primary-lt text-primary" id="family-property-filter">
+                        <i class="fa-solid fa-tag me-1"></i><?= InputUtils::escapeHTML($filterPropertyName) ?>
+                    </span>
+                </div>
+            <?php endif; ?>
             <div class="row">
                 <div class="col-12">
                     <button id="ClearFamilyFilter" type="button" class="btn btn-secondary w-100">
@@ -79,18 +87,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     $familyMembers = $family->getPeople();
                     $memberCount = count($familyMembers);
                     
-                    // Check if all family members are in cart
-                    $isInCart = false;
-                    if (isset($_SESSION['aPeopleCart']) && $memberCount > 0) {
-                        $allInCart = true;
-                        foreach ($familyMembers as $member) {
-                            if (!in_array($member->getId(), $_SESSION['aPeopleCart'], false)) {
-                                $allInCart = false;
-                                break;
-                            }
-                        }
-                        $isInCart = $allInCart;
-                    }
+                    $isInCart = $family->checkAgainstCart();
                 ?>
                 <tr>
                     
@@ -138,7 +135,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                     <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                                 </a>
                                 <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
+                                <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family->getId() ?>/edit">
                                     <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                                 </a>
                                 <?php endif; ?>
@@ -211,6 +208,7 @@ $(document).ready(function() {
         $('#filterState').val('');
         $('#familyActiveStatus').val('all');
         $('#filterGeocoded').val('all');
+        $('#filterProperty').remove();
         // Submit the form to clear filters
         $('#family-filters').submit();
     });

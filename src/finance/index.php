@@ -22,12 +22,14 @@ require __DIR__ . '/routes/deposit-reports.php';
 require __DIR__ . '/routes/family-pledge-summary.php';
 require __DIR__ . '/routes/pledge-comparison.php';
 require __DIR__ . '/routes/missing-pledges.php';
+require __DIR__ . '/routes/giving-by-person.php';
 require __DIR__ . '/routes/pledge-reminders.php';
 require __DIR__ . '/routes/pledges.php';
 require __DIR__ . '/routes/fund.php';
 require __DIR__ . '/routes/deposits.php';
 require __DIR__ . '/routes/funds.php';
 require __DIR__ . '/routes/statements.php';
+require __DIR__ . '/routes/receipts.php';
 require __DIR__ . '/routes/api/funds-api.php';
 require __DIR__ . '/routes/api/statement-config-api.php';
 

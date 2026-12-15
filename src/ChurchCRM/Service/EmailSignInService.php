@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\portal\MemberSignInEmail;
 use ChurchCRM\Emails\portal\MemberSignInNoticeEmail;
@@ -277,7 +278,7 @@ final class EmailSignInService
                 : PersonQuery::create()->filterById($candidate->matchedPersonIds, Criteria::IN)->orderById()->find()->getData();
 
             try {
-                MemberLanguage::inChurchLanguage(static function () use ($recipients, $candidate, $matchedPeople, $refusedAt): void {
+                Bootstrapper::inChurchLocale(static function () use ($recipients, $candidate, $matchedPeople, $refusedAt): void {
                     $notice = new MemberSignInNoticeEmail($recipients, $candidate->email, $candidate->refusal ?? SignInReason::NO_MATCH, $matchedPeople, $refusedAt);
                     if (!$notice->send()) {
                         LoggerUtils::getAppLogger()->warning('Could not send the Member Portal sign-in notice', ['error' => $notice->getError()]);

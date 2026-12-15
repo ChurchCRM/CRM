@@ -235,6 +235,12 @@ describe("API Calendar - Timezone Round-trip", () => {
     });
 
     describe("GET /api/calendars/{id}/fullcalendar", () => {
+        it("answers when start or end is left out", () => {
+            ["", "?start=2030-08-01", "?end=2030-08-31"].forEach((query) => {
+                cy.makePrivateAdminAPICall("GET", `/api/calendars/1/fullcalendar${query}`, null, 200);
+            });
+        });
+
         /**
          * FullCalendar consumes the JSON feed and renders events at whatever
          * wall-clock time the server emits. The DTO formats timed events

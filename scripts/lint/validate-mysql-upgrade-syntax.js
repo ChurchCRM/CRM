@@ -6,7 +6,7 @@
  *
  * Why: real MySQL does not support `IF [NOT] EXISTS` on `ADD COLUMN`,
  * `DROP COLUMN`, `CHANGE COLUMN`, or `MODIFY COLUMN` — that's a MariaDB
- * extension. Every nightly "Build, Test and Package" run since 2026-09-10
+ * extension. Every full CI "Build, Test and Package" run since 2026-09-10
  * failed on the MySQL matrix (churchcrm-mysql / v6-mysql, both PHP 8.4 and
  * 8.5) because src/mysql/upgrade/7.7.0-2fa-grace-period.sql used
  * `ADD COLUMN IF NOT EXISTS`, which MySQL rejects with a hard SQL syntax

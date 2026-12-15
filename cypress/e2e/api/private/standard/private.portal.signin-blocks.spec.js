@@ -14,7 +14,7 @@
  */
 
 import { inOwnCookieJar } from "../../../../support/cookie-jar";
-import { addPasskey, clearAwaitingReview, markAwaitingReview, resetSignIn } from "../../../../support/member-sign-in-fixtures";
+import { addPasskey, clearAwaitingReview, markAwaitingReview, markFamilyInactiveOnly, resetSignIn } from "../../../../support/member-sign-in-fixtures";
 import { auditRowsSince, newestAuditId, signInStatus } from "../../../../support/sign-in-audit";
 
 const staff = { username: "noperm.user", password: "changeme", personId: 901, familyId: 1 };
@@ -55,7 +55,7 @@ const blocks = [
         name: "an inactive family",
         reason: "family_inactive",
         blocksStaff: false,
-        apply: (person) => adminPost(`/api/family/${person.familyId}/activate/false`),
+        apply: (person) => markFamilyInactiveOnly(person.familyId),
     },
     {
         name: "awaiting review",

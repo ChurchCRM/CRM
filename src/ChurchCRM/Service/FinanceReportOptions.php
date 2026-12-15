@@ -28,7 +28,7 @@ class FinanceReportOptions
     }
 
     /**
-     * @return array<int, array{id: int, label: string}>
+     * @return array<int, array{id: int, label: string, inactive: bool}>
      */
     public static function families(): array
     {
@@ -37,6 +37,7 @@ class FinanceReportOptions
             $families[] = [
                 'id' => (int) $family->getId(),
                 'label' => $family->getName() . MiscUtils::formatAddressLine((string) $family->getAddress1(), (string) $family->getCity(), (string) $family->getState()),
+                'inactive' => !$family->isActive(),
             ];
         }
 
@@ -69,7 +70,7 @@ class FinanceReportOptions
     /**
      * The most recent deposits, newest first.
      *
-     * @return array<int, array{id: int, label: string}>
+     * @return array<int, array{id: int, label: string, inactive: bool}>
      */
     public static function deposits(int $limit = 200): array
     {

@@ -23,13 +23,12 @@ $base = SystemURLs::getRootPath() . '/finance/reports/giving-statements';
 <?php endif; ?>
 <?php if ($canadianError !== '') : ?><div class="alert alert-danger" role="alert" id="canadianError"><?= InputUtils::escapeHTML($canadianError) ?></div><?php endif; ?>
 <?php if ($canadian) : ?>
-<div class="alert alert-info" role="note"><?= gettext('This option formats a Canadian receipt but does not keep a receipt register or retain PDFs.') ?> <?= gettext('Keep the original PDF and an external receipt log at the charity\'s Canadian records location.') ?> <?= gettext('Do not reuse a number for a different receipt, receipt the same gifts twice, or regenerate changed information as an unchanged original.') ?> <?= gettext('This tool has no cancellation/replacement workflow; use your existing CRA-compliant process for corrections/lost-receipt replacements.') ?> <?= gettext('A signature image is not a secure digital signature.') ?></div>
-<p><?= gettext('Historical envelope changes are unsupported.') ?> <?= gettext('Mixed-donor family payment sets cannot be split here; handle them outside this feature.') ?> <?= gettext('If a retained original is unavailable or different, use your external CRA cancellation/replacement procedures.') ?></p>
+<div class="alert alert-info" role="note"><?= gettext('Issued receipts go into the receipt register. Each keeps its number and its original PDF, and a later download returns that same file.') ?> <?= gettext('To correct a receipt, replace it from the register: the replacement gets a new number and the original is cancelled and kept.') ?> <?= gettext('A signature image is not a secure digital signature.') ?> <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/receipts') ?>"><?= gettext('Open the Receipt Register') ?></a></div>
+<p><?= gettext('Mixed-donor family payment sets cannot be split here; handle them outside this feature.') ?></p>
 <?php
 $answer = static fn (string $key, string $default = ''): string => is_scalar($query[$key] ?? null) ? (string) $query[$key] : $default;
 $perFamily = static fn (string $key, int $id): string => is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
-$isDuplicate = $answer('copyKind') === 'duplicate';
 $included = array_map('strval', (array) ($query['family'] ?? []));
 // The first review fills in suggestions; Check Again and a failed download keep the treasurer's answers.
 $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
@@ -39,7 +38,6 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     <input type="hidden" name="template" value="canadian">
     <?php if ($canadianReview !== []) : ?>
     <input type="hidden" name="calendarYear" value="<?= (int) $query['calendarYear'] ?>">
-    <input type="hidden" name="copyKind" value="<?= $isDuplicate ? 'duplicate' : 'original' ?>">
     <?php foreach ($canadianReview as $review) : ?><input type="hidden" name="reviewed[]" value="<?= (int) $review['id'] ?>"><?php endforeach; ?>
     <p><a href="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>"><?= gettext('Change Selection') ?></a></p>
     <?php endif; ?>
@@ -52,11 +50,6 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <option value="<?= (int) $family['id'] ?>" <?= in_array((string) $family['id'], array_map('strval', (array) ($query['reviewed'] ?? $query['family'] ?? [])), true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($family['label']) ?></option>
             <?php endforeach; ?>
         </select>
-        <label class="form-label" for="copyKind"><?= gettext('Copy Kind') ?></label>
-        <select class="form-select mb-3" <?= $canadianReview !== [] ? 'disabled' : 'name="copyKind"' ?> id="copyKind">
-            <option value="original" <?= !$isDuplicate ? 'selected' : '' ?>><?= gettext('Original') ?></option>
-            <option value="duplicate" <?= $isDuplicate ? 'selected' : '' ?>><?= gettext('Duplicate') ?></option>
-        </select>
         <button class="btn btn-primary" type="submit" name="review" value="1" formnovalidate id="canadianReview"><?= $canadianReview !== [] ? gettext('Check Again') : gettext('Review Selected Families') ?></button>
         <a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/sample?template=canadian') ?>"><?= gettext('Preview PDF') ?></a>
     </div></div>
@@ -66,8 +59,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     <div class="alert alert-warning" role="status" id="canadianBlocked"><?= InputUtils::escapeHTML(sprintf(ngettext('%d family cannot get a receipt yet and is left out. Fix the problem listed under it, then choose Check Again.', '%d families cannot get a receipt yet and are left out. Fix the problems listed under them, then choose Check Again.', count($blocked)), count($blocked))) ?></div>
     <?php endif; ?>
     <div class="card mb-3"><div class="card-body">
-        <label class="form-label" for="issueDate"><?= $isDuplicate ? gettext('Original Issue Date (enter from retained original)') : gettext('Issue Date') ?></label>
-        <input class="form-control mb-3" type="date" name="issueDate" id="issueDate" max="<?= DateTimeUtils::getTodayDate() ?>" value="<?= InputUtils::escapeAttribute($answer('issueDate', $isDuplicate ? '' : DateTimeUtils::getTodayDate())) ?>" required>
+        <p class="mb-3"><?= InputUtils::escapeHTML(sprintf(gettext('Receipts issued now are dated %s.'), DateTimeUtils::formatDate(DateTimeUtils::getTodayDate()))) ?></p>
         <?php foreach ($canadianReview as $review) : ?>
         <?php $id = (int) $review['id']; $changed = $perFamily('snapshot', $id) !== '' && $perFamily('snapshot', $id) !== $review['snapshot']; $ok = $review['problems'] === []; $include = $ok && ($freshReview || in_array((string) $id, $included, true)); ?>
         <fieldset class="border rounded p-3 mb-3" data-family-id="<?= $id ?>">
@@ -97,22 +89,38 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
         <?php foreach ([
             'signerAuthorized' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
             'monetaryOnly' => gettext('All included rows are monetary gifts with no advantage.'),
-            'receivedDatesVerified' => gettext('Payment dates reflect gift-received dates, including documented mailed-cheque postmark treatment.'),
-            'noOverlap' => gettext('No overlapping individual or cumulative receipt exists.'),
-            'retainOriginal' => gettext('I will retain the issued PDF and an external receipt log at the charity\'s Canadian records location.'),
+            'receivedDatesVerified' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
         ] as $key => $label) : ?>
         <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
         <?php endforeach; ?>
         <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
-        <?php if ($isDuplicate) : ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="duplicateCompared" value="1" required <?= $checked($answer('duplicateCompared') === '1') ?>><span class="form-check-label"><?= gettext('I compared with the retained original: donor, amount, serial and text are unchanged. This is not a correction or replacement.') ?></span></label>
+        <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
+        <?php if ($canadianIssueProblems !== []) : ?>
+        <div class="alert alert-warning" role="status" id="canadianIssueBlocked">
+            <strong><?= gettext('Receipts cannot be issued yet') ?>:</strong>
+            <ul class="mb-0"><?php foreach ($canadianIssueProblems as $problem) : ?><li><?= InputUtils::escapeHTML($problem) ?></li><?php endforeach; ?></ul>
+        </div>
         <?php endif; ?>
-        <button class="btn btn-primary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/download') ?>" formtarget="_blank" id="canadianDownload" <?= count($blocked) === count($canadianReview) ? 'disabled' : '' ?>><?= gettext('Download PDF') ?></button>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-secondary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/download') ?>" formtarget="_blank" id="canadianDownload" <?= count($blocked) === count($canadianReview) ? 'disabled' : '' ?>><i class="fa-solid fa-eye me-1"></i><?= gettext('Preview Draft PDF') ?></button>
+            <button class="btn btn-primary" type="submit" formaction="<?= InputUtils::escapeAttribute($base . '/issue') ?>" id="canadianIssue" <?= count($blocked) === count($canadianReview) || $canadianIssueProblems !== [] ? 'disabled' : '' ?>><i class="fa-solid fa-stamp me-1"></i><?= gettext('Issue Receipts') ?></button>
+        </div>
     </div></div>
     <?php endif; ?>
 </form>
 <?php else : ?>
 
+<?php if ($statementsBlocked) : ?>
+<div class="alert alert-danger" role="alert" id="churchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
+<?php endif; ?>
+<?php if ($undepositedWarning !== '') : ?>
+<div class="alert alert-warning" role="alert" id="undepositedWarning">
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+    <strong><?= gettext('Undeposited payments left out') ?></strong>
+    <?= InputUtils::escapeHTML($undepositedWarning) ?>
+    <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
+</div>
+<?php endif; ?>
 <?php if ($summary !== null && $summary['gifts'] === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
@@ -124,8 +132,9 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     <div class="card-body">
         <div class="row g-3 align-items-center">
             <div class="col-6 col-md-2">
-                <div class="text-secondary"><?= gettext('Families') ?></div>
-                <div class="h2 mb-0" id="previewFamilies"><?= (int) $summary['families'] ?></div>
+                <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
+                <div class="h2 mb-0" id="previewStatements"><?= (int) $summary['statements'] ?></div>
+                <?php if ($summary['inactive'] > 0) : ?><span class="badge bg-secondary-lt text-secondary mt-1" id="previewInactive"><?= gettext('Inactive') ?> <?= (int) $summary['inactive'] ?></span><?php endif; ?>
             </div>
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -136,9 +145,11 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                <?php if (!$statementsBlocked) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
+                <?php endif; ?>
                 <a class="btn btn-outline-secondary" id="downloadCsv" href="<?= InputUtils::escapeAttribute($base . '/download?output=csv&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?>
                 </a>
@@ -147,6 +158,12 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
     </div>
 </div>
 <?php endif; ?>
+
+<?php
+$presetReport = 'giving-statements';
+$presetForm = 'givingReportForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
 
 <form method="get" action="<?= InputUtils::escapeAttribute($base) ?>" id="givingReportForm" data-preview-url="<?= InputUtils::escapeAttribute($base . '/preview') ?>">
     <input type="hidden" name="preview" value="1">
@@ -191,7 +208,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                         <option value="<?= (int) $deposit['id'] ?>" <?= $criteria['depositId'] === $deposit['id'] ? 'selected' : '' ?>><?= InputUtils::escapeHTML($deposit['label']) ?></option>
                     <?php endforeach; ?>
                 </select>
-                <div class="form-text"><?= gettext('If deposit is selected, date criteria will be ignored.') ?></div>
+                <div class="form-text"><?= gettext('If a deposit is selected, the date criteria are ignored.') ?></div>
             </div>
 
             <div class="mb-3">
@@ -281,8 +298,9 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <div class="modal-body">
                 <div class="row g-3" id="modalSummary">
                     <div class="col-4">
-                        <div class="text-secondary"><?= gettext('Families') ?></div>
-                        <div class="h2 mb-0" id="modalFamilies"></div>
+                        <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
+                        <div class="h2 mb-0" id="modalStatements"></div>
+                        <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -293,6 +311,10 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                         <div class="h2 mb-0" id="modalTotal"></div>
                     </div>
                 </div>
+                <div class="alert alert-warning d-none" id="modalUndeposited" role="alert">
+                    <strong><?= gettext('Undeposited payments left out') ?></strong>
+                    <span id="modalUndepositedText"></span>
+                </div>
                 <div class="alert alert-warning mb-0 d-none" id="modalEmpty" role="alert">
                     <strong><?= gettext('No Data Found') ?></strong>
                     <?= gettext('No records were returned from the previous report. Please adjust your filters or date range and try again.') ?>
@@ -302,7 +324,9 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
                 <form method="post" action="<?= InputUtils::escapeAttribute($base . '/download') ?>" id="modalDownload" class="d-flex gap-2 m-0">
                     <button type="submit" class="btn btn-outline-secondary" id="modalCsv" name="output" value="csv"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></button>
+                    <?php if (!$statementsBlocked) : ?>
                     <button type="submit" class="btn btn-primary" id="modalPdf" name="output" value="pdf" formtarget="_blank"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></button>
+                    <?php endif; ?>
                 </form>
             </div>
         </div>

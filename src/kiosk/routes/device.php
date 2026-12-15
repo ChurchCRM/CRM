@@ -11,6 +11,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\KioskGuestService;
+use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -43,6 +44,15 @@ function getKioskRosterIds(object $assignment): array
     }
 
     return $ids;
+}
+
+/**
+ * True when the kiosk may record $personId: on the active roster, or already attending the event (a checked-out guest).
+ */
+function isKioskRosterMember(object $assignment, int $personId): bool
+{
+    return in_array($personId, getKioskRosterIds($assignment), true)
+        || EventAttendQuery::create()->filterByEventId($assignment->getEventId())->filterByPersonId($personId)->count() > 0;
 }
 
 /**
@@ -88,8 +98,10 @@ function getAdultFamilyMembers(Person $person): array
 
     $today = DateTimeUtils::getToday();
     $members = [];
+    $living = $family->getLivingPeople();
+    Person::loadPhotoGuids($living);
 
-    foreach ($family->getLivingPeople() as $member) {
+    foreach ($living as $member) {
         if ((int) $member->getId() === (int) $person->getId()) {
             continue; // Exclude the person themselves
         }
@@ -125,7 +137,7 @@ function getAdultFamilyMembers(Person $person): array
             }
         }
 
-        $photo = new Photo('Person', $member->getId());
+        $photo = $member->getPhoto();
         $members[] = [
             'Id'        => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
             'FirstName' => $member->getFirstName(),
@@ -209,7 +221,11 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         if ($result instanceof Response) {
             return $result;
         }
-        [, , $event] = $result;
+        [, $assignment, $event] = $result;
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
+        }
 
         if ($checkedInById !== null && !isKioskGuardianOf($personId, $checkedInById)) {
             return SlimUtils::renderErrorJSON($response, gettext('Checked-in-by person is not an adult family member'), [], 403);
@@ -233,7 +249,11 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         if ($result instanceof Response) {
             return $result;
         }
-        [, , $event] = $result;
+        [, $assignment, $event] = $result;
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
+        }
 
         if ($checkedOutById !== null && !isKioskGuardianOf($personId, $checkedOutById)) {
             return SlimUtils::renderErrorJSON($response, gettext('Checked-out-by person is not an adult family member'), [], 403);
@@ -245,10 +265,20 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
     });
 
     $group->post('/triggerNotification', function (Request $request, Response $response) use ($getKioskFromCookie): Response {
+        $result = requireAcceptedKioskWithEvent($getKioskFromCookie, $response);
+        if ($result instanceof Response) {
+            return $result;
+        }
+        [$kiosk, $assignment, $event] = $result;
+
         $input = $request->getParsedBody();
         $personId = InputUtils::filterInt($input['PersonId'] ?? 0);
         if ($personId <= 0) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid person ID'), [], 400);
+        }
+
+        if (!isKioskRosterMember($assignment, $personId)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Person not in active class roster'), [], 403);
         }
 
         $Person = PersonQuery::create()
@@ -258,12 +288,6 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
 
-        $result = requireAcceptedKioskWithEvent($getKioskFromCookie, $response);
-        if ($result instanceof Response) {
-            return $result;
-        }
-        [, , $event] = $result;
-        
         // Get event/group name for the notification
         $groups = $event->getGroups();
         $eventName = $groups->count() > 0 ? $groups->getFirst()->getName() : $event->getTitle();
@@ -276,6 +300,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
                 'eventName' => $eventName,
             ]);
             return SlimUtils::renderErrorJSON($response, gettext('Person has no family'), [], 404);
+        }
+
+        $limiter = new RateLimiter('kiosk.notification', 10, 60);
+        $kioskKey = (string) $kiosk->getId();
+        if (!$limiter->attempt($kioskKey)) {
+            $response = $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($kioskKey)));
+
+            return SlimUtils::renderErrorJSON($response, gettext('Too many attempts'), [], 429);
         }
 
         LoggerUtils::getAppLogger()->info('triggerNotification: Sending notification', [
@@ -339,7 +371,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
          * @param bool      $isGuest         Whether this person is a walk-in guest.
          */
         $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentDay, $currentYear): array {
-            $photo = new Photo('Person', $person->getId());
+            $photo = $person->getPhoto();
 
             $birthMonth = (int) $person->getBirthMonth();
             $birthDay = (int) $person->getBirthDay();
@@ -395,12 +427,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             ];
         };
 
+        Person::loadPhotoGuids($members);
         foreach ($members as $person) {
             $peopleData[] = $buildPersonEntry($person);
         }
 
         // Append walk-in guests (checked in to this event but not in the group)
         $guests = $assignment->getEventGuests();
+        Person::loadPhotoGuids($guests);
         foreach ($guests as $guest) {
             $peopleData[] = $buildPersonEntry($guest, 1, true);
         }
@@ -439,12 +473,14 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         /** @var array<int, array{Id:int, FirstName:string, LastName:string, hasPhoto:bool}> $checkerData */
         $checkerData = [];
         if ($checkerIds !== []) {
-            foreach (PersonQuery::create()->filterById($checkerIds, Criteria::IN)->find() as $checker) {
+            $checkers = PersonQuery::create()->filterById($checkerIds, Criteria::IN)->find();
+            Person::loadPhotoGuids($checkers);
+            foreach ($checkers as $checker) {
                 $checkerData[(int) $checker->getId()] = [
                     'Id'        => (int) $checker->getId(),
                     'FirstName' => $checker->getFirstName(),
                     'LastName'  => $checker->getLastName(),
-                    'hasPhoto'  => (new Photo('Person', $checker->getId()))->hasUploadedPhoto(),
+                    'hasPhoto'  => $checker->getPhoto()->hasUploadedPhoto(),
                 ];
             }
         }
@@ -627,7 +663,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
             || ($birthDay !== 0 && ($birthDay < 1 || $birthDay > 31))
             || ($birthMonth !== 0 && $birthDay !== 0 && !checkdate($birthMonth, $birthDay, $birthYear ?: 2000));
         if ($invalidBirthDate) {
-            return SlimUtils::renderErrorJSON($response, gettext('Invalid birth date'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid Birth Date.'), [], 400);
         }
 
         $phone = InputUtils::sanitizeText($input['Phone'] ?? '');
@@ -637,7 +673,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         }
 
         if ($phone === '' && $email === '') {
-            return SlimUtils::renderErrorJSON($response, gettext('A phone number or email address is required'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext('A phone number or email address is required.'), [], 400);
         }
 
         $person = new Person();

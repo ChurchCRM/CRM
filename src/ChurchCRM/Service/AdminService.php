@@ -41,6 +41,17 @@ class AdminService
             ];
         }
 
+        foreach (AppIntegrityService::getPhpPrerequisites() as $check) {
+            if ($check->isSoft() && !$check->isPrerequisiteMet()) {
+                $warnings[] = [
+                    'title' => $check->getName(),
+                    'desc' => $check->getWarningMessage() ?? $check->getStatusText(),
+                    'link' => SystemURLs::getRootPath() . '/admin/system/debug#collapsePrerequisites',
+                    'severity' => 'warning',
+                ];
+            }
+        }
+
         return $warnings;
     }
 

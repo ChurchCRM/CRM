@@ -1,0 +1,34 @@
+{
+  "name": "Breeze",
+  "people": {
+    "ExternalPersonID": ["Breeze ID", "Person ID"],
+    "FirstName": ["First Name"],
+    "MiddleName": ["Middle Name"],
+    "LastName": ["Last Name"],
+    "Gender": ["Gender"],
+    "Email": ["Email Address", "Email"],
+    "MobilePhone": ["Mobile Phone", "Cell Phone"],
+    "WorkPhone": ["Work Phone"],
+    "BirthDate": ["Birthdate", "Birth Date", "Birthday"]
+  },
+  "family": {
+    "ExternalFamilyID": ["Family ID"],
+    "Address1": ["Street Address", "Address Line 1", "Street", "Address"],
+    "Address2": ["Address Line 2", "Street 2"],
+    "City": ["City"],
+    "State": ["State"],
+    "Zip": ["Zip Code", "Zip", "Postal Code"],
+    "Country": ["Country"],
+    "HomePhone": ["Home Phone"],
+    "WeddingDate": ["Anniversary"]
+  },
+  "giving": {
+    "family": ["Family ID", "Family Name", "Name"],
+    "fund": ["Fund Name", "Fund"],
+    "date": ["Contribution Date", "Date"],
+    "amount": ["Contribution Amount", "Amount"],
+    "method": ["Payment Method", "Method"],
+    "check": ["Check Number", "Check #"],
+    "note": ["Note", "Memo"]
+  }
+}

@@ -64,6 +64,24 @@
     </form>
     {% endif %}
 
+    {% if demoSignInAvailable %}
+    <form class="portal-card portal-form" id="portalDemoSignInForm" method="post" action="{{ loginUrl }}/demo">
+        {{ csrf_field() }}
+        <h2 class="portal-card-title">{{ gettext('Demo sign-in') }}</h2>
+        <div class="portal-field">
+            <label class="portal-field-label" for="portalDemoEmail">{{ gettext('Email Address') }}</label>
+            <input class="portal-input" type="email" id="portalDemoEmail" name="email" maxlength="254" required>
+        </div>
+        <div class="portal-field">
+            <label class="portal-field-label" for="portalDemoCode">{{ gettext('Code') }}</label>
+            <input class="portal-input" type="text" id="portalDemoCode" name="code" inputmode="numeric" maxlength="6" required>
+        </div>
+        <div class="portal-form-actions">
+            <button class="portal-button" type="submit">{{ gettext('Sign in') }}</button>
+        </div>
+    </form>
+    {% endif %}
+
     {% include 'partials/back-to-session.html.twig' %}
 
     {% include 'partials/church-contact.html.twig' %}

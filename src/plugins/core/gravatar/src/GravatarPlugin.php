@@ -12,7 +12,7 @@ use ChurchCRM\Plugin\AbstractPlugin;
  * using the avatar-initials library.
  *
  * This plugin exposes:
- * - enabled: Whether Gravatar is enabled (passed to client as bEnableGravatarPhotos)
+ * - enabled: Whether Gravatar is enabled (passed to client as plugins.gravatar.enabled)
  * - defaultImage: Gravatar fallback style (mp, identicon, monsterid, etc.)
  *
  * @see webpack/avatar-loader.ts for client-side implementation

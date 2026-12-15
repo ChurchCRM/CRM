@@ -4,7 +4,7 @@
  *
  * Two tiers:
  *   smoke (default) — 15 high-risk locales run on every PR and push.
- *   full            — all 49 locales run on release branches, nightly, and
+ *   full            — all 49 locales run on release branches, full CI, and
  *                     manual workflow_dispatch.
  *
  * Select tier via Cypress expose:

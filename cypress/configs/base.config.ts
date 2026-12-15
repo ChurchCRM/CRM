@@ -28,7 +28,7 @@ export default defineConfig({
     // and destructive system reset. They are expensive (~3 minutes wall
     // time), mutate global state, and must run against a clean DB. They
     // live in cypress/configs/new-system.config.ts and are run via a
-    // dedicated nightly / manual job, not on every PR.
+    // dedicated scheduled / manual job, not on every PR.
     specPattern: [
       'cypress/e2e/api/**/*.spec.js',
       'cypress/e2e/ui/**/*.spec.js'

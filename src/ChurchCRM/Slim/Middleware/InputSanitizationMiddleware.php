@@ -39,8 +39,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  *    ('int' has no optional form; its behaviour is unchanged.)
  *
  * Validation notes:
- *  - Dates and datetimes are naive wall-clock values, matching the storage convention documented in
- *    `.agents/skills/churchcrm/timezone-handling.md`. No timezone is attached, assumed or converted.
+ *  - Dates and datetimes are naive wall-clock values, matching the storage convention. No timezone is attached, assumed or converted.
  *  - No trimming is done for 'date', 'datetime' and 'enum:…' — a value with surrounding whitespace
  *    is rejected, which is what the hand-rolled round-trip checks these types replace already did.
  *  - 'enum' values are split on `,` only, so an enum value cannot itself contain a comma. An empty

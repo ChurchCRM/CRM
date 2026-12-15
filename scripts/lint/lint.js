@@ -41,6 +41,7 @@ const checks = {
     'native dialogs': script('lint/validate-native-dialogs.js'),
     'ui conventions': script('lint/validate-ui-conventions.js'),
     'pinned actions': script('lint/validate-actions-pinned.js'),
+    'agent config secrets': npx('gglint', 'secrets'),
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),
@@ -52,6 +53,7 @@ const checks = {
     'cypress db access': script('lint/validate-cypress-db-access.js'),
     'capture used-in': script('lint/validate-capture-used-in.js'),
     'seed data only': script('lint/validate-seed-data-only.js'),
+    'src references': script('lint/validate-src-references.js'),
     'mysql upgrade syntax': script('lint/validate-mysql-upgrade-syntax.js'),
     'mysql index length': script('lint/validate-mysql-index-length.js'),
     'upgrade handoff': script('lint/validate-upgrade-handoff.js'),
@@ -60,13 +62,25 @@ const checks = {
     'supported databases': script('ci/sync-supported-databases.js', '--check'),
     'locale script tests': [node, ['--test', ...localeTests]],
     'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-compile.js')]],
+    'locale terms extracted': script('lint/validate-locale-terms.js'),
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
+
+// The Windows CI job passes --node-only: these need Composer or the PHP build. The tooling script tests run there:
+// the ones that need a POSIX shell skip themselves on Windows.
+const beyondNode = ['composer lock', 'PHP regression tests'];
+if (process.argv.includes('--node-only')) {
+    for (const name of beyondNode) {
+        delete checks[name];
+    }
+    console.log(`--node-only: not running ${beyondNode.join(', ')}.`);
+}
 
 function run(name, [command, args]) {
     const started = Date.now();
     return new Promise((resolve) => {
-        const child = spawn(command, args, { cwd: root, shell: isWindows });
+        // Only npx.cmd needs a shell on Windows; a shell would split node's path at "Program Files".
+        const child = spawn(command, args, { cwd: root, shell: isWindows && command !== node });
         let output = '';
         child.stdout.on('data', (chunk) => {
             output += chunk;

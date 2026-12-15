@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Classification;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
@@ -44,6 +45,11 @@ class PledgeReminderService
      * @param array{fiscalYearId: int, fundIds: int[], familyIds: int[], classificationIds: int[], onlyWithPledge: bool, onlyOwing: bool} $criteria
      */
     public static function document(array $criteria): array
+    {
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildDocument($criteria));
+    }
+
+    private static function buildDocument(array $criteria): array
     {
         $funds = [];
         foreach (DonationFundQuery::create()->orderById()->find() as $fund) {
@@ -239,7 +245,7 @@ class PledgeReminderService
     private static function methodLabel(string $method): string
     {
         return match ($method) {
-            'CHECK' => gettext('Check'),
+            'CHECK' => gettext('Check Payment'),
             'CASH' => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT' => gettext('Bank Draft'),

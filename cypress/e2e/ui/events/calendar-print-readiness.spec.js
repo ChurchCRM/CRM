@@ -1,0 +1,126 @@
+/// <reference types="cypress" />
+
+const PRINT_STATUS = "[data-calendar-print-status]";
+const FAILED_MESSAGE = "Some events could not be loaded.";
+const READY_MESSAGE = "Calendar ready to print.";
+const MONTH = "2031-03";
+const LEADING_MONTH = "2031-02";
+
+const secondStaffCalendar = ($boxes) =>
+    [...$boxes].find((box) => box.dataset.calendartype === "user" && box.dataset.calendarid !== "1");
+
+// March 2031 starts on a Saturday, so its print range starts in February while the screen range starts on the 1st.
+const openCalendar = (onPrintRangeRequest) => {
+    cy.setSystemConfig("bCalendarStrictMonth", "1");
+    cy.setSystemConfig("bCalendarStrictPrint", "0");
+    cy.setupAdminSession();
+
+    cy.intercept(
+        {
+            method: "GET",
+            pathname: "**/api/calendars/1/fullcalendar",
+            query: { start: `${LEADING_MONTH}-*` },
+        },
+        onPrintRangeRequest,
+    );
+
+    cy.visit("/event/calendars");
+    cy.window({ timeout: 20000 }).should((win) => {
+        expect(win.CRM.fullcalendar, "calendar").to.exist;
+        expect(win.document.querySelectorAll("#calendar [data-date]").length, "calendar rendered").to.be.greaterThan(0);
+        expect(win.CRM.isCalendarLoading, "calendar load settled").to.eq(false);
+    });
+    cy.get(".calendarSelectionBox").should("exist");
+    cy.get('[data-bs-target="#calendarSidebar"]').click();
+    cy.get("#calendarSidebar").should("be.visible");
+};
+
+const showFailedMonth = () => {
+    cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+    cy.wait("@failedPrintPreload").its("response.statusCode").should("eq", 500);
+    cy.window().its("CRM.isCalendarLoading").should("eq", false);
+    cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE);
+};
+
+describe("Calendar print readiness", () => {
+    let originalStrictMonth;
+    let originalStrictPrint;
+
+    before(() => {
+        cy.setupAdminSession();
+        cy.getSystemConfig("bCalendarStrictMonth").then((value) => {
+            originalStrictMonth = value;
+        });
+        cy.getSystemConfig("bCalendarStrictPrint").then((value) => {
+            originalStrictPrint = value;
+        });
+    });
+
+    after(() => {
+        cy.setupAdminSession();
+        cy.restoreSystemConfig("bCalendarStrictMonth", originalStrictMonth);
+        cy.restoreSystemConfig("bCalendarStrictPrint", originalStrictPrint);
+    });
+
+    beforeEach(() => cy.setupAdminSession());
+
+    it("keeps readiness withheld when another calendar loads after the print preload fails", () => {
+        let failedOnce = false;
+        let successfulRetries = 0;
+
+        openCalendar((request) => {
+            if (!failedOnce) {
+                failedOnce = true;
+                request.alias = "failedPrintPreload";
+                request.reply({ statusCode: 500 });
+                return;
+            }
+            // The print range is the same every time, so any later successful response covers the failed one.
+            request.continue((response) => {
+                if (response.statusCode >= 200 && response.statusCode < 300) {
+                    successfulRetries += 1;
+                }
+            });
+        });
+
+        cy.get(".calendarSelectionBox").then(($boxes) => {
+            const second = secondStaffCalendar($boxes);
+            expect(second, "second staff calendar").to.exist;
+            cy.wrap(second).uncheck({ force: true });
+            cy.intercept({
+                method: "GET",
+                pathname: `**/api/calendars/${second.dataset.calendarid}/fullcalendar`,
+            }).as("secondCalendarLoaded");
+        });
+
+        showFailedMonth();
+
+        cy.get(".calendarSelectionBox")
+            .then(secondStaffCalendar)
+            .then((second) => cy.wrap(second).check({ force: true }));
+        cy.wait("@secondCalendarLoaded").its("response.statusCode").should("eq", 200);
+        cy.window().its("CRM.isCalendarLoading").should("eq", false);
+
+        // Either the failed feed stays failed, or a covering retry succeeded; readiness must match that evidence.
+        cy.get(PRINT_STATUS).should(($status) => {
+            const text = $status.text();
+            expect(text, "preload work has settled").not.to.contain("Preparing the calendar for printing");
+            const ready = text.includes(READY_MESSAGE);
+            expect(ready, "ready requires a successful retry of calendar 1's failed range").to.eq(successfulRetries > 0);
+            if (!ready) {
+                expect(text).to.contain(FAILED_MESSAGE);
+            }
+        });
+    });
+
+    it("reports ready again once the failed calendar is unselected", () => {
+        openCalendar((request) => {
+            request.alias = "failedPrintPreload";
+            request.reply({ statusCode: 500 });
+        });
+        showFailedMonth();
+
+        cy.get('.calendarSelectionBox[data-calendartype="user"][data-calendarid="1"]').uncheck({ force: true });
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+    });
+});

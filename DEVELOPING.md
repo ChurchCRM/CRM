@@ -2,6 +2,103 @@
 
 This guide is the starting point for contributors changing the ChurchCRM core application. User and administrator instructions belong on [docs.churchcrm.io](https://docs.churchcrm.io).
 
+## Get the code (fast clone)
+
+The full Git history is over 3 GB, mostly old screenshots and compiled translation
+files. The current code is under 100 MB. Don't use a plain `git clone`. Use one
+of these instead:
+
+```bash
+# Recommended: complete commit history, old file versions download only when needed
+git clone --filter=blob:none https://github.com/ChurchCRM/CRM.git
+
+# Fastest: latest commit only
+git clone --depth 1 https://github.com/ChurchCRM/CRM.git
+```
+
+If you're contributing from a fork, use the same flags with your fork's URL.
+Both kinds of clone work normally for branching, committing, pushing, and opening
+pull requests. To fill in the full history of a `--depth 1` clone later, run
+`git fetch --unshallow`.
+
+Just installing ChurchCRM? You don't need Git. Download the
+[latest release](https://github.com/ChurchCRM/CRM/releases/latest) or follow the
+[installation guide](https://docs.churchcrm.io).
+
+## Windows (WSL2 + Docker)
+
+On Windows, develop inside WSL2 and run the tools in the dev container. Node,
+PHP and Composer come from the image.
+
+1. Install WSL2 with Ubuntu. In PowerShell as administrator, run the command
+   below, restart if asked, then open Ubuntu and create your Linux user.
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+   If the Ubuntu download stalls, rerun the install command with `--web-download`.
+
+2. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/).
+   Keep **Settings > General > Use the WSL 2 based engine** on, and turn on your
+   distribution under **Settings > Resources > WSL Integration**.
+
+   On Windows builds below Docker Desktop's minimum, install
+   [Docker Engine and the Compose plugin in Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
+   and [give your Ubuntu user access to Docker](https://docs.docker.com/engine/install/linux-postinstall/).
+   Run `docker compose version` in Ubuntu to verify Compose is available. Run the
+   remaining commands in the Ubuntu terminal.
+
+3. Clone into the Linux filesystem, such as your home directory, not under
+   `/mnt/c`. Files under `/mnt/c` are much slower to use from Linux, and a
+   checkout made with Git for Windows can have CRLF line endings.
+
+   ```bash
+   mkdir -p ~/projects
+   cd ~/projects
+   git clone --filter=blob:none https://github.com/ChurchCRM/CRM.git
+   cd CRM
+   ```
+
+4. Start the [dev stack](docker/docker-compose.dev.yaml) and build the project.
+   The first run downloads images and dependencies, and ends with lint.
+
+   ```bash
+   bash scripts/dev/setup-dev.sh --docker
+   ```
+
+   Then open `http://localhost`, choose **Staff login**, and sign in with
+   `admin` / `changeme`. If Docker Engine runs inside Ubuntu, keep the Ubuntu
+   terminal open while using the stack from Windows. To stop the stack and
+   start it again later:
+
+   ```bash
+   docker compose -f docker/docker-compose.dev.yaml stop
+   docker compose -f docker/docker-compose.dev.yaml up -d
+   ```
+
+5. Before pushing, run lint in the container:
+
+   ```bash
+   docker compose -f docker/docker-compose.dev.yaml exec -T --user "$(id -u):$(id -g)" \
+     -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
+     'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && npm run lint'
+   ```
+
+   `Setup/SetupTokenTest.php` currently expects `src/Include/Config.php` to be
+   absent. Docker setup creates that file before lint runs, so this test can
+   fail during setup and when running lint against the configured checkout.
+
+   If `command -v npm` points under `/mnt/`, Git hooks may pick up Windows npm.
+   Use a Linux-only `PATH` when committing so the hook can use the container.
+
+### Native Windows
+
+Use the container for setup, builds, tests and full lint. Individual Biome
+checks can run on a fresh Windows checkout. Full lint also runs PHP and shell
+script tests. Check the [Windows contributor support tracker](https://github.com/ChurchCRM/CRM/issues/13127)
+for known native Windows failures.
+
 ## Shared environment setup
 
 Humans, CI, and coding agents use the same commands. Run setup while network
@@ -13,7 +110,7 @@ Setup does not change application behavior or install real church data.
 | Path | Host prerequisites | Command |
 | --- | --- | --- |
 | Native build and PHP tests | Git, Bash, Node 24/npm, PHP 8.4+, Composer | `bash scripts/dev/setup-dev.sh` |
-| Container build and PHP tests | Git, Bash, Node 24+, running Docker Engine and Compose v2 | `bash scripts/dev/setup-dev.sh --docker` |
+| Container build and PHP tests | Git, Bash, running Docker Engine and Compose v2 | `bash scripts/dev/setup-dev.sh --docker` |
 | Native build and integration stack | Native prerequisites plus Docker Engine/Compose v2, curl, Cypress OS libraries | `bash scripts/dev/setup-dev.sh --integration` |
 
 The container path provisions PHP, Composer, and Node using the existing
@@ -37,7 +134,7 @@ using [docker/Config.php](docker/Config.php). The local placeholders in
 `changeme`, host `database:3306` inside Docker. They are development fixtures.
 
 PHP requirements come from [src/composer.json](src/composer.json): PDO, bcmath,
-curl, fileinfo, filter, gd, gettext, iconv, mbstring, mysqli, session, zip, zlib.
+curl, fileinfo, filter, gd, gettext, iconv, mbstring, session, zip, zlib.
 The [installer](src/ChurchCRM/Service/AppIntegrityService.php) also checks UTF-8
 PCRE, Phar, SimpleXML, GD functions, rewriting, and writable Include/Images
 (including Person/Family) directories. The image supplies pdo_mysql for the ORM,
@@ -72,12 +169,17 @@ PHP/Composer are needed for full lint, which validates both Composer locks and r
 the fast PHP suite. Package layout, focused commands and isolated database/HTTP
 tests are documented in [tests/php/README.md](tests/php/README.md).
 
-For the container path, run the same checks and tests inside the dev image:
+For the container path, run the same checks and tests inside the dev image as
+your own user, so the files they write stay yours:
 
 ```bash
-docker compose -f docker/docker-compose.dev.yaml exec -T webserver bash -c \
-  'source /root/.nvm/nvm.sh && cd /home/ChurchCRM && npm run env:check -- php && npm run test:php'
+docker compose -f docker/docker-compose.dev.yaml exec -T --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp/host-user -e TMPDIR=/tmp/host-user/tmp webserver bash -c \
+  'mkdir -p "$TMPDIR" && cd /home/ChurchCRM && npm run env:check -- php && npm run test:php'
 ```
+
+`npm run docker:dev:build` and `npm run docker:dev:watch` run the build the same way.
+With no Node on the host, the git hooks run `npm run lint` in this container.
 
 Use the native integration path for host-side Cypress. The dev and test stacks
 share default ports; stop one before starting the other. `--services` checks the
@@ -105,6 +207,7 @@ new online setup. No readiness check fetches missing packages.
 database. Stop with `npm run docker:test:stop`; `docker:test:down` removes volumes.
 For Playwright captures, use the separate worktree/project in
 [marketing-visuals-pipeline.md](.agents/skills/churchcrm/marketing-visuals-pipeline.md)
+with the main stack stopped (one ChurchCRM stack runs at a time),
 and prepare Chromium plus OS libraries online with `npm run marketing:install`.
 
 ## Services
@@ -117,6 +220,8 @@ After `npm run docker:test:start`, the test environment provides:
 | Mailpit | `http://localhost:8025` | Captured test email |
 
 The default ChurchCRM login is `admin` / `changeme`. Change it in any real deployment.
+
+After a demo import, use the [demo member credentials](README.md#demo-member-portal) at `/portal/login`.
 
 ## Typical development loop
 
@@ -139,6 +244,10 @@ npm run docker:test:stop
 
 PHP changes are bind-mounted and normally require only a browser refresh. After changing JavaScript, TypeScript, or CSS, run `npm run build:frontend`.
 
+### Debugging PHP
+
+The dev stack runs Xdebug in debug mode on port 9003. In VS Code, install the PHP Debug extension and start **Listen for Xdebug (dev container)** from `.vscode/launch.json`, then load the page. Breakpoints in `src/` map to `/var/www/html` in the container.
+
 ### Focused tests
 
 ```bash
@@ -158,9 +267,11 @@ Use the smallest relevant test while developing, then run the broader required c
 | `npm run build:php` | Validate PHP and install Composer dependencies |
 | `npm run build:frontend` | Build JavaScript and CSS assets |
 | `npm run docker:test:start` | Start the local test services |
+| `npm run docker:test:setup` | Start the test services as a new install: empty database, no `Config.php` |
 | `npm run docker:test:logs` | Follow test-service logs |
 | `npm run docker:test:login:web` | Open a shell in the web container |
 | `npm run docker:test:reset:db` | Rebuild the test database: `Install.sql`, then `cypress/data/seed.sql` |
+| `npm run docker:test:reset:db:clear` | Empty the test database and remove `Config.php`, so `http://localhost` opens the setup wizard (database host `crm-database`, name and login from `docker/.env`). `docker:test:start`, then `docker:test:reset:db`, restores the seeded site |
 | `npm run docker:dev:start` | Start the development stack (PHP/Composer/Node all available in-container) |
 | `npm run docker:dev:build` | Run `composer install` + the full `npm run build` inside the development container |
 | `npm run docker:dev:watch` | Run `webpack --watch` inside the development container |
@@ -213,12 +324,17 @@ Make schema changes in `orm/schema.xml`; generated Propel model files are build 
 ## Before opening a pull request
 
 1. Confirm the pull request is linked to an issue.
-2. Run `npm run lint`.
-3. Run the build appropriate to the change.
-4. Run the affected Cypress tests.
-5. Review application and PHP logs for unexpected errors.
-6. Update user documentation when behavior visible to users changes.
-7. Complete the repository pull-request template.
+2. Run the build appropriate to the change.
+3. Run the PR check against the running stack. It runs lint, the Cypress specs your branch changes (add others with `--spec`), and screenshots of the pages you name in light and dark at desktop, tablet and phone width. It prints the Validation block for the pull request:
+
+   ```bash
+   bash scripts/dev/pr-check.sh --spec cypress/e2e/ui/a.spec.js --page /people/dashboard
+   ```
+
+   With Node on the host this runs `node scripts/dev/pr-check.js`; with only Docker on Linux or macOS it runs that script in the dev image, which carries the docker CLI. On Windows, run it from WSL 2. Specs and screenshots run from the Cypress and Playwright images on the host network; on Docker Desktop, turn on host networking in Settings → Resources → Network. Screenshots land in `pr-screenshots/` (git-ignored).
+4. Review application and PHP logs for unexpected errors.
+5. Update user documentation when behavior visible to users changes.
+6. Complete the repository pull-request template and paste the Validation block.
 
 Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution policy and community expectations.
 

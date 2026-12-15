@@ -14,13 +14,16 @@ final class BuiltinRoles
 {
     public const SCOPE_ALL = 'all';
     public const SCOPE_MY_MINISTRIES = 'my-ministries';
+    public const PLACES_MANAGER = 'places-manager';
 
     /**
      * @return array<string, list<array{permission: string, scope: string}>>
      */
     public static function all(): array
     {
-        return [
+        static $roles;
+
+        return $roles ??= [
             'people.add' => self::grantsFor([
                 'people.create',
                 'families.create',
@@ -52,9 +55,11 @@ final class BuiltinRoles
                 'fundraisers.manage',
             ]),
             'ministries.manage-all' => self::grantsFor([
+                'ministries.access',
                 'ministries.manage',
             ]),
             'ministries.manage-mine' => [
+                self::grant('ministries.access', self::SCOPE_ALL),
                 self::grant('ministries.manage', self::SCOPE_MY_MINISTRIES),
             ],
             'notes' => self::grantsFor([
@@ -68,9 +73,11 @@ final class BuiltinRoles
             'email' => self::grantsFor([
                 'email.mailto',
             ]),
+            self::PLACES_MANAGER => self::grantsFor(['places.manage']),
             'administrator' => self::grantsFor([
                 'system.admin',
                 'roles.assign',
+                'places.manage',
             ]),
             'legacy-administrator' => self::grantsFor(PermissionRegistry::keys()),
         ];

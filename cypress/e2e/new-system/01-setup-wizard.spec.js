@@ -1,5 +1,36 @@
 /// <reference types="cypress" />
 
+import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
+
+function captureSetupLayout(page, selector) {
+    cy.document().then((document) => {
+        const root = document.documentElement;
+        const originalTheme = root.getAttribute('data-bs-theme');
+
+        for (const theme of ['light', 'dark']) {
+            for (const { width, height } of ACCOUNT_VIEWPORTS) {
+                cy.viewport(width, height);
+                cy.then(() => root.setAttribute('data-bs-theme', theme));
+                cy.get(selector).should('be.visible');
+                cy.document().should(({ documentElement }) => {
+                    expect(documentElement.scrollWidth, 'no horizontal page scroll')
+                        .to.be.at.most(documentElement.clientWidth + 1);
+                });
+                cy.screenshot(`account-layout/${page}-${width}-${theme}`, { capture: 'fullPage', overwrite: true });
+            }
+        }
+
+        cy.then(() => {
+            if (originalTheme === null) {
+                root.removeAttribute('data-bs-theme');
+            } else {
+                root.setAttribute('data-bs-theme', originalTheme);
+            }
+        });
+        cy.viewport(Cypress.config('viewportWidth'), Cypress.config('viewportHeight'));
+    });
+}
+
 /**
  * Setup Wizard Tests (Step 1-2)
  * 
@@ -13,6 +44,19 @@
  */
 
 describe('01 - Setup Wizard', () => {
+    beforeEach(() => {
+        // A browser in another language keeps the one chosen in the wizard.
+        cy.intercept('POST', '**/session/begin', (request) => {
+            request.headers['accept-language'] = 'en-US,en;q=0.9';
+        });
+    });
+
+    it('shows how to move a ChurchInfo backup from the setup wizard', () => {
+        cy.visit('/setup', { headers: { 'Accept-Language': 'en-US' } });
+        cy.contains('#setupChurchInfoMove summary', 'Coming from ChurchInfo?').click();
+        cy.contains('#setupChurchInfoMove', 'choose Move from ChurchInfo before adding any data').should('be.visible');
+    });
+
     // Database configuration from environment
     let dbConfig = {
         host: 'database-new-system',
@@ -60,6 +104,116 @@ describe('01 - Setup Wizard', () => {
             cy.visit('/setup');
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
             cy.get('#DB_NAME').should('be.visible');
+        });
+
+        it('keeps Install disabled through the last server check, including after editing the form', () => {
+            let finishCheck;
+            let releaseCheckStarted = false;
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', (request) => {
+                releaseCheckStarted = true;
+                return new Cypress.Promise((resolve) => {
+                    finishCheck = () => {
+                        request.reply({ status: 'success', files: [] });
+                        resolve();
+                    };
+                });
+            });
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-checking');
+            cy.get('#submit-setup').should('be.disabled');
+            cy.get('#DB_NAME').clear().type('churchcrm{enter}');
+            cy.get('#submit-setup').should('be.disabled');
+            cy.wrap(null).should(() => expect(releaseCheckStarted).to.eq(true));
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.then(() => finishCheck());
+            cy.get('#submit-setup').should('be.enabled');
+        });
+
+        it('shows how to fix missing support for the selected language', () => {
+            cy.intercept('GET', '**/setup/SystemLocaleCheck*', {
+                systemLocaleDetected: true,
+                supportedLocales: [{ locale: 'en_US', systemAvailable: false }, { locale: 'de_DE', systemAvailable: true }],
+            });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-error');
+            cy.get('#locale-checks tr').should('be.visible').and('contain.text', 'English');
+            cy.get('#locale-checks .text-danger').should('contain.text', 'Ask your web host to install it, or choose another language.');
+            fillDatabase();
+            cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').within(() => {
+                cy.contains('li', 'English').should('be.visible');
+                cy.contains('button', 'Cancel').click();
+            });
+            cy.get('.setup-check-confirmation').should('not.exist');
+            cy.get('@setupPost.all').should('have.length', 0);
+        });
+
+        it('explains when the server language check cannot run', () => {
+            cy.intercept('GET', '**/setup/SystemLocaleCheck*', { statusCode: 500 });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+
+            cy.visit('/setup?locale=en_US');
+            cy.get('#status-banner').should('have.class', 'status-error');
+            cy.get('#locale-checks .text-danger').should('be.visible').and('contain.text', 'Ask your web host to check the server error log.');
+        });
+
+        it('shows a low PHP memory warning and lets the installer continue', () => {
+            const memoryCheck = 'PHP memory limit (memory_limit)';
+            const warning = /PHP memory_limit is \S+\. Set it to at least 256 MB, or ask your web host to change it\./;
+            cy.intercept('GET', '**/setup/SystemPrerequisiteCheck*', (request) => {
+                request.continue((response) => {
+                    const prerequisite = response.body.find((check) => check.Name === memoryCheck);
+                    expect(prerequisite).to.include({ Satisfied: true, Soft: true });
+                    expect(prerequisite.WarningMessage).to.match(warning);
+                    prerequisite.Satisfied = false;
+                    response.send({ body: response.body });
+                });
+            }).as('serverCheck');
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+
+            cy.visit('/setup');
+            cy.wait('@serverCheck');
+            cy.get('#status-banner').should('have.class', 'status-warning').and('contain', 'Ready');
+            cy.get('[data-bs-target="#server-details"]').click();
+            cy.contains('#php-extensions tr', memoryCheck).within(() => {
+                cy.contains('Warning').should('be.visible');
+                cy.contains(warning).should('be.visible');
+            });
+            cy.get('#submit-setup').should('be.enabled');
+        });
+
+        it('explains missing and changed release files and asks before installing', () => {
+            const missing = 'Include/Config.php.example';
+            const changed = 'index.php';
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', {
+                status: 'failure',
+                files: [missing, changed],
+                missingFiles: [missing],
+                changedFiles: [changed],
+            }).as('releaseCheck');
+
+            cy.visit('/setup');
+            cy.wait('@releaseCheck');
+            cy.get('#status-banner').should('have.class', 'status-warning');
+            cy.get('[data-bs-target="#server-details"]').click();
+            cy.get('[data-bs-target="#integrity-collapse"]').click();
+            cy.get('#integrity-collapse').within(() => {
+                cy.contains('These files were not uploaded').next('ul').should('be.visible').and('have.text', missing);
+                cy.contains('These files do not match the release').next('ul').should('be.visible').and('have.text', changed);
+            });
+            cy.get('@setupPost.all').should('have.length', 0);
+            fillDatabase();
+            cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', 'Release check');
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
+            cy.wait('@setupPost').its('request.body.FAILED_SYSTEM_CHECKS').should('deep.equal', ['Release check']);
         });
 
         it('should show advanced settings collapsed by default on configure step', () => {
@@ -112,21 +266,197 @@ describe('01 - Setup Wizard', () => {
             clickInstallExpecting('database_login_rejected', ['DB_USER', 'DB_PASSWORD']);
 
             fillDatabase({ name: 'churchcrm_missing_db' });
-            clickInstallExpecting('database_not_found', ['DB_NAME']);
+            clickInstallExpecting('database_access_denied', ['DB_NAME', 'DB_USER']);
+            cy.get('#db-connection-result').should('contain.text', 'Check the database name');
 
             cy.visit('/setup');
             cy.get('.setup-logo').should('be.visible');
         });
 
+        describe('real server responses', () => {
+            let accounts;
+
+            before(() => {
+                cy.task('setupDb:createAccounts').then((created) => {
+                    accounts = created;
+                });
+            });
+
+            after(() => {
+                cy.task('setupDb:dropAccounts');
+            });
+
+            it('explains an unknown database from the server and stays open for retry', () => {
+                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+                openConfigureStep();
+                fillDatabase({ ...accounts.anyDatabase, name: 'churchcrm_missing_db' });
+                clickInstallExpecting('database_not_found', ['DB_NAME']);
+                cy.get('#db-connection-result').should('contain.text', 'no database with that name');
+
+                cy.get('#DB_NAME').clear().type('churchcrm_still_missing');
+                cy.get('#submit-setup').should('not.be.disabled');
+                clickInstallExpecting('database_not_found', ['DB_NAME']);
+            });
+
+            it('gives the general guidance for a server error the wizard has no message for', () => {
+                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+                openConfigureStep();
+                fillDatabase(accounts.locked);
+                clickInstallExpecting('database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']);
+                cy.get('#db-connection-result').should('contain.text', 'server address and port first');
+
+                cy.get('#submit-setup').should('not.be.disabled');
+                fillDatabase();
+                cy.get('#db-connection-result').should('not.be.visible');
+                cy.get('#setup-form .is-invalid').should('not.exist');
+            });
+        });
+
+        [
+            ['database_not_found', ['DB_NAME'], 'no database with that name'],
+            ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
+        ].forEach(([reason, fields, text]) => {
+            it(`outlines the fields to re-check for ${reason}`, () => {
+                const messages = {
+                    database_not_found: 'The user name and password worked, but there is no database with that name. Check the database name, or create a dedicated empty database.',
+                    database_unreachable: 'ChurchCRM could not connect to the database. Check the server address and port first, then the user name and password, then the database name. Your web host can confirm each one.',
+                };
+                cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: false, reason, message: messages[reason] }).as('setupPost');
+                openConfigureStep();
+                fillDatabase();
+                clickInstallExpecting(reason, fields);
+                cy.get('#db-connection-result').should('contain.text', text);
+            });
+        });
+
         it('names the field to fix when a value is missing', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             openConfigureStep();
             fillDatabase();
             cy.get('#DB_NAME').clear();
             cy.get('#submit-setup').click();
             cy.get('#DB_NAME').should('have.class', 'is-invalid');
             cy.contains('.invalid-feedback', 'Enter the database name').should('be.visible');
+            cy.get('@setupPost.all').should('have.length', 0);
             cy.get('#DB_NAME').type('x');
             cy.get('#DB_NAME').should('not.have.class', 'is-invalid');
+        });
+
+        it('checks each field in the browser with the server’s message before sending anything', () => {
+            const urlMessage = 'Enter the web address, starting with http:// or https://. It must end with /.';
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            openConfigureStep();
+            cy.get('#DB_PASSWORD').should('have.attr', 'required');
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            [
+                ['DB_SERVER_NAME', 'db host', 'Enter the database host, like localhost or mysql.example.com.'],
+                ['DB_SERVER_PORT', '33o6', 'Enter the database port as a number.'],
+                ['DB_NAME', 'church crm', 'Enter the database name.'],
+                ['DB_USER', 'church crm', 'Enter the database user.'],
+                ['DB_PASSWORD', '', 'Enter the password for the database user.'],
+                ['URL', 'https://example.org/crm', urlMessage],
+                ['URL', 'ftp://example.org/crm/', urlMessage],
+                ['ROOT_PATH', 'crm', 'Enter the folder starting with /, like /churchcrm, or leave it empty.'],
+            ].forEach(([id, value, message]) => {
+                fillDatabase();
+                cy.get('#URL').clear().type('https://example.org/crm/');
+                cy.get('#ROOT_PATH').clear().type('/crm');
+                cy.get(`#${id}`).clear();
+                if (value) {
+                    cy.get(`#${id}`).type(value);
+                }
+                cy.get('#submit-setup').click();
+                cy.get('#setup-form .is-invalid').should('have.length', 1);
+                cy.get(`#${id}`).should('have.class', 'is-invalid').and('have.focus')
+                    .parents('.mb-3, .mb-0').first().find('.invalid-feedback')
+                    .should('be.visible').and('contain.text', message);
+            });
+            cy.get('@setupPost.all').should('have.length', 0);
+            captureSetupLayout('setup-wizard-field-check', '#ROOT_PATH');
+        });
+
+        it('still marks a field the server rejects after the browser accepts it', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            openConfigureStep();
+            fillDatabase({ port: '70000' });
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('response.statusCode').should('eq', 400);
+            cy.get('#DB_SERVER_PORT').should('have.class', 'is-invalid');
+            cy.contains('.invalid-feedback', 'Enter the database port as a number.').should('be.visible');
+
+            // The server sends the same web address message the wizard shows.
+            cy.get('#setup-form').then(([form]) => {
+                const body = { ...Object.fromEntries(new FormData(form)), DB_SERVER_PORT: '3306', URL: 'https://example.org/crm' };
+                cy.request({ method: 'POST', url: '/setup/', body, failOnStatusCode: false }).then(({ status, body: answer }) => {
+                    expect(status).to.eq(400);
+                    expect(answer.errors).to.deep.eq({ URL: JSON.parse(form.dataset.fieldMessages).URL });
+                });
+            });
+        });
+
+        it('shows the field messages in the chosen language, accents included', () => {
+            cy.intercept('POST', '**/setup/Language').as('setupLanguage');
+            openConfigureStep();
+            cy.get('#LOCALE').select('pt_BR');
+            cy.wait('@setupLanguage');
+            cy.get('#LOCALE').should('have.value', 'pt_BR');
+            fillDatabase();
+            cy.get('#DB_PASSWORD').clear();
+
+            // The server's Portuguese sentence has accents, which the page must carry unchanged.
+            cy.get('#setup-form').then(([form]) => {
+                const body = { ...Object.fromEntries(new FormData(form)), LOCALE: 'pt_BR' };
+                cy.request({ method: 'POST', url: '/setup/', body, failOnStatusCode: false }).then(({ status, body: answer }) => {
+                    expect(status).to.eq(400);
+                    const message = answer.errors.DB_PASSWORD;
+                    expect(message).to.match(/[^\x00-\x7F]/);
+                    expect(JSON.parse(form.dataset.fieldMessages).DB_PASSWORD).to.eq(message);
+                    cy.get('#submit-setup').click();
+                    cy.get('#DB_PASSWORD').should('have.class', 'is-invalid');
+                    cy.get('#DB_PASSWORD').closest('.mb-3').find('.invalid-feedback').should('have.text', message);
+                });
+            });
+        });
+
+        it('sends the form with Enter from a field', () => {
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: false,
+                reason: 'database_not_found',
+                message: 'The user name and password worked, but there is no database with that name.',
+            }).as('setupPost');
+            openConfigureStep();
+            fillDatabase();
+            cy.get('#DB_PASSWORD').type('{enter}');
+            cy.wait('@setupPost').its('request.body.DB_PASSWORD').should('eq', dbConfig.password);
+            cy.get('#db-connection-result').should('be.visible');
+            cy.get('#DB_SERVER_NAME').type('{enter}');
+            cy.wait('@setupPost');
+            cy.get('@setupPost.all').should('have.length', 2);
+        });
+
+        it('stops install when the database is older than the minimum', () => {
+            const message = 'Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first. ChurchCRM left the database unchanged.';
+            cy.intercept('POST', /\/setup\/?$/, {
+                valid: true,
+                correct: false,
+                reason: 'database_below_minimum',
+                message,
+            }).as('setupPost');
+            openConfigureStep();
+            cy.contains('Requires MySQL 8.0 or newer, or MariaDB 10.6 or newer. MySQL 8.4+ or MariaDB 10.11+ is recommended.').should('be.visible');
+            fillDatabase();
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost');
+            cy.get('#db-connection-result').should('be.visible').and('have.text', message);
+            cy.get('#db-connection-help a').should('be.visible').and('have.attr', 'href').and('include', 'database-setup-troubleshooting');
+            cy.get('#setup-form .is-invalid').should('not.exist');
+            cy.get('#setupModal').should('not.be.visible');
+            cy.get('#setup-success').should('not.be.visible');
+            cy.get('#php-extensions').should('contain.text', 'Database version')
+                .and('contain.text', 'MySQL 8.0')
+                .and('contain.text', 'MariaDB 10.6');
         });
 
         it('installs on an out-of-support database with a security warning and no prompt', () => {
@@ -148,23 +478,145 @@ describe('01 - Setup Wizard', () => {
             cy.get('@setupPost.all').should('have.length', 1);
         });
 
-        it('should complete full installation with database setup', () => {
-            cy.visit('/setup');
+        it('switches the wizard language and keeps the installer’s entries', () => {
+            const typedPassword = 'temporary\\<"&password';
+            cy.intercept('POST', /\/setup\/?$/, { valid: true, correct: true }).as('setupPost');
+            cy.intercept('POST', '**/setup/Language').as('setupLanguage');
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
             cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.contains('h1', 'Install ChurchCRM').should('be.visible');
+            fillDatabase({ port: '3307', password: typedPassword });
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            cy.get('#URL').clear().type('https://example.org/crm/');
+            cy.get('#ROOT_PATH').clear().type('/crm');
+
+            cy.get('#LOCALE').should('have.value', 'en_US').select('pt_BR');
+            cy.wait('@setupLanguage').its('response.headers.cache-control').should('include', 'no-store');
+            cy.title().should('include', 'Configuração');
+            cy.contains('h1', 'Instalar o ChurchCRM').should('be.visible');
+            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('be.visible');
+            cy.get('#LOCALE').should('have.value', 'pt_BR');
+            cy.get('#DB_SERVER_NAME').should('have.value', dbConfig.host);
+            cy.get('#DB_SERVER_PORT').should('have.value', '3307');
+            cy.get('#DB_NAME').should('have.value', dbConfig.name);
+            cy.get('#DB_USER').should('have.value', dbConfig.user);
+            cy.get('#DB_PASSWORD').should('have.value', typedPassword);
+            cy.get('#URL').should('be.visible').and('have.value', 'https://example.org/crm/');
+            cy.get('#ROOT_PATH').should('have.value', '/crm');
+            cy.get('#setup-url-display').should('have.text', 'https://example.org/crm/');
+
+            cy.get('#submit-setup').click();
+            cy.wait('@setupPost').its('request.body.LOCALE').should('eq', 'pt_BR');
+            cy.contains('#submit-setup', 'Instalar o ChurchCRM').should('have.text', 'Instalar o ChurchCRM');
+        });
+
+        it('answers the server and release checks in the chosen language', () => {
+            cy.intercept('GET', '**/setup/System*Check*').as('check');
+            cy.visit('/setup', { headers: { 'Accept-Language': 'de-DE' } });
+            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
+            cy.get('@check.all').should('have.length', 4).each(({ request }) => {
+                expect(new URL(request.url).searchParams.get('locale')).to.eq('de_DE');
+            });
+
+            const releaseMessage = (locale) => cy
+                .request({ url: '/setup/SystemIntegrityCheck', qs: { locale } })
+                .its('body.message');
+            releaseMessage('en_US').then((english) => {
+                releaseMessage('de_DE').should('not.eq', english).then((german) => {
+                    cy.get('#integrity-checks').should('contain.text', german);
+                });
+                releaseMessage('xx_XX').should('eq', english);
+            });
+        });
+
+        it('preselects a shipped language for a browser tag written differently', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'zh-Hant,en;q=0.8' } });
+            cy.get('#LOCALE').should('have.value', 'zh_TW');
+        });
+
+        it('lays out the wizard right to left for a right-to-left language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'ar-EG,ar;q=0.9,en;q=0.8' } });
+            cy.get('#LOCALE').should('have.value', 'ar_EG');
+            cy.get('html').should('have.attr', 'dir', 'rtl');
+            cy.get('html').should('have.attr', 'lang', 'ar-EG');
+            cy.get('link[href*="/skin/v2/setup-rtl.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'RTL stylesheet loaded').to.not.equal(null);
+            });
+            cy.get('#setup-url-display').should('have.attr', 'dir', 'ltr');
+
+            ['#URL', '#ROOT_PATH', '#DB_SERVER_NAME', '#DB_SERVER_PORT', '#DB_NAME', '#DB_USER', '#DB_PASSWORD'].forEach((field) => {
+                cy.get(field).should('have.css', 'direction', 'ltr');
+            });
+
+            cy.get('[data-bs-target="#advanced-settings-collapse"]').click();
+            cy.get('#URL_HELP code, #ROOT_PATH_HELP code').should('have.length', 4).each(($code) => {
+                cy.wrap($code).should('be.visible').and(($el) => {
+                    const text = $el[0].firstChild;
+                    const charLeft = (index) => {
+                        const range = text.ownerDocument.createRange();
+                        range.setStart(text, index);
+                        range.setEnd(text, index + 1);
+                        return range.getBoundingClientRect().left;
+                    };
+                    expect(charLeft(0), `${text.data} reads left to right`).to.be.at.most(charLeft(text.length - 1));
+                });
+            });
+
+            cy.get('#DB_PASSWORD').then(($password) => {
+                cy.get('#toggle-db-password').should(($toggle) => {
+                    expect($toggle[0].getBoundingClientRect().right).to.be.at.most($password[0].getBoundingClientRect().left + 1);
+                });
+            });
+        });
+
+        it('keeps the wizard left to right for a left-to-right language', () => {
+            cy.visit('/setup', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'en_US');
+            cy.get('html').should('not.have.attr', 'dir');
+            cy.get('link[href*="/skin/v2/setup.min.css"]').should(($link) => {
+                expect($link[0].sheet, 'LTR stylesheet loaded').to.not.equal(null);
+            });
+        });
+
+        it('installs with the browser locale and opens the localized first login', () => {
+            // The server checks answer in the language the wizard is rendered in
+            // (es_MX here), so the check is reported under its Spanish name.
+            const failedCheck = 'La carpeta Images/Family tiene permisos de escritura';
+            cy.intercept('GET', '**/setup/SystemFilesystemCheck*', (request) => {
+                request.continue((response) => {
+                    const prerequisite = response.body.find((check) => check.Name === failedCheck);
+                    expect(prerequisite).to.include({ Satisfied: true, Soft: false });
+                    prerequisite.Satisfied = false;
+                    response.send({ body: response.body });
+                });
+            });
+            cy.intercept('GET', '**/setup/SystemIntegrityCheck*', { status: 'success', files: [] });
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US;q=0.4,es-MX;q=0.9' } });
+            cy.get('#LOCALE').should('have.value', 'es_MX');
+            cy.get('#status-banner', { timeout: 30000 }).should('have.class', 'status-error');
+            captureSetupLayout('setup-wizard', '#LOCALE');
 
             fillDatabase();
             cy.get('#submit-setup').click();
+            cy.get('.setup-check-confirmation').should('be.visible').and('contain.text', failedCheck);
+            cy.get('@setupPost.all').should('have.length', 0);
+            cy.get('.setup-check-confirmation .bootbox-accept').click();
             
+            cy.wait('@setupPost').should(({ request, response }) => {
+                expect(request.body.FAILED_SYSTEM_CHECKS).to.deep.equal([failedCheck]);
+                expect(response.body.correct).to.eq(true);
+            });
+
             // Wait for setup modal to appear
             cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
             
             // Wait for setup to complete successfully
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             
-            // Should show installation complete message and admin credentials
-            cy.contains('Installation Complete!').should('be.visible');
-            cy.contains('admin').should('be.visible');
-            cy.contains('changeme').should('be.visible');
+            cy.contains('#setup-success h3', '¡Instalación completada!').should('be.visible');
+            cy.contains('#setup-success code', 'admin').should('be.visible');
+            cy.contains('#setup-success code', 'changeme').should('be.visible');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -173,6 +625,8 @@ describe('01 - Setup Wizard', () => {
             // Should redirect to login page
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
+            cy.contains('.login-form-title', '¡Bienvenido de nuevo!').should('be.visible');
+            captureSetupLayout('setup-first-sign-in', '#UserBox');
         });
     });
 
@@ -185,27 +639,62 @@ describe('01 - Setup Wizard', () => {
             // NeedPasswordChange=true on fresh install → forced change page
             cy.url({ timeout: 15000 }).should('include', '/account/password');
             cy.get('.login-card').should('be.visible');
-            cy.contains('Password Change Required').should('be.visible');
+            cy.contains('.login-card', 'Se requiere cambio de contraseña').should('be.visible');
         });
 
-        it('should complete forced password change and open the Setup Dashboard', () => {
+        it('completes the required password change after repeated current-password typos', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
 
             cy.url({ timeout: 15000 }).should('include', '/account/password');
 
-            cy.get('#OldPassword').type(adminCredentials.password);
-            cy.get('#NewPassword1').type(newAdminPassword);
-            cy.get('#NewPassword2').type(newAdminPassword);
-            cy.get('button[type=submit]').click();
+            cy.intercept('POST', '**/account/password').as('changePassword');
+            const submitPassword = (currentPassword) => {
+                cy.get('#OldPassword').type(currentPassword, { log: false });
+                cy.get('#NewPassword1').type(newAdminPassword, { log: false });
+                cy.get('#NewPassword2').type(newAdminPassword, { log: false });
+                cy.get('#passwordChangeForm button[type=submit]').click();
+            };
+
+            Cypress._.times(6, () => {
+                submitPassword('mistyped-current-password');
+                cy.wait('@changePassword').its('response.statusCode').should('eq', 200);
+                cy.contains('#passwordChangeForm .text-danger', 'Contraseña para el usuario actual incorrecta').should('be.visible');
+            });
+
+            submitPassword(adminCredentials.password);
+            cy.wait('@changePassword').its('response.statusCode').should('eq', 302);
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
+            cy.get('#setupLanguage').should('have.value', 'es_MX');
+            cy.window().should((win) => {
+                expect(win.CRM.localesLoaded).to.eq(true);
+                const { t } = win.i18next;
+                expect(t('Finish setup')).to.eq('Finalizar configuración');
+            });
+            captureSetupLayout('setup-dashboard', '#setupLanguage');
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
+
+            cy.request({
+                method: 'POST',
+                url: '/admin/api/system/config/sSetupLocale',
+                body: { value: 'pt_BR' },
+                failOnStatusCode: false,
+            }).its('status').should('eq', 400);
+            cy.request('POST', '/admin/api/system/config/sLanguage', { value: 'en_US' })
+                .its('body.value').should('eq', 'en_US');
+            cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
+
+            // The install seeds the admin's own UI locale with es_MX, and that
+            // beats sLanguage. The English specs that follow need it back.
+            cy.request('POST', '/api/user/1/setting/ui.locale', { value: 'en_US' })
+                .its('body.value').should('eq', 'en_US');
         });
     });
 
     describe('Church Info Setup', () => {
-        it('keeps the admin on the Setup Dashboard and its three paths until the church has a name', () => {
+        it('keeps the admin on the Setup Dashboard until the church has a name', () => {
             cy.visit('/login');
             cy.get('input[name=User]').type(adminCredentials.username);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
@@ -214,6 +703,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sidebar').should('not.exist');
             cy.get('#globalSearch').should('not.exist');
             cy.get('#setupLanguage').should('exist');
+            cy.get('#moveFromChurchInfo').should('be.visible');
 
             cy.visit('/people/dashboard');
             cy.location('pathname').should('match', /\/admin\/setup$/);
@@ -256,10 +746,9 @@ describe('01 - Setup Wizard', () => {
             // the other heavy setup steps in this spec use.
             cy.get('#church-info-form button[type=submit]').should('be.visible').click();
 
-            // The first save returns to the Setup Dashboard and its next steps.
+            // The first save returns to the data setup page.
             cy.location('pathname', { timeout: 10000 }).should('match', /\/admin\/setup$/);
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
-            cy.get('#setupSteps [data-step-done]').first().should('have.attr', 'data-step-done', 'true');
             cy.get('#globalSearch').should('exist');
         });
     });
@@ -320,6 +809,16 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it('should start with Do Not Email selected as the exclusion property', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            cy.visit('/admin/email');
+            cy.get('#iDoNotEmailPropertyId option:selected').should('have.text', 'Do Not Email');
+        });
+
         it('should reset admin password back to changeme for subsequent specs', () => {
             // A password set in this spec does not carry into specs 02-04, so specs 02-04
             // cannot know the password set here. Reset to the default 'changeme'
@@ -375,7 +874,7 @@ describe('01 - Setup Wizard', () => {
             loginAsAdmin();
             cy.visit('/admin/system/users');
             cy.contains('Email is disabled').should('be.visible');
-            cy.contains('Set up Email').should('be.visible');
+            cy.contains('Set Up Email').should('be.visible');
         });
 
         it('should hide the "Reset Password via Email" action from user dropdowns', () => {

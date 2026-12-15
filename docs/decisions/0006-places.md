@@ -3,7 +3,7 @@
 > **BLUF**
 > A church keeps each building or address once: a name, an address, and contact details. The list is shared. A person manages it only with the Manage places permission, which is not the same as adding an event. Events are the first feature that will pick from it, and that work is [RFC 0007](0007-event-locations.md). This RFC does not add an event picker, a room, or a calendar. The place list, its API, and its admin pages can ship on their own.
 
-**Status:** Proposed, open for review; no release commitment
+**Status:** Accepted (Nov 28, 2026) — scheduled for 7.9.0; the two implementation issues are filed from §5
 **Audience:** Technical — maintainer only; no community discussion.
 **Date:** 2026-10-23
 **Owner:** George Dawoud
@@ -11,10 +11,10 @@
 **Numbering:** `0006`
 Code is cited by symbol on `master` as of 2026-10-23.
 
-## Questions still open
+## Questions — decided on acceptance (Nov 28, 2026)
 
-1. Keep the existing `schema.xml` relation to `events_event.location_id`, set `skipSql="true"` on it, and add no SQL foreign key (D4)?
-2. Widen the 45-character address, city, and email columns in the same migration (D3)?
+1. **Yes** — keep the existing `schema.xml` relation to `events_event.location_id`, set `skipSql="true"` on it, and add no SQL foreign key (D4).
+2. **Yes** — widen the 45-character address, city, and email columns to 255 in the same migration (D3).
 
 ## 1. What master has today
 
@@ -49,7 +49,7 @@ The `locations` table and the `Location` model exist. Nothing in the product let
 | D5 | **Delete is blocked while anything points at the place.** The service counts every stored `location_id` and answers 409: "Used by N records. Deactivate it instead, or reassign them first." A feature that starts storing `location_id` adds its table to that count in the same change. `DELETE` never changes `is_active`. There is no `?force`. |
 | D6 | **`LocationService` is the only writer.** It lives in `src/ChurchCRM/Service/LocationService.php`. Routes stay thin. It does not know about event types, rooms, or calendars. It counts other tables only for D1 and D5. |
 | D7 | **Each place decides whether members see the street address.** New column, default shown. The form says that next to the address, in plain language. Staff who can edit the place always see the address. Who else sees it is the caller's rule. [RFC 0007](0007-event-locations.md) sets that rule for events. |
-| D8 | **Manage places is its own permission.** New `userconfig` security flag `bManagePlaces`, default FALSE, labeled "Manage places", on the same permissions card as `bAddEvent`. `User::isManagePlacesEnabled()` is true for an admin or for that flag, and false for an EditSelf-only user, matching `isAddEventEnabled()`. Add Event does not turn it on, and it does not turn Add Event on. Existing non-admin users do not receive it in the upgrade. The menu, the admin pages, and every write use `ManagePlacesRoleAuthMiddleware`. A signed-in user without it gets 403. When [RFC 0002](0002-rbac-redesign.md) lands, this flag becomes the `places.manage` grant. Listing active places for a picker is not this permission. [RFC 0007](0007-event-locations.md) allows an event editor to list them. That list omits a street address the place hides when the caller cannot manage places. |
+| D8 | **Manage places is its own permission.** The built-in **Manage places** staff role grants `places.manage` for the whole church. Assign it in the **Roles** section of an existing staff account's user editor. Owners and administrators already have place-management access. The upgrade leaves the new staff role unassigned, and Add Event remains independent. The Places menu, pages, and management API require `places.manage`. A signed-in user without it gets 403 on management routes. [RFC 0007](0007-event-locations.md) separately lets event editors list active places for pickers. The picker omits a hidden street address for callers without Manage places. |
 | D9 | **Pages and API are not under events.** API: `/api/locations` in `src/api/routes/locations.php`. Pages: `/locations`, `/locations/new`, `/locations/{id}` in `src/locations/`. Menu label: "Places", its own item, shown only when the user can manage places. It is not inside the Event Types admin block. |
 
 ## 4. Surface
@@ -72,8 +72,8 @@ Two PRs, in order. Neither one changes an event screen.
 
 | PR | Contents | Tests |
 |---|---|---|
-| 1. Data + API | D3 migration, `bManagePlaces`, `schema.xml`, `LocationService`, five routes, OpenAPI | Cypress API spec: create, read, update, 404, 409 on delete, 403 for Add Event without Manage places |
-| 2. Pages | List, new, edit, "Places" menu entry, permissions-card checkbox | Cypress UI spec: the menu is absent without the permission. Playwright capture spec in the same PR. |
+| 1. Data + API | D3 migration, `places.manage`, `schema.xml`, `LocationService`, five routes, OpenAPI | Cypress API spec: create, read, update, 404, 409 on delete, 403 for Add Event without Manage places |
+| 2. Pages | List, new, edit, and "Places" menu entry gated by `places.manage` | Cypress UI spec: the menu is absent without the permission. Playwright capture spec in the same PR. |
 
 UI follows `frontend-development.md` and attaches screenshots. Strings use `gettext()` / `i18next.t()`. One docs tracking issue for the user-visible pages.
 

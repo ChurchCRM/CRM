@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -51,21 +52,26 @@ $ListItem = ListOptionQuery::create()->select(['OptionId', 'OptionName'])->filte
 $ClassificationList = [];
 $ClassificationList[] = ['id' => 0, 'name' => gettext('Unassigned')];
 foreach ($ListItem as $element) {
-    $ClassificationList[] = ['id' => $element['OptionId'], 'name' => $element['OptionName']];
+    $ClassificationList[] = ['id' => $element['OptionId'], 'name' => gettext($element['OptionName'])];
 }
 // Role list — same {id, name} structure so setValue(OptionId) matches correctly.
 $ListItem = ListOptionQuery::create()->select(['OptionId', 'OptionName'])->filterById(2)->find()->toArray();
 $RoleList = [];
 $RoleList[] = ['id' => 0, 'name' => gettext('Unassigned')];
 foreach ($ListItem as $element) {
-    $RoleList[] = ['id' => $element['OptionId'], 'name' => $element['OptionName']];
+    $RoleList[] = ['id' => $element['OptionId'], 'name' => gettext($element['OptionName'])];
 }
 // Person properties list
 $ListItem = PropertyQuery::create()->filterByProClass("p")->find();
 $PropertyList = [];
 foreach ($ListItem as $element) {
-    $PropertyList[] = $element->getProName();
+    $PropertyList[] = gettext($element->getProName());
 }
+
+// The route already narrowed $members to the property given by id; this URL drops that filter.
+$clearPropertyQuery = $_GET;
+unset($clearPropertyQuery['Property']);
+$clearPropertyUrl = SystemURLs::getRootPath() . '/people/list' . (empty($clearPropertyQuery) ? '' : '?' . http_build_query($clearPropertyQuery));
 
 $option_name = fn (string $t1, string $t2): string => $t1 . ':' . $t2;
 
@@ -188,12 +194,12 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
     <i class="fa-solid fa-info-circle me-2"></i>
     <div>
         <?php if ($personActiveStatus === 'active'): ?>
-            <?= gettext('Showing active persons only.') ?>
+            <?= gettext('Showing active people only.') ?>
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link ms-1"><?= gettext('View all (including inactive)') ?></a>
             &middot;
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=inactive" class="alert-link"><?= gettext('View inactive only') ?></a>
         <?php else: ?>
-            <?= gettext('Showing inactive persons only.') ?>
+            <?= gettext('Showing inactive people only.') ?>
             <a href="<?= SystemURLs::getRootPath() ?>/people/list" class="alert-link ms-1"><?= gettext('View active only') ?></a>
             &middot;
             <a href="<?= SystemURLs::getRootPath() ?>/people/list?personActiveStatus=all" class="alert-link"><?= gettext('View all (including inactive)') ?></a>
@@ -268,6 +274,14 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 </div>
             </div>
         </div>
+        <?php if (!empty($filterByPropertyId)): ?>
+            <div class="mt-3">
+                <span class="badge bg-primary-lt text-primary" id="person-property-filter">
+                    <i class="fa-solid fa-tag me-1"></i><?= InputUtils::escapeHTML($filterByPropertyName) ?>
+                    <a href="<?= InputUtils::escapeAttribute($clearPropertyUrl) ?>" class="ms-1 text-reset" aria-label="<?= gettext('Clear Filter') ?>"><i class="fa-solid fa-xmark"></i></a>
+                </span>
+            </div>
+        <?php endif; ?>
         <div class="mt-3">
             <button id="ClearFilter" type="button" class="btn btn-secondary w-100">
                 <i class="fa-solid fa-xmark me-1"></i> <span id="clear-filter-text"></span>
@@ -364,12 +378,12 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         $cellPhone = $person->getCellPhone();
                         $hasPhone = false;
                         if (!empty($homePhone)) {
-                            echo '<i class="fa-solid fa-house text-body-secondary me-1" title="' . gettext('Home') . '"></i>' . InputUtils::escapeHTML($homePhone);
+                            echo '<i class="fa-solid fa-house text-body-secondary me-1" title="' . gettext('Home') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($homePhone) . '</bdi>';
                             $hasPhone = true;
                         }
                         if (!empty($cellPhone)) {
                             if ($hasPhone) echo '<br>';
-                            echo '<i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i>' . InputUtils::escapeHTML($cellPhone);
+                            echo '<i class="fa-solid fa-mobile-screen text-body-secondary me-1" title="' . gettext('Cell') . '"></i><bdi dir="ltr">' . InputUtils::escapeHTML($cellPhone) . '</bdi>';
                             $hasPhone = true;
                         }
                         if (!$hasPhone) {
@@ -396,6 +410,11 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             }
                         }
                         
+                        // Stock list options are stored in English
+                        if (in_array($column->displayFunction, ['getClassificationName', 'getFamilyRoleName'], true)) {
+                            $columnData = gettext($columnData);
+                        }
+
                         // Make family name clickable to family view
                         if ($column->displayFunction === 'getFamilyName') {
                             $familyLink = '<a href="' . Family::getFamilyViewURIForId((int) $person->getFamId()) . '">' . InputUtils::escapeHTML($columnData) . '</a>';
@@ -438,6 +457,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             // Add role in parentheses
                             $role = $person->getFamilyRoleName();
                             if (!empty($role) && $role !== 'Unassigned') {
+                                $role = gettext($role);
                                 echo ' <span class="text-body-secondary small">(' . InputUtils::escapeHTML($role) . ')</span>';
                             }
                             // Add gender icon
@@ -547,7 +567,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                                 <i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?>
                             </a>
                             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $person->getId() ?>">
+                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $person->getId() ?>/edit">
                                 <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                             </a>
                             <?php endif; ?>
@@ -557,7 +577,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             </a>
                             <?php endif; ?>
                             <div class="dropdown-divider"></div>
-                            <?php $inCart = isset($_SESSION['aPeopleCart']) && in_array($person->getId(), $_SESSION['aPeopleCart'], false); ?>
+                            <?php $inCart = Cart::hasPerson($person->getId()); ?>
                             <button type="button"
                                 class="dropdown-item <?= $inCart ? 'RemoveFromCart text-danger' : 'AddToCart' ?>"
                                 data-cart-id="<?= $person->getId() ?>"
@@ -607,9 +627,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
         }
 
         // setup filters
-        var filterByClsId = '<?= $filterByClsId ?>';
-        var filterByFmrId = '<?= $filterByFmrId ?>';
-        var filterByGender = '<?= $filterByGender ?>';
+        var filterByGender = <?= InputUtils::jsonEncodeForScript($filterByGender) ?>;
 
         // Set all i18next translations
         $('#filters-title').text(i18next.t('Filters'));
@@ -839,6 +857,8 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             DeceasedStatusList: <?= InputUtils::jsonEncodeForScript([gettext('Living'), gettext('Deceased')]) ?>,
             filterByGender: <?= InputUtils::jsonEncodeForScript($filterByGender) ?>,
             filterByGradeId: <?= InputUtils::jsonEncodeForScript($filterByGradeId) ?>,
+            filterByPropertyId: <?= (int) $filterByPropertyId ?>,
+            clearPropertyUrl: <?= InputUtils::jsonEncodeForScript($clearPropertyUrl) ?>,
             filterByClsId: <?= InputUtils::jsonEncodeForScript($filterByClsOptionId) ?>,
             filterByFmrId: <?= InputUtils::jsonEncodeForScript($filterByFmrOptionId) ?>,
             familyActiveStatus: <?= InputUtils::jsonEncodeForScript($familyActiveStatus) ?>
@@ -881,6 +901,10 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                     instance.ts.clear(); // default silent=false: onChange fires and filterColumn() resets the DataTable
                 }
             });
+            // The property filter is applied on the server, so clearing it needs a reload without it.
+            if (serverVars.filterByPropertyId !== 0) {
+                window.location.href = serverVars.clearPropertyUrl;
+            }
         });
 
         // Helper function to collect all filtered people IDs from the table
@@ -919,7 +943,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             var filteredCount = oTable.rows({ search: 'applied' }).count();
             
             if (filteredCount === 0) {
-                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add - filter returned no results'));
+                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add. The filter returned no results.'));
                 return;
             }
             
@@ -934,7 +958,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                     }
                 });
             } else {
-                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add - all are already in cart'));
+                window.CRM.cartManager.showNotification('warning', i18next.t('No people to add. All are already in the cart.'));
             }
         });
 
@@ -1030,8 +1054,9 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                 }
             }
 
-            // Default: hide deceased — only show Living persons unless filter is cleared
-            if (tomSelectInstances['Deceased Status']) {
+            // Default: hide deceased — only show Living persons unless filter is cleared.
+            // Skipped when arriving from a property count link: that count includes deceased people.
+            if (serverVars.filterByPropertyId === 0 && tomSelectInstances['Deceased Status']) {
                 tomSelectInstances['Deceased Status'].ts.setValue(serverVars.DeceasedStatusList[0], false);
             }
         }, 100);

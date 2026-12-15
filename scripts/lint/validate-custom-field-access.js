@@ -15,12 +15,9 @@ const path = require('path');
 const root = path.join(__dirname, '..', '..');
 const srcRoot = path.join(root, 'src');
 
-// The service, the screens that define fields (they own the FieldSecurity setting and the
-// column DDL) and the administrator CSV import, which writes with its own parameterized upsert.
+// The service and the administrator CSV import, which writes with its own parameterized upsert.
 const ALLOWED = new Set([
     'src/ChurchCRM/Service/CustomFieldService.php',
-    'src/PersonCustomFieldsEditor.php',
-    'src/FamilyCustomFieldsEditor.php',
     'src/admin/routes/api/import.php',
 ]);
 

@@ -6,6 +6,7 @@
  */
 
 import Avatar from "avatar-initials";
+import { escapeHtml } from "../utils/escape-html";
 import type {
   ActiveClassMembersResponse,
   AjaxOptions,
@@ -62,16 +63,6 @@ let currentFamilyMembers: FamilyMember[] = [];
 // The XHR .done() handler checks the token before writing currentFamilyMembers
 // so rapid double-tap on touch screens cannot corrupt state with a stale response.
 let currentFamilyRequestToken = 0;
-
-/**
- * HTML escape helper to prevent XSS
- */
-function escapeHtml(text: string | null | undefined): string {
-  if (text === null || text === undefined) return "";
-  const div = document.createElement("div");
-  div.textContent = String(text);
-  return div.innerHTML;
-}
 
 /** Render configured church branding for kiosk status screens. */
 function renderChurchBrand(): string {
@@ -562,7 +553,7 @@ function renderNoMembersMessage(): string {
     "<ol>" +
     `<li>${tHtml("{{label}} Edit the event and associate it with a group", { label: strong(`${i18next.t("Event not linked to a Group")}:`) })}</li>` +
     `<li>${tHtml("{{label}} Add people to the group that is linked to this event", { label: strong(`${i18next.t("Group has no members")}:`) })}</li>` +
-    `<li>${tHtml("{{label}} The event may not be currently active (check start/end times)", { label: strong(`${i18next.t("Event timing")}:`) })}</li>` +
+    `<li>${tHtml("{{label}} The event may not be currently active (check start/end times)", { label: strong(`${i18next.t("Event Timing")}:`) })}</li>` +
     "</ol>" +
     "</div>" +
     '<div class="kiosk-instructions mt-3">' +
@@ -1552,7 +1543,7 @@ function submitGuestRegistration(): void {
     phoneEl.classList.add("is-invalid");
     emailEl.classList.add("is-invalid");
     if (errorDiv) {
-      errorDiv.textContent = i18next.t("A phone number or email address is required");
+      errorDiv.textContent = i18next.t("A phone number or email address is required.");
       errorDiv.style.display = "block";
     }
     valid = false;

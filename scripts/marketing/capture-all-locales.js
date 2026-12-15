@@ -65,6 +65,7 @@ runNpm('Tearing down old Docker CI environment', ['run', 'docker:ci:new-system:d
 
 runNpm('Installing Composer dependencies', ['run', 'composer:install']);
 runNpm('Building JavaScript', ['run', 'build:webpack']);
+runNpm('Compiling PHP gettext catalogs', ['run', 'locale:compile']);
 runNpm('Starting Docker CI environment', ['run', 'docker:ci:new-system:start']);
 runNpm('Building signatures', ['run', 'build:signatures']);
 

@@ -7,6 +7,7 @@
  * Also handles the "Refresh Coordinates" button for families without coordinates.
  */
 import L from "../leaflet-global";
+import { initFamilyGivingTable } from "./family-giving-table";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
 import { initPropertyPopup } from "./property-popup";
 import { initTimelineFilter } from "./timeline-filter";
@@ -71,6 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
   initGivingSummary();
+  window.CRM.onLocalesReady(initFamilyGivingTable);
   document.querySelectorAll(".timeline-container").forEach(initTimelineFilter);
   // Initialize map if coordinates exist and the map container is in the DOM
   const config = window.CRM?.familyMapConfig;

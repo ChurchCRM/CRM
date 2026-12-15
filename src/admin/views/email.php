@@ -11,7 +11,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php if (!$bEmailEnabled): ?>
 <div class="card border-warning">
     <div class="card-header bg-warning-lt">
-        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is Disabled') ?></h3>
+        <h3 class="card-title text-warning"><i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext('Email is disabled') ?></h3>
     </div>
     <div class="card-body">
         <p class="mb-0"><?= gettext('Enable email below, then configure your SMTP server.') ?></p>
@@ -81,6 +81,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                value="<?= InputUtils::escapeAttribute($settings['sToEmailAddress']) ?>">
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('sToEmailAddress')) ?></small>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="bEnableDepositPostedNotification" name="bEnableDepositPostedNotification" value="1"<?= $settings['bEnableDepositPostedNotification'] ? ' checked' : '' ?>>
+                            <span class="form-check-label"><?= gettext('Deposit Posted Notification') ?></span>
+                        </label>
+                        <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnableDepositPostedNotification')) ?></small>
+                    </div>
+
 
                     <div class="mb-3">
                         <label for="sEmailPreheader"><?= gettext('Default Inbox Preview Text') ?></label>

@@ -8,12 +8,6 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $letterheadUrl = LetterheadService::getUrlPath();
-foreach ($letterSettings as &$setting) {
-    if ($setting['name'] === 'sConfirmSigner') {
-        $setting['label'] = gettext('Confirmation Letter Printed Signer');
-    }
-}
-unset($setting);
 ?>
 
 <div class="row">
@@ -57,7 +51,7 @@ unset($setting);
 
 <div class="row mt-3">
     <div class="col-12">
-        <div id="letter-settings-panel" data-title="<?= InputUtils::escapeAttribute(gettext('Signature Storage')) ?>" data-settings="<?= InputUtils::jsonEncodeForAttribute($letterSettings) ?>"></div>
+        <div id="letter-settings-panel" data-title="<?= InputUtils::escapeAttribute(gettext('Private Storage')) ?>" data-settings="<?= InputUtils::jsonEncodeForAttribute($letterSettings) ?>"></div>
     </div>
 </div>
 

@@ -8,6 +8,7 @@ use ChurchCRM\Service\AuthService;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\Service\VolunteerPoolWriter;
 use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Map\TableMap;
 
 /**
  * Skeleton subclass for representing a row from the 'person2group2role_p2g2r' table.
@@ -122,5 +123,11 @@ class Person2group2roleP2g2r extends BasePerson2group2roleP2g2r
         parent::preInsert($con);
 
         return true;
+    }
+
+    // Lazy columns would otherwise cost one query per row in list responses.
+    public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
+    {
+        return parent::toArray($keyType, false, $alreadyDumpedObjects, $includeForeignObjects);
     }
 }

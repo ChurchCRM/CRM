@@ -3,7 +3,6 @@
 describe("csv export", () => {
     beforeEach(() => {
         cy.setupAdminSession();
-        cy.visit("FinancialReports.php");
     });
 
     // NOTE: personal/family CSV export pure-API tests live in
@@ -11,8 +10,6 @@ describe("csv export", () => {
 
     describe("advanced deposit report", () => {
         it("should export advanced deposit report as CSV", () => {
-            cy.visit("/FinancialReports.php");
-            cy.contains("Financial Reports");
             cy.visit("/finance/reports/deposits");
             cy.get("#depositAdvancedSettings > summary").click();
             cy.contains("Deposit Reports");
@@ -44,8 +41,6 @@ describe("csv export", () => {
         });
 
         it("should handle advanced deposit report with multiple filters", () => {
-            cy.visit("/FinancialReports.php");
-            cy.contains("Financial Reports");
             cy.visit("/finance/reports/deposits");
             cy.get("#depositAdvancedSettings > summary").click();
             cy.contains("Deposit Reports");

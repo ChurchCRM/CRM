@@ -1,0 +1,38 @@
+{
+  "name": "Planning Center",
+  "people": {
+    "ExternalPersonID": ["Person ID", "People ID"],
+    "FirstName": ["First Name", "Given Name"],
+    "MiddleName": ["Middle Name"],
+    "LastName": ["Last Name"],
+    "Title": ["Name Prefix", "Prefix"],
+    "Suffix": ["Name Suffix", "Suffix"],
+    "Gender": ["Gender"],
+    "Email": ["Home Email", "Primary Email", "Email"],
+    "WorkEmail": ["Work Email"],
+    "MobilePhone": ["Mobile Phone Number", "Mobile Phone", "Primary Phone Number"],
+    "WorkPhone": ["Work Phone Number", "Work Phone"],
+    "BirthDate": ["Birthdate", "Birth Date", "Birthday"],
+    "Grade": ["Grade"]
+  },
+  "family": {
+    "ExternalFamilyID": ["Household ID"],
+    "Address1": ["Home Address Street Line 1", "Home Address Street 1", "Home Address 1"],
+    "Address2": ["Home Address Street Line 2", "Home Address Street 2", "Home Address 2"],
+    "City": ["Home Address City", "Home City"],
+    "State": ["Home Address State", "Home State"],
+    "Zip": ["Home Address Zip Code", "Home Address Zip", "Home Zip"],
+    "Country": ["Home Address Country Code", "Home Address Country", "Home Country"],
+    "HomePhone": ["Home Phone Number", "Home Phone"],
+    "WeddingDate": ["Anniversary"]
+  },
+  "giving": {
+    "family": ["Household ID", "Family Name", "Donor Name", "Donor"],
+    "fund": ["Fund Name", "Fund"],
+    "date": ["Donation Date", "Received Date", "Date"],
+    "amount": ["Donation Amount", "Amount"],
+    "method": ["Payment Method"],
+    "check": ["Check Number"],
+    "note": ["Memo"]
+  }
+}

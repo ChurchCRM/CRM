@@ -6,6 +6,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugin\AbstractPlugin;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Collection\ObjectCollection;
 
 /**
  * MailChimp Integration Plugin.
@@ -68,15 +70,13 @@ class MailChimpPlugin extends AbstractPlugin
 
     public function deactivate(): void
     {
-        // Clear cached data
-        unset($_SESSION['MailChimpLists']);
+        MailChimpService::invalidateListCache();
         $this->log('MailChimp plugin deactivated', 'debug');
     }
 
     public function uninstall(): void
     {
-        // Clear all MailChimp related session data
-        unset($_SESSION['MailChimpLists']);
+        MailChimpService::invalidateListCache();
     }
 
     public function isConfigured(): bool
@@ -136,6 +136,23 @@ class MailChimpPlugin extends AbstractPlugin
     }
 
     /**
+     * People staff may add to a list from "People not in <list>": living, with a personal or
+     * work email, and not in a deactivated family. People with no family are included.
+     */
+    public static function subscribeCandidates(): ObjectCollection
+    {
+        return PersonQuery::create()
+            ->filterByEmail(null, Criteria::NOT_EQUAL)
+            ->_or()
+            ->filterByWorkEmail(null, Criteria::NOT_EQUAL)
+            ->filterByLiving()
+            ->useFamilyQuery(null, Criteria::LEFT_JOIN)
+                ->filterByDateDeactivated(null, Criteria::ISNULL)
+            ->endUse()
+            ->find();
+    }
+
+    /**
      * Convenience method to check email status.
      */
     public function isEmailInMailChimp(?string $email): array
@@ -161,7 +178,7 @@ class MailChimpPlugin extends AbstractPlugin
         return [
             [
                 'parent' => 'email',
-                'label' => gettext('MailChimp Dashboard'),
+                'label' => gettext('Mailchimp Dashboard'),
                 'url' => 'plugins/mailchimp/dashboard',
                 'icon' => 'fa-brands fa-mailchimp',
             ],

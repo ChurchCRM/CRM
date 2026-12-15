@@ -5,7 +5,6 @@ use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
-use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\view\PageHeader;
@@ -36,10 +35,8 @@ $app->get('/cart-to-event', function (Request $request, Response $response) {
 
     $aPeopleInCart = [];
     $cartCount = 0;
-    if (!empty($_SESSION['aPeopleCart'])) {
-        $aPeopleInCart = PersonQuery::create()
-            ->filterById($_SESSION['aPeopleCart'])
-            ->find();
+    if (Cart::hasPeople()) {
+        $aPeopleInCart = Cart::getCartPeople();
         $cartCount = count($aPeopleInCart);
     }
 
@@ -70,13 +67,13 @@ $app->post('/cart-to-event', function (Request $request, Response $response) {
 
     $body = $request->getParsedBody();
 
-    if (!empty($body['Submit']) && !empty($_SESSION['aPeopleCart']) && !empty($body['eventId'])) {
+    if (!empty($body['Submit']) && Cart::hasPeople() && !empty($body['eventId'])) {
         $iEventID = (int) $body['eventId'];
         $event = EventQuery::create()->findPk($iEventID);
         $iCount = 0;
 
         if ($event !== null) {
-            foreach ($_SESSION['aPeopleCart'] as $element) {
+            foreach (Cart::getPersonIds() as $element) {
                 try {
                     $event->checkInPerson((int) $element);
                     $iCount++;

@@ -45,8 +45,8 @@ describe('03 - Backup and Restore', () => {
         it('should create a database backup', () => {
             cy.visit('/admin/system/backup');
             
-            // Select Database Only option (archiveType=2)
-            cy.get('#archiveType2').should('be.checked');
+            // Database Only is compressed by default
+            cy.get('#archiveType0').should('be.checked');
             
             // Click backup button
             cy.get('#doBackup').click();
@@ -56,7 +56,7 @@ describe('03 - Backup and Restore', () => {
             cy.get('#statusComplete', { timeout: 60000 }).should('be.visible');
             
             // Download button should appear
-            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible');
+            cy.get('#downloadbutton', { timeout: 10000 }).should('be.visible').and('contain', '.sql.gz');
         });
 
         it('should verify backup file can be downloaded via API', () => {
@@ -99,7 +99,7 @@ describe('03 - Backup and Restore', () => {
             cy.request({
                 method: 'POST',
                 url: '/admin/api/database/backup',
-                body: { BackupType: 2 },
+                body: { BackupType: 0 },
                 timeout: 60000
             }).then((response) => {
                 const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\\/]/, '');
@@ -155,6 +155,20 @@ describe('03 - Backup and Restore', () => {
             // Should eventually redirect to login page
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
+        });
+
+        it('restores photos only when their extension is allowed', () => {
+            cy.visit('/admin/system/restore');
+            cy.task('backup:withPhotoFixtures', restoreFile).then((archivePath) => {
+                cy.get('#restoreFile').selectFile(archivePath, { force: true });
+            });
+            cy.get('#submitRestore').click();
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+
+            cy.readFile('cypress/data/images/people/2.png', 'base64').then((photo) => {
+                cy.readFile('src/Images/Person/cypress-restore-photo.PNG', 'base64').should('equal', photo);
+            });
+            cy.readFile('src/Images/Person/cypress-restore-photo.bin', null, { timeout: 1000 }).should('not.exist');
         });
     });
 

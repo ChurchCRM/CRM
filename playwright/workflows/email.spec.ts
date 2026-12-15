@@ -73,7 +73,7 @@ async function openComposerForm(page: Page): Promise<void> {
 
 /** Saves the person editor with a new personal email, without leaving the open page. */
 async function setPersonEmail(page: Page, personId: number, email: string): Promise<void> {
-  const html = await (await page.request.get(`/PersonEditor.php?PersonID=${personId}`)).text();
+  const html = await (await page.request.get(`/people/person/${personId}/edit`)).text();
   const status = await page.evaluate(
     async ({ html, email, personId }) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -82,7 +82,7 @@ async function setPersonEmail(page: Page, personId: number, email: string): Prom
       const data = new FormData(form);
       data.set('Email', email);
       data.set('PersonSubmit', 'Save');
-      const res = await fetch(`/PersonEditor.php?PersonID=${personId}`, {
+      const res = await fetch(`/people/person/${personId}/edit`, {
         method: 'POST',
         body: data,
         credentials: 'same-origin',
@@ -110,7 +110,7 @@ test.describe('Email composer', () => {
     name: 'email-composer-form',
     title: 'Write an Email',
     category: 'Communication',
-    purpose: 'Show the composer with a subject, the message and the pre-filled closing, for the email page of the user guide',
+    purpose: 'Show the composer with a subject, the message and the pre-filled closing',
     usedIn: ['docs'],
   });
 
@@ -149,16 +149,17 @@ test.describe('Email composer', () => {
   });
 
   test('email-send-result-not-sent', notSent, async ({ page }, testInfo) => {
-    await page.goto('/FamilyEditor.php');
+    await page.goto('/people/family/new');
     await expect(page.locator('#FamilyName')).toBeVisible({ timeout: 15000 });
     await page.locator('#FamilyName').fill('Ellison');
     await page.locator('#Address1').fill('18 Oak Street');
     await page.locator('#City').fill('Springfield');
     await page.locator('#State').selectOption('IL');
     await page.locator('#Zip').fill('62704');
-    await page.locator('input[name="FirstName1"]').fill('Lena');
-    await page.locator('input[name="LastName1"]').fill('Ellison');
-    await page.locator('select[name="Role1"]').selectOption('1');
+    const firstMember = page.locator('#familyMembersList .family-member').first();
+    await firstMember.locator('input[name="FirstName1"]').fill('Lena');
+    await firstMember.locator('input[name="LastName1"]').fill('Ellison');
+    await firstMember.locator('select[name="Role1"]').selectOption('1');
     await humanClick(page.locator('button[name="FamilySubmit"]'));
     await page.waitForURL(/\/people\/family\/(\d+)/, { timeout: 15000 });
     const familyId = Number(page.url().match(/\/people\/family\/(\d+)/)?.[1]);
@@ -194,7 +195,7 @@ test.describe('Email composer', () => {
     name: 'email-person-view-send-button',
     title: 'Email a Person from Their Page',
     category: 'Communication',
-    purpose: 'Show the paper-plane button next to the email address on the Person View, for the email page of the user guide',
+    purpose: 'Show the paper-plane button next to the email address on the Person View',
     usedIn: ['docs'],
   });
 
@@ -210,7 +211,7 @@ test.describe('Email composer', () => {
     name: 'email-person-view-family-send-buttons',
     title: 'Email Family Members from the Person View',
     category: 'Communication',
-    purpose: "Show the paper-plane buttons on the other family members' rows of the family card on the Person View, for the email page of the user guide",
+    purpose: "Show the paper-plane buttons on the other family members' rows of the family card on the Person View",
     usedIn: ['docs'],
   });
 
@@ -349,7 +350,7 @@ test.describe('Email history', () => {
     name: 'email-dashboard-recent-sends',
     title: 'Email History on the Email Page',
     category: 'Communication',
-    purpose: 'Show the Email History table on the Email page with the recent sends, for the email page of the user guide',
+    purpose: 'Show the Email History table on the Email page with the recent sends',
     usedIn: ['docs'],
   });
 

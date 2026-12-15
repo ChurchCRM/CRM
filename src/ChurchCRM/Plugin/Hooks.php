@@ -58,10 +58,16 @@ final class Hooks
     // =========================================================================
 
     /**
-     * Action: Called after a donation/pledge is recorded.
+     * Action: Called once for each new pledge or payment row; an edit that keeps a row does not fire it.
      * Receives: Pledge $pledge
      */
     public const DONATION_RECEIVED = 'donation.received';
+
+    /**
+     * Action: Called once after a new payment group is recorded, whatever recorded it.
+     * Receives: string $groupKey, Pledge[] $rows (one per fund)
+     */
+    public const GIFT_RECORDED = 'gift.recorded';
 
     /**
      * Action: Called after a deposit slip is closed.

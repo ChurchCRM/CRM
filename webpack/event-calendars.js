@@ -21,7 +21,11 @@ import "fullcalendar/themes/pulse/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
+import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
+
+// Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
+let calendarPrintSourceState;
 
 window.moveEventModal = {
   getOptions: (confirmLabel) => ({
@@ -676,8 +680,13 @@ function initializeCalendar() {
     return new Date(`${get("year")}-${get("month")}-${get("day")}T${hh}:${get("minute")}:${get("second")}`);
   })();
 
-  window.CRM.fullcalendar = new Calendar(document.getElementById("calendar"), {
+  const grid = document.getElementById("calendar");
+  const printSettings = calendarPrintSettings(grid, window.CRM.calendarJSArgs, true);
+  calendarPrintSourceState = printSettings;
+  window.CRM.fullcalendar = new Calendar(grid, {
+    ...printSettings.callbacks,
     plugins: [themes[chosenTheme]],
+    ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,
@@ -746,11 +755,14 @@ function initializeCalendar() {
     eventDidMount: (info) => {
       const pins = info.event.extendedProps.pinnedCalendars;
       const names = Array.isArray(pins) ? pins.map((pin) => pin.name).filter(Boolean) : [];
-      if (info.event.title && names.length > 1) {
-        info.el.setAttribute("title", `${info.event.title} (${names.join(", ")})`);
-      } else if (info.event.title) {
-        info.el.setAttribute("title", info.event.title);
+      const location = info.event.extendedProps.location || "";
+      const label = [info.event.title, location].filter(Boolean).join(" · ");
+      if (label && names.length > 1) {
+        info.el.setAttribute("title", `${label} (${names.join(", ")})`);
+      } else if (label) {
+        info.el.setAttribute("title", label);
       }
+      showEventLocation(info, location);
     },
     eventsSet: () => {
       // After this render, so setProp/setExtendedProp are not called mid-render.
@@ -758,8 +770,10 @@ function initializeCalendar() {
     },
     loading: (isLoading) => {
       window.CRM.isCalendarLoading = isLoading;
+      printSettings.callbacks.loading(isLoading);
     },
   });
+  printSettings.attach(window.CRM.fullcalendar);
 
   // FullCalendar v7 removed the windowResize option. Replicate the debounced
   // resize behavior with a native event listener. Clean up the old handler
@@ -808,6 +822,14 @@ function GetCalendarSourceId(calendarType, calendarID) {
   return `${calendarType}-${calendarID}`;
 }
 
+function calendarFeedRange(response) {
+  if (!response?.url) return undefined;
+  const url = new URL(response.url, window.location.href);
+  const start = Date.parse(url.searchParams.get("start") || "");
+  const end = Date.parse(url.searchParams.get("end") || "");
+  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : undefined;
+}
+
 /**
  * Translate a calendar name when it matches one of the two DB-seeded default
  * calendar names ("Public Calendar", "Private Calendar"). Custom user-defined
@@ -835,7 +857,7 @@ function getCalendarFilterElement(calendar, type) {
 
   const publicBadge = calendar.AccessToken
     ? '<span class="badge bg-azure-lt ms-1" title="' +
-      i18next.t("Public calendar") +
+      i18next.t("Public Calendar") +
       '"><i class="fa-solid fa-globe fa-xs"></i></span>'
     : "";
 
@@ -975,6 +997,19 @@ function collapsePinnedCalendarEvents() {
   }
 }
 
+// Day and list views have room for the location under the title; month and week do not.
+function showEventLocation(info, location) {
+  if (!location || !/^(timeGridDay|list)/.test(info.view.type)) return;
+  const title = info.el.querySelector(".fc-list-event-title, .fc-event-title");
+  if (!title) return;
+  const line = document.createElement("div");
+  line.className = "crm-cal-event-location small";
+  const icon = document.createElement("i");
+  icon.className = "fa-solid fa-location-dot me-1";
+  line.append(icon, location);
+  title.appendChild(line);
+}
+
 function pinnedEventContent(info) {
   const pins = info.event.extendedProps.pinnedCalendars;
   const named = Array.isArray(pins) ? pins.filter((pin) => pin.name) : [];
@@ -1013,6 +1048,8 @@ function pinnedEventContent(info) {
 function clearAllEventSources() {
   const sources = window.CRM.fullcalendar.getEventSources();
   for (let i = sources.length - 1; i >= 0; i--) {
+    // Rebuilding the source list must not leave failures from feeds that are no longer selected.
+    calendarPrintSourceState?.sourceRemoved(sources[i].id);
     sources[i].remove();
   }
 }
@@ -1027,6 +1064,9 @@ function addCalendarEventSource(calendarType, calendarID) {
     window.CRM.fullcalendar.addEventSource({
       id: sourceId,
       url: GetCalendarURL(calendarType, calendarID),
+      // A narrower success cannot clear a failure for the wider print range.
+      success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
+      failure: (error) => calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response)),
     });
   }
 }
@@ -1040,6 +1080,7 @@ function removeCalendarEventSource(calendarType, calendarID) {
   if (existing) {
     existing.remove();
   }
+  calendarPrintSourceState?.sourceRemoved(sourceId);
 }
 
 function registerCalendarSelectionEvents() {
@@ -1163,6 +1204,28 @@ function initializeNewCalendarButton() {
   }
 }
 
+/** The print view opens on the month and the calendars the user is looking at. */
+function initializePrintLink() {
+  const link = document.getElementById("calendarPrintLink");
+  if (!link) return;
+  link.addEventListener("click", () => {
+    const calendar = window.CRM.fullcalendar;
+    const { view } = calendar;
+    const shown = view.type === "dayGridMonth" || view.type === "listMonth" ? view.currentStart : calendar.getDate();
+    const url = new URL(link.href);
+    url.searchParams.set("month", calendar.formatIso(shown, true).slice(0, 7));
+    const boxes = Array.from(document.querySelectorAll(".calendarSelectionBox"));
+    if (boxes.length > 0) {
+      const selected = boxes.filter((box) => box.checked);
+      url.searchParams.set(
+        "calendars",
+        selected.map((box) => GetCalendarSourceId(box.dataset.calendartype, box.dataset.calendarid)).join(","),
+      );
+    }
+    link.href = url.toString();
+  });
+}
+
 function displayAccessTokenAPITest() {
   if (
     window.CRM.calendarJSArgs.countCalendarAccessTokens > 0 &&
@@ -1179,6 +1242,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initializeNewCalendarButton();
     registerCalendarSelectionEvents();
     displayAccessTokenAPITest();
+    initializePrintLink();
 
     await applyFcLocale(window.CRM.fullcalendar);
     window.CRM.fullcalendar.render();

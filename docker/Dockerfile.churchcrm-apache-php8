@@ -7,7 +7,7 @@
 # The release code is copied into the image during build.
 # When container starts, ChurchCRM is ready to serve.
 
-ARG PHP_IMAGE=php:8.4.27-apache-trixie@sha256:a0b75cee7023ba2c127138dcad2ecc6ec7e09435534645e70450f29f24ea2a5a
+ARG PHP_IMAGE=php:8.5.13-apache-trixie@sha256:256c25149bca6639f538ece3c5dda90684409227dec546b87ca174950569b8f1
 
 # Base stage: Apache + PHP runtime
 FROM ${PHP_IMAGE} AS base
@@ -47,8 +47,7 @@ RUN docker-php-ext-install -j$(nproc) \
         iconv \
         intl \
         mbstring \
-        mysqli \
-        opcache \
+        $(php -r 'echo PHP_VERSION_ID < 80500 ? "opcache" : "";') \
         pdo_mysql \
         xml \
         zip && \
@@ -62,7 +61,7 @@ RUN a2enmod rewrite && \
 
 # Configure PHP settings for production
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" 2>/dev/null || true && \
-    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 2M/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 64M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
@@ -80,6 +79,10 @@ LABEL maintainer="ChurchCRM" \
       org.opencontainers.image.description="ChurchCRM with Apache (includes release code)"
 
 EXPOSE 8080
+
+# Install provenance only: read once at install time and stamped into config
+# as sInstallSource (see TelemetryService). Not application configuration.
+ENV CHURCHCRM_INSTALL_SOURCE=docker
 
 # Install only runtime libraries (no dev headers, no build toolchain)
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -108,6 +111,7 @@ COPY --link --from=base /usr/local/lib/php/extensions/ /usr/local/lib/php/extens
 COPY --link --from=base /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 COPY --link --from=base /usr/local/etc/php/php.ini /usr/local/etc/php/php.ini
 COPY --link apache/default.conf /etc/apache2/apache2.conf
+COPY --link --chmod=755 apache/persistent-entrypoint.sh /usr/local/bin/churchcrm-entrypoint
 
 WORKDIR /var/www/html
 
@@ -123,9 +127,12 @@ RUN rm -rf apache && \
     sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf && \
     sed -i 's/:80>/:8080>/' /etc/apache2/sites-available/000-default.conf && \
     chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 && \
-    chmod 0755 /var/www/html
+    chmod 0755 /var/www/html && \
+    mkdir -p /var/lib/churchcrm && chown www-data:www-data /var/lib/churchcrm
 
 USER www-data
+ENTRYPOINT ["churchcrm-entrypoint"]
+CMD ["apache2-foreground"]
 
 
 # Test stage: includes dev tools for CI testing
@@ -148,12 +155,19 @@ RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" &&
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
     rm composer-setup.php
 
-# Install NVM and Node.js 24 (aligned with CI and package.json engines)
+# Install NVM and Node.js 24 (aligned with CI and package.json engines).
+# NVM lives in /usr/local/nvm so any uid can run node. /root/.nvm stays as the
+# path scripts source, and node/npm/npx are on PATH for non-interactive exec.
 RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
     chmod a+x /opt/node-install.sh && \
-    /opt/node-install.sh && \
+    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
     rm /opt/node-install.sh && \
-    /bin/bash -c "source /root/.nvm/nvm.sh && nvm install 24 && npm install -g node-gyp"
+    ln -s /usr/local/nvm /root/.nvm && \
+    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
+      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
+
+# CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
+ENV XDEBUG_MODE=off
 
 WORKDIR /var/www/html
 
@@ -169,6 +183,13 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         make \
         python3
 
+# Static docker CLI and compose plugin: scripts/dev/pr-check.sh runs from this
+# image and drives the host's Docker through its socket on Linux and macOS.
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29.1-cli@sha256:931f63d7100eb6734405d92d8bd9f4aa708c587510e5cc673bb9ac196a3d733f \
+    /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+
 # Install Xdebug for debugging
 RUN for i in 1 2 3; do pecl install xdebug && break; [ "$i" = 3 ] && exit 1; sleep 10; done && docker-php-ext-enable xdebug
 
@@ -178,11 +199,15 @@ RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" &&
     php composer-setup.php --install-dir=/usr/local/bin --filename=composer && \
     rm composer-setup.php
 
-# Install NVM and Node.js 24
+# Install NVM and Node.js 24. NVM lives in /usr/local/nvm so any uid can run
+# node. /root/.nvm stays as the path scripts source, and node/npm/npx are on
+# PATH for non-interactive exec.
 RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -o /opt/node-install.sh && \
     chmod a+x /opt/node-install.sh && \
-    /opt/node-install.sh && \
+    mkdir -p /usr/local/nvm && NVM_DIR=/usr/local/nvm /opt/node-install.sh && \
     rm /opt/node-install.sh && \
-    /bin/bash -c "source /root/.nvm/nvm.sh && nvm install 24 && npm install -g node-gyp"
+    ln -s /usr/local/nvm /root/.nvm && \
+    /bin/bash -c "source /usr/local/nvm/nvm.sh && nvm install 24 && npm install -g node-gyp && \
+      for bin in node npm npx; do ln -s \"\$(dirname \"\$(nvm which 24)\")/\$bin\" /usr/local/bin/\$bin; done"
 
 WORKDIR /var/www/html

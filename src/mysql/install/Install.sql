@@ -56,8 +56,10 @@ CREATE TABLE `donationfund_fun` (
   `fun_Description` varchar(100) default NULL,
   `fun_Order` int(11) NOT NULL DEFAULT 0,
   `fun_Category` varchar(50) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`fun_ID`),
-  UNIQUE KEY `fun_Name_unique` (`fun_Name`)
+  UNIQUE KEY `fun_Name_unique` (`fun_Name`),
+  KEY `donationfund_fun_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --
@@ -65,7 +67,7 @@ CREATE TABLE `donationfund_fun` (
 --
 
 INSERT INTO `donationfund_fun` (`fun_ID`, `fun_Active`, `fun_Name`, `fun_Description`, `fun_Order`) VALUES
-  (1, 'true', 'Pledges', 'Pledge income for the operating budget', 1);
+  (1, 'true', 'General Fund', 'General income for the operating budget', 1);
 
 -- --------------------------------------------------------
 
@@ -126,6 +128,7 @@ CREATE TABLE `events_event` (
   `event_end` datetime NOT NULL,
   `inactive` int(1) NOT NULL default '0',
   `location_id` INT DEFAULT NULL,
+  `event_room` varchar(100) DEFAULT NULL,
   `primary_contact_person_id` INT DEFAULT NULL,
   `secondary_contact_person_id` INT DEFAULT NULL,
   -- Volunteer v2 (#9713, D9): optional owning volunteer ministry. The FOREIGN KEY is added
@@ -165,8 +168,10 @@ CREATE TABLE `event_attend` (
   `checkin_id` int(11) default NULL,
   `checkout_date` datetime default NULL,
   `checkout_id` int(11) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`attend_id`),
-  UNIQUE KEY `event_id` (`event_id`,`person_id`)
+  UNIQUE KEY `event_id` (`event_id`,`person_id`),
+  KEY `event_attend_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -230,7 +235,8 @@ INSERT INTO `calendars` (`calendar_id`,`name`,`accesstoken`,`foregroundColor`,`b
 -- the code default of `aPortalCalendars` — an empty list, i.e. nothing is
 -- shared with members until an administrator says so.
 INSERT INTO `config_cfg` (`cfg_name`,`cfg_value`) VALUES
- ('aPortalCalendars','[{"type":"calendar","id":1}]');
+ ('aPortalCalendars','[{"type":"calendar","id":1}]'),
+ ('iDoNotEmailPropertyId','4');
 
 # This is a join-table to link an event with a calendar
 CREATE TABLE `calendar_events` (
@@ -294,7 +300,6 @@ CREATE TABLE `family_fam` (
   `fam_SecondCountry` varchar(50) default NULL,
   `fam_SecondIsMailing` tinyint(1) unsigned NOT NULL default '0',
   `fam_HomePhone` varchar(30) default NULL,
-  `fam_Email` varchar(100) default NULL,
   `fam_WeddingDate` date default NULL,
   `fam_DateEntered` datetime NOT NULL,
   `fam_DateLastEdited` datetime default NULL,
@@ -309,7 +314,13 @@ CREATE TABLE `family_fam` (
   `fam_GeocodeTriedAt` timestamp NULL default NULL,
   `fam_Envelope` mediumint(9) NOT NULL default '0',
   `fam_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
-  PRIMARY KEY  (`fam_ID`)
+  `fam_ExternalID` varchar(50) default NULL,
+  `fam_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY  (`fam_ID`),
+  UNIQUE KEY `fam_guid_uidx` (`fam_Guid`),
+  INDEX `idx_fam_ExternalID` (`fam_ExternalID`),
+  KEY `family_fam_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -376,8 +387,10 @@ CREATE TABLE `group_grp` (
   `grp_active` BOOLEAN NOT NULL default 1,
   `grp_include_email_export` BOOLEAN NOT NULL default 1,
   `grp_ministry_id` int(11) default NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`grp_ID`),
-  KEY `grp_ministry_idx` (`grp_ministry_id`)
+  KEY `grp_ministry_idx` (`grp_ministry_id`),
+  KEY `group_grp_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -396,7 +409,9 @@ CREATE TABLE `list_lst` (
   `lst_OptionID` mediumint(8) unsigned NOT NULL default '0',
   `lst_OptionSequence` tinyint(3) unsigned NOT NULL default '0',
   `lst_OptionName` varchar(50) NOT NULL default '',
-  PRIMARY KEY (`lst_ID`, `lst_OptionID`)
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`lst_ID`, `lst_OptionID`),
+  KEY `list_lst_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -494,8 +509,10 @@ CREATE TABLE `person2group2role_p2g2r` (
   `p2g2r_per_ID` mediumint(8) unsigned NOT NULL default '0',
   `p2g2r_grp_ID` mediumint(8) unsigned NOT NULL default '0',
   `p2g2r_rle_ID` mediumint(8) unsigned NOT NULL default '0',
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`p2g2r_per_ID`,`p2g2r_grp_ID`),
-  KEY `p2g2r_per_ID` (`p2g2r_per_ID`,`p2g2r_grp_ID`,`p2g2r_rle_ID`)
+  KEY `p2g2r_per_ID` (`p2g2r_per_ID`,`p2g2r_grp_ID`,`p2g2r_rle_ID`),
+  KEY `person2group2role_p2g2r_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
 --
@@ -586,11 +603,17 @@ CREATE TABLE `person_per` (
   `per_Latitude` double default NULL,
   `per_Longitude` double default NULL,
   `per_GeocodeTriedAt` timestamp NULL default NULL,
+  `per_ExternalID` varchar(50) default NULL,
+  `per_Guid` char(36) CHARACTER SET ascii DEFAULT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`per_ID`),
+  UNIQUE KEY `per_guid_uidx` (`per_Guid`),
   INDEX `idx_per_fam_ID` (`per_fam_ID`),
   INDEX `idx_per_cls_ID` (`per_cls_ID`),
   INDEX `idx_per_fmr_ID` (`per_fmr_ID`),
-  INDEX `idx_per_grd_ID` (`per_grd_ID`)
+  INDEX `idx_per_grd_ID` (`per_grd_ID`),
+  INDEX `idx_per_ExternalID` (`per_ExternalID`),
+  KEY `person_per_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=2 ;
 
 --
@@ -609,6 +632,7 @@ INSERT INTO `person_per` (`per_ID`, `per_Title`, `per_FirstName`, `per_MiddleNam
 CREATE TABLE `pledge_plg` (
   `plg_plgID` mediumint(9) NOT NULL auto_increment,
   `plg_FamID` mediumint(9) default NULL,
+  `plg_PerID` mediumint(9) unsigned default NULL,
   `plg_FYID` mediumint(9) default NULL,
   `plg_date` date default NULL,
   `plg_amount` decimal(8,2) default NULL,
@@ -631,12 +655,15 @@ CREATE TABLE `pledge_plg` (
   `plg_aut_ResultID` mediumint(9) NOT NULL default '0',
   `plg_NonDeductible` decimal(8,2) NOT NULL,
   `plg_GroupKey` VARCHAR( 64 ) NOT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
   PRIMARY KEY  (`plg_plgID`),
   INDEX `idx_plg_FamID` (`plg_FamID`),
   INDEX `idx_plg_FYID` (`plg_FYID`),
   INDEX `idx_plg_fundID` (`plg_fundID`),
   INDEX `idx_plg_depID` (`plg_depID`),
-  INDEX `idx_plg_GroupKey` (`plg_GroupKey`)
+  INDEX `idx_plg_PerID` (`plg_PerID`),
+  INDEX `idx_plg_GroupKey` (`plg_GroupKey`),
+  KEY `pledge_plg_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci AUTO_INCREMENT=1 ;
 
 --
@@ -689,7 +716,8 @@ CREATE TABLE `property_pro` (
 INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES
   (1, 'p', 1, 'Disabled', 'has a disability.', 'What is the nature of the disability?'),
   (2, 'f', 2, 'Single Parent', 'is a single-parent household.', ''),
-  (3, 'g', 3, 'Youth', 'is youth-oriented.', '');
+  (3, 'g', 3, 'Youth', 'is youth-oriented.', ''),
+  (4, 'p', 1, 'Do Not Email', 'does not receive email.', '');
 
 -- --------------------------------------------------------
 
@@ -700,7 +728,9 @@ INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pr
 CREATE TABLE `record2property_r2p` (
   `r2p_pro_ID` mediumint(8) unsigned NOT NULL default '0',
   `r2p_record_ID` mediumint(8) unsigned NOT NULL default '0',
-  `r2p_Value` text NOT NULL
+  `r2p_Value` text NOT NULL,
+  `import_batch_id` int(10) unsigned DEFAULT NULL,
+  KEY `record2property_r2p_import_batch_idx` (`import_batch_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 --
@@ -798,16 +828,6 @@ CREATE TABLE `user_usr` (
   `usr_currentDeposit` mediumint(9) NOT NULL default '0',
   `usr_UserName` varchar(50) default NULL,
   `usr_apiKey` VARCHAR(255) default NULL,
-  `usr_CalStart` date default NULL,
-  `usr_CalEnd` date default NULL,
-  `usr_CalNoSchool1` date default NULL,
-  `usr_CalNoSchool2` date default NULL,
-  `usr_CalNoSchool3` date default NULL,
-  `usr_CalNoSchool4` date default NULL,
-  `usr_CalNoSchool5` date default NULL,
-  `usr_CalNoSchool6` date default NULL,
-  `usr_CalNoSchool7` date default NULL,
-  `usr_CalNoSchool8` date default NULL,
   `usr_SearchFamily` tinyint(3) default NULL,
   `usr_TwoFactorAuthSecret` VARCHAR(255) NULL,
   `usr_TwoFactorAuthLastKeyTimestamp` INT NULL,
@@ -832,10 +852,9 @@ INSERT INTO `user_usr` (`usr_per_ID`, `usr_Password`, `usr_NeedPasswordChange`, 
                         `usr_ManageGroups`, `usr_Finance`, `usr_Notes`, `usr_Admin`, `usr_IsOwner`,
                         `usr_SearchLimit`, `usr_Style`, `usr_showPledges`,
                         `usr_showPayments`, `usr_showSince`, `usr_defaultFY`, `usr_currentDeposit`, `usr_UserName`,
-                        `usr_CalStart`, `usr_CalEnd`, `usr_CalNoSchool1`, `usr_CalNoSchool2`, `usr_CalNoSchool3`, `usr_CalNoSchool4`,
-                        `usr_CalNoSchool5`, `usr_CalNoSchool6`, `usr_CalNoSchool7`, `usr_CalNoSchool8`, `usr_SearchFamily`)
+                        `usr_SearchFamily`)
 VALUES
-  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0);
+  (1, '$2y$12$oBq/URJVlaV58kIVAN9oHuDenAzFz8Xe1GneeFdIWEtNdclehz6Hu', 1, '2016-01-01 00:00:00', 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 'skin-red', 0, 0, '2016-01-01', 10, 0, 'Admin', 0);
 
 --
 -- Table structure for table `user_settings`
@@ -982,14 +1001,16 @@ CREATE TABLE `locations` (
   `location_id` INT NOT NULL AUTO_INCREMENT,
   `location_typeId` INT NOT NULL,
   `location_name` VARCHAR(256) NOT NULL,
-  `location_address` VARCHAR(45) NOT NULL,
-  `location_city` VARCHAR(45) NOT NULL,
+  `location_address` VARCHAR(255) NOT NULL,
+  `location_city` VARCHAR(255) NOT NULL,
   `location_state` VARCHAR(45) NOT NULL,
   `location_zip` VARCHAR(45) NOT NULL,
   `location_country` VARCHAR(45) NOT NULL,
   `location_phone` VARCHAR(45) NULL,
-  `location_email` VARCHAR(45) NULL,
+  `location_email` VARCHAR(255) NULL,
   `location_timzezone` VARCHAR(45) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `show_address` TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`location_id`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1438,6 +1459,35 @@ CREATE TABLE `volunteer_calendar_vcal` (
       REFERENCES `volunteer_ministry_vmin` (`vmin_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `import_batch` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `source_file` varchar(255) NOT NULL,
+  `record_counts` text DEFAULT NULL,
+  `report` text DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `finance_import_receipt_fir` (
+  `fir_id` varchar(32) NOT NULL,
+  `fir_user_id` mediumint(9) unsigned NOT NULL,
+  `fir_created_at` datetime NOT NULL,
+  `fir_summary` mediumtext NOT NULL,
+  PRIMARY KEY (`fir_id`),
+  KEY `idx_fir_user_created` (`fir_user_id`, `fir_created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `report_preset_rpp` (
+  `rpp_ID` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `rpp_per_ID` mediumint(9) unsigned NOT NULL,
+  `rpp_report` varchar(64) NOT NULL,
+  `rpp_name` varchar(100) NOT NULL,
+  `rpp_options` mediumtext NOT NULL,
+  PRIMARY KEY (`rpp_ID`),
+  UNIQUE KEY `uq_rpp_user_report_name` (`rpp_per_ID`, `rpp_report`, `rpp_name`),
+  CONSTRAINT `fk_report_preset_user` FOREIGN KEY (`rpp_per_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `email_log_eml` (
   `eml_ID`        int(10) unsigned      NOT NULL AUTO_INCREMENT,
   `eml_per_ID`    mediumint(9) unsigned DEFAULT NULL,
@@ -1491,6 +1541,7 @@ CREATE TABLE `person_signin_psi` (
   `psi_CalendarToken`     varchar(64)                    DEFAULT NULL,
   `psi_CalendarSelection` text                           DEFAULT NULL,
   `psi_Language`          varchar(20)                    DEFAULT NULL,
+  `psi_FirstWalk`         varchar(20)                    DEFAULT NULL,
   PRIMARY KEY (`psi_per_ID`),
   UNIQUE KEY `psi_calendar_token_uidx` (`psi_CalendarToken`),
   KEY `psi_last_signin_idx`            (`psi_LastSignIn`),
@@ -1745,7 +1796,106 @@ CREATE TABLE `family_important_date_fid` (
   CONSTRAINT `fk_fid_family` FOREIGN KEY (`fid_fam_ID`)
       REFERENCES `family_fam` (`fam_ID`) ON DELETE CASCADE,
   CONSTRAINT `fk_fid_type` FOREIGN KEY (`fid_idt_ID`)
-      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICT
+      REFERENCES `important_date_type_idt` (`idt_ID`) ON DELETE RESTRICTINSERT INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`)
+VALUES ('places-manager', 'Manage places', 'builtin');
+
+INSERT INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`)
+SELECT `rol_ID`, 'places.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'places-manager';
+
+CREATE TABLE `finance_audit_faud` (
+  `faud_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `faud_Date`       datetime            NOT NULL,
+  `faud_ActorPerId` int(11)             NOT NULL,
+  `faud_Action`     varchar(40)         NOT NULL,
+  `faud_EntityType` varchar(20)         NOT NULL,
+  `faud_EntityId`   varchar(64)         NOT NULL,
+  `faud_Before`     longtext            DEFAULT NULL,
+  `faud_After`      longtext            DEFAULT NULL,
+  PRIMARY KEY (`faud_ID`),
+  KEY `idx_faud_Entity` (`faud_EntityType`, `faud_EntityId`),
+  KEY `idx_faud_Date`   (`faud_Date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `canadian_receipt_cdr` (
+  `cdr_ID`              int(11) unsigned     NOT NULL AUTO_INCREMENT,
+  `cdr_Serial`          varchar(40)          NOT NULL,
+  `cdr_FamID`           mediumint(9) unsigned DEFAULT NULL,
+  `cdr_Year`            smallint(6)          NOT NULL,
+  `cdr_Kind`            varchar(10)          NOT NULL,
+  `cdr_Origin`          varchar(10)          NOT NULL,
+  `cdr_Revision`        smallint(6)          NOT NULL DEFAULT 1,
+  `cdr_State`           varchar(10)          NOT NULL,
+  `cdr_ActiveAnnualKey` varchar(24)          DEFAULT NULL,
+  `cdr_DonorName`       varchar(300)         NOT NULL,
+  `cdr_Snapshot`        longtext             NOT NULL,
+  `cdr_GrossCents`      bigint(20)           NOT NULL,
+  `cdr_AdvantageCents`  bigint(20)           NOT NULL DEFAULT 0,
+  `cdr_EligibleCents`   bigint(20)           NOT NULL,
+  `cdr_IssueDate`       date                 NOT NULL,
+  `cdr_Signer`          varchar(255)         NOT NULL DEFAULT '',
+  `cdr_SignatureSha256` char(64)             DEFAULT NULL,
+  `cdr_TemplateVersion` varchar(20)          NOT NULL,
+  `cdr_ReplacesID`      int(11) unsigned     DEFAULT NULL,
+  `cdr_ReplaceReason`   varchar(500)         DEFAULT NULL,
+  `cdr_PreparedBy`      int(11)              NOT NULL,
+  `cdr_PreparedAt`      datetime             NOT NULL,
+  `cdr_IssuedBy`        int(11)              DEFAULT NULL,
+  `cdr_IssuedAt`        datetime             DEFAULT NULL,
+  `cdr_CancelledBy`     int(11)              DEFAULT NULL,
+  `cdr_CancelledAt`     datetime             DEFAULT NULL,
+  `cdr_CancelReason`    varchar(500)         DEFAULT NULL,
+  `cdr_PdfRef`          varchar(120)         DEFAULT NULL,
+  `cdr_PdfSha256`       char(64)             DEFAULT NULL,
+  `cdr_IdempotencyKey`  char(64)             DEFAULT NULL,
+  `cdr_Evidence`        varchar(1000)        DEFAULT NULL,
+  PRIMARY KEY (`cdr_ID`),
+  UNIQUE KEY `cdr_Serial_uidx` (`cdr_Serial`),
+  UNIQUE KEY `cdr_ActiveAnnualKey_uidx` (`cdr_ActiveAnnualKey`),
+  UNIQUE KEY `cdr_IdempotencyKey_uidx` (`cdr_IdempotencyKey`),
+  KEY `cdr_FamYear_idx` (`cdr_FamID`, `cdr_Year`),
+  KEY `cdr_Year_idx` (`cdr_Year`),
+  KEY `cdr_ReplacesID_idx` (`cdr_ReplacesID`),
+  CONSTRAINT `canadian_receipt_cdr_FK_family` FOREIGN KEY (`cdr_FamID`)
+    REFERENCES `family_fam` (`fam_ID`) ON DELETE SET NULL,
+  CONSTRAINT `canadian_receipt_cdr_FK_replaces` FOREIGN KEY (`cdr_ReplacesID`)
+    REFERENCES `canadian_receipt_cdr` (`cdr_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `canadian_receipt_source_cdrs` (
+  `cdrs_ID`          int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `cdrs_cdr_ID`      int(11) unsigned NOT NULL,
+  `cdrs_plg_ID`      mediumint(9)     NOT NULL,
+  `cdrs_ActivePlgID` mediumint(9)     DEFAULT NULL,
+  `cdrs_GroupKey`    varchar(64)      DEFAULT NULL,
+  `cdrs_Date`        date             DEFAULT NULL,
+  `cdrs_Cents`       bigint(20)       NOT NULL,
+  PRIMARY KEY (`cdrs_ID`),
+  UNIQUE KEY `cdrs_ActivePlgID_uidx` (`cdrs_ActivePlgID`),
+  KEY `cdrs_cdr_ID_idx` (`cdrs_cdr_ID`),
+  KEY `cdrs_plg_ID_idx` (`cdrs_plg_ID`),
+  CONSTRAINT `canadian_receipt_source_cdrs_FK_receipt` FOREIGN KEY (`cdrs_cdr_ID`)
+    REFERENCES `canadian_receipt_cdr` (`cdr_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `canadian_receipt_event_cdre` (
+  `cdre_ID`         bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `cdre_cdr_ID`     int(11) unsigned    DEFAULT NULL,
+  `cdre_Year`       smallint(6)         DEFAULT NULL,
+  `cdre_Date`       datetime            NOT NULL,
+  `cdre_ActorPerId` int(11)             NOT NULL,
+  `cdre_Action`     varchar(20)         NOT NULL,
+  `cdre_Detail`     varchar(500)        DEFAULT NULL,
+  PRIMARY KEY (`cdre_ID`),
+  KEY `cdre_cdr_ID_idx` (`cdre_cdr_ID`),
+  KEY `cdre_Date_idx` (`cdre_Date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `canadian_receipt_year_cdry` (
+  `cdry_Year`         smallint(6)   NOT NULL,
+  `cdry_ReconciledBy` int(11)       NOT NULL,
+  `cdry_ReconciledAt` datetime      NOT NULL,
+  `cdry_Note`         varchar(1000) DEFAULT NULL,
+  PRIMARY KEY (`cdry_Year`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 update version_ver set ver_update_end = now();

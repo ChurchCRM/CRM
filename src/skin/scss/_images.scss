@@ -7,6 +7,17 @@ img[data-image-entity-type] {
   object-fit: cover;
 }
 
+// The alt text stays for screen readers but is not painted while the image has no source.
+img[data-image-entity-type][alt] {
+  color: transparent;
+  font-size: 0;
+}
+
+// A transparent pixel stands in until there is a source, so no broken-image icon is drawn.
+img[data-image-entity-type]:not([src]) {
+  content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+}
+
 img[data-image-entity-type].loading {
   opacity: 0.7;
   animation: shimmer 1.5s ease-in-out infinite;

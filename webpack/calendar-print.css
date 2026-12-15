@@ -1,0 +1,49 @@
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+
+/* The screen preview is as wide as the paper, so the row heights measured on screen fit one sheet. */
+.calendar-print-sheet {
+  max-width: 60rem;
+}
+
+.calendar-print-sheet,
+.calendar-print-sheet * {
+  print-color-adjust: exact;
+}
+
+/* The FullCalendar theme prints events as white outlines; keep the calendar colour fill. */
+@media print {
+  .calendar-print-grid .calendar-print-chip {
+    background-color: color-mix(in oklab, var(--fc-event-color) 30%, #fff);
+  }
+}
+
+/* Light grey rules fade out on office printers and photocopies. */
+.calendar-print-grid {
+  --fc-forma-border: #a6a6a6;
+}
+
+.calendar-print-grid .calendar-print-chip {
+  margin: 0 3px 3px;
+}
+
+.calendar-print-event {
+  padding: 0.125rem 0.375rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+/* Seven columns cannot shrink to a phone; the sheet scrolls sideways instead. */
+@media screen {
+  .calendar-print-scroll {
+    overflow-x: auto;
+  }
+
+  .calendar-print-grid {
+    min-width: 40rem;
+  }
+}

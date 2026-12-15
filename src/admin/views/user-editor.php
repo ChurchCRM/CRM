@@ -10,6 +10,26 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
 
 ?>
 
+<?php if (isset($placesRoleAssigned)): ?>
+<form class="card mb-3" method="post" action="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/users/' . $editorPersonId . '/places-role') ?>">
+    <?= CSRFUtils::getTokenInputField('places_role') ?>
+    <div class="card-header">
+        <h3 class="card-title"><?= gettext('Roles') ?></h3>
+    </div>
+    <div class="card-body">
+        <label class="form-label" for="placesRole"><?= gettext('Manage places') ?></label>
+        <p id="placesRoleDescription" class="text-body-secondary"><?= gettext('Create, edit, and remove places used by the church.') ?></p>
+        <select class="form-select" name="placesRole" id="placesRole" aria-describedby="placesRoleDescription">
+            <option value="unassigned"<?= !$placesRoleAssigned ? ' selected' : '' ?>><?= gettext('Unassigned') ?></option>
+            <option value="assigned"<?= $placesRoleAssigned ? ' selected' : '' ?>><?= gettext('Assigned') ?></option>
+        </select>
+    </div>
+    <div class="card-footer text-end">
+        <button type="submit" class="btn btn-primary" id="savePlacesRole"><?= gettext('Save role') ?></button>
+    </div>
+</form>
+<?php endif; ?>
+
 <form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>">
 <?= CSRFUtils::getTokenInputField('user_editor') ?>
 
@@ -28,7 +48,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
         <div class="text-secondary"><?= gettext('New users will not receive a welcome email, and the generated password is never displayed. After creating the account, set one from System Users using Change Password — or configure email first.') ?></div>
     </div>
     <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
-        <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set up Email') ?>
+        <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>
     </a>
 </div>
 <?php endif; ?>
@@ -75,7 +95,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
     </div>
     <div class="card-body">
         <div class="alert alert-info mb-3">
-            <i class="fa-solid fa-circle-info me-2"></i><?= gettext('Changes will not take effect until next logon.') ?>
+            <i class="fa-solid fa-circle-info me-2"></i><?= gettext('Changes take effect at the next login.') ?>
         </div>
 
         <?php
@@ -108,7 +128,7 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
         <!-- People & Families panel: shown only in Custom mode -->
         <div id="pfPanel" class="border rounded mb-3"<?= $accessMode === 'custom' ? '' : ' style="display:none;"' ?>>
             <div class="px-3 py-2 border-bottom bg-surface-secondary">
-                <strong><i class="fa-solid fa-users me-2"></i><?= gettext('People &amp; Families') ?></strong>
+                <strong><i class="fa-solid fa-users me-2"></i><?= gettext('People & Families') ?></strong>
                 <p class="text-body-secondary small mb-0 mt-1"><?= gettext('All users can view congregation members. This permission cannot be removed.') ?></p>
             </div>
             <div class="row align-items-center px-3 py-2">

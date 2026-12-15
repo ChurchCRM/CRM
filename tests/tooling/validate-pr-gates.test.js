@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { gates, injections, orphanedCaptureIds, propelOnlyChange } = require('../../scripts/lint/validate-pr-gates');
+const { gates, injections, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange } = require('../../scripts/lint/validate-pr-gates');
 
 test('fails a schema change without an upgrade script and upgrade.json', () => {
     assert.equal(gates(['orm/schema.xml']).fail.length, 1);
@@ -16,6 +16,18 @@ test('treats a schema.xml change to Propel-only attributes as no schema change',
     assert.equal(propelOnlyChange([]), false);
 });
 
+test('treats new values in existing Install.sql seed rows as no schema change', () => {
+    const row = (name, end = ';') => `  (1, 'true', '${name}', 'Operating budget', 1)${end}`;
+    const diff = (removed, added) => ['--- a/src/mysql/install/Install.sql', '+++ b/src/mysql/install/Install.sql', ...removed.map((l) => `-${l}`), ...added.map((l) => `+${l}`)];
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund')])), true);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund'), "  (2, 'true', 'Missions', '', 2);"])), false);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund').replace('(1,', '(2,')])), false);
+    assert.equal(seedValuesOnlyChange(diff([row('Pledges')], [row('General Fund', ',')])), false);
+    assert.equal(seedValuesOnlyChange(diff(['  `fun_Name` varchar(30) default NULL,'], ['  `fun_Name` varchar(50) default NULL,'])), false);
+    assert.equal(seedValuesOnlyChange(diff([], [row('General Fund')])), false);
+    assert.equal(seedValuesOnlyChange([]), false);
+});
+
 test('accepts a schema change whose upgrade script upgrade.json already lists', () => {
     const files = ['orm/schema.xml', 'src/mysql/upgrade/7.9.0.sql'];
     assert.equal(gates(files, () => true).fail.length, 0);
@@ -26,6 +38,19 @@ test('warns on behavior without a spec and accepts a covering spec', () => {
     assert.equal(gates(['src/people/views/list.php']).warn.some((m) => m.startsWith('Behavior changed')), true);
     assert.equal(gates(['webpack/event-checkin.js', 'cypress/e2e/ui/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false);
     assert.equal(gates(['src/mysql/upgrade/7.9.0.sql']).warn.length, 0);
+});
+
+test('requires a Cypress spec for route, page, template and webpack changes', () => {
+    const phpTest = 'tests/php/unit/Service/ExampleTest.php';
+    for (const file of ['src/people/routes/people.php', 'src/people/views/list.php', 'src/FamilyEditor.php', 'src/v2/templates/a.twig', 'webpack/event-checkin.js']) {
+        assert.equal(gates([file, phpTest]).warn.some((m) => m.startsWith('Behavior changed') && m.includes('Cypress spec')), true, file);
+        assert.equal(gates([file, 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Behavior changed')), true, file);
+        assert.equal(gates([file, 'cypress/e2e/ui/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false, file);
+    }
+});
+
+test('accepts a Cypress spec as coverage for a PHP-only change', () => {
+    assert.equal(gates(['src/ChurchCRM/Service/Example.php', 'cypress/e2e/api/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false);
 });
 
 test('warns on a workflow without a script test', () => {

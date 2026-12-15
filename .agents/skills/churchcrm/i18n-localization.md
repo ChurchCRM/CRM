@@ -1,6 +1,6 @@
 ---
 title: i18n & Localization
-intent: How to add UI strings. Extraction is CI on merge to master.
+intent: How to add UI strings. New terms land with the code: run locale:build and commit the catalog in the same PR.
 ---
 
 # i18n
@@ -13,13 +13,17 @@ Translations live in the repo: `src/locale/i18n/<locale>.json` is the source of 
 Extract job: `.github/workflows/locale-generate-terms.yml` (`Locale: extract terms`: waits 15 minutes after the last merge to `master`, then `npm run locale:build` (extract, prune, missing queue) and one terms PR, `locale: new terms from code (+N / -M) - <date>`, on `locale/terms/<version>`).
 The terms PR body lists each new and removed msgid, where it is in the code, and **Needs a look** flags (code-like, HTML, whitespace, near-duplicate, reworded term that loses translations). Generator: `locale/scripts/lib/locale-terms-diff.js`; run it locally with `node locale/scripts/lib/locale-terms-diff.js --base HEAD` after `npm run locale:build` to see what your PR will add.
 
+## Reports and PDFs
+
+Downloaded and generated PDFs and reports render in the church's configured locale, never the signed-in user's; a report path reading the session locale is a defect ([report-locale.md](../../../docs/design/report-locale.md)).
+
 ## Feature PR
 
 1. Wrap PHP UI text in `gettext()`
 2. Wrap JS UI text in `i18next.t()`
 3. Before introducing a msgid, compare it against `locale/messages.po` for case, punctuation, whitespace, and near-identical wording. Reuse the existing key for the same meaning; keep distinct wording when its context or meaning differs.
-4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. The pre-commit hook runs this comparison on the staged strings (`locale-terms-guard.js --staged`), and the `Locale: terms guard` CI check runs it on the PR diff. An intentional variant passes CI with the `locale-terms-ok` label.
-5. Commit the source only; `messages.po` and `locale:build` run on merge to `master`
+4. Before committing, review each added or changed `gettext()` / `i18next.t()` term against the existing catalog. Fix accidental variants in source; check for removed terms that would discard translations. Explain any intentional near-duplicates or rewordings in the PR body. The `Locale: terms guard` CI check runs this comparison on the PR diff. An intentional variant passes CI with the `locale-terms-ok` label.
+5. Run `npm run locale:build` and commit `locale/messages.po` (and the `locale/terms/missing/` queue it rewrites) with the source. The lint gate's locale terms check fails a change whose new strings are not in the catalog it carries. The extraction on merge to `master` still runs, as the backstop for database, static-data and plugin-help terms, and for any string the diff scan cannot see (for example a `gettext()` call split across lines).
 
 ## Phrases
 
@@ -37,6 +41,25 @@ Keep acronyms `ID`, `URL`, `API`.
 - A PR that rewords a source term re-translates it in the same PR, so no locale loses it: `npm run locale:missing -- --term "New wording"`, translate, `npm run locale:apply` ([locale-pipeline.md](../../../docs/maintainers/locale-pipeline.md#rewording-a-string)). List each old term → new term in the PR body.
 
 Family status in UI: Active / Inactive. Actions: Set Active / Set Inactive.
+
+## Language review
+
+Every PR that adds or changes UI text gets this check from its author before Ready and from its reviewer before merge:
+
+- Correct US English: spelling, grammar, punctuation.
+- Plain, professional wording a church volunteer understands: no jargon, variable names, or exclamation marks.
+- One name per concept, matching the catalog and the status wording above, on every surface the PR touches.
+- Capitalization follows Phrases above.
+- Several values in one string use numbered placeholders (`%1$s`, `%2$d`) or named i18next variables, so translators can reorder them.
+
+## Right-to-left
+
+Check changed UI in a right-to-left language (Hebrew or Arabic) as well as English:
+
+- Direction-aware classes and logical CSS: `ms-`/`me-`, `text-start`/`text-end`, `margin-inline-start`; never `left`/`right` for layout.
+- Directional icons (arrows, chevrons) point the reading direction.
+- Left-to-right values inside translated text (email, URL, phone, ID, code) stay readable.
+- A new stylesheet loads in both directions (`webpack-typescript.md`, Skin Bundles).
 
 ## Counts
 

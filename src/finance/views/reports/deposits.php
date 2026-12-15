@@ -30,6 +30,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'deposits';
+$presetForm = 'depositReportForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="post" action="<?= InputUtils::escapeAttribute($base) ?>" id="depositReportForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Review Payments') ?></h3></div>
@@ -127,7 +133,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="mb-0">
                 <label class="form-label" for="method"><?= gettext('Filter by Payment Type') ?></label>
                 <select class="form-select" multiple name="method[]" id="method" data-report-select>
-                    <?php foreach (['CHECK' => gettext('Check'), 'CASH' => gettext('Cash'), 'CREDITCARD' => gettext('Credit Card'), 'BANKDRAFT' => gettext('Bank Draft')] as $key => $label) : ?>
+                    <?php foreach (['CHECK' => gettext('Check Payment'), 'CASH' => gettext('Cash'), 'CREDITCARD' => gettext('Credit Card'), 'BANKDRAFT' => gettext('Bank Draft')] as $key => $label) : ?>
                     <option value="<?= $key ?>" <?= in_array($key, $criteria['methods'], true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
                     <?php endforeach; ?>
                 </select>

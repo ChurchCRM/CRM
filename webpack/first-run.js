@@ -93,7 +93,7 @@ document.addEventListener("change", (e) => {
 // Once per browser, a new install starts in the visitor's own language.
 document.addEventListener("DOMContentLoaded", () => {
   const select = document.getElementById("setupLanguage");
-  if (!select) return;
+  if (!select || select.hasAttribute("data-language-selected")) return;
   const key = "churchcrm.setupLanguageDetected";
   try {
     if (localStorage.getItem(key)) return;

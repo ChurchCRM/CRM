@@ -42,15 +42,16 @@ async function setConfig(api: APIRequestContext, name: string, value: string): P
 }
 
 /**
- * Email through the stack's Mailpit, and member sign-in on for the Member and
- * Regular Attender classifications, with Login as Person allowed. Returns the
+ * Email through the stack's Mailpit, and member sign-in on for the Member,
+ * Regular Attender and Demo Directory Member classifications (a fresh demo
+ * import puts the portal families in the last), with Login as Person allowed. Returns the
  * step that puts every setting back, so later captures see the instance as it
  * was.
  */
 export async function useMemberSignIn(api: APIRequestContext): Promise<() => Promise<void>> {
   const { classifications } = await (await ok(await api.get('/admin/api/member-portal/sign-in'), 'Read sign-in settings')).json();
   const ticked = (classifications as Array<{ id: number; name: string }>)
-    .filter((c) => c.name === 'Member' || c.name === 'Regular Attender')
+    .filter((c) => ['Member', 'Regular Attender', 'Demo Directory Member'].includes(c.name))
     .map((c) => c.id);
   if (ticked.length === 0) {
     throw new Error('The demo data has no Member classification');

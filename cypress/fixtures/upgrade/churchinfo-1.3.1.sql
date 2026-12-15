@@ -363,6 +363,12 @@ CREATE TABLE `events_event` (
 -- Dumping data for table `events_event`
 -- 
 
+SET @fixture_sql_mode = @@SESSION.sql_mode;
+SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(REPLACE(CONCAT(',', @fixture_sql_mode, ','), ',NO_ZERO_DATE,', ','), ',NO_ZERO_IN_DATE,', ','));
+INSERT INTO `events_event` (`event_id`, `event_type`, `event_title`, `event_start`, `event_end`, `inactive`, `event_typename`) VALUES
+(1, 1, 'Legacy service with zero dates', '2007-00-00 00:00:00', '0000-00-00 00:00:00', 1, 'Church Service'),
+(2, 1, 'Legacy service with valid dates', '2007-01-07 10:30:00', '2007-01-07 11:30:00', 1, 'Church Service');
+SET SESSION sql_mode = @fixture_sql_mode;
 
 -- --------------------------------------------------------
 

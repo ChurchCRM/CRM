@@ -30,30 +30,29 @@ test.describe('Events & Attendance', () => {
   });
   test('events-attendance-overview', eventsAttendanceOverviewCapture, async ({ page }, testInfo) => {
     // A church user reviewing attendance already recorded for a past event.
-    // #EventSelector is sorted newest-first (see event/routes/checkin.php),
-    // so index 1 is the furthest-future event — one with no check-ins yet,
-    // which renders an empty "No data available" table. Demo data only
-    // seeds real EventAttend rows for past events (see attended_fraction in
-    // src/admin/demo/events.csv, applied by DemoDataService::seedEventAttendance),
-    // so pick "Sunday Worship Service" specifically — a past, recurring
-    // event guaranteed to have attendance recorded.
+    // The picker is newest-first and starts with upcoming services, which have no check-ins.
     await page.goto('/event/checkin');
 
     const eventSelector = page.locator('#EventSelector');
     await expect(eventSelector.locator('option')).not.toHaveCount(1, { timeout: 15000 });
     await humanPause(page, 500);
 
-    const eventValue = await eventSelector
-      .locator('option', { hasText: 'Sunday Worship Service' })
-      .first()
-      .getAttribute('value');
+    const eventValue = await eventSelector.locator('option').evaluateAll((options) => {
+      const today = new Date().setHours(0, 0, 0, 0);
+      const latestPast = (options as HTMLOptionElement[]).find((option) => {
+        const match = option.text.match(/Sunday Worship Service\s*\((.+)\)/);
+        return match !== null && Date.parse(match[1]) < today;
+      });
+      return latestPast?.value;
+    });
     if (!eventValue) {
-      throw new Error('"Sunday Worship Service" not found in the demo data\'s event list.');
+      throw new Error('No past "Sunday Worship Service" found in the demo data\'s event list.');
     }
     await humanSelect(eventSelector, { value: eventValue });
 
     await page.waitForURL(/\/event\/checkin\/\d+/, { timeout: 15000 });
     await expect(page.locator('.card', { has: page.locator('.fa-calendar-check') })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#checkedinTable tbody tr[data-person-id]').first()).toBeVisible({ timeout: 10000 });
     await settle(page, 600);
 
     await captureScreen(page, testInfo, eventsAttendanceOverviewCapture);

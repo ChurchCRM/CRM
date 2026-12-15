@@ -7,7 +7,7 @@ describe("Group member contact details (#1827)", () => {
     let savedHideAddress;
 
     function createMember(name, contact) {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         return cy.get("#personEditor").then(($form) => {
             const body = new URLSearchParams(new FormData($form[0]));
             Object.entries({

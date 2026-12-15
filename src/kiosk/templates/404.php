@@ -2,7 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 
-$sPageTitle = gettext("Page not fond");
+$sPageTitle = gettext("Page not found (reuse \"Page Not Found\")");
 require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
 ?>
   <div class="register-logo error-page-logo">

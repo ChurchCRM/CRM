@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor } from "../../../support/person-editor";
+
 /**
  * People Dashboard — email composer button integration tests.
  *
@@ -15,7 +17,15 @@
  */
 
 describe("People Dashboard — email composer button", () => {
+    let optOutPersonId;
+
     beforeEach(() => cy.setupAdminSession());
+
+    after(() => {
+        if (optOutPersonId) {
+            cy.cleanupPeople([optOutPersonId]);
+        }
+    });
 
     it("shows a single 'Email All' button (not a dropdown) when email is enabled", () => {
         cy.visit("/people/dashboard");
@@ -58,6 +68,39 @@ describe("People Dashboard — email composer button", () => {
             .then((text) => {
                 expect(parseInt(text.trim(), 10)).to.be.at.least(1);
             });
+    });
+
+    it("excludes a person with the seeded Do Not Email property from Email All", () => {
+        const email = `opt-out-${Date.now()}@example.com`;
+        createPersonInEditor({
+            FirstName: "Email",
+            LastName: "OptOut",
+            Email: email,
+            Gender: 1,
+            Classification: 1,
+            Family: 1,
+        }).then((personId) => {
+            optOutPersonId = personId;
+            cy.request("/api/people/emails").its("body.emails").should("include", email);
+
+            cy.intercept("POST", `**/api/people/properties/person/${personId}/*`).as("assignProperty");
+            cy.visit(`/people/view/${personId}`);
+            cy.get("#add-person-property-btn").click();
+            cy.focused().should("have.id", "add-person-property-modal");
+            cy.get("#input-person-properties").select("Do Not Email");
+            cy.get("#assign-property-btn").click();
+            cy.wait("@assignProperty").its("response.body.success").should("eq", true);
+            cy.contains(".list-group-item", "Do Not Email").should("be.visible");
+
+            cy.intercept("GET", "**/api/people/emails").as("optOutMailingList");
+            cy.visit("/people/dashboard");
+            cy.get("[data-email-composer][data-email-endpoint='people/emails']").click();
+            cy.wait("@optOutMailingList").its("response.body.emails").should("not.include", email);
+            cy.get("#crm-email-composer-modal details summary").click();
+            cy.get("#crm-email-composer-modal .email-recipient-list")
+                .should("be.visible")
+                .and("not.contain.text", email);
+        });
     });
 });
 

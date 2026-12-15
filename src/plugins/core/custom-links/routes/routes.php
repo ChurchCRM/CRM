@@ -50,7 +50,7 @@ $app->group('/custom-links/api', function (RouteCollectorProxy $group) use ($plu
         } elseif (strlen(trim($data['Name'])) < 2) {
             $errors[] = gettext('Menu name must be at least 2 characters');
         } elseif (strlen(trim($data['Name'])) > 50) {
-            $errors[] = gettext('Menu name must be 50 characters or less');
+            $errors[] = gettext('Menu name must be 50 characters or fewer');
         } elseif (preg_match('/<[^>]*>/', $data['Name'])) {
             $errors[] = gettext('Menu name cannot contain HTML tags');
         }

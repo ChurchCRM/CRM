@@ -52,7 +52,7 @@ describe("People Settings hub", () => {
             cy.get("#peopleNewMembers [name='sNewPersonNotificationRecipientIDs']").should("exist");
             cy.get("#peopleNewMembers textarea[name='sGreeterCustomMsg1'][maxlength='255']").should("exist");
             cy.get("#peopleNewMembers textarea[name='sGreeterCustomMsg2'][maxlength='255']").should("exist");
-            cy.get("#peopleNewMembers input[name='bEnableSelfRegistration']").should("exist");
+            cy.get("[name='bEnableSelfRegistration']").should("not.exist");
             cy.get("#peoplePeople [name='bHidePersonAddress']").should("exist");
             cy.get("#peoplePeople [name='bHideDeceasedFromDirectory']").should("exist");
             cy.get("#peopleFamilies [name='bHideFamilyNewsletter']").should("exist");

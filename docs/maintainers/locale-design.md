@@ -65,7 +65,7 @@ flowchart LR
 | `npm run locale:apply -- --prune` | Also drops translations of terms no longer in `messages.po`. `locale:build` runs this |
 | `npm run locale:compile` | Compiles every locale's `.po`/`.mo` from its JSON and fails if a `.mo` is missing. Part of `npm run build` |
 | `npm run locale:audit` | Completeness from the repo → `locale-stats.json` and `locale-audit.md` |
-| `npm run locale:release [-- --go]` | Release check: terms PR open? extraction running? anything missing? `--go` extracts now, skipping the wait |
+| `npm run locale:release [-- --go]` | Release check: terms PR open? extraction running? anything missing? `--go` extracts now |
 | `node locale/scripts/locale-add.js …` | Adds a language: adds it to `locales.json`, creates an empty JSON and a `.po` header, and prints the translate steps |
 
 **Lint:** `npm run lint` includes **locale files in sync** (`locale-compile.js`), so a PR can't merge with JSON that does not compile into catalogs.
@@ -86,8 +86,8 @@ sequenceDiagram
     participant L as Lint (CI)
 
     Dev->>M: merge code PR (new or changed strings)
-    M->>X: push touching src/**
-    Note over X: waits 15 min (LOCALE_TERMS_WAIT_MINUTES),<br/>a newer merge restarts the wait
+    Note over M: scheduler restarts a 15-minute debounce<br/>on each merge under src/ except src/locale/i18n
+    M->>X: workflow_dispatch once the window closes
     X->>X: locale:build → messages.po,<br/>prune, missing queue
     X->>T: open or update ONE rolling PR<br/>(+N / -M, file:line, "Needs a look")
     Mt->>T: review the generated terms, merge
@@ -101,7 +101,7 @@ sequenceDiagram
 | Step | Who | Output |
 |---|---|---|
 | Code merge | Developer | Strings in code |
-| Batch wait (15 min, restarts on each merge) | `Locale: extract terms` | One extraction per burst |
+| Debounce (15 min, restarts on each relevant merge) | Scheduler outside Actions | One dispatch of `Locale: extract terms` per burst |
 | Terms PR | Workflow | `messages.po` diff, a list of new and removed terms with `file:line`, and **Needs a look** flags |
 | Review | Maintainer | Fix odd strings in the code, not in the PR |
 | Translate | Agent (`/locale-translate`) or contributor | Translate PR with JSON and queue |
@@ -113,7 +113,7 @@ sequenceDiagram
 
 | # | Step |
 |---|---|
-| 1.0 | `npm run locale:release -- --go`: extracts now, **skipping the 15-minute wait**, then stops at the terms PR or reports what's missing |
+| 1.0 | `npm run locale:release -- --go`: extracts now, then stops at the terms PR or reports what's missing |
 | 1.1 | `Locale: extract terms` opens or updates the terms PR, pruning removed terms |
 | 1.2 | Review and merge the terms PR |
 | 1.3 | Translate what's missing (`/locale-translate --all`) |

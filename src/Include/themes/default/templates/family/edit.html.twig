@@ -17,7 +17,7 @@
     <section class="portal-card">
         <h1 class="portal-page-title">{{ gettext('Update your family details') }}</h1>
         <p class="portal-card-text">
-            {{ gettext('This is where the church sends post and who it calls about your household.') }}
+            {{ gettext('This is where the church sends mail and who it calls about your household.') }}
         </p>
     </section>
 
@@ -51,7 +51,7 @@
             </div>
 
             <div class="portal-field">
-                <label class="portal-field-label" for="portal-zip">{{ gettext('Zip') }}</label>
+                <label class="portal-field-label" for="portal-zip">{{ gettext('ZIP Code') }}</label>
                 <input class="portal-input" type="text" id="portal-zip" name="zip" value="{{ family.zip }}" autocomplete="postal-code" inputmode="numeric">
                 <p class="portal-field-error" data-error-for="zip" role="alert"></p>
             </div>

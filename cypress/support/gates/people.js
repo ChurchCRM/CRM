@@ -50,6 +50,41 @@ export const SIGN_IN_EMAIL_GATES = [
     signInEmailRow("sign-in-email-page", { page: "/people/sign-in-email" }),
 ];
 
+export const STATUS_MISMATCH_GATES = [
+    {
+        id: "status-mismatches-page",
+        audience: "standard",
+        classification: "people-records",
+        page: "/people/reports/status-mismatches",
+        allow: editAllow,
+        deny: editDeny,
+    },
+];
+
+// Adding a family is its own gate: Add Records, not Edit Records.
+const addAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const addDeny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
+
+export const FAMILY_CREATE_GATES = [
+    {
+        id: "family-create-api",
+        audience: "standard",
+        classification: "record-add",
+        api: { method: "POST", url: "/api/families", body: {} },
+        denyOnly: true,
+        allow: addAllow,
+        deny: addDeny,
+    },
+    {
+        id: "family-wizard-page",
+        audience: "standard",
+        classification: "record-add",
+        page: "/people/family/wizard",
+        allow: addAllow,
+        deny: addDeny,
+    },
+];
+
 export const RECORD_GATES = [
     recordRow("person-photo-upload-api", "POST", "/api/person/2/photo", "edit"),
     recordRow("why-came-api", "POST", "/api/person/2/why-came", "edit"),
@@ -72,6 +107,7 @@ export const RECORD_GATES = [
     recordRow("family-activate-api", "POST", "/api/family/1/activate/false", "edit"),
     recordRow("family-approve-review-api", "POST", "/api/family/1/approve-review", "edit"),
     recordRow("family-geocode-api", "POST", "/api/family/1/geocode", "edit"),
+    recordRow("geocoder-address-api", "POST", "/api/geocoder/address", "edit", { address: "1 Main St" }),
     recordRow("family-delete-api", "DELETE", "/api/family/1", "delete"),
     recordRow("persons-duplicate-emails-api", "GET", "/api/persons/duplicate/emails", "edit", null),
     recordRow("persons-self-register-approve-api", "POST", "/api/persons/self-register/approve", "edit"),

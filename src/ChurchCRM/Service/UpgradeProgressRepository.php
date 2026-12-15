@@ -37,6 +37,12 @@ final class UpgradeProgressRepository
         $statement->execute([$targetVersion, $scriptPath, 'started', $startedAt]);
     }
 
+    public function recordComplete(string $targetVersion, string $scriptPath): void
+    {
+        $statement = $this->connection->prepare('INSERT INTO database_upgrade_progress (target_version, script_path, status, started_at) VALUES (?, ?, ?, NOW())');
+        $statement->execute([$targetVersion, $scriptPath, 'complete']);
+    }
+
     public function setStatus(string $targetVersion, string $scriptPath, string $status, ?string $expectedStatus = null): bool
     {
         $sql = 'UPDATE database_upgrade_progress SET status = ? WHERE target_version = ? AND script_path = ?';

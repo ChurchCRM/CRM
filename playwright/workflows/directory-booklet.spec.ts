@@ -33,7 +33,7 @@ async function keepInFrame(page: Page, top: string, bottom: string): Promise<voi
 }
 
 async function chooseBookletLayout(page: Page): Promise<void> {
-  await page.goto('/DirectoryReports.php');
+  await page.goto('/people/reports/directory');
   const booklet = page.locator('#sDirLayoutBooklet');
   await expect(booklet).toBeVisible({ timeout: 15000 });
   await humanClick(booklet);

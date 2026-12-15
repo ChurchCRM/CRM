@@ -1,3 +1,5 @@
+import { visitPeopleImport } from "../../support/people-import";
+
 describe(
     "CSVImport",
     {
@@ -27,6 +29,8 @@ describe(
         // members with it) and then by person for anyone unaffiliated.
         const IMPORTED_LAST_NAMES = [
             "ImportTest",
+            "EmailImportCheck",
+            "BirthDateImportCheck",
             "ExtTest",
             "ExtSfxTest",
             "BareYrTest",
@@ -75,7 +79,7 @@ describe(
         });
 
         it("Verify CSV Import", () => {
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             // Attach file to the hidden file input (force needed since it's d-none)
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
             // Submit the upload form
@@ -95,36 +99,59 @@ describe(
             });
         });
 
-        it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
-            cy.visit("admin/import/csv");
+        it("Verify CSV Import waits until First Name and Last Name are both mapped", () => {
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.get('#mapping-tbody .mapping-select[data-header="LastName"]').select("");
+            cy.get("#execute-import").click();
+            cy.contains('#crm-toasts .toast[data-type="danger"]', "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.").should("be.visible");
+            cy.get("#summary-card").should("have.class", "d-none");
+            cy.get("#mapping-card").should("be.visible");
+        });
+
+        it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
+            visitPeopleImport();
+            cy.fixture("test_import.csv", "utf8").then((csv) => {
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(csv.replaceAll("ImportTest", "EmailImportCheck")),
+                    fileName: "test_import.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
+            });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
             cy.get("#execute-import").click();
             cy.get("#summary-card").should("be.visible");
 
-            cy.request("GET", "/api/search/ImportTest").then((response) => {
+            cy.request("GET", "/api/search/EmailImportCheck").then((response) => {
                 const personsGroup = response.body.find((g) => g.text.startsWith("Persons"));
                 const hit = personsGroup.children.find((child) => child.text.startsWith("noBday "));
                 const personId = hit.uri.match(/\/people\/view\/(\d+)/)[1];
                 cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then((resp) => {
                     expect(resp.body.Email).to.eq("noBday@example.com");
-                    cy.makePrivateAdminAPICall("GET", `/api/family/${resp.body.FamId}`, null, 200)
-                        .its("body.Email")
-                        .should("eq", "");
+                    cy.makePrivateAdminAPICall("GET", `/api/family/${resp.body.FamId}`, null, 200).then((family) => {
+                        expect(family.body).to.not.have.property("Email");
+                    });
                 });
             });
         });
 
         it("Verify CSV Import sets BirthDate correctly for mixed date formats", () => {
-            cy.visit("admin/import/csv");
-            cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            visitPeopleImport();
+            cy.fixture("test_import.csv", "utf8").then((csv) => {
+                cy.get("#csvFile").selectFile({
+                    contents: Cypress.Buffer.from(csv.replaceAll("ImportTest", "BirthDateImportCheck")),
+                    fileName: "test_import.csv",
+                    mimeType: "text/csv",
+                }, { force: true });
+            });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
             cy.get("#execute-import").click();
             cy.get("#summary-card").should("be.visible");
 
-            cy.request("GET", "/api/search/ImportTest").then((response) => {
+            cy.request("GET", "/api/search/BirthDateImportCheck").then((response) => {
                 expect(response.status).to.eq(200);
                 const personsGroup = response.body.find((g) =>
                     g.text.startsWith("Persons"),
@@ -183,7 +210,7 @@ describe(
         it("Verify CSV Import sets custom fields and properties", () => {
             // Fixture headers: "Highest Degree Received" (person custom c3, seed.sql),
             // "Disabled" (person property pro_ID 1), "Single Parent" (family property pro_ID 2)
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_extension_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -268,7 +295,7 @@ describe(
             // visible in Excel and collisions across buckets can't happen.
             // The importer must still auto-map the suffixed form back to
             // the same key that the bare-name form resolves to.
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_extension_suffixed_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -292,11 +319,13 @@ describe(
             // Uses a fixture file (not Cypress.Buffer.from inline) because
             // Uppy's allowedFileTypes check rejects in-memory Buffer uploads
             // before they reach the server.
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
 
             cy.get("#csvFile").selectFile("cypress/fixtures/test_duplicate_columns.csv", { force: true });
             cy.get("#csv-import-form").submit();
 
+            cy.wait("@upload").its("response.body").should("not.have.property", "details");
             cy.get("#statusError", { timeout: 10000 }).should("be.visible");
             cy.get("#errorMessage")
                 .should("contain.text", "duplicate")
@@ -306,10 +335,30 @@ describe(
             cy.get("#summary-card").should("have.class", "d-none");
         });
 
+        it("Verify a failed CSV Import names the next step and keeps the database error in the log", () => {
+            visitPeopleImport();
+            cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+            cy.get("#csvFile").selectFile("cypress/fixtures/test_import_long_name.csv", { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+            cy.get("#execute-import").click();
+
+            cy.wait("@execute").then(({ response }) => {
+                expect(response.statusCode).to.eq(500);
+                expect(response.body.reference).to.match(/^[a-f0-9]{8}$/);
+                expect(response.body.message).to.eq(
+                    `Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference ${response.body.reference} in the ChurchCRM log, or quote it when you ask for help.`,
+                );
+                expect(JSON.stringify(response.body)).not.to.match(/INSERT|SQLSTATE|person_per/);
+            });
+            cy.get('#crm-toasts .toast[data-type="danger"]').should("contain.text", "Nothing was imported");
+            cy.get("#summary-card").should("have.class", "d-none");
+        });
+
         it("Verify CSV Import bare-year dates do not corrupt to today; year-only BirthDate sets BirthYear alone", () => {
             // Guards against the regression where strtotime("2020") returned
             // today's date because PHP interpreted bare 4-digit years as a time.
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_bareyear.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -374,7 +423,7 @@ describe(
         });
 
         it("Verify CSV Import sets Classification and FamilyRole", () => {
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             // Attach the classification fixture (has Classification + FamilyRole columns)
             cy.get("#csvFile").selectFile("cypress/fixtures/test_classification_import.csv", { force: true });
             cy.get("#csv-import-form").submit();
@@ -410,7 +459,7 @@ describe(
         });
 
         it("Verify CSV Import maps a Grade column by grade name (#10189)", () => {
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_grade.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -439,7 +488,7 @@ describe(
             //  - FamilyID 300 → both rows have blank Country (Family + both Persons fall back to default)
             //  - FamilyID 301 → first row explicit "Canada" (Family + first Person keep Canada);
             //                   second row blank (Person falls back to default, Family stays Canada)
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_country.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -500,7 +549,7 @@ describe(
         });
 
         it("Verify CSV Import keeps 4-byte characters in family and person fields (#10465)", () => {
-            cy.visit("admin/import/csv");
+            visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_emoji.csv", { force: true });
             cy.get("#csv-import-form").submit();
             cy.get("#mapping-card").should("be.visible");
@@ -522,6 +571,42 @@ describe(
                         expect(famResp.body.Country).to.eq("Canada 🍁");
                     });
                 });
+            });
+        });
+
+        it("Verify Start Over and a new upload retire the earlier uploaded file", () => {
+            const upload = () => {
+                cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+                cy.get("#csv-import-form").submit();
+                return cy.wait("@upload").its("response.body.token");
+            };
+            const expectRetired = (token) => {
+                cy.get("#csv-import-form").invoke("data", "csrf").then((csrf) => {
+                    cy.request({
+                        method: "POST",
+                        url: "/admin/api/import/csv/preview-groups",
+                        headers: { "X-CSRF-Token": csrf },
+                        body: { token, mapping: { FirstName: "FirstName", Group: "Group" } },
+                        failOnStatusCode: false,
+                    }).then(({ status, body }) => {
+                        expect(status).to.eq(400);
+                        expect(body.message).to.eq("Upload session expired. Please upload the file again.");
+                    });
+                });
+            };
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+            cy.intercept("POST", "**/admin/api/import/csv/discard").as("discard");
+
+            visitPeopleImport();
+            upload().then((first) => {
+                cy.get("#restart-import").click();
+                cy.wait("@discard").its("response.statusCode").should("eq", 200);
+                expectRetired(first);
+            });
+            upload().then((second) => {
+                visitPeopleImport();
+                upload();
+                expectRetired(second);
             });
         });
     },

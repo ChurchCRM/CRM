@@ -20,6 +20,7 @@ final class MemberSignInSettingsService
 {
     public const KEYS = [
         'bMemberSignIn',
+        'sWebRootLanding',
         'sMemberSignInFamilyRoles',
         'sMemberSignInClassifications',
         'iMemberSignInMinAge',
@@ -32,6 +33,11 @@ final class MemberSignInSettingsService
         'bAllowLoginAsPerson',
         'bLoginAsPersonCanWrite',
     ];
+
+    public const WEB_ROOT_CHOOSER = 'chooser';
+    public const WEB_ROOT_PORTAL = 'portal';
+    public const WEB_ROOT_STAFF = 'staff';
+    private const WEB_ROOT_CHOICES = [self::WEB_ROOT_CHOOSER, self::WEB_ROOT_PORTAL, self::WEB_ROOT_STAFF];
 
     private const FAMILY_ROLE_LIST = 2;
     private const CLASSIFICATION_LIST = 1;
@@ -59,6 +65,7 @@ final class MemberSignInSettingsService
     {
         return match ($key) {
             'bMemberSignIn' => $this->normalizeMemberSignIn($value),
+            'sWebRootLanding' => self::normalizeWebRootLanding($value),
             'bPortalPasskeys', 'bAllowLoginAsPerson', 'bLoginAsPersonCanWrite' => self::normalizeBoolean($value),
             'sMemberSignInFamilyRoles' => $this->normalizeListIds($value, self::FAMILY_ROLE_LIST, gettext('Pick family roles from the list.')),
             'sMemberSignInClassifications' => $this->normalizeListIds($value, self::CLASSIFICATION_LIST, gettext('Pick classifications from the list.')),
@@ -132,6 +139,20 @@ final class MemberSignInSettingsService
         }
 
         return $values;
+    }
+
+    /**
+     * Where the site address sends someone who is signed out. The setting
+     * applies while member sign-in is on; otherwise the chooser lists the doors.
+     */
+    public static function webRootLanding(): string
+    {
+        $landing = SystemConfig::getValue('sWebRootLanding');
+        if (!SystemConfig::getBooleanValue('bMemberSignIn') || !in_array($landing, self::WEB_ROOT_CHOICES, true)) {
+            return self::WEB_ROOT_CHOOSER;
+        }
+
+        return $landing;
     }
 
     /** How many people the saved settings let in, before the email rule. */
@@ -276,6 +297,13 @@ final class MemberSignInSettingsService
         }
 
         return $flag ? '1' : '0';
+    }
+
+    private static function normalizeWebRootLanding(mixed $value): string
+    {
+        $landing = is_string($value) ? trim($value) : '';
+
+        return in_array($landing, self::WEB_ROOT_CHOICES, true) ? $landing : self::WEB_ROOT_CHOOSER;
     }
 
     private static function normalizeNumber(string $key, mixed $value): string

@@ -79,7 +79,7 @@ Output uses a non-breaking space (`\u{00A0}`) between symbol and amount so narro
 
 ### Pass raw values
 
-`formatHtml()` and `format()` take `float|string|null` and validate internally, so null and garbage render as an empty string rather than a believable `$0.00`. Pass the raw Propel/mysqli value. Use `?? 0` only where a blank should display as zero (an unguarded SUM total):
+`formatHtml()` and `format()` take `float|string|null` and validate internally, so null and garbage render as an empty string rather than a believable `$0.00`. Pass the raw Propel value. Use `?? 0` only where a blank should display as zero (an unguarded SUM total):
 
 ```php
 <?= CurrencyFormatter::formatHtml($pledge['pledge_amount']) ?>

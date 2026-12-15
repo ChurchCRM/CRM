@@ -139,11 +139,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <input class="form-check-input" type="checkbox" name="Closed" id="Closed" value="1"<?= $isClosed ? ' checked' : '' ?>>
               <span class="form-check-label"><?= gettext('Closed') ?></span>
             </label>
-            <?php if ($type === 'BankDraft' || $type === 'CreditCard') : ?>
-            <div class="alert alert-warning mt-3 mb-0" role="alert">
-              <i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('Important: Failed transactions will be deleted permanently when the deposit slip is closed.') ?>
-            </div>
-            <?php endif; ?>
           </div>
           <div class="card-footer d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary" id="saveDeposit">

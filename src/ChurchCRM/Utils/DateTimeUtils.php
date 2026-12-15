@@ -311,6 +311,20 @@ class DateTimeUtils
         return preg_match('/^\d{4}-\d{2}-\d{2}$/', $input) && $date !== $input ? '' : $date;
     }
 
+    /** date() with the M and F month names translated into the active language. */
+    public static function formatWithMonthNames(\DateTimeInterface $date, string $format): string
+    {
+        $translated = preg_replace_callback('/\\\\.|[FM]/s', static function (array $match) use ($date): string {
+            if ($match[0][0] === '\\') {
+                return $match[0];
+            }
+
+            return preg_replace('/./u', '\\\\$0', gettext($date->format($match[0])));
+        }, $format);
+
+        return $date->format($translated);
+    }
+
     /**
      * Formats a MySQL DateTime or DateTime object for display using the system date format.
      * Migrated from FormatDate() in Functions.php.

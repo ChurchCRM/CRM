@@ -262,6 +262,7 @@ function getMemberSignInSettingsAPI(Request $request, Response $response): Respo
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(
  *         @OA\Property(property="bMemberSignIn", type="boolean"),
+ *         @OA\Property(property="sWebRootLanding", type="string", enum={"chooser", "portal", "staff"}, description="Where the site address sends someone who is signed out, while member sign-in is on"),
  *         @OA\Property(property="sMemberSignInFamilyRoles", type="array", @OA\Items(type="integer"), example={1, 2}),
  *         @OA\Property(property="sMemberSignInClassifications", type="array", @OA\Items(type="integer"), example={1, 2}),
  *         @OA\Property(property="iMemberSignInMinAge", type="integer", minimum=0, maximum=120, example=13),
@@ -372,7 +373,7 @@ function getMemberPortalDirectoryAPI(Request $request, Response $response): Resp
  *     path="/admin/api/member-portal/directory",
  *     operationId="saveMemberPortalDirectory",
  *     summary="Save the Member Portal directory settings (Admin role required)",
- *     description="Send any subset of listed (classification ids), viewers (classification ids), fields, browse, birthday and anniversary (withYear, withoutYear or hidden). Every part is checked first; a malformed part or an unknown classification or field returns 400 and nothing is saved.",
+ *     description="Send any subset of listed (classification IDs), viewers (classification IDs), fields, browse, birthday and anniversary (withYear, withoutYear or hidden). Every part is checked first; a malformed part or an unknown classification or field returns 400 and nothing is saved.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(type="object",

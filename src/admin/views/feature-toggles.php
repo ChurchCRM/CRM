@@ -25,23 +25,23 @@ $featureGroups = [
         ],
     ],
     gettext('Communication & Email') => [
-        'bEnabledEmail' => [
-            'label' => gettext('Email System'),
-            'description' => gettext('Master toggle for email sending. REQUIRED for password resets and notifications'),
-        ],
         'bEnableBirthdayEmails' => [
             'label' => gettext('Birthday Greeting Emails'),
             'description' => gettext('Automatically send birthday emails (requires background job scheduler)'),
         ],
     ],
     gettext('Access Control & Security') => [
+        'bEnableSelfRegistration' => [
+            'label' => gettext('Self-Registration'),
+            'description' => gettext('Let families register themselves online'),
+        ],
+        'bMemberSignIn' => [
+            'label' => gettext('Member Portal'),
+            'description' => gettext('Let members sign in with their email'),
+        ],
         'bEnableLostPassword' => [
             'label' => gettext('Lost Password Link'),
             'description' => gettext('Show "Lost Password" option on login screen (allows user self-reset)'),
-        ],
-        'bEnableExternalCalendarAPI' => [
-            'label' => gettext('Public Calendar API'),
-            'description' => gettext('Allow unauthenticated access to public events (for embedding calendars)'),
         ],
         'bEnforceCSP' => [
             'label' => gettext('Content Security Policy'),

@@ -224,7 +224,7 @@ Cypress.Commands.add("getByTestId", (testId) => {
 Cypress.Commands.add('createPersonWithBirthday', (personData) => {
     const padded = (value) => String(value).padStart(2, '0');
 
-    cy.visit('/PersonEditor.php');
+    cy.visit('/people/person/new');
 
     cy.get('#FirstName').type(personData.name);
     cy.get('#LastName').type(personData.lastName ?? 'TestUser');
@@ -353,7 +353,7 @@ Cypress.Commands.add('createPeopleViaCSV', (peopleData) => {
     // Write file and import via new Slim 4 CSV import UI
     cy.writeFile('cypress/downloads/test_birthday_people.csv', csvContent);
 
-    cy.visit('/admin/import/csv');
+    cy.visit('/admin/import/people');
     cy.get('#csvFile').selectFile('cypress/downloads/test_birthday_people.csv', { force: true });
     cy.get('#csv-import-form').submit();
 

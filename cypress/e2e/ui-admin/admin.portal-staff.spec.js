@@ -182,7 +182,7 @@ describe("Member Portal — a member with no family", () => {
     });
 
     const TITLE = "You are not currently associated with a family";
-    const BODY = "Please contact the church office so we may correct our records.";
+    const BODY = "Contact the church office so we can correct our records.";
 
     // Every x-api-key request replaces the browser's session cookie, so a UI
     // step after one has to re-establish the session (cy.setupAdminSession()).

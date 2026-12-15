@@ -48,21 +48,18 @@ Admin-only operations go in `/admin/api/`. `src/api/routes/system/` holds the no
 `src/admin/index.php` calls `MvcAppFactory::create('/admin', [...])` with `AdminRoleAuthMiddleware` as the module gate. Page routes are in `src/admin/routes/` (system pages in a `$app->group('/system', ...)` in `system.php`), views in `src/admin/views/`, admin JSON endpoints in `src/admin/routes/api/`.
 
 ```php
-// Served at /admin/get-started
-$app->get('/get-started', function (Request $request, Response $response) {
+// Served at /admin/import
+$group->get('', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
-    $pageArgs = [
-        'sRootPath'  => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('Get Your Data Into ChurchCRM'),
-        'sPageSubtitle' => gettext('Choose how you would like to populate your database.'),
+    return $renderer->render($response, 'import.php', [
+        'sRootPath'    => SystemURLs::getRootPath(),
+        'sPageTitle'   => gettext('Import Data'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
-            [gettext('Get Started')],
+            [gettext('Import Data')],
         ]),
-    ];
-
-    return $renderer->render($response, 'get-started.php', $pageArgs);
+    ]);
 });
 ```
 

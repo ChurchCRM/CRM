@@ -54,9 +54,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php if ($thisGroup->isSundaySchool()): ?>
               <div class="mt-3">
                 <p class="fw-semibold mb-2"><?= gettext('Sunday School') ?></p>
-                <p class="text-muted small"><?= gettext("Sunday School group can't be modified, only in this two cases") ?>:</p>
+                <p class="text-muted small"><?= gettext("A Sunday School group can't be modified except in these two cases") ?>:</p>
                 <ul class="ps-3">
-                    <li><?= gettext('You can create/delete sunday school group.') ?></li>
+                    <li><?= gettext('You can create or delete a Sunday School group.') ?></li>
                     <li><?= gettext('Add new roles, but not modify or rename the Student and the Teacher roles.') ?></li>
                 </ul>
               </div>
@@ -79,7 +79,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <div class="card">
   <div class="card-header">
-    <h3 class="card-title"><?= gettext('Group Specific Properties') ?></h3>
+    <h3 class="card-title"><?= gettext('Group-Specific Properties') ?></h3>
   </div>
   <div class="card-body p-4">
     <div class="d-flex align-items-center justify-content-between">

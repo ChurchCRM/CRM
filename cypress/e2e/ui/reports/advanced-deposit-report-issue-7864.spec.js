@@ -32,11 +32,6 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
 
     describe("Summary Data Report - Fund Totals Display", () => {
         it("should display individual fund totals in CSV output (not grouped under Undesignated)", () => {
-            // Navigate to Financial Reports
-            cy.visit("/FinancialReports.php");
-            cy.get(".page-title").contains("Financial Reports").should("be.visible");
-
-            // Select Advanced Deposit Report
             cy.visit("/finance/reports/deposits");
             cy.get("#depositAdvancedSettings > summary").click();
             cy.contains("Deposit Reports").should("be.visible");

@@ -141,7 +141,7 @@ Cypress check: at `cy.viewport(900, 800)` open a row menu in a scrolling wrapper
 `cart.js` delegates `.AddToCart` / `.RemoveFromCart` clicks and `updateButtonState` swaps the icon and `.cart-label` text for `.dropdown-item` buttons.
 
 ```php
-<?php $inCart = isset($_SESSION['aPeopleCart']) && in_array($item->getId(), $_SESSION['aPeopleCart'], false); ?>
+<?php $inCart = Cart::hasPerson($item->getId()); ?>
 <button type="button"
     class="dropdown-item <?= $inCart ? 'RemoveFromCart text-danger' : 'AddToCart' ?>"
     data-cart-id="<?= $item->getId() ?>"

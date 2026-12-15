@@ -10,6 +10,9 @@ describe("Admin Feature Toggles page", () => {
         cy.get(".page-title").should("have.length", 1).and("contain", "Feature Toggles");
         cy.get("#featureTogglesContainer .settings-panel-fields").should("not.be.disabled");
         cy.get("#featureTogglesContainer input[type=checkbox][data-type=boolean]").should("have.length.greaterThan", 5);
+        ["bEnableSelfRegistration", "bMemberSignIn"].forEach((name) => {
+            cy.get(`#featureTogglesContainer input[name='${name}']`).should("exist");
+        });
     });
 
     it("saves a toggle and keeps it after the page reloads", () => {

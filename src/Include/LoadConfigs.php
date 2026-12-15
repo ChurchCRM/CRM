@@ -40,8 +40,10 @@ try {
     $sRootPath = $config->getRootPath();
     $URL = $config->getUrls();
 } catch (RuntimeException $e) {
-    $errorParam = urlencode($e->getMessage());
-    header("Location: {$_crm_root}/errors/config-error.php?error={$errorParam}");
+    error_log('ChurchCRM configuration error: ' . $e->getMessage());
+    require_once __DIR__ . '/../errors/template.php';
+    standaloneReportInstallFailure('config_invalid');
+    header("Location: {$_crm_root}/errors/config-error.php");
     exit;
 }
 
@@ -52,7 +54,7 @@ $bLockURL = false;
 // this makes a lot of log noise, so don't leave it on for normal production use.
 //$debugBootstrapper = true;
 try {
-    Bootstrapper::init($sSERVERNAME, $dbPort, $sUSER, $sPASSWORD, $sDATABASE, $sRootPath, $bLockURL, $URL);
+    Bootstrapper::init($sSERVERNAME, $dbPort, $sUSER, $sPASSWORD, $sDATABASE, $sRootPath, $bLockURL, $URL, $config->installedByWizard, $config->setupLocale);
 } catch (Error $error) {
     $requirementsRootPath = $sRootPath;
     require __DIR__ . '/CheckRequirements.php';

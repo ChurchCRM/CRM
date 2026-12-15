@@ -106,7 +106,7 @@ Apply only the sections that match the changed files. Hard-block items are also 
 - [ ] Explicit nullable params: `?int $param = null`
 - [ ] `use` statements at top of file
 - [ ] Helpers come from `ChurchCRM\\Utils\\*` (the `Functions.php` globals such as `\\MakeFYString()` and `\\FormatDate()` are deleted)
-- [ ] ORM for DB work (no new `RunQuery()` or raw SQL)
+- [ ] ORM for DB work (no raw SQL)
 - [ ] Query View stays frozen: no new features
 - [ ] Dynamic IDs cast to `(int)`
 - [ ] Object properties read as `$obj->prop`
@@ -170,6 +170,8 @@ Rules live in `frontend-development.md`; check the diff against it.
 ### i18n
 
 - [ ] New user-visible strings wrapped in `gettext()` / `i18next.t()` (hard block if missing)
+- [ ] Every added or changed string passes `i18n-localization.md` Language review (hard block)
+- [ ] Changed UI passes `i18n-localization.md` Right-to-left, or the review says it was not run (hard block if broken)
 - [ ] `npm run locale:build` and `messages.po` stay out of the PR (that job runs on every merge to `master`)
 - [ ] Canonical terms: `People` not `Persons` in UI; `Active` / `Inactive` not `Deactivated`
 - [ ] Verb+noun strings use a whole phrase or `sprintf(gettext('Delete %s'), …)`, not `gettext('Delete') . ' ' . gettext('Group')`
@@ -178,6 +180,7 @@ Rules live in `frontend-development.md`; check the diff against it.
 ### Database / existing installs (hard block if upgrade is unsafe)
 
 - [ ] Schema change has a script under `src/mysql/upgrade/` and `upgrade.json`
+- [ ] Free of edits to shipped upgrade scripts: a fix to one is a new next-release script
 - [ ] New columns nullable or defaulted
 - [ ] ORM schema regenerated when the schema changed
 
@@ -205,7 +208,7 @@ Rules live in `frontend-development.md`; check the diff against it.
 
 | Change | Follow-up, not a merge gate |
 |--------|-----------------------------|
-| User-visible feature that could trip a non-technical user, or a complex workflow | Tracking issue on **ChurchCRM/CRM**. Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
+| User-visible feature that could trip a non-technical user, or a complex workflow | Docs tracking issue in ChurchCRM/docs.churchcrm.io (link it from the CRM issue when one exists). Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
 | Demo-worthy feature | Follow-up to add `src/admin/demo/config.json` values |
 | Full end-to-end feature | Flag "ask George if this is a campaign item". George decides. Skip for bug fixes and security-only PRs. |
 | Storage-only admin setting | Say so. Open a consumer follow-up. |
@@ -258,8 +261,8 @@ gh pr review <NUMBER> --comment --body "..."
 When implementing review feedback on a branch you were asked to fix:
 
 1. Confirm each thread is still true on the current HEAD
-2. Fix, show the diff, wait for push approval
-3. After the approved push, resolve the threads that push fixed (`git-workflow.md` → After push)
+2. Fix every thread, commit, and push once under the task approval: no separate push approval (`pr-review-fix.md`)
+3. After the push, resolve the threads it fixed (`git-workflow.md` → After push)
 
 ---
 

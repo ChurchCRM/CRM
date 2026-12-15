@@ -50,8 +50,7 @@ $app->group('/reports/zero-givers', function (RouteCollectorProxy $group): void 
             return $response;
         }
 
-        $document = ZeroGiversService::document($families, $criteria['dateStart'], $criteria['dateEnd'], $criteria['letterhead']);
-        $pdf = (new MpdfRenderer())->renderToString('zero-givers', $document);
+        $pdf = (new MpdfRenderer())->renderToString('zero-givers', fn (): array => ZeroGiversService::document($families, $criteria['dateStart'], $criteria['dateEnd'], $criteria['letterhead']));
 
         return PdfResponse::create($response, $pdf, ZeroGiversService::fileLabel());
     });

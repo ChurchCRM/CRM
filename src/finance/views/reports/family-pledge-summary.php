@@ -17,6 +17,12 @@ $hasCategories = array_keys($fundGroups) !== [''];
     </div>
 <?php endif; ?>
 
+<?php
+$presetReport = 'family-pledge-summary';
+$presetForm = 'familyPledgeSummaryForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
+
 <form method="post" action="<?= InputUtils::escapeAttribute($downloadUrl) ?>" id="familyPledgeSummaryForm">
     <div class="card mb-3">
         <div class="card-header"><h3 class="card-title"><?= gettext('Filters') ?></h3></div>

@@ -41,7 +41,7 @@ use ChurchCRM\Utils\InputUtils;
     </div>
     <div class="d-none" id="bulkConfirmBar">
         <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkConfirmSelectAll" disabled><?= gettext('Select all') ?></button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="bulkConfirmSelectAll" disabled><?= gettext('Select All') ?></button>
             <button type="button" class="btn btn-sm btn-primary" id="bulkConfirmButton" disabled>
                 <i class="fa-solid fa-check-double me-1"></i><?= gettext('Confirm selected') ?>
                 <span class="badge bg-white text-primary ms-1" id="bulkConfirmCount">0</span>

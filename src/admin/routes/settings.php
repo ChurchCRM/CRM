@@ -72,6 +72,16 @@ $app->get('/settings', function (Request $request, Response $response): Response
     }
     $searchDependsOn['bSearchIncludeFamilyHOH'] = 'bSearchIncludeFamilies';
 
+    $calendarLabels = [
+        'bEnableExternalCalendarAPI' => gettext('Public Calendar API'),
+        'bCalendarStrictMonth' => gettext('Month View Shows Only Its Month'),
+        'bCalendarStrictPrint' => gettext('Printed Calendar Shows Only Its Month'),
+        'sCalendarEmbedOrigins' => gettext('Calendar Embed Origins'),
+        'iCalendarFeedMonthsBack' => gettext('Public Calendar Feed - Months Back'),
+        'iCalendarFeedMonthsAhead' => gettext('Public Calendar Feed - Months Ahead'),
+        'iCalendarFeedMaxEvents' => gettext('Public Calendar Feed - Max Events'),
+    ];
+
     $sections = [
         ['id' => 'quickSearchSettings', 'title' => gettext('Quick Search'), 'icon' => 'fa-solid fa-magnifying-glass', 'settings' => array_map(static function (array $setting) use ($searchLabels, $searchDependsOn): array {
             if (isset($searchLabels[$setting['name']])) {
@@ -96,16 +106,15 @@ $app->get('/settings', function (Request $request, Response $response): Response
 
             return $setting;
         }, SystemConfig::getSettingsConfig(['iDoNotSmsPropertyId']))],
-        ...($eventsOn ? [['id' => 'calendarSettings', 'title' => gettext('Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => array_map(static function (array $setting): array {
-            if ($setting['name'] === 'sCalendarEmbedOrigins') {
-                $setting['label'] = gettext('Calendar Embed Origins');
-            }
+        ...($eventsOn ? [['id' => 'calendarSettings', 'title' => gettext('Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => SystemConfig::getSettingsConfig([
+            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme',
+            'sCalendarPrintView', 'sCalendarPrintStyle',
+        ])]] : []),
+        ...($eventsOn ? [['id' => 'publicCalendarSettings', 'title' => gettext('Public Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => array_map(static function (array $setting) use ($calendarLabels): array {
+            $setting['label'] = $calendarLabels[$setting['name']];
 
             return $setting;
-        }, SystemConfig::getSettingsConfig([
-            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme',
-            'sCalendarPrintView', 'sCalendarPrintStyle', 'sCalendarEmbedOrigins',
-        ]))]] : []),
+        }, SystemConfig::getSettingsConfig(array_keys($calendarLabels)))]] : []),
         ['id' => 'reportingSettings', 'title' => gettext('Reporting'), 'icon' => 'fa-solid fa-file-pdf', 'settings' => array_map(static function (array $setting): array {
             $setting['label'] = gettext('PDF Temporary Directory');
 

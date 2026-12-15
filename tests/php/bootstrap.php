@@ -29,5 +29,49 @@ spl_autoload_register(static function (string $class): void {
 (new ReflectionProperty(SystemIdentity::class, 'path'))
     ->setValue(null, sys_get_temp_dir() . '/crm-system-id-' . bin2hex(random_bytes(6)) . '.php');
 
+// GitHub Actions sets CI=true. Telemetry treats that as a test install, so the
+// suite starts clean and a test opts in by setting the variable itself.
+foreach (['CI', 'CONTINUOUS_INTEGRATION'] as $ciVariable) {
+    putenv($ciVariable);
+    unset($_ENV[$ciVariable], $_SERVER[$ciVariable]);
+}
+
+// Test runs never send telemetry. A test that exercises sending clears this
+// and stubs curl in its own namespace.
+putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1');
+
 Environment::setup();
 date_default_timezone_set('UTC');
+
+(new ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'milestonePath'))
+    ->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+
+/** Writes a gettext `messages.mo` for $locale under $dir, the shape bindtextdomain() reads. */
+function writeMessagesCatalog(string $dir, string $locale, array $translations): void
+{
+    $catalogDir = $dir . '/' . $locale . '/LC_MESSAGES';
+    if (!is_dir($catalogDir)) {
+        mkdir($catalogDir, 0777, true);
+    }
+    $entries = ['' => "Content-Type: text/plain; charset=UTF-8\n"] + $translations;
+    ksort($entries, SORT_STRING);
+    $count = count($entries);
+    $ids = implode("\0", array_keys($entries)) . "\0";
+    $strings = implode("\0", $entries) . "\0";
+    $idsAt = 28 + 16 * $count;
+    $stringsAt = $idsAt + strlen($ids);
+    $idTable = '';
+    $stringTable = '';
+    $idPos = 0;
+    $stringPos = 0;
+    foreach ($entries as $id => $string) {
+        $idTable .= pack('VV', strlen((string) $id), $idsAt + $idPos);
+        $stringTable .= pack('VV', strlen($string), $stringsAt + $stringPos);
+        $idPos += strlen((string) $id) + 1;
+        $stringPos += strlen($string) + 1;
+    }
+    file_put_contents(
+        $catalogDir . '/messages.mo',
+        pack('V7', 0x950412de, 0, $count, 28, 28 + 8 * $count, 0, 0) . $idTable . $stringTable . $ids . $strings
+    );
+}

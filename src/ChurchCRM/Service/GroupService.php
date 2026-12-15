@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
@@ -12,10 +13,10 @@ use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\AuthService;
-use ChurchCRM\Utils\FunctionsUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 class GroupService
@@ -38,28 +39,41 @@ class GroupService
         }
     }
 
-    /**
-     *  removeUserFromGroup.
-     *
-     * @param int $groupID  Group ID from which  to remove the user
-     * @param int $personID UserID to remove from the group
-     */
-    public function removeUserFromGroup(int $groupID, int $personID): void
+    public function removeUserFromGroup(int $groupID, int $personID, ?ConnectionInterface $connection = null): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        Person2group2roleP2g2rQuery::create()
-            ->filterByPersonId($personID)
-            ->filterByGroupId($groupID)
-            ->delete();
+        $connection ??= Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
 
-        $group = GroupQuery::create()->findPk($groupID);
-        if ($group !== null && $group->getHasSpecialProps()) {
-            FunctionsUtils::runQuery(
-                'DELETE FROM groupprop_' . (int) $groupID . ' WHERE per_ID = ' . (int) $personID
-            );
+        $connection->transaction(function () use ($groupID, $personID, $connection): void {
+            // A bulk delete skips the row hooks, so deleting a person is never refused by the volunteer teacher lock.
+            Person2group2roleP2g2rQuery::create()
+                ->filterByPersonId($personID)
+                ->filterByGroupId($groupID)
+                ->delete($connection);
+
+            $group = GroupQuery::create()->findPk($groupID, $connection);
+            if ($group !== null && $group->getHasSpecialProps()) {
+                $statement = $connection->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
+                $statement->bindValue(1, $personID, \PDO::PARAM_INT);
+                $statement->execute();
+            }
+
+            (new CustomFieldService())->clearGroupMemberReferences($groupID, $personID, $connection);
+        });
+    }
+
+    public function deleteGroup(Group $group, ConnectionInterface $connection): void
+    {
+        $groupId = (int) $group->getId();
+        Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete($connection);
+        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete($connection);
+        PropertyService::deleteAssignments(PropertyService::CLASS_GROUP, $groupId, $connection);
+        $group->delete($connection);
+
+        $roleListId = $group->getRoleListId();
+        if ($roleListId >= 10 && !GroupQuery::create()->filterByRoleListId($roleListId)->exists($connection)) {
+            ListOptionQuery::create()->filterById($roleListId)->delete($connection);
         }
-
-        (new CustomFieldService())->clearGroupMemberReferences((int) $groupID, (int) $personID);
     }
 
     /**
@@ -88,26 +102,7 @@ class GroupService
         $connection->beginTransaction();
 
         try {
-            // Check whether the person is already a member of this group.
-            $membership = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId($iGroupID)
-                ->filterByPersonId($iPersonID)
-                ->findOne($connection);
-
-            if ($membership === null) {
-                $person2group2role = new Person2group2roleP2g2r();
-                $person2group2role
-                    ->setPersonId($iPersonID)
-                    ->setGroupId($iGroupID)
-                    ->setRoleId($iRoleID);
-                $person2group2role->save($connection);
-            }
-
-            // Check if this group has special properties.
-            if ($group->getHasSpecialProps()) {
-                $this->addPersonToGroupProperties($iGroupID, $iPersonID, $connection);
-            }
-
+            $this->addMembership($group, $iPersonID, $iRoleID, $connection);
             $connection->commit();
         } catch (\Throwable $t) {
             $connection->rollBack();
@@ -124,6 +119,36 @@ class GroupService
         }
 
         return $this->getGroupMembers($iGroupID, $iPersonID);
+    }
+
+    public function addMembership(Group $group, int $personId, int $roleId, ConnectionInterface $connection, ?int $batchId = null): bool
+    {
+        AuthService::requireUserGroupMembership('bManageGroups');
+
+        // Serialize additions for a group before checking its person/group key.
+        if (GroupQuery::create()->filterById($group->getId())->select(['Id'])->lockForUpdate()->findOne($connection) === null) {
+            throw new \DomainException(gettext('Group not found'));
+        }
+        $membership = Person2group2roleP2g2rQuery::create()
+            ->filterByGroupId($group->getId())
+            ->filterByPersonId($personId)
+            ->lockForUpdate()
+            ->findOne($connection);
+
+        if ($membership === null) {
+            (new Person2group2roleP2g2r())
+                ->setPersonId($personId)
+                ->setGroupId($group->getId())
+                ->setRoleId($roleId)
+                ->setImportBatchId($batchId)
+                ->save($connection);
+        }
+
+        if ($group->getHasSpecialProps()) {
+            $this->addPersonToGroupProperties($group->getId(), $personId, $connection);
+        }
+
+        return $membership === null;
     }
 
     /**
@@ -343,23 +368,16 @@ class GroupService
     {
         AuthService::requireUserGroupMembership('bManageGroups');
         $groupId = (int) $groupID;
+        (new CustomFieldService())->createGroupPropertyTable($groupId);
+
         $group = GroupQuery::create()->findPk($groupId);
         if ($group !== null) {
             $group->setHasSpecialProps(true);
             $group->save();
         }
-        $sSQLp = 'CREATE TABLE IF NOT EXISTS groupprop_' . $groupId . " (
-                        per_ID mediumint(8) unsigned NOT NULL default '0',
-                        PRIMARY KEY  (per_ID),
-                          UNIQUE KEY per_ID (per_ID)
-                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
-        FunctionsUtils::runQuery($sSQLp);
 
-        $groupMembers = $this->getGroupMembers((string) $groupId);
-
-        foreach ($groupMembers as $member) {
-            $sSQLr = 'INSERT IGNORE INTO groupprop_' . $groupId . ' ( per_ID ) VALUES ( ' . (int) $member['per_ID'] . ' );';
-            FunctionsUtils::runQuery($sSQLr);
+        foreach ($this->getGroupMembers((string) $groupId) as $member) {
+            $this->addPersonToGroupProperties($groupId, (int) $member['per_ID']);
         }
     }
 
@@ -367,7 +385,7 @@ class GroupService
     {
         AuthService::requireUserGroupMembership('bManageGroups');
         $groupId = (int) $groupID;
-        FunctionsUtils::runQuery('DROP TABLE groupprop_' . $groupId);
+        (new CustomFieldService())->dropGroupPropertyTable($groupId);
 
         GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete();
 

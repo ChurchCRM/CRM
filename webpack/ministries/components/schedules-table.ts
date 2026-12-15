@@ -444,7 +444,7 @@ export function createSchedulesTable(options: SchedulesTableOptions): SchedulesT
     select.disabled = false;
     select.innerHTML = [
       `<option value="" disabled>${escapeHtml(
-        series.length === 0 ? i18next.t("No upcoming events to choose from") : i18next.t("Choose an event"),
+        series.length === 0 ? i18next.t("No upcoming events to choose from") : i18next.t("Choose an event..."),
       )}</option>`,
       ...series.map(
         (row) =>

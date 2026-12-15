@@ -1,4 +1,4 @@
-// Financial report forms (src/FinancialReports.php).
+// Report option forms.
 // The element selectors below apply site-wide.
 
 td.LabelColumn {
@@ -44,29 +44,4 @@ input.date-picker {
     display: block;
     width: 100%;
   }
-}
-
-.financial-reports > .card-body input[type="radio"] {
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.financial-reports > .card-body .ts-wrapper.multi .ts-control {
-  min-height: 40px;
-  padding: 6px 8px;
-}
-.financial-reports > .card-body .ts-wrapper.multi .ts-control .item {
-  margin: 3px 6px 3px 0;
-  padding: 0 8px;
-  background: var(--tblr-tertiary-bg);
-  border: 1px solid var(--tblr-border-color);
-  color: var(--tblr-body-color);
-  border-radius: 3px;
-  line-height: 1.8;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.financial-reports > .card-body select[multiple] {
-  padding: 6px;
 }

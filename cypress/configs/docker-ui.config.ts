@@ -1,7 +1,7 @@
 import { defineConfig } from 'cypress'
 import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
-import { dbTasks, mailTasks, exposeMailpitUrl, trackCurrentSpec } from './_shared'
+import { dbTasks, mailTasks, pluginFixtureTasks, exposeMailpitUrl, trackCurrentSpec } from './_shared'
 
 import base from './base.config'
 
@@ -15,7 +15,7 @@ import base from './base.config'
  * zero matching ui specs in that shard, causing exit-code 1.
  *
  * CI jobs: test-type.name == "ui-shard-{0,1,2}" in test-root / test-subdir
- * matrices (build-test-package.yml, nightly.yml).
+ * matrices (build-test-package.yml, build-test-full.yml).
  */
 export default defineConfig({
   chromeWebSecurity: false,
@@ -86,7 +86,7 @@ export default defineConfig({
       });
       // dbTasks adds db:query, the direct-MySQL task specs use to assert what has
       // no HTTP surface (#9705); mailTasks adds the Mailpit reads (#9710).
-      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks });
+      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks, ...pluginFixtureTasks });
       exposeMailpitUrl(config);
       // Test-database drift guard (#9769) — read-only row counts, plus the
       // env flag cypress/support/e2e.js checks before arming the guard.

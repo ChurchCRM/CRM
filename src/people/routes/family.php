@@ -1,20 +1,31 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\TimelineService;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\AddressDefaults;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -26,7 +37,8 @@ use Slim\Views\PhpRenderer;
 
 $app->group('/family', function (RouteCollectorProxy $group): void {
     $group->get('/not-found', 'viewFamilyNotFound');
-    $group->get('/{id}', 'viewFamily');
+    $group->get('/wizard', 'viewFamilyWizard')->add(AddRecordsRoleAuthMiddleware::class);
+    $group->get('/{id:[0-9]+}', 'viewFamily');
     $group->get('/', 'listFamilies');
     $group->get('', 'listFamilies');
 });
@@ -48,7 +60,7 @@ function listFamilies(Request $request, Response $response, array $args): Respon
 
     $familyActiveStatus = 'active';
     if (!empty($queryParams['mode'])) {
-        $modeVal = strtolower(InputUtils::legacyFilterInput($queryParams['mode']));
+        $modeVal = strtolower(InputUtils::sanitizeText($queryParams['mode']));
         if ($modeVal === 'inactive') {
             $familyActiveStatus = 'inactive';
         } elseif ($modeVal === 'all') {
@@ -58,24 +70,36 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         }
     }
     if (isset($queryParams['familyActiveStatus'])) {
-        $familyActiveStatus = strtolower(InputUtils::legacyFilterInput($queryParams['familyActiveStatus']));
+        $familyActiveStatus = strtolower(InputUtils::sanitizeText($queryParams['familyActiveStatus']));
     } elseif (isset($queryParams['active'])) {
         $familyActiveStatus = ($queryParams['active'] === '0' || $queryParams['active'] === 'false') ? 'inactive' : 'active';
     }
 
     $filterCity = '';
     if (!empty($queryParams['City'])) {
-        $filterCity = InputUtils::legacyFilterInput($queryParams['City']);
+        $filterCity = InputUtils::sanitizeText($queryParams['City']);
     }
 
     $filterState = '';
     if (!empty($queryParams['State'])) {
-        $filterState = InputUtils::legacyFilterInput($queryParams['State']);
+        $filterState = InputUtils::sanitizeText($queryParams['State']);
     }
 
     $filterGeocoded = '';
     if (!empty($queryParams['geocoded'])) {
-        $filterGeocoded = InputUtils::legacyFilterInput($queryParams['geocoded']);
+        $filterGeocoded = InputUtils::sanitizeText($queryParams['geocoded']);
+    }
+
+    $filterPropertyId = 0;
+    $filterPropertyName = '';
+    if (isset($queryParams['Property'])) {
+        $property = PropertyQuery::create()
+            ->filterByProClass('f')
+            ->findOneByProId(InputUtils::filterInt($queryParams['Property']));
+        if ($property !== null) {
+            $filterPropertyId = $property->getProId();
+            $filterPropertyName = $property->getProName();
+        }
     }
 
     $familiesQuery = FamilyQuery::create()->orderByName();
@@ -91,12 +115,12 @@ function listFamilies(Request $request, Response $response, array $args): Respon
     }
 
     if ($filterCity !== '') {
-        $familiesQuery->filterByCity('%' . $filterCity . '%', Criteria::LIKE);
+        $familiesQuery->filterByCity('%' . str_replace('\\', '\\\\', $filterCity) . '%', Criteria::LIKE);
         $sMode = $sMode . ' - ' . $filterCity;
     }
 
     if ($filterState !== '') {
-        $familiesQuery->filterByState('%' . $filterState . '%', Criteria::LIKE);
+        $familiesQuery->filterByState('%' . str_replace('\\', '\\\\', $filterState) . '%', Criteria::LIKE);
         $sMode = $sMode . ' - ' . $filterState;
     }
 
@@ -106,7 +130,20 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         $sMode = $sMode . ' - ' . gettext('Unverified Addresses');
     }
 
+    if ($filterPropertyId !== 0) {
+        $familiesQuery->filterById(
+            RecordPropertyQuery::create()
+                ->filterByPropertyId($filterPropertyId)
+                ->select(['RecordId'])
+                ->find()
+                ->toArray(),
+            Criteria::IN
+        );
+        $sMode = $sMode . ' - ' . $filterPropertyName;
+    }
+
     $families = $familiesQuery->find();
+    Family::loadPhotoGuids($families);
     $pageArgs = [
         'sMode' => $sMode,
         'sRootPath' => SystemURLs::getRootPath(),
@@ -120,10 +157,78 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         'filterCity' => $filterCity,
         'filterState' => $filterState,
         'filterGeocoded' => $filterGeocoded,
+        'filterPropertyId' => $filterPropertyId,
+        'filterPropertyName' => $filterPropertyName,
         'familyActiveStatus' => $familyActiveStatus,
     ];
 
     return $renderer->render($response, 'family-list.php', $pageArgs);
+}
+
+/**
+ * The guided Add Family wizard: family details, address, members, group assignments,
+ * properties, custom fields and a first note, saved together by POST /api/families.
+ */
+function viewFamilyWizard(Request $request, Response $response, array $args): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $user = AuthenticationManager::getCurrentUser();
+
+    $options = static fn (int $listId): array => array_map(
+        static fn ($option): array => ['id' => (int) $option->getOptionId(), 'name' => $option->getOptionName()],
+        iterator_to_array(ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find())
+    );
+
+    $groups = [];
+    if ($user->isManageGroupsEnabled()) {
+        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
+            $groups[] = [
+                'id' => (int) $group->getId(),
+                'name' => $group->getName(),
+                'defaultRoleId' => (int) $group->getDefaultRole(),
+                'roles' => $options((int) $group->getRoleListId()),
+            ];
+        }
+    }
+
+    $grades = [];
+    foreach (GradeService::names() as $gradeId => $gradeName) {
+        $grades[] = ['id' => (int) $gradeId, 'name' => $gradeName];
+    }
+
+    $pageArgs = [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Add New Family'),
+        'sPageSubtitle' => gettext('Add a household and its members step by step'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People'), '/people/dashboard'],
+            [gettext('Families'), '/people/family'],
+            [gettext('Add New Family')],
+        ]),
+        'familyProperties' => $user->isEditRecordsEnabled()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            : [],
+        'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
+        'canAddNotes' => $user->isNotesEnabled(),
+        'wizardConfig' => [
+            'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
+            'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),
+            'grades' => $grades,
+            'groups' => $groups,
+            'headRoleId' => (int) SystemConfig::getValue('sDirRoleHead'),
+            'spouseRoleId' => (int) SystemConfig::getValue('sDirRoleSpouse'),
+            'childRoleId' => (int) SystemConfig::getValue('sDirRoleChild'),
+            'defaults' => [
+                'city' => AddressDefaults::city(),
+                'state' => AddressDefaults::state(),
+                'zip' => AddressDefaults::zip(),
+                'country' => Countries::toISO(AddressDefaults::country()),
+            ],
+            'csrfToken' => CSRFUtils::generateToken('family_wizard'),
+        ],
+    ];
+
+    return $renderer->render($response, 'family-wizard.php', $pageArgs);
 }
 
 /**
@@ -241,6 +346,11 @@ function viewFamily(Request $request, Response $response, array $args): Response
         $maxTaxYears = SystemConfig::getIntValue('iMaxTaxYears');
         $pageArgs['taxYears'] = $finService->getFamilyPaymentYears($familyId, $maxTaxYears > 0 ? $maxTaxYears : 0);
     }
+
+    // PageInit.php (required by view.php) took the previous request's message out of the session.
+    global $sGlobalMessage, $sGlobalMessageClass;
+    $pageArgs['sGlobalMessage'] = $sGlobalMessage ?? '';
+    $pageArgs['sGlobalMessageClass'] = $sGlobalMessageClass ?? 'success';
 
     return $renderer->render($response, 'family-view.php', $pageArgs);
 }

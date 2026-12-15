@@ -212,6 +212,20 @@ msgstr ""
         return `
             SELECT DISTINCT ucfg_tooltip AS term, "userconfig_ucfg" AS cntx FROM userconfig_ucfg
             WHERE ucfg_tooltip IS NOT NULL AND ucfg_tooltip != ""
+            UNION
+            -- classifications, family roles, group types and group roles
+            SELECT DISTINCT lst_OptionName AS term, "list_lst" AS cntx FROM list_lst
+            WHERE lst_ID IN (1, 2, 3, 10, 11, 12) AND lst_OptionName != ""
+            UNION
+            -- properties shipped by the installer (property_pro seed rows)
+            SELECT DISTINCT pro_Name AS term,
+                CASE pro_Class
+                    WHEN 'p' THEN 'person_property'
+                    WHEN 'f' THEN 'family_property'
+                    WHEN 'g' THEN 'group_property'
+                END AS cntx
+            FROM property_pro
+            WHERE pro_Name != "" AND pro_Class IN ('p', 'f', 'g')
         `;
     }
 }

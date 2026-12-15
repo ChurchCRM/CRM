@@ -34,19 +34,15 @@ describe("CSS Regression — No Auth Style Leakage", () => {
 
     describe("Financial Reports — buttons render without auth styles", () => {
         beforeEach(() => {
-            cy.visit("/FinancialReports.php");
+            cy.visit("/finance/reports/zero-givers");
         });
 
         it("Should load the financial reports page", () => {
-            cy.get(".page-title").contains("Financial Reports").should("be.visible");
+            cy.get(".page-title").contains("Zero Givers").should("be.visible");
         });
 
         it("Submit button should not have auth-page gradient", () => {
-            cy.get("#FinancialReportTypes").select("Zero Givers");
-            cy.get("#FinancialReports").submit();
-            cy.contains("Financial Reports: Zero Givers").should("be.visible");
-
-            cy.get("#createReport").should("be.visible")
+            cy.get("#downloadZeroGivers").should("be.visible")
                 .invoke("css", "background-image")
                 .should("not.include", "667eea");
         });

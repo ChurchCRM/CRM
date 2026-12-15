@@ -19,6 +19,7 @@
  *   --country <country>    Country code (e.g., "KR", "FR")
  *   --datatables <name>    DataTables locale name (e.g., "Korean", "French")
  *   --scripts <list>       Unicode scripts the language is written in, comma-separated (default: Latin; e.g., "Han,Hiragana,Katakana")
+ *   --pdf-font <family>    mPDF font family its PDF reports use (default: dejavusanscondensed; e.g., "sun-exta")
  *   --interactive          Interactive mode (prompts for all values)
  *   --dry-run              Show what would be created without making changes
  */
@@ -64,6 +65,9 @@ class LanguageSetup {
                 case '--scripts':
                     config.scripts = args[++i];
                     break;
+                case '--pdf-font':
+                    config.pdfFont = args[++i];
+                    break;
                 case '--interactive':
                     this.interactive = true;
                     break;
@@ -102,6 +106,7 @@ Options:
   --country <country>    Country code (e.g., "KR", "FR")
   --datatables <name>    DataTables locale name (e.g., "Korean", "French")
   --scripts <list>       Unicode scripts the language is written in, comma-separated (default: Latin; e.g., "Han,Hiragana,Katakana")
+  --pdf-font <family>    mPDF font family its PDF reports use (default: dejavusanscondensed; e.g., "sun-exta")
   --interactive          Interactive mode (prompts for all values)
   --dry-run              Show what would be created without making changes
   --help, -h             Show this help message
@@ -242,6 +247,7 @@ Examples:
             countryCode: config.country,
             dataTables: config.datatables,
             scripts: this.parseScripts(config.scripts),
+            pdfFont: config.pdfFont || 'dejavusanscondensed',
             fullCalendar: true,
             fullCalendarLocale: config.code,
             datePicker: true,

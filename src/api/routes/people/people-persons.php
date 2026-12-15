@@ -274,7 +274,9 @@ function getAllRolesAPI(Request $request, Response $response, array $args): Resp
  *                 @OA\Property(property="email", type="string", format="email"),
  *                 @OA\Property(property="people", type="array", @OA\Items(type="object",
  *                     @OA\Property(property="id", type="integer"),
- *                     @OA\Property(property="name", type="string")
+ *                     @OA\Property(property="name", type="string"),
+ *                     @OA\Property(property="familyId", type="integer", nullable=true),
+ *                     @OA\Property(property="familyName", type="string", nullable=true)
  *                 )),
  *                 @OA\Property(property="families", type="array", @OA\Items(type="object",
  *                     @OA\Property(property="id", type="integer"),
@@ -319,8 +321,8 @@ function getEmailDupesAPI(Request $request, Response $response, array $args): Re
         $families = [];
         foreach ($ids as $id) {
             $person = $people[$id];
-            $sharers[] = ['id' => $id, 'name' => $person->getFullName()];
             $family = $person->getFamily();
+            $sharers[] = ['id' => $id, 'name' => $person->getFullName(), 'familyId' => $family === null ? null : (int) $family->getId(), 'familyName' => $family?->getName()];
             if ($family !== null) {
                 $families[(int) $family->getId()] = ['id' => (int) $family->getId(), 'name' => $family->getName()];
             }

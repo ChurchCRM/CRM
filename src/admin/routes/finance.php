@@ -60,6 +60,7 @@ $financeEditors = [
         'bRequireCheckNumber' => gettext('Require check number on check payments'),
         'bEnableNonDeductible' => gettext('Enable non-deductible payments'),
         'bUseDonationEnvelopes' => gettext('Enable use of donation envelopes'),
+        'bFinanceShowGivenBy' => gettext('Show Given by in pledge and payment entry'),
     ]],
 ];
 $textareaKeys = ['sReminder1', 'sReminderNoPledge', 'sReminderNoPayments', 'sZeroGivers', 'sZeroGivers2', 'sZeroGivers3'];
@@ -94,7 +95,7 @@ $app->get('/finance/quickbooks', function (Request $request, Response $response)
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'finance-quickbooks.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
         'sPageTitle'   => gettext('QuickBooks Deposit Ticket Settings'),
-        'sPageSubtitle' => gettext('Positions in millimetres on the preprinted deposit ticket'),
+        'sPageSubtitle' => gettext('Positions in millimeters on the preprinted deposit ticket'),
         'aBreadcrumbs' => $financeBreadcrumbs(gettext('QuickBooks Deposit Ticket Settings')),
         'values'       => (new QuickBooksTicketSettingsService())->read(),
         'csrfToken'    => CSRFUtils::generateToken(),

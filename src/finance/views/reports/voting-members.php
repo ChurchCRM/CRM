@@ -8,6 +8,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $value = static fn (string $key): string => InputUtils::escapeAttribute(is_scalar($query[$key] ?? null) ? (string) $query[$key] : '');
 $selected = is_array($query['classList']) ? array_filter($query['classList'], 'is_scalar') : [];
 ?>
+<?php
+$presetReport = 'voting-members';
+$presetForm = 'votingMembersForm';
+require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
+?>
 <div class="card">
     <div class="card-body">
         <p><?= gettext('Use your church bylaws to choose the filters, then have authorized church leadership review the list. Matching these filters does not establish voting eligibility. This report does not record eligibility or conduct an election.') ?></p>

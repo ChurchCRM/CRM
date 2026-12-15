@@ -211,7 +211,7 @@ describe("Volunteer v2 D31 — schedules follow events that exist, up to the hor
         openSchedulesTab();
         openAddSchedule();
         cy.get("#schedule-form-link-mode").select("ministry");
-        cy.get("#schedule-form-title-filter option").first().should("have.value", "").and("be.disabled").and("have.text", "Choose an event");
+        cy.get("#schedule-form-title-filter option").first().should("have.value", "").and("be.disabled").and("have.text", "Choose an event...");
         cy.get("#schedule-form-title-filter").should("not.contain", "Any of this ministry's events");
         cy.get(`#schedule-form-title-filter option[value="${WORKDAY}"]`).should("contain", "upcoming");
 

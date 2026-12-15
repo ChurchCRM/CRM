@@ -23,8 +23,8 @@ test('allows reads and unrelated permission checks', () => {
     assert.deepEqual(findViolations('src/SomePage.php', '$service->canView($field->getFieldSecurity())'), []);
 });
 
-test('does not flag the service or the field definition screens', () => {
+test('does not flag the service or the CSV import', () => {
     const source = "$user->isEnabledSecurity($names[$fieldSecurityOptionId]) UPDATE person_custom SET c1 = 1";
     assert.deepEqual(findViolations('src/ChurchCRM/Service/CustomFieldService.php', source), []);
-    assert.deepEqual(findViolations('src/PersonCustomFieldsEditor.php', source), []);
+    assert.deepEqual(findViolations('src/admin/routes/api/import.php', source), []);
 });

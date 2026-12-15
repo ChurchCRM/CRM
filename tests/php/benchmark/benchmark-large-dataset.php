@@ -9,25 +9,24 @@ $port = (int) (getenv('UPGRADE_BENCHMARK_PORT') ?: '3306');
 $user = getenv('UPGRADE_BENCHMARK_USER') ?: 'root';
 $password = getenv('UPGRADE_BENCHMARK_PASSWORD') ?: '';
 $database = getenv('UPGRADE_BENCHMARK_DATABASE') ?: 'churchcrm_benchmark';
-$db = new mysqli($host, $user, $password, $database, $port);
-$db->set_charset('utf8mb4');
-$db->query("SET SESSION sql_mode = 'NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+$db = new PDO("mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4", $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$db->exec("SET SESSION sql_mode = 'NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
 
 $counts = [];
 foreach (['family_fam', 'person_per', 'pledge_plg', 'email_log_eml', 'event_attend', 'note_nte'] as $table) {
-    $counts[$table] = (int) $db->query("SELECT COUNT(*) AS n FROM `$table`")->fetch_assoc()['n'];
+    $counts[$table] = (int) $db->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
 }
-$alreadyGenerated = (int) $db->query("SELECT COUNT(*) AS n FROM email_log_eml WHERE eml_Address LIKE 'benchmark%@example.test'")->fetch_assoc()['n'];
-$alreadyGenerated += (int) $db->query("SELECT COUNT(*) AS n FROM pledge_plg WHERE plg_GroupKey LIKE 'benchmark-%'")->fetch_assoc()['n'];
-$alreadyGenerated += (int) $db->query("SELECT COUNT(*) AS n FROM note_nte WHERE nte_Type = 'benchmark'")->fetch_assoc()['n'];
-$alreadyGenerated += (int) $db->query("SELECT COUNT(*) AS n FROM event_attend ea JOIN events_event e USING (event_id) WHERE e.event_title LIKE 'Benchmark Service %'")->fetch_assoc()['n'];
+$alreadyGenerated = (int) $db->query("SELECT COUNT(*) FROM email_log_eml WHERE eml_Address LIKE 'benchmark%@example.test'")->fetchColumn();
+$alreadyGenerated += (int) $db->query("SELECT COUNT(*) FROM pledge_plg WHERE plg_GroupKey LIKE 'benchmark-%'")->fetchColumn();
+$alreadyGenerated += (int) $db->query("SELECT COUNT(*) FROM note_nte WHERE nte_Type = 'benchmark'")->fetchColumn();
+$alreadyGenerated += (int) $db->query("SELECT COUNT(*) FROM event_attend ea JOIN events_event e USING (event_id) WHERE e.event_title LIKE 'Benchmark Service %'")->fetchColumn();
 if ($alreadyGenerated > 0) {
     throw new RuntimeException('Benchmark rows are already present; start again from an empty checkpoint database.');
 }
 
 $familyTarget = 9000;
 $personTarget = 25000;
-$familyStart = (int) $db->query('SELECT COALESCE(MAX(fam_ID), 0) + 1 AS n FROM family_fam')->fetch_assoc()['n'];
+$familyStart = (int) $db->query('SELECT COALESCE(MAX(fam_ID), 0) + 1 FROM family_fam')->fetchColumn();
 $familiesToAdd = max(0, $familyTarget - $counts['family_fam']);
 insertBatches($db, $familiesToAdd, 1000, static function (int $start, int $end) use ($familyStart): string {
     $rows = [];
@@ -38,7 +37,7 @@ insertBatches($db, $familiesToAdd, 1000, static function (int $start, int $end) 
     return 'INSERT INTO family_fam (fam_Name, fam_Address1, fam_City, fam_State, fam_Zip, fam_Country, fam_DateEntered, fam_EnteredBy) VALUES ' . implode(',', $rows);
 });
 
-$personStart = (int) $db->query('SELECT COALESCE(MAX(per_ID), 0) + 1 AS n FROM person_per')->fetch_assoc()['n'];
+$personStart = (int) $db->query('SELECT COALESCE(MAX(per_ID), 0) + 1 FROM person_per')->fetchColumn();
 $familiesFirst = $familyStart;
 $peopleToAdd = max(0, $personTarget - $counts['person_per']);
 insertBatches($db, $peopleToAdd, 1000, static function (int $start, int $end) use ($personStart, $familiesFirst, $familiesToAdd): string {
@@ -52,11 +51,11 @@ insertBatches($db, $peopleToAdd, 1000, static function (int $start, int $end) us
 });
 
 $personFirst = $personStart;
-$eventFirst = (int) $db->query('SELECT COALESCE(MAX(event_id), 0) + 1 AS n FROM events_event')->fetch_assoc()['n'];
+$eventFirst = (int) $db->query('SELECT COALESCE(MAX(event_id), 0) + 1 FROM events_event')->fetchColumn();
 $events = [];
+$insertEvent = $db->prepare("INSERT INTO events_event (event_title, event_start, event_end) VALUES (?, '2025-01-05 10:00:00', '2025-01-05 11:30:00')");
 for ($i = 0; $i < 4; $i++) {
-    $title = $db->real_escape_string('Benchmark Service ' . ($i + 1));
-    $db->query("INSERT INTO events_event (event_title, event_start, event_end) VALUES ('$title', '2025-01-05 10:00:00', '2025-01-05 11:30:00')");
+    $insertEvent->execute(['Benchmark Service ' . ($i + 1)]);
     $events[] = $eventFirst + $i;
 }
 
@@ -121,14 +120,14 @@ insertBatches($db, 500000, 1000, static function (int $start, int $end) use ($pe
 });
 
 foreach (['family_fam', 'person_per', 'pledge_plg', 'email_log_eml', 'event_attend', 'note_nte'] as $table) {
-    $count = (int) $db->query("SELECT COUNT(*) AS n FROM `$table`")->fetch_assoc()['n'];
+    $count = (int) $db->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
     printf("%s\t%d\n", $table, $count);
 }
 
-function insertBatches(mysqli $db, int $count, int $batchSize, callable $queryBuilder): void
+function insertBatches(PDO $db, int $count, int $batchSize, callable $queryBuilder): void
 {
     for ($start = 1; $start <= $count; $start += $batchSize) {
         $end = min($count, $start + $batchSize - 1);
-        $db->query($queryBuilder($start, $end));
+        $db->exec($queryBuilder($start, $end));
     }
 }

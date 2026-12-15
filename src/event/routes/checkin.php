@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -82,7 +83,7 @@ $app->get('/checkin[/{eventId}]', function (Request $request, Response $response
                     'checkoutDate'   => $att->getCheckoutDate() ? date_format($att->getCheckoutDate(), SystemConfig::getValue('sDateTimeFormat')) : null,
                     'checkoutBy'     => $checkoutByName,
                     'isCheckedOut'   => $att->getCheckoutDate() !== null,
-                    'inCart'         => isset($_SESSION['aPeopleCart']) && in_array($att->getPersonId(), $_SESSION['aPeopleCart'], false),
+                    'inCart'         => Cart::hasPerson($att->getPersonId()),
                 ];
             }
         }

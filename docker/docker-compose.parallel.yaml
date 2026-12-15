@@ -150,6 +150,7 @@ services:
     volumes:
       - ../src:/var/www/html
       - ..:/home/ChurchCRM
+      - ./php-new-system-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
     hostname: crm-webserver-new-system
     env_file:
       - .env

@@ -36,7 +36,6 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
      * interacting with these inputs to ensure the datepicker parses the value correctly.
      */
     it("should return data when filtering by Deposit Date with a matching date range", () => {
-        cy.visit("/FinancialReports.php");
         cy.visit("/finance/reports/deposits");
         cy.get("#depositAdvancedSettings > summary").click();
         cy.contains("Deposit Reports").should("be.visible");

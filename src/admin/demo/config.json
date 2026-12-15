@@ -22,6 +22,7 @@
   "plugin.holidays.countries": "USA",
   "plugin.holidays.categories": "official,religious",
   "bEnabledEmail": "0",
+  "bUseDonationEnvelopes": "1",
   "sTelemetryLevel": "full",
   "bMemberSignIn": "1",
   "bAllowLoginAsPerson": "1",

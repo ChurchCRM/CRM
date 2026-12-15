@@ -19,7 +19,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <span><?= _('Browser time zone differs:') ?></span>
         <span id="calendarTimezoneBrowser" class="fw-semibold"></span>
         <?php if ($isAdmin): ?>
-            <a href="<?= htmlspecialchars($sRootPath, ENT_QUOTES, 'UTF-8') ?>/admin/system/debug#collapseTimezone" class="ms-1 text-reset text-decoration-underline"><?= _('Details') ?></a>
+            <a href="<?= htmlspecialchars($sRootPath, ENT_QUOTES, 'UTF-8') ?>/admin/system/debug#debug-timezone" class="ms-1 text-reset text-decoration-underline"><?= _('Details') ?></a>
         <?php endif; ?>
     </span>
 </div>

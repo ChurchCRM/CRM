@@ -55,6 +55,7 @@ final class PermissionRegistry
     private static function entries(): array
     {
         return [
+            self::ordinary('directory.read'),
             self::ordinary('people.create'),
             self::ordinary('families.create'),
             self::ordinary('cart.to-family'),
@@ -73,11 +74,14 @@ final class PermissionRegistry
             self::sensitive('finance.pledges.manage', 'bEnabledFinance'),
             self::sensitive('finance.reports.read', 'bEnabledFinance'),
             self::ordinary('fundraisers.manage', 'bEnabledFundraiser'),
+            self::ordinary('ministries.access', 'sVolunteerVersion'),
             self::ordinary('ministries.manage', 'sVolunteerVersion'),
             self::ordinary('notes.read'),
             self::ordinary('notes.create'),
+            self::ordinary('events.read', 'bEnabledEvents'),
             self::ordinary('events.create', 'bEnabledEvents'),
             self::ordinary('calendars.manage', 'bEnabledEvents'),
+            self::ordinary('places.manage'),
             self::ordinary('email.mailto'),
             self::ordinary('system.admin'),
             self::ordinary('roles.assign'),

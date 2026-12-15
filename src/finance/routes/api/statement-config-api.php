@@ -18,11 +18,12 @@ use Slim\Routing\RouteCollectorProxy;
  */
 
 $allowedKeys = [
+    'sGivingStatementMode',
+    'sGivingStatementPeriod',
     'sGivingStatementOpening',
     'sGivingStatementClosing',
     'sGivingStatementQuestions',
     'sTaxSigner',
-    'sChurchTaxId',
     'sCharityLegalName',
     'sCharityRegisteredAddress',
     'sCharityRegistrationNumber',

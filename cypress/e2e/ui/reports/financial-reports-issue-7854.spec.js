@@ -16,11 +16,6 @@ describe("Issue #7854 - Financial Reports Fix", () => {
 
     describe("Advanced Deposit Report - Fund and Family Names", () => {
         it("should display actual fund names and family names (not UNDESIGNATED/UNASSIGNED)", () => {
-            // Navigate to Financial Reports
-            cy.visit("/FinancialReports.php");
-            cy.get(".page-title").contains("Financial Reports").should("be.visible");
-
-            // Select Advanced Deposit Report
             cy.visit("/finance/reports/deposits");
             cy.get("#depositAdvancedSettings > summary").click();
             cy.contains("Deposit Reports").should("be.visible");

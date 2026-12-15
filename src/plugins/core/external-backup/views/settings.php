@@ -88,7 +88,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="callout callout-info">
             <h5><i class="fa-solid fa-circle-info me-1"></i><?= gettext('About WebDAV Backups') ?></h5>
             <p class="mb-0">
-                <?= gettext('Configure this plugin to automatically backup your ChurchCRM database to WebDAV-compatible cloud storage services like Nextcloud, ownCloud, or any WebDAV server. Backups are encrypted during transfer using HTTPS.') ?>
+                <?= gettext('Configure this plugin to automatically back up your ChurchCRM database to WebDAV-compatible cloud storage services like Nextcloud, ownCloud, or any WebDAV server.') ?> <?= gettext('Backups are encrypted during transfer using HTTPS.') ?>
             </p>
         </div>
 
@@ -177,10 +177,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="mb-3">
                 <label><?= gettext('Backup Type') ?></label>
                 <div class="form-check">
-                    <input type="radio" id="backupType2" name="backupType" value="2" class="form-check-input" checked>
-                    <label class="form-check-label" for="backupType2">
+                    <input type="radio" id="backupType0" name="backupType" value="0" class="form-check-input" checked>
+                    <label class="form-check-label" for="backupType0">
                         <i class="fa-solid fa-file-code me-1"></i><?= gettext('Database Only') ?>
-                        <span class="badge bg-light text-dark">.sql</span>
+                        <span class="badge bg-light text-dark">.sql.gz</span>
                     </label>
                 </div>
                 <div class="form-check">
@@ -192,7 +192,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
             </div>
             <button type="button" class="btn btn-success" id="doRemoteBackup">
-                <i class="fa-solid fa-cloud-upload-alt me-1"></i><?= gettext('Backup to WebDAV Now') ?>
+                <i class="fa-solid fa-cloud-upload-alt me-1"></i><?= gettext('Back Up to WebDAV Now') ?>
             </button>
             <div id="backupResult" class="mt-3"></div>
         <?php else: ?>

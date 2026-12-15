@@ -38,7 +38,7 @@ describe("Reminder Report with a payment that has no check number - Issue #10183
                 expect(lines.slice(firstPayment, firstPayment + 3), "date, method, fund").to.deep.equal([
                     "March 04 2018",
                     "Cash",
-                    "Pledges",
+                    "General Fund",
                 ]);
             });
     });

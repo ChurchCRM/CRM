@@ -49,6 +49,9 @@ final class PortalSignInRules
         if ((bool) $person->getNeedsReview()) {
             return SignInReason::NEEDS_REVIEW;
         }
+        if ($method === SignInMethod::DEMO && !DemoMemberSignIn::allows($person)) {
+            return SignInReason::SIGN_IN_DISABLED;
+        }
 
         return ($memberRule ?? MemberSignInRule::fromSettings())->check($person);
     }

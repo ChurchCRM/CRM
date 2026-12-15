@@ -4,19 +4,25 @@ use ChurchCRM\Backup\BackupDownloader;
 use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Routing\RouteCollectorProxy;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
@@ -106,10 +112,53 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         }
     });
 
-    $group->post('/restore', function (Request $request, Response $response, array $args): Response {
+    $restore = function (Request $request, Response $response): Response {
+        $isChurchInfoMove = $request->getAttribute('churchInfoMove', false);
+        $signInAgain = false;
         try {
-            $RestoreJob = new RestoreJob();
-            $RestoreJob->execute();
+            // Constructing the job stages the upload, so a refused request must not get that far.
+            $RestoreJob = SchemaRebuildLock::run(function () use ($isChurchInfoMove, &$signInAgain): RestoreJob {
+                if ($isChurchInfoMove) {
+                    if (!(AuthenticationManager::getAuthenticationProvider() instanceof LocalAuthentication)) {
+                        throw new \RuntimeException(gettext('Log in to ChurchCRM as an administrator'), 403);
+                    }
+                    if (!InstallSetupService::canMoveFromChurchInfo()) {
+                        throw new \RuntimeException(gettext('You can only move from ChurchInfo during setup, before adding church data.'), 409);
+                    }
+                }
+                $job = new RestoreJob();
+                // Hold the setup sign-in off the session while the restore runs, without
+                // writing that account into the database. A failure before the schema is
+                // replaced puts it back so the same page can upload another file.
+                $setupProvider = $isChurchInfoMove ? AuthenticationManager::setAsideSessionProvider() : null;
+                if ($isChurchInfoMove && !$setupProvider instanceof LocalAuthentication) {
+                    throw new \RuntimeException(gettext('Log in to ChurchCRM as an administrator'), 403);
+                }
+                $wipeSession = static function (): void {
+                    $_SESSION = [];
+                    if (session_status() === PHP_SESSION_ACTIVE) {
+                        session_regenerate_id(true);
+                    }
+                };
+                try {
+                    $job->execute();
+                } catch (\Throwable $e) {
+                    if ($setupProvider instanceof LocalAuthentication && !$job->databaseWasReplaced()) {
+                        AuthenticationManager::restoreSessionProvider($setupProvider);
+                    } elseif ($isChurchInfoMove && $job->databaseWasReplaced()) {
+                        $wipeSession();
+                        $signInAgain = true;
+                    }
+                    throw $e;
+                }
+                if ($isChurchInfoMove) {
+                    // The setup account must never carry over to the restored database.
+                    $wipeSession();
+                    $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY] = true;
+                }
+
+                return $job;
+            });
 
             return SlimUtils::renderJSON(
                 $response,
@@ -132,9 +181,18 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             // RestoreJob throws an actionable, translated message; fall back to a
             // generic one for anything thrown before it gets that far.
             $message = $e->getMessage() ?: gettext('Database restore failed');
-            return SlimUtils::renderErrorJSON($response, $message, [], $status, $e, $request);
+            $extra = $signInAgain
+                ? ['signIn' => SystemURLs::getRootPath() . '/session/begin']
+                : [];
+            return SlimUtils::renderErrorJSON($response, $message, $extra, $status, $e, $request);
         }
-    });
+    };
+    $group->post('/restore', $restore);
+    $group->post('/restore/churchinfo', $restore)
+        ->add(function (Request $request, RequestHandlerInterface $handler): Response {
+            return $handler->handle($request->withAttribute('churchInfoMove', true));
+        })
+        ->add(new CSRFMiddleware());
 
     $group->post('/download/{filename}', function (Request $request, Response $response, array $args): Response {
         $filename = $args['filename'];
@@ -154,106 +212,112 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
         $logger->info('Database reset started');
 
         try {
-            // Disable foreign key checks to avoid constraint violations during drop
-            $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
+            $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
+                // Disable foreign key checks to avoid constraint violations during drop
+                $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
-            // Get all tables and views
-            $statement = $connection->prepare('SHOW FULL TABLES;');
-            $statement->execute();
-            $dbObjects = $statement->fetchAll();
+                // Get all tables and views
+                $statement = $connection->prepare('SHOW FULL TABLES;');
+                $statement->execute();
+                $dbObjects = $statement->fetchAll();
 
-            $droppedCount = 0;
-            foreach ($dbObjects as $dbObject) {
-                $objectName = $dbObject[0];
-                $objectType = $dbObject[1];
+                $droppedCount = 0;
+                foreach ($dbObjects as $dbObject) {
+                    $objectName = $dbObject[0];
+                    $objectType = $dbObject[1];
 
+                    try {
+                        if ($objectType === 'VIEW') {
+                            $dropSQL ="DROP VIEW `$objectName`;";
+                        } else {
+                            $dropSQL ="DROP TABLE `$objectName`;";
+                        }
+
+                        $connection->exec($dropSQL);
+                        $droppedCount++;
+                        $logger->debug("Dropped $objectType: $objectName");
+                    } catch (\PDOException $e) {
+                        $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
+                    }
+                }
+
+                // Re-enable foreign key checks
+                $connection->exec('SET FOREIGN_KEY_CHECKS = 1;');
+
+                $logger->info("Database reset completed - dropped $droppedCount objects (tables and views)");
+
+                // Remove uploaded person and family photos from the Images directory.
+                // We clean both the canonical uppercase paths (Person / Family) that
+                // the Photo class uses, and legacy lowercase variants (person / family)
+                // written by older ChurchCRM versions. realpath() deduplicates the list
+                // on case-insensitive filesystems (e.g. macOS) so we never clean the
+                // same physical directory twice.
+                // Fix for GHSA-r68j-h5c6-w6gh: the original code used only lowercase
+                // paths which silently skipped cleanup on Linux (case-sensitive FS).
                 try {
-                    if ($objectType === 'VIEW') {
-                        $dropSQL ="DROP VIEW `$objectName`;";
-                    } else {
-                        $dropSQL ="DROP TABLE `$objectName`;";
-                    }
+                    $imagesRoot = SystemURLs::getImagesRoot();
+                    $canonicalDirs = [$imagesRoot . '/Person', $imagesRoot . '/Family'];
 
-                    $connection->exec($dropSQL);
-                    $droppedCount++;
-                    $logger->debug("Dropped $objectType: $objectName");
-                } catch (\PDOException $e) {
-                    $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
-                }
-            }
-
-            // Re-enable foreign key checks
-            $connection->exec('SET FOREIGN_KEY_CHECKS = 1;');
-
-            $logger->info("Database reset completed - dropped $droppedCount objects (tables and views)");
-
-            // Remove uploaded person and family photos from the Images directory.
-            // We clean both the canonical uppercase paths (Person / Family) that
-            // the Photo class uses, and legacy lowercase variants (person / family)
-            // written by older ChurchCRM versions. realpath() deduplicates the list
-            // on case-insensitive filesystems (e.g. macOS) so we never clean the
-            // same physical directory twice.
-            // Fix for GHSA-r68j-h5c6-w6gh: the original code used only lowercase
-            // paths which silently skipped cleanup on Linux (case-sensitive FS).
-            try {
-                $imagesRoot = SystemURLs::getImagesRoot();
-                $canonicalDirs = [$imagesRoot . '/Person', $imagesRoot . '/Family'];
-
-                // Build deduplicated list of real paths to delete.
-                $dirsToClean = [];
-                foreach ([
-                    $imagesRoot . '/Person', $imagesRoot . '/person',
-                    $imagesRoot . '/Family', $imagesRoot . '/family',
-                ] as $candidate) {
-                    if (is_dir($candidate)) {
-                        $real = realpath($candidate);
-                        if ($real !== false && !in_array($real, $dirsToClean, true)) {
-                            $dirsToClean[] = $real;
+                    // Build deduplicated list of real paths to delete.
+                    $dirsToClean = [];
+                    foreach ([
+                        $imagesRoot . '/Person', $imagesRoot . '/person',
+                        $imagesRoot . '/Family', $imagesRoot . '/family',
+                    ] as $candidate) {
+                        if (is_dir($candidate)) {
+                            $real = realpath($candidate);
+                            if ($real !== false && !in_array($real, $dirsToClean, true)) {
+                                $dirsToClean[] = $real;
+                            }
                         }
                     }
-                }
 
-                foreach ($dirsToClean as $dir) {
-                    FileSystemUtils::recursiveRemoveDirectory($dir);
-                }
+                    foreach ($dirsToClean as $dir) {
+                        FileSystemUtils::recursiveRemoveDirectory($dir);
+                    }
 
-                // After removing the real target directories, clean up any dangling symlinks
-                // so the recreation loop can create real directories at the canonical paths.
-                // The blocking scenario: the canonical uppercase path (e.g. Images/Person)
-                // was itself a symlink to the real directory. After recursiveRemoveDirectory()
-                // deleted the target, the symlink entry at that canonical path remains and
-                // would cause mkdir('Images/Person') to fail because the path is already
-                // occupied. On a case-sensitive filesystem, a dangling symlink at
-                // 'Images/person' (lowercase) does NOT block 'mkdir(Images/Person)' — those
-                // are distinct paths — but we include all four candidates for completeness.
-                foreach ([
-                    $imagesRoot . '/Person', $imagesRoot . '/person',
-                    $imagesRoot . '/Family', $imagesRoot . '/family',
-                ] as $candidate) {
-                    if (is_link($candidate) && !is_dir($candidate)) {
-                        if (!unlink($candidate)) {
-                            $logger->warning('DB reset: failed to remove dangling symlink', ['path' => $candidate]);
+                    // After removing the real target directories, clean up any dangling symlinks
+                    // so the recreation loop can create real directories at the canonical paths.
+                    // The blocking scenario: the canonical uppercase path (e.g. Images/Person)
+                    // was itself a symlink to the real directory. After recursiveRemoveDirectory()
+                    // deleted the target, the symlink entry at that canonical path remains and
+                    // would cause mkdir('Images/Person') to fail because the path is already
+                    // occupied. On a case-sensitive filesystem, a dangling symlink at
+                    // 'Images/person' (lowercase) does NOT block 'mkdir(Images/Person)' — those
+                    // are distinct paths — but we include all four candidates for completeness.
+                    foreach ([
+                        $imagesRoot . '/Person', $imagesRoot . '/person',
+                        $imagesRoot . '/Family', $imagesRoot . '/family',
+                    ] as $candidate) {
+                        if (is_link($candidate) && !is_dir($candidate)) {
+                            if (!unlink($candidate)) {
+                                $logger->warning('DB reset: failed to remove dangling symlink', ['path' => $candidate]);
+                            }
                         }
                     }
-                }
 
-                // Recreate only the canonical uppercase directories.
-                // mkdir() failure is non-fatal but must be logged: a missing
-                // directory causes subsequent photo uploads to fail silently.
-                foreach ($canonicalDirs as $dir) {
-                    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-                        $logger->warning('DB reset: failed to recreate images directory', ['dir' => $dir]);
+                    // Recreate only the canonical uppercase directories.
+                    // mkdir() failure is non-fatal but must be logged: a missing
+                    // directory causes subsequent photo uploads to fail silently.
+                    foreach ($canonicalDirs as $dir) {
+                        if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
+                            $logger->warning('DB reset: failed to recreate images directory', ['dir' => $dir]);
+                        }
                     }
+
+                    $logger->info('Database reset: cleared person and family Images directories', [
+                        'personDir' => $imagesRoot . '/Person',
+                        'familyDir' => $imagesRoot . '/Family',
+                        'dirsCleared' => count($dirsToClean),
+                    ]);
+                } catch (\Throwable $e) {
+                    $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
                 }
 
-                $logger->info('Database reset: cleared person and family Images directories', [
-                    'personDir' => $imagesRoot . '/Person',
-                    'familyDir' => $imagesRoot . '/Family',
-                    'dirsCleared' => count($dirsToClean),
-                ]);
-            } catch (\Throwable $e) {
-                $logger->warning('Failed to clear Images directories during DB reset', ['error' => $e->getMessage()]);
-            }
+                TelemetryService::markStartFreshPending();
+
+                return $droppedCount;
+            });
 
             // Destroy the session and clear the session cookie
             // This ensures the client doesn't send stale session cookies on subsequent requests
@@ -342,7 +406,7 @@ function exportChMeetings(Request $request, Response $response, array $args): Re
             '',
             $anniversary,
             '',
-            $person->getFormattedBirthDate(),
+            $person->getFormattedBirthDate(false),
             $person->getCellPhone(),
             $person->getHomePhone(),
             $person->getEmail(),

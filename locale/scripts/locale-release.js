@@ -5,7 +5,7 @@
  * Release locale step: one command that drives the locale pipeline to "done" before a release.
  *
  *   npm run locale:release            status only: what is running, open, missing, and the next step
- *   npm run locale:release -- --go    run it: extract terms now (skips and cancels the wait), stop for the
+ *   npm run locale:release -- --go    run it: extract terms now, stop for the
  *                                     terms PR review if there is one, otherwise report what is still
  *                                     untranslated in the repo
  *
@@ -96,7 +96,7 @@ function main() {
     if (behind) console.log(`⚠️  This checkout is ${behind} commits behind origin/master; run git pull --ff-only for an accurate untranslated list.\n`);
 
     if (go) {
-        console.log('1. Extract terms now (cancels any running wait)…');
+        console.log('1. Extract terms now…');
         const terms = dispatchAndWatch(TERMS);
         if (terms !== 'success') return finish(`Locale: extract terms ended ${terms}.`);
         if (openPrs().terms.length) return finish(null);

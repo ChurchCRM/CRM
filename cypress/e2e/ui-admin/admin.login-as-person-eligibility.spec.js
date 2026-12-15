@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { inOwnCookieJar } from "../../support/cookie-jar";
+import { markFamilyInactiveOnly } from "../../support/member-sign-in-fixtures";
 import { savePersonEditor } from "../../support/person-editor";
 
 // Login as Person eligibility (#10463 row 12, docs/member-sign-in-design.md §6.5, §17):
@@ -134,7 +135,7 @@ describe("Login as Person eligibility", () => {
         });
 
         it("a person in a deactivated family", () => {
-            admin("POST", `api/family/${TURNER_FAMILY}/activate/false`);
+            markFamilyInactiveOnly(TURNER_FAMILY);
             signInStatus(TURNER).its("reason").should("eq", "family_inactive");
             opensAndStops(TURNER, "Michael Turner");
         });

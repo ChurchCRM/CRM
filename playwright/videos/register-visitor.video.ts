@@ -4,7 +4,7 @@ import { captureScreen } from '../support/capture';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
 
 test('register-first-time-visitor', async ({ page }, testInfo) => {
-  await page.goto('/PersonEditor.php');
+  await page.goto('/people/person/new');
   await humanPause(page, 1000);
   await humanType(page.locator('#FirstName'), 'Avery');
   await humanType(page.locator('#LastName'), 'Morgan');
@@ -18,8 +18,17 @@ test('register-first-time-visitor', async ({ page }, testInfo) => {
   await humanPause(page, 1500);
 
   await humanClick(page.getByRole('button', { name: 'Add Note' }));
+  // The modal takes focus when its opening transition finishes; keystrokes
+  // typed before then land on the modal element and are lost (one run saved
+  // a note holding only the first two typed characters). Wait for the shown
+  // modal and the initialized editor before typing: the same settle the
+  // Cypress person-profile spec waits for before typing in this editor.
+  await expect(page.locator('#noteWhyCameModal')).toBeFocused();
+  await expect(page.locator('#noteText')).toHaveClass(/ql-container/);
+  await expect(page.locator('#noteWhyCameModal .ql-toolbar')).toBeVisible();
   const followUp = 'Welcome team: call Avery this week to thank them for visiting and invite them to Sunday coffee.';
   await humanType(page.locator('#noteText .ql-editor'), followUp);
+  await expect(page.locator('#noteText .ql-editor')).toContainText(followUp);
   // Save posts the note, then reloads the person page after the click has
   // already returned. Wait for that load before touching the notes tab.
   const reloaded = page.waitForEvent('load');
@@ -34,7 +43,7 @@ test('register-first-time-visitor', async ({ page }, testInfo) => {
   await captureScreen(page, testInfo, {
     name: 'register-first-time-visitor',
     title: 'Welcome a First-Time Visitor',
-    category: 'Recordings',
+    category: 'People & Families',
     purpose: 'Help a front-desk volunteer register a visitor and save a welcome-team follow-up note on their record',
   });
 });

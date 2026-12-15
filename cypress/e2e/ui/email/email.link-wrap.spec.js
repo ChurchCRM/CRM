@@ -31,6 +31,7 @@ describe("Email link", () => {
                     doc.close();
                 });
             });
+        cy.get('img[src$="/Images/churchcrm-logo-ink-blue-180x60.png"]').should("have.prop", "naturalWidth", 180);
         cy.contains("a", "/portal/family").should("be.visible");
         cy.document().its("documentElement.scrollWidth").should("be.lte", PHONE_WIDTH);
     });

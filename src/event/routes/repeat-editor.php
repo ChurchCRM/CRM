@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Service\EventService;
 use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Service\RecurrenceDateGenerator;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -87,6 +88,7 @@ $app->get('/repeat-editor[/{typeId}]', function (Request $request, Response $res
         'allEventTypes'   => EventTypeQuery::create()->orderByName()->find(),
         'allCalendars'    => CalendarQuery::create()->orderByName()->find(),
         'allGroups'       => GroupQuery::create()->orderByName()->find(),
+        'places'          => (new LocationService())->pickerList(),
         'rangeStart'      => DateTimeUtils::getTodayDate(),
         'rangeEnd'        => (new \DateTime('+1 year'))->format('Y-m-d'),
     ]);
@@ -97,18 +99,18 @@ $app->post('/repeat-editor', function (Request $request, Response $response) {
     $body = $request->getParsedBody();
 
     $iTypeID      = InputUtils::filterInt($body['typeId'] ?? 0);
-    $sTitle       = InputUtils::legacyFilterInput($body['EventTitle'] ?? '');
+    $sTitle       = InputUtils::sanitizeText($body['EventTitle'] ?? '');
     $sDesc        = InputUtils::sanitizeHTML($body['EventDescInput'] ?? '');
     $sText        = InputUtils::sanitizeHTML($body['EventTextInput'] ?? '');
-    $sStartTime   = InputUtils::legacyFilterInput($body['StartTime'] ?? '09:00');
-    $sEndTime     = InputUtils::legacyFilterInput($body['EndTime'] ?? '10:00');
-    $sRecurType   = InputUtils::legacyFilterInput($body['RecurType'] ?? '');
-    $sRecurDOW    = InputUtils::legacyFilterInput($body['RecurDOW'] ?? 'Sunday');
+    $sStartTime   = InputUtils::sanitizeText($body['StartTime'] ?? '09:00');
+    $sEndTime     = InputUtils::sanitizeText($body['EndTime'] ?? '10:00');
+    $sRecurType   = InputUtils::sanitizeText($body['RecurType'] ?? '');
+    $sRecurDOW    = InputUtils::sanitizeText($body['RecurDOW'] ?? 'Sunday');
     $iRecurDOM    = InputUtils::filterInt($body['RecurDOM'] ?? 1);
-    $sRecurDOY    = InputUtils::legacyFilterInput($body['RecurDOY'] ?? '01-01');
+    $sRecurDOY    = InputUtils::sanitizeText($body['RecurDOY'] ?? '01-01');
     $iRecurWOM    = InputUtils::filterInt($body['RecurWOM'] ?? 0);
-    $sRangeStart  = InputUtils::legacyFilterInput($body['RangeStart'] ?? '');
-    $sRangeEnd    = InputUtils::legacyFilterInput($body['RangeEnd'] ?? '');
+    $sRangeStart  = InputUtils::sanitizeText($body['RangeStart'] ?? '');
+    $sRangeEnd    = InputUtils::sanitizeText($body['RangeEnd'] ?? '');
     $iLinkedGroup = InputUtils::filterInt($body['LinkedGroupId'] ?? 0);
     $pinnedCalendars = [];
     if (!empty($body['PinnedCalendars'])) {
@@ -170,6 +172,10 @@ $app->post('/repeat-editor', function (Request $request, Response $response) {
             'rangeEnd'        => $sRangeEnd,
             'pinnedCalendars' => $pinnedCalendars,
             'linkedGroupId'   => $iLinkedGroup,
+            'place'           => $service->placeFields([
+                'LocationId' => $body['LocationId'] ?? 0,
+                'Room' => InputUtils::sanitizeText($body['Room'] ?? ''),
+            ]),
             'inactive'        => InputUtils::filterInt($body['EventStatus'] ?? 0),
         ]);
         $count = count($createdIds);

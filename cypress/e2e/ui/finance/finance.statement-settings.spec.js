@@ -27,6 +27,13 @@ describe("Finance Statement Settings", () => {
             cy.wait("@saveSigner").its("response.statusCode").should("eq", 200);
         });
 
+        it("says which statements stay per household under Statements go to", () => {
+            cy.visit("/finance/statements/settings");
+            cy.get("label[for='sGivingStatementMode'] .setting-hint")
+                .should("have.attr", "aria-label")
+                .and("include", "Emailed statements and Canadian receipts are always per household.");
+        });
+
         it("saves and reloads each renamed wording setting", () => {
             for (const key of ["sGivingStatementOpening", "sGivingStatementClosing", "sGivingStatementQuestions"]) {
                 cy.getSystemConfig(key).then((original) => {
@@ -125,6 +132,26 @@ describe("Finance Statement Settings", () => {
             cy.request({ method: "POST", url: "/finance/api/config/sTaxSigner", body: { value: "Nope" }, failOnStatusCode: false })
                 .its("status")
                 .should("be.oneOf", [401, 403]);
+        });
+
+        describe("Receipt Register button on Giving Statements", () => {
+            const receiptRegister = ".btn-list a[href$='/finance/receipts']";
+            let previousCountry;
+            before(() => cy.getSystemConfig("sChurchCountry").then((value) => { previousCountry = value; }));
+            after(() => cy.restoreSystemConfig("sChurchCountry", previousCountry));
+
+            it("shows it for a Canadian church", () => {
+                cy.setSystemConfig("sChurchCountry", "CA");
+                cy.visit("/finance/reports/giving-statements");
+                cy.get(receiptRegister).should("be.visible");
+            });
+
+            it("leaves it out for a church outside Canada", () => {
+                cy.setSystemConfig("sChurchCountry", "US");
+                cy.visit("/finance/reports/giving-statements");
+                cy.get(".btn-list").should("exist");
+                cy.get(receiptRegister).should("not.exist");
+            });
         });
     });
 

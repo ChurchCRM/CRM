@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Plugins\MailChimp;
 
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\LoggerUtils;
 use DrewM\MailChimp\MailChimp;
 
@@ -13,6 +14,9 @@ use DrewM\MailChimp\MailChimp;
  */
 class MailChimpService
 {
+    private const LIST_CACHE = 'mailchimp-lists';
+    private const LIST_CACHE_TTL_SECONDS = 3600;
+
     private ?MailChimp $client = null;
     private bool $connectionVerified = false;
     private ?string $apiKey = null;
@@ -182,7 +186,7 @@ class MailChimpService
             ]);
 
             if ($this->client->success()) {
-                $this->invalidateListCache();
+                self::invalidateListCache();
                 LoggerUtils::getAppLogger()->info("Subscribed {$person->getEmail()} to list $listId");
                 return true;
             }
@@ -210,7 +214,7 @@ class MailChimpService
             ]);
 
             if ($this->client->success()) {
-                $this->invalidateListCache();
+                self::invalidateListCache();
                 LoggerUtils::getAppLogger()->info("Unsubscribed $email from list $listId");
                 return true;
             }
@@ -267,10 +271,12 @@ class MailChimpService
 
     private function getListsFromCache(): array
     {
-        if (!isset($_SESSION['MailChimpLists'])) {
+        $lists = InstallCache::get(self::LIST_CACHE, (string) $this->apiKey);
+        if ($lists === null) {
             LoggerUtils::getAppLogger()->debug('Updating MailChimp List Cache');
 
             $lists = $this->client->get('lists')['lists'] ?? [];
+            $complete = $this->client->success();
 
             foreach ($lists as &$list) {
                 $list['members'] = [];
@@ -283,6 +289,8 @@ class MailChimpService
                     ]
                 );
 
+                $complete = $complete && $this->client->success();
+
                 foreach ($listMembers['members'] ?? [] as $member) {
                     $list['members'][] = [
                         'email' => strtolower($member['email_address']),
@@ -292,15 +300,18 @@ class MailChimpService
                     ];
                 }
             }
+            unset($list);
 
-            $_SESSION['MailChimpLists'] = $lists;
+            if ($complete) {
+                InstallCache::put(self::LIST_CACHE, $lists, self::LIST_CACHE_TTL_SECONDS, (string) $this->apiKey);
+            }
         }
 
-        return $_SESSION['MailChimpLists'] ?? [];
+        return $lists;
     }
 
-    private function invalidateListCache(): void
+    public static function invalidateListCache(): void
     {
-        unset($_SESSION['MailChimpLists']);
+        InstallCache::forget(self::LIST_CACHE);
     }
 }

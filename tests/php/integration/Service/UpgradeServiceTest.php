@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\LegacyZeroDateRepair;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\VersionUtils;
@@ -84,6 +85,36 @@ try {
     Assert::true((int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn() === 30, 'Synchronous upgrade runs the full path');
 
     $db = $newDatabase();
+    $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/check-dates.php'], 'dbVersion' => '7.8.1']]);
+    $db->exec('CREATE TABLE events_event (event_id INT PRIMARY KEY, event_start DATETIME NOT NULL, event_end DATETIME NOT NULL) ENGINE=MyISAM');
+    $db->exec('CREATE TABLE family_fam (fam_ID INT PRIMARY KEY, fam_WeddingDate DATE, fam_DateEntered DATETIME NOT NULL) ENGINE=InnoDB');
+    $db->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
+    $db->exec("INSERT INTO events_event VALUES
+        (1, '2007-00-00 00:00:00', '0000-00-00 00:00:00'),
+        (2, '2007-01-07 10:30:00', '2007-01-07 11:30:00')");
+    $db->exec("INSERT INTO family_fam VALUES (1, '2007-01-00', '0000-00-00 00:00:00')");
+    $connection = Propel::getConnection();
+    $connection->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE'");
+    file_put_contents($tempRoot . '/scripts/check-dates.php', <<<'PHP'
+        <?php
+        \Tester\Assert::same(
+            [[null, null], ['2007-01-07 10:30:00', '2007-01-07 11:30:00']],
+            $connection->query('SELECT event_start, event_end FROM events_event ORDER BY event_id')->fetchAll(\PDO::FETCH_NUM)
+        );
+        \Tester\Assert::same(
+            [null, null],
+            $connection->query('SELECT fam_WeddingDate, fam_DateEntered FROM family_fam')->fetch(\PDO::FETCH_NUM)
+        );
+        PHP);
+    Assert::true(UpgradeService::upgradeDatabaseVersion(), 'Zero dates are repaired before the first script');
+    $sqlMode = $connection->query('SELECT @@SESSION.sql_mode')->fetchColumn();
+    Assert::contains('STRICT_ALL_TABLES', $sqlMode);
+    Assert::contains('NO_ZERO_DATE', $sqlMode);
+    Assert::contains('NO_ZERO_IN_DATE', $sqlMode);
+    LegacyZeroDateRepair::run($connection);
+    Assert::same([null, null], $db->query('SELECT event_start, event_end FROM events_event WHERE event_id = 1')->fetch(PDO::FETCH_NUM));
+
+    $db = $newDatabase();
     $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/fail.sql'], 'dbVersion' => '7.8.1']]);
     file_put_contents($tempRoot . '/scripts/fail.sql', 'INSERT INTO request_runs VALUES (77); SELECT missing_upgrade_column;');
     Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
@@ -95,7 +126,7 @@ try {
 
     $db = $newDatabase();
     $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/0.sql'], 'dbVersion' => '7.8.1']]);
-    $lockName = 'churchcrm-upgrade-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
+    $lockName = 'churchcrm-rebuild-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
     $db->query("SELECT GET_LOCK('$lockName', 0)");
     try {
         Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class, code: 409);

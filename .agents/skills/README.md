@@ -91,7 +91,7 @@ All project-specific skills live in **[`churchcrm/`](./churchcrm/)**. See [`chur
 - UI rules live only in `churchcrm/frontend-development.md` (Tabler, light and dark, desktop/tablet/phone). Do not enforce Bootstrap 4 class names.
 - Never invent install counts, SaaS hosting, native apps, payment processing, or endpoints that are not in `src/`.
 - Locale count is **49** from `locales.json`. Wrap new UI strings; do not run `locale:build` in a feature PR.
-- Push only after the maintainer approves the diff. See `churchcrm/git-workflow.md`.
+- An assigned task covers commit, push, follow-up fixes and the draft PR; merge, close and release still need a yes. See `churchcrm/git-workflow.md` → Task approval covers commit and push.
 - Community plugins are current product, not future work.
 - Approved plugin registry: bundled `src/plugins/approved-plugins.json` plus remote `https://raw.githubusercontent.com/ChurchCRM/CRM/Notifications/approved-plugins.json`. Do not use the dead `External` branch URL.
 

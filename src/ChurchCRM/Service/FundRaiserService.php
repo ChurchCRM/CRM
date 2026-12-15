@@ -7,11 +7,13 @@ use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonatedItemTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PaddleNumTableMap;
+use ChurchCRM\model\ChurchCRM\MultibuyQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Service class for Fundraiser module aggregations.
@@ -36,12 +38,12 @@ class FundRaiserService
      * Each value is:
      *   [
      *     'items'   => int,    // donated item count
-     *     'raised'  => float,  // SUM of sell-price for sold items (buyer > 0 AND sell > 0)
+     *     'raised'  => float,  // sold items (buyer > 0 AND sell > 0) plus multibuy quantity x sell-price
      *     'est'     => float,  // SUM di_estprice
      *     'buyers'  => int,    // paddle number count
      *   ]
      *
-     * Two batched ORM GROUP BY queries, zero per-row N+1.
+     * Batched ORM queries, zero per-row N+1.
      *
      * @param  int[] $fundraiserIds When provided and non-empty, limits the aggregation
      *                              to only these fundraiser IDs (avoids full-table scans
@@ -57,7 +59,7 @@ class FundRaiserService
         $this->logger->debug('FundRaiserService::getListSummaries — fetching aggregates');
 
         // -- Items aggregates ------------------------------------------------
-        // "Raised" mirrors getViewModel(): only sold items (buyer_ID > 0 AND sellprice > 0).
+        // "Raised" mirrors getViewModel(): single-buyer sales here, multibuy purchases added below.
         $itemQuery = DonatedItemQuery::create();
         if (!empty($fundraiserIds)) {
             $itemQuery->filterByFrId($fundraiserIds);
@@ -65,15 +67,9 @@ class FundRaiserService
         $itemRows = $itemQuery
             ->addAsColumn('frId', DonatedItemTableMap::COL_DI_FR_ID)
             ->addAsColumn('items', 'COUNT(*)')
-            ->addAsColumn(
-                'raised',
-                'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-            )
             ->addAsColumn('est', 'COALESCE(SUM(' . DonatedItemTableMap::COL_DI_ESTPRICE . '), 0)')
             ->groupBy('FrId')
-            ->select(['frId', 'items', 'raised', 'est'])
+            ->select(['frId', 'items', 'est'])
             ->find();
 
         $summaries = [];
@@ -81,10 +77,18 @@ class FundRaiserService
             $id             = (int) $row['frId'];
             $summaries[$id] = [
                 'items'  => (int)   $row['items'],
-                'raised' => (float) $row['raised'],
+                'raised' => 0.0,
                 'est'    => (float) $row['est'],
                 'buyers' => 0,
             ];
+        }
+
+        foreach ($this->getSingleBuyerSales($fundraiserIds) as $id => $sales) {
+            $summaries[$id]['raised'] += array_sum($sales);
+        }
+
+        foreach ($this->getMultibuySales($fundraiserIds) as $id => $sales) {
+            $summaries[$id]['raised'] += array_sum(array_column($sales, 'total'));
         }
 
         // -- Buyer aggregates ------------------------------------------------
@@ -121,6 +125,8 @@ class FundRaiserService
      * @return array{
      *   items: int,
      *   itemsSold: int,
+     *   multibuyQuantities: array<int, int>,
+     *   unassignedSaleItemIds: int[],  // recorded single-buyer sales whose buyer holds no paddle; not counted until reconciled
      *   sellThroughPct: float,
      *   totalRaised: float,
      *   avgSalePrice: float,
@@ -145,11 +151,17 @@ class FundRaiserService
             ->find();
 
         $itemsTotal    = count($items);
+        $unassignedSaleItemIds = [];
         $itemsSold     = 0;
+        $unitsSold     = 0;
         $totalRaised   = 0.0;
         $highestSale   = 0.0;
         $totalEstValue = 0.0;
         $totalMatValue = 0.0;
+
+        $singleBuyerSales   = $this->getSingleBuyerSales([$id])[$id] ?? [];
+        $multibuySales      = $this->getMultibuySales([$id])[$id] ?? [];
+        $multibuyQuantities = array_map(static fn (array $sale): int => $sale['quantity'], $multibuySales);
 
         foreach ($items as $item) {
             $sell = (float) $item->getSellprice();
@@ -157,20 +169,31 @@ class FundRaiserService
             $mat  = (float) $item->getMaterialValue();
             $totalEstValue += $est;
             $totalMatValue += $mat;
-            if ($sell > 0 && (int) $item->getBuyerId() > 0) {
-                $itemsSold++;
-                $totalRaised += $sell;
-                if ($sell > $highestSale) {
-                    $highestSale = $sell;
-                }
+            $isSingleSale = isset($singleBuyerSales[$item->getId()]);
+            if (!$isSingleSale && $sell > 0 && (int) $item->getBuyerId() > 0) {
+                $unassignedSaleItemIds[] = $item->getId();
             }
+            $multibuy     = $multibuySales[$item->getId()] ?? null;
+            if (!$isSingleSale && $multibuy === null) {
+                continue;
+            }
+            $itemsSold++;
+            if ($isSingleSale) {
+                $unitsSold++;
+                $totalRaised += $sell;
+            }
+            if ($multibuy !== null) {
+                $unitsSold += $multibuy['quantity'];
+                $totalRaised += $multibuy['total'];
+            }
+            $highestSale = max($highestSale, $sell);
         }
 
         $sellThroughPct = $itemsTotal > 0
             ? round(($itemsSold / $itemsTotal) * 100, 1)
             : 0.0;
-        $avgSalePrice = $itemsSold > 0
-            ? round($totalRaised / $itemsSold, 2)
+        $avgSalePrice = $unitsSold > 0
+            ? round($totalRaised / $unitsSold, 2)
             : 0.0;
 
         // -- Buyer count via ORM ----------------------------------------------
@@ -181,6 +204,8 @@ class FundRaiserService
         return [
             'items'                        => $itemsTotal,
             'itemsSold'                    => $itemsSold,
+            'multibuyQuantities'           => $multibuyQuantities,
+            'unassignedSaleItemIds'        => $unassignedSaleItemIds,
             'sellThroughPct'               => $sellThroughPct,
             'totalRaised'                  => $totalRaised,
             'avgSalePrice'                 => $avgSalePrice,
@@ -228,21 +253,14 @@ class FundRaiserService
         $buyersThisYear = 0;
 
         if (!empty($yearIds)) {
-            // Item stats for this fiscal year's fundraisers
-            $itemRow = DonatedItemQuery::create()
-                ->filterByFrId($yearIds)
-                ->addAsColumn('items', 'COUNT(*)')
-                ->addAsColumn(
-                    'raised',
-                    'COALESCE(SUM(CASE WHEN ' . DonatedItemTableMap::COL_DI_BUYER_ID . ' > 0 AND '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' > 0 THEN '
-                    . DonatedItemTableMap::COL_DI_SELLPRICE . ' ELSE 0 END), 0)'
-                )
-                ->select(['items', 'raised'])
-                ->findOne();
+            $itemsThisYear = DonatedItemQuery::create()->filterByFrId($yearIds)->count();
 
-            $raisedThisYear = (float) ($itemRow['raised'] ?? 0);
-            $itemsThisYear  = (int)   ($itemRow['items']  ?? 0);
+            foreach ($this->getSingleBuyerSales($yearIds) as $sales) {
+                $raisedThisYear += array_sum($sales);
+            }
+            foreach ($this->getMultibuySales($yearIds) as $sales) {
+                $raisedThisYear += array_sum(array_column($sales, 'total'));
+            }
 
             // Buyer count for this fiscal year's fundraisers
             $buyersThisYear = PaddleNumQuery::create()
@@ -259,6 +277,75 @@ class FundRaiserService
     }
 
     /**
+     * Single-buyer sales per fundraiser and item id => sell price. As on Buyer Statements, a sale
+     * counts only while its buyer holds a paddle number in the item's fundraiser. The recorded
+     * buyer and price stay on the item until staff change them.
+     *
+     * @param  int[] $fundraiserIds
+     * @return array<int, array<int, float>>
+     */
+    private function getSingleBuyerSales(array $fundraiserIds): array
+    {
+        $paddleHolders = [];
+        foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserIds)->find() as $paddle) {
+            $paddleHolders[$paddle->getPnFrId()][$paddle->getPnPerId()] = true;
+        }
+
+        $sales = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserIds)->find() as $item) {
+            $frId    = (int) $item->getFrId();
+            $buyerId = (int) $item->getBuyerId();
+            $price   = (float) $item->getSellprice();
+            // Buyer id 0 is the editor's Unassigned option. A paddle saved the same way
+            // uses person id 0, and matching those two would count an unsold item.
+            if ($price > 0 && $buyerId > 0 && isset($paddleHolders[$frId][$buyerId])) {
+                $sales[$frId][$item->getId()] = $price;
+            }
+        }
+
+        return $sales;
+    }
+
+    /**
+     * Multibuy purchases per fundraiser and item. As on Buyer Statements, a purchase counts
+     * only while its buyer holds a paddle number in the item's fundraiser.
+     *
+     * @param  int[] $fundraiserIds
+     * @return array<int, array<int, array{quantity:int, total:float}>>
+     */
+    private function getMultibuySales(array $fundraiserIds): array
+    {
+        $items = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserIds)->find() as $item) {
+            $items[$item->getId()] = $item;
+        }
+        if ($items === []) {
+            return [];
+        }
+
+        $paddleHolders = [];
+        foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserIds)->find() as $paddle) {
+            $paddleHolders[$paddle->getPnFrId()][$paddle->getPnPerId()] = true;
+        }
+
+        $sales = [];
+        foreach (MultibuyQuery::create()->filterByMbItemId(array_keys($items))->find() as $row) {
+            $item     = $items[$row->getMbItemId()];
+            $frId     = (int) $item->getFrId();
+            $quantity = (int) $row->getMbCount();
+            if ($quantity <= 0 || !isset($paddleHolders[$frId][$row->getMbPerId()])) {
+                continue;
+            }
+            $sale = $sales[$frId][$item->getId()] ?? ['quantity' => 0, 'total' => 0.0];
+            $sale['quantity'] += $quantity;
+            $sale['total'] += round($quantity * (float) $item->getSellprice(), 2);
+            $sales[$frId][$item->getId()] = $sale;
+        }
+
+        return $sales;
+    }
+
+    /**
      * Returns the count of fundraisers not Closed AND not archived by end date.
      *
      * Used by the navigation menu counter. Callers are responsible for any
@@ -272,6 +359,28 @@ class FundRaiserService
     {
         $this->logger->debug('FundRaiserService::getActiveFundraiserCount');
         return count($this->getActiveFundraiserCollection());
+    }
+
+    /**
+     * The paddle number to suggest for a new buyer: one past the highest number in use.
+     */
+    public function getNextPaddleNumber(int $fundraiserId): int
+    {
+        $highest = PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)
+            ->orderByPnNum(Criteria::DESC)
+            ->findOne();
+
+        return $highest !== null ? (int) $highest->getPnNum() + 1 : 1;
+    }
+
+    public function isPaddleNumberTaken(int $fundraiserId, int $number, int $exceptPaddleId = 0): bool
+    {
+        return PaddleNumQuery::create()
+            ->filterByPnFrId($fundraiserId)
+            ->filterByPnNum($number)
+            ->filterByPnId($exceptPaddleId, Criteria::NOT_EQUAL)
+            ->exists();
     }
 
     /**

@@ -60,7 +60,7 @@ class QuickBooksTicketSettingsService
         foreach (self::FIELDS as $name => $path) {
             $value = $input[$name] ?? null;
             if (!is_numeric($value) || $value < 0 || $value > self::MAX_MM) {
-                throw new \InvalidArgumentException(gettext('Every position must be a number from 0 to 1000 millimetres.'));
+                throw new \InvalidArgumentException(gettext('Every position must be a number from 0 to 1000 millimeters.'));
             }
             $node = &$tree;
             foreach ($path as $key) {

@@ -199,9 +199,14 @@ $statusClasses = [
                             ?>
                             <tr>
                                 <td class="fw-bold">
+                                    <?php if ($contributor['family_id'] !== null): ?>
                                     <a href="<?= $sRootPathEsc ?>/people/family/<?= (int) $contributor['family_id'] ?>">
                                         <?= InputUtils::escapeHTML($contributor['family_name']) ?>
                                     </a>
+                                    <?php else: ?>
+                                    <?= InputUtils::escapeHTML($contributor['family_name']) ?>
+                                    <?php endif; ?>
+                                    <?php $personLines = $contributor['people']; $pledgedKey = 'pledged'; $givenKey = 'paid'; require __DIR__ . '/_person-lines.php'; ?>
                                 </td>
                                 <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')): ?>
                                 <td class="text-body-secondary small">

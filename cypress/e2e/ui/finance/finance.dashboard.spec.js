@@ -22,6 +22,7 @@ describe("Finance Dashboard access", () => {
 describe("Treasurer reviews payments by fund", () => {
     const funds = [];
     let depositId;
+    let pledgeKey;
     const fundNames = [`Giving & 'A' ${Date.now()}`, `Missions ${Date.now()}`];
 
     before(() => {
@@ -34,7 +35,7 @@ describe("Treasurer reviews payments by fund", () => {
         }).then(({ body }) => {
             depositId = body.Id;
             const add = (date, fyid, type, splits) => cy.request("POST", "/api/payments/pledges", {
-                type, iMethod: "CASH", Date: date, FamilyID: "3", FYID: fyid, tScanString: "", DepositID: depositId,
+                type, iMethod: "CASH", Date: date, FamilyID: "3", FYID: fyid, tScanString: "", DepositID: type === "Payment" ? depositId : null,
                 FundSplit: JSON.stringify(splits.map(([index, amount]) => ({
                     FundID: String(funds[index]), Amount: amount, NonDeductible: 0, Comment: "",
                 }))),
@@ -43,7 +44,9 @@ describe("Treasurer reviews payments by fund", () => {
             add("2025-12-31", 29, "Payment", [[0, 7.5]]);
             add("2024-12-31", 28, "Payment", [[1, 40]]);
             add("2026-01-01", 30, "Payment", [[0, 60]]);
-            add("2025-06-01", 29, "Pledge", [[0, 999]]);
+            add("2025-06-01", 29, "Pledge", [[0, 999]]).then(({ body: pledge }) => {
+                pledgeKey = pledge.groupKey;
+            });
             cy.request("PUT", `/finance/api/funds/${funds[1]}`, { name: fundNames[1], active: false });
         });
     });
@@ -51,6 +54,7 @@ describe("Treasurer reviews payments by fund", () => {
     after(() => {
         cy.setupAdminSession();
         if (depositId) cy.request("DELETE", `/api/deposits/${depositId}`);
+        if (pledgeKey) cy.request("DELETE", `/api/payments/${encodeURIComponent(pledgeKey)}`);
         funds.forEach((id) => cy.request("DELETE", `/finance/api/funds/${id}`));
     });
 

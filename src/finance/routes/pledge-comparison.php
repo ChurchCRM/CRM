@@ -32,7 +32,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('/pledge-comparison/download', function (Request $request, Response $response): Response {
         $criteria = PledgeComparisonService::criteriaFromQuery($request->getQueryParams());
         $report = PledgeComparisonService::report($criteria['firstFyId'], $criteria['secondFyId']);
-        $pdf = (new MpdfRenderer())->renderToString('pledge-comparison', $report + [
+        $pdf = (new MpdfRenderer())->renderToString('pledge-comparison', fn (): array => $report + [
             'first_fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($criteria['firstFyId']),
             'second_fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($criteria['secondFyId']),
         ]);

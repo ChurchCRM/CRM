@@ -6,73 +6,23 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 ?>
 
+<?php if ($memberSignInOn) : ?>
+<div class="alert alert-warning" id="dupEmailsSignInWarning" role="alert">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i><?= gettext("A shared email address can't be used to sign in to the member portal") ?>
+    <?php if ($canFixSignInEmail) : ?>
+        <a href="<?= SystemURLs::getRootPath() ?>/people/sign-in-email" class="alert-link ms-1"><?= gettext('Fix shared emails') ?></a>
+    <?php endif; ?>
+</div>
+<?php endif; ?>
+
 <div class="card">
-    <div class="card-header d-flex align-items-center">
-        <h3 class="card-title"><?= _("Duplicate Emails") ?></h3>
-    </div>
     <div class="table-responsive">
-        <table id="dupEmails" class="table table-vcenter table-hover card-table">
+        <table id="dupEmails" class="table table-vcenter table-hover card-table" data-can-merge="<?= $canMerge ? '1' : '0' ?>">
             <tbody></tbody>
         </table>
     </div>
 </div>
 
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">
-    function initializeDuplicateEmails() {
-        var dataTableConfig = {
-            ajax: {
-                url: window.CRM.root +"/api/persons/duplicate/emails",
-                dataSrc: 'emails'
-            },
-            autoWidth: false,
-            columns: [
-                {
-                    title: i18next.t('Email'),
-                    data: 'email',
-                    width: '20%'
-                },
-                {
-                    title: i18next.t('People'),
-                    data: 'people',
-                    width: '40%',
-                    render: function ( data, type, row ){
-                        var render ="<ul class='mb-0'>";
-                        $.each( data, function( key, value ) {
-                            render +="<li><a href='"+ window.CRM.root +"/people/view/" +value.id +"' target='user'>"+ value.name +"</a></li>";
-                        });
-                        render +="</ul>"
-                        return render;
-                    },
-                    searchable: true
-                },
-                {
-                    title: i18next.t('Families'),
-                    data: 'families',
-                    width: '40%',
-                    render: function ( data, type, row ){
-                        var render ="<ul class='mb-0'>";
-                        $.each( data, function( key, value ) {
-                            render +="<li><a href='"+ window.CRM.root +"/people/family/" +value.id +"' target='family' />"+ value.name +"</a></li>";
-                        });
-                        render +="</ul>"
-                        return render;
-                    },
-                    searchable: true
-                }
-            ]
-        }
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
-        $("#dupEmails").DataTable(dataTableConfig);
-    }
-
-    // Wait for locales to load before initializing
-    $(document).ready(function () {
-        window.CRM.onLocalesReady(initializeDuplicateEmails);
-    });
-
-    function peopleToString(people) {
-        return people.length;
-    }
-</script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/people-duplicate-emails.min.js') ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

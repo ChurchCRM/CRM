@@ -3,11 +3,14 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
+use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
+use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
- * Service for per-person attendance history and summary statistics.
+ * Attendance history of one person, and attendance counts of many people over a date range.
  *
  * Queries EventAttend → Event → EventType via Propel ORM and computes
  * attendance streaks using a median-gap-based threshold algorithm.
@@ -30,6 +33,93 @@ class AttendanceService
      * Multiplier applied to the median gap to determine the streak threshold.
      */
     private const STREAK_MEDIAN_MULTIPLIER = 2;
+
+    /**
+     * Check-ins of the given people at the events that started in the range, up to now.
+     * With a group, an event linked only to other groups does not count.
+     * Weeks start on Sunday; each counts the different people who attended that week.
+     * Without $withWeeks, the weeks list is empty.
+     *
+     * @param string $from ISO date
+     * @param string $to ISO date
+     * @param int[] $personIds
+     *
+     * @return array{totalEvents: int, attendedByPerson: array<int, int>, weeks: list<array{start: string, attendees: int}>}
+     */
+    public function summarize(string $from, string $to, ?int $eventTypeId, ?int $groupId, array $personIds, bool $withWeeks = true): array
+    {
+        $eventWeeks = $this->eventWeeks($from, $to, $eventTypeId, $groupId);
+
+        $attendedByPerson = [];
+        $peopleByWeek = [];
+        if ($eventWeeks !== [] && $personIds !== []) {
+            $checkins = EventAttendQuery::create()
+                ->filterByEventId(array_keys($eventWeeks), Criteria::IN)
+                ->filterByPersonId($personIds, Criteria::IN)
+                ->filterByCheckinDate(null, Criteria::ISNOTNULL)
+                ->select(['EventId', 'PersonId'])
+                ->find();
+            foreach ($checkins as $checkin) {
+                $personId = (int) $checkin['PersonId'];
+                $attendedByPerson[$personId] = ($attendedByPerson[$personId] ?? 0) + 1;
+                if ($withWeeks) {
+                    $peopleByWeek[$eventWeeks[(int) $checkin['EventId']]][$personId] = true;
+                }
+            }
+        }
+
+        $weeks = [];
+        $last = min($to, DateTimeUtils::getTodayDate());
+        for ($week = $this->weekStart($from); $withWeeks && $week <= $last; $week = DateTimeUtils::getDateRelativeTo($week, '+7 days')) {
+            $weeks[] = ['start' => $week, 'attendees' => count($peopleByWeek[$week] ?? [])];
+        }
+
+        return [
+            'totalEvents' => count($eventWeeks),
+            'attendedByPerson' => $attendedByPerson,
+            'weeks' => $weeks,
+        ];
+    }
+
+    /**
+     * @return array<int, string> event id => start date of its week
+     */
+    private function eventWeeks(string $from, string $to, ?int $eventTypeId, ?int $groupId): array
+    {
+        $query = EventQuery::create()->filterByStart([
+            'min' => $from . ' 00:00:00',
+            'max' => min($to . ' 23:59:59', DateTimeUtils::getNowDateTime()),
+        ]);
+        if ($eventTypeId !== null) {
+            $query->filterByType($eventTypeId);
+        }
+
+        $weeks = [];
+        foreach ($query->find() as $event) {
+            $weeks[(int) $event->getId()] = $this->weekStart($event->getStart('Y-m-d'));
+        }
+        if ($groupId === null || $weeks === []) {
+            return $weeks;
+        }
+
+        $audiences = [];
+        foreach (EventAudienceQuery::create()->filterByEventId(array_keys($weeks), Criteria::IN)->find() as $audience) {
+            $audiences[(int) $audience->getEventId()][] = (int) $audience->getGroupId();
+        }
+
+        return array_filter(
+            $weeks,
+            static fn (int $eventId): bool => !isset($audiences[$eventId]) || in_array($groupId, $audiences[$eventId], true),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    private function weekStart(string $date): string
+    {
+        $weekday = (int) DateTimeUtils::createDateTime($date)->format('w');
+
+        return DateTimeUtils::getDateRelativeTo($date, '-' . $weekday . ' days');
+    }
 
     /**
      * Get attendance history for a person, sorted by event start date descending.

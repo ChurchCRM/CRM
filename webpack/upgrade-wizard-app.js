@@ -649,7 +649,7 @@ function performDownload() {
       $("#updateFileName").text(data.fileName);
       $("#updateFullPath").text(data.fullPath);
       $("#releaseNotes").html(marked.parse(data.releaseNotes || ""));
-      $("#updateSHA1").text(data.sha1);
+      $("#updateSHA256").text(data.sha256);
       $("#updateDetails").removeClass("d-none");
       $("#applyButtonContainer").removeClass("d-none");
     })
@@ -711,7 +711,7 @@ function setupApplyStep() {
       path: "upgrade/do-upgrade",
       data: JSON.stringify({
         fullPath: window.CRM.updateFile.fullPath,
-        sha1: window.CRM.updateFile.sha1,
+        version: window.CRM.updateFile.version,
       }),
     })
       .done((_data) => {
@@ -871,7 +871,7 @@ function setupForceReinstallButton() {
 
     $("html, body").animate({ scrollTop: $("#upgrade-wizard-card").offset().top - 20 }, 500);
 
-    window.CRM.notify(i18next.t("Force re-install initiated. Please backup your database before applying."), {
+    window.CRM.notify(i18next.t("Reinstall started. Back up your database before applying."), {
       type: "info",
       delay: 5000,
     });

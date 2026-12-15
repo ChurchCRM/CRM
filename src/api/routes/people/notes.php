@@ -124,7 +124,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         $input = (array) $request->getParsedBody();
 
         if (!$currentUser->isEditRecordsEnabled()) {
-            return SlimUtils::renderErrorJSON($response, gettext('Access denied'), [], 403);
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
         }
 
         $text = (string) ($input['text'] ?? '');
@@ -238,7 +238,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         // canWriteNoteOnFamily() enforces Notes=1/Admin; cross-family is intentional.
         if (!$currentUser->canWriteNoteOnFamily((int) $family->getId())) {
-            return SlimUtils::renderErrorJSON($response, gettext('Access denied'), [], 403);
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
         }
 
         $text = (string) ($input['text'] ?? '');
@@ -290,7 +290,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         // isVisibleTo() implements: public→all, private→author+admin.
         // 404 (not 403) is intentional: avoids leaking that a private note exists.
         if (!$note->isVisibleTo($currentUser)) {
-            return SlimUtils::renderErrorJSON($response, gettext('Note not found'), [], 404);
+            return SlimUtils::renderErrorJSON($response, gettext('Note not found.'), [], 404);
         }
 
         return SlimUtils::renderJSON($response, ['note' => noteToArray($note)]);

@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\Photo;
@@ -15,7 +16,6 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\FamilyPortalInvitationService;
-use ChurchCRM\Slim\Middleware\Api\FamilyEmailDeprecationMiddleware;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -37,6 +37,26 @@ use Propel\Runtime\Map\TableMap;
 class Family extends BaseFamily implements PhotoInterface
 {
     use GeocodedAddress;
+    use HasRecordGuid;
+
+    /** Characters (not bytes) family_fam.fam_ExternalID holds. */
+    public const EXTERNAL_ID_MAX_LENGTH = 50;
+
+    /** Whether an External Family ID fits the column, counting characters so multibyte IDs are not cut short. */
+    public static function externalIdFits(string $externalId): bool
+    {
+        return mb_strlen($externalId, 'UTF-8') <= self::EXTERNAL_ID_MAX_LENGTH;
+    }
+
+    public function setExternalId($value): self
+    {
+        if ($value === null) {
+            // Perpl compares against the in-memory value, which starts at null for a lazy column.
+            $this->getExternalId();
+        }
+
+        return parent::setExternalId($value);
+    }
 
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
@@ -431,6 +451,8 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function postUpdate(?ConnectionInterface $con = null): void
     {
+        $this->assignMissingGuid($con);
+
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
             $this->createTimeLineNote('edit');
         }
@@ -698,7 +720,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function getPhoto(): ?Photo
     {
         if (!$this->photo) {
-            $this->photo = new Photo('Family', $this->getId());
+            $this->photo = $this->newPhoto('Family');
         }
 
         return $this->photo;
@@ -873,13 +895,7 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
-        $emailKey = FamilyTableMap::translateFieldName('Email', TableMap::TYPE_PHPNAME, $keyType);
-        if (FamilyEmailDeprecationMiddleware::isHandling()) {
-            $array[$emailKey] = FamilyEmailDeprecationMiddleware::emailOf($this);
-        } else {
-            unset($array[$emailKey]);
-        }
+        $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
         $array['Address'] = $this->getAddress();
         $array['FamilyString'] = $this->getFamilyString();
         // Additive, read-only mailing-address resolution (#9743). `Address` stays the
@@ -987,22 +1003,11 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function checkAgainstCart(): bool
     {
-        if (!isset($_SESSION['aPeopleCart']) || empty($_SESSION['aPeopleCart'])) {
-            return false;
+        $personIds = [];
+        foreach ($this->getPeople() as $person) {
+            $personIds[] = $person->getId();
         }
 
-        $familyMembers = $this->getPeople();
-        if (empty($familyMembers)) {
-            return false;
-        }
-
-        // Check if ALL family members are in the cart
-        foreach ($familyMembers as $person) {
-            if (!in_array($person->getId(), $_SESSION['aPeopleCart'], false)) {
-                return false; // At least one member is not in cart
-            }
-        }
-
-        return true; // All members are in cart
+        return Cart::hasAllPeople($personIds);
     }
 }

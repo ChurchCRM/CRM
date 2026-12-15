@@ -6,7 +6,7 @@ use ChurchCRM\Service\FamilyPortalInvitationService;
 use ChurchCRM\Service\FamilyVerificationStatusService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventQuery;
@@ -126,6 +126,12 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
     <?= gettext('Unable to email giving statement: no payment data found for that year.') ?>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
 </div>
+<?php } elseif ($taxEmailError === 'ChurchName') { ?>
+<div class="alert alert-warning alert-dismissible fade show" role="alert" id="taxEmailChurchName">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    <?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
+</div>
 <?php } elseif ($taxEmailError === 'SendFailed') { ?>
 <div class="alert alert-danger alert-dismissible fade show" role="alert">
     <i class="fa-solid fa-circle-xmark me-2"></i>
@@ -186,6 +192,9 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <?php if (!SystemConfig::getBooleanValue("bHideFamilyNewsletter")) { ?>
                     <span><i class="fa-solid fa-newspaper me-1"></i><?= gettext("Newsletter") ?>: <span class="<?= ($family->isSendNewsletter() ? "text-success" : "text-danger") ?>"><i class="fa-solid fa-<?= ($family->isSendNewsletter() ? "check" : "times") ?>"></i></span></span>
                     <?php } ?>
+                    <?php if ((string) $family->getExternalId() !== '') { ?>
+                    <span id="familyExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($family->getExternalId()) ?></span>
+                    <?php } ?>
                     <?php if ($family->getEnvelope()) { ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $family->getEnvelope() ?></span>
                     <?php } ?>
@@ -220,7 +229,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                         <span class="text-body-secondary">· <?= gettext('Last Gift') ?>: <span id="family-giving-last"></span></span>
                     </span>
                     <?php } ?>
-                    <?php if ($familyMailRecipient !== null) { ?>
+                    <?php if ($familyMailRecipient !== null && $currentUser->isEmailEnabled()) { ?>
                     <span class="d-none text-body-secondary" id="mailchimp-status-container">
                         <i class="fa-brands fa-mailchimp me-1"></i>Mailchimp: <span id="mailchimp-status">... <?= gettext("loading")?> ...</span>
                     </span>
@@ -232,7 +241,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
     <div class="card-footer py-2 d-print-none">
         <div class="d-flex flex-wrap align-items-center gap-1">
             <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) { ?>
-            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>">
+            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family->getId() ?>/edit">
                 <i class="fa-solid fa-pen me-1"></i><?= gettext('Edit') ?>
             </a>
             <?php } ?>
@@ -266,14 +275,14 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <h6 class="dropdown-header"><i class="fa-solid fa-file-invoice-dollar me-1"></i><?= gettext('Giving Statements') ?></h6>
                     <?php foreach ($taxYears as $taxYear) { ?>
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/reports/giving-statements/download?familyId=<?= $family->getId() ?>&amp;year=<?= (int)$taxYear ?>" target="_blank">
-                        <i class="fa-solid fa-print me-2"></i><?= sprintf(gettext('Print %s Giving Statement'), FiscalYearUtils::getFiscalYearDatesForCalendarYear((int) $taxYear)['label']) ?>
+                        <i class="fa-solid fa-print me-2"></i><?= sprintf(gettext('Print %s Giving Statement'), GivingStatementService::periodForYear((int) $taxYear)['label']) ?>
                     </a>
                     <form method="post" action="<?= SystemURLs::getRootPath() ?>/finance/reports/giving-statements/email" class="m-0">
                         <input type="hidden" name="familyId" value="<?= $family->getId() ?>">
                         <input type="hidden" name="year" value="<?= (int)$taxYear ?>">
                         <?= CSRFUtils::getTokenInputField('tax_email_' . (int)$taxYear) ?>
                         <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start">
-                            <i class="fa-solid fa-envelope me-2"></i><?= sprintf(gettext('Email %s Giving Statement'), FiscalYearUtils::getFiscalYearDatesForCalendarYear((int) $taxYear)['label']) ?>
+                            <i class="fa-solid fa-envelope me-2"></i><?= sprintf(gettext('Email %s Giving Statement'), GivingStatementService::periodForYear((int) $taxYear)['label']) ?>
                         </button>
                     </form>
                     <?php } ?>
@@ -315,6 +324,10 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                             <i class="fa-solid fa-power-off me-2"></i><?= ($family->isActive() ? gettext('Set Inactive') : gettext('Set Active')) ?>
                         </a>
                     <?php } ?>
+                    <?php if (AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" id="mergeDuplicateFamily" href="<?= SystemURLs::getRootPath() ?>/admin/families/merge?winner=<?= (int) $family->getId() ?>"><i class="fa-solid fa-code-merge me-2"></i><?= gettext('Merge a Duplicate Family') ?></a>
+                    <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
                         <div class="dropdown-divider"></div>
                         <button type="button" class="dropdown-item text-danger delete-family" id="deleteFamilyBtn" data-family_id="<?= $family->getId() ?>" data-family_name="<?= InputUtils::escapeAttribute($family->getName()) ?>">
@@ -346,7 +359,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="<?= $person->getViewURI() ?>"><i class="fa-solid fa-eye me-2"></i><?= gettext('View') ?></a>
                     <?php if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()): ?>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $person->getID() ?>"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $person->getID() ?>/edit"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
                     <?php endif; ?>
                     <button class="dropdown-item AddToCart" data-cart-id="<?= $person->getId() ?>" data-cart-type="person"><i class="fa-solid fa-cart-plus me-2"></i><?= gettext('Add to Cart') ?></button>
                     <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()): ?>
@@ -452,10 +465,10 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                                             <a href="<?= $person->getViewURI() ?>"><?= InputUtils::escapeHTML($person->getTitle()) ?> <?= InputUtils::escapeHTML($person->getFullName()) ?></a>
                                             <?php renderMemberStatus($person); ?>
                                         </div>
-                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
+                                        <div class="d-md-none small text-body-secondary mt-1"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?><?php if ($person->getFormattedBirthDate()) { ?> · <?= $person->getFormattedBirthDate() ?><?php } ?></div>
                                     </td>
                                     <td class="text-center d-none d-md-table-cell">
-                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML($person->getFamilyRoleName()) ?></span>
+                                        <span class="badge bg-secondary-lt text-secondary"><?= InputUtils::escapeHTML(gettext($person->getFamilyRoleName())) ?></span>
                                     </td>
                                     <td class="d-none d-md-table-cell"><?= $person->getFormattedBirthDate() ?></td>
                                     <td class="member-email-cell"><?php renderMemberEmail($person, $canSendEmail, $portalStatuses); ?></td>
@@ -558,7 +571,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 gettext('%s was the Head of this family and has been marked deceased. Please assign a new Head of Household.'),
                 InputUtils::escapeHTML(implode(', ', $deceasedHeadNames))
             ) ?>
-            <a href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $family->getId() ?>" class="btn btn-sm btn-warning ms-2"><?= gettext('Edit Family') ?></a>
+            <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $family->getId() ?>/edit" class="btn btn-sm btn-warning ms-2"><?= gettext('Edit Family') ?></a>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
         </div>
         <?php } ?>
@@ -568,7 +581,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i> <?= gettext("Family Members") ?></h3>
                 <span class="badge bg-primary-lt text-primary ms-2"><?= $livingMemberCount ?></span>
                 <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?FamilyID=<?= $family->getId() ?>">
+                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/new?familyId=<?= $family->getId() ?>">
                     <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Add Member') ?>
                 </a>
                 <?php } ?>
@@ -661,7 +674,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
         <?php
         $recordPerson = static function (?int $personId): string {
             if ($personId === null || $personId === 0) { return ''; }
-            if ($personId === Person::SELF_REGISTER) { return gettext('Self Registration'); }
+            if ($personId === Person::SELF_REGISTER) { return gettext('Self-Registration'); }
             $editor = PersonQuery::create()->findPk($personId);
 
             return $editor !== null ? $editor->getFullName() : '';
@@ -719,7 +732,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                             $value = $rp->getPropertyValue(); ?>
                             <div class="list-group-item px-0 d-flex align-items-center">
                                 <div class="me-auto">
-                                    <strong><?= InputUtils::escapeHTML($prop->getProName()) ?></strong>
+                                    <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -728,7 +741,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                                     <?php } ?>
                                 </div>
                                 <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute($prop->getProName()) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>
@@ -785,7 +798,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <span class="text-nowrap me-3"><i class="fa-solid fa-pen me-1"></i><?= gettext('Last edited') ?> <?= DateTimeUtils::formatDate($family->getDateLastEdited(), false) ?><?= $editedByName !== '' ? ' ' . gettext('by') . ' ' . InputUtils::escapeHTML($editedByName) : '' ?></span>
                 <?php } ?>
                 <?php if (!$family->isActive() && $family->getDateDeactivated()) { ?>
-                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Deactivated') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
+                <span class="text-nowrap"><i class="fa-solid fa-power-off me-1"></i><?= gettext('Inactive') ?> <?= DateTimeUtils::formatDate($family->getDateDeactivated(), false) ?></span>
                 <?php } ?>
             </div>
         </div>
@@ -860,7 +873,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                     <tbody></tbody>
                     <tfoot>
                         <tr id="giving-summary-row" class="d-none">
-                            <td colspan="7" class="border-top">
+                            <td colspan="9" class="border-top">
                                 <div class="d-flex gap-4 justify-content-end py-3 pe-2">
                                     <span><strong><?= gettext("Pledged") ?>:</strong> <span id="giving-total-pledged" class="text-primary fw-bold">—</span></span>
                                     <span><strong><?= gettext("Paid") ?>:</strong> <span id="giving-total-paid" class="text-success fw-bold">—</span></span>
@@ -888,7 +901,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
             </div>
             <div class="modal-body">
-                <form method="post" id="assign-family-property-form" onsubmit="return false;">
+                <form method="post" id="assign-family-property-form">
                     <div class="mb-3">
                         <select name="PropertyId" id="input-family-properties" class="form-select" data-placeholder="<?= gettext('Choose a property...') ?>">
                                     <option value=""></option>
@@ -905,7 +918,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                                         if (!empty($prompt)) {
                                             $attrs .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($prompt) . '"';
                                         }
-                                        $optionText = InputUtils::escapeHTML($prop->getProName());
+                                        $optionText = InputUtils::escapeHTML(gettext($prop->getProName()));
                                         echo "<option {$attrs}>{$optionText}</option>";
                                     } ?>
                                 </select>
@@ -993,7 +1006,7 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
 
             <div class="modal-body">
-                <p><?= gettext("You are about to delete the profile photo, this procedure is irreversible.") ?></p>
+                <p><?= gettext("You are about to delete the profile photo. This cannot be undone.") ?></p>
 
                 <p><?= gettext("Do you want to proceed?") ?></p>
             </div>

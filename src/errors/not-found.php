@@ -25,9 +25,9 @@ $customSections .= "```\n" . str_replace(["\r", "\n", '`'], [' ', ' ', "'"], $re
 
 $issueBody = buildGitHubIssueBody('Page Not Found (404)', $customSections);
 
-$content = '<p class="text-secondary mb-2">The page you requested could not be found. It may have been moved, renamed, or no longer exists.</p>'
+$content = '<p class="text-secondary mb-2">' . gettext('The page you requested could not be found. It may have been moved, renamed, or no longer exists.') . '</p>'
     . '<div class="alert alert-secondary border-2 mt-3">'
-    . '<strong>Requested:</strong> <code class="small text-break">' . htmlspecialchars($requestedPath) . '</code>'
+    . '<strong>' . gettext('Requested:') . '</strong> <code class="small text-break">' . htmlspecialchars($requestedPath) . '</code>'
     . '</div>';
 
-renderErrorPage($errorRootPath, 'Page Not Found', '🔍', 'secondary', $content, $issueBody);
+renderErrorPage($errorRootPath, gettext('Page Not Found'), '🔍', 'secondary', $content, $issueBody);

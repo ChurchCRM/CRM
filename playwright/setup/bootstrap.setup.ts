@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { captureScreen } from '../support/capture';
 import { ADMIN_INITIAL_PASSWORD, ADMIN_USERNAME, ADMIN_WORKING_PASSWORD, CHURCH_NAME, DB } from '../support/env';
+import { skipFirstWalk } from '../support/first-walk';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
 import { applyLocale } from '../support/locale-session';
 import { dismissSystemNotifications } from '../support/marketing-clean';
@@ -19,7 +20,7 @@ const STORAGE_STATE_PATH = path.join(__dirname, '..', '.auth', 'admin.json');
 // initials — upload one directly via the same API the app's own
 // photo-uploader widget calls.
 const ADMIN_PERSON_ID = 1;
-const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'andrew.adams.jpg');
+const ADMIN_PHOTO = path.join(__dirname, '..', '..', 'src', 'admin', 'demo', 'images', 'people', 'adult-male-1.jpg');
 
 /**
  * One recorded workflow: install, first sign-in, church info, demo import,
@@ -118,6 +119,11 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   // The unified dashboard renders several h2s (page title, Insights, ...);
   // a bare 'h2' locator is a strict-mode violation now. Wait on the title.
   await page.locator('h2.page-title').waitFor({ state: 'visible', timeout: 15000 });
+  // The fresh install started the first-walk tour for this account at
+  // sign-in, and its panel auto-opens over ordinary pages. Settle it now
+  // (see support/first-walk.ts) so it never opens over the dashboard
+  // captures below or in any downstream project.
+  await skipFirstWalk(page);
   await humanPause(page, 2000);
 
   for (const dashboard of ['/groups/dashboard', '/groups/sundayschool/dashboard', '/event/dashboard', '/finance/']) {

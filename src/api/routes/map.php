@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -56,7 +57,7 @@ function getMapFamilies(Request $request, Response $response, array $args): Resp
 {
     $params  = $request->getQueryParams();
     $groupId = isset($params['groupId']) ? (int) $params['groupId'] : null;
-    $cartIds = $_SESSION['aPeopleCart'] ?? [];
+    $cartIds = Cart::getPersonIds();
     session_write_close();
 
     $items = [];

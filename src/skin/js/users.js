@@ -157,7 +157,7 @@ function restUserLoginCount(userId, userName) {
   window.CRM.confirmAction(
     i18next.t("Action Confirmation"),
     '<p class="text-danger">' +
-      i18next.t("Please confirm reset failed login count") +
+      i18next.t("Confirm resetting the failed login count") +
       ": <b>" +
       window.CRM.escapeHtml(String(userName || "")) +
       "</b></p>",
@@ -197,7 +197,7 @@ function disableUserTwoFactorAuth(userId, userName) {
   window.CRM.confirmAction(
     i18next.t("Action Confirmation"),
     '<p class="text-danger">' +
-      i18next.t("Please confirm disabling 2 Factor Auth for this user") +
+      i18next.t("Confirm disabling two-factor authentication for this user") +
       ": <b>" +
       window.CRM.escapeHtml(String(userName || "")) +
       "</b></p>",

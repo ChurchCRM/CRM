@@ -89,6 +89,6 @@ class VolunteerHelpOfferEmail extends BaseVolunteerEmail
 
     protected function getButtonText(): string
     {
-        return gettext('Qualify them for a position');
+        return gettext('Qualify them for a position.');
     }
 }

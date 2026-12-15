@@ -21,6 +21,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -36,6 +37,8 @@ use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpBadRequestException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -48,11 +51,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
-            'sPageTitle' => gettext('Backup Database'),
+            'sPageTitle' => gettext('Back Up Database'),
             'sPageSubtitle' => gettext('Create a backup of your church database'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
-                [gettext('Backup Database')],
+                [gettext('Back Up Database')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Restore Database'), 'url' => '/admin/system/restore', 'icon' => 'fa-upload'],
@@ -93,7 +96,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
         $queryParams = $request->getQueryParams();
         // Mode is a simple string — use sanitizeText (no SQL context needed).
-        // legacyFilterInput would open the legacy mysqli connection for nothing.
         $mode = InputUtils::sanitizeText((string) ($queryParams['mode'] ?? ''));
 
         $customListId = (int) ($queryParams['ListID'] ?? 0);
@@ -178,19 +180,27 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
         $params = $request->getQueryParams();
         $isOnboarding = ($params['context'] ?? '') === 'onboarding';
-        
+        $isChurchInfoMove = ($params['context'] ?? '') === 'churchinfo';
+        if ($isChurchInfoMove && !InstallSetupService::canMoveFromChurchInfo()) {
+            return $response->withHeader('Location', SystemURLs::getRootPath() . '/admin/setup')->withStatus(302);
+        }
+
+        $title = $isChurchInfoMove ? gettext('Move from ChurchInfo') : gettext('Restore Database');
         $pageArgs = [
             'sRootPath'    => SystemURLs::getRootPath(),
-            'sPageTitle'   => gettext('Restore Database'),
-            'sPageSubtitle' => gettext('Restore your church database from a backup file'),
+            'sPageTitle'   => $title,
+            'sPageSubtitle' => $isChurchInfoMove
+                ? gettext('Bring your backup file and ChurchCRM will upgrade it to the current version.')
+                : gettext('Restore your church database from a backup file'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
-                [gettext('Restore Database')],
+                $isChurchInfoMove ? [gettext('Set Up Your Data'), '/admin/setup'] : [gettext('Admin'), '/admin/'],
+                [$title],
             ]),
-            'sPageHeaderButtons' => PageHeader::buttons([
+            'sPageHeaderButtons' => $isChurchInfoMove ? '' : PageHeader::buttons([
                 ['label' => gettext('Create Backup'), 'url' => '/admin/system/backup', 'icon' => 'fa-download'],
             ]),
             'isOnboarding' => $isOnboarding,
+            'isChurchInfoMove' => $isChurchInfoMove,
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);
@@ -236,7 +246,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $pageArgs = [
             'sRootPath'  => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Logs'),
-            'sPageSubtitle' => gettext('View and manage system log files for debugging'),
+            'sPageSubtitle' => gettext('View and manage system log files for debugging.'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Logs')],
@@ -293,14 +303,14 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         // Recompute update availability with fresh data
         $updateInfo = ChurchCRMReleaseManager::checkSystemUpdateAvailable();
-        $_SESSION['systemUpdateAvailable'] = $updateInfo['available'];
-        $_SESSION['systemUpdateVersion'] = $updateInfo['version'];
-        $_SESSION['systemLatestVersion'] = $updateInfo['latestVersion'];
-        
         $integrityCheckFailed = AppIntegrityService::getIntegrityCheckStatus() === gettext("Failed");
         $orphanedFiles = AppIntegrityService::getOrphanedFiles();
         $hasOrphanedFiles = count($orphanedFiles) > 0;
-        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles;
+        $prerequisiteWarnings = array_filter(
+            AppIntegrityService::getPhpPrerequisites(),
+            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+        );
+        $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
         // Get integrity check data if failed or orphaned files exist
         $integrityCheckData = [];
@@ -315,22 +325,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         
         // Get version information
         $currentVersion = VersionUtils::getInstalledVersion();
-        $availableVersion = null;
-        $latestGitHubVersion = null;
-        $isUpdateAvailable = false;
-        
-        // Check if update information is available in session
-        if (isset($_SESSION['systemUpdateAvailable']) && $_SESSION['systemUpdateAvailable'] === true) {
-            $isUpdateAvailable = true;
-            if (isset($_SESSION['systemUpdateVersion']) && $_SESSION['systemUpdateVersion'] !== null) {
-                $availableVersion = $_SESSION['systemUpdateVersion']->__toString();
-            }
-        }
-        
-        // Get the latest GitHub version (always show this, even if no update available)
-        if (isset($_SESSION['systemLatestVersion']) && $_SESSION['systemLatestVersion'] !== null) {
-            $latestGitHubVersion = $_SESSION['systemLatestVersion']->__toString();
-        }
+        $isUpdateAvailable = $updateInfo['available'];
+        $availableVersion = $updateInfo['version']?->__toString();
+        // Always shown, even when no update is available
+        $latestGitHubVersion = $updateInfo['latestVersion']?->__toString();
 
         // Detect "running ahead of stable" — e.g. a prerelease or dev build installed
         // that is newer than the latest stable release known from GitHub.
@@ -347,6 +345,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 [gettext('Admin'), '/admin/'],
                 [gettext('System Upgrade')],
             ]),
+            'prerequisiteWarnings'  => $prerequisiteWarnings,
             'hasWarnings'           => $hasWarnings,
             'integrityCheckFailed'  => $integrityCheckFailed,
             'integrityCheckData'    => $integrityCheckData,
@@ -367,6 +366,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
         $labels = [
             'sTaxSignatureStoragePath' => gettext('Signature storage folder'),
+            'sCanadianReceiptArchivePath' => gettext('Receipt archive folder'),
         ];
         $letterSettings = array_map(function (array $setting) use ($labels): array {
             $setting['label'] = $labels[$setting['name']];
@@ -644,7 +644,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sChurchYouTube'   => 'text',
         'sChurchFacebook'  => 'text',
         'sChurchInstagram' => 'text',
-    ]));
+    ]))->add(new CSRFMiddleware('church_info'));
 
     // ── Localization & Formats ───────────────────────────────────────────────
     // System-wide locale, date/time formats, and phone number formats. These
@@ -880,6 +880,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // User editor — edit existing user (GET shows form, POST processes it)
     $group->get('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit');
     $group->post('/users/{personId:[0-9]+}/edit', 'adminUserEditorEdit')->add(new CSRFMiddleware('user_editor'));
+    $group->post('/users/{personId:[0-9]+}/places-role', 'adminChangePlacesRole')->add(new CSRFMiddleware('places_role'));
 
 });
 
@@ -1128,6 +1129,8 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
     $person = $user->getPerson();
     $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
+    $placesRole = new PlacesRoleService();
+    $showPlacesRole = $placesRole->canChangeAssignment(AuthenticationManager::getCurrentUser(), $user);
 
     // Common page args
     $pageArgs = [
@@ -1152,6 +1155,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         'eventsEnabled'    => User::isEventsEnabled(),
         'formAction'       => SystemURLs::getRootPath() . '/admin/system/users/' . $personId . '/edit',
         'sErrorText'       => '',
+        'placesRoleAssigned' => $showPlacesRole ? $placesRole->isAssigned($user) : null,
     ];
 
     if ($request->getMethod() === 'POST') {
@@ -1197,4 +1201,27 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 
     return $renderer->render($response, 'user-editor.php', $pageArgs);
+}
+
+function adminChangePlacesRole(Request $request, Response $response, array $args): Response
+{
+    $target = UserQuery::create()->findPk((int) $args['personId']);
+    if ($target === null) {
+        throw new HttpNotFoundException($request, gettext('User not found'));
+    }
+
+    $actor = AuthenticationManager::getCurrentUser();
+    $service = new PlacesRoleService();
+    if (!$service->canChangeAssignment($actor, $target)) {
+        throw new HttpForbiddenException($request);
+    }
+
+    $assignment = $request->getParsedBody()['placesRole'] ?? null;
+    if (!in_array($assignment, ['assigned', 'unassigned'], true)) {
+        throw new HttpBadRequestException($request);
+    }
+
+    $service->changeAssignment($actor, $target, $assignment === 'assigned');
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $target->getId() . '/edit');
 }

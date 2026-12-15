@@ -13,14 +13,14 @@ Move one feature at a time (People, Families, Groups, Events, Finance, Reports, 
 ## Workflow
 
 1. Pick a feature and open an issue. Labels: `section:<feature>`, `type:mvc|orm|tests|i18n`, `difficulty:easy|medium|hard`
-2. Find candidates: `grep -rn "RunQuery" src/<feature pages>`
+2. Find candidates: `grep -rn "SELECT \|INSERT INTO \|UPDATE \|DELETE FROM " src/<feature pages>` for raw SQL outside the ORM
 3. Branch `fix/<feature>-refactor-<short-desc>`. Keep PRs small: one page becomes MVC + Service + tests
 4. Build in this order: Service, MVC route and view, query conversion, tests, i18n, then delete the page file and update every caller to the new route
 
 ## Rules
 
 - Domain code lives in `src/ChurchCRM/Service/<Feature>Service.php`
-- Queries use Perpl `*Query::create()`; convert existing `RunQuery()` calls to ORM or Service methods
+- Queries use Perpl `*Query::create()`; convert any raw SQL to ORM or Service methods
 - `withColumn()` takes TableMap `COL_` constants. `addForeignValueCondition()` takes `TABLE_NAME` and the column name string
 - Lifecycle overrides keep strict signatures: `preSave(?ConnectionInterface $con = null): bool`
 - Inputs go through `InputUtils::filterInt()` and the other `InputUtils` helpers
@@ -30,7 +30,7 @@ Move one feature at a time (People, Families, Groups, Events, Finance, Reports, 
 - Select only needed columns (`->select([...])`) and pre-fetch related data
 - Render initial UI state server-side
 - Routes live in `src/admin/routes/<feature>.php`, views in `src/admin/views/<feature>.php`. Permission checks use `AuthenticationManager::getCurrentUser()` and `RedirectUtils::securityRedirect()`
-- Moving `==` to `===`: cast `mysqli_fetch_array()` / `extract()` / `$_GET` / `$_POST` values first (`code-standards.md` → "Strict vs Loose Comparisons")
+- Moving `==` to `===`: cast `extract()` / `$_GET` / `$_POST` values first (`code-standards.md` → "Strict vs Loose Comparisons")
 - Deleted `Functions.php` helpers live in `ChurchCRM\Utils\*` (`php-best-practices.md`)
 
 ## Difficulty
@@ -60,7 +60,7 @@ Other features stay in `src/admin/` and `src/ChurchCRM/Service/`. Plugin rules: 
 
 - The feature's old pages are deleted and every caller uses the MVC route
 - Service methods hold all business logic
-- Every `RunQuery()` in the feature is ORM, or a documented security-justified exception
+- Every query in the feature is ORM, or a documented security-justified exception
 - Unit, API and UI tests pass locally and in CI
 - The PR body carries: files changed, service created or changed, queries converted, tests added, CI status
 
