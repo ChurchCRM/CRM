@@ -790,6 +790,31 @@ class GivingStatementService
         ]);
     }
 
+    /**
+     * Church Info a giving statement's letterhead still lacks. The church name names
+     * the organization acknowledging the gift, so statements are refused without it
+     * (statementsBlocked); a missing address is reported but does not block.
+     *
+     * @return string[]
+     */
+    public static function statementSetupProblems(): array
+    {
+        $problems = [];
+        if (self::statementsBlocked()) {
+            $problems[] = gettext('Church Name');
+        }
+        if (trim(ChurchMetaData::getChurchAddress()) === '' || trim(ChurchMetaData::getChurchCity()) === '') {
+            $problems[] = gettext('Church Address');
+        }
+
+        return $problems;
+    }
+
+    public static function statementsBlocked(): bool
+    {
+        return trim(ChurchMetaData::getChurchName()) === '';
+    }
+
     /** What a Canadian church still has to fill in before official receipts can be generated. */
     public static function canadianSetupProblems(): array
     {
