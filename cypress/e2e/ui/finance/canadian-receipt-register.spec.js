@@ -14,6 +14,7 @@ const sha256 = (binary) =>
 const newKey = () => `cypress-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
 const csrf = (html) => html.match(/name="csrf_token" value="([^"]+)"/)[1];
 const original = (id) => cy.request({ url: `${register}/${id}/original`, encoding: "binary", failOnStatusCode: false });
+const copy = (id) => cy.request({ url: `${register}/${id}/copy`, encoding: "binary", failOnStatusCode: false });
 
 describe("Canadian receipt register", () => {
     const settings = {
@@ -149,6 +150,36 @@ describe("Canadian receipt register", () => {
         });
     });
 
+    it("gives the donor a copy marked on every page and leaves the original untouched", () => {
+        detail(firstReceipt).then(($page) => {
+            expect($page.find("#downloadCopy").attr("href")).to.match(new RegExp(`/finance/receipts/${firstReceipt}/copy$`));
+            expect($page.find("#downloadCopy").hasClass("btn-primary")).to.eq(true);
+            expect($page.find("#downloadOriginal").hasClass("btn-outline-secondary")).to.eq(true);
+            const fingerprint = $page.find("#originalSha").text().trim();
+            copy(firstReceipt).then((response) => {
+                expect(response.status).to.eq(200);
+                expect(response.headers["content-type"]).to.include("application/pdf");
+                expect(response.headers["content-disposition"]).to.include("-COPY");
+                expect((response.body.match(/\/Type\s*\/Page\b/g) || []).length).to.eq(1);
+                pdfText(response.body).then((lines) => {
+                    const text = lines.join(" ");
+                    ["COPY — not a second receipt / COPIE — pas un second reçu", `${year}-${envelope}`, "Élodie Marie Tremblay", "Reçu officiel"].forEach((value) =>
+                        expect(text).to.include(value),
+                    );
+                });
+                cy.wrap(sha256(response.body)).should("not.eq", fingerprint);
+            });
+            original(firstReceipt).then((response) => {
+                cy.wrap(sha256(response.body)).should("eq", fingerprint);
+                pdfText(response.body).then((lines) => expect(lines.join(" ")).to.not.include("COPIE"));
+            });
+            detail(firstReceipt).then(($after) => {
+                expect($after.find("#originalSha").text().trim()).to.eq(fingerprint);
+                expect($after.text()).to.include("Copy downloaded.");
+            });
+        });
+    });
+
     it("returns the first result for a repeated request and refuses a second receipt for the same year", () => {
         issue([familyId], ["Élodie Marie Tremblay"], firstKey).then(({ body }) => {
             expect(body).to.include("already issued by this request");
@@ -201,6 +232,11 @@ describe("Canadian receipt register", () => {
             original(firstReceipt).then((response) => {
                 expect(response.status).to.eq(200);
                 expect(response.headers["content-disposition"]).to.include("CANCELLED");
+            });
+            copy(firstReceipt).its("status").should("eq", 409);
+            detail(firstReceipt).then(($page) => {
+                expect($page.find("#downloadCopy").length).to.eq(0);
+                expect($page.find("#downloadOriginal").hasClass("btn-primary")).to.eq(true);
             });
             registerPost(`/${replacement}/cancel`, { reason: "", idempotencyKey: newKey() }).then(({ body }) => {
                 expect(Cypress.$("<div>").html(body).find("#receiptFlash").text()).to.include("reason");
@@ -342,9 +378,11 @@ describe("Canadian receipt register", () => {
         cy.setupNoFinanceSession();
         cy.visit(register, { failOnStatusCode: false });
         cy.url().should("not.include", "/finance/receipts");
-        cy.request({ url: `${register}/${firstReceipt}/original`, failOnStatusCode: false, followRedirect: false }).then((response) => {
-            expect(response.status).to.not.eq(200);
-            expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
-        });
+        ["original", "copy"].forEach((kind) =>
+            cy.request({ url: `${register}/${firstReceipt}/${kind}`, failOnStatusCode: false, followRedirect: false }).then((response) => {
+                expect(response.status).to.not.eq(200);
+                expect(String(response.headers["content-type"] || "")).to.not.include("application/pdf");
+            }),
+        );
     });
 });

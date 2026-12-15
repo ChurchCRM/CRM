@@ -233,6 +233,18 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return PdfResponse::create($response, $original['bytes'], $original['filename']);
     });
 
+    $group->get('/{id:[0-9]+}/copy', function (Request $request, Response $response, array $args): Response {
+        try {
+            $copy = CanadianDonationReceiptService::copy((int) $args['id']);
+        } catch (InvalidArgumentException $error) {
+            return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 404);
+        } catch (RuntimeException $error) {
+            return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+        }
+
+        return PdfResponse::create($response, $copy['bytes'], $copy['filename']);
+    });
+
     $group->post('/{id:[0-9]+}/cancel', function (Request $request, Response $response, array $args) use ($back, $failed, $key): Response {
         $body = (array) $request->getParsedBody();
         try {
