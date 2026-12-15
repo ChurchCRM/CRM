@@ -72,7 +72,7 @@ final class PortalGivingHistoryService
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
                 'fund'               => $fund,
-                'method'             => self::methodLabel($row),
+                'method'             => self::methodLabel($row->getMethod()),
                 'amount'             => $amount,
                 'refund'             => $amount < 0,
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
@@ -183,9 +183,9 @@ final class PortalGivingHistoryService
         return $this->scope->filter(PledgeQuery::create()->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT));
     }
 
-    private static function methodLabel(Pledge $row): string
+    public static function methodLabel(?string $method): string
     {
-        return match ($row->getMethod()) {
+        return match ($method) {
             'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
