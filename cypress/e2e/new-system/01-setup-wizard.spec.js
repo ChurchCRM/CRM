@@ -273,6 +273,45 @@ describe('01 - Setup Wizard', () => {
             cy.get('.setup-logo').should('be.visible');
         });
 
+        describe('real server responses', () => {
+            let accounts;
+
+            before(() => {
+                cy.task('setupDb:createAccounts').then((created) => {
+                    accounts = created;
+                });
+            });
+
+            after(() => {
+                cy.task('setupDb:dropAccounts');
+            });
+
+            it('explains an unknown database from the server and stays open for retry', () => {
+                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+                openConfigureStep();
+                fillDatabase({ ...accounts.anyDatabase, name: 'churchcrm_missing_db' });
+                clickInstallExpecting('database_not_found', ['DB_NAME']);
+                cy.get('#db-connection-result').should('contain.text', 'no database with that name');
+
+                cy.get('#DB_NAME').clear().type('churchcrm_still_missing');
+                cy.get('#submit-setup').should('not.be.disabled');
+                clickInstallExpecting('database_not_found', ['DB_NAME']);
+            });
+
+            it('gives the general guidance for a server error the wizard has no message for', () => {
+                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+                openConfigureStep();
+                fillDatabase(accounts.locked);
+                clickInstallExpecting('database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']);
+                cy.get('#db-connection-result').should('contain.text', 'server address and port first');
+
+                cy.get('#submit-setup').should('not.be.disabled');
+                fillDatabase();
+                cy.get('#db-connection-result').should('not.be.visible');
+                cy.get('#setup-form .is-invalid').should('not.exist');
+            });
+        });
+
         [
             ['database_not_found', ['DB_NAME'], 'no database with that name'],
             ['database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'], 'server address and port first'],
