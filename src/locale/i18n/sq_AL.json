@@ -7849,5 +7849,21 @@
   "Goods or services were provided in exchange for the gifts listed below.": "U ofruan mallra ose shërbime në këmbim të dhurimeve të listuara më poshtë.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Nuk u ofruan mallra apo shërbime në këmbim të kontributeve tuaja të tjera në këtë pasqyrë, përveç përfitimeve fetare të paprekshme.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Shuma e secilit prej këtyre dhurimeve që është e zbritshme për qëllime të tatimit federal mbi të ardhurat kufizohet në tepricën e shumës së kontribuar mbi vlerën e mallrave ose shërbimeve të ofruara.",
-  "The value shown is our good-faith estimate.": "Vlera e treguar është vlerësimi ynë me mirëbesim."
+  "The value shown is our good-faith estimate.": "Vlera e treguar është vlerësimi ynë me mirëbesim.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d pagesë (%2$s) e regjistruar në këtë periudhë nuk është në asnjë depozitë, ndaj data e depozitës e lë jashtë çdo pasqyre. Vendoseni në një depozitë, ose zbatoni datat e raportit te data e pagesës për ta përfshirë.",
+    "other": "%1$d pagesa (%2$s) të regjistruara në këtë periudhë nuk janë në asnjë depozitë, ndaj data e depozitës i lë jashtë çdo pasqyre. Vendosini në një depozitë, ose zbatoni datat e raportit te data e pagesës për t'i përfshirë."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d pagesë (%2$s) e regjistruar në këtë periudhë është në një depozitë të datuar jashtë kësaj periudhe, ndaj data e depozitës e lë jashtë çdo pasqyre.",
+    "other": "%1$d pagesa (%2$s) të regjistruara në këtë periudhë janë në një depozitë të datuar jashtë kësaj periudhe, ndaj data e depozitës i lë jashtë çdo pasqyre."
+  },
+  "Cannot delete a closed deposit": "Një depozitë e mbyllur nuk mund të fshihet",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Rreshti i parë ka vetëm një titull kolone. Ndani kolonat me presje, pikëpresje ose tabulatorë, pastaj ngarkoni skedarin përsëri.",
+  "Undeposited payments left out": "Pagesat e padepozituara u lanë jashtë",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Përdorni një skedar UTF-8 me deri në 5,000 regjistrime dhe madhësi 4 MB ose më pak. Presjet, pikëpresjet dhe tabulatorët mbështeten si ndarës.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë.",
+    "other": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë."
+  }
 }

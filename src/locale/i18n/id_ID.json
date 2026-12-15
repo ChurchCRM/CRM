@@ -7809,5 +7809,18 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Barang atau jasa diberikan sebagai imbalan atas pemberian yang tercantum di bawah ini.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Tidak ada barang atau jasa yang diberikan sebagai imbalan atas kontribusi Anda lainnya pada laporan ini, selain manfaat keagamaan yang tidak berwujud.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Jumlah dari setiap pemberian ini yang dapat dikurangkan untuk keperluan pajak penghasilan federal dibatasi pada kelebihan jumlah yang disumbangkan di atas nilai barang atau jasa yang diberikan.",
-  "The value shown is our good-faith estimate.": "Nilai yang ditampilkan adalah perkiraan kami dengan itikad baik."
+  "The value shown is our good-faith estimate.": "Nilai yang ditampilkan adalah perkiraan kami dengan itikad baik.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "%1$d pembayaran (%2$s) yang dicatat dalam periode ini tidak ada di setoran mana pun, jadi tanggal setoran mengabaikannya dari setiap laporan. Masukkan ke dalam setoran, atau terapkan tanggal laporan ke tanggal pembayaran untuk menyertakannya."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "other": "%1$d pembayaran (%2$s) yang dicatat dalam periode ini ada di setoran yang bertanggal di luar periode ini, jadi tanggal setoran mengabaikannya dari setiap laporan."
+  },
+  "Cannot delete a closed deposit": "Tidak dapat menghapus setoran yang ditutup",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Baris pertama hanya memiliki satu judul kolom. Pisahkan kolom dengan koma, titik koma, atau tab, lalu unggah file lagi.",
+  "Undeposited payments left out": "Pembayaran yang belum disetor ditinggalkan",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan hingga 5.000 catatan dan ukuran 4 MB atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "Perluas tanggal laporan untuk menyertakan setoran, atau terapkan tanggal laporan ke tanggal pembayaran untuk menyertakannya."
+  }
 }
