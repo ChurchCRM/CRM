@@ -7882,5 +7882,19 @@
   "Second State": "Seconda regione",
   "Second Zip": "Secondo CAP",
   "It must end with /.": "Deve terminare con /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Non è stato importato nulla a causa di un errore imprevisto. Riprova. Se continua a non funzionare, trova il riferimento %s nel registro di ChurchCRM, o citalo quando chiedi aiuto."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Non è stato importato nulla a causa di un errore imprevisto. Riprova. Se continua a non funzionare, trova il riferimento %s nel registro di ChurchCRM, o citalo quando chiedi aiuto.",
+  "A family with this property...": "Una famiglia con questa proprietà...",
+  "A group with this property...": "Un gruppo con questa proprietà...",
+  "A person with this property...": "Una persona con questa proprietà...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Eliminare ciò che l'importazione di %1$s ha creato? %2$s. Questa operazione non può essere annullata.",
+  "Family Property Editor": "Editor delle proprietà della famiglia",
+  "Group Property Editor": "Editor delle proprietà del gruppo",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Associa una colonna al Nome e una colonna al Cognome. Le righe senza entrambi i nomi non possono essere importate.",
+  "Person Property Editor": "Editor delle proprietà della persona",
+  "Statements are not available yet. Please contact the church office if you need one.": "I prospetti non sono ancora disponibili. Contatta la segreteria della chiesa se ne hai bisogno.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "I prospetti non possono essere generati finché il nome della chiesa non è stato inserito in Informazioni sulla Chiesa.",
+  "Still missing for the statement letterhead: %s.": "Manca ancora per l'intestazione del prospetto: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Il nome e l'indirizzo della chiesa sono inseriti per l'intestazione del prospetto.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "Questi gruppi non hanno un ruolo con questo nome. Le nuove iscrizioni da queste righe riceveranno il ruolo predefinito del gruppo, a meno che tu non corregga il file.",
+  "Unrecognized Group Roles": "Ruoli di gruppo non riconosciuti"
 }

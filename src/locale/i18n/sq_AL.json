@@ -7882,5 +7882,19 @@
   "Second State": "Shteti i Dytë",
   "Second Zip": "Kodi ZIP i Dytë",
   "It must end with /.": "Duhet të përfundojë me /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Asgjë nuk u importua për shkak të një gabimi të papritur. Provo përsëri. Nëse vazhdon të dështojë, gjej referencën %s në regjistrin e ChurchCRM, ose citoje kur kërkon ndihmë."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Asgjë nuk u importua për shkak të një gabimi të papritur. Provo përsëri. Nëse vazhdon të dështojë, gjej referencën %s në regjistrin e ChurchCRM, ose citoje kur kërkon ndihmë.",
+  "A family with this property...": "Një familje me këtë pronë...",
+  "A group with this property...": "Një grup me këtë pronë...",
+  "A person with this property...": "Një person me këtë pronë...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Të fshihet ajo që krijoi importi i %1$s? %2$s. Kjo nuk mund të zhbëhet.",
+  "Family Property Editor": "Redaktori i pronës së familjes",
+  "Group Property Editor": "Redaktori i pronës së grupit",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Lidhni një kolonë me Emrin dhe një kolonë me Mbiemrin. Rreshtat pa të dy emrat nuk mund të importohen.",
+  "Person Property Editor": "Redaktori i pronës së personit",
+  "Statements are not available yet. Please contact the church office if you need one.": "Deklaratat nuk janë ende të disponueshme. Ju lutemi kontaktoni zyrën e kishës nëse ju nevojitet një e tillë.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "Deklaratat nuk mund të gjenerohen derisa emri i kishës të plotësohet te Informacioni i kishës.",
+  "Still missing for the statement letterhead: %s.": "Ende mungon për kokën e letrës së deklaratës: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Emri dhe adresa e kishës janë plotësuar për kokën e letrës së deklaratës.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "Këto grupe nuk kanë rol me këtë emër. Anëtarësimet e reja nga këto rreshta do të marrin rolin e paracaktuar të grupit, nëse nuk e korrigjoni skedarin.",
+  "Unrecognized Group Roles": "Role grupi të panjohura"
 }

@@ -7839,5 +7839,19 @@
   "Second State": "第二州",
   "Second Zip": "第二郵遞區號",
   "It must end with /.": "它必須以 / 結尾。",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "由於發生意外錯誤，未匯入任何內容。請重試。如果仍然失敗，請在 ChurchCRM 日誌中尋找參考編號 %s，或在尋求協助時提供該編號。"
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "由於發生意外錯誤，未匯入任何內容。請重試。如果仍然失敗，請在 ChurchCRM 日誌中尋找參考編號 %s，或在尋求協助時提供該編號。",
+  "A family with this property...": "具有此屬性的家庭...",
+  "A group with this property...": "具有此屬性的組...",
+  "A person with this property...": "具有此屬性的人...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "刪除 %1$s 的匯入所建立的內容嗎？%2$s。此操作無法復原。",
+  "Family Property Editor": "家庭屬性編輯器",
+  "Group Property Editor": "組屬性編輯器",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "將一欄對應到名字，將另一欄對應到姓氏。沒有同時具備名字和姓氏的列無法匯入。",
+  "Person Property Editor": "個人屬性編輯器",
+  "Statements are not available yet. Please contact the church office if you need one.": "報表尚不可用。如需報表，請聯絡教會辦公室。",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "在教會信息中填寫教會名稱之前，無法產生報表。",
+  "Still missing for the statement letterhead: %s.": "報表信頭仍缺少：%s。",
+  "The church name and address are filled in for the statement letterhead.": "教會名稱和地址已填寫，用於報表信頭。",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "這些組沒有此名稱的角色。除非您更正檔案，否則這些列產生的新成員資格將獲得該組的預設角色。",
+  "Unrecognized Group Roles": "無法識別的組角色"
 }

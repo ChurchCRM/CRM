@@ -7882,5 +7882,19 @@
   "Second State": "Másik állam",
   "Second Zip": "Másik irányítószám",
   "It must end with /.": "Ennek / jellel kell végződnie.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Váratlan hiba miatt semmi sem lett importálva. Próbálja újra. Ha továbbra is sikertelen, keresse meg a %s hivatkozást a ChurchCRM naplójában, vagy idézze azt, amikor segítséget kér."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Váratlan hiba miatt semmi sem lett importálva. Próbálja újra. Ha továbbra is sikertelen, keresse meg a %s hivatkozást a ChurchCRM naplójában, vagy idézze azt, amikor segítséget kér.",
+  "A family with this property...": "Egy család ezzel a tulajdonsággal...",
+  "A group with this property...": "Egy csoport ezzel a tulajdonsággal...",
+  "A person with this property...": "Egy személy ezzel a tulajdonsággal...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Törli, amit a(z) %1$s importálása létrehozott? %2$s. Ez nem vonható vissza.",
+  "Family Property Editor": "Családtulajdonság-szerkesztő",
+  "Group Property Editor": "Csoporttulajdonság-szerkesztő",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Rendeljen egy oszlopot a Keresztnévhez és egy oszlopot a Vezetéknévhez. A mindkét név nélküli sorok nem importálhatók.",
+  "Person Property Editor": "Személytulajdonság-szerkesztő",
+  "Statements are not available yet. Please contact the church office if you need one.": "Az igazolások még nem érhetők el. Ha szüksége van egyre, forduljon a gyülekezeti irodához.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "Igazolások nem készíthetők, amíg az egyház neve nincs kitöltve az Egyházi információk között.",
+  "Still missing for the statement letterhead: %s.": "Az igazolás fejlécezéséhez még hiányzik: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Az egyház neve és címe ki van töltve az igazolás fejlécezéséhez.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "Ezeknek a csoportoknak nincs ilyen nevű szerepük. Ha nem javítja a fájlt, az ezekből a sorokból származó új tagságok a csoport alapértelmezett szerepét kapják.",
+  "Unrecognized Group Roles": "Felismeretlen csoportszerepek"
 }
