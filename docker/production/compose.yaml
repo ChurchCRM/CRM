@@ -57,11 +57,16 @@ services:
       # Apache inside the image listens on 8080, NOT 80.
       - "${CHURCHCRM_HTTP_ADDR:-127.0.0.1:8080}:8080"
     volumes:
-      # Only the two directories that are EMPTY in the image are mounted.
+      # Only the directories that are EMPTY in the image are mounted.
       # Mounting all of Images/ would freeze the shipped logos, letterhead
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
+      # Giving-statement signature image. The app recreates its access guards.
+      - tax-signatures:/var/www/html/Images/TaxSignatures
+      # NOT persisted here: Images/church-logo.png and Images/church-letterhead.png
+      # (single files). They are covered by the in-app full backup (Admin > Backup),
+      # or by persistent-data mode (CHURCHCRM_PERSISTENT_DATA=1, docker/paas/README.md).
       #
       # OPTIONAL - keeps Include/Config.php across container replacement so
       # you are not sent back to /setup. Complete the wizard once, then:
@@ -91,3 +96,4 @@ volumes:
   db-data:
   person-photos:
   family-photos:
+  tax-signatures:

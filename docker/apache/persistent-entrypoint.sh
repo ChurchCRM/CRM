@@ -10,10 +10,10 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         echo 'ChurchCRM: /var/lib/churchcrm must be writable by UID 33.' >&2
         exit 1
     fi
-    mkdir -p "$data/Person" "$data/Family" "$data/plugins"
+    mkdir -p "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/plugins"
     # Railway mounts volumes as root and supports a root bootstrap via RUN_UID.
     if [ "$(id -u)" = 0 ]; then
-        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/plugins"
+        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/plugins"
     fi
 
     # Refuse migration in place: existing installations need a backup and restore.
@@ -24,11 +24,11 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     ln -sfn "$data/Config.php" "$app/Include/Config.php"
     # Config.php resolves its bootstrap relative to its real location on disk.
     ln -sfn "$app/Include/LoadConfigs.php" "$data/LoadConfigs.php"
-    for dir in Images/Person:Person Images/Family:Family plugins/community:plugins; do
+    for dir in Images/Person:Person Images/Family:Family Images/TaxSignatures:TaxSignatures plugins/community:plugins; do
         source="$app/${dir%%:*}"
         kind=${dir#*:}
         if [ ! -L "$source" ]; then
-            if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep ! -name README.md | grep -q .; then
+            if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep ! -name README.md ! -name index.html | grep -q .; then
                 echo "ChurchCRM: move existing $kind files to the persistent disk first." >&2
                 exit 1
             fi
@@ -39,7 +39,7 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
                 printf 'Require all denied\n' > "$data/$kind/.htaccess"
             fi
             chmod 644 "$data/$kind/.htaccess"
-            rm -f "$source/.htaccess" "$source/.gitkeep" "$source/README.md"
+            rm -f "$source/.htaccess" "$source/.gitkeep" "$source/README.md" "$source/index.html"
             rmdir "$source"
             ln -s "$data/$kind" "$source"
         fi
@@ -51,6 +51,13 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
             mv -f "$logo" "$data/church-logo.png"
         fi
         ln -s "$data/church-logo.png" "$logo"
+    fi
+    letterhead="$app/Images/church-letterhead.png"
+    if [ ! -L "$letterhead" ]; then
+        if [ -e "$letterhead" ]; then
+            mv -f "$letterhead" "$data/church-letterhead.png"
+        fi
+        ln -s "$data/church-letterhead.png" "$letterhead"
     fi
 fi
 

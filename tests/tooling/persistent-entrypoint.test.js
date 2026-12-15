@@ -22,7 +22,7 @@ function fixture(t) {
     fs.mkdirSync(path.join(app, 'Include'), { recursive: true });
     fs.mkdirSync(data);
     fs.mkdirSync(bin);
-    for (const kind of ['Person', 'Family']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
         fs.mkdirSync(path.join(app, 'Images', kind), { recursive: true });
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n');
         fs.writeFileSync(path.join(app, 'Images', kind, '.gitkeep'), '');
@@ -47,13 +47,15 @@ test('fresh setup writes config and photos to disk across container replacement'
     fs.writeFileSync(path.join(app, 'Images', 'Person', 'photo.jpg'), 'person photo');
     fs.writeFileSync(path.join(app, 'Images', 'Family', 'photo.jpg'), 'family photo');
     fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
+    fs.writeFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'letterhead');
+    fs.writeFileSync(path.join(app, 'Images', 'TaxSignatures', 'sig.png'), 'signature');
     fs.mkdirSync(path.join(app, 'plugins', 'community', 'demo'));
     fs.writeFileSync(path.join(app, 'plugins', 'community', 'demo', 'plugin.json'), 'plugin');
-    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'plugins/community']) {
+    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'Images/church-letterhead.png', 'Images/TaxSignatures', 'plugins/community']) {
         fs.unlinkSync(path.join(app, relative));
     }
     shipPlugins(app);
-    for (const kind of ['Person', 'Family']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
         fs.mkdirSync(path.join(app, 'Images', kind));
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n# refreshed');
     }
@@ -62,6 +64,8 @@ test('fresh setup writes config and photos to disk across container replacement'
     assert.equal(fs.readFileSync(path.join(app, 'Images/Person/photo.jpg'), 'utf8'), 'person photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Family/photo.jpg'), 'utf8'), 'family photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/church-letterhead.png'), 'utf8'), 'letterhead');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/TaxSignatures/sig.png'), 'utf8'), 'signature');
     assert.equal(fs.readFileSync(path.join(app, 'plugins/community/demo/plugin.json'), 'utf8'), 'plugin');
     assert.match(fs.readFileSync(path.join(data, 'Person/.htaccess'), 'utf8'), /refreshed/);
     assert.equal(fs.readFileSync(path.join(app, 'Include/Functions.php'), 'utf8'), 'new application code');
