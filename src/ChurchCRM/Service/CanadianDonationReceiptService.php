@@ -26,7 +26,14 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use RuntimeException;
+use setasign\Fpdi\FpdiException;
+use setasign\Fpdi\PdfParser\PdfParser;
 use setasign\Fpdi\PdfParser\StreamReader;
+use setasign\Fpdi\PdfParser\Type\PdfArray;
+use setasign\Fpdi\PdfParser\Type\PdfDictionary;
+use setasign\Fpdi\PdfParser\Type\PdfName;
+use setasign\Fpdi\PdfParser\Type\PdfType;
+use setasign\Fpdi\PdfReader\PdfReader;
 use Throwable;
 use ZipArchive;
 
@@ -491,10 +498,54 @@ class CanadianDonationReceiptService
         if ($receipt->getState() === CanadianDonationReceipt::STATE_CANCELLED) {
             throw new RuntimeException(gettext('A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.'));
         }
-        $bytes = self::stampAsCopy(self::retainedOriginal($receipt));
+        $original = self::retainedOriginal($receipt);
+        if (self::copyWouldDropMarks($original)) {
+            throw new RuntimeException(gettext('This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.'));
+        }
+        $bytes = self::stampAsCopy($original);
         self::log('copy', $receipt);
 
         return ['bytes' => $bytes, 'filename' => 'Receipt-' . $receipt->getSerial() . '-COPY'];
+    }
+
+    /** Whether Download Copy can give the donor everything the retained original shows. */
+    public static function copyAvailable(CanadianDonationReceipt $receipt): bool
+    {
+        if ($receipt->getState() !== CanadianDonationReceipt::STATE_ISSUED || !$receipt->hasRetainedOriginal() || !CanadianReceiptArchiveService::isConfigured()) {
+            return false;
+        }
+        $original = CanadianReceiptArchiveService::read((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256());
+
+        return $original !== null && !self::copyWouldDropMarks($original);
+    }
+
+    /**
+     * A copy imports each page's content only: form fields and other annotations are
+     * dropped, so an imported original that shows the donor or amounts in them cannot
+     * be copied. Links carry nothing visible.
+     */
+    private static function copyWouldDropMarks(string $original): bool
+    {
+        try {
+            $parser = new PdfParser(StreamReader::createByString($original));
+            $reader = new PdfReader($parser);
+            for ($number = 1; $number <= $reader->getPageCount(); $number++) {
+                $annotations = PdfType::resolve(PdfDictionary::get($reader->getPage($number)->getPageDictionary(), 'Annots'), $parser);
+                if (!$annotations instanceof PdfArray) {
+                    continue;
+                }
+                foreach ($annotations->value as $entry) {
+                    $subtype = PdfType::resolve(PdfDictionary::get(PdfType::resolve($entry, $parser), 'Subtype'), $parser);
+                    if (!$subtype instanceof PdfName || !in_array($subtype->value, ['Link', 'Popup'], true)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (FpdiException) {
+            return true;
+        }
+
+        return false;
     }
 
     private static function retainedOriginal(CanadianDonationReceipt $receipt): string

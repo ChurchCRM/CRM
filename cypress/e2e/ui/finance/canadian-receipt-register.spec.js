@@ -15,6 +15,27 @@ const newKey = () => `cypress-${Date.now()}-${Math.random().toString(16).slice(2
 const csrf = (html) => html.match(/name="csrf_token" value="([^"]+)"/)[1];
 const original = (id) => cy.request({ url: `${register}/${id}/original`, encoding: "binary", failOnStatusCode: false });
 const copy = (id) => cy.request({ url: `${register}/${id}/copy`, encoding: "binary", failOnStatusCode: false });
+// One page whose donor name is only in a form field, as some earlier systems export receipts.
+const pdfWithFormField = (donor) => {
+    const content = "BT /F1 12 Tf 72 720 Td (Official receipt) Tj ET";
+    const objects = [
+        "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> /Annots [4 0 R] >>",
+        `<< /Type /Annot /Subtype /Widget /FT /Tx /T (donor) /V (${donor}) /Rect [72 680 400 700] /P 3 0 R >>`,
+        `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = objects.map((body, index) => {
+        const offset = pdf.length;
+        pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
+        return offset;
+    });
+    const xref = pdf.length;
+    const rows = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+    return `${pdf}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${rows}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+};
 
 describe("Canadian receipt register", () => {
     const settings = {
@@ -304,6 +325,34 @@ describe("Canadian receipt register", () => {
                 cy.contains(".list-group-item", "Matched to 1 payment in ChurchCRM.").should("exist");
                 issue([id], ["Outside RegisterOutside"], newKey(), 400).then(({ body }) => {
                     expect(Cypress.$("<div>").html(body).find("#canadianError").text()).to.include(`already on receipt No. ${serial}`);
+                });
+            });
+        });
+    });
+
+    it("offers no copy of an imported original whose form fields a copy would leave out", () => {
+        createFamily("RegisterFields", "Fields").then((id) => {
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => {
+                const boundary = "ChurchCRMReceiptImportBoundary";
+                const fields = {
+                    csrf_token: csrf(page), idempotencyKey: Cypress.$("<div>").html(page).find('[name="idempotencyKey"]').val(),
+                    familyId: String(id), year: String(year), serial: `FLD-${envelope}`, issueDate: `${year}-05-01`, donorName: "Fields RegisterFields",
+                    kind: "individual", state: "active", evidence: "Fillable PDF from the earlier system", giftsOutsideLedger: "1",
+                };
+                const parts = Object.entries(fields).map(([name, value]) => `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`);
+                const file = `--${boundary}\r\nContent-Disposition: form-data; name="original"; filename="receipt.pdf"\r\nContent-Type: application/pdf\r\n\r\n${pdfWithFormField("Fields RegisterFields")}\r\n--${boundary}--\r\n`;
+                return cy.request({ method: "POST", url: `${register}/import`, headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` }, body: parts.join("") + file });
+            }).then((response) => {
+                const imported = Number(response.redirects[0].match(/\/finance\/receipts\/(\d+)/)[1]);
+                detail(imported).then(($page) => {
+                    expect($page.find("#downloadCopy").length).to.eq(0);
+                    expect($page.find("#downloadOriginal").hasClass("btn-primary")).to.eq(true);
+                });
+                original(imported).its("status").should("eq", 200);
+                copy(imported).then(({ status, body }) => {
+                    expect(status).to.eq(409);
+                    expect(JSON.stringify(body)).to.include("form fields or annotations");
                 });
             });
         });

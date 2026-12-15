@@ -216,6 +216,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             'family' => $receipt->getFamId() !== null ? FamilyQuery::create()->findPk($receipt->getFamId()) : null,
             'originalIntact' => $receipt->hasRetainedOriginal() && CanadianReceiptArchiveService::isConfigured()
                 && CanadianReceiptArchiveService::isIntact((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256()),
+            'copyAvailable' => CanadianDonationReceiptService::copyAvailable($receipt),
             'flash' => FlashService::take(),
             'idempotencyKey' => bin2hex(random_bytes(16)),
         ]);

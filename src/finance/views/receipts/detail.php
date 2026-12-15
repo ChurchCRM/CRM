@@ -17,6 +17,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string[] $flags review warnings
  * @var ?\ChurchCRM\model\ChurchCRM\Family $family
  * @var bool $originalIntact
+ * @var bool $copyAvailable
  * @var ?\ChurchCRM\model\ChurchCRM\Pledge[] $unmatched payments that may be this imported receipt's gifts, while they are unmatched
  */
 
@@ -46,11 +47,11 @@ require __DIR__ . '/_flash.php';
         <div class="card mb-3">
             <div class="card-header d-flex flex-wrap gap-2 align-items-center">
                 <h3 class="card-title me-auto"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %s'), $receipt->getSerial())) ?> <?= $badge($receipt) ?></h3>
-                <?php if ($state === CanadianDonationReceipt::STATE_ISSUED && $receipt->hasRetainedOriginal()) : ?>
+                <?php if ($copyAvailable) : ?>
                 <a class="btn btn-primary" id="downloadCopy" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/' . $receipt->getId() . '/copy') ?>" title="<?= InputUtils::escapeAttribute(gettext('For the donor: every page is marked as a copy, not a second receipt.')) ?>"><i class="fa-solid fa-copy me-1"></i><?= gettext('Download Copy') ?></a>
                 <?php endif; ?>
                 <?php if ($state !== CanadianDonationReceipt::STATE_PREPARED && $receipt->hasRetainedOriginal()) : ?>
-                <a class="btn <?= $state === CanadianDonationReceipt::STATE_ISSUED ? 'btn-outline-secondary' : 'btn-primary' ?>" id="downloadOriginal" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/' . $receipt->getId() . '/original') ?>"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download Original') ?></a>
+                <a class="btn <?= $copyAvailable ? 'btn-outline-secondary' : 'btn-primary' ?>" id="downloadOriginal" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/' . $receipt->getId() . '/original') ?>"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download Original') ?></a>
                 <?php endif; ?>
             </div>
             <div class="card-body">
