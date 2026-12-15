@@ -12,6 +12,11 @@ use Monolog\Level;
 
 class   SystemConfig
 {
+    // Built-in giving statement wording; getStatementWording() translates it when unchanged.
+    private const STATEMENT_OPENING = 'This letter shows our record of your contributions for';
+    private const STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
+    private const STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+
     /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null
      */
@@ -199,9 +204,9 @@ class   SystemConfig
             
             'sGivingStatementMode'                 => new ConfigItem('sGivingStatementMode', 'choice', 'household', gettext('Who gets a giving statement: each household with all its gifts, each person with their own gifts, or both.'), '', json_encode(['Choices' => [gettext('Household') . ':household', gettext('Individual') . ':individual', gettext('Both') . ':both']])),
             'sGivingStatementPeriod'               => new ConfigItem('sGivingStatementPeriod', 'choice', 'calendar', gettext('The period a giving statement year covers: the calendar tax year (January 1 to December 31) or the church fiscal year.'), '', json_encode(['Choices' => [gettext('Calendar year (January to December)') . ':calendar', gettext('Church Fiscal Year') . ':fiscal']])),
-            'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', 'This letter shows our record of your payments for', gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
-            'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', 'Thank you for your help in making a difference. We greatly appreciate your gift!', gettext('Thank-you paragraph of the giving statement.'), '', '', false),
-            'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
+            'sGivingStatementOpening'               => new ConfigItem('sGivingStatementOpening', 'text', self::STATEMENT_OPENING, gettext('Printed first on the giving statement, followed by the date range.'), '', '', false),
+            'sGivingStatementClosing'               => new ConfigItem('sGivingStatementClosing', 'text', self::STATEMENT_CLOSING, gettext('Thank-you paragraph of the giving statement.'), '', '', false),
+            'sGivingStatementQuestions'             => new ConfigItem('sGivingStatementQuestions', 'text', self::STATEMENT_QUESTIONS, gettext('Paragraph inviting questions in the giving statement.'), '', '', false),
             'sCharityLegalName' => new ConfigItem('sCharityLegalName', 'text', '', gettext('Charity Legal Name')),
             'sCharityRegisteredAddress' => new ConfigItem('sCharityRegisteredAddress', 'text', '', gettext('Charity Registered Address')),
             'sCharityRegistrationNumber' => new ConfigItem('sCharityRegistrationNumber', 'text', '', gettext('Charity Registration Number')),
@@ -524,6 +529,28 @@ class   SystemConfig
     /**
      * Returns the config value escaped for use in HTML attributes (value="...", placeholder="...", data-*="...").
      */
+    /**
+     * Giving statement wording for the letter. Wording the church has not changed is the
+     * built-in text in the current gettext language, so call this inside
+     * Bootstrapper::inChurchLocale() to print it in the church's language. Wording the church
+     * wrote is returned exactly as written.
+     */
+    public static function getStatementWording(string $name): string
+    {
+        $value = (string) self::getValue($name);
+        if ($value !== (string) self::getConfigItem($name)->getDefault()) {
+            return $value;
+        }
+
+        // Literal gettext() calls so the locale build extracts these; they match the defaults above.
+        return match ($name) {
+            'sGivingStatementOpening' => gettext('This letter shows our record of your contributions for'),
+            'sGivingStatementClosing' => gettext('Thank you for your help in making a difference. We greatly appreciate your gift!'),
+            'sGivingStatementQuestions' => gettext('If you have any questions or corrections for this statement, please contact the church office.'),
+            default => throw new \InvalidArgumentException('Not a giving statement wording setting: ' . $name),
+        };
+    }
+
     public static function getValueForAttr(string $name): string
     {
         return InputUtils::escapeAttribute(self::getValue($name));
