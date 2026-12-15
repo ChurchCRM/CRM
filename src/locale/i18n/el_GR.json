@@ -3370,7 +3370,6 @@
   "Find the line": "Εύρεση γραμμής",
   "Grant individual permissions": "Παροχή ατομικών δικαιωμάτων",
   "How to Fix": "Πώς να Το Διορθώσετε",
-  "Import failed: %s": "Η εισαγωγή απέτυχε: %s",
   "Include your API key in requests using the x-api-key header": "Συμπεριλάβετε το κλειδί API στα αιτήματα χρησιμοποιώντας την κεφαλίδα x-api-key",
   "Local development": "Τοπική ανάπτυξη",
   "Minimum Total Amount": "Ελάχιστο Συνολικό Ποσό",

@@ -3370,7 +3370,6 @@
   "Find the line": "Finn linjen",
   "Grant individual permissions": "Gi individuelle tillatelser",
   "How to Fix": "Slik løser du det",
-  "Import failed: %s": "Import mislyktes: %s",
   "Include your API key in requests using the x-api-key header": "Inkluder API-nøkkelen din i forespørsler ved hjelp av x-api-key-hodet",
   "Local development": "Lokal utvikling",
   "Minimum Total Amount": "Minste totale beløp",

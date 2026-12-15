@@ -3370,7 +3370,6 @@
   "Find the line": "Keresse meg a sort",
   "Grant individual permissions": "Egyéni engedélyek megadása",
   "How to Fix": "Hogyan javítható",
-  "Import failed: %s": "Importálás sikertelen: %s",
   "Include your API key in requests using the x-api-key header": "Az API kulcsát foglalja bele a kérésekbe az x-api-key fejléc segítségével",
   "Local development": "Helyi fejlesztés",
   "Minimum Total Amount": "Minimális összeg",

@@ -3370,7 +3370,6 @@
   "Find the line": "מצא את השורה",
   "Grant individual permissions": "הענק הרשאות אישיות",
   "How to Fix": "כיצד לתקן",
-  "Import failed: %s": "ייבוא נכשל: %s",
   "Include your API key in requests using the x-api-key header": "כלול את מפתח ה-API בבקשות באמצעות כותרת x-api-key",
   "Local development": "פיתוח מקומי",
   "Minimum Total Amount": "סכום כולל מינימלי",

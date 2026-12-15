@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:55+0000\n"
+"POT-Creation-Date: 2026-12-15 17:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -9860,10 +9860,6 @@ msgstr ""
 msgid "Import failed. Please try again."
 msgstr ""
 
-#, php-format
-msgid "Import failed: %s"
-msgstr ""
-
 msgid "Import people and families first so their gifts can be matched to existing records."
 msgstr ""
 
@@ -10419,6 +10415,9 @@ msgid "It is strongly recommended to have a backup before proceeding."
 msgstr ""
 
 msgid "It may have expired or already been used. If you need help, please contact the church office."
+msgstr ""
+
+msgid "It must end with /."
 msgstr ""
 
 #. Context: locales
@@ -13491,6 +13490,10 @@ msgid "Nothing this ministry owns happened in the last year."
 msgstr ""
 
 msgid "Nothing to qualify yet"
+msgstr ""
+
+#, php-format
+msgid "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help."
 msgstr ""
 
 msgid "Nothing was imported. Correct these rows in your file and upload it again."

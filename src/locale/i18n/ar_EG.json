@@ -3422,7 +3422,6 @@
   "Find the line": "ابحث عن السطر",
   "Grant individual permissions": "منح صلاحيات فردية",
   "How to Fix": "كيفية الإصلاح",
-  "Import failed: %s": "فشل الاستيراد: %s",
   "Include your API key in requests using the x-api-key header": "قم بتضمين مفتاح API الخاص بك في الطلبات باستخدام ترويسة x-api-key",
   "Local development": "التطوير المحلي",
   "Minimum Total Amount": "الحد الأدنى للمبلغ الإجمالي",

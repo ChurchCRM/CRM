@@ -3383,7 +3383,6 @@
   "Find the line": "Gasiti linia",
   "Grant individual permissions": "Acordati permisiuni individuale",
   "How to Fix": "Cum sa remediati",
-  "Import failed: %s": "Importul a esuat: %s",
   "Include your API key in requests using the x-api-key header": "Includeti cheia API in cereri folosind antetul x-api-key",
   "Local development": "Dezvoltare locala",
   "Minimum Total Amount": "Suma totala minima",

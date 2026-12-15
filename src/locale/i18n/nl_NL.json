@@ -3370,7 +3370,6 @@
   "Find the line": "Zoek de regel",
   "Grant individual permissions": "Individuele rechten verlenen",
   "How to Fix": "Hoe op te lossen",
-  "Import failed: %s": "Import mislukt: %s",
   "Include your API key in requests using the x-api-key header": "Voeg uw API-sleutel toe aan verzoeken via de x-api-key header",
   "Local development": "Lokale ontwikkeling",
   "Minimum Total Amount": "Minimaal totaalbedrag",

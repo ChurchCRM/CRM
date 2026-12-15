@@ -3370,7 +3370,6 @@
   "Find the line": "Gjej rreshtin",
   "Grant individual permissions": "Jep leje individuale",
   "How to Fix": "Si ta rregullosh",
-  "Import failed: %s": "Importimi dështoi: %s",
   "Include your API key in requests using the x-api-key header": "Përfshi çelësin tuaj API në kërkesa duke përdorur kokën x-api-key",
   "Local development": "Zhvillim lokal",
   "Minimum Total Amount": "Shuma minimale totale",

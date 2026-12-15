@@ -3370,7 +3370,6 @@
   "Find the line": "Hanapin ang linya",
   "Grant individual permissions": "Magbigay ng indibidwal na mga pahintulot",
   "How to Fix": "Paano Ayusin",
-  "Import failed: %s": "Nabigo ang pag-import: %s",
   "Include your API key in requests using the x-api-key header": "Isama ang iyong API key sa mga kahilingan gamit ang x-api-key header",
   "Local development": "Lokal na pag-unlad",
   "Minimum Total Amount": "Pinakamababang Kabuuang Halaga",

@@ -3370,7 +3370,6 @@
   "Find the line": "पंक्ति खोजें",
   "Grant individual permissions": "व्यक्तिगत अनुमतियाँ प्रदान करें",
   "How to Fix": "कैसे ठीक करें",
-  "Import failed: %s": "आयात विफल: %s",
   "Include your API key in requests using the x-api-key header": "x-api-key हेडर का उपयोग करके अनुरोधों में अपनी API कुंजी शामिल करें",
   "Local development": "स्थानीय विकास",
   "Minimum Total Amount": "न्यूनतम कुल राशि",

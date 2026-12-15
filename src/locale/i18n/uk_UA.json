@@ -3396,7 +3396,6 @@
   "Find the line": "Знайти рядок",
   "Grant individual permissions": "Надати індивідуальні дозволи",
   "How to Fix": "Як виправити",
-  "Import failed: %s": "Імпорт не вдався: %s",
   "Include your API key in requests using the x-api-key header": "Включіть ваш ключ API у запити, використовуючи заголовок x-api-key",
   "Local development": "Локальна розробка",
   "Minimum Total Amount": "Мінімальна загальна сума",

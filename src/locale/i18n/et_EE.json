@@ -3370,7 +3370,6 @@
   "Find the line": "Leia rida",
   "Grant individual permissions": "Anna individuaalsed õigused",
   "How to Fix": "Kuidas parandada",
-  "Import failed: %s": "Import ebaõnnestus: %s",
   "Include your API key in requests using the x-api-key header": "Lisa oma API võti päringutele x-api-key päise abil",
   "Local development": "Kohalik arendus",
   "Minimum Total Amount": "Minimaalne kogusumma",

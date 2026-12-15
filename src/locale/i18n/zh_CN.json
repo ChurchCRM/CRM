@@ -3357,7 +3357,6 @@
   "Find the line": "找到该行",
   "Grant individual permissions": "授予个人权限",
   "How to Fix": "如何修复",
-  "Import failed: %s": "导入失败：%s",
   "Include your API key in requests using the x-api-key header": "在请求中使用 x-api-key 请求头包含您的 API 密鐥",
   "Local development": "本地开发",
   "Minimum Total Amount": "最低总金额",
