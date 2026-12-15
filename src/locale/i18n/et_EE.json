@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Maksust mahaarvatavuse jaoks kasutage Jah või Ei.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Kasutage Jah või Ei, Õige või Vale, või 1 või 0. Tühi väärtus kasutab tavalist täielikult mahaarvatavat summat.",
   "Use a CSV with at most 5,000 records per import.": "Kasutage CSV-d kuni 5 000 kirjega impordi kohta.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega 4 MB või vähem. Toetatakse koma- ja tabulaatorieraldajaid.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Kasutage kategooria-, kampaania- või fondiveergu. Jätke see tühjaks, et valida faili jaoks üks fond.",
   "Use a supported payment method or leave that column unmapped.": "Kasutage toetatud makseviisi või jätke see veerg seostamata.",
   "Use a valid date with a four-digit year and the selected date order.": "Kasutage kehtivat kuupäeva neljakohalise aasta ja valitud kuupäevajärjekorraga.",

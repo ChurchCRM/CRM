@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "ለግብር መቀነስ አዎ ወይም አይ ይጠቀሙ።",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "አዎ ወይም አይ፣ እውነት ወይም ሐሰት፣ ወይም 1 ወይም 0 ይጠቀሙ። ባዶ እሴት መደበኛውን ሙሉ በሙሉ የሚቀነስ መጠን ይጠቀማል።",
   "Use a CSV with at most 5,000 records per import.": "በአንድ ማስገባት ቢበዛ 5,000 መዝገቦች ያሉት CSV ይጠቀሙ።",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና 4 MB ወይም ያነሰ መጠን ያለው UTF-8 ፋይል ይጠቀሙ። ኮማ እና ታብ መለያዎች ይደገፋሉ።",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ምድብ፣ ዘመቻ ወይም የፈንድ አምድ ይጠቀሙ። ለፋይሉ አንድ ፈንድ ለመምረጥ ይህን ባዶ ይተዉት።",
   "Use a supported payment method or leave that column unmapped.": "የሚደገፍ የክፍያ ዘዴ ይጠቀሙ ወይም ያንን አምድ ሳያዛምዱ ይተዉት።",
   "Use a valid date with a four-digit year and the selected date order.": "ባለአራት አሃዝ ዓመት እና በተመረጠው የቀን ቅደም ተከተል ትክክለኛ ቀን ይጠቀሙ።",

@@ -7029,7 +7029,6 @@
   "Use Yes or No for tax deductibility.": "Pre daňovú odpočítateľnosť použite Áno alebo Nie.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Použite Áno alebo Nie, Pravda alebo Nepravda, prípadne 1 alebo 0. Prázdna hodnota použije štandardnú plne odpočítateľnú sumu.",
   "Use a CSV with at most 5,000 records per import.": "Použite CSV s najviac 5 000 záznamami na jeden import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Použite súbor UTF-8 s najviac 5 000 záznamami a veľkosťou 4 MB alebo menšou. Podporované sú oddeľovače čiarka a tabulátor.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Použite stĺpec kategórie, kampane alebo fondu. Toto pole nechajte prázdne, ak chcete pre súbor vybrať jeden fond.",
   "Use a supported payment method or leave that column unmapped.": "Použite podporovaný spôsob platby alebo nechajte tento stĺpec nenamapovaný.",
   "Use a valid date with a four-digit year and the selected date order.": "Použite platný dátum so štvorciferným rokom a vybraným poradím dátumu.",

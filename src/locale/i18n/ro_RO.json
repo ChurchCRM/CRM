@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Utilizați Yes sau No pentru deductibilitatea fiscală.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Utilizați Yes sau No, True sau False, sau 1 sau 0. O valoare necompletată utilizează valoarea standard integral deductibilă.",
   "Use a CSV with at most 5,000 records per import.": "Utilizați un fișier CSV cu cel mult 5.000 de înregistrări per import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Utilizați un fișier UTF-8 cu până la 5.000 de înregistrări și o dimensiune de cel mult 4 MB. Sunt acceptați delimitatorii virgulă și tabulator.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Utilizați o coloană de categorie, campanie sau fond. Lăsați necompletat pentru a alege un fond pentru fișier.",
   "Use a supported payment method or leave that column unmapped.": "Utilizați o metodă de plată acceptată sau lăsați acea coloană neasociată.",
   "Use a valid date with a four-digit year and the selected date order.": "Utilizați o dată validă cu un an din patru cifre și ordinea datelor selectată.",

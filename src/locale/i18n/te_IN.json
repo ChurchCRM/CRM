@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "పన్ను మినహాయింపు కోసం అవును లేదా కాదు ఉపయోగించండి.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "అవును లేదా కాదు, True లేదా False, లేదా 1 లేదా 0 ఉపయోగించండి. ఖాళీ విలువ ప్రామాణిక పూర్తిగా మినహాయింపు పొందగల మొత్తాన్ని ఉపయోగిస్తుంది.",
   "Use a CSV with at most 5,000 records per import.": "దిగుమతికి గరిష్టంగా 5,000 రికార్డ్‌లు ఉన్న CSVని ఉపయోగించండి.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "గరిష్టంగా 5,000 రికార్డ్‌లు మరియు 4 MB లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా మరియు ట్యాబ్ డీలిమిటర్‌లు మద్దతు ఇవ్వబడతాయి.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "వర్గం, ప్రచారం లేదా నిధి నిలువు వరుసను ఉపయోగించండి. ఫైల్ కోసం ఒక నిధిని ఎంచుకోవడానికి దీన్ని ఖాళీగా వదిలివేయండి.",
   "Use a supported payment method or leave that column unmapped.": "మద్దతు ఉన్న చెల్లింపు పద్ధతిని ఉపయోగించండి లేదా ఆ నిలువు వరుసను మ్యాప్ చేయకుండా వదిలివేయండి.",
   "Use a valid date with a four-digit year and the selected date order.": "నాలుగు అంకెల సంవత్సరం మరియు ఎంచుకున్న తేదీ క్రమంతో చెల్లుబాటు అయ్యే తేదీని ఉపయోగించండి.",

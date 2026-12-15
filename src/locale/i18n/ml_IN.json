@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "നികുതി കിഴിവിന് അതെ അല്ലെങ്കിൽ അല്ല എന്ന് ഉപയോഗിക്കുക.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "അതെ അല്ലെങ്കിൽ അല്ല, True അല്ലെങ്കിൽ False, അല്ലെങ്കിൽ 1 അല്ലെങ്കിൽ 0 ഉപയോഗിക്കുക. ശൂന്യമായ മൂല്യം സാധാരണ പൂർണ്ണമായി കിഴിവ് ലഭിക്കുന്ന തുക ഉപയോഗിക്കുന്നു.",
   "Use a CSV with at most 5,000 records per import.": "ഒരു ഇറക്കുമതിയിൽ പരമാവധി 5,000 റെക്കോർഡുകളുള്ള ഒരു CSV ഉപയോഗിക്കുക.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും 4 MB അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, ടാബ് ഡിലിമിറ്ററുകൾ പിന്തുണയ്ക്കുന്നു.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ഒരു വിഭാഗം, കാമ്പെയ്ൻ, അല്ലെങ്കിൽ ഫണ്ട് കോളം ഉപയോഗിക്കുക. ഫയലിനായി ഒരു ഫണ്ട് തിരഞ്ഞെടുക്കാൻ ഇത് ശൂന്യമായി വിടുക.",
   "Use a supported payment method or leave that column unmapped.": "പിന്തുണയ്ക്കുന്ന ഒരു പേമെന്റ് രീതി ഉപയോഗിക്കുക അല്ലെങ്കിൽ ആ കോളം മാപ്പ് ചെയ്യാതെ വിടുക.",
   "Use a valid date with a four-digit year and the selected date order.": "നാലക്ക വർഷവും തിരഞ്ഞെടുത്ത തീയതി ക്രമവുമുള്ള സാധുവായ ഒരു തീയതി ഉപയോഗിക്കുക.",

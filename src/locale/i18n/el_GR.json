@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Χρησιμοποιήστε Yes ή No για τη φορολογική έκπτωση.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Χρησιμοποιήστε Yes ή No, True ή False, ή 1 ή 0. Μια κενή τιμή χρησιμοποιεί το τυπικό ποσό που εκπίπτει πλήρως.",
   "Use a CSV with at most 5,000 records per import.": "Χρησιμοποιήστε ένα CSV με το πολύ 5.000 εγγραφές ανά εισαγωγή.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος 4 MB ή λιγότερο. Υποστηρίζονται διαχωριστικά κόμματος και στηλοθέτη.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Χρησιμοποιήστε μια στήλη κατηγορίας, καμπάνιας ή κεφαλαίου. Αφήστε το κενό για να επιλέξετε ένα κεφάλαιο για το αρχείο.",
   "Use a supported payment method or leave that column unmapped.": "Χρησιμοποιήστε μια υποστηριζόμενη μέθοδο πληρωμής ή αφήστε αυτήν τη στήλη χωρίς αντιστοίχιση.",
   "Use a valid date with a four-digit year and the selected date order.": "Χρησιμοποιήστε μια έγκυρη ημερομηνία με τετραψήφιο έτος και την επιλεγμένη σειρά ημερομηνίας.",

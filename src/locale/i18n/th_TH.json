@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "ใช้ ใช่ หรือ ไม่ใช่ สำหรับการหักลดหย่อนภาษี",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "ใช้ ใช่ หรือ ไม่ใช่ จริง หรือ เท็จ หรือ 1 หรือ 0 ค่าว่างจะใช้จำนวนเงินมาตรฐานที่หักลดหย่อนได้เต็มจำนวน",
   "Use a CSV with at most 5,000 records per import.": "ใช้ CSV ที่มีระเบียนไม่เกิน 5,000 รายการต่อการนำเข้า",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนไม่เกิน 5,000 รายการและขนาด 4 MB หรือน้อยกว่า รองรับตัวคั่นจุลภาคและแท็บ",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ใช้คอลัมน์หมวดหมู่ แคมเปญ หรือกองทุน เว้นว่างไว้เพื่อเลือกกองทุนเดียวสำหรับไฟล์",
   "Use a supported payment method or leave that column unmapped.": "ใช้วิธีการชำระเงินที่รองรับหรือเว้นคอลัมน์นั้นไว้โดยไม่กำหนด",
   "Use a valid date with a four-digit year and the selected date order.": "ใช้วันที่ที่ถูกต้องซึ่งมีปีสี่หลักและลำดับวันที่ที่เลือก",

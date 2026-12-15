@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 21:12+0000\n"
+"POT-Creation-Date: 2026-12-14 23:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,6 +56,18 @@ msgstr ""
 #, php-format
 msgid "%1$d of %2$d receipts issued for %3$d."
 msgstr ""
+
+#, php-format
+msgid "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it."
+msgid_plural "%1$d payments (%2$s) recorded in this period are not on any deposit, so Deposit Date leaves them off every statement. Put them on a deposit, or apply the report dates to Payment Date to include them."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it."
+msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement. Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them."
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%1$s added %2$s to the %3$s volunteer pool."
@@ -3233,6 +3245,9 @@ msgstr ""
 
 #, php-format
 msgid "Cannot create the tax signature storage folder %s. Make sure the web server can write to it, or set a writable folder in the tax signature storage path setting."
+msgstr ""
+
+msgid "Cannot delete a closed deposit"
 msgstr ""
 
 msgid "Cannot delete a family that has pledges or payments. Set the family inactive instead to preserve financial history. Move the finance records only if appropriate."
@@ -19386,6 +19401,9 @@ msgstr ""
 msgid "The file was refused"
 msgstr ""
 
+msgid "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again."
+msgstr ""
+
 msgid "The first row must have between 2 and 80 column headings."
 msgstr ""
 
@@ -21356,6 +21374,9 @@ msgstr ""
 msgid "Unconfirmed email"
 msgstr ""
 
+msgid "Undeposited payments left out"
+msgstr ""
+
 msgid "Underpaid"
 msgstr ""
 
@@ -21694,7 +21715,7 @@ msgstr ""
 msgid "Use a CSV with at most 5,000 records per import."
 msgstr ""
 
-msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported."
+msgid "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported."
 msgstr ""
 
 msgid "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file."

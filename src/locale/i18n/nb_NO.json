@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Bruk Ja eller Nei for fradragsberettigelse.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Bruk Ja eller Nei, Sant eller Usant, eller 1 eller 0. En tom verdi bruker standardbeløpet som er fullt fradragsberettiget.",
   "Use a CSV with at most 5,000 records per import.": "Bruk en CSV med høyst 5 000 poster per import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på 4 MB eller mindre. Komma- og tabulatoravgrensere støttes.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Bruk en kategori-, kampanje- eller fondkolonne. La dette stå tomt for å velge ett fond for filen.",
   "Use a supported payment method or leave that column unmapped.": "Bruk en støttet betalingsmetode eller la den kolonnen stå utilordnet.",
   "Use a valid date with a four-digit year and the selected date order.": "Bruk en gyldig dato med et firesifret år og den valgte datorekefølgen.",
