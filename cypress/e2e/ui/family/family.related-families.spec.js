@@ -19,6 +19,7 @@ describe("Secretary links a married son's household to his parents' family", () 
         cy.focused().should("have.id", "related-family-select-ts-control");
         cy.get("#related-family-select-ts-control").type(family.name);
         cy.get("#related-family-select-ts-dropdown .option", { timeout: 10000 }).contains(`#${family.id})`).click();
+        cy.focused().should("have.id", "related-family-type");
     };
 
     beforeEach(() => {
@@ -65,10 +66,12 @@ describe("Secretary links a married son's household to his parents' family", () 
 
     it("refuses to link the family a second time and says why", () => {
         cy.request("POST", `/api/family/${son.id}/relationships`, { relatedFamilyId: parents.id, type: "sibling" }).its("status").should("eq", 201);
+        cy.intercept("POST", `**/api/family/${parents.id}/relationships`).as("link");
         cy.visit(`/people/family/${parents.id}`);
         cy.get("#add-related-family-btn").click();
         pickFamily(son);
-        cy.get("#save-related-family-btn").click();
+        cy.get("#save-related-family-btn").should("be.enabled").click();
+        cy.wait("@link").its("response.statusCode").should("eq", 409);
         cy.get("#related-family-error").should("be.visible").and("contain", "already related");
         cy.get(`#related-families-list [data-related-family-id="${son.id}"]`).should("contain", "Sibling Family");
     });

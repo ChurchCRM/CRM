@@ -36,9 +36,13 @@ function initFamilyPicker(
   select: HTMLSelectElement,
   familyId: number,
   onChange: (value: string) => void,
+  next: HTMLElement,
 ): TomSelectInstance {
   return new window.TomSelect(select, {
     onChange,
+    // The focused picker wraps a long family name onto a second line; leaving it
+    // right away keeps Save from shifting under the pointer on the next click.
+    onItemAdd: () => next.focus(),
     valueField: "id",
     labelField: "text",
     searchField: [],
@@ -73,9 +77,14 @@ function initAddForm(familyId: number, fallbackError: string): void {
   if (!form || !select || !type || !error || !save) {
     return;
   }
-  const picker = initFamilyPicker(select, familyId, (value) => {
-    save.disabled = value === "";
-  });
+  const picker = initFamilyPicker(
+    select,
+    familyId,
+    (value) => {
+      save.disabled = value === "";
+    },
+    type,
+  );
   const showError = (message: string) => {
     error.textContent = message;
     error.classList.toggle("d-none", message === "");
