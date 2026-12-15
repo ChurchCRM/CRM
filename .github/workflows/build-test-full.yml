@@ -30,21 +30,24 @@ name: 'CI: build, test and package (full suite)'
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
 #   • test-new-system:       setup-wizard (root path)
 #   • test-new-system-subdir setup-wizard (subdir path)
-#   • test-new-system-db-tiers database version tiers on the install path (MariaDB 10.6 warning, 10.5 block)
+#   • test-new-system-db-tiers database version tier on the install path (MariaDB 10.5 install block)
 #   • test-locale-root:      full locale sweep (root)
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and
-#                       ChurchCRM 2.10.4, plus MySQL 5.7 on PHP 8.4 blocking a configured ChurchInfo 1.3.1
-#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and
-#                       ChurchCRM 2.10.4
-#   • Tier assertion: the warning tier and the below-minimum block are asserted on the install
-#     path by test-new-system-db-tiers (CYPRESS_EXPECT_DB_WARNING / CYPRESS_EXPECT_DB_BLOCK),
-#     because the setup wizard runs the same version check before it writes anything. A fully
-#     supported run shows no warning (asserted by the upgrade spec's install step). The block on
-#     an already configured system cannot move to the install path (it needs a written
-#     Config.php), so its one cell stays in upgrade-mysql.
+#   • upgrade-mysql:    MySQL 8.4 (the supported floor) on PHP 8.5 and MySQL 8.0 (the warning
+#                       tier) on PHP 8.4, each × ChurchInfo 1.3.1 and ChurchCRM 2.10.4, plus
+#                       MySQL 5.7 on PHP 8.4 blocking a configured ChurchInfo 1.3.1
+#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) on PHP 8.5 and MariaDB 10.6 (the
+#                       warning tier) on PHP 8.4, each × ChurchInfo 1.3.1 and ChurchCRM 2.10.4
+#   • Tier assertion: the warning tier is asserted on the upgrade lanes: the PHP 8.4 cells run
+#     on the warning-tier engines with CYPRESS_UPGRADE_EXPECT_DB_WARNING, and the upgrade
+#     spec's install step (the same setup wizard) asserts the warning shows there and stays
+#     hidden on the supported floor. The below-minimum block on a fresh install is asserted on
+#     the install path by test-new-system-db-tiers (CYPRESS_EXPECT_DB_BLOCK), because the setup
+#     wizard runs the same version check before it writes anything. The block on an already
+#     configured system cannot move to the install path (it needs a written Config.php), so
+#     its one cell stays in upgrade-mysql.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -531,12 +534,15 @@ jobs:
       if: always()
       run: npm run docker:ci:subdir:down
 
-  # ── Database version tiers, install path (PHP 8.5) ──────────────────────
+  # ── Database version tier, install path (PHP 8.5) ───────────────────────
   # Chained after the locale jobs so the setup lane stays one job wide.
   # The setup wizard runs the database version check before it writes
-  # anything, so the warning tier and the below-minimum block are asserted
-  # here instead of on the upgrade lanes. One engine (MariaDB) per tier:
-  # the tier check and its messages only differ in the version detected.
+  # anything, so the below-minimum block is asserted here, on a fresh
+  # install. The warning tier is asserted on the upgrade lanes instead:
+  # the PHP 8.4 cells there run on the warning-tier engines, and the
+  # upgrade spec's install step is the same setup wizard. MariaDB is the
+  # one engine here: the tier check and its messages only differ in the
+  # version detected.
   test-new-system-db-tiers:
     name: PHP 8.5 / setup / db tiers / ${{ matrix.db_image }}
     needs: [build, test-locale-subdir]
@@ -553,10 +559,6 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          # Warning tier: below the supported floor, above the hard minimum.
-          # Setup completes and the completion screen shows the warning.
-          - db_image: mariadb:10.6
-            expect_db_warning: 'true'
           # Below the minimum. Setup stops before any schema change, with a
           # message that names the detected version and the minimum.
           - db_image: mariadb:10.5
@@ -610,7 +612,6 @@ jobs:
         docker-compose-profile: ci-new-system
         docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
         extra-env: |
-          CYPRESS_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
           CYPRESS_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
 
     - name: Stop Docker
@@ -636,7 +637,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        php: ["8.4", "8.5"]
+        php: ["8.5"]
         db_image: ["mysql:8.4"]
         schema: &upgrade_snapshots
           - label: ChurchInfo 1.3.1
@@ -652,6 +653,30 @@ jobs:
             admin_pass: changeme
             force_password_change: ''
         include:
+          # Warning tier: below the supported floor, above the hard minimum.
+          # PHP 8.4 runs here, so a full upgrade on the most common
+          # shared-host MySQL still runs, and the upgrade spec's install
+          # step must show the database warning on the completion screen.
+          - php: "8.4"
+            db_image: mysql:8.0
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          - php: "8.4"
+            db_image: mysql:8.0
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchCRM 2.10.4
+              slug: churchcrm-2.10.4
+              sql_file: cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+              admin_user: Admin
+              admin_pass: changeme
+              force_password_change: ''
           # Configured system below the minimum. The boot-time upgrade block
           # needs a written Config.php and a populated legacy database, so
           # this one assertion cannot move to the install path with the
@@ -749,9 +774,34 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        php: ["8.4", "8.5"]
+        php: ["8.5"]
         db_image: ["mariadb:10.11"]
         schema: *upgrade_snapshots
+        include:
+          # Warning tier: below the supported floor, above the hard minimum.
+          # PHP 8.4 runs here, so a full upgrade on a below-floor MariaDB
+          # still runs, and the upgrade spec's install step must show the
+          # database warning on the completion screen.
+          - php: "8.4"
+            db_image: mariadb:10.6
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
+              admin_user: Admin
+              admin_pass: churchinfoadmin
+              force_password_change: 'true'
+          - php: "8.4"
+            db_image: mariadb:10.6
+            expect_db_warning: 'true'
+            schema:
+              label: ChurchCRM 2.10.4
+              slug: churchcrm-2.10.4
+              sql_file: cypress/fixtures/upgrade/churchcrm-2.10.4.sql
+              admin_user: Admin
+              admin_pass: changeme
+              force_password_change: ''
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,30 +1,30 @@
 /// <reference types="cypress" />
 
 /**
- * Database version tiers on the fresh-install path.
+ * Database version tier on the fresh-install path.
  *
  * The setup wizard checks the database version before it writes anything
  * (DatabaseVersionService, called from src/setup/routes/setup.php), so the
- * tier behavior is asserted here, on install, instead of on the upgrade
- * lanes:
+ * below-minimum block is asserted here, on install:
  *
- *   CYPRESS_EXPECT_DB_WARNING — the database is below the supported floor
- *                               but above the minimum (MariaDB 10.6 in CI):
- *                               setup completes and the completion screen
- *                               shows the database security-risk warning.
  *   CYPRESS_EXPECT_DB_BLOCK   — the database is below the minimum
  *                               (MariaDB 10.5 in CI): the setup POST answers
  *                               database_below_minimum, naming the detected
  *                               version and both minimums, and no schema
  *                               change runs.
  *
- * Both describes skip unless their flag is set, so the regular new-system
+ * The describe skips unless the flag is set, so the regular new-system
  * jobs (which run on the supported floor) treat this file as a no-op.
  *
- * The third tier behavior, blocking the upgrade of an already configured
- * system below the minimum, is not asserted here: it needs a written
- * Config.php and a populated legacy database, which a fresh install never
- * has. It stays in cypress/e2e/upgrade/02-configured-upgrade-block.spec.js.
+ * The other tier behaviors are asserted elsewhere. The warning tier
+ * (below the floor, above the minimum) is covered on the upgrade lanes:
+ * the PHP 8.4 upgrade cells run on the warning-tier engines, and the
+ * upgrade spec's install step, the same setup wizard, asserts the
+ * warning shows there and stays hidden on the supported floor. Blocking
+ * the upgrade of an already configured system below the minimum is not
+ * asserted here either: it needs a written Config.php and a populated
+ * legacy database, which a fresh install never has. It stays in
+ * cypress/e2e/upgrade/02-configured-upgrade-block.spec.js.
  */
 
 describe('Database version tiers (fresh install)', () => {
@@ -36,7 +36,6 @@ describe('Database version tiers (fresh install)', () => {
         password: 'changeme',
     };
 
-    let expectDbWarning = false;
     let expectDbBlock = false;
 
     before(() => {
@@ -46,7 +45,6 @@ describe('Database version tiers (fresh install)', () => {
             'db.name',
             'db.user',
             'db.password',
-            'EXPECT_DB_WARNING',
             'EXPECT_DB_BLOCK',
         ]).then(() => {
             dbConfig = {
@@ -56,7 +54,6 @@ describe('Database version tiers (fresh install)', () => {
                 user: Cypress.testEnv('db.user') || 'churchcrm',
                 password: Cypress.testEnv('db.password') || 'changeme',
             };
-            expectDbWarning = String(Cypress.testEnv('EXPECT_DB_WARNING')).toLowerCase() === 'true';
             expectDbBlock = String(Cypress.testEnv('EXPECT_DB_BLOCK')).toLowerCase() === 'true';
         });
     });
@@ -101,40 +98,6 @@ describe('Database version tiers (fresh install)', () => {
                 expect(response.status).to.be.oneOf([301, 302]);
                 expect(response.headers.location).to.match(/\/setup\/?$/);
             });
-        });
-    });
-
-    describe('Database in the warning tier', () => {
-        before(function () {
-            if (!expectDbWarning) {
-                this.skip();
-            }
-        });
-
-        it('installs and shows the database security-risk warning', () => {
-            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
-            cy.visit('/setup/', { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
-            cy.get('#LOCALE').should('have.value', 'en_US');
-
-            cy.get('#status-banner', { timeout: 30000 }).should('not.have.class', 'status-checking');
-            cy.get('#DB_SERVER_NAME').clear().type(dbConfig.host);
-            cy.get('#DB_SERVER_PORT').clear().type(dbConfig.port);
-            cy.get('#DB_NAME').clear().type(dbConfig.name);
-            cy.get('#DB_USER').clear().type(dbConfig.user);
-            cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
-
-            cy.get('#submit-setup').click();
-            cy.wait('@setupPost').its('response.body.correct').should('eq', true);
-
-            // Wait for setup to complete
-            cy.get('#setupModal', { timeout: 60000 }).should('be.visible');
-            cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
-            cy.contains('Installation Complete!').should('be.visible');
-
-            // A below-floor database must surface the security-risk warning
-            // on the completion screen (#12746).
-            cy.get('#db-version-warning', { timeout: 30000 }).should('be.visible');
-            cy.get('#db-version-message').should('contain.text', 'security risk');
         });
     });
 });
