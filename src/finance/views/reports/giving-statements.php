@@ -87,11 +87,23 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
         </fieldset>
         <?php endforeach; ?>
         <?php foreach ([
-            'signerAuthorized' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
-            'monetaryOnly' => gettext('All included rows are monetary gifts with no advantage.'),
-            'receivedDatesVerified' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
-        ] as $key => $label) : ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            'signerAuthorized' => [
+                gettext('The printed giving-statement signer is authorized to sign these receipts.'),
+                gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
+            ],
+            'monetaryOnly' => [
+                gettext('All included rows are monetary gifts with no advantage.'),
+                gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
+            ],
+            'receivedDatesVerified' => [
+                gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
+                gettext('A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.'),
+            ],
+        ] as $key => [$label, $help]) : ?>
+        <div class="mb-2">
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required aria-describedby="<?= InputUtils::escapeAttribute($key) ?>Help" <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($key) ?>Help"><?= InputUtils::escapeHTML($help) ?></div>
+        </div>
         <?php endforeach; ?>
         <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <input type="hidden" name="idempotencyKey" value="<?= InputUtils::escapeAttribute($idempotencyKey) ?>">
