@@ -812,9 +812,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON(
                 $response,
                 gettext('Your CSV has duplicate column names. Rename the duplicate columns (e.g. add "(2)" to the second one) and upload again.'),
-                ['details' => $e->getMessage()],
+                [],
                 400,
-                null,
+                $e,
                 $request,
             );
         } catch (\League\Csv\Exception $e) {
@@ -823,9 +823,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON(
                 $response,
                 gettext('Could not parse the CSV file. Check that it is a valid comma-separated file with a header row.'),
-                ['details' => $e->getMessage()],
+                [],
                 400,
-                null,
+                $e,
                 $request,
             );
         }
@@ -1640,7 +1640,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($transaction) {
                 $con->rollBack();
             }
-            return SlimUtils::renderErrorJSON($response, sprintf(gettext('Import failed: %s'), $e->getMessage()), [], 500, $e, $request);
+            $reference = bin2hex(random_bytes(4));
+
+            return SlimUtils::renderErrorJSON(
+                $response,
+                sprintf(gettext('Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.'), $reference),
+                ['reference' => $reference],
+                500,
+                $e,
+                $request
+            );
         } finally {
             if ($locked) {
                 GroupImportService::unlock($con);

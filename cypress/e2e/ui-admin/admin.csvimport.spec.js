@@ -309,16 +309,38 @@ describe(
             // Uppy's allowedFileTypes check rejects in-memory Buffer uploads
             // before they reach the server.
             visitPeopleImport();
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
 
             cy.get("#csvFile").selectFile("cypress/fixtures/test_duplicate_columns.csv", { force: true });
             cy.get("#csv-import-form").submit();
 
+            cy.wait("@upload").its("response.body").should("not.have.property", "details");
             cy.get("#statusError", { timeout: 10000 }).should("be.visible");
             cy.get("#errorMessage")
                 .should("contain.text", "duplicate")
                 .and("contain.text", "Rename");
             // Must NOT advance past the upload step on a rejected file.
             cy.get("#mapping-card").should("have.class", "d-none");
+            cy.get("#summary-card").should("have.class", "d-none");
+        });
+
+        it("Verify a failed CSV Import names the next step and keeps the database error in the log", () => {
+            visitPeopleImport();
+            cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+            cy.get("#csvFile").selectFile("cypress/fixtures/test_import_long_name.csv", { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+            cy.get("#execute-import").click();
+
+            cy.wait("@execute").then(({ response }) => {
+                expect(response.statusCode).to.eq(500);
+                expect(response.body.reference).to.match(/^[a-f0-9]{8}$/);
+                expect(response.body.message).to.eq(
+                    `Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference ${response.body.reference} in the ChurchCRM log, or quote it when you ask for help.`,
+                );
+                expect(JSON.stringify(response.body)).not.to.match(/INSERT|SQLSTATE|person_per/);
+            });
+            cy.get('#crm-toasts .toast[data-type="danger"]').should("contain.text", "Nothing was imported");
             cy.get("#summary-card").should("have.class", "d-none");
         });
 
