@@ -9,6 +9,7 @@
 
 interface PreviewSummary {
   statements: number;
+  inactive: number;
   gifts: number;
   total: string;
   undepositedWarning?: string;
@@ -44,6 +45,8 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
     }
   };
   text("modalStatements", String(summary.statements));
+  text("modalInactiveCount", String(summary.inactive));
+  document.getElementById("modalInactive")?.classList.toggle("d-none", summary.inactive === 0);
   text("modalGifts", String(summary.gifts));
   text("modalTotal", summary.total);
   // A Deposit Date run leaves out payments on no deposit; say so before generation (#13186).

@@ -58,48 +58,51 @@ const CSV_GROUP_TAGS = [
     'Family Property' => 'Family Property',
 ];
 
-// Human-readable labels for the built-in Person/Family columns. Keys must match CSV_FIELD_ALIASES.
-const CSV_CORE_FIELD_LABELS = [
-    'FamilyID'       => 'Family ID',
-    'ExternalFamilyID' => 'External Family ID',
-    'Title'          => 'Title',
-    'FirstName'      => 'First Name',
-    'MiddleName'     => 'Middle Name',
-    'LastName'       => 'Last Name',
-    'Suffix'         => 'Suffix',
-    'Gender'         => 'Gender',
-    'Envelope'       => 'Envelope',
-    'ExternalPersonID' => 'External Person ID',
-    'Address1'       => 'Address 1',
-    'Address2'       => 'Address 2',
-    'City'           => 'City',
-    'State'          => 'State',
-    'Zip'            => 'Zip',
-    'Country'        => 'Country',
-    'SecondAddress1' => 'Second Address 1',
-    'SecondAddress2' => 'Second Address 2',
-    'SecondCity'     => 'Second City',
-    'SecondState'    => 'Second State',
-    'SecondZip'      => 'Second Zip',
-    'SecondCountry'  => 'Second Country',
-    'MailingAddress' => 'Mailing Address',
-    'HomePhone'      => 'Home Phone',
-    'WorkPhone'      => 'Work Phone',
-    'MobilePhone'    => 'Mobile Phone',
-    'Email'          => 'Email',
-    'WorkEmail'      => 'Work Email',
-    'BirthDate'      => 'Birth Date',
-    'BirthYear'      => 'Birth Year',
-    'BirthMonth'     => 'Birth Month',
-    'BirthDay'       => 'Birth Day',
-    'MembershipDate' => 'Membership Date',
-    'WeddingDate'    => 'Wedding Date',
-    'Classification' => 'Classification',
-    'FamilyRole'     => 'Family Role',
-    'Grade'          => 'Grade',
-    'Group'          => 'Group',
-    'GroupRole'      => 'Group Role',
-];
+// Built-in Person/Family column labels, as gettext() literals so extraction finds them. Keys must match CSV_FIELD_ALIASES.
+function csvCoreFieldLabels(): array
+{
+    return [
+        'FamilyID'         => gettext('Family ID'),
+        'ExternalFamilyID' => gettext('External Family ID'),
+        'Title'            => gettext('Title'),
+        'FirstName'        => gettext('First Name'),
+        'MiddleName'       => gettext('Middle Name'),
+        'LastName'         => gettext('Last Name'),
+        'Suffix'           => gettext('Suffix'),
+        'Gender'           => gettext('Gender'),
+        'Envelope'         => gettext('Envelope'),
+        'ExternalPersonID' => gettext('External Person ID'),
+        'Address1'         => gettext('Address 1'),
+        'Address2'         => gettext('Address 2'),
+        'City'             => gettext('City'),
+        'State'            => gettext('State'),
+        'Zip'              => gettext('Zip'),
+        'Country'          => gettext('Country'),
+        'SecondAddress1'   => gettext('Second Address 1'),
+        'SecondAddress2'   => gettext('Second Address 2'),
+        'SecondCity'       => gettext('Second City'),
+        'SecondState'      => gettext('Second State'),
+        'SecondZip'        => gettext('Second Zip'),
+        'SecondCountry'    => gettext('Second Country'),
+        'MailingAddress'   => gettext('Mailing Address'),
+        'HomePhone'        => gettext('Home Phone'),
+        'WorkPhone'        => gettext('Work Phone'),
+        'MobilePhone'      => gettext('Mobile Phone'),
+        'Email'            => gettext('Email'),
+        'WorkEmail'        => gettext('Work Email'),
+        'BirthDate'        => gettext('Birth Date'),
+        'BirthYear'        => gettext('Birth Year'),
+        'BirthMonth'       => gettext('Birth Month'),
+        'BirthDay'         => gettext('Birth Day'),
+        'MembershipDate'   => gettext('Membership Date'),
+        'WeddingDate'      => gettext('Wedding Date'),
+        'Classification'   => gettext('Classification'),
+        'FamilyRole'       => gettext('Family Role'),
+        'Grade'            => gettext('Grade'),
+        'Group'            => gettext('Group'),
+        'GroupRole'        => gettext('Group Role'),
+    ];
+}
 
 // Maps ChurchCRM field names to known CSV header aliases (all lowercase)
 const CSV_FIELD_ALIASES = [
@@ -200,6 +203,25 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
 }
 
 /**
+ * Delete this session's earlier uploads for an import mode, and any import
+ * file left in the temp folder for over a day. The files hold member details.
+ */
+function discardCsvImports(string $mode): void
+{
+    foreach ($_SESSION['csv_import_tokens'] ?? [] as $token => $upload) {
+        if (($upload['mode'] ?? '') === $mode) {
+            @unlink(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv');
+            unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
+        }
+    }
+    foreach (glob(sys_get_temp_dir() . '/churchcrm-csv-*.csv') ?: [] as $path) {
+        if (filemtime($path) < time() - 86400) {
+            @unlink($path);
+        }
+    }
+}
+
+/**
  * Build the full list of mappable target fields: core Person/Family columns,
  * custom person/family fields, and person/family properties — each tagged
  * with a human-readable label and a group for <optgroup> rendering.
@@ -210,8 +232,8 @@ function buildCsvImportFieldCatalog(): array
 {
     $fields = [];
 
-    foreach (CSV_CORE_FIELD_LABELS as $key => $label) {
-        $fields[] = ['key' => $key, 'label' => gettext($label), 'group' => gettext('Person / Family'), 'groupTag' => ''];
+    foreach (csvCoreFieldLabels() as $key => $label) {
+        $fields[] = ['key' => $key, 'label' => $label, 'group' => gettext('Person / Family'), 'groupTag' => ''];
     }
 
     foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $cf) {
@@ -736,6 +758,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Only .csv files are accepted'), [], 400, null, $request);
         }
 
+        discardCsvImports($mode);
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         // tempnam creates a private file for the uploaded contact and roster data.
@@ -810,7 +833,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $fieldCatalog = $mode === 'roster' ? csvRosterFieldCatalog() : buildCsvImportFieldCatalog();
 
         // Use custom/property entries (everything past the core columns) as auto-map fallback
-        $extensionFields = array_slice($fieldCatalog, count(CSV_CORE_FIELD_LABELS));
+        $extensionFields = array_slice($fieldCatalog, count(csvCoreFieldLabels()));
 
         $mappings = [];
         foreach ($headers as $header) {
@@ -889,6 +912,38 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->post('/roster/upload', $uploadCsv)->setArgument('mode', 'roster');
+
+    $discard = function (Request $request, Response $response, array $args): Response {
+        discardCsvImports($args['mode']);
+
+        return SlimUtils::renderSuccessJSON($response);
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/discard",
+     *     summary="Delete this session's uploaded people file when the import is started over",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Response(response=200, description="Uploaded file deleted"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/csv/discard', $discard)->setArgument('mode', 'csv');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/discard",
+     *     summary="Delete this session's uploaded roster file when the import is started over",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Response(response=200, description="Uploaded file deleted"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/discard', $discard)->setArgument('mode', 'roster');
 
     /**
      * @OA\Post(
