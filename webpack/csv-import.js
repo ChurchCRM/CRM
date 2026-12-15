@@ -392,6 +392,15 @@ $(document).ready(() => {
       notifyError(i18next.t("Please map at least one column before importing"));
       return;
     }
+    const fields = $(mappingSelects)
+      .toArray()
+      .map((select) => select.value);
+    if (!isRoster && !(fields.includes("FirstName") && fields.includes("LastName"))) {
+      notifyError(
+        i18next.t("Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."),
+      );
+      return;
+    }
 
     const $button = $(this).prop("disabled", true);
     if (this.id === "execute-import") {
