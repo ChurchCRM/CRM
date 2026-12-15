@@ -334,8 +334,9 @@ describe(
 
             cy.wait("@execute").then(({ response }) => {
                 expect(response.statusCode).to.eq(500);
+                expect(response.body.reference).to.match(/^[a-f0-9]{8}$/);
                 expect(response.body.message).to.eq(
-                    "Nothing was imported because of an unexpected error. Try again, and if it keeps failing, ask your administrator to check the ChurchCRM log.",
+                    `Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference ${response.body.reference} in the ChurchCRM log, or quote it when you ask for help.`,
                 );
                 expect(JSON.stringify(response.body)).not.to.match(/INSERT|SQLSTATE|person_per/);
             });

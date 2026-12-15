@@ -1585,7 +1585,16 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($transaction) {
                 $con->rollBack();
             }
-            return SlimUtils::renderErrorJSON($response, gettext('Nothing was imported because of an unexpected error. Try again, and if it keeps failing, ask your administrator to check the ChurchCRM log.'), [], 500, $e, $request);
+            $reference = bin2hex(random_bytes(4));
+
+            return SlimUtils::renderErrorJSON(
+                $response,
+                sprintf(gettext('Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.'), $reference),
+                ['reference' => $reference],
+                500,
+                $e,
+                $request
+            );
         } finally {
             if ($locked) {
                 GroupImportService::unlock($con);
