@@ -1,3 +1,5 @@
+import { createPersonInEditor } from "../../../../support/person-editor";
+
 describe("Admin API group membership imports", () => {
     const surname = `ImportPlan${Date.now()}`;
     const study = `${surname} Study`;
@@ -80,6 +82,9 @@ describe("Admin API group membership imports", () => {
             `Tess,${surname},${surname}-T,${linked},Teacher`,
         ];
         const blocked = { line: 3, name: `Tess ${surname}`, group: linked, ...names };
+        const rosterMapping = { Group: "Group", Person: "Person", GroupRole: "GroupRole" };
+
+        createPersonInEditor({ FirstName: "Uma", LastName: surname, Gender: 2, Classification: 1, Family: 0 });
 
         cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: linked, isSundaySchool: true }, 200).then(({ body }) => {
             classId = body.Id;
@@ -104,7 +109,7 @@ describe("Admin API group membership imports", () => {
 
             const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Student\n${linked},${surname}-T,Teacher`;
             upload("roster", csrf, roster).then((token) => {
-                const request = { token, mapping: { Group: "Group", Person: "Person", GroupRole: "GroupRole" } };
+                const request = { token, mapping: rosterMapping };
                 post("roster/preview", csrf, request).should((body) => {
                     expect(body.blockedTeachers).to.deep.eq([blocked]);
                     expect(body.groups[0]).to.include({ membershipsAdded: 0, membershipsSkipped: 1 });
@@ -114,9 +119,24 @@ describe("Admin API group membership imports", () => {
                 });
             });
 
+            const mixed = `Group,Person,GroupRole\n${linked},Uma ${surname},Student\n${linked},${surname}-T,Teacher`;
+            upload("roster", csrf, mixed).then((token) => {
+                const request = { token, mapping: rosterMapping };
+                post("roster/preview", csrf, request).should((body) => {
+                    expect(body.blockedTeachers).to.deep.eq([blocked]);
+                    expect(body.groups[0]).to.include({ membershipsAdded: 1, membershipsSkipped: 0 });
+                });
+                post("roster/execute", csrf, request).should("deep.include", {
+                    membershipsAdded: 1, membershipsSkipped: 0, blockedTeachers: [blocked],
+                });
+            });
+
             cy.then(() => {
                 cy.request(`/api/groups/${classId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
-                    expect(members.map(({ Person }) => Person.FirstName)).to.deep.eq(["Sam"]);
+                    expect(members.map(({ Person }) => Person.FirstName)).to.have.members(["Sam", "Uma"]);
+                    const roleOf = (name) => members.find(({ Person }) => Person.FirstName === name).RoleId;
+                    expect(roleOf("Sam"), "Sam's Student role").to.be.a("number");
+                    expect(roleOf("Uma"), "Uma joins with Sam's Student role").to.eq(roleOf("Sam"));
                 });
             });
         });
