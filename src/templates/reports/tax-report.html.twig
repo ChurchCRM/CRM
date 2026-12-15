@@ -32,7 +32,7 @@
         {% else %}
         <h1>{{ title }}</h1>
         {% if family.replaces|default('') %}<p><strong>{{ labels.replaces|format(family.replaces) }}</strong></p>{% endif %}
-        <p>{{ gettext('Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu') }}</p>
+        <p>{{ labels.tax_purposes }}</p>
         {% endif %}
       </div>
       <div class="recipient"><strong>{{ family.salutation }}</strong><br>{{ family.address|nl2br }}</div>
