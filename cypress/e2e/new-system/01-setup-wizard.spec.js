@@ -355,6 +355,30 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it('shows the field messages in the chosen language, accents included', () => {
+            cy.intercept('POST', '**/setup/Language').as('setupLanguage');
+            openConfigureStep();
+            cy.get('#LOCALE').select('pt_BR');
+            cy.wait('@setupLanguage');
+            cy.get('#LOCALE').should('have.value', 'pt_BR');
+            fillDatabase();
+            cy.get('#DB_PASSWORD').clear();
+
+            // The server's Portuguese sentence has accents, which the page must carry unchanged.
+            cy.get('#setup-form').then(([form]) => {
+                const body = { ...Object.fromEntries(new FormData(form)), LOCALE: 'pt_BR' };
+                cy.request({ method: 'POST', url: '/setup/', body, failOnStatusCode: false }).then(({ status, body: answer }) => {
+                    expect(status).to.eq(400);
+                    const message = answer.errors.DB_PASSWORD;
+                    expect(message).to.match(/[^\x00-\x7F]/);
+                    expect(JSON.parse(form.dataset.fieldMessages).DB_PASSWORD).to.eq(message);
+                    cy.get('#submit-setup').click();
+                    cy.get('#DB_PASSWORD').should('have.class', 'is-invalid');
+                    cy.get('#DB_PASSWORD').closest('.mb-3').find('.invalid-feedback').should('have.text', message);
+                });
+            });
+        });
+
         it('sends the form with Enter from a field', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,

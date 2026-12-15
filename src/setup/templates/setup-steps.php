@@ -45,7 +45,7 @@ require_once __DIR__ . '/header.php';
     </details>
 
     <form id="setup-form" method="post" action="<?= InputUtils::escapeAttribute($rootPath . '/setup/Language') ?>" novalidate
-          data-field-messages="<?= InputUtils::escapeAttribute(json_encode(setup_field_messages())) ?>">
+          data-field-messages="<?= $escapeValue(json_encode(setup_field_messages())) ?>">
         <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($setupToken) ?>">
         <div class="card setup-card">
             <div class="card-body">
