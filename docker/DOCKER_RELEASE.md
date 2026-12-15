@@ -85,11 +85,30 @@ writes the config file and the schema installer is gated on an empty database â€
 a before/after fingerprint of the table list, row counts, person rows, admin
 password hash and schema version came back byte-identical.
 
-Two caveats remain. A cross-version upgrade has not been tested, since 7.8.0 is
-the first release with images and there is nothing newer to upgrade to. And
-`read_only: true` silently breaks the setup wizard: the route returns HTTP 200
+One caveat remains: `read_only: true` silently breaks the setup wizard: the route returns HTTP 200
 without checking whether `file_put_contents` succeeded, so the operator loops
 back to `/setup` with no error shown.
+
+### Upgrade check
+
+`node tests/docker/test-upgrade.js OLD_IMAGE NEW_IMAGE` installs the old image on
+MariaDB, adds a person, photos and an edited `Config.php`, replaces the web
+container with the new image on the same volumes, and checks that the database
+migrated and nothing was lost. Images without persistent-data mode use the
+production Compose layout (photo volumes and a read-only `Config.php` bind mount);
+when both images support `CHURCHCRM_PERSISTENT_DATA=1` the check also covers the
+church logo and a community plugin on the data disk. The Docker release check
+runs it from the previous published release to the newest one. Before announcing
+a release to Docker churches, run it against the release's own image and record
+the result here.
+
+| Upgrade | Mode | Result |
+|---------|------|--------|
+| 7.8.7 â†’ 7.8.8 | production Compose volumes | Passed: schema migrated, person row, admin hash, photos and `Config.php` unchanged |
+
+Files in the image layer that are not on a mounted volume (the letterhead,
+community plugins) are replaced by image replacement unless persistent-data mode
+is on. Published images through 7.8.8 predate that mode.
 
 ## Publishing
 
@@ -162,4 +181,5 @@ node tests/docker/test-production-image.js churchcrm-check:render apache --root-
 The PR validation workflow repeats these builds on amd64 without registry
 credentials. Smoke tests check non-root startup under dropped capabilities,
 extensions, compiler absence and Apache's first HTTP response. They do not cover
-database setup, FPM request routing, uploads, restoration or application upgrades.
+FPM request routing, uploads or restoration. The upgrade job covers a
+version-to-version upgrade of a populated Apache stack.
