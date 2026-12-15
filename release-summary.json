@@ -92,6 +92,17 @@
         "Upgrades go ahead on older databases, with a clear warning instead of a stop",
         "Settings live in one Settings hub, organised by the work they belong to"
       ]
+    },
+    {
+      "version": "7.9.0",
+      "date": "2026-12-14",
+      "security": true,
+      "headlines": [
+        "Year-end giving statements and official donation receipts, ready for the US and Canada",
+        "Members can make pledges and see their own giving in the portal",
+        "Deposits and fundraisers tightened up, including OFX import",
+        "Fixes for five reported security issues"
+      ]
     }
   ]
 }
