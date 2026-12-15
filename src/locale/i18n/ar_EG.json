@@ -8054,5 +8054,19 @@
   "Second State": "الحي الثاني",
   "Second Zip": "الرمز البريدي الثاني",
   "It must end with /.": "يجب أن ينتهي بـ /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "لم يتم استيراد أي شيء بسبب خطأ غير متوقع. حاول مرة أخرى. إذا استمر الفشل، فابحث عن المرجع %s في سجل ChurchCRM، أو اذكره عندما تطلب المساعدة."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "لم يتم استيراد أي شيء بسبب خطأ غير متوقع. حاول مرة أخرى. إذا استمر الفشل، فابحث عن المرجع %s في سجل ChurchCRM، أو اذكره عندما تطلب المساعدة.",
+  "A family with this property...": "أسرة بهذه الخاصية...",
+  "A group with this property...": "مجموعة بهذه الخاصية...",
+  "A person with this property...": "شخص بهذه الخاصية...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "حذف ما أنشأه استيراد %1$s؟ %2$s. لا يمكن التراجع عن هذا.",
+  "Family Property Editor": "محرر خصائص الأسرة",
+  "Group Property Editor": "محرر خصائص المجموعة",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "عيّن عمودًا للاسم الأول وعمودًا لاسم العائلة. لا يمكن استيراد الصفوف التي لا تحتوي على كلا الاسمين.",
+  "Person Property Editor": "محرر خصائص الشخص",
+  "Statements are not available yet. Please contact the church office if you need one.": "الكشوف غير متاحة بعد. يُرجى التواصل مع مكتب الكنيسة إذا كنت بحاجة إلى كشف.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "لا يمكن إنشاء الكشوف حتى يُملأ اسم الكنيسة في معلومات الكنيسة.",
+  "Still missing for the statement letterhead: %s.": "لا يزال ينقص ترويسة الكشف: %s.",
+  "The church name and address are filled in for the statement letterhead.": "تم ملء اسم الكنيسة وعنوانها لترويسة الكشف.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "لا يوجد لدى هذه المجموعات دور بهذا الاسم. تحصل العضويات الجديدة من هذه الصفوف على الدور الافتراضي للمجموعة ما لم تصحح الملف.",
+  "Unrecognized Group Roles": "أدوار مجموعات غير معروفة"
 }

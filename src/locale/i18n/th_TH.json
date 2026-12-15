@@ -7839,5 +7839,19 @@
   "Second State": "จังหวัดที่สอง",
   "Second Zip": "รหัส ZIP ที่สอง",
   "It must end with /.": "ต้องลงท้ายด้วย /",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "ไม่มีการนำเข้าอะไรเลยเนื่องจากข้อผิดพลาดที่ไม่คาดคิด ลองอีกครั้ง หากยังคงล้มเหลว ให้ค้นหาข้อมูลอ้างอิง %s ในบันทึกของ ChurchCRM หรืออ้างอิงเมื่อคุณขอความช่วยเหลือ"
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "ไม่มีการนำเข้าอะไรเลยเนื่องจากข้อผิดพลาดที่ไม่คาดคิด ลองอีกครั้ง หากยังคงล้มเหลว ให้ค้นหาข้อมูลอ้างอิง %s ในบันทึกของ ChurchCRM หรืออ้างอิงเมื่อคุณขอความช่วยเหลือ",
+  "A family with this property...": "ครอบครัวที่มีคุณสมบัตินี้...",
+  "A group with this property...": "กลุ่มที่มีคุณสมบัตินี้...",
+  "A person with this property...": "บุคคลที่มีคุณสมบัตินี้...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "ลบสิ่งที่การนำเข้าของ %1$s สร้างขึ้นหรือไม่? %2$s การดำเนินการนี้ไม่สามารถยกเลิกได้",
+  "Family Property Editor": "ตัวแก้ไขคุณสมบัติครอบครัว",
+  "Group Property Editor": "ตัวแก้ไขคุณสมบัติกลุ่ม",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "จับคู่คอลัมน์หนึ่งกับชื่อจริงและอีกคอลัมน์หนึ่งกับนามสกุล แถวที่ไม่มีทั้งสองชื่อจะไม่สามารถนำเข้าได้",
+  "Person Property Editor": "ตัวแก้ไขคุณสมบัติบุคคล",
+  "Statements are not available yet. Please contact the church office if you need one.": "ใบแจ้งยอดยังไม่พร้อมใช้งาน โปรดติดต่อสำนักงานคริสตจักรถ้าคุณต้องการ",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "ไม่สามารถสร้างใบแจ้งยอดได้จนกว่าจะกรอกชื่อคริสตจักรในข้อมูลคริสตจักร",
+  "Still missing for the statement letterhead: %s.": "ยังขาดสำหรับหัวจดหมายของใบแจ้งยอด: %s",
+  "The church name and address are filled in for the statement letterhead.": "ชื่อและที่อยู่ของคริสตจักรได้รับการกรอกสำหรับหัวจดหมายของใบแจ้งยอดแล้ว",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "กลุ่มเหล่านี้ไม่มีบทบาทที่มีชื่อนี้ สมาชิกใหม่จากแถวเหล่านี้จะได้รับบทบาทเริ่มต้นของกลุ่ม เว้นแต่คุณจะแก้ไขไฟล์",
+  "Unrecognized Group Roles": "บทบาทกลุ่มที่ไม่รู้จัก"
 }

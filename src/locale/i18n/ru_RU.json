@@ -7968,5 +7968,19 @@
   "Second State": "Вторая область",
   "Second Zip": "Второй почтовый индекс",
   "It must end with /.": "Он должен заканчиваться на /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Из-за непредвиденной ошибки ничего не было импортировано. Попробуйте снова. Если ошибка повторяется, найдите ссылку %s в журнале ChurchCRM или укажите её, когда обращаетесь за помощью."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Из-за непредвиденной ошибки ничего не было импортировано. Попробуйте снова. Если ошибка повторяется, найдите ссылку %s в журнале ChurchCRM или укажите её, когда обращаетесь за помощью.",
+  "A family with this property...": "Семья с этим свойством...",
+  "A group with this property...": "Группа с этим свойством...",
+  "A person with this property...": "Персона с этим свойством...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Удалить то, что создал импорт %1$s? %2$s. Это действие нельзя отменить.",
+  "Family Property Editor": "Редактор свойств семьи",
+  "Group Property Editor": "Редактор свойств группы",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Сопоставьте один столбец с полем Имя, а один столбец — с полем Фамилия. Строки без обоих имён нельзя импортировать.",
+  "Person Property Editor": "Редактор свойств персоны",
+  "Statements are not available yet. Please contact the church office if you need one.": "Выписки о пожертвованиях пока недоступны. Если вам нужна выписка, обратитесь, пожалуйста, в церковную канцелярию.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "Выписки о пожертвованиях нельзя сформировать, пока название церкви не заполнено в разделе Информация о церкви.",
+  "Still missing for the statement letterhead: %s.": "Для бланка выписки всё ещё не хватает: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Название и адрес церкви заполнены для бланка выписки.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "В этих группах нет роли с таким названием. Новые участники из этих строк получат роль группы по умолчанию, если вы не исправите файл.",
+  "Unrecognized Group Roles": "Нераспознанные роли группы"
 }

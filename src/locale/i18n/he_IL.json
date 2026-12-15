@@ -7882,5 +7882,19 @@
   "Second State": "מדינה שנייה",
   "Second Zip": "מיקוד שני",
   "It must end with /.": "זה חייב להסתיים ב-/.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "שום דבר לא יובא בגלל שגיאה בלתי צפויה. נסו שוב. אם זה ממשיך להיכשל, מצאו את ההפניה %s ביומן ChurchCRM, או צטטו אותה כשאתם מבקשים עזרה."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "שום דבר לא יובא בגלל שגיאה בלתי צפויה. נסו שוב. אם זה ממשיך להיכשל, מצאו את ההפניה %s ביומן ChurchCRM, או צטטו אותה כשאתם מבקשים עזרה.",
+  "A family with this property...": "משפחה עם מאפיין זה...",
+  "A group with this property...": "קבוצה עם מאפיין זה...",
+  "A person with this property...": "אדם עם מאפיין זה...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "למחוק את מה שייבוא %1$s יצר? %2$s. לא ניתן לבטל פעולה זו.",
+  "Family Property Editor": "עורך מאפייני משפחה",
+  "Group Property Editor": "עורך מאפייני קבוצה",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "מפו עמודה לשם פרטי ועמודה לשם משפחה. לא ניתן לייבא שורות שאין בהן את שני השמות.",
+  "Person Property Editor": "עורך מאפייני אדם",
+  "Statements are not available yet. Please contact the church office if you need one.": "הדוחות עדיין אינם זמינים. פנו למשרד הקהילה אם אתם זקוקים לדוח.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "לא ניתן ליצור דוחות עד ששם הקהילה ימולא במידע מוסד.",
+  "Still missing for the statement letterhead: %s.": "עדיין חסר עבור כותרת המכתב של הדוח: %s.",
+  "The church name and address are filled in for the statement letterhead.": "שם הקהילה והכתובת מולאו עבור כותרת המכתב של הדוח.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "לקבוצות אלה אין תפקיד בשם זה. חברויות חדשות משורות אלה יקבלו את תפקיד ברירת המחדל של הקבוצה, אלא אם תתקנו את הקובץ.",
+  "Unrecognized Group Roles": "תפקידי קבוצה שלא זוהו"
 }

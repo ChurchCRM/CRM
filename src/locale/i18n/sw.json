@@ -7882,5 +7882,19 @@
   "Second State": "Mji wa Pili",
   "Second Zip": "Msimbo wa ZIP wa Pili",
   "It must end with /.": "Lazima liishe na /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Hakuna kilichoingizwa kwa sababu ya hitilafu isiyotarajiwa. Jaribu tena. Ikiendelea kushindwa, tafuta marejeleo %s katika kumbukumbu ya ChurchCRM, au yanukuu unapoomba msaada."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Hakuna kilichoingizwa kwa sababu ya hitilafu isiyotarajiwa. Jaribu tena. Ikiendelea kushindwa, tafuta marejeleo %s katika kumbukumbu ya ChurchCRM, au yanukuu unapoomba msaada.",
+  "A family with this property...": "Familia yenye mali hii...",
+  "A group with this property...": "Kikundi chenye mali hii...",
+  "A person with this property...": "Mtu mwenye mali hii...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Futa kile kilichoundwa na uingizaji wa %1$s? %2$s. Hili haliwezi kutenduliwa.",
+  "Family Property Editor": "Kihariri cha Mali ya Familia",
+  "Group Property Editor": "Kihariri cha Mali ya Kikundi",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Weka safu wima moja kwenye Jina la kwanza na safu wima moja kwenye Jina la mwisho. Safu mlalo zisizo na majina yote mawili haziwezi kuingizwa.",
+  "Person Property Editor": "Kihariri cha Mali ya Mtu",
+  "Statements are not available yet. Please contact the church office if you need one.": "Taarifa bado hazipatikani. Tafadhali wasiliana na ofisi ya kanisa ikiwa unahitaji moja.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "Taarifa haziwezi kutengenezwa hadi jina la kanisa lijazwe kwenye Habari za Kanisa.",
+  "Still missing for the statement letterhead: %s.": "Bado kinakosekana kwa kichwa cha barua cha taarifa: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Jina na anwani ya kanisa vimejazwa kwa kichwa cha barua cha taarifa.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "Vikundi hivi havina jukumu lenye jina hili. Uanachama mpya kutoka safu mlalo hizi hupata jukumu chaguomsingi la kikundi isipokuwa ukirekebisha faili.",
+  "Unrecognized Group Roles": "Majukumu ya Vikundi Yasiyotambuliwa"
 }

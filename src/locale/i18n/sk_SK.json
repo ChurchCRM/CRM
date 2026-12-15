@@ -7968,5 +7968,19 @@
   "Second State": "Druhý kraj",
   "Second Zip": "Druhé PSČ",
   "It must end with /.": "Musí končiť na /.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Nič nebolo importované kvôli neočakávanej chybe. Skúste to znova. Ak to bude naďalej zlyhávať, nájdite odkaz %s v protokole ChurchCRM alebo ho uveďte, keď budete žiadať o pomoc."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Nič nebolo importované kvôli neočakávanej chybe. Skúste to znova. Ak to bude naďalej zlyhávať, nájdite odkaz %s v protokole ChurchCRM alebo ho uveďte, keď budete žiadať o pomoc.",
+  "A family with this property...": "Rodina s touto vlastnosťou...",
+  "A group with this property...": "Skupina s touto vlastnosťou...",
+  "A person with this property...": "Osoba s touto vlastnosťou...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "Odstrániť to, čo vytvoril import %1$s? %2$s. Túto akciu nie je možné vrátiť späť.",
+  "Family Property Editor": "Editor vlastností rodiny",
+  "Group Property Editor": "Editor vlastností skupiny",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "Priraďte jeden stĺpec k poľu Meno a jeden stĺpec k poľu Priezvisko. Riadky bez oboch mien nie je možné importovať.",
+  "Person Property Editor": "Editor vlastností osoby",
+  "Statements are not available yet. Please contact the church office if you need one.": "Výpisy darov zatiaľ nie sú k dispozícii. Ak nejaký potrebujete, kontaktujte prosím kanceláriu cirkvi.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "Výpisy darov nie je možné vygenerovať, kým nie je v časti Informácie o zbore vyplnený názov zboru.",
+  "Still missing for the statement letterhead: %s.": "Pre hlavičku výpisu stále chýba: %s.",
+  "The church name and address are filled in for the statement letterhead.": "Názov a adresa cirkvi sú pre hlavičku výpisu vyplnené.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "Tieto skupiny nemajú rolu s týmto názvom. Nové členstvá z týchto riadkov dostanú predvolenú rolu skupiny, pokiaľ súbor neopravíte.",
+  "Unrecognized Group Roles": "Nerozpoznané roly skupiny"
 }
