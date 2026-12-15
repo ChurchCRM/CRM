@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 02:48+0000\n"
+"POT-Creation-Date: 2026-12-15 19:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -689,9 +689,6 @@ msgstr ""
 msgid "90 days"
 msgstr ""
 
-msgid "A"
-msgstr ""
-
 msgid "A Calendar access token has been generated and saved."
 msgstr ""
 
@@ -767,6 +764,9 @@ msgstr ""
 msgid "A family needs at least one member."
 msgstr ""
 
+msgid "A family with this property..."
+msgstr ""
+
 msgid "A from and a to date in YYYY-MM-DD form are required"
 msgstr ""
 
@@ -780,6 +780,9 @@ msgid "A gift that names another statement is not in the downloads below. Ask th
 msgstr ""
 
 msgid "A group"
+msgstr ""
+
+msgid "A group with this property..."
 msgstr ""
 
 msgid "A map will appear here once coordinates are saved — either auto-detected from your address or entered manually above."
@@ -885,6 +888,9 @@ msgid "A person who loses it then has no email of their own: mail sent to them a
 msgstr ""
 
 msgid "A person whose record hides their age never shows a birth year."
+msgstr ""
+
+msgid "A person with this property..."
 msgstr ""
 
 msgid "A phone number or email address is required."
@@ -1538,6 +1544,12 @@ msgid "Additional Information"
 msgstr ""
 
 msgid "Address"
+msgstr ""
+
+msgid "Address 1"
+msgstr ""
+
+msgid "Address 2"
 msgstr ""
 
 msgid "Address Line 2"
@@ -5393,14 +5405,11 @@ msgid "Deactivated Ministries"
 msgstr ""
 
 #, php-format
-msgid ""
-"Dear %s Family,\n"
-"\n"
-"Please find your %s giving statement from %s attached to this email.\n"
-"\n"
-"If you have any questions, please contact the church office.\n"
-"\n"
-"Thank you for your generosity."
+msgid "Dear %s Family,"
+msgstr ""
+
+#, php-format
+msgid "Dear %s,"
 msgstr ""
 
 msgid "Dear Friend"
@@ -5658,6 +5667,10 @@ msgid "Delete this pledge?"
 msgstr ""
 
 msgid "Delete those events"
+msgstr ""
+
+#, php-format
+msgid "Delete what the import of %1$s created? %2$s. This cannot be undone."
 msgstr ""
 
 msgctxt "one"
@@ -7380,6 +7393,9 @@ msgstr ""
 msgid "External ID can be at most %d characters. This one has %d."
 msgstr ""
 
+msgid "External Person ID"
+msgstr ""
+
 msgid "External calendar sharing is disabled"
 msgstr ""
 
@@ -7917,6 +7933,9 @@ msgid "Family Properties"
 msgstr ""
 
 msgid "Family Property"
+msgstr ""
+
+msgid "Family Property Editor"
 msgstr ""
 
 msgid "Family Role"
@@ -9172,6 +9191,9 @@ msgstr ""
 msgid "Group Properties"
 msgstr ""
 
+msgid "Group Property Editor"
+msgstr ""
+
 msgid "Group Reports"
 msgstr ""
 
@@ -9854,10 +9876,6 @@ msgstr ""
 msgid "Import failed. Please try again."
 msgstr ""
 
-#, php-format
-msgid "Import failed: %s"
-msgstr ""
-
 msgid "Import people and families first so their gifts can be matched to existing records."
 msgstr ""
 
@@ -10214,6 +10232,9 @@ msgstr ""
 msgid "Invalid assignment type"
 msgstr ""
 
+msgid "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed."
+msgstr ""
+
 msgid "Invalid class"
 msgstr ""
 
@@ -10263,6 +10284,9 @@ msgid "Invalid fields or selections. Changes not saved! Please correct and try a
 msgstr ""
 
 msgid "Invalid file path"
+msgstr ""
+
+msgid "Invalid file type. The uploaded file does not appear to be a valid backup file."
 msgstr ""
 
 msgid "Invalid format"
@@ -10407,6 +10431,9 @@ msgid "It is strongly recommended to have a backup before proceeding."
 msgstr ""
 
 msgid "It may have expired or already been used. If you need help, please contact the church office."
+msgstr ""
+
+msgid "It must end with /."
 msgstr ""
 
 #. Context: locales
@@ -11464,6 +11491,9 @@ msgid "Map Coordinates"
 msgstr ""
 
 msgid "Map Settings"
+msgstr ""
+
+msgid "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."
 msgstr ""
 
 msgid "Map cart items"
@@ -13189,9 +13219,6 @@ msgstr ""
 msgid "None (one-time event)"
 msgstr ""
 
-msgid "None / Aucun"
-msgstr ""
-
 msgid "None of the recipients can be emailed"
 msgstr ""
 
@@ -13482,6 +13509,10 @@ msgid "Nothing this ministry owns happened in the last year."
 msgstr ""
 
 msgid "Nothing to qualify yet"
+msgstr ""
+
+#, php-format
+msgid "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help."
 msgstr ""
 
 msgid "Nothing was imported. Correct these rows in your file and upload it again."
@@ -14611,6 +14642,9 @@ msgstr ""
 msgid "Person Property"
 msgstr ""
 
+msgid "Person Property Editor"
+msgstr ""
+
 msgid "Person already in cart"
 msgstr ""
 
@@ -14894,6 +14928,15 @@ msgid "Please enter at least two characters."
 msgstr ""
 
 msgid "Please fill in all required fields correctly."
+msgstr ""
+
+#, php-format
+msgid ""
+"Please find your %s giving statement from %s attached to this email.\n"
+"\n"
+"If you have any questions, please contact the church office.\n"
+"\n"
+"Thank you for your generosity."
 msgstr ""
 
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
@@ -15406,9 +15449,6 @@ msgid "Property"
 msgstr ""
 
 msgid "Property Assignments"
-msgstr ""
-
-msgid "Property Editor"
 msgstr ""
 
 msgid "Property List"
@@ -17029,10 +17069,28 @@ msgstr ""
 msgid "Second Address"
 msgstr ""
 
+msgid "Second Address 1"
+msgstr ""
+
+msgid "Second Address 2"
+msgstr ""
+
+msgid "Second City"
+msgstr ""
+
+msgid "Second Country"
+msgstr ""
+
 msgid "Second Fiscal Year"
 msgstr ""
 
 msgid "Second Home"
+msgstr ""
+
+msgid "Second State"
+msgstr ""
+
+msgid "Second Zip"
 msgstr ""
 
 msgid "Second date, left"
@@ -18353,6 +18411,12 @@ msgstr ""
 msgid "Statement Year"
 msgstr ""
 
+msgid "Statements are not available yet. Please contact the church office if you need one."
+msgstr ""
+
+msgid "Statements cannot be generated until the church name is filled in on Church Information."
+msgstr ""
+
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
 msgstr ""
 
@@ -18400,6 +18464,10 @@ msgstr ""
 
 #, php-format
 msgid "Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s."
+msgstr ""
+
+#, php-format
+msgid "Still missing for the statement letterhead: %s."
 msgstr ""
 
 msgid "Still queued, to be sent automatically: {{total}}"
@@ -19205,6 +19273,9 @@ msgid "The church administrator has not enabled external calendar sharing. Pleas
 msgstr ""
 
 msgid "The church has not emailed you yet."
+msgstr ""
+
+msgid "The church name and address are filled in for the statement letterhead."
 msgstr ""
 
 msgid "The church office has been notified. Please try again later."
@@ -20162,6 +20233,9 @@ msgid "These files were likely part of an older ChurchCRM version and were not c
 msgstr ""
 
 msgid "These files were not uploaded"
+msgstr ""
+
+msgid "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file."
 msgstr ""
 
 msgid "These links appear in the \"Links\" menu in the navigation sidebar when this plugin is enabled."
@@ -21515,6 +21589,9 @@ msgid "Unnamed passkey"
 msgstr ""
 
 msgid "Unpinned Events"
+msgstr ""
+
+msgid "Unrecognized Group Roles"
 msgstr ""
 
 msgid "Unsold"
@@ -23973,9 +24050,6 @@ msgid "window end"
 msgstr ""
 
 msgid "window start"
-msgstr ""
-
-msgid "with this property..."
 msgstr ""
 
 msgid "years"

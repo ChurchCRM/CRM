@@ -121,15 +121,15 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $localeIsSupported = in_array($locale, array_column($catalog, 'locale'), true);
         activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
-        // One plain sentence per field the installer has to fix.
+        $messages = setup_field_messages();
         $checks = [
-            'DB_SERVER_NAME' => [fn ($v): bool => (bool) is_valid_hostname($v), gettext('Enter the database host, like localhost or mysql.example.com. Use only letters, numbers, dots and dashes.')],
-            'DB_SERVER_PORT' => [fn ($v): bool => (bool) is_valid_port($v), gettext('Enter the database port as a number. It is usually 3306.')],
-            'DB_NAME'        => [fn ($v): bool => (bool) is_valid_db_name($v), gettext('Enter the database name. Use only letters, numbers, underscores, dashes and dots.')],
-            'DB_USER'        => [fn ($v): bool => (bool) is_valid_db_user($v), gettext('Enter the database user. Use only letters, numbers, underscores, dashes, dots and @.')],
-            'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), gettext('Enter the password for the database user.')],
-            'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
-            'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
+            'DB_SERVER_NAME' => [fn ($v): bool => (bool) is_valid_hostname($v), $messages['DB_SERVER_NAME']],
+            'DB_SERVER_PORT' => [fn ($v): bool => (bool) is_valid_port($v), $messages['DB_SERVER_PORT']],
+            'DB_NAME'        => [fn ($v): bool => (bool) is_valid_db_name($v), $messages['DB_NAME']],
+            'DB_USER'        => [fn ($v): bool => (bool) is_valid_db_user($v), $messages['DB_USER']],
+            'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), $messages['DB_PASSWORD']],
+            'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), $messages['URL']],
+            'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), $messages['ROOT_PATH']],
         ];
         $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
@@ -324,6 +324,21 @@ function connect_to_database(string $host, string $port, string $name, string $u
             ini_set('mysqlnd.net_read_timeout', $previousReadTimeout);
         }
     }
+}
+
+// One plain sentence per field the installer has to fix. The wizard shows the same
+// sentence when the browser finds the problem before sending the form.
+function setup_field_messages(): array
+{
+    return [
+        'DB_SERVER_NAME' => gettext('Enter the database host, like localhost or mysql.example.com. Use only letters, numbers, dots and dashes.'),
+        'DB_SERVER_PORT' => gettext('Enter the database port as a number. It is usually 3306.'),
+        'DB_NAME'        => gettext('Enter the database name. Use only letters, numbers, underscores, dashes and dots.'),
+        'DB_USER'        => gettext('Enter the database user. Use only letters, numbers, underscores, dashes, dots and @.'),
+        'DB_PASSWORD'    => gettext('Enter the password for the database user.'),
+        'URL'            => gettext('Enter the web address, starting with http:// or https://.') . ' ' . gettext('It must end with /.'),
+        'ROOT_PATH'      => gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.'),
+    ];
 }
 
 function sanitize_db_field($value)

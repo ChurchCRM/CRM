@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 function cell(value) {
@@ -14,7 +15,7 @@ function duration(value) {
     return value === null ? '—' : `${Math.floor(value / 60)}m ${Math.floor(value % 60)}s`;
 }
 
-function render(jobs, artifacts, runUrl) {
+function render(jobs, artifacts, runUrl, cypressFailures = null) {
     const visible = jobs.filter(job => !['test-summary', 'full-summary'].includes(job.name));
     const lines = [
         '## Test overview', '',
@@ -39,7 +40,78 @@ function render(jobs, artifacts, runUrl) {
         const label = cell(artifact.name);
         lines.push(`| ${artifact.expired ? label : `[${label}](${runUrl}/artifacts/${artifact.id})`} | ${(artifact.size_in_bytes / 1024 / 1024).toFixed(1)} MiB | ${artifact.expired ? 'Expired' : `Expires ${cell(artifact.expires_at)}`} |`);
     }
+    if (cypressFailures !== null) {
+        lines.push('', '### Failing Cypress tests', '');
+        if (cypressFailures.length) {
+            lines.push('| Spec | Test | Failure |', '|------|------|---------|');
+            for (const failure of cypressFailures) {
+                lines.push(`| ${cell(failure.spec)} | ${cell(failure.test)} | ${cell(failure.error || '—')} |`);
+            }
+        } else {
+            lines.push('No failing Cypress tests were reported.');
+        }
+    }
     return `${lines.join('\n')}\n`;
+}
+
+function xmlAttributes(tag) {
+    const attributes = {};
+    for (const match of tag.matchAll(/([\w:-]+)="([^"]*)"/g)) attributes[match[1]] = match[2];
+    return attributes;
+}
+
+function decodeXml(value) {
+    return value.replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'")
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+function parseJUnitFailures(xml) {
+    const failures = [];
+    const suites = [];
+    const tags = /<\/?(?:testsuite|testcase)\b[^>]*>/g;
+    let match;
+    while ((match = tags.exec(xml)) !== null) {
+        const tag = match[0];
+        if (tag.startsWith('</testsuite')) {
+            suites.pop();
+            continue;
+        }
+        if (tag.startsWith('<testsuite')) {
+            const attributes = xmlAttributes(tag);
+            suites.push(attributes.file || suites.at(-1) || '');
+            if (tag.endsWith('/>')) suites.pop();
+            continue;
+        }
+
+        const testCase = xmlAttributes(tag);
+        if (tag.endsWith('/>')) continue;
+        const close = xml.indexOf('</testcase>', tags.lastIndex);
+        const body = close < 0 ? '' : xml.slice(tags.lastIndex, close);
+        if (/<(?:failure|error)\b/.test(body)) {
+            const message = body.match(/<(?:failure|error)\b[^>]*\bmessage="([^"]*)"/);
+            const test = [testCase.classname, testCase.name].filter((value, index, all) => value && (!index || value !== all[0])).join(' › ');
+            failures.push({
+                spec: [...suites].reverse().find(Boolean) || '(spec path missing from JUnit)',
+                test: decodeXml(test),
+                error: message ? decodeXml(message[1]) : '',
+            });
+        }
+        if (close >= 0) tags.lastIndex = close + '</testcase>'.length;
+    }
+    return failures;
+}
+
+function readCypressFailures(directory) {
+    const failures = [];
+    const visit = current => {
+        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+            const file = path.join(current, entry.name);
+            if (entry.isDirectory()) visit(file);
+            else if (entry.isFile() && entry.name.endsWith('.xml')) failures.push(...parseJUnitFailures(fs.readFileSync(file, 'utf8')));
+        }
+    };
+    visit(directory);
+    return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
 const required = ['build', 'php-integration-mariadb', 'test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
@@ -98,8 +170,19 @@ function main() {
     const jobs = read(`/attempts/${process.env.GITHUB_RUN_ATTEMPT}/jobs?per_page=100`, 'jobs');
     const artifacts = read('/artifacts?per_page=100', 'artifacts');
     const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, render(jobs, artifacts, runUrl));
+    const junitArtifacts = artifacts.filter(item => item.name.startsWith('cypress-junit-') && !item.expired);
+    let cypressFailures = null;
+    if (junitArtifacts.length) {
+        const directory = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'churchcrm-cypress-results-'));
+        try {
+            execFileSync('gh', ['run', 'download', process.env.GITHUB_RUN_ID, '--pattern', 'cypress-junit-*', '--dir', directory], { encoding: 'utf8' });
+            cypressFailures = readCypressFailures(directory);
+        } finally {
+            fs.rmSync(directory, { recursive: true, force: true });
+        }
+    }
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, render(jobs, artifacts, runUrl, cypressFailures));
 }
 
 if (require.main === module) main();
-module.exports = { render, check, retrySync };
+module.exports = { render, check, retrySync, parseJUnitFailures, readCypressFailures };

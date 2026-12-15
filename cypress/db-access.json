@@ -49,6 +49,10 @@
             "kind": "fixture",
             "reason": "Registers cy.dbQuery()."
         },
+        "cypress/support/address-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A family address that still holds markup, as older releases stored it; every address writer now strips tags."
+        },
         "cypress/support/people-status-fixtures.js": {
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."

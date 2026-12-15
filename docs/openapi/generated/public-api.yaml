@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.0
+  version: 7.9.1
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -81,7 +81,7 @@ paths:
               schema:
                 type: array
                 items:
-                  properties: { Id: { type: integer }, Title: { type: string }, Start: { type: string, format: date-time }, End: { type: string, format: date-time } }
+                  properties: { Id: { type: integer }, Title: { type: string }, Start: { type: string, format: date-time }, End: { type: string, format: date-time }, Location: { description: 'Place, room and address, or a note to contact the leader when the place hides its address', type: string } }
                   type: object
         '404':
           description: 'Invalid or expired access token'

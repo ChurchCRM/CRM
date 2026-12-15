@@ -388,6 +388,23 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </table>
             </div>
         </div>
+        <div id="preview-unknown-roles" class="d-none mt-3">
+            <h4><?= gettext('Unrecognized Group Roles') ?></h4>
+            <p><?= gettext("These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.") ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Name') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Group Role') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
     </div>
     <div class="card-footer d-flex flex-wrap gap-2">
         <button class="btn btn-primary" id="execute-group-import"><?= gettext('Import Data') ?></button>

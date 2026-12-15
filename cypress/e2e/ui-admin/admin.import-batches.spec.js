@@ -95,8 +95,16 @@ describe("Admin import batches", () => {
                 expect(Number(count)).to.be.greaterThan(0);
                 batchRow(file).contains("Check Import").click();
                 verifiedCount(kind, "landed").should("eq", count);
+                cy.get(`#importBatchCounts tr[data-kind="${kind}"] th`).invoke("text").then((label) => {
+                    cy.contains("button", "Remove Import Batch").click();
+                    cy.get(".bootbox-confirm").should("contain", file).and("contain", `${label.trim()}: ${count}`).find(".bootbox-cancel").click();
+                    cy.get(".bootbox-confirm").should("not.exist");
+                    cy.location("pathname").should("match", new RegExp(`/admin/import/batches/${batchId}$`));
+                    verifiedCount(kind, "landed").should("eq", count);
+                });
             });
             cy.contains("button", "Remove Import Batch").click();
+            cy.get(".bootbox-confirm .bootbox-accept").click();
             cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
             cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
             cy.get(`#importBatches tbody tr[data-batch-id="${batchId}"]`).should("not.exist");
@@ -172,6 +180,7 @@ describe("Admin import batches", () => {
 
         batchRow("people.csv").contains("Check Import").click();
         cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
         cy.contains('[role="alert"]', "Other records still use data from this import.").should("be.visible");
 
         cy.visit(batchPage);
