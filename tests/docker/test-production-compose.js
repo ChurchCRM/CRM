@@ -2,8 +2,9 @@
 
 /**
  * Run docker/production/compose.yaml with a local Apache image, replace the web
- * container, and check that Include/Config.php comes from the environment and the
- * setup wizard stays closed. The health check only waits for Apache, so an image
+ * container, and check that the setup wizard stays closed and that Include/Config.php
+ * passes the app's own validation and opens the database. The health check only
+ * waits for Apache, and the config is checked without the bootstrap, so an image
  * built from an older release fixture, whose app cannot boot on the current PHP,
  * still proves the configuration path.
  * Usage: node tests/docker/test-production-compose.js IMAGE [HOST_PORT]
@@ -68,8 +69,23 @@ async function request(url) {
     }
 }
 
+// Load a copy beside an empty LoadConfigs.php so the app's validation runs without the bootstrap.
+const checkConfig = `
+require "/var/www/html/vendor/autoload.php";
+$config = ChurchCRM\\Config\\ConfigLoader::loadFromConfigPhp($argv[1]);
+new PDO("mysql:host=" . $config->getDbServerName() . ";port=" . $config->getDbServerPort() . ";dbname=" . $config->getDbName(),
+    $config->getDbUser(), $config->getDbPassword(), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+echo $config->getUrls()[0];
+`;
+
 async function assertSetupClosed(label) {
-    compose('exec', '-T', 'web', 'test', '-s', '/var/www/html/Include/Config.php');
+    const url = compose('exec', '-T', 'web', 'sh', '-ec',
+        'd=$(mktemp -d); cp /var/www/html/Include/Config.php "$d"; : > "$d/LoadConfigs.php"; php -r "$1" "$d/Config.php"',
+        'sh', checkConfig);
+    if (url !== base) {
+        throw new Error(`${label}: Include/Config.php names ${url}, expected ${base}`);
+    }
+    console.log(`${label}: Include/Config.php is valid and opens the database`);
     for (const page of ['setup/', '']) {
         const response = await request(base + page);
         const location = response.headers.get('location') || '';
