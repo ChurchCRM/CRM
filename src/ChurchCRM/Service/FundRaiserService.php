@@ -48,7 +48,7 @@ class FundRaiserService
         return $con->transaction(function () use ($id, $con): int {
             $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id FOR UPDATE');
             $stmt->execute([':id' => $id]);
-            if ($stmt->fetchColumn() === false) {
+            if ($stmt->fetch() === false) {
                 return 0;
             }
 
@@ -72,7 +72,7 @@ class FundRaiserService
         $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
         $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id LOCK IN SHARE MODE');
         $stmt->execute([':id' => $fundraiserId]);
-        if ($stmt->fetchColumn() === false) {
+        if ($stmt->fetch() === false) {
             throw new \RuntimeException(gettext('Fundraiser not found'));
         }
     }
