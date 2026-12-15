@@ -7,12 +7,18 @@ name: "CI: cancel superseded quick runs"
 # head. Runs belonging to other branches and PRs are never touched: they keep
 # their place in the serialized queue.
 #
+# Master is excluded twice over: a push to master does not trigger this
+# workflow, and the script refuses to cancel any run on master. Every master
+# run keeps its verdict.
+#
 # It runs from the default branch, executes no PR code, and checks out nothing.
 
 on:
   pull_request:
     types: [synchronize, reopened]
   push:
+    branches-ignore:
+      - master
 
 permissions:
   actions: write
@@ -45,6 +51,10 @@ jobs:
               branch = context.ref.replace('refs/heads/', '');
               headRepo = `${owner}/${repo}`;
             }
+            if (branch === 'master') {
+              console.log('master runs are never supersede-cancelled');
+              return;
+            }
             const active = [];
             for (const status of ['queued', 'in_progress', 'waiting', 'pending', 'requested']) {
               const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
@@ -56,6 +66,7 @@ jobs:
             for (const run of active) {
               if (run.id === context.runId) continue;
               if (run.path !== quickPath) continue;
+              if (run.head_branch === 'master') continue;
               if (run.head_sha === headSha) continue;
               const linked = prNumber !== null && (run.pull_requests || []).some(p => p.number === prNumber);
               const sameBranch = run.head_branch === branch &&
