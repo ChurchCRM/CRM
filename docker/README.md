@@ -225,5 +225,11 @@ Every stable GitHub release publishes versioned multi-arch images
 setup wizard, backup and restore, upgrade paths and the traps worth knowing — is
 at <https://docs.churchcrm.io/installation/docker>.
 
+`production/backup.sh` backs up the database, photos and Canadian receipt archive
+into one folder with checksums. `production/restore.sh FOLDER` checks that whole
+backup — checksums, archives, a trial load into a scratch database, and its
+version against the web image — before it replaces anything, and saves the live
+data first. It adds receipts and never deletes one.
+
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.

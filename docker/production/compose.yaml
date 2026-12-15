@@ -4,8 +4,10 @@
 # fill it in, then `docker compose up -d`. It is not run from the repository
 # and shares nothing with the dev/test/CI stacks in the parent directory.
 #
-# Full instructions, backup and upgrade procedure, and the traps worth
-# knowing: https://docs.churchcrm.io/installation/docker
+# Back up with ./backup.sh. Restore with ./restore.sh FOLDER: it checks the
+# whole backup before it replaces anything. Full instructions, the upgrade
+# procedure, and the traps worth knowing:
+# https://docs.churchcrm.io/installation/docker
 
 name: churchcrm
 
@@ -57,11 +59,15 @@ services:
       # Apache inside the image listens on 8080, NOT 80.
       - "${CHURCHCRM_HTTP_ADDR:-127.0.0.1:8080}:8080"
     volumes:
-      # Only the two directories that are EMPTY in the image are mounted.
+      # Only directories that are EMPTY in the image are mounted.
       # Mounting all of Images/ would freeze the shipped logos, letterhead
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
+      # Private storage outside the web root. Set Report Settings → Receipt
+      # archive folder to /var/lib/churchcrm/receipts so issued Canadian
+      # receipts survive container replacement and are in backup.sh backups.
+      - churchcrm-data:/var/lib/churchcrm
       #
       # OPTIONAL - keeps Include/Config.php across container replacement so
       # you are not sent back to /setup. Complete the wizard once, then:
@@ -91,3 +97,4 @@ volumes:
   db-data:
   person-photos:
   family-photos:
+  churchcrm-data:
