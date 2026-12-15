@@ -131,6 +131,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                 <div class="h2 mb-0" id="previewStatements"><?= (int) $summary['statements'] ?></div>
+                <?php if ($summary['inactive'] > 0) : ?><span class="badge bg-secondary-lt text-secondary mt-1" id="previewInactive"><?= gettext('Inactive') ?> <?= (int) $summary['inactive'] ?></span><?php endif; ?>
             </div>
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -294,6 +295,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                         <div class="h2 mb-0" id="modalStatements"></div>
+                        <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Payments') ?></div>
