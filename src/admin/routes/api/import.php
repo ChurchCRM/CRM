@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
@@ -416,7 +417,7 @@ function markCreateNoteAsImported(ConnectionInterface $con, ?int $personId = nul
     if ($note === null) {
         return;
     }
-    $note->setText(gettext('Imported from CSV'));
+    $note->setText(Note::IMPORTED_FROM_CSV);
     $note->save($con);
 }
 
