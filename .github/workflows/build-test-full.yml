@@ -30,18 +30,21 @@ name: 'CI: build, test and package (full suite)'
 #   • test-suite:            api (1 shard), admin-ui (2), ui (3), each at the root and subdirectory paths
 #   • test-new-system:       setup-wizard (root path)
 #   • test-new-system-subdir setup-wizard (subdir path)
+#   • test-new-system-db-tiers database version tiers on the install path (MariaDB 10.6 warning, 10.5 block)
 #   • test-locale-root:      full locale sweep (root)
 #   • test-locale-subdir:    full locale sweep (subdir)
 #
 # Stage 2b – Upgrade tests, one job per database engine, every version pinned by number (#12746)
-#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
-#                       plus MySQL 9.7 (current), 8.0 (warning tier) and 5.7 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
-#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × all upgrade snapshots,
-#                       plus MariaDB 11.8 and 11.4, 10.6 (warning tier) and 10.5 (unsupported tier) on PHP 8.4 × ChurchInfo 1.3.1
-#   • Tier assertion: a warning-tier run shows the database security-risk warning on the setup
-#     completion screen (CYPRESS_UPGRADE_EXPECT_DB_WARNING). A run below the minimum stops before
-#     any schema change (CYPRESS_UPGRADE_EXPECT_DB_BLOCK). A fully supported run shows neither.
-#   • MySQL 5.7 also blocks upgrades of a configured ChurchInfo 1.3.1 database.
+#   • upgrade-mysql:    MySQL 8.4 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and
+#                       ChurchCRM 2.10.4, plus MySQL 5.7 on PHP 8.4 blocking a configured ChurchInfo 1.3.1
+#   • upgrade-mariadb:  MariaDB 10.11 (the supported floor) × PHP 8.4 and 8.5 × ChurchInfo 1.3.1 and
+#                       ChurchCRM 2.10.4
+#   • Tier assertion: the warning tier and the below-minimum block are asserted on the install
+#     path by test-new-system-db-tiers (CYPRESS_EXPECT_DB_WARNING / CYPRESS_EXPECT_DB_BLOCK),
+#     because the setup wizard runs the same version check before it writes anything. A fully
+#     supported run shows no warning (asserted by the upgrade spec's install step). The block on
+#     an already configured system cannot move to the install path (it needs a written
+#     Config.php), so its one cell stays in upgrade-mysql.
 #
 # Stage 3 – Summary
 #   • full-summary: unless cancelled — job results plus Cypress artifact names
@@ -528,6 +531,92 @@ jobs:
       if: always()
       run: npm run docker:ci:subdir:down
 
+  # ── Database version tiers, install path (PHP 8.5) ──────────────────────
+  # Chained after the locale jobs so the setup lane stays one job wide.
+  # The setup wizard runs the database version check before it writes
+  # anything, so the warning tier and the below-minimum block are asserted
+  # here instead of on the upgrade lanes. One engine (MariaDB) per tier:
+  # the tier check and its messages only differ in the version detected.
+  test-new-system-db-tiers:
+    name: PHP 8.5 / setup / db tiers / ${{ matrix.db_image }}
+    needs: [build, test-locale-subdir]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: write
+    runs-on: ubuntu-24.04
+    env:
+      MARIADB_IMAGE: ${{ matrix.db_image }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          # Warning tier: below the supported floor, above the hard minimum.
+          # Setup completes and the completion screen shows the warning.
+          - db_image: mariadb:10.6
+            expect_db_warning: 'true'
+          # Below the minimum. Setup stops before any schema change, with a
+          # message that names the detected version and the minimum.
+          - db_image: mariadb:10.5
+            expect_db_block: 'true'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+      with:
+        cache-cypress: 'true'
+
+    - name: Download build artifact
+      uses: ./.github/actions/download-artifact
+      with:
+        name: full-build-${{ github.run_id }}
+        path: .
+
+    - name: Load Docker image (PHP 8.5)
+      run: |
+        docker load < temp/docker-image-8.5.tar.gz
+        docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
+
+    - name: Generate file signatures
+      run: node scripts/build/generate-signatures-node.js
+
+    - name: Prepare fresh install (docker-config.js --remove)
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (new system, ${{ matrix.db_image }})
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Wait for server (new system)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Run Cypress tests (database version tiers, PHP 8.5)
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/new-system.config.ts
+        spec: cypress/e2e/new-system/07-database-version-tiers.spec.js
+        test-name: db-tiers
+        php-version: '8.5'
+        deployment: new-system
+        shard-total: '1'
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
+        extra-env: |
+          CYPRESS_EXPECT_DB_WARNING=${{ matrix.expect_db_warning == 'true' }}
+          CYPRESS_EXPECT_DB_BLOCK=${{ matrix.expect_db_block == 'true' }}
+
+    - name: Stop Docker
+      if: always()
+      run: npm run docker:ci:new-system:down
+
   # ═══════════════════════════════════════════════════════════════════════════
   # STAGE 2b — Upgrade tests
   # Engine is the job. PHP version and starting schema are the matrix.
@@ -562,6 +651,18 @@ jobs:
             admin_user: Admin
             admin_pass: changeme
             force_password_change: ''
+        include:
+          # Configured system below the minimum. The boot-time upgrade block
+          # needs a written Config.php and a populated legacy database, so
+          # this one assertion cannot move to the install path with the
+          # other tier checks.
+          - php: "8.4"
+            db_image: mysql:5.7
+            configured_upgrade_block: true
+            schema:
+              label: Configured ChurchInfo 1.3.1
+              slug: churchinfo-1.3.1-configured-block
+              sql_file: cypress/fixtures/upgrade/churchinfo-1.3.1.sql
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -724,6 +825,7 @@ jobs:
       - test-new-system-subdir
       - test-locale-root
       - test-locale-subdir
+      - test-new-system-db-tiers
       - upgrade-mysql
       - upgrade-mariadb
     if: ${{ !cancelled() }}
@@ -752,6 +854,7 @@ jobs:
               "${{ needs.test-new-system-subdir.result }}" != "success" || \
               "${{ needs.test-locale-root.result }}" != "success" || \
               "${{ needs.test-locale-subdir.result }}" != "success" || \
+              "${{ needs.test-new-system-db-tiers.result }}" != "success" || \
               "${{ needs.upgrade-mysql.result }}" != "success" || \
               "${{ needs.upgrade-mariadb.result }}" != "success" ]]; then
           echo "**Overall: ❌ FAILED**" >> $GITHUB_STEP_SUMMARY
