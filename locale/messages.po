@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:10+0000\n"
+"POT-Creation-Date: 2026-12-15 02:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3778,6 +3778,9 @@ msgstr ""
 msgid "Choose a photo or take a selfie"
 msgstr ""
 
+msgid "Choose a place from the list."
+msgstr ""
+
 msgid "Choose a property..."
 msgstr ""
 
@@ -4679,6 +4682,9 @@ msgstr ""
 msgid "Contact the church office to make a pledge."
 msgstr ""
 
+msgid "Contact the leader for more info"
+msgstr ""
+
 msgid "Content Security Policy"
 msgstr ""
 
@@ -5112,6 +5118,9 @@ msgid "Current database"
 msgstr ""
 
 msgid "Current person"
+msgstr ""
+
+msgid "Current place"
 msgstr ""
 
 msgid "Custom"
@@ -12824,6 +12833,9 @@ msgstr ""
 msgid "No locales configured"
 msgstr ""
 
+msgid "No location"
+msgstr ""
+
 msgid "No log files found."
 msgstr ""
 
@@ -16510,6 +16522,12 @@ msgstr ""
 
 #. Context: locales
 msgid "Romanian - Romania"
+msgstr ""
+
+msgid "Room"
+msgstr ""
+
+msgid "Room must be 100 characters or fewer."
 msgstr ""
 
 msgid "Root Path"
@@ -23494,6 +23512,9 @@ msgid "deposit(s) with no payments"
 msgstr ""
 
 msgid "downloadUrl, sha256, and pluginId are all required for unverified installs."
+msgstr ""
+
+msgid "e.g. Fellowship Hall"
 msgstr ""
 
 msgid "e.g. Sunday Service"
