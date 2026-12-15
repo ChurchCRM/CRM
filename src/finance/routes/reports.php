@@ -127,6 +127,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'criteria' => $criteria,
             'summary' => $summary,
             'undepositedWarning' => $undepositedWarning,
+            'statementsBlocked' => GivingStatementService::statementsBlocked(),
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
             'families' => FinanceReportOptions::families(),
@@ -186,6 +187,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
+        if (!$csv && GivingStatementService::statementsBlocked()) {
+            RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
+        }
+
         if ($csv) {
             [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
             CsvExporter::create($headers, $rows, 'GivingStatement', 'UTF-8', true);
@@ -240,6 +245,9 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $family = FamilyQuery::create()->findPk($familyId);
         if ($family === null) {
             RedirectUtils::redirect('people/family/not-found?id=' . $familyId);
+        }
+        if (GivingStatementService::statementsBlocked()) {
+            RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=ChurchName');
         }
         $emails = $family->getEmails();
         if (empty($emails)) {

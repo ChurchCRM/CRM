@@ -110,6 +110,9 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
 </form>
 <?php else : ?>
 
+<?php if ($statementsBlocked) : ?>
+<div class="alert alert-danger" role="alert" id="churchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
+<?php endif; ?>
 <?php if ($undepositedWarning !== '') : ?>
 <div class="alert alert-warning" role="alert" id="undepositedWarning">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
@@ -141,9 +144,11 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                <?php if (!$statementsBlocked) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
+                <?php endif; ?>
                 <a class="btn btn-outline-secondary" id="downloadCsv" href="<?= InputUtils::escapeAttribute($base . '/download?output=csv&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?>
                 </a>
@@ -317,7 +322,9 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
                 <form method="post" action="<?= InputUtils::escapeAttribute($base . '/download') ?>" id="modalDownload" class="d-flex gap-2 m-0">
                     <button type="submit" class="btn btn-outline-secondary" id="modalCsv" name="output" value="csv"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></button>
+                    <?php if (!$statementsBlocked) : ?>
                     <button type="submit" class="btn btn-primary" id="modalPdf" name="output" value="pdf" formtarget="_blank"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></button>
+                    <?php endif; ?>
                 </form>
             </div>
         </div>
