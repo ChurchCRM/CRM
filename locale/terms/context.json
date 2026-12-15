@@ -1,0 +1,27 @@
+{
+  "Choose a place from the list.": [
+    "src/ChurchCRM/Service/EventService.php:364",
+    "src/ChurchCRM/Service/EventService.php:369"
+  ],
+  "Contact the leader for more info": [
+    "src/ChurchCRM/model/ChurchCRM/Event.php:271"
+  ],
+  "Current place": [
+    "webpack/event-form.js:261"
+  ],
+  "e.g. Fellowship Hall": [
+    "src/event/views/repeat-editor.php:264",
+    "webpack/event-form.js:275"
+  ],
+  "No location": [
+    "src/event/views/repeat-editor.php:253",
+    "webpack/event-form.js:268"
+  ],
+  "Room": [
+    "src/event/views/repeat-editor.php:262",
+    "webpack/event-form.js:273"
+  ],
+  "Room must be 100 characters or fewer.": [
+    "src/ChurchCRM/Service/EventService.php:377"
+  ]
+}
