@@ -540,5 +540,41 @@ describe(
                 });
             });
         });
+
+        it("Verify Start Over and a new upload retire the earlier uploaded file", () => {
+            const upload = () => {
+                cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+                cy.get("#csv-import-form").submit();
+                return cy.wait("@upload").its("response.body.token");
+            };
+            const expectRetired = (token) => {
+                cy.get("#csv-import-form").invoke("data", "csrf").then((csrf) => {
+                    cy.request({
+                        method: "POST",
+                        url: "/admin/api/import/csv/preview-groups",
+                        headers: { "X-CSRF-Token": csrf },
+                        body: { token, mapping: { FirstName: "FirstName", Group: "Group" } },
+                        failOnStatusCode: false,
+                    }).then(({ status, body }) => {
+                        expect(status).to.eq(400);
+                        expect(body.message).to.eq("Upload session expired. Please upload the file again.");
+                    });
+                });
+            };
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+            cy.intercept("POST", "**/admin/api/import/csv/discard").as("discard");
+
+            visitPeopleImport();
+            upload().then((first) => {
+                cy.get("#restart-import").click();
+                cy.wait("@discard").its("response.statusCode").should("eq", 200);
+                expectRetired(first);
+            });
+            upload().then((second) => {
+                visitPeopleImport();
+                upload();
+                expectRetired(second);
+            });
+        });
     },
 );

@@ -200,6 +200,25 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
 }
 
 /**
+ * Delete this session's earlier uploads for an import mode, and any import
+ * file left in the temp folder for over a day. The files hold member details.
+ */
+function discardCsvImports(string $mode): void
+{
+    foreach ($_SESSION['csv_import_tokens'] ?? [] as $token => $upload) {
+        if (($upload['mode'] ?? '') === $mode) {
+            @unlink(sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv');
+            unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
+        }
+    }
+    foreach (glob(sys_get_temp_dir() . '/churchcrm-csv-*.csv') ?: [] as $path) {
+        if (filemtime($path) < time() - 86400) {
+            @unlink($path);
+        }
+    }
+}
+
+/**
  * Build the full list of mappable target fields: core Person/Family columns,
  * custom person/family fields, and person/family properties — each tagged
  * with a human-readable label and a group for <optgroup> rendering.
@@ -736,6 +755,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Only .csv files are accepted'), [], 400, null, $request);
         }
 
+        discardCsvImports($mode);
         $token = bin2hex(random_bytes(16));
         $tmpPath = sys_get_temp_dir() . '/churchcrm-csv-' . $token . '.csv';
         // tempnam creates a private file for the uploaded contact and roster data.
@@ -889,6 +909,38 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->post('/roster/upload', $uploadCsv)->setArgument('mode', 'roster');
+
+    $discard = function (Request $request, Response $response, array $args): Response {
+        discardCsvImports($args['mode']);
+
+        return SlimUtils::renderSuccessJSON($response);
+    };
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/csv/discard",
+     *     summary="Delete this session's uploaded people file when the import is started over",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Response(response=200, description="Uploaded file deleted"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/csv/discard', $discard)->setArgument('mode', 'csv');
+
+    /**
+     * @OA\Post(
+     *     path="/admin/api/import/roster/discard",
+     *     summary="Delete this session's uploaded roster file when the import is started over",
+     *     tags={"Import"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Response(response=200, description="Uploaded file deleted"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Admin role required")
+     * )
+     */
+    $group->post('/roster/discard', $discard)->setArgument('mode', 'roster');
 
     /**
      * @OA\Post(

@@ -453,6 +453,7 @@ $(document).ready(() => {
 
   // --- Start Over ---
   function resetImport() {
+    $.ajax({ url: buildAdminAPIUrl(`import/${mode}/discard`), type: "POST", headers });
     uppy.cancelAll();
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
