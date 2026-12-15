@@ -32,6 +32,7 @@ use setasign\Fpdi\PdfParser\StreamReader;
 use setasign\Fpdi\PdfParser\Type\PdfArray;
 use setasign\Fpdi\PdfParser\Type\PdfDictionary;
 use setasign\Fpdi\PdfParser\Type\PdfName;
+use setasign\Fpdi\PdfParser\Type\PdfNull;
 use setasign\Fpdi\PdfParser\Type\PdfType;
 use setasign\Fpdi\PdfReader\PdfReader;
 use Throwable;
@@ -522,7 +523,7 @@ class CanadianDonationReceiptService
     /**
      * A copy imports each page's content only: form fields and other annotations are
      * dropped, so an imported original that shows the donor or amounts in them cannot
-     * be copied. Links carry nothing visible.
+     * be copied. Only links and popups without an appearance of their own are safe.
      */
     private static function copyWouldDropMarks(string $original): bool
     {
@@ -535,8 +536,10 @@ class CanadianDonationReceiptService
                     continue;
                 }
                 foreach ($annotations->value as $entry) {
-                    $subtype = PdfType::resolve(PdfDictionary::get(PdfType::resolve($entry, $parser), 'Subtype'), $parser);
-                    if (!$subtype instanceof PdfName || !in_array($subtype->value, ['Link', 'Popup'], true)) {
+                    $annotation = PdfType::resolve($entry, $parser);
+                    $subtype = PdfType::resolve(PdfDictionary::get($annotation, 'Subtype'), $parser);
+                    $hasAppearance = !PdfType::resolve(PdfDictionary::get($annotation, 'AP'), $parser) instanceof PdfNull;
+                    if ($hasAppearance || !$subtype instanceof PdfName || !in_array($subtype->value, ['Link', 'Popup'], true)) {
                         return true;
                     }
                 }

@@ -15,16 +15,18 @@ const newKey = () => `cypress-${Date.now()}-${Math.random().toString(16).slice(2
 const csrf = (html) => html.match(/name="csrf_token" value="([^"]+)"/)[1];
 const original = (id) => cy.request({ url: `${register}/${id}/original`, encoding: "binary", failOnStatusCode: false });
 const copy = (id) => cy.request({ url: `${register}/${id}/copy`, encoding: "binary", failOnStatusCode: false });
-// One page whose donor name is only in a form field, as some earlier systems export receipts.
-const pdfWithFormField = (donor) => {
+// One page whose donor name sits in an annotation, as some earlier systems export receipts.
+const pdfWithAnnotation = (annotation, { form = false } = {}) => {
     const content = "BT /F1 12 Tf 72 720 Td (Official receipt) Tj ET";
+    const appearance = "0 0 1 rg 0 0 328 20 re f";
     const objects = [
-        "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R] >> >>",
+        `<< /Type /Catalog /Pages 2 0 R${form ? " /AcroForm << /Fields [4 0 R] >>" : ""} >>`,
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> /Annots [4 0 R] >>",
-        `<< /Type /Annot /Subtype /Widget /FT /Tx /T (donor) /V (${donor}) /Rect [72 680 400 700] /P 3 0 R >>`,
+        annotation,
         `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        `<< /Type /XObject /Subtype /Form /BBox [0 0 328 20] /Length ${appearance.length} >>\nstream\n${appearance}\nendstream`,
     ];
     let pdf = "%PDF-1.4\n";
     const offsets = objects.map((body, index) => {
@@ -331,18 +333,22 @@ describe("Canadian receipt register", () => {
         });
     });
 
-    it("offers no copy of an imported original whose form fields a copy would leave out", () => {
-        createFamily("RegisterFields", "Fields").then((id) => {
+    it("offers no copy of an imported original whose form fields or drawn links a copy would leave out", () => {
+        const originals = {
+            FLD: pdfWithAnnotation("<< /Type /Annot /Subtype /Widget /FT /Tx /T (donor) /V (Fields RegisterFields) /Rect [72 680 400 700] /P 3 0 R >>", { form: true }),
+            LNK: pdfWithAnnotation("<< /Type /Annot /Subtype /Link /Rect [72 680 400 700] /A << /S /URI /URI (https://example.com) >> /AP << /N 7 0 R >> >>"),
+        };
+        createFamily("RegisterFields", "Fields").then((id) => Object.entries(originals).forEach(([prefix, pdf]) => {
             cy.freshAdminFormLogin({ enabled: true });
             cy.request(`${register}/import?familyId=${id}&year=${year}`).then(({ body: page }) => {
                 const boundary = "ChurchCRMReceiptImportBoundary";
                 const fields = {
                     csrf_token: csrf(page), idempotencyKey: Cypress.$("<div>").html(page).find('[name="idempotencyKey"]').val(),
-                    familyId: String(id), year: String(year), serial: `FLD-${envelope}`, issueDate: `${year}-05-01`, donorName: "Fields RegisterFields",
+                    familyId: String(id), year: String(year), serial: `${prefix}-${envelope}`, issueDate: `${year}-05-01`, donorName: "Fields RegisterFields",
                     kind: "individual", state: "active", evidence: "Fillable PDF from the earlier system", giftsOutsideLedger: "1",
                 };
                 const parts = Object.entries(fields).map(([name, value]) => `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`);
-                const file = `--${boundary}\r\nContent-Disposition: form-data; name="original"; filename="receipt.pdf"\r\nContent-Type: application/pdf\r\n\r\n${pdfWithFormField("Fields RegisterFields")}\r\n--${boundary}--\r\n`;
+                const file = `--${boundary}\r\nContent-Disposition: form-data; name="original"; filename="receipt.pdf"\r\nContent-Type: application/pdf\r\n\r\n${pdf}\r\n--${boundary}--\r\n`;
                 return cy.request({ method: "POST", url: `${register}/import`, headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` }, body: parts.join("") + file });
             }).then((response) => {
                 const imported = Number(response.redirects[0].match(/\/finance\/receipts\/(\d+)/)[1]);
@@ -356,7 +362,7 @@ describe("Canadian receipt register", () => {
                     expect(JSON.stringify(body)).to.include("form fields or annotations");
                 });
             });
-        });
+        }));
     });
 
     it("marks inactive families where a receipt is imported", () => {
