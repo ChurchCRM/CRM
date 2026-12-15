@@ -7870,5 +7870,19 @@
   "No location": "Sem localização",
   "Room": "Sala",
   "Room must be 100 characters or fewer.": "A sala deve ter 100 caracteres ou menos.",
-  "e.g. Fellowship Hall": "p. ex., Salão paroquial"
+  "e.g. Fellowship Hall": "p. ex., Salão paroquial",
+  "Address 1": "Endereço 1",
+  "Address 2": "Endereço 2",
+  "Dear %s Family,": "Prezada família %s,",
+  "Dear %s,": "Prezado %s,",
+  "External Person ID": "ID externo da pessoa",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ficheiro de cópia de segurança inválido. Só são permitidos ficheiros .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Tipo de ficheiro inválido. O ficheiro carregado não parece ser um ficheiro de cópia de segurança válido.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Em anexo a este e-mail encontra-se o seu extrato de ofertas de %s de %s.\n\nSe tiver alguma dúvida, contacte o escritório da igreja.\n\nObrigado pela sua generosidade.",
+  "Second Address 1": "Segundo endereço 1",
+  "Second Address 2": "Segundo endereço 2",
+  "Second City": "Segunda cidade",
+  "Second Country": "Segundo país",
+  "Second State": "Segundo distrito",
+  "Second Zip": "Segundo código postal"
 }

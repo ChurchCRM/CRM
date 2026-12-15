@@ -7870,5 +7870,19 @@
   "No location": "Ingen plats",
   "Room": "Rum",
   "Room must be 100 characters or fewer.": "Rum får vara högst 100 tecken.",
-  "e.g. Fellowship Hall": "t.ex. Församlingshem"
+  "e.g. Fellowship Hall": "t.ex. Församlingshem",
+  "Address 1": "Adress 1",
+  "Address 2": "Adress 2",
+  "Dear %s Family,": "Kära familjen %s,",
+  "Dear %s,": "Kära %s,",
+  "External Person ID": "Extern person-ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ogiltig säkerhetskopieringsfil. Endast .sql-, .sql.gz- och .tar.gz-filer är tillåtna.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Ogiltig filtyp. Den uppladdade filen verkar inte vara en giltig säkerhetskopieringsfil.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Bifogat till detta e-postmeddelande finns ditt %s gåvobesked från %s.\n\nOm du har några frågor, vänligen kontakta kyrkans kontor.\n\nTack för din generositet.",
+  "Second Address 1": "Andra adressen 1",
+  "Second Address 2": "Andra adressen 2",
+  "Second City": "Andra staden",
+  "Second Country": "Andra landet",
+  "Second State": "Andra länet",
+  "Second Zip": "Andra postnumret"
 }

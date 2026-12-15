@@ -7870,5 +7870,19 @@
   "No location": "Walang lokasyon",
   "Room": "Silid",
   "Room must be 100 characters or fewer.": "Ang silid ay dapat 100 character o mas kaunti.",
-  "e.g. Fellowship Hall": "hal. Fellowship Hall"
+  "e.g. Fellowship Hall": "hal. Fellowship Hall",
+  "Address 1": "Tirahan 1",
+  "Address 2": "Tirahan 2",
+  "Dear %s Family,": "Mahal na Pamilyang %s,",
+  "Dear %s,": "Mahal na %s,",
+  "External Person ID": "Panlabas na ID ng Tao",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Hindi wastong backup file. Mga .sql, .sql.gz, .tar.gz file lamang ang pinapayagan.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Hindi wastong uri ng file. Ang na-upload na file ay hindi mukhang wastong backup file.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Naka-attach sa email na ito ang iyong %s pahayag ng pagbibigay mula sa %s.\n\nKung mayroon kang anumang mga tanong, mangyaring makipag-ugnayan sa opisina ng simbahan.\n\nSalamat sa iyong kabutihang-loob.",
+  "Second Address 1": "Pangalawang Address 1",
+  "Second Address 2": "Pangalawang Address 2",
+  "Second City": "Pangalawang Lungsod",
+  "Second Country": "Pangalawang Bansa",
+  "Second State": "Pangalawang Estado",
+  "Second Zip": "Pangalawang ZIP Code"
 }

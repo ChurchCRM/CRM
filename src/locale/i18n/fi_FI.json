@@ -7870,5 +7870,19 @@
   "No location": "Ei sijaintia",
   "Room": "Huone",
   "Room must be 100 characters or fewer.": "Huone saa olla enintään 100 merkkiä.",
-  "e.g. Fellowship Hall": "esim. Seurakuntasali"
+  "e.g. Fellowship Hall": "esim. Seurakuntasali",
+  "Address 1": "Osoite 1",
+  "Address 2": "Osoite 2",
+  "Dear %s Family,": "Hyvä %s perhe,",
+  "Dear %s,": "Hyvä %s,",
+  "External Person ID": "Ulkoisen henkilön tunnus",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Virheellinen varmuuskopiotiedosto. Vain .sql-, .sql.gz- ja .tar.gz-tiedostot ovat sallittuja.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Virheellinen tiedostotyyppi. Ladattu tiedosto ei vaikuta olevan kelvollinen varmuuskopiotiedosto.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Tämän sähköpostin liitteenä on %s lahjoitustiedotteesi lähettäjältä %s.\n\nJos sinulla on kysyttävää, ota yhteyttä seurakunnan toimistoon.\n\nKiitos anteliaisuudestasi.",
+  "Second Address 1": "Toinen osoite 1",
+  "Second Address 2": "Toinen osoite 2",
+  "Second City": "Toinen kaupunki",
+  "Second Country": "Toinen maa",
+  "Second State": "Toinen lääni",
+  "Second Zip": "Toinen postinumero"
 }

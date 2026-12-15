@@ -7870,5 +7870,19 @@
   "No location": "Nincs helyszín",
   "Room": "Terem",
   "Room must be 100 characters or fewer.": "A terem legfeljebb 100 karakter hosszú lehet.",
-  "e.g. Fellowship Hall": "pl. Közösségi terem"
+  "e.g. Fellowship Hall": "pl. Közösségi terem",
+  "Address 1": "Cím 1",
+  "Address 2": "Cím 2",
+  "Dear %s Family,": "Kedves %s család,",
+  "Dear %s,": "Kedves %s,",
+  "External Person ID": "Külső személyazonosító",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Érvénytelen biztonsági mentési fájl. Csak .sql, .sql.gz és .tar.gz fájlok engedélyezettek.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Érvénytelen fájltípus. A feltöltött fájl nem tűnik érvényes biztonsági mentési fájlnak.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Csatoltan megtalálja a(z) %s adományigazolását a következőtől: %s.\n\nHa bármilyen kérdése van, forduljon a gyülekezeti irodához.\n\nKöszönjük nagylelkűségét.",
+  "Second Address 1": "Másik cím 1",
+  "Second Address 2": "Másik cím 2",
+  "Second City": "Másik város",
+  "Second Country": "Másik ország",
+  "Second State": "Másik állam",
+  "Second Zip": "Másik irányítószám"
 }

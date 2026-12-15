@@ -7870,5 +7870,19 @@
   "No location": "Geen ligging",
   "Room": "Kamer",
   "Room must be 100 characters or fewer.": "Kamer moet 100 karakters of minder wees.",
-  "e.g. Fellowship Hall": "bv. Gemeenskapsaal"
+  "e.g. Fellowship Hall": "bv. Gemeenskapsaal",
+  "Address 1": "Adres 1",
+  "Address 2": "Adres 2",
+  "Dear %s Family,": "Geagte %s Familie,",
+  "Dear %s,": "Geagte %s,",
+  "External Person ID": "Eksterne Persoon-ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ongeldige rugsteunlêer. Slegs .sql-, .sql.gz- en .tar.gz-lêers word toegelaat.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Ongeldige lêertipe. Die opgelaaide lêer blyk nie 'n geldige rugsteunlêer te wees nie.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Vind asseblief jou %s bydraestaat van %s aangeheg by hierdie e-pos.\n\nAs jy enige vrae het, kontak asseblief die kerkkantoor.\n\nDankie vir jou vrygewigheid.",
+  "Second Address 1": "Tweede adres 1",
+  "Second Address 2": "Tweede adres 2",
+  "Second City": "Tweede stad",
+  "Second Country": "Tweede land",
+  "Second State": "Tweede provinsie",
+  "Second Zip": "Tweede poskode"
 }

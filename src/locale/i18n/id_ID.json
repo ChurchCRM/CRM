@@ -7827,5 +7827,19 @@
   "No location": "Tidak ada lokasi",
   "Room": "Ruangan",
   "Room must be 100 characters or fewer.": "Ruangan harus 100 karakter atau kurang.",
-  "e.g. Fellowship Hall": "mis., Aula Persekutuan"
+  "e.g. Fellowship Hall": "mis., Aula Persekutuan",
+  "Address 1": "Alamat 1",
+  "Address 2": "Alamat 2",
+  "Dear %s Family,": "Keluarga %s yang terhormat,",
+  "Dear %s,": "%s yang terhormat,",
+  "External Person ID": "ID Orang Eksternal",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "File cadangan tidak valid. Hanya file .sql, .sql.gz, .tar.gz yang diizinkan.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Jenis file tidak valid. File yang diunggah tampaknya bukan file cadangan yang valid.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Terlampir pada email ini laporan pemberian %s Anda dari %s.\n\nJika Anda memiliki pertanyaan, silakan hubungi kantor gereja.\n\nTerima kasih atas kemurahan hati Anda.",
+  "Second Address 1": "Alamat Kedua 1",
+  "Second Address 2": "Alamat Kedua 2",
+  "Second City": "Kota Kedua",
+  "Second Country": "Negara Kedua",
+  "Second State": "Provinsi Kedua",
+  "Second Zip": "Kode Pos Kedua"
 }

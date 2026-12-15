@@ -7870,5 +7870,19 @@
   "No location": "స్థానం లేదు",
   "Room": "గది",
   "Room must be 100 characters or fewer.": "గది 100 అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
-  "e.g. Fellowship Hall": "ఉదా., ఫెలోషిప్ హాల్"
+  "e.g. Fellowship Hall": "ఉదా., ఫెలోషిప్ హాల్",
+  "Address 1": "చిరునామా 1",
+  "Address 2": "చిరునామా 2",
+  "Dear %s Family,": "ప్రియమైన %s కుటుంబం,",
+  "Dear %s,": "ప్రియమైన %s,",
+  "External Person ID": "బాహ్య వ్యక్తి ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "చెల్లని బ్యాకప్ ఫైల్. .sql, .sql.gz, .tar.gz ఫైళ్ళు మాత్రమే అనుమతించబడతాయి.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "చెల్లని ఫైల్ రకం. అప్‌లోడ్ చేసిన ఫైల్ చెల్లుబాటు అయ్యే బ్యాకప్ ఫైల్‌గా కనిపించడం లేదు.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "మీ %s దాన ప్రకటన %s నుండి ఈ ఇమెయిల్‌కు జోడించబడింది.\n\nమీకు ఏవైనా ప్రశ్నలు ఉంటే, దయచేసి చర్చి కార్యాలయాన్ని సంప్రదించండి.\n\nమీ దాతృత్వానికి ధన్యవాదాలు.",
+  "Second Address 1": "రెండవ చిరునామా 1",
+  "Second Address 2": "రెండవ చిరునామా 2",
+  "Second City": "రెండవ నగరం",
+  "Second Country": "రెండవ దేశం",
+  "Second State": "రెండవ రాష్ట్రం",
+  "Second Zip": "రెండవ ZIP కోడ్"
 }

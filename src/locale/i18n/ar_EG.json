@@ -8042,5 +8042,19 @@
   "No location": "لا يوجد موقع",
   "Room": "غرفة",
   "Room must be 100 characters or fewer.": "يجب ألا تتجاوز الغرفة 100 حرف.",
-  "e.g. Fellowship Hall": "مثال: قاعة الشركة"
+  "e.g. Fellowship Hall": "مثال: قاعة الشركة",
+  "Address 1": "عنوان 1",
+  "Address 2": "عنوان 2",
+  "Dear %s Family,": "عائلة %s العزيزة،",
+  "Dear %s,": "عزيزي %s،",
+  "External Person ID": "معرّف الشخص الخارجي",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "ملف نسخ احتياطي غير صالح. يُسمح فقط بملفات .sql و.sql.gz و.tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "نوع ملف غير صالح. لا يبدو أن الملف الذي تم تحميله ملف نسخ احتياطي صالح.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "يرجى العثور على كشف العطايا %s الخاص بك من %s مرفقًا بهذا البريد الإلكتروني.\n\nإذا كان لديك أي أسئلة، يرجى الاتصال بمكتب الكنيسة.\n\nشكرًا لك على كرمك.",
+  "Second Address 1": "العنوان الثاني 1",
+  "Second Address 2": "العنوان الثاني 2",
+  "Second City": "المدينة الثانية",
+  "Second Country": "البلد الثاني",
+  "Second State": "الحي الثاني",
+  "Second Zip": "الرمز البريدي الثاني"
 }

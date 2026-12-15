@@ -7827,5 +7827,19 @@
   "No location": "場所なし",
   "Room": "部屋",
   "Room must be 100 characters or fewer.": "部屋は100文字以内で入力してください。",
-  "e.g. Fellowship Hall": "例：フェローシップホール"
+  "e.g. Fellowship Hall": "例：フェローシップホール",
+  "Address 1": "住所 1",
+  "Address 2": "住所 2",
+  "Dear %s Family,": "%sご家族の皆様,",
+  "Dear %s,": "%s様,",
+  "External Person ID": "外部個人ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "無効なバックアップファイルです。.sql、.sql.gz、.tar.gz ファイルのみが許可されています。",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "無効なファイル形式です。アップロードされたファイルは有効なバックアップファイルではないようです。",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "あなたの%s献金明細書を、%sよりこのメールに添付いたします。\n\nご質問がございましたら、教会事務所までご連絡ください。\n\nご厚意に心より感謝いたします。",
+  "Second Address 1": "2番目のアドレス 1",
+  "Second Address 2": "2番目のアドレス 2",
+  "Second City": "2番目の市町村",
+  "Second Country": "2番目の国",
+  "Second State": "2番目の都道府県",
+  "Second Zip": "2番目の郵便番号"
 }

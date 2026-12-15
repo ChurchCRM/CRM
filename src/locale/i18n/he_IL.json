@@ -7870,5 +7870,19 @@
   "No location": "אין מיקום",
   "Room": "חדר",
   "Room must be 100 characters or fewer.": "החדר חייב להכיל 100 תווים או פחות.",
-  "e.g. Fellowship Hall": "לדוגמה, אולם ההתכנסות"
+  "e.g. Fellowship Hall": "לדוגמה, אולם ההתכנסות",
+  "Address 1": "כתובת 1",
+  "Address 2": "כתובת 2",
+  "Dear %s Family,": "משפחת %s היקרה,",
+  "Dear %s,": "%s היקר,",
+  "External Person ID": "מזהה אדם חיצוני",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "קובץ גיבוי לא חוקי. מותרים רק קבצי .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "סוג קובץ לא חוקי. נראה שהקובץ שהועלה אינו קובץ גיבוי חוקי.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "מצורף לדוא\"ל זה דוח התרומות %s שלך מאת %s.\n\nאם יש לך שאלות, פנה למשרד הכנסייה.\n\nתודה על נדיבותך.",
+  "Second Address 1": "כתובת שנייה 1",
+  "Second Address 2": "כתובת שנייה 2",
+  "Second City": "עיר שנייה",
+  "Second Country": "מחוז שני",
+  "Second State": "מדינה שנייה",
+  "Second Zip": "מיקוד שני"
 }

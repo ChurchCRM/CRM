@@ -7870,5 +7870,19 @@
   "No location": "இடம் இல்லை",
   "Room": "அறை",
   "Room must be 100 characters or fewer.": "அறை 100 எழுத்துகள் அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்.",
-  "e.g. Fellowship Hall": "எ.கா., ஐக்கிய மண்டபம்"
+  "e.g. Fellowship Hall": "எ.கா., ஐக்கிய மண்டபம்",
+  "Address 1": "முகவரி 1",
+  "Address 2": "முகவரி 2",
+  "Dear %s Family,": "அன்புள்ள %s குடும்பத்தினரே,",
+  "Dear %s,": "அன்புள்ள %s,",
+  "External Person ID": "வெளிப்புற நபர் ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "தவறான காப்புப்பிரதி கோப்பு. .sql, .sql.gz, .tar.gz கோப்புகள் மட்டுமே அனுமதிக்கப்படும்.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "தவறான கோப்பு வகை. பதிவேற்றிய கோப்பு சரியான காப்புப்பிரதி கோப்பாகத் தெரியவில்லை.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "உங்கள் %s கொடை அறிக்கை %s இடமிருந்து இந்த மின்னஞ்சலுடன் இணைக்கப்பட்டுள்ளது.\n\nஉங்களுக்கு ஏதேனும் கேள்விகள் இருந்தால், தேவாலய அலுவலகத்தைத் தொடர்பு கொள்ளவும்.\n\nஉங்கள் தாராள மனதிற்கு நன்றி.",
+  "Second Address 1": "இரண்டாவது முகவரி 1",
+  "Second Address 2": "இரண்டாவது முகவரி 2",
+  "Second City": "இரண்டாவது நகரம்",
+  "Second Country": "இரண்டாவது நாடு",
+  "Second State": "இரண்டாவது மாநிலம்",
+  "Second Zip": "இரண்டாவது ZIP குறியீடு"
 }
