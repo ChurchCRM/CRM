@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Verwenden Sie Yes oder No für die steuerliche Absetzbarkeit.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Verwenden Sie Yes oder No, True oder False oder 1 oder 0. Ein leerer Wert verwendet den üblichen vollständig absetzbaren Betrag.",
   "Use a CSV with at most 5,000 records per import.": "Verwenden Sie eine CSV-Datei mit höchstens 5.000 Datensätzen pro Import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Verwenden Sie eine UTF-8-Datei mit bis zu 5.000 Datensätzen und einer Größe von höchstens 4 MB. Komma- und Tabulator-Trennzeichen werden unterstützt.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Verwenden Sie eine Kategorie-, Kampagnen- oder Fondsspalte. Lassen Sie dieses Feld leer, um einen Fonds für die Datei zu wählen.",
   "Use a supported payment method or leave that column unmapped.": "Verwenden Sie eine unterstützte Zahlungsmethode oder lassen Sie diese Spalte nicht zugeordnet.",
   "Use a valid date with a four-digit year and the selected date order.": "Verwenden Sie ein gültiges Datum mit einer vierstelligen Jahreszahl und der ausgewählten Datumsreihenfolge.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Für die unten aufgeführten Gaben wurden Waren oder Dienstleistungen bereitgestellt.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Für Ihre anderen Beiträge auf dieser Aufstellung wurden keine Waren oder Dienstleistungen bereitgestellt, außer immateriellen religiösen Vorteilen.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Der Betrag jeder dieser Gaben, der für Zwecke der Bundeseinkommensteuer absetzbar ist, ist auf den Betrag begrenzt, um den der Beitrag den Wert der bereitgestellten Waren oder Dienstleistungen übersteigt.",
-  "The value shown is our good-faith estimate.": "Der angegebene Wert ist unsere gutgläubige Schätzung."
+  "The value shown is our good-faith estimate.": "Der angegebene Wert ist unsere gutgläubige Schätzung.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d Zahlung (%2$s) in diesem Zeitraum ist keiner Einzahlung zugeordnet, daher lässt das Einzahlungsdatum sie in jedem Auszug weg. Ordnen Sie sie einer Einzahlung zu oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen.",
+    "other": "%1$d Zahlungen (%2$s) in diesem Zeitraum sind keiner Einzahlung zugeordnet, daher lässt das Einzahlungsdatum sie in jedem Auszug weg. Ordnen Sie sie einer Einzahlung zu oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d Zahlung (%2$s) in diesem Zeitraum ist einer Einzahlung mit einem Datum außerhalb dieses Zeitraums zugeordnet, daher lässt das Einzahlungsdatum sie in jedem Auszug weg.",
+    "other": "%1$d Zahlungen (%2$s) in diesem Zeitraum sind einer Einzahlung mit einem Datum außerhalb dieses Zeitraums zugeordnet, daher lässt das Einzahlungsdatum sie in jedem Auszug weg."
+  },
+  "Cannot delete a closed deposit": "Eine abgeschlossene Einzahlung kann nicht gelöscht werden",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Die erste Zeile enthält nur eine Spaltenüberschrift. Trennen Sie die Spalten mit Kommas, Semikolons oder Tabulatoren und laden Sie die Datei dann erneut hoch.",
+  "Undeposited payments left out": "Nicht eingezahlte Zahlungen ausgelassen",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Verwenden Sie eine UTF-8-Datei mit bis zu 5.000 Datensätzen und einer Größe von höchstens 4 MB. Kommas, Semikolons und Tabulatoren werden als Trennzeichen unterstützt.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen.",
+    "other": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen."
+  },
+  "Choose a place from the list.": "Wählen Sie einen Ort aus der Liste.",
+  "Contact the leader for more info": "Kontaktieren Sie den Leiter für weitere Informationen",
+  "Current place": "Aktueller Ort",
+  "No location": "Kein Ort",
+  "Room": "Raum",
+  "Room must be 100 characters or fewer.": "Raum darf höchstens 100 Zeichen lang sein.",
+  "e.g. Fellowship Hall": "z. B. Gemeindesaal"
 }

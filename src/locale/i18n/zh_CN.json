@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "使用“是”或“否”表示是否可抵税。",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "使用“是”或“否”、“真”或“假”，或 1 或 0。空白值使用标准的全额可抵扣金额。",
   "Use a CSV with at most 5,000 records per import.": "每次导入最多使用包含 5,000 条记录的 CSV。",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "使用一个最多包含 5,000 条记录、大小为 4 MB 或更小的 UTF-8 文件。支持逗号和制表符分隔符。",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "使用类别、活动或基金列。将此项留空可为文件选择一个基金。",
   "Use a supported payment method or leave that column unmapped.": "使用受支持的付款方式，或将该列留空不映射。",
   "Use a valid date with a four-digit year and the selected date order.": "使用带四位年份的有效日期和所选的日期顺序。",
@@ -7810,5 +7809,25 @@
   "Goods or services were provided in exchange for the gifts listed below.": "为换取下列赠礼，提供了商品或服务。",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "除无形宗教利益外，未为本报表中您的其他奉献提供任何商品或服务。",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "这些赠礼中每一笔出于联邦所得税目的可抵扣的金额，仅限于所捐金额超过所提供商品或服务价值的超额部分。",
-  "The value shown is our good-faith estimate.": "所示价值是我们善意的估计。"
+  "The value shown is our good-faith estimate.": "所示价值是我们善意的估计。",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "本期记录的 %1$d 笔付款（%2$s）不在任何存款中，因此存款日期会将其排除在每份报表之外。将其放入存款中，或将报表日期应用于付款日期以将其包括在内。"
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "other": "本期记录的 %1$d 笔付款（%2$s）位于日期在本期之外的存款中，因此存款日期会将其排除在每份报表之外。"
+  },
+  "Cannot delete a closed deposit": "无法删除已关闭的存款",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "第一行只有一个列标题。用逗号、分号或制表符分隔各列，然后重新上传文件。",
+  "Undeposited payments left out": "未存款的付款被遗漏",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 条记录且大小不超过 4 MB 的 UTF-8 文件。支持逗号、分号和制表符作为分隔符。",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "扩大报表日期范围以包括该存款，或将报表日期应用于付款日期以将其包括在内。"
+  },
+  "Choose a place from the list.": "从列表中选择一个地点。",
+  "Contact the leader for more info": "如需更多信息，请联系负责人",
+  "Current place": "当前地点",
+  "No location": "无地点",
+  "Room": "房间",
+  "Room must be 100 characters or fewer.": "房间必须为 100 个字符或更少。",
+  "e.g. Fellowship Hall": "例如：团契堂"
 }

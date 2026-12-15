@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "השתמשו ב-Yes או ב-No לניכוי מס.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "השתמשו ב-Yes או ב-No, True או False, או 1 או 0. ערך ריק משתמש בסכום הסטנדרטי הניתן לניכוי מלא.",
   "Use a CSV with at most 5,000 records per import.": "השתמשו בקובץ CSV עם לכל היותר 5,000 רשומות לייבוא.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של 4 MB או פחות. נתמכים מפרידי פסיק וטאב.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "השתמשו בעמודת קטגוריה, קמפיין או קרן. השאירו זאת ריק כדי לבחור קרן אחת עבור הקובץ.",
   "Use a supported payment method or leave that column unmapped.": "השתמשו באמצעי תשלום נתמך או השאירו עמודה זו ללא מיפוי.",
   "Use a valid date with a four-digit year and the selected date order.": "השתמשו בתאריך תקין עם שנה בת ארבע ספרות וסדר התאריכים שנבחר.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "ניתנו טובין או שירותים בתמורה למתנות המפורטות להלן.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "לא ניתנו טובין או שירותים בתמורה לתרומותיך האחרות בדוח זה, מלבד הטבות דתיות בלתי מוחשיות.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "הסכום של כל אחת ממתנות אלה הניתן לניכוי לצורכי מס הכנסה פדרלי מוגבל לעודף של הסכום שנתרם על שווי הטובין או השירותים שניתנו.",
-  "The value shown is our good-faith estimate.": "השווי המוצג הוא הערכתנו בתום לב."
+  "The value shown is our good-faith estimate.": "השווי המוצג הוא הערכתנו בתום לב.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "תשלום %1$d (%2$s) שנרשם בתקופה זו אינו נמצא בשום הפקדה, ולכן תאריך ההפקדה משאיר אותו מחוץ לכל דוח. שימו אותו בהפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותו.",
+    "other": "%1$d תשלומים (%2$s) שנרשמו בתקופה זו אינם נמצאים בשום הפקדה, ולכן תאריך ההפקדה משאיר אותם מחוץ לכל דוח. שימו אותם בהפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותם."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "תשלום %1$d (%2$s) שנרשם בתקופה זו נמצא בהפקדה המתוארכת מחוץ לתקופה זו, ולכן תאריך ההפקדה משאיר אותו מחוץ לכל דוח.",
+    "other": "%1$d תשלומים (%2$s) שנרשמו בתקופה זו נמצאים בהפקדה המתוארכת מחוץ לתקופה זו, ולכן תאריך ההפקדה משאיר אותם מחוץ לכל דוח."
+  },
+  "Cannot delete a closed deposit": "לא ניתן למחוק הפקדה סגורה",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "בשורה הראשונה יש כותרת עמודה אחת בלבד. הפרידו את העמודות בפסיקים, בנקודה-פסיק או בטאבים, ולאחר מכן העלו את הקובץ שוב.",
+  "Undeposited payments left out": "תשלומים שלא הופקדו הושארו בחוץ",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "השתמשו בקובץ UTF-8 עם עד 5,000 רשומות ובגודל של 4 MB או פחות. פסיקים, נקודה-פסיק וטאבים נתמכים כמפרידים.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה.",
+    "other": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה."
+  },
+  "Choose a place from the list.": "בחרו מקום מהרשימה.",
+  "Contact the leader for more info": "צרו קשר עם המוביל למידע נוסף",
+  "Current place": "המקום הנוכחי",
+  "No location": "אין מיקום",
+  "Room": "חדר",
+  "Room must be 100 characters or fewer.": "החדר חייב להכיל 100 תווים או פחות.",
+  "e.g. Fellowship Hall": "לדוגמה, אולם ההתכנסות"
 }

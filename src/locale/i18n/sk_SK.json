@@ -7029,7 +7029,6 @@
   "Use Yes or No for tax deductibility.": "Pre daňovú odpočítateľnosť použite Áno alebo Nie.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Použite Áno alebo Nie, Pravda alebo Nepravda, prípadne 1 alebo 0. Prázdna hodnota použije štandardnú plne odpočítateľnú sumu.",
   "Use a CSV with at most 5,000 records per import.": "Použite CSV s najviac 5 000 záznamami na jeden import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Použite súbor UTF-8 s najviac 5 000 záznamami a veľkosťou 4 MB alebo menšou. Podporované sú oddeľovače čiarka a tabulátor.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Použite stĺpec kategórie, kampane alebo fondu. Toto pole nechajte prázdne, ak chcete pre súbor vybrať jeden fond.",
   "Use a supported payment method or leave that column unmapped.": "Použite podporovaný spôsob platby alebo nechajte tento stĺpec nenamapovaný.",
   "Use a valid date with a four-digit year and the selected date order.": "Použite platný dátum so štvorciferným rokom a vybraným poradím dátumu.",
@@ -7930,5 +7929,34 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Za dary uvedené nižšie bol poskytnutý tovar alebo služby.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Za vaše ostatné dary na tomto výpise nebol poskytnutý žiadny tovar ani služby, okrem nehmotných náboženských výhod.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Suma každého z týchto darov, ktorá je odpočítateľná na účely federálnej dane z príjmu, je obmedzená na sumu, o ktorú dar prevyšuje hodnotu poskytnutého tovaru alebo služieb.",
-  "The value shown is our good-faith estimate.": "Uvedená hodnota je naším odhadom v dobrej viere."
+  "The value shown is our good-faith estimate.": "Uvedená hodnota je naším odhadom v dobrej viere.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d platby (%2$s) zaznamenané v tomto období nie sú na žiadnom vklade, takže ich dátum vkladu vynecháva z každého výpisu. Zaraďte ich na vklad, alebo použite dátumy zostavy na dátum platby, aby boli zahrnuté.",
+    "many": "%1$d platieb (%2$s) zaznamenaných v tomto období nie je na žiadnom vklade, takže ich dátum vkladu vynecháva z každého výpisu. Zaraďte ich na vklad, alebo použite dátumy zostavy na dátum platby, aby boli zahrnuté.",
+    "one": "%1$d platba (%2$s) zaznamenaná v tomto období nie je na žiadnom vklade, takže ju dátum vkladu vynecháva z každého výpisu. Zaraďte ju na vklad, alebo použite dátumy zostavy na dátum platby, aby bola zahrnutá.",
+    "other": "%1$d platby (%2$s) zaznamenané v tomto období nie sú na žiadnom vklade, takže ich dátum vkladu vynecháva z každého výpisu. Zaraďte ich na vklad, alebo použite dátumy zostavy na dátum platby, aby boli zahrnuté."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d platby (%2$s) zaznamenané v tomto období sú na vklade s dátumom mimo tohto obdobia, takže ich dátum vkladu vynecháva z každého výpisu.",
+    "many": "%1$d platieb (%2$s) zaznamenaných v tomto období je na vklade s dátumom mimo tohto obdobia, takže ich dátum vkladu vynecháva z každého výpisu.",
+    "one": "%1$d platba (%2$s) zaznamenaná v tomto období je na vklade s dátumom mimo tohto obdobia, takže ju dátum vkladu vynecháva z každého výpisu.",
+    "other": "%1$d platby (%2$s) zaznamenané v tomto období sú na vklade s dátumom mimo tohto obdobia, takže ich dátum vkladu vynecháva z každého výpisu."
+  },
+  "Cannot delete a closed deposit": "Uzavretý vklad nie je možné odstrániť",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Prvý riadok má iba jeden nadpis stĺpca. Oddeľte stĺpce čiarkami, bodkočiarkami alebo tabulátormi a potom súbor znova nahrajte.",
+  "Undeposited payments left out": "Platby bez vkladu vynechané",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Použite súbor UTF-8 s až 5 000 záznamami a veľkosťou 4 MB alebo menej. Ako oddeľovače sú podporované čiarky, bodkočiarky a tabulátory.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
+    "many": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
+    "one": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
+    "other": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý."
+  },
+  "Choose a place from the list.": "Vyberte miesto zo zoznamu.",
+  "Contact the leader for more info": "Pre viac informácií kontaktujte vedúceho",
+  "Current place": "Aktuálne miesto",
+  "No location": "Žiadne umiestnenie",
+  "Room": "Miestnosť",
+  "Room must be 100 characters or fewer.": "Miestnosť smie mať najviac 100 znakov.",
+  "e.g. Fellowship Hall": "napr. Spoločenská sála"
 }

@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Gebruik Ja of Nee vir belastingaftrekbaarheid.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Gebruik Ja of Nee, Waar of Onwaar, of 1 of 0. 'n Leë waarde gebruik die standaard ten volle aftrekbare bedrag.",
   "Use a CSV with at most 5,000 records per import.": "Gebruik 'n CSV met hoogstens 5 000 rekords per invoer.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van 4 MB of minder. Komma- en tab-skeidingstekens word ondersteun.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Gebruik 'n kategorie-, veldtog- of fondskolom. Laat dit leeg om een fonds vir die lêer te kies.",
   "Use a supported payment method or leave that column unmapped.": "Gebruik 'n ondersteunde betaalmetode of laat daardie kolom ongekoppel.",
   "Use a valid date with a four-digit year and the selected date order.": "Gebruik 'n geldige datum met 'n vier-syfer jaar en die gekose datumvolgorde.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Goedere of dienste is verskaf in ruil vir die gawes wat hieronder gelys word.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Geen goedere of dienste is in ruil vir u ander bydraes op hierdie staat verskaf nie, behalwe ontasbare godsdienstige voordele.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Die bedrag van elkeen van hierdie gawes wat vir federale inkomstebelastingdoeleindes aftrekbaar is, is beperk tot die oorskot van die bedrag wat bygedra is bo die waarde van die goedere of dienste wat verskaf is.",
-  "The value shown is our good-faith estimate.": "Die waarde wat getoon word, is ons goedertrou-beraming."
+  "The value shown is our good-faith estimate.": "Die waarde wat getoon word, is ons goedertrou-beraming.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d betaling (%2$s) wat in hierdie tydperk aangeteken is, is nie op enige deposito nie, dus laat die depositodatum dit uit elke staat weg. Plaas dit op 'n deposito, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit.",
+    "other": "%1$d betalings (%2$s) wat in hierdie tydperk aangeteken is, is nie op enige deposito nie, dus laat die depositodatum hulle uit elke staat weg. Plaas hulle op 'n deposito, of pas die verslagdatums op die betalingsdatum toe om hulle in te sluit."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d betaling (%2$s) wat in hierdie tydperk aangeteken is, is op 'n deposito wat buite hierdie tydperk gedateer is, dus laat die depositodatum dit uit elke staat weg.",
+    "other": "%1$d betalings (%2$s) wat in hierdie tydperk aangeteken is, is op 'n deposito wat buite hierdie tydperk gedateer is, dus laat die depositodatum hulle uit elke staat weg."
+  },
+  "Cannot delete a closed deposit": "'n Geslote deposito kan nie uitgevee word nie",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Die eerste ry het net een kolomopskrif. Skei die kolomme met kommas, kommapunte of tabelleerders, en laai die lêer dan weer op.",
+  "Undeposited payments left out": "Ongedeponeerde betalings uitgelaat",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gebruik 'n UTF-8-lêer met tot 5 000 rekords en 'n grootte van 4 MB of minder. Kommas, kommapunte en tabelleerders word as skeidingstekens ondersteun.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit.",
+    "other": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit."
+  },
+  "Choose a place from the list.": "Kies 'n plek uit die lys.",
+  "Contact the leader for more info": "Kontak die leier vir meer inligting",
+  "Current place": "Huidige plek",
+  "No location": "Geen ligging",
+  "Room": "Kamer",
+  "Room must be 100 characters or fewer.": "Kamer moet 100 karakters of minder wees.",
+  "e.g. Fellowship Hall": "bv. Gemeenskapsaal"
 }

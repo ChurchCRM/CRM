@@ -7029,7 +7029,6 @@
   "Use Yes or No for tax deductibility.": "Для податкового вирахування використовуйте Так або Ні.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Використовуйте Так або Ні, Правда або Неправда, або 1 або 0. Порожнє значення використовує стандартну суму, що повністю підлягає вирахуванню.",
   "Use a CSV with at most 5,000 records per import.": "Використовуйте CSV щонайбільше з 5 000 записами на один імпорт.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Використовуйте файл UTF-8 щонайбільше з 5 000 записами та розміром 4 МБ або менше. Підтримуються роздільники кома й табуляція.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Використовуйте стовпець категорії, кампанії або фонду. Залиште це поле порожнім, щоб вибрати один фонд для файлу.",
   "Use a supported payment method or leave that column unmapped.": "Використовуйте підтримуваний спосіб оплати або залиште цей стовпець без зіставлення.",
   "Use a valid date with a four-digit year and the selected date order.": "Використовуйте дійсну дату з чотиризначним роком і вибраним порядком дат.",
@@ -7930,5 +7929,34 @@
   "Goods or services were provided in exchange for the gifts listed below.": "В обмін на пожертви, перелічені нижче, було надано товари або послуги.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "В обмін на інші ваші пожертви в цій виписці не надано товарів чи послуг, окрім нематеріальних релігійних благ.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Сума кожної з цих пожертв, що підлягає вирахуванню для цілей федерального податку на доходи, обмежена перевищенням внесеної суми над вартістю наданих товарів або послуг.",
-  "The value shown is our good-faith estimate.": "Зазначена вартість є нашою добросовісною оцінкою."
+  "The value shown is our good-faith estimate.": "Зазначена вартість є нашою добросовісною оцінкою.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d платежі (%2$s), записані в цьому періоді, не знаходяться на жодному депозиті, тому дата депозиту залишає їх поза кожною випискою. Помістіть їх на депозит або застосуйте дати звіту до дати платежу, щоб включити їх.",
+    "many": "%1$d платежів (%2$s), записаних у цьому періоді, не знаходиться на жодному депозиті, тому дата депозиту залишає їх поза кожною випискою. Помістіть їх на депозит або застосуйте дати звіту до дати платежу, щоб включити їх.",
+    "one": "%1$d платіж (%2$s), записаний у цьому періоді, не знаходиться на жодному депозиті, тому дата депозиту залишає його поза кожною випискою. Помістіть його на депозит або застосуйте дати звіту до дати платежу, щоб включити його.",
+    "other": "%1$d платежу (%2$s), записані в цьому періоді, не знаходяться на жодному депозиті, тому дата депозиту залишає їх поза кожною випискою. Помістіть їх на депозит або застосуйте дати звіту до дати платежу, щоб включити їх."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d платежі (%2$s), записані в цьому періоді, знаходяться на депозиті, датованому поза цим періодом, тому дата депозиту залишає їх поза кожною випискою.",
+    "many": "%1$d платежів (%2$s), записаних у цьому періоді, знаходиться на депозиті, датованому поза цим періодом, тому дата депозиту залишає їх поза кожною випискою.",
+    "one": "%1$d платіж (%2$s), записаний у цьому періоді, знаходиться на депозиті, датованому поза цим періодом, тому дата депозиту залишає його поза кожною випискою.",
+    "other": "%1$d платежу (%2$s), записані в цьому періоді, знаходяться на депозиті, датованому поза цим періодом, тому дата депозиту залишає їх поза кожною випискою."
+  },
+  "Cannot delete a closed deposit": "Не можна видалити закритий депозит",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Перший рядок має лише один заголовок стовпця. Розділіть стовпці комами, крапками з комою або табуляцією, а потім завантажте файл знову.",
+  "Undeposited payments left out": "Платежі без депозиту пропущено",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Використовуйте файл UTF-8 із кількістю записів до 5 000 і розміром 4 МБ або менше. Як роздільники підтримуються коми, крапки з комою і табуляція.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його.",
+    "many": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його.",
+    "one": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його.",
+    "other": "Розширте дати звіту, щоб включити депозит, або застосуйте дати звіту до дати платежу, щоб включити його."
+  },
+  "Choose a place from the list.": "Виберіть місце зі списку.",
+  "Contact the leader for more info": "Щоб отримати додаткову інформацію, зверніться до керівника",
+  "Current place": "Поточне місце",
+  "No location": "Немає місцезнаходження",
+  "Room": "Приміщення",
+  "Room must be 100 characters or fewer.": "Приміщення має містити не більше 100 символів.",
+  "e.g. Fellowship Hall": "наприклад, Зала спілкування"
 }

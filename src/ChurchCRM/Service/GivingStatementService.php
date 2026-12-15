@@ -389,14 +389,19 @@ class GivingStatementService
         }
         $outside = self::outsidePeriodDepositExcluded($criteria);
         if ($outside !== null && $outside['count'] > 0) {
+            // One gettext call per sentence: the combined notice was too long to translate (terms PR #13381).
             $parts[] = sprintf(
                 ngettext(
-                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
-                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement. Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.',
+                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement.',
                     $outside['count']
                 ),
                 $outside['count'],
                 $outside['total']
+            ) . ' ' . ngettext(
+                'Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
+                'Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                $outside['count']
             );
         }
 

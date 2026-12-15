@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "ใช้ ใช่ หรือ ไม่ใช่ สำหรับการหักลดหย่อนภาษี",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "ใช้ ใช่ หรือ ไม่ใช่ จริง หรือ เท็จ หรือ 1 หรือ 0 ค่าว่างจะใช้จำนวนเงินมาตรฐานที่หักลดหย่อนได้เต็มจำนวน",
   "Use a CSV with at most 5,000 records per import.": "ใช้ CSV ที่มีระเบียนไม่เกิน 5,000 รายการต่อการนำเข้า",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนไม่เกิน 5,000 รายการและขนาด 4 MB หรือน้อยกว่า รองรับตัวคั่นจุลภาคและแท็บ",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ใช้คอลัมน์หมวดหมู่ แคมเปญ หรือกองทุน เว้นว่างไว้เพื่อเลือกกองทุนเดียวสำหรับไฟล์",
   "Use a supported payment method or leave that column unmapped.": "ใช้วิธีการชำระเงินที่รองรับหรือเว้นคอลัมน์นั้นไว้โดยไม่กำหนด",
   "Use a valid date with a four-digit year and the selected date order.": "ใช้วันที่ที่ถูกต้องซึ่งมีปีสี่หลักและลำดับวันที่ที่เลือก",
@@ -7810,5 +7809,25 @@
   "Goods or services were provided in exchange for the gifts listed below.": "มีการให้สินค้าหรือบริการแลกกับของถวายที่ระบุไว้ด้านล่าง",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "ไม่มีสินค้าหรือบริการที่ให้แลกกับการถวายอื่น ๆ ของคุณในใบแจ้งยอดนี้ นอกจากประโยชน์ทางศาสนาที่จับต้องไม่ได้",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "จำนวนของถวายแต่ละรายการที่หักลดหย่อนภาษีเงินได้ของรัฐบาลกลางได้ จะจำกัดอยู่เพียงส่วนที่เกินจากมูลค่าของสินค้าหรือบริการที่ให้ จากจำนวนที่ถวาย",
-  "The value shown is our good-faith estimate.": "มูลค่าที่แสดงเป็นการประเมินโดยสุจริตของเรา"
+  "The value shown is our good-faith estimate.": "มูลค่าที่แสดงเป็นการประเมินโดยสุจริตของเรา",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "การชำระเงิน %1$d รายการ (%2$s) ที่บันทึกในช่วงเวลานี้ไม่ได้อยู่ในเงินฝากใด ๆ ดังนั้นวันที่ฝากจึงละเว้นจากทุกรายงาน ให้นำไปใส่ในเงินฝาก หรือใช้วันที่ของรายงานกับวันที่ชำระเงินเพื่อรวมไว้"
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "other": "การชำระเงิน %1$d รายการ (%2$s) ที่บันทึกในช่วงเวลานี้อยู่ในเงินฝากที่ลงวันที่นอกช่วงเวลานี้ ดังนั้นวันที่ฝากจึงละเว้นจากทุกรายงาน"
+  },
+  "Cannot delete a closed deposit": "ไม่สามารถลบเงินฝากที่ปิดแล้วได้",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "แถวแรกมีหัวคอลัมน์เพียงหนึ่งเดียว แยกคอลัมน์ด้วยเครื่องหมายจุลภาค อัฒภาค หรือแท็บ แล้วอัปโหลดไฟล์อีกครั้ง",
+  "Undeposited payments left out": "การชำระเงินที่ยังไม่ฝากถูกข้ามไป",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด 4 MB หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "ขยายวันที่ของรายงานให้ครอบคลุมเงินฝาก หรือใช้วันที่ของรายงานกับวันที่ชำระเงินเพื่อรวมไว้"
+  },
+  "Choose a place from the list.": "เลือกสถานที่จากรายการ",
+  "Contact the leader for more info": "ติดต่อผู้นำสำหรับข้อมูลเพิ่มเติม",
+  "Current place": "สถานที่ปัจจุบัน",
+  "No location": "ไม่มีสถานที่",
+  "Room": "ห้อง",
+  "Room must be 100 characters or fewer.": "ห้องต้องมี 100 อักขระหรือน้อยกว่า",
+  "e.g. Fellowship Hall": "เช่น ห้องสามัคคีธรรม"
 }

@@ -7029,7 +7029,6 @@
   "Use Yes or No for tax deductibility.": "Для налогового вычета используйте Да или Нет.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Используйте Да или Нет, Правда или Ложь, или 1 или 0. Пустое значение использует стандартную сумму, полностью подлежащую вычету.",
   "Use a CSV with at most 5,000 records per import.": "Используйте CSV не более чем с 5 000 записями на один импорт.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Используйте файл UTF-8 не более чем с 5 000 записями и размером 4 МБ или меньше. Поддерживаются разделители запятая и табуляция.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Используйте столбец категории, кампании или фонда. Оставьте это поле пустым, чтобы выбрать один фонд для файла.",
   "Use a supported payment method or leave that column unmapped.": "Используйте поддерживаемый способ оплаты или оставьте этот столбец без сопоставления.",
   "Use a valid date with a four-digit year and the selected date order.": "Используйте действительную дату с четырёхзначным годом и выбранным порядком дат.",
@@ -7930,5 +7929,34 @@
   "Goods or services were provided in exchange for the gifts listed below.": "В обмен на пожертвования, перечисленные ниже, были предоставлены товары или услуги.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "В обмен на другие ваши пожертвования в этой выписке не предоставлялись товары или услуги, кроме нематериальных религиозных преимуществ.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Сумма каждого из этих пожертвований, подлежащая вычету для целей федерального подоходного налога, ограничена превышением внесённой суммы над стоимостью предоставленных товаров или услуг.",
-  "The value shown is our good-faith estimate.": "Указанная стоимость является нашей добросовестной оценкой."
+  "The value shown is our good-faith estimate.": "Указанная стоимость является нашей добросовестной оценкой.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d платежа (%2$s), записанные в этом периоде, не находятся ни на одном депозите, поэтому дата депозита оставляет их вне каждой выписки. Поместите их на депозит или примените даты отчёта к дате платежа, чтобы включить их.",
+    "many": "%1$d платежей (%2$s), записанных в этом периоде, не находится ни на одном депозите, поэтому дата депозита оставляет их вне каждой выписки. Поместите их на депозит или примените даты отчёта к дате платежа, чтобы включить их.",
+    "one": "%1$d платёж (%2$s), записанный в этом периоде, не находится ни на одном депозите, поэтому дата депозита оставляет его вне каждой выписки. Поместите его на депозит или примените даты отчёта к дате платежа, чтобы включить его.",
+    "other": "%1$d платежа (%2$s), записанные в этом периоде, не находятся ни на одном депозите, поэтому дата депозита оставляет их вне каждой выписки. Поместите их на депозит или примените даты отчёта к дате платежа, чтобы включить их."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d платежа (%2$s), записанные в этом периоде, находятся на депозите, датированном вне этого периода, поэтому дата депозита оставляет их вне каждой выписки.",
+    "many": "%1$d платежей (%2$s), записанных в этом периоде, находится на депозите, датированном вне этого периода, поэтому дата депозита оставляет их вне каждой выписки.",
+    "one": "%1$d платёж (%2$s), записанный в этом периоде, находится на депозите, датированном вне этого периода, поэтому дата депозита оставляет его вне каждой выписки.",
+    "other": "%1$d платежа (%2$s), записанные в этом периоде, находятся на депозите, датированном вне этого периода, поэтому дата депозита оставляет их вне каждой выписки."
+  },
+  "Cannot delete a closed deposit": "Нельзя удалить закрытый депозит",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "В первой строке только один заголовок столбца. Разделите столбцы запятыми, точками с запятой или табуляцией, а затем загрузите файл снова.",
+  "Undeposited payments left out": "Платежи без депозита пропущены",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Используйте файл UTF-8 с количеством записей до 5 000 и размером 4 МБ или меньше. В качестве разделителей поддерживаются запятые, точки с запятой и табуляция.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его.",
+    "many": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его.",
+    "one": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его.",
+    "other": "Расширьте даты отчёта, чтобы включить депозит, или примените даты отчёта к дате платежа, чтобы включить его."
+  },
+  "Choose a place from the list.": "Выберите место из списка.",
+  "Contact the leader for more info": "Для получения дополнительной информации обратитесь к руководителю",
+  "Current place": "Текущее место",
+  "No location": "Нет местоположения",
+  "Room": "Помещение",
+  "Room must be 100 characters or fewer.": "Помещение должно содержать не более 100 символов.",
+  "e.g. Fellowship Hall": "напр., Зал общения"
 }

@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Käytä verovähennyskelpoisuuteen Kyllä tai Ei.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Käytä Kyllä tai Ei, Tosi tai Epätosi, tai 1 tai 0. Tyhjä arvo käyttää tavallista täysin vähennyskelpoista summaa.",
   "Use a CSV with at most 5,000 records per import.": "Käytä CSV-tiedostoa, jossa on enintään 5 000 tietuetta tuontia kohden.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja koko enintään 4 Mt. Pilkku- ja sarkainerottimet ovat tuettuja.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Käytä kategoria-, kampanja- tai rahastosaraketta. Jätä tämä tyhjäksi, jos haluat valita yhden rahaston tiedostolle.",
   "Use a supported payment method or leave that column unmapped.": "Käytä tuettua maksutapaa tai jätä kyseinen sarake yhdistämättä.",
   "Use a valid date with a four-digit year and the selected date order.": "Käytä kelvollista päivämäärää, jossa on nelinumeroinen vuosi ja valittu päivämääräjärjestys.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Alla lueteltujen lahjoitusten vastineeksi toimitettiin tavaroita tai palveluita.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Tämän tiliotteen muista lahjoituksistasi ei tarjottu tavaroita tai palveluita, lukuun ottamatta aineettomia uskonnollisia etuja.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Kunkin näistä lahjoituksista se määrä, joka on vähennyskelpoinen liittovaltion tuloverotuksessa, rajoittuu määrään, jolla lahjoitus ylittää toimitettujen tavaroiden tai palveluiden arvon.",
-  "The value shown is our good-faith estimate.": "Näytetty arvo on vilpittömässä mielessä tekemämme arvio."
+  "The value shown is our good-faith estimate.": "Näytetty arvo on vilpittömässä mielessä tekemämme arvio.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d maksu (%2$s), joka on kirjattu tälle kaudelle, ei ole millään talletuksella, joten talletuspäivämäärä jättää sen pois jokaisesta tiliotteesta. Siirrä se talletukselle tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen.",
+    "other": "%1$d maksua (%2$s), jotka on kirjattu tälle kaudelle, ei ole millään talletuksella, joten talletuspäivämäärä jättää ne pois jokaisesta tiliotteesta. Siirrä ne talletukselle tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi ne."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d maksu (%2$s), joka on kirjattu tälle kaudelle, on talletuksella, jonka päivämäärä on tämän kauden ulkopuolella, joten talletuspäivämäärä jättää sen pois jokaisesta tiliotteesta.",
+    "other": "%1$d maksua (%2$s), jotka on kirjattu tälle kaudelle, ovat talletuksella, jonka päivämäärä on tämän kauden ulkopuolella, joten talletuspäivämäärä jättää ne pois jokaisesta tiliotteesta."
+  },
+  "Cannot delete a closed deposit": "Suljettua talletusta ei voi poistaa",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Ensimmäisellä rivillä on vain yksi sarakeotsikko. Erottele sarakkeet pilkuilla, puolipisteillä tai sarkaimilla ja lataa tiedosto sitten uudelleen.",
+  "Undeposited payments left out": "Tallettamattomat maksut jätetty pois",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Käytä UTF-8-tiedostoa, jossa on enintään 5 000 tietuetta ja jonka koko on enintään 4 MB. Erottimina tuetaan pilkkuja, puolipisteitä ja sarkaimia.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen.",
+    "other": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen."
+  },
+  "Choose a place from the list.": "Valitse paikka luettelosta.",
+  "Contact the leader for more info": "Ota yhteyttä johtajaan saadaksesi lisätietoja",
+  "Current place": "Nykyinen paikka",
+  "No location": "Ei sijaintia",
+  "Room": "Huone",
+  "Room must be 100 characters or fewer.": "Huone saa olla enintään 100 merkkiä.",
+  "e.g. Fellowship Hall": "esim. Seurakuntasali"
 }

@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Use Sim ou Não para a dedutibilidade fiscal.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Use Sim ou Não, Verdadeiro ou Falso, ou 1 ou 0. Um valor em branco usa o valor padrão totalmente dedutível.",
   "Use a CSV with at most 5,000 records per import.": "Use um CSV com no máximo 5.000 registros por importação.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Use um arquivo UTF-8 com até 5.000 registros e tamanho de 4 MB ou menos. Delimitadores de vírgula e tabulação são suportados.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Use uma coluna de categoria, campanha ou fundo. Deixe isto em branco para escolher um fundo para o arquivo.",
   "Use a supported payment method or leave that column unmapped.": "Use um método de pagamento suportado ou deixe essa coluna sem correspondência.",
   "Use a valid date with a four-digit year and the selected date order.": "Use uma data válida com um ano de quatro dígitos e a ordem de datas selecionada.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Bens ou serviços foram fornecidos em troca das doações listadas abaixo.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Nenhum bem ou serviço foi fornecido em troca das suas outras contribuições neste extrato, além de benefícios religiosos intangíveis.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "O valor de cada uma dessas doações que é dedutível para fins do imposto de renda federal é limitado ao excesso do valor contribuído sobre o valor dos bens ou serviços fornecidos.",
-  "The value shown is our good-faith estimate.": "O valor mostrado é a nossa estimativa de boa-fé."
+  "The value shown is our good-faith estimate.": "O valor mostrado é a nossa estimativa de boa-fé.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d pagamento (%2$s) registrado neste período não está em nenhum depósito, pelo que a data de depósito o deixa fora de cada extrato. Coloque-o em um depósito ou aplique as datas do relatório à data de pagamento para incluí-lo.",
+    "other": "%1$d pagamentos (%2$s) registrados neste período não estão em nenhum depósito, pelo que a data de depósito os deixa fora de cada extrato. Coloque-os em um depósito ou aplique as datas do relatório à data de pagamento para incluí-los."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d pagamento (%2$s) registrado neste período está em um depósito datado fora deste período, pelo que a data de depósito o deixa fora de cada extrato.",
+    "other": "%1$d pagamentos (%2$s) registrados neste período estão em um depósito datado fora deste período, pelo que a data de depósito os deixa fora de cada extrato."
+  },
+  "Cannot delete a closed deposit": "Não é possível excluir um depósito fechado",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "A primeira linha tem apenas um cabeçalho de coluna. Separe as colunas com vírgulas, pontos e vírgulas ou tabulações e, em seguida, carregue o arquivo novamente.",
+  "Undeposited payments left out": "Pagamentos não depositados deixados de fora",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Use um arquivo UTF-8 com até 5.000 registros e um tamanho de 4 MB ou menos. Vírgulas, pontos e vírgulas e tabulações são suportados como delimitadores.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Alargue as datas do relatório para incluir o depósito ou aplique as datas do relatório à data de pagamento para incluí-lo.",
+    "other": "Alargue as datas do relatório para incluir o depósito ou aplique as datas do relatório à data de pagamento para incluí-lo."
+  },
+  "Choose a place from the list.": "Escolha um local da lista.",
+  "Contact the leader for more info": "Entre em contato com o líder para mais informações",
+  "Current place": "Local atual",
+  "No location": "Sem localização",
+  "Room": "Sala",
+  "Room must be 100 characters or fewer.": "A sala deve ter 100 caracteres ou menos.",
+  "e.g. Fellowship Hall": "por exemplo, Salão Paroquial"
 }

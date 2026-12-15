@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Bruk Ja eller Nei for fradragsberettigelse.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Bruk Ja eller Nei, Sant eller Usant, eller 1 eller 0. En tom verdi bruker standardbeløpet som er fullt fradragsberettiget.",
   "Use a CSV with at most 5,000 records per import.": "Bruk en CSV med høyst 5 000 poster per import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på 4 MB eller mindre. Komma- og tabulatoravgrensere støttes.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Bruk en kategori-, kampanje- eller fondkolonne. La dette stå tomt for å velge ett fond for filen.",
   "Use a supported payment method or leave that column unmapped.": "Bruk en støttet betalingsmetode eller la den kolonnen stå utilordnet.",
   "Use a valid date with a four-digit year and the selected date order.": "Bruk en gyldig dato med et firesifret år og den valgte datorekefølgen.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Varer eller tjenester ble levert i bytte mot gavene som er oppført nedenfor.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Ingen varer eller tjenester ble levert i bytte mot dine andre bidrag på denne oversikten, bortsett fra immaterielle religiøse fordeler.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Beløpet av hver av disse gavene som er fradragsberettiget for føderal inntektsskatt, er begrenset til det bidraget overstiger verdien av varene eller tjenestene som ble levert.",
-  "The value shown is our good-faith estimate.": "Verdien som vises, er vårt estimat i god tro."
+  "The value shown is our good-faith estimate.": "Verdien som vises, er vårt estimat i god tro.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d betaling (%2$s) registrert i denne perioden er ikke på noe innskudd, så innskuddsdatoen utelater den fra hver oversikt. Legg den på et innskudd, eller bruk rapportdatoene på betalingsdatoen for å inkludere den.",
+    "other": "%1$d betalinger (%2$s) registrert i denne perioden er ikke på noe innskudd, så innskuddsdatoen utelater dem fra hver oversikt. Legg dem på et innskudd, eller bruk rapportdatoene på betalingsdatoen for å inkludere dem."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d betaling (%2$s) registrert i denne perioden er på et innskudd datert utenfor denne perioden, så innskuddsdatoen utelater den fra hver oversikt.",
+    "other": "%1$d betalinger (%2$s) registrert i denne perioden er på et innskudd datert utenfor denne perioden, så innskuddsdatoen utelater dem fra hver oversikt."
+  },
+  "Cannot delete a closed deposit": "Kan ikke slette et lukket innskudd",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Den første raden har bare én kolonneoverskrift. Skill kolonnene med komma, semikolon eller tabulatorer, og last deretter opp filen på nytt.",
+  "Undeposited payments left out": "Ikke-innskutte betalinger utelatt",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Bruk en UTF-8-fil med opptil 5 000 poster og en størrelse på 4 MB eller mindre. Komma, semikolon og tabulatorer støttes som skilletegn.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det.",
+    "other": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det."
+  },
+  "Choose a place from the list.": "Velg et sted fra listen.",
+  "Contact the leader for more info": "Kontakt lederen for mer informasjon",
+  "Current place": "Nåværende sted",
+  "No location": "Ingen plassering",
+  "Room": "Rom",
+  "Room must be 100 characters or fewer.": "Rom må være på 100 tegn eller færre.",
+  "e.g. Fellowship Hall": "f.eks. Menighetssal"
 }

@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "పన్ను మినహాయింపు కోసం అవును లేదా కాదు ఉపయోగించండి.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "అవును లేదా కాదు, True లేదా False, లేదా 1 లేదా 0 ఉపయోగించండి. ఖాళీ విలువ ప్రామాణిక పూర్తిగా మినహాయింపు పొందగల మొత్తాన్ని ఉపయోగిస్తుంది.",
   "Use a CSV with at most 5,000 records per import.": "దిగుమతికి గరిష్టంగా 5,000 రికార్డ్‌లు ఉన్న CSVని ఉపయోగించండి.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "గరిష్టంగా 5,000 రికార్డ్‌లు మరియు 4 MB లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామా మరియు ట్యాబ్ డీలిమిటర్‌లు మద్దతు ఇవ్వబడతాయి.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "వర్గం, ప్రచారం లేదా నిధి నిలువు వరుసను ఉపయోగించండి. ఫైల్ కోసం ఒక నిధిని ఎంచుకోవడానికి దీన్ని ఖాళీగా వదిలివేయండి.",
   "Use a supported payment method or leave that column unmapped.": "మద్దతు ఉన్న చెల్లింపు పద్ధతిని ఉపయోగించండి లేదా ఆ నిలువు వరుసను మ్యాప్ చేయకుండా వదిలివేయండి.",
   "Use a valid date with a four-digit year and the selected date order.": "నాలుగు అంకెల సంవత్సరం మరియు ఎంచుకున్న తేదీ క్రమంతో చెల్లుబాటు అయ్యే తేదీని ఉపయోగించండి.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "క్రింద జాబితా చేసిన విరాళాలకు బదులుగా వస్తువులు లేదా సేవలు అందించబడ్డాయి.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "అమూర్త మతపరమైన ప్రయోజనాలు తప్ప, ఈ ప్రకటనలోని మీ ఇతర విరాళాలకు బదులుగా ఏ వస్తువులు లేదా సేవలు ఇవ్వబడలేదు.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "ఫెడరల్ ఆదాయపు పన్ను ప్రయోజనాల కోసం మినహాయించదగిన ఈ విరాళాలలో ప్రతి దాని మొత్తం, అందించిన వస్తువులు లేదా సేవల విలువ కంటే ఎక్కువగా అందించిన మొత్తం యొక్క అదనపు మొత్తానికి మాత్రమే పరిమితం.",
-  "The value shown is our good-faith estimate.": "చూపిన విలువ మా చిత్తశుద్ధితో కూడిన అంచనా."
+  "The value shown is our good-faith estimate.": "చూపిన విలువ మా చిత్తశుద్ధితో కూడిన అంచనా.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "ఈ కాలంలో నమోదు చేయబడిన %1$d చెల్లింపు (%2$s) ఏ డిపాజిట్‌లోనూ లేదు, కాబట్టి డిపాజిట్ తేదీ దానిని ప్రతి స్టేట్‌మెంట్ నుండి వదిలివేస్తుంది. దానిని డిపాజిట్‌లో ఉంచండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి.",
+    "other": "ఈ కాలంలో నమోదు చేయబడిన %1$d చెల్లింపులు (%2$s) ఏ డిపాజిట్‌లోనూ లేవు, కాబట్టి డిపాజిట్ తేదీ వాటిని ప్రతి స్టేట్‌మెంట్ నుండి వదిలివేస్తుంది. వాటిని డిపాజిట్‌లో ఉంచండి, లేదా వాటిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "ఈ కాలంలో నమోదు చేయబడిన %1$d చెల్లింపు (%2$s) ఈ కాలం వెలుపల తేదీ ఉన్న డిపాజిట్‌లో ఉంది, కాబట్టి డిపాజిట్ తేదీ దానిని ప్రతి స్టేట్‌మెంట్ నుండి వదిలివేస్తుంది.",
+    "other": "ఈ కాలంలో నమోదు చేయబడిన %1$d చెల్లింపులు (%2$s) ఈ కాలం వెలుపల తేదీ ఉన్న డిపాజిట్‌లో ఉన్నాయి, కాబట్టి డిపాజిట్ తేదీ వాటిని ప్రతి స్టేట్‌మెంట్ నుండి వదిలివేస్తుంది."
+  },
+  "Cannot delete a closed deposit": "మూసివేసిన డిపాజిట్‌ను తొలగించలేరు",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "మొదటి వరుసలో ఒకే ఒక నిలువు వరుస శీర్షిక ఉంది. నిలువు వరుసలను కామాలు, సెమికోలన్‌లు లేదా ట్యాబ్‌లతో వేరు చేసి, ఆపై ఫైల్‌ను మళ్లీ అప్‌లోడ్ చేయండి.",
+  "Undeposited payments left out": "డిపాజిట్ చేయని చెల్లింపులు వదిలివేయబడ్డాయి",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 వరకు రికార్డులు మరియు 4 MB లేదా అంతకంటే తక్కువ పరిమాణం ఉన్న UTF-8 ఫైల్‌ను ఉపయోగించండి. కామాలు, సెమికోలన్‌లు మరియు ట్యాబ్‌లు డీలిమిటర్‌లుగా మద్దతు ఇవ్వబడతాయి.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి.",
+    "other": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి."
+  },
+  "Choose a place from the list.": "జాబితా నుండి ఒక స్థలాన్ని ఎంచుకోండి.",
+  "Contact the leader for more info": "మరింత సమాచారం కోసం నాయకుడిని సంప్రదించండి",
+  "Current place": "ప్రస్తుత స్థలం",
+  "No location": "స్థానం లేదు",
+  "Room": "గది",
+  "Room must be 100 characters or fewer.": "గది 100 అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "e.g. Fellowship Hall": "ఉదా., ఫెలోషిప్ హాల్"
 }

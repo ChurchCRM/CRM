@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Pro daňovou odpočitatelnost použijte Ano nebo Ne.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Použijte Ano nebo Ne, Pravda nebo Nepravda, případně 1 nebo 0. Prázdná hodnota použije standardní plně odpočitatelnou částku.",
   "Use a CSV with at most 5,000 records per import.": "Použijte CSV s nejvýše 5 000 záznamy na jeden import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Použijte soubor UTF-8 s nejvýše 5 000 záznamy a velikostí 4 MB nebo menší. Podporovány jsou oddělovače čárka a tabulátor.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Použijte sloupec kategorie, kampaně nebo fondu. Nechte toto pole prázdné, pokud chcete pro soubor vybrat jeden fond.",
   "Use a supported payment method or leave that column unmapped.": "Použijte podporovaný způsob platby nebo nechte tento sloupec nenamapovaný.",
   "Use a valid date with a four-digit year and the selected date order.": "Použijte platné datum s čtyřciferným rokem a vybraným pořadím data.",
@@ -7890,5 +7889,31 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Za dary uvedené níže bylo poskytnuto zboží nebo služby.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Za vaše ostatní příspěvky na tomto výpisu nebylo poskytnuto žádné zboží ani služby, kromě nehmotných náboženských výhod.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Částka každého z těchto darů, kterou lze odečíst pro účely federální daně z příjmu, je omezena na částku, o kterou příspěvek převyšuje hodnotu poskytnutého zboží nebo služeb.",
-  "The value shown is our good-faith estimate.": "Uvedená hodnota je naším odhadem v dobré víře."
+  "The value shown is our good-faith estimate.": "Uvedená hodnota je naším odhadem v dobré víře.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d platby (%2$s) zaznamenané v tomto období nejsou na žádném vkladu, takže je datum vkladu vynechává z každého výpisu. Zařaďte je na vklad, nebo použijte data sestavy na datum platby, aby byly zahrnuty.",
+    "one": "%1$d platba (%2$s) zaznamenaná v tomto období není na žádném vkladu, takže ji datum vkladu vynechává z každého výpisu. Zařaďte ji na vklad, nebo použijte data sestavy na datum platby, aby byla zahrnuta.",
+    "other": "%1$d plateb (%2$s) zaznamenaných v tomto období není na žádném vkladu, takže je datum vkladu vynechává z každého výpisu. Zařaďte je na vklad, nebo použijte data sestavy na datum platby, aby byly zahrnuty."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d platby (%2$s) zaznamenané v tomto období jsou na vkladu s datem mimo toto období, takže je datum vkladu vynechává z každého výpisu.",
+    "one": "%1$d platba (%2$s) zaznamenaná v tomto období je na vkladu s datem mimo toto období, takže ji datum vkladu vynechává z každého výpisu.",
+    "other": "%1$d plateb (%2$s) zaznamenaných v tomto období je na vkladu s datem mimo toto období, takže je datum vkladu vynechává z každého výpisu."
+  },
+  "Cannot delete a closed deposit": "Uzavřený vklad nelze odstranit",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "První řádek má pouze jeden nadpis sloupce. Oddělte sloupce čárkami, středníky nebo tabulátory a poté soubor nahrajte znovu.",
+  "Undeposited payments left out": "Platby bez vkladu vynechány",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Použijte soubor UTF-8 s až 5 000 záznamy a velikostí 4 MB nebo méně. Jako oddělovače jsou podporovány čárky, středníky a tabulátory.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut.",
+    "one": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut.",
+    "other": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut."
+  },
+  "Choose a place from the list.": "Vyberte místo ze seznamu.",
+  "Contact the leader for more info": "Pro více informací kontaktujte vedoucího",
+  "Current place": "Aktuální místo",
+  "No location": "Žádné umístění",
+  "Room": "Místnost",
+  "Room must be 100 characters or fewer.": "Místnost smí mít nejvýše 100 znaků.",
+  "e.g. Fellowship Hall": "např. Společenský sál"
 }

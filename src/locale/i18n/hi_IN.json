@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "कर कटौती योग्यता के लिए Yes या No का उपयोग करें।",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Yes या No, True या False, या 1 या 0 का उपयोग करें। एक खाली मान मानक पूरी तरह कटौती योग्य राशि का उपयोग करता है।",
   "Use a CSV with at most 5,000 records per import.": "प्रति आयात अधिकतम 5,000 रिकॉर्ड वाली CSV का उपयोग करें।",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "5,000 तक रिकॉर्ड और 4 MB या उससे कम आकार वाली UTF-8 फ़ाइल का उपयोग करें। अल्पविराम और टैब सीमांकक समर्थित हैं।",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "एक श्रेणी, अभियान, या निधि कॉलम का उपयोग करें। फ़ाइल के लिए एक निधि चुनने के लिए इसे खाली छोड़ दें।",
   "Use a supported payment method or leave that column unmapped.": "एक समर्थित भुगतान विधि का उपयोग करें या उस कॉलम को बिना मैप किए छोड़ दें।",
   "Use a valid date with a four-digit year and the selected date order.": "चार अंकों के वर्ष और चयनित तिथि क्रम के साथ एक वैध तिथि का उपयोग करें।",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "नीचे सूचीबद्ध दानों के बदले वस्तुएँ या सेवाएँ प्रदान की गईं।",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "अमूर्त धार्मिक लाभों के अतिरिक्त, इस विवरण पर आपके अन्य दानों के बदले कोई वस्तु या सेवा नहीं दी गई।",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "इन दानों में से प्रत्येक की वह राशि जो संघीय आयकर के प्रयोजनों के लिए कटौती योग्य है, दी गई वस्तुओं या सेवाओं के मूल्य से अधिक योगदान की गई राशि तक सीमित है।",
-  "The value shown is our good-faith estimate.": "दर्शाया गया मूल्य हमारा सद्भावपूर्ण अनुमान है।"
+  "The value shown is our good-faith estimate.": "दर्शाया गया मूल्य हमारा सद्भावपूर्ण अनुमान है।",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "इस अवधि में दर्ज %1$d भुगतान (%2$s) किसी जमा पर नहीं है, इसलिए जमा तिथि इसे हर विवरण से बाहर छोड़ देती है। इसे किसी जमा पर रखें, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।",
+    "other": "इस अवधि में दर्ज %1$d भुगतान (%2$s) किसी जमा पर नहीं हैं, इसलिए जमा तिथि इन्हें हर विवरण से बाहर छोड़ देती है। इन्हें किसी जमा पर रखें, या इन्हें शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।"
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "इस अवधि में दर्ज %1$d भुगतान (%2$s) इस अवधि से बाहर की तिथि वाली जमा पर है, इसलिए जमा तिथि इसे हर विवरण से बाहर छोड़ देती है।",
+    "other": "इस अवधि में दर्ज %1$d भुगतान (%2$s) इस अवधि से बाहर की तिथि वाली जमा पर हैं, इसलिए जमा तिथि इन्हें हर विवरण से बाहर छोड़ देती है।"
+  },
+  "Cannot delete a closed deposit": "बंद जमा को हटाया नहीं जा सकता",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "पहली पंक्ति में केवल एक स्तंभ शीर्षक है। स्तंभों को अल्पविराम, अर्धविराम या टैब से अलग करें, फिर फ़ाइल फिर से अपलोड करें।",
+  "Undeposited payments left out": "जमा न किए गए भुगतान छोड़ दिए गए",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "UTF-8 फ़ाइल का उपयोग करें जिसमें अधिकतम 5,000 रिकॉर्ड हों और आकार 4 MB या उससे कम हो। अल्पविराम, अर्धविराम और टैब सीमांकक के रूप में समर्थित हैं।",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।",
+    "other": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।"
+  },
+  "Choose a place from the list.": "सूची से कोई स्थान चुनें।",
+  "Contact the leader for more info": "अधिक जानकारी के लिए नेता से संपर्क करें",
+  "Current place": "वर्तमान स्थान",
+  "No location": "कोई स्थान नहीं",
+  "Room": "कमरा",
+  "Room must be 100 characters or fewer.": "कमरा 100 अक्षरों या उससे कम का होना चाहिए।",
+  "e.g. Fellowship Hall": "उदा., फेलोशिप हॉल"
 }

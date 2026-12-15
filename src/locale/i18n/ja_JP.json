@@ -6924,7 +6924,6 @@
   "Use Yes or No for tax deductibility.": "税控除対象かどうかには「はい」または「いいえ」を使用してください。",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "「はい」または「いいえ」、「True」または「False」、または 1 または 0 を使用してください。空の値は標準の全額控除対象金額を使用します。",
   "Use a CSV with at most 5,000 records per import.": "1 回のインポートにつき最大 5,000 レコードの CSV を使用してください。",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "最大 5,000 レコード、サイズ 4 MB 以下の UTF-8 ファイルを使用してください。カンマとタブの区切り文字がサポートされています。",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "カテゴリ、キャンペーン、または基金の列を使用してください。ファイルに 1 つの基金を選択するには、ここを空にしてください。",
   "Use a supported payment method or leave that column unmapped.": "サポートされている支払い方法を使用するか、その列をマッピングしないでください。",
   "Use a valid date with a four-digit year and the selected date order.": "4 桁の年と選択した日付順序で有効な日付を使用してください。",
@@ -7810,5 +7809,25 @@
   "Goods or services were provided in exchange for the gifts listed below.": "以下に記載された献金の対価として、物品またはサービスが提供されました。",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "無形の宗教的利益以外の、この明細書におけるあなたの他の献金の対価として、物品やサービスは提供されていません。",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "これらの献金それぞれについて、連邦所得税の目的で控除できる金額は、提供された物品またはサービスの価値を超えて拠出された金額の超過分に限られます。",
-  "The value shown is our good-faith estimate.": "表示されている価値は、私たちの誠実な見積もりです。"
+  "The value shown is our good-faith estimate.": "表示されている価値は、私たちの誠実な見積もりです。",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "この期間に記録された%1$d件の支払い（%2$s）はどの入金にも含まれていないため、入金日ではすべての明細書から除外されます。入金に追加するか、レポートの日付を支払日に適用して含めてください。"
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "other": "この期間に記録された%1$d件の支払い（%2$s）はこの期間外の日付の入金に含まれているため、入金日ではすべての明細書から除外されます。"
+  },
+  "Cannot delete a closed deposit": "閉じられた入金は削除できません",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "最初の行には列見出しが1つしかありません。列をカンマ、セミコロン、タブで区切ってから、ファイルをもう一度アップロードしてください。",
+  "Undeposited payments left out": "未入金の支払いが除外されました",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコード、サイズ4 MB以下のUTF-8ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "other": "入金を含めるためにレポートの日付範囲を広げるか、レポートの日付を支払日に適用して含めてください。"
+  },
+  "Choose a place from the list.": "リストから場所を選択してください。",
+  "Contact the leader for more info": "詳細はリーダーにお問い合わせください",
+  "Current place": "現在の場所",
+  "No location": "場所なし",
+  "Room": "部屋",
+  "Room must be 100 characters or fewer.": "部屋は100文字以内で入力してください。",
+  "e.g. Fellowship Hall": "例：フェローシップホール"
 }

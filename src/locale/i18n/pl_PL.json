@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Użyj Tak lub Nie dla podlegania odliczeniu podatkowemu.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Użyj Tak lub Nie, Prawda lub Fałsz albo 1 lub 0. Pusta wartość oznacza standardową kwotę w pełni podlegającą odliczeniu.",
   "Use a CSV with at most 5,000 records per import.": "Użyj pliku CSV z maksymalnie 5000 rekordów na import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Użyj pliku UTF-8 z maksymalnie 5000 rekordów i rozmiarem 4 MB lub mniejszym. Obsługiwane są separatory przecinek i tabulacja.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Użyj kolumny kategorii, kampanii lub funduszu. Pozostaw to pole puste, aby wybrać jeden fundusz dla pliku.",
   "Use a supported payment method or leave that column unmapped.": "Użyj obsługiwanej metody płatności lub pozostaw tę kolumnę bez przypisania.",
   "Use a valid date with a four-digit year and the selected date order.": "Użyj prawidłowej daty z czterocyfrowym rokiem i wybraną kolejnością dat.",
@@ -7890,5 +7889,31 @@
   "Goods or services were provided in exchange for the gifts listed below.": "W zamian za darowizny wymienione poniżej świadczono towary lub usługi.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "W zamian za pozostałe darowizny na tym zestawieniu nie świadczono żadnych towarów ani usług, poza niematerialnymi korzyściami religijnymi.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Kwota każdej z tych darowizn podlegająca odliczeniu na potrzeby federalnego podatku dochodowego jest ograniczona do nadwyżki wniesionej kwoty ponad wartość dostarczonych towarów lub usług.",
-  "The value shown is our good-faith estimate.": "Wykazana wartość jest naszym oszacowaniem w dobrej wierze."
+  "The value shown is our good-faith estimate.": "Wykazana wartość jest naszym oszacowaniem w dobrej wierze.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d płatności (%2$s) zarejestrowane w tym okresie nie znajdują się na żadnej wpłacie, więc data wpłaty pomija je w każdym zestawieniu. Umieść je na wpłacie lub zastosuj daty raportu do daty płatności, aby je uwzględnić.",
+    "one": "%1$d płatność (%2$s) zarejestrowana w tym okresie nie znajduje się na żadnej wpłacie, więc data wpłaty pomija ją w każdym zestawieniu. Umieść ją na wpłacie lub zastosuj daty raportu do daty płatności, aby ją uwzględnić.",
+    "other": "%1$d płatności (%2$s) zarejestrowanych w tym okresie nie znajduje się na żadnej wpłacie, więc data wpłaty pomija je w każdym zestawieniu. Umieść je na wpłacie lub zastosuj daty raportu do daty płatności, aby je uwzględnić."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d płatności (%2$s) zarejestrowane w tym okresie znajdują się na wpłacie z datą spoza tego okresu, więc data wpłaty pomija je w każdym zestawieniu.",
+    "one": "%1$d płatność (%2$s) zarejestrowana w tym okresie znajduje się na wpłacie z datą spoza tego okresu, więc data wpłaty pomija ją w każdym zestawieniu.",
+    "other": "%1$d płatności (%2$s) zarejestrowanych w tym okresie znajduje się na wpłacie z datą spoza tego okresu, więc data wpłaty pomija je w każdym zestawieniu."
+  },
+  "Cannot delete a closed deposit": "Nie można usunąć zamkniętej wpłaty",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Pierwszy wiersz ma tylko jeden nagłówek kolumny. Oddziel kolumny przecinkami, średnikami lub tabulatorami, a następnie ponownie prześlij plik.",
+  "Undeposited payments left out": "Płatności bez wpłaty pominięte",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Użyj pliku UTF-8 z maksymalnie 5 000 rekordami i rozmiarem 4 MB lub mniejszym. Przecinki, średniki i tabulatory są obsługiwane jako separatory.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić.",
+    "one": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić.",
+    "other": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić."
+  },
+  "Choose a place from the list.": "Wybierz miejsce z listy.",
+  "Contact the leader for more info": "Aby uzyskać więcej informacji, skontaktuj się z liderem",
+  "Current place": "Aktualne miejsce",
+  "No location": "Brak lokalizacji",
+  "Room": "Sala",
+  "Room must be 100 characters or fewer.": "Sala może mieć co najwyżej 100 znaków.",
+  "e.g. Fellowship Hall": "np. Sala parafialna"
 }

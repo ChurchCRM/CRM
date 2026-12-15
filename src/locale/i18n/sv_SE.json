@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Använd Ja eller Nej för skatteavdragsgillhet.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Använd Ja eller Nej, Sant eller Falskt, eller 1 eller 0. Ett tomt värde använder det vanliga fullt avdragsgilla beloppet.",
   "Use a CSV with at most 5,000 records per import.": "Använd en CSV med högst 5 000 poster per import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Använd en UTF-8-fil med upp till 5 000 poster och en storlek på 4 MB eller mindre. Komma- och tabbavgränsare stöds.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Använd en kategori-, kampanj- eller fondkolumn. Lämna detta tomt för att välja en fond för filen.",
   "Use a supported payment method or leave that column unmapped.": "Använd en betalningsmetod som stöds eller lämna den kolumnen omappad.",
   "Use a valid date with a four-digit year and the selected date order.": "Använd ett giltigt datum med ett fyrsiffrigt år och den valda datumordningen.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Varor eller tjänster tillhandahölls i utbyte mot gåvorna som anges nedan.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Inga varor eller tjänster tillhandahölls i utbyte mot dina andra bidrag på detta utdrag, förutom immateriella religiösa fördelar.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Beloppet för var och en av dessa gåvor som är avdragsgillt för federal inkomstskatt är begränsat till det belopp med vilket bidraget överstiger värdet av de varor eller tjänster som tillhandahållits.",
-  "The value shown is our good-faith estimate.": "Det visade värdet är vår uppskattning i god tro."
+  "The value shown is our good-faith estimate.": "Det visade värdet är vår uppskattning i god tro.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d betalning (%2$s) som registrerats under denna period finns inte på någon insättning, så insättningsdatumet utelämnar den från varje utdrag. Placera den på en insättning, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera den.",
+    "other": "%1$d betalningar (%2$s) som registrerats under denna period finns inte på någon insättning, så insättningsdatumet utelämnar dem från varje utdrag. Placera dem på en insättning, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera dem."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d betalning (%2$s) som registrerats under denna period finns på en insättning daterad utanför denna period, så insättningsdatumet utelämnar den från varje utdrag.",
+    "other": "%1$d betalningar (%2$s) som registrerats under denna period finns på en insättning daterad utanför denna period, så insättningsdatumet utelämnar dem från varje utdrag."
+  },
+  "Cannot delete a closed deposit": "Det går inte att ta bort en stängd insättning",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Den första raden har bara en kolumnrubrik. Separera kolumnerna med kommatecken, semikolon eller tabbar och ladda sedan upp filen igen.",
+  "Undeposited payments left out": "Ej insatta betalningar utelämnade",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Använd en UTF-8-fil med upp till 5 000 poster och en storlek på högst 4 MB. Kommatecken, semikolon och tabbar stöds som avgränsare.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Vidga rapportdatumen för att inkludera insättningen, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera den.",
+    "other": "Vidga rapportdatumen för att inkludera insättningen, eller tillämpa rapportdatumen på betalningsdatumet för att inkludera den."
+  },
+  "Choose a place from the list.": "Välj en plats i listan.",
+  "Contact the leader for more info": "Kontakta ledaren för mer information",
+  "Current place": "Aktuell plats",
+  "No location": "Ingen plats",
+  "Room": "Rum",
+  "Room must be 100 characters or fewer.": "Rum får vara högst 100 tecken.",
+  "e.g. Fellowship Hall": "t.ex. Församlingshem"
 }

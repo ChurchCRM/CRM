@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Tumia Ndiyo au Hapana kwa kukatwa kodi.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Tumia Ndiyo au Hapana, Kweli au Si Kweli, au 1 au 0. Thamani tupu hutumia kiasi cha kawaida kinachokatwa kikamilifu.",
   "Use a CSV with at most 5,000 records per import.": "Tumia CSV yenye rekodi zisizozidi 5,000 kwa kila uingizaji.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi hadi 5,000 na ukubwa wa MB 4 au chini. Vitenganishi vya koma na tab vinakubaliwa.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Tumia safu wima ya aina, kampeni, au mfuko. Acha hii tupu ili kuchagua mfuko mmoja kwa faili.",
   "Use a supported payment method or leave that column unmapped.": "Tumia njia ya malipo inayokubaliwa au acha safu wima hiyo bila kupangwa.",
   "Use a valid date with a four-digit year and the selected date order.": "Tumia tarehe sahihi yenye mwaka wa tarakimu nne na mpangilio wa tarehe uliochaguliwa.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Bidhaa au huduma zilitolewa badala ya zawadi zilizoorodheshwa hapa chini.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Hakuna bidhaa wala huduma zilizotolewa badala ya michango yako mingine kwenye taarifa hii, isipokuwa manufaa ya kidini yasiyoonekana.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Kiasi cha kila moja ya zawadi hizi kinachokatwa kwa madhumuni ya kodi ya mapato ya shirikisho ni kile kinachozidi thamani ya bidhaa au huduma zilizotolewa kati ya kiasi kilichochangiwa.",
-  "The value shown is our good-faith estimate.": "Thamani inayoonyeshwa ni makadirio yetu kwa nia njema."
+  "The value shown is our good-faith estimate.": "Thamani inayoonyeshwa ni makadirio yetu kwa nia njema.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Malipo %1$d (%2$s) lililorekodiwa katika kipindi hiki haliko kwenye amana yoyote, kwa hivyo tarehe ya amana hulacha nje ya kila taarifa. Liweke kwenye amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kulijumuisha.",
+    "other": "Malipo %1$d (%2$s) yaliyorekodiwa katika kipindi hiki hayako kwenye amana yoyote, kwa hivyo tarehe ya amana huyaacha nje ya kila taarifa. Yaweke kwenye amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuyajumuisha."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "Malipo %1$d (%2$s) lililorekodiwa katika kipindi hiki liko kwenye amana iliyowekwa tarehe nje ya kipindi hiki, kwa hivyo tarehe ya amana hulacha nje ya kila taarifa.",
+    "other": "Malipo %1$d (%2$s) yaliyorekodiwa katika kipindi hiki yako kwenye amana iliyowekwa tarehe nje ya kipindi hiki, kwa hivyo tarehe ya amana huyaacha nje ya kila taarifa."
+  },
+  "Cannot delete a closed deposit": "Haiwezekani kufuta amana iliyofungwa",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Safu ya kwanza ina kichwa kimoja tu cha safu wima. Tenganisha safu wima kwa koma, nusukoma au vichupo, kisha pakia faili tena.",
+  "Undeposited payments left out": "Malipo ambayo hayajawekwa kwenye amana yameachwa nje",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Tumia faili ya UTF-8 yenye rekodi hadi 5,000 na ukubwa wa MB 4 au chini yake. Koma, nusukoma na vichupo vinakubaliwa kama vitenganishi.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha.",
+    "other": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha."
+  },
+  "Choose a place from the list.": "Chagua mahali kutoka kwenye orodha.",
+  "Contact the leader for more info": "Wasiliana na kiongozi kwa maelezo zaidi",
+  "Current place": "Mahali pa sasa",
+  "No location": "Hakuna eneo",
+  "Room": "Chumba",
+  "Room must be 100 characters or fewer.": "Chumba lazima kiwe na herufi 100 au chini ya hapo.",
+  "e.g. Fellowship Hall": "mf., Ukumbi wa Ushirika"
 }

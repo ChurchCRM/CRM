@@ -7099,7 +7099,6 @@
   "Use Yes or No for tax deductibility.": "استخدم Yes أو No لقابلية الخصم الضريبي.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "استخدم Yes أو No أو True أو False أو 1 أو 0. تستخدم القيمة الفارغة المبلغ القياسي القابل للخصم الكامل.",
   "Use a CSV with at most 5,000 records per import.": "استخدم ملف CSV يحتوي على 5,000 سجل كحد أقصى لكل استيراد.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وبحجم 4 MB أو أقل. يتم دعم فواصل الفاصلة وعلامة التبويب.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "استخدم عمود فئة أو حملة أو صندوق. اترك هذا فارغًا لاختيار صندوق واحد للملف.",
   "Use a supported payment method or leave that column unmapped.": "استخدم طريقة دفع مدعومة أو اترك ذلك العمود دون تعيين.",
   "Use a valid date with a four-digit year and the selected date order.": "استخدم تاريخًا صالحًا بسنة من أربع خانات وترتيب التاريخ المحدد.",
@@ -8010,5 +8009,40 @@
   "Goods or services were provided in exchange for the gifts listed below.": "تم تقديم سلع أو خدمات مقابل العطايا المذكورة أدناه.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "لم يتم تقديم أي سلع أو خدمات مقابل مساهماتك الأخرى في هذا الكشف، بخلاف الفوائد الدينية غير الملموسة.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "يقتصر المبلغ القابل للخصم من كل من هذه العطايا لأغراض ضريبة الدخل الفيدرالية على الزيادة في المبلغ المساهم به عن قيمة السلع أو الخدمات المقدمة.",
-  "The value shown is our good-faith estimate.": "القيمة الموضحة هي تقديرنا بحسن نية."
+  "The value shown is our good-faith estimate.": "القيمة الموضحة هي تقديرنا بحسن نية.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d دفعات (%2$s) مسجلة في هذه الفترة ليست على أي إيداع، لذا فإن تاريخ الإيداع يتركها خارج كل كشف. ضعها على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينها.",
+    "many": "%1$d دفعة (%2$s) مسجلة في هذه الفترة ليست على أي إيداع، لذا فإن تاريخ الإيداع يتركها خارج كل كشف. ضعها على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينها.",
+    "one": "%1$d دفعة (%2$s) مسجلة في هذه الفترة ليست على أي إيداع، لذا فإن تاريخ الإيداع يتركها خارج كل كشف. ضعها على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينها.",
+    "other": "%1$d دفعة (%2$s) مسجلة في هذه الفترة ليست على أي إيداع، لذا فإن تاريخ الإيداع يتركها خارج كل كشف. ضعها على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينها.",
+    "two": "%1$d دفعتان (%2$s) مسجلتان في هذه الفترة ليستا على أي إيداع، لذا فإن تاريخ الإيداع يتركهما خارج كل كشف. ضعهما على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينهما.",
+    "zero": "%1$d دفعات (%2$s) مسجلة في هذه الفترة ليست على أي إيداع، لذا فإن تاريخ الإيداع يتركها خارج كل كشف. ضعها على إيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينها."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d دفعات (%2$s) مسجلة في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركها خارج كل كشف.",
+    "many": "%1$d دفعة (%2$s) مسجلة في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركها خارج كل كشف.",
+    "one": "%1$d دفعة (%2$s) مسجلة في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركها خارج كل كشف.",
+    "other": "%1$d دفعة (%2$s) مسجلة في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركها خارج كل كشف.",
+    "two": "%1$d دفعتان (%2$s) مسجلتان في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركهما خارج كل كشف.",
+    "zero": "%1$d دفعات (%2$s) مسجلة في هذه الفترة على إيداع مؤرخ خارج هذه الفترة، لذا فإن تاريخ الإيداع يتركها خارج كل كشف."
+  },
+  "Cannot delete a closed deposit": "لا يمكن حذف إيداع مغلق",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "يحتوي الصف الأول على عنوان عمود واحد فقط. افصل الأعمدة بفواصل أو فواصل منقوطة أو علامات تبويب، ثم حمّل الملف مرة أخرى.",
+  "Undeposited payments left out": "دفعات غير مودعة مستبعدة",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "استخدم ملف UTF-8 يحتوي على ما يصل إلى 5,000 سجل وحجمه 4 MB أو أقل. الفواصل والفواصل المنقوطة وعلامات التبويب مدعومة كفواصل.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
+    "many": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
+    "one": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
+    "other": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
+    "two": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه.",
+    "zero": "وسّع تواريخ التقرير لتشمل الإيداع، أو طبّق تواريخ التقرير على تاريخ الدفع لتضمينه."
+  },
+  "Choose a place from the list.": "اختر مكانًا من القائمة.",
+  "Contact the leader for more info": "تواصل مع القائد لمزيد من المعلومات",
+  "Current place": "المكان الحالي",
+  "No location": "لا يوجد موقع",
+  "Room": "غرفة",
+  "Room must be 100 characters or fewer.": "يجب ألا تتجاوز الغرفة 100 حرف.",
+  "e.g. Fellowship Hall": "مثال: قاعة الشركة"
 }

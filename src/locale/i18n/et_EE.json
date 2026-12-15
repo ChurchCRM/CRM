@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Maksust mahaarvatavuse jaoks kasutage Jah või Ei.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Kasutage Jah või Ei, Õige või Vale, või 1 või 0. Tühi väärtus kasutab tavalist täielikult mahaarvatavat summat.",
   "Use a CSV with at most 5,000 records per import.": "Kasutage CSV-d kuni 5 000 kirjega impordi kohta.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega 4 MB või vähem. Toetatakse koma- ja tabulaatorieraldajaid.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Kasutage kategooria-, kampaania- või fondiveergu. Jätke see tühjaks, et valida faili jaoks üks fond.",
   "Use a supported payment method or leave that column unmapped.": "Kasutage toetatud makseviisi või jätke see veerg seostamata.",
   "Use a valid date with a four-digit year and the selected date order.": "Kasutage kehtivat kuupäeva neljakohalise aasta ja valitud kuupäevajärjekorraga.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Allpool loetletud annetuste eest pakuti kaupu või teenuseid.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Teie teiste annetuste eest sellel väljavõttel ei antud kaupu ega teenuseid, välja arvatud mittemateriaalsed usulised hüved.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Iga sellise annetuse summa, mis on föderaalse tulumaksu eesmärgil mahaarvatav, on piiratud summaga, mille võrra annetus ületab pakutud kaupade või teenuste väärtust.",
-  "The value shown is our good-faith estimate.": "Näidatud väärtus on meie heauskne hinnang."
+  "The value shown is our good-faith estimate.": "Näidatud väärtus on meie heauskne hinnang.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d makse (%2$s), mis on sel perioodil kirjendatud, ei ole ühelgi hoiusel, seega jätab hoiuse kuupäev selle igast väljavõttest välja. Pange see hoiusele või rakendage aruande kuupäevad maksekuupäevale, et see kaasata.",
+    "other": "%1$d makset (%2$s), mis on sel perioodil kirjendatud, ei ole ühelgi hoiusel, seega jätab hoiuse kuupäev need igast väljavõttest välja. Pange need hoiusele või rakendage aruande kuupäevad maksekuupäevale, et need kaasata."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d makse (%2$s), mis on sel perioodil kirjendatud, on hoiusel, mille kuupäev on väljaspool seda perioodi, seega jätab hoiuse kuupäev selle igast väljavõttest välja.",
+    "other": "%1$d makset (%2$s), mis on sel perioodil kirjendatud, on hoiusel, mille kuupäev on väljaspool seda perioodi, seega jätab hoiuse kuupäev need igast väljavõttest välja."
+  },
+  "Cannot delete a closed deposit": "Suletud hoiust ei saa kustutada",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Esimesel real on ainult üks veerupäis. Eraldage veerud komade, semikoolonite või tabeldusmärkidega ja laadige fail uuesti üles.",
+  "Undeposited payments left out": "Hoiustamata maksed välja jäetud",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Kasutage UTF-8 faili kuni 5 000 kirje ja suurusega kuni 4 MB. Eraldajatena toetatakse komasid, semikooloneid ja tabeldusmärke.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata.",
+    "other": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata."
+  },
+  "Choose a place from the list.": "Valige loendist koht.",
+  "Contact the leader for more info": "Lisateabe saamiseks võtke ühendust juhiga",
+  "Current place": "Praegune koht",
+  "No location": "Asukoht puudub",
+  "Room": "Ruum",
+  "Room must be 100 characters or fewer.": "Ruum tohib olla kuni 100 tähemärki.",
+  "e.g. Fellowship Hall": "nt kogudusesaal"
 }

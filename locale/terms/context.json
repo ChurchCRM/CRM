@@ -1,8 +1,0 @@
-{
-  "Church fiscal year": [
-    "src/finance/views/reports/year-end.php:59"
-  ],
-  "Statement year": [
-    "src/finance/views/reports/year-end.php:59"
-  ]
-}

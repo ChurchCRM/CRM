@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Χρησιμοποιήστε Yes ή No για τη φορολογική έκπτωση.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Χρησιμοποιήστε Yes ή No, True ή False, ή 1 ή 0. Μια κενή τιμή χρησιμοποιεί το τυπικό ποσό που εκπίπτει πλήρως.",
   "Use a CSV with at most 5,000 records per import.": "Χρησιμοποιήστε ένα CSV με το πολύ 5.000 εγγραφές ανά εισαγωγή.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος 4 MB ή λιγότερο. Υποστηρίζονται διαχωριστικά κόμματος και στηλοθέτη.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Χρησιμοποιήστε μια στήλη κατηγορίας, καμπάνιας ή κεφαλαίου. Αφήστε το κενό για να επιλέξετε ένα κεφάλαιο για το αρχείο.",
   "Use a supported payment method or leave that column unmapped.": "Χρησιμοποιήστε μια υποστηριζόμενη μέθοδο πληρωμής ή αφήστε αυτήν τη στήλη χωρίς αντιστοίχιση.",
   "Use a valid date with a four-digit year and the selected date order.": "Χρησιμοποιήστε μια έγκυρη ημερομηνία με τετραψήφιο έτος και την επιλεγμένη σειρά ημερομηνίας.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Παρασχέθηκαν αγαθά ή υπηρεσίες σε αντάλλαγμα για τα δώρα που αναφέρονται παρακάτω.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Δεν παρασχέθηκαν αγαθά ή υπηρεσίες σε αντάλλαγμα για τις άλλες συνεισφορές σας σε αυτήν την κατάσταση, εκτός από άυλα θρησκευτικά οφέλη.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Το ποσό καθεμιάς από αυτές τις δωρεές που εκπίπτει για σκοπούς ομοσπονδιακού φόρου εισοδήματος περιορίζεται στο ποσό κατά το οποίο η συνεισφορά υπερβαίνει την αξία των αγαθών ή υπηρεσιών που παρασχέθηκαν.",
-  "The value shown is our good-faith estimate.": "Η αξία που εμφανίζεται είναι η καλή τη πίστει εκτίμησή μας."
+  "The value shown is our good-faith estimate.": "Η αξία που εμφανίζεται είναι η καλή τη πίστει εκτίμησή μας.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d πληρωμή (%2$s) που καταχωρήθηκε σε αυτήν την περίοδο δεν βρίσκεται σε καμία κατάθεση, οπότε η ημερομηνία κατάθεσης την αφήνει εκτός κάθε κατάστασης. Τοποθετήστε την σε μια κατάθεση ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθεί.",
+    "other": "%1$d πληρωμές (%2$s) που καταχωρήθηκαν σε αυτήν την περίοδο δεν βρίσκονται σε καμία κατάθεση, οπότε η ημερομηνία κατάθεσης τις αφήνει εκτός κάθε κατάστασης. Τοποθετήστε τις σε μια κατάθεση ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθούν."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d πληρωμή (%2$s) που καταχωρήθηκε σε αυτήν την περίοδο βρίσκεται σε κατάθεση με ημερομηνία εκτός αυτής της περιόδου, οπότε η ημερομηνία κατάθεσης την αφήνει εκτός κάθε κατάστασης.",
+    "other": "%1$d πληρωμές (%2$s) που καταχωρήθηκαν σε αυτήν την περίοδο βρίσκονται σε κατάθεση με ημερομηνία εκτός αυτής της περιόδου, οπότε η ημερομηνία κατάθεσης τις αφήνει εκτός κάθε κατάστασης."
+  },
+  "Cannot delete a closed deposit": "Δεν είναι δυνατή η διαγραφή μιας κλειστής κατάθεσης",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Η πρώτη σειρά έχει μόνο μία επικεφαλίδα στήλης. Διαχωρίστε τις στήλες με κόμματα, άνω τελείες ή στηλοθέτες και, στη συνέχεια, ανεβάστε ξανά το αρχείο.",
+  "Undeposited payments left out": "Πληρωμές χωρίς κατάθεση παραλείφθηκαν",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Χρησιμοποιήστε ένα αρχείο UTF-8 με έως 5.000 εγγραφές και μέγεθος 4 MB ή λιγότερο. Υποστηρίζονται κόμματα, άνω τελείες και στηλοθέτες ως διαχωριστικά.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Διευρύνετε τις ημερομηνίες της αναφοράς ώστε να περιλαμβάνουν την κατάθεση, ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθεί.",
+    "other": "Διευρύνετε τις ημερομηνίες της αναφοράς ώστε να περιλαμβάνουν την κατάθεση, ή εφαρμόστε τις ημερομηνίες της αναφοράς στην ημερομηνία πληρωμής για να συμπεριληφθεί."
+  },
+  "Choose a place from the list.": "Επιλέξτε μια τοποθεσία από τη λίστα.",
+  "Contact the leader for more info": "Επικοινωνήστε με τον υπεύθυνο για περισσότερες πληροφορίες",
+  "Current place": "Τρέχουσα τοποθεσία",
+  "No location": "Χωρίς τοποθεσία",
+  "Room": "Αίθουσα",
+  "Room must be 100 characters or fewer.": "Η αίθουσα πρέπει να έχει 100 χαρακτήρες ή λιγότερους.",
+  "e.g. Fellowship Hall": "π.χ. Αίθουσα εκδηλώσεων"
 }

@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Za odbitak od poreza koristite Da ili Ne.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Koristite Da ili Ne, Točno ili Netočno, ili 1 ili 0. Prazna vrijednost koristi standardni iznos koji se u cijelosti odbija od poreza.",
   "Use a CSV with at most 5,000 records per import.": "Koristite CSV s najviše 5.000 zapisa po uvozu.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Koristite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od 4 MB ili manjom. Podržani su razdjelnici zarez i tabulator.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Koristite stupac kategorije, kampanje ili fonda. Ostavite ovo prazno da biste za datoteku odabrali jedan fond.",
   "Use a supported payment method or leave that column unmapped.": "Koristite podržani način plaćanja ili ostavite taj stupac nemapiran.",
   "Use a valid date with a four-digit year and the selected date order.": "Koristite valjani datum s četveroznamenkastom godinom i odabranim redoslijedom datuma.",
@@ -7890,5 +7889,31 @@
   "Goods or services were provided in exchange for the gifts listed below.": "U zamjenu za darove navedene u nastavku pružene su robe ili usluge.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "U zamjenu za vaše ostale doprinose na ovom izvodu nisu pružene robe ili usluge, osim nematerijalnih vjerskih pogodnosti.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Iznos svakog od ovih darova koji se može odbiti za potrebe saveznog poreza na dohodak ograničen je na iznos za koji doprinos premašuje vrijednost pruženih roba ili usluga.",
-  "The value shown is our good-faith estimate.": "Prikazana vrijednost naša je procjena u dobroj vjeri."
+  "The value shown is our good-faith estimate.": "Prikazana vrijednost naša je procjena u dobroj vjeri.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d uplate (%2$s) evidentirane u ovom razdoblju nisu ni na jednom pologu, pa ih datum pologa izostavlja iz svakog izvještaja. Stavite ih na polog ili primijenite datume izvještaja na datum plaćanja da biste ih uključili.",
+    "one": "%1$d uplata (%2$s) evidentirana u ovom razdoblju nije ni na jednom pologu, pa je datum pologa izostavlja iz svakog izvještaja. Stavite je na polog ili primijenite datume izvještaja na datum plaćanja da biste je uključili.",
+    "other": "%1$d uplata (%2$s) evidentiranih u ovom razdoblju nije ni na jednom pologu, pa ih datum pologa izostavlja iz svakog izvještaja. Stavite ih na polog ili primijenite datume izvještaja na datum plaćanja da biste ih uključili."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d uplate (%2$s) evidentirane u ovom razdoblju nalaze se na pologu datiranom izvan ovog razdoblja, pa ih datum pologa izostavlja iz svakog izvještaja.",
+    "one": "%1$d uplata (%2$s) evidentirana u ovom razdoblju nalazi se na pologu datiranom izvan ovog razdoblja, pa je datum pologa izostavlja iz svakog izvještaja.",
+    "other": "%1$d uplata (%2$s) evidentiranih u ovom razdoblju nalazi se na pologu datiranom izvan ovog razdoblja, pa ih datum pologa izostavlja iz svakog izvještaja."
+  },
+  "Cannot delete a closed deposit": "Zatvoreni polog nije moguće izbrisati",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Prvi redak ima samo jedan naslov stupca. Odvojite stupce zarezima, točka-zarezima ili tabulatorima, a zatim ponovno prenesite datoteku.",
+  "Undeposited payments left out": "Nepoložene uplate izostavljene",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Upotrijebite UTF-8 datoteku s najviše 5.000 zapisa i veličinom od 4 MB ili manje. Zarezi, točka-zarezi i tabulatori podržani su kao razdjelnici.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
+    "one": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
+    "other": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili."
+  },
+  "Choose a place from the list.": "Odaberite mjesto s popisa.",
+  "Contact the leader for more info": "Za više informacija obratite se voditelju",
+  "Current place": "Trenutno mjesto",
+  "No location": "Nema lokacije",
+  "Room": "Prostorija",
+  "Room must be 100 characters or fewer.": "Prostorija smije imati najviše 100 znakova.",
+  "e.g. Fellowship Hall": "npr. Dvorana zajedništva"
 }

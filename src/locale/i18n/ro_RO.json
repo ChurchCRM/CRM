@@ -6994,7 +6994,6 @@
   "Use Yes or No for tax deductibility.": "Utilizați Yes sau No pentru deductibilitatea fiscală.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Utilizați Yes sau No, True sau False, sau 1 sau 0. O valoare necompletată utilizează valoarea standard integral deductibilă.",
   "Use a CSV with at most 5,000 records per import.": "Utilizați un fișier CSV cu cel mult 5.000 de înregistrări per import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Utilizați un fișier UTF-8 cu până la 5.000 de înregistrări și o dimensiune de cel mult 4 MB. Sunt acceptați delimitatorii virgulă și tabulator.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Utilizați o coloană de categorie, campanie sau fond. Lăsați necompletat pentru a alege un fond pentru fișier.",
   "Use a supported payment method or leave that column unmapped.": "Utilizați o metodă de plată acceptată sau lăsați acea coloană neasociată.",
   "Use a valid date with a four-digit year and the selected date order.": "Utilizați o dată validă cu un an din patru cifre și ordinea datelor selectată.",
@@ -7890,5 +7889,31 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Au fost furnizate bunuri sau servicii în schimbul donațiilor enumerate mai jos.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Nu au fost furnizate bunuri sau servicii în schimbul celorlalte contribuții ale dvs. din acest extras, în afara beneficiilor religioase intangibile.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Suma fiecăreia dintre aceste donații care este deductibilă în scopuri de impozit federal pe venit este limitată la excedentul sumei contribuite peste valoarea bunurilor sau serviciilor furnizate.",
-  "The value shown is our good-faith estimate.": "Valoarea afișată este estimarea noastră de bună-credință."
+  "The value shown is our good-faith estimate.": "Valoarea afișată este estimarea noastră de bună-credință.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "%1$d plăți (%2$s) înregistrate în această perioadă nu se află pe niciun depozit, așa că data depozitului le lasă în afara fiecărui extras. Puneți-le pe un depozit sau aplicați datele raportului la data plății pentru a le include.",
+    "one": "%1$d plată (%2$s) înregistrată în această perioadă nu se află pe niciun depozit, așa că data depozitului o lasă în afara fiecărui extras. Puneți-o pe un depozit sau aplicați datele raportului la data plății pentru a-l include.",
+    "other": "%1$d de plăți (%2$s) înregistrate în această perioadă nu se află pe niciun depozit, așa că data depozitului le lasă în afara fiecărui extras. Puneți-le pe un depozit sau aplicați datele raportului la data plății pentru a le include."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "few": "%1$d plăți (%2$s) înregistrate în această perioadă se află pe un depozit datat în afara acestei perioade, așa că data depozitului le lasă în afara fiecărui extras.",
+    "one": "%1$d plată (%2$s) înregistrată în această perioadă se află pe un depozit datat în afara acestei perioade, așa că data depozitului o lasă în afara fiecărui extras.",
+    "other": "%1$d de plăți (%2$s) înregistrate în această perioadă se află pe un depozit datat în afara acestei perioade, așa că data depozitului le lasă în afara fiecărui extras."
+  },
+  "Cannot delete a closed deposit": "Un depozit închis nu poate fi șters",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Primul rând are un singur antet de coloană. Separați coloanele prin virgule, punct și virgulă sau tabulatori, apoi încărcați din nou fișierul.",
+  "Undeposited payments left out": "Plăți nedepuse omise",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Utilizați un fișier UTF-8 cu până la 5.000 de înregistrări și o dimensiune de 4 MB sau mai mică. Virgulele, punctul și virgula și tabulatorii sunt acceptate ca delimitatori.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "few": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include.",
+    "one": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include.",
+    "other": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include."
+  },
+  "Choose a place from the list.": "Alegeți un loc din listă.",
+  "Contact the leader for more info": "Contactați liderul pentru mai multe informații",
+  "Current place": "Locul curent",
+  "No location": "Fără locație",
+  "Room": "Sală",
+  "Room must be 100 characters or fewer.": "Sala trebuie să aibă cel mult 100 de caractere.",
+  "e.g. Fellowship Hall": "ex., Sala parohială"
 }

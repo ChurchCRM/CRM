@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "ለግብር መቀነስ አዎ ወይም አይ ይጠቀሙ።",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "አዎ ወይም አይ፣ እውነት ወይም ሐሰት፣ ወይም 1 ወይም 0 ይጠቀሙ። ባዶ እሴት መደበኛውን ሙሉ በሙሉ የሚቀነስ መጠን ይጠቀማል።",
   "Use a CSV with at most 5,000 records per import.": "በአንድ ማስገባት ቢበዛ 5,000 መዝገቦች ያሉት CSV ይጠቀሙ።",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና 4 MB ወይም ያነሰ መጠን ያለው UTF-8 ፋይል ይጠቀሙ። ኮማ እና ታብ መለያዎች ይደገፋሉ።",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ምድብ፣ ዘመቻ ወይም የፈንድ አምድ ይጠቀሙ። ለፋይሉ አንድ ፈንድ ለመምረጥ ይህን ባዶ ይተዉት።",
   "Use a supported payment method or leave that column unmapped.": "የሚደገፍ የክፍያ ዘዴ ይጠቀሙ ወይም ያንን አምድ ሳያዛምዱ ይተዉት።",
   "Use a valid date with a four-digit year and the selected date order.": "ባለአራት አሃዝ ዓመት እና በተመረጠው የቀን ቅደም ተከተል ትክክለኛ ቀን ይጠቀሙ።",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "ከዚህ በታች ለተዘረዘሩት ስጦታዎች ምትክ ዕቃዎች ወይም አገልግሎቶች ተሰጥተዋል።",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "ከማይዳሰሱ ሃይማኖታዊ ጥቅሞች በስተቀር በዚህ መግለጫ ላይ ላሉት ሌሎች መዋጮዎችዎ ምትክ ዕቃ ወይም አገልግሎት አልተሰጠም።",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "ከእነዚህ ስጦታዎች እያንዳንዱ ለፌዴራል የገቢ ግብር ዓላማ የሚቀነሰው መጠን ከተሰጠው ዕቃ ወይም አገልግሎት ዋጋ በላይ ከተዋጸው መጠን ብልጫ ብቻ የተወሰነ ነው።",
-  "The value shown is our good-faith estimate.": "የሚታየው ዋጋ የኛ በቅን ግምት የተገመተ ግምት ነው።"
+  "The value shown is our good-faith estimate.": "የሚታየው ዋጋ የኛ በቅን ግምት የተገመተ ግምት ነው።",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "በዚህ ወቅት የተመዘገበው %1$d ክፍያ (%2$s) በአንድም ተቀማጭ ላይ የለም፤ ስለዚህ የተቀማጭ ቀን በእያንዳንዱ መግለጫ ላይ ይተወዋል። በተቀማጭ ላይ ያስቀምጡት፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቱ።",
+    "other": "በዚህ ወቅት የተመዘገቡት %1$d ክፍያዎች (%2$s) በአንድም ተቀማጭ ላይ የሉም፤ ስለዚህ የተቀማጭ ቀን በእያንዳንዱ መግለጫ ላይ ይተዋቸዋል። በተቀማጭ ላይ ያስቀምጧቸው፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቷቸው።"
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "በዚህ ወቅት የተመዘገበው %1$d ክፍያ (%2$s) ከዚህ ወቅት ውጭ በሆነ ቀን በተቀማጭ ላይ ነው፤ ስለዚህ የተቀማጭ ቀን በእያንዳንዱ መግለጫ ላይ ይተወዋል።",
+    "other": "በዚህ ወቅት የተመዘገቡት %1$d ክፍያዎች (%2$s) ከዚህ ወቅት ውጭ በሆነ ቀን በተቀማጭ ላይ ናቸው፤ ስለዚህ የተቀማጭ ቀን በእያንዳንዱ መግለጫ ላይ ይተዋቸዋል።"
+  },
+  "Cannot delete a closed deposit": "የተዘጋ ተቀማጭ መሰረዝ አይቻልም",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "የመጀመሪያው ረድፍ አንድ የአምድ ርዕስ ብቻ አለው። አምዶቹን በነጠላ ሰረዝ፣ በሰረዝ ነጥብ ወይም በትብ በመለየት ፋይሉን እንደገና ይስቀሉ።",
+  "Undeposited payments left out": "ያልተቀመጡ ክፍያዎች ቀርተዋል",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "እስከ 5,000 መዝገቦች እና 4 MB ወይም ያነሰ መጠን ያለው የUTF-8 ፋይል ይጠቀሙ። ነጠላ ሰረዝ፣ ሰረዝ ነጥብ እና ትብ እንደ መለያዎች ይደገፋሉ።",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቱ።",
+    "other": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቷቸው።"
+  },
+  "Choose a place from the list.": "ከዝርዝሩ ውስጥ ቦታ ይምረጡ።",
+  "Contact the leader for more info": "ለበለጠ መረጃ መሪውን ያነጋግሩ",
+  "Current place": "የአሁኑ ቦታ",
+  "No location": "ምንም ቦታ የለም",
+  "Room": "ክፍል",
+  "Room must be 100 characters or fewer.": "ክፍል 100 ቁምፊዎች ወይም ከዚያ ያነሰ መሆን አለበት።",
+  "e.g. Fellowship Hall": "ለምሳሌ የወዳጅነት አዳራሽ"
 }

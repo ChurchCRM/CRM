@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "നികുതി കിഴിവിന് അതെ അല്ലെങ്കിൽ അല്ല എന്ന് ഉപയോഗിക്കുക.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "അതെ അല്ലെങ്കിൽ അല്ല, True അല്ലെങ്കിൽ False, അല്ലെങ്കിൽ 1 അല്ലെങ്കിൽ 0 ഉപയോഗിക്കുക. ശൂന്യമായ മൂല്യം സാധാരണ പൂർണ്ണമായി കിഴിവ് ലഭിക്കുന്ന തുക ഉപയോഗിക്കുന്നു.",
   "Use a CSV with at most 5,000 records per import.": "ഒരു ഇറക്കുമതിയിൽ പരമാവധി 5,000 റെക്കോർഡുകളുള്ള ഒരു CSV ഉപയോഗിക്കുക.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "പരമാവധി 5,000 റെക്കോർഡുകളും 4 MB അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, ടാബ് ഡിലിമിറ്ററുകൾ പിന്തുണയ്ക്കുന്നു.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ഒരു വിഭാഗം, കാമ്പെയ്ൻ, അല്ലെങ്കിൽ ഫണ്ട് കോളം ഉപയോഗിക്കുക. ഫയലിനായി ഒരു ഫണ്ട് തിരഞ്ഞെടുക്കാൻ ഇത് ശൂന്യമായി വിടുക.",
   "Use a supported payment method or leave that column unmapped.": "പിന്തുണയ്ക്കുന്ന ഒരു പേമെന്റ് രീതി ഉപയോഗിക്കുക അല്ലെങ്കിൽ ആ കോളം മാപ്പ് ചെയ്യാതെ വിടുക.",
   "Use a valid date with a four-digit year and the selected date order.": "നാലക്ക വർഷവും തിരഞ്ഞെടുത്ത തീയതി ക്രമവുമുള്ള സാധുവായ ഒരു തീയതി ഉപയോഗിക്കുക.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "താഴെ പട്ടികപ്പെടുത്തിയിരിക്കുന്ന സംഭാവനകൾക്ക് പകരമായി സാധനങ്ങളോ സേവനങ്ങളോ നൽകിയിട്ടുണ്ട്.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "അദൃശ്യമായ മതപരമായ ആനുകൂല്യങ്ങൾ ഒഴികെ, ഈ പ്രസ്താവനയിലെ നിങ്ങളുടെ മറ്റ് സംഭാവനകൾക്ക് പകരമായി സാധനങ്ങളോ സേവനങ്ങളോ നൽകിയിട്ടില്ല.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "ഫെഡറൽ ആദായനികുതി ആവശ്യങ്ങൾക്കായി കിഴിവ് ലഭിക്കുന്ന ഈ സംഭാവനകളിൽ ഓരോന്നിന്റെയും തുക, നൽകിയ സാധനങ്ങളുടെയോ സേവനങ്ങളുടെയോ മൂല്യത്തേക്കാൾ കൂടുതലായി സംഭാവന ചെയ്ത തുകയുടെ അധികത്തിലേക്ക് പരിമിതപ്പെടുത്തിയിരിക്കുന്നു.",
-  "The value shown is our good-faith estimate.": "കാണിച്ചിരിക്കുന്ന മൂല്യം ഞങ്ങളുടെ സത്യസന്ധമായ കണക്കാക്കലാണ്."
+  "The value shown is our good-faith estimate.": "കാണിച്ചിരിക്കുന്ന മൂല്യം ഞങ്ങളുടെ സത്യസന്ധമായ കണക്കാക്കലാണ്.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "ഈ കാലയളവിൽ രേഖപ്പെടുത്തിയ %1$d പേയ്‌മെന്റ് (%2$s) ഒരു നിക്ഷേപത്തിലും ഇല്ല, അതിനാൽ നിക്ഷേപ തീയതി അതിനെ എല്ലാ സ്റ്റേറ്റ്‌മെന്റിൽ നിന്നും ഒഴിവാക്കുന്നു. അതിനെ ഒരു നിക്ഷേപത്തിൽ ചേർക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക.",
+    "other": "ഈ കാലയളവിൽ രേഖപ്പെടുത്തിയ %1$d പേയ്‌മെന്റുകൾ (%2$s) ഒരു നിക്ഷേപത്തിലും ഇല്ല, അതിനാൽ നിക്ഷേപ തീയതി അവയെ എല്ലാ സ്റ്റേറ്റ്‌മെന്റിൽ നിന്നും ഒഴിവാക്കുന്നു. അവയെ ഒരു നിക്ഷേപത്തിൽ ചേർക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "ഈ കാലയളവിൽ രേഖപ്പെടുത്തിയ %1$d പേയ്‌മെന്റ് (%2$s) ഈ കാലയളവിന് പുറത്തുള്ള തീയതിയുള്ള ഒരു നിക്ഷേപത്തിലാണ്, അതിനാൽ നിക്ഷേപ തീയതി അതിനെ എല്ലാ സ്റ്റേറ്റ്‌മെന്റിൽ നിന്നും ഒഴിവാക്കുന്നു.",
+    "other": "ഈ കാലയളവിൽ രേഖപ്പെടുത്തിയ %1$d പേയ്‌മെന്റുകൾ (%2$s) ഈ കാലയളവിന് പുറത്തുള്ള തീയതിയുള്ള ഒരു നിക്ഷേപത്തിലാണ്, അതിനാൽ നിക്ഷേപ തീയതി അവയെ എല്ലാ സ്റ്റേറ്റ്‌മെന്റിൽ നിന്നും ഒഴിവാക്കുന്നു."
+  },
+  "Cannot delete a closed deposit": "അടച്ച നിക്ഷേപം ഇല്ലാതാക്കാൻ കഴിയില്ല",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "ആദ്യ വരിയിൽ ഒരു കോളം തലക്കെട്ട് മാത്രമേയുള്ളൂ. കോളങ്ങൾ കോമ, അർദ്ധവിരാമം അല്ലെങ്കിൽ ടാബ് ഉപയോഗിച്ച് വേർതിരിച്ച് ഫയൽ വീണ്ടും അപ്‌ലോഡ് ചെയ്യുക.",
+  "Undeposited payments left out": "നിക്ഷേപിക്കാത്ത പേയ്‌മെന്റുകൾ ഒഴിവാക്കി",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 വരെ രേഖകളും 4 MB അല്ലെങ്കിൽ അതിൽ കുറഞ്ഞ വലുപ്പവുമുള്ള ഒരു UTF-8 ഫയൽ ഉപയോഗിക്കുക. കോമ, അർദ്ധവിരാമം, ടാബ് എന്നിവ ഡെലിമിറ്ററുകളായി പിന്തുണയ്ക്കുന്നു.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "നിക്ഷേപം ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ വികസിപ്പിക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക.",
+    "other": "നിക്ഷേപം ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ വികസിപ്പിക്കുക, അല്ലെങ്കിൽ ഉൾപ്പെടുത്താൻ റിപ്പോർട്ട് തീയതികൾ പേയ്‌മെന്റ് തീയതിയിൽ പ്രയോഗിക്കുക."
+  },
+  "Choose a place from the list.": "പട്ടികയിൽ നിന്ന് ഒരു സ്ഥലം തിരഞ്ഞെടുക്കുക.",
+  "Contact the leader for more info": "കൂടുതൽ വിവരങ്ങൾക്ക് നേതാവിനെ ബന്ധപ്പെടുക",
+  "Current place": "നിലവിലെ സ്ഥലം",
+  "No location": "സ്ഥലമില്ല",
+  "Room": "മുറി",
+  "Room must be 100 characters or fewer.": "മുറി 100 അക്ഷരങ്ങളോ അതിൽ കുറവോ ആയിരിക്കണം.",
+  "e.g. Fellowship Hall": "ഉദാ., ഫെല്ലോഷിപ്പ് ഹാൾ"
 }

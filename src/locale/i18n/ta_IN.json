@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "வரி விலக்குக்கு ஆம் அல்லது இல்லை என்பதைப் பயன்படுத்தவும்.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "ஆம் அல்லது இல்லை, True அல்லது False, அல்லது 1 அல்லது 0 ஐப் பயன்படுத்தவும். வெற்று மதிப்பு நிலையான முழு விலக்கு பெறக்கூடிய தொகையைப் பயன்படுத்துகிறது.",
   "Use a CSV with at most 5,000 records per import.": "ஒரு இறக்குமதிக்கு அதிகபட்சம் 5,000 பதிவுகள் கொண்ட CSV ஐப் பயன்படுத்தவும்.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "அதிகபட்சம் 5,000 பதிவுகள் மற்றும் 4 MB அல்லது அதற்குக் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். கமா மற்றும் டேப் பிரிப்பான்கள் ஆதரிக்கப்படுகின்றன.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "ஒரு வகை, பிரச்சாரம் அல்லது நிதி நெடுவரிசையைப் பயன்படுத்தவும். கோப்பிற்கு ஒரு நிதியைத் தேர்ந்தெடுக்க இதை வெறுமையாக விடவும்.",
   "Use a supported payment method or leave that column unmapped.": "ஆதரிக்கப்படும் பணம் செலுத்தும் முறையைப் பயன்படுத்தவும் அல்லது அந்த நெடுவரிசையை வரைபடமாக்காமல் விடவும்.",
   "Use a valid date with a four-digit year and the selected date order.": "நான்கு இலக்க ஆண்டு மற்றும் தேர்ந்தெடுக்கப்பட்ட தேதி வரிசையுடன் செல்லுபடியாகும் தேதியைப் பயன்படுத்தவும்.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "கீழே பட்டியலிடப்பட்டுள்ள நன்கொடைகளுக்குப் பதிலாக பொருள்கள் அல்லது சேவைகள் வழங்கப்பட்டன.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "அருவமான மத நன்மைகளைத் தவிர, இந்த அறிக்கையில் உள்ள உங்கள் மற்ற நன்கொடைகளுக்குப் பதிலாக பொருள்களோ சேவைகளோ வழங்கப்படவில்லை.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "கூட்டாட்சி வருமான வரி நோக்கங்களுக்காக விலக்குப் பெறக்கூடிய இந்த நன்கொடைகள் ஒவ்வொன்றின் தொகையும், வழங்கப்பட்ட பொருள்கள் அல்லது சேவைகளின் மதிப்பை விட பங்களிக்கப்பட்ட தொகையின் அதிகப்படியான அளவிற்கு மட்டுமே வரையறுக்கப்பட்டுள்ளது.",
-  "The value shown is our good-faith estimate.": "காட்டப்பட்டுள்ள மதிப்பு எங்கள் நேர்மையான மதிப்பீடு ஆகும்."
+  "The value shown is our good-faith estimate.": "காட்டப்பட்டுள்ள மதிப்பு எங்கள் நேர்மையான மதிப்பீடு ஆகும்.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "இந்தக் காலகட்டத்தில் பதிவு செய்யப்பட்ட %1$d கட்டணம் (%2$s) எந்த வைப்பிலும் இல்லை, எனவே வைப்புத் தேதி அதை ஒவ்வொரு அறிக்கையிலிருந்தும் விட்டுவிடுகிறது. அதை ஒரு வைப்பில் வைக்கவும், அல்லது அதைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்.",
+    "other": "இந்தக் காலகட்டத்தில் பதிவு செய்யப்பட்ட %1$d கட்டணங்கள் (%2$s) எந்த வைப்பிலும் இல்லை, எனவே வைப்புத் தேதி அவற்றை ஒவ்வொரு அறிக்கையிலிருந்தும் விட்டுவிடுகிறது. அவற்றை ஒரு வைப்பில் வைக்கவும், அல்லது அவற்றைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "இந்தக் காலகட்டத்தில் பதிவு செய்யப்பட்ட %1$d கட்டணம் (%2$s) இந்தக் காலகட்டத்திற்கு வெளியே தேதியிடப்பட்ட வைப்பில் உள்ளது, எனவே வைப்புத் தேதி அதை ஒவ்வொரு அறிக்கையிலிருந்தும் விட்டுவிடுகிறது.",
+    "other": "இந்தக் காலகட்டத்தில் பதிவு செய்யப்பட்ட %1$d கட்டணங்கள் (%2$s) இந்தக் காலகட்டத்திற்கு வெளியே தேதியிடப்பட்ட வைப்பில் உள்ளன, எனவே வைப்புத் தேதி அவற்றை ஒவ்வொரு அறிக்கையிலிருந்தும் விட்டுவிடுகிறது."
+  },
+  "Cannot delete a closed deposit": "மூடப்பட்ட வைப்பை நீக்க முடியாது",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "முதல் வரிசையில் ஒரே ஒரு நெடுவரிசைத் தலைப்பு மட்டுமே உள்ளது. நெடுவரிசைகளை காற்புள்ளிகள், அரைப்புள்ளிகள் அல்லது தாவல்களால் பிரித்து, பின்னர் கோப்பை மீண்டும் பதிவேற்றவும்.",
+  "Undeposited payments left out": "வைப்பு செய்யப்படாத கட்டணங்கள் விட்டுவிடப்பட்டன",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "5,000 வரை பதிவுகள் மற்றும் 4 MB அல்லது அதற்கும் குறைவான அளவு கொண்ட UTF-8 கோப்பைப் பயன்படுத்தவும். காற்புள்ளிகள், அரைப்புள்ளிகள் மற்றும் தாவல்கள் பிரிப்பான்களாக ஆதரிக்கப்படுகின்றன.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "வைப்பைச் சேர்க்க அறிக்கைத் தேதிகளை விரிவாக்கவும், அல்லது அதைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்.",
+    "other": "வைப்பைச் சேர்க்க அறிக்கைத் தேதிகளை விரிவாக்கவும், அல்லது அதைச் சேர்க்க அறிக்கைத் தேதிகளைக் கட்டணத் தேதியில் பயன்படுத்தவும்."
+  },
+  "Choose a place from the list.": "பட்டியலில் இருந்து ஒரு இடத்தைத் தேர்ந்தெடுக்கவும்.",
+  "Contact the leader for more info": "மேலும் தகவலுக்கு தலைவரைத் தொடர்பு கொள்ளவும்",
+  "Current place": "தற்போதைய இடம்",
+  "No location": "இடம் இல்லை",
+  "Room": "அறை",
+  "Room must be 100 characters or fewer.": "அறை 100 எழுத்துகள் அல்லது அதற்கும் குறைவாக இருக்க வேண்டும்.",
+  "e.g. Fellowship Hall": "எ.கா., ஐக்கிய மண்டபம்"
 }

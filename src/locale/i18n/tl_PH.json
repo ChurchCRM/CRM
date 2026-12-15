@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Gamitin ang Oo o Hindi para sa maaaring ibawas sa buwis.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Gamitin ang Oo o Hindi, Totoo o Mali, o 1 o 0. Gumagamit ang blangkong halaga ng karaniwang halagang ganap na maaaring ibawas.",
   "Use a CSV with at most 5,000 records per import.": "Gumamit ng CSV na may hindi hihigit sa 5,000 rekord bawat import.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Gumamit ng UTF-8 file na may hanggang 5,000 rekord at laki na 4 MB o mas mababa. Sinusuportahan ang comma at tab delimiter.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Gumamit ng column ng kategorya, kampanya, o pondo. Iwan itong blangko upang pumili ng isang pondo para sa file.",
   "Use a supported payment method or leave that column unmapped.": "Gumamit ng sinusuportahang paraan ng pagbabayad o iwanang hindi naka-map ang column na iyon.",
   "Use a valid date with a four-digit year and the selected date order.": "Gumamit ng wastong petsa na may apat na digit na taon at ang napiling ayos ng petsa.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "May mga kalakal o serbisyong ibinigay kapalit ng mga kaloob na nakalista sa ibaba.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Walang kalakal o serbisyong ibinigay kapalit ng iyong iba pang mga kontribusyon sa pahayag na ito, maliban sa mga di-nasasalat na relihiyosong benepisyo.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Ang halaga ng bawat isa sa mga kaloob na ito na mababawas para sa layunin ng pederal na buwis sa kita ay limitado sa labis ng halagang iniambag kaysa sa halaga ng mga kalakal o serbisyong ibinigay.",
-  "The value shown is our good-faith estimate.": "Ang halagang ipinapakita ay ang aming tapat na pagtatantya."
+  "The value shown is our good-faith estimate.": "Ang halagang ipinapakita ay ang aming tapat na pagtatantya.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "%1$d bayad (%2$s) na naitala sa panahong ito ay wala sa anumang deposito, kaya iniiwan ito ng petsa ng deposito sa bawat pahayag. Ilagay ito sa isang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito.",
+    "other": "%1$d mga bayad (%2$s) na naitala sa panahong ito ay wala sa anumang deposito, kaya iniiwan sila ng petsa ng deposito sa bawat pahayag. Ilagay sila sa isang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama sila."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "%1$d bayad (%2$s) na naitala sa panahong ito ay nasa isang deposito na may petsang nasa labas ng panahong ito, kaya iniiwan ito ng petsa ng deposito sa bawat pahayag.",
+    "other": "%1$d mga bayad (%2$s) na naitala sa panahong ito ay nasa isang deposito na may petsang nasa labas ng panahong ito, kaya iniiwan sila ng petsa ng deposito sa bawat pahayag."
+  },
+  "Cannot delete a closed deposit": "Hindi maaaring burahin ang isang saradong deposito",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Ang unang hanay ay may isang pamagat ng hanay lamang. Paghiwalayin ang mga hanay gamit ang mga kuwit, tuldok-kuwit o tab, pagkatapos ay i-upload muli ang file.",
+  "Undeposited payments left out": "Mga bayad na hindi pa nadeposito, hindi isinama",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gumamit ng UTF-8 na file na may hanggang 5,000 tala at laki na 4 MB o mas mababa. Sinusuportahan ang mga kuwit, tuldok-kuwit at tab bilang mga panghiwalay.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito.",
+    "other": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito."
+  },
+  "Choose a place from the list.": "Pumili ng lugar mula sa listahan.",
+  "Contact the leader for more info": "Makipag-ugnayan sa pinuno para sa karagdagang impormasyon",
+  "Current place": "Kasalukuyang lugar",
+  "No location": "Walang lokasyon",
+  "Room": "Silid",
+  "Room must be 100 characters or fewer.": "Ang silid ay dapat 100 character o mas kaunti.",
+  "e.g. Fellowship Hall": "hal. Fellowship Hall"
 }

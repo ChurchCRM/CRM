@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Az adóból levonhatósághoz használjon Igen vagy Nem értéket.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Használjon Igen vagy Nem, True vagy False, vagy 1 vagy 0 értéket. Az üres érték a szokásos teljesen levonható összeget használja.",
   "Use a CSV with at most 5,000 records per import.": "Importálásonként legfeljebb 5 000 rekordot tartalmazó CSV-t használjon.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "Használjon legfeljebb 5 000 rekordot tartalmazó, 4 MB vagy kisebb méretű UTF-8 fájlt. A vessző és a tabulátor elválasztók támogatottak.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Használjon kategória-, kampány- vagy alaposzlopot. Hagyja üresen, ha egy alapot szeretne választani a fájlhoz.",
   "Use a supported payment method or leave that column unmapped.": "Használjon támogatott fizetési módot, vagy hagyja azt az oszlopot hozzárendelés nélkül.",
   "Use a valid date with a four-digit year and the selected date order.": "Használjon érvényes dátumot négyjegyű évvel és a kiválasztott dátumsorrenddel.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Az alább felsorolt adományokért cserébe árut vagy szolgáltatást nyújtottak.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "E kimutatáson szereplő egyéb adományaiért árut vagy szolgáltatást nem nyújtottak, csak nem anyagi jellegű vallási juttatást.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Ezen adományok mindegyikének a szövetségi jövedelemadó szempontjából levonható összege arra a többletre korlátozódik, amellyel az adomány meghaladja a nyújtott áruk vagy szolgáltatások értékét.",
-  "The value shown is our good-faith estimate.": "A feltüntetett érték a mi jóhiszemű becslésünk."
+  "The value shown is our good-faith estimate.": "A feltüntetett érték a mi jóhiszemű becslésünk.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Ebben az időszakban rögzített %1$d befizetés (%2$s) egyetlen betéten sincs, ezért a betét dátuma minden kimutatásból kihagyja. Helyezze egy betétre, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez.",
+    "other": "Ebben az időszakban rögzített %1$d befizetés (%2$s) egyetlen betéten sincs, ezért a betét dátuma minden kimutatásból kihagyja őket. Helyezze őket egy betétre, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételükhöz."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "Ebben az időszakban rögzített %1$d befizetés (%2$s) olyan betéten van, amelynek dátuma ezen az időszakon kívül esik, ezért a betét dátuma minden kimutatásból kihagyja.",
+    "other": "Ebben az időszakban rögzített %1$d befizetés (%2$s) olyan betéten van, amelynek dátuma ezen az időszakon kívül esik, ezért a betét dátuma minden kimutatásból kihagyja őket."
+  },
+  "Cannot delete a closed deposit": "Lezárt betét nem törölhető",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "Az első sor csak egy oszlopfejlécet tartalmaz. Válassza el az oszlopokat vesszőkkel, pontosvesszőkkel vagy tabulátorokkal, majd töltse fel újra a fájlt.",
+  "Undeposited payments left out": "Betétre nem helyezett befizetések kihagyva",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Használjon UTF-8 fájlt legfeljebb 5 000 rekorddal és legfeljebb 4 MB mérettel. Határolóként a vessző, a pontosvessző és a tabulátor támogatott.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez.",
+    "other": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez."
+  },
+  "Choose a place from the list.": "Válasszon helyet a listából.",
+  "Contact the leader for more info": "További információért forduljon a vezetőhöz",
+  "Current place": "Aktuális hely",
+  "No location": "Nincs helyszín",
+  "Room": "Terem",
+  "Room must be 100 characters or fewer.": "A terem legfeljebb 100 karakter hosszú lehet.",
+  "e.g. Fellowship Hall": "pl. Közösségi terem"
 }

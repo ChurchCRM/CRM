@@ -6959,7 +6959,6 @@
   "Use Yes or No for tax deductibility.": "Vergiden düşülebilirlik için Yes veya No kullanın.",
   "Use Yes or No, True or False, or 1 or 0. A blank value uses the standard fully deductible amount.": "Yes veya No, True veya False ya da 1 veya 0 kullanın. Boş bir değer, standart tamamen düşülebilir tutarı kullanır.",
   "Use a CSV with at most 5,000 records per import.": "İçe aktarma başına en fazla 5.000 kayıt içeren bir CSV kullanın.",
-  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu 4 MB veya daha az olan bir UTF-8 dosyası kullanın. Virgül ve sekme ayırıcıları desteklenir.",
   "Use a category, campaign, or fund column. Leave this blank to choose one fund for the file.": "Bir kategori, kampanya veya fon sütunu kullanın. Dosya için tek bir fon seçmek üzere bunu boş bırakın.",
   "Use a supported payment method or leave that column unmapped.": "Desteklenen bir ödeme yöntemi kullanın veya o sütunu eşleştirmeden bırakın.",
   "Use a valid date with a four-digit year and the selected date order.": "Dört basamaklı bir yıl ve seçilen tarih sırasıyla geçerli bir tarih kullanın.",
@@ -7850,5 +7849,28 @@
   "Goods or services were provided in exchange for the gifts listed below.": "Aşağıda listelenen bağışlar karşılığında mal veya hizmetler sunulmuştur.",
   "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.": "Bu bildirimdeki diğer bağışlarınız karşılığında, manevi dini yararlar dışında mal veya hizmet sunulmamıştır.",
   "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.": "Bu bağışların her birinin federal gelir vergisi amaçlarıyla düşülebilir tutarı, katkıda bulunulan tutarın sağlanan mal veya hizmetlerin değerini aşan kısmıyla sınırlıdır.",
-  "The value shown is our good-faith estimate.": "Gösterilen değer, iyi niyetli tahminimizdir."
+  "The value shown is our good-faith estimate.": "Gösterilen değer, iyi niyetli tahminimizdir.",
+  "%1$d payment (%2$s) recorded in this period is not on any deposit, so Deposit Date leaves it off every statement. Put it on a deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Bu dönemde kaydedilen %1$d ödeme (%2$s) herhangi bir depozitoda değil, bu yüzden depozito tarihi onu her ekstre dışında bırakır. Onu bir depozitoya koyun veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın.",
+    "other": "Bu dönemde kaydedilen %1$d ödeme (%2$s) herhangi bir depozitoda değil, bu yüzden depozito tarihi onları her ekstre dışında bırakır. Onları bir depozitoya koyun veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın."
+  },
+  "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.": {
+    "one": "Bu dönemde kaydedilen %1$d ödeme (%2$s), bu dönemin dışında tarihlenmiş bir depozitodadır, bu yüzden depozito tarihi onu her ekstre dışında bırakır.",
+    "other": "Bu dönemde kaydedilen %1$d ödeme (%2$s), bu dönemin dışında tarihlenmiş bir depozitodadır, bu yüzden depozito tarihi onları her ekstre dışında bırakır."
+  },
+  "Cannot delete a closed deposit": "Kapatılmış bir depozito silinemez",
+  "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again.": "İlk satırda yalnızca bir sütun başlığı var. Sütunları virgüller, noktalı virgüller veya sekmelerle ayırın, ardından dosyayı yeniden yükleyin.",
+  "Undeposited payments left out": "Depozitoya yatırılmamış ödemeler dışarıda bırakıldı",
+  "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "En fazla 5.000 kayıt içeren ve boyutu 4 MB veya daha küçük olan bir UTF-8 dosyası kullanın. Virgüller, noktalı virgüller ve sekmeler sınırlayıcı olarak desteklenir.",
+  "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
+    "one": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın.",
+    "other": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın."
+  },
+  "Choose a place from the list.": "Listeden bir yer seçin.",
+  "Contact the leader for more info": "Daha fazla bilgi için liderle iletişime geçin",
+  "Current place": "Geçerli yer",
+  "No location": "Konum yok",
+  "Room": "Oda",
+  "Room must be 100 characters or fewer.": "Oda 100 karakter veya daha az olmalıdır.",
+  "e.g. Fellowship Hall": "örn. Kardeşlik Salonu"
 }
