@@ -1,3 +1,4 @@
+{% if window_address|default(false) %}<div class="letterhead-window">{% endif %}
 {% if letterhead == 'none' %}
   <div class="letterhead-blank"></div>
 {% else %}
@@ -19,3 +20,4 @@
     {% endif %}
   </div>
 {% endif %}
+{% if window_address|default(false) %}</div><div class="window-spacer"></div>{% endif %}

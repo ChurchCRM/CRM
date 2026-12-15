@@ -36,7 +36,7 @@ final class GroupRosterImportService
             $line = $offset + 1;
             $value = trim((string) ($record[$columns['Person']] ?? ''));
             $group = trim((string) ($record[$columns['Group']] ?? ''));
-            $personId = $value === '' ? null : ($people->byExternalId($value) ?? $people->byName($value));
+            $personId = $value === '' ? null : ($people->byExternalId($value) ?? $people->byWrittenName($value));
             if ($personId && !$people->isLiving($personId)) {
                 $personId = null;
             }
@@ -91,6 +91,7 @@ final class GroupRosterImportService
             'unresolved' => $plan['unresolved'],
             'unmatched' => $plan['unmatched'],
             'blockedTeachers' => $plan['blockedTeachers'],
+            'unknownRoles' => $plan['unknownRoles'],
         ];
     }
 

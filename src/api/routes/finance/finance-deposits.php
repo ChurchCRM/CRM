@@ -372,11 +372,16 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Deposit deleted successfully"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=409, description="Deposit is closed")
      * )
      */
     $group->delete('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
-        $request->getAttribute('deposit')->delete();
+        $deposit = $request->getAttribute('deposit');
+        if ($deposit->getClosed()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Cannot delete a closed deposit'), [], 409);
+        }
+        $deposit->delete();
         return SlimUtils::renderSuccessJSON($response);
     })->add(DepositMiddleware::class);
 

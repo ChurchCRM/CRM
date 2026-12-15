@@ -48,6 +48,7 @@ class iCal
             return '';
         }
         $end = $event->getEnd();
+        $location = $event->getFeedLocation();
 
         return "BEGIN:VEVENT\r\n" .
           'UID:' . $event->getId() . '@' . self::escapeText(ChurchMetaData::getChurchName()) . "\r\n" .
@@ -55,6 +56,7 @@ class iCal
           'DTSTART:' . $start->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
           ($end === null ? '' : 'DTEND:' . $end->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n") .
           'SUMMARY:' . self::escapeText((string) $event->getTitle()) . "\r\n" .
+          ($location === '' ? '' : 'LOCATION:' . self::escapeText($location) . "\r\n") .
           "END:VEVENT\r\n";
     }
 

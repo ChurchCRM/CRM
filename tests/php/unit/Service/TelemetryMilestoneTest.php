@@ -47,8 +47,8 @@ $events = static fn (): array => array_column($GLOBALS['milestonePayloads'], 'ev
 
 // The first wizard render reports the start once, with the shared property set.
 $newInstall();
-TelemetryService::captureSetupStarted();
-TelemetryService::captureSetupStarted();
+TelemetryService::captureSetupStarted('en_US');
+TelemetryService::captureSetupStarted('en_US');
 Assert::same(['setup_started'], $events());
 Assert::same('church-guid', $GLOBALS['milestonePayloads'][0]['distinct_id']);
 Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
@@ -157,5 +157,28 @@ TelemetryService::captureSchemaInstalled(true);
 TelemetryService::captureFirstLogin();
 TelemetryService::captureImportCompleted('people');
 TelemetryService::captureDataChoice('demo');
+Assert::same([], $events());
+Assert::false(is_file($path->getValue()));
+
+// Before config exists, the start reports the wizard's language and the ID that install failures use.
+$path->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+$configs->setValue(null, null);
+$GLOBALS['milestonePayloads'] = [];
+TelemetryService::captureSetupStarted('fr_FR');
+TelemetryService::captureSetupStarted('fr_FR');
+TelemetryService::captureSetupStarted('de_DE');
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::same(['setup_started', 'install_failed'], $events());
+Assert::same('fr_FR', $GLOBALS['milestonePayloads'][0]['properties']['locale']);
+Assert::notSame('', $GLOBALS['milestonePayloads'][0]['distinct_id']);
+Assert::same($GLOBALS['milestonePayloads'][1]['distinct_id'], $GLOBALS['milestonePayloads'][0]['distinct_id']);
+
+// A CI runner is a test install, also before config exists.
+$path->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+$GLOBALS['milestonePayloads'] = [];
+putenv('CI=true');
+TelemetryService::captureSetupStarted('fr_FR');
+putenv('CI');
+>>>>>>> origin/master
 Assert::same([], $events());
 Assert::false(is_file($path->getValue()));

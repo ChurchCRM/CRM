@@ -561,9 +561,10 @@ window.moment = moment;
 
   // One install request at a time: field edits cannot re-enable Install while one is in flight.
   let installInFlight = false;
+  let setupAlreadyComplete = false;
 
   function updateInstallButton() {
-    installButton.disabled = !state.checksComplete || installInFlight;
+    installButton.disabled = !state.checksComplete || installInFlight || setupAlreadyComplete;
   }
 
   function setInstalling(installing) {
@@ -591,6 +592,8 @@ window.moment = moment;
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
+    if (setupAlreadyComplete) return;
+
     document.getElementById("db-connection-result").classList.add("d-none");
     document.getElementById("db-connection-help").classList.add("d-none");
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
@@ -620,6 +623,21 @@ window.moment = moment;
     document.getElementById(Object.keys(errors)[0])?.focus();
   }
 
+  function showSetupAlreadyComplete() {
+    setupAlreadyComplete = true;
+    updateInstallButton();
+    showSetupProblem(
+      i18next.t("Setup is already complete. Nothing was installed. Sign in with your existing account."),
+      false,
+    );
+    const box = document.getElementById("db-connection-result");
+    const link = document.createElement("a");
+    link.href = `${rootPath}/session/begin`;
+    link.className = "btn btn-primary ms-2";
+    link.textContent = i18next.t("Go to sign in");
+    box.append(" ", link);
+  }
+
   function submitSetupData(failedChecks) {
     const formData = {};
     for (const [key, value] of new FormData(document.getElementById("setup-form")).entries()) {
@@ -638,6 +656,14 @@ window.moment = moment;
     })
       .done((response) => {
         setInstalling(false);
+        if (response === null || typeof response !== "object") {
+          showSetupProblem(
+            i18next.t(
+              "ChurchCRM could not finish the install. Try again, or ask your web host to check the server error log.",
+            ),
+          );
+          return;
+        }
         if (response?.correct === false) {
           if (response.reason === "database_below_minimum") {
             showSetupProblem(response.message);
@@ -686,6 +712,10 @@ window.moment = moment;
           showFieldErrors(xhr.responseJSON.errors);
           return;
         }
+        if (xhr.responseJSON?.reason === "setup_already_complete") {
+          showSetupAlreadyComplete();
+          return;
+        }
         if (xhr.responseJSON?.reason === "setup_token_invalid") {
           showSetupProblem(xhr.responseJSON.message, false);
           return;
@@ -706,9 +736,6 @@ window.moment = moment;
       form.submit();
     });
 
-    // Reserve full-page form submission for the language selector.
-    form.addEventListener("submit", (event) => event.preventDefault());
-
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
@@ -727,9 +754,18 @@ window.moment = moment;
       document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
-    installButton.addEventListener("click", () => {
+    // Install, or Enter in any field, sends the form here; only the language selector reloads the page.
+    const fieldMessages = JSON.parse(form.dataset.fieldMessages);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       const confirmation = ".setup-check-confirmation";
       if (installButton.disabled || document.querySelector(confirmation)) {
+        return;
+      }
+      // The browser checks the rules the markup states; the server still checks everything.
+      const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
+      if (invalid.length > 0) {
+        showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
         return;
       }
       const failedChecks = Object.values(state.prerequisites)

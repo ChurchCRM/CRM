@@ -256,10 +256,13 @@ class TelemetryService
         ];
     }
 
-    /** The wizard's first render; once per install, however often the page is reloaded. */
-    public static function captureSetupStarted(): void
+    /**
+     * The wizard's first render; once per install, however often the page is reloaded.
+     * Config is not loaded yet, so the shared payload cannot know the wizard's language.
+     */
+    public static function captureSetupStarted(string $renderedLocale): void
     {
-        self::captureMilestone('setup_started');
+        self::captureMilestone('setup_started', ['locale' => $renderedLocale]);
     }
 
     /** Called once a request has built the schema into an empty database. */
@@ -349,7 +352,7 @@ class TelemetryService
             if (self::installProfile() === 'test' || !self::claimMilestone($event)) {
                 return;
             }
-            self::capture($event, array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties));
+            self::capture($event, array_replace(self::lifecycleProperties(VersionUtils::getInstalledVersion()), $properties));
         } catch (\Throwable $e) {
             error_log('TelemetryService::captureMilestone failed: ' . $e->getMessage());
         }

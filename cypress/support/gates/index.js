@@ -5,7 +5,7 @@ import { FUNDRAISER_GATES } from "./fundraiser";
 import { GROUPS_GATES } from "./groups";
 import { NOTES_GATES } from "./notes";
 import { PLACES_GATES } from "./places";
-import { EMAIL_GATES, PEOPLE_GATES, RECORD_GATES, SIGN_IN_EMAIL_GATES, STATUS_MISMATCH_GATES } from "./people";
+import { EMAIL_GATES, FAMILY_CREATE_GATES, PEOPLE_GATES, RECORD_GATES, SIGN_IN_EMAIL_GATES, STATUS_MISMATCH_GATES } from "./people";
 
 export const GATES = [
     ...ADMIN_GATES,
@@ -15,6 +15,7 @@ export const GATES = [
     ...NOTES_GATES,
     ...PEOPLE_GATES,
     ...RECORD_GATES,
+    ...FAMILY_CREATE_GATES,
     ...SIGN_IN_EMAIL_GATES,
     ...STATUS_MISMATCH_GATES,
     ...EMAIL_GATES,
