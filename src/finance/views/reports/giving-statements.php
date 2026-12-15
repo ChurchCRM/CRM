@@ -110,6 +110,17 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
 </form>
 <?php else : ?>
 
+<?php if ($statementsBlocked) : ?>
+<div class="alert alert-danger" role="alert" id="churchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
+<?php endif; ?>
+<?php if ($undepositedWarning !== '') : ?>
+<div class="alert alert-warning" role="alert" id="undepositedWarning">
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+    <strong><?= gettext('Undeposited payments left out') ?></strong>
+    <?= InputUtils::escapeHTML($undepositedWarning) ?>
+    <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/deposit/search') ?>"><?= gettext('Review') ?></a>
+</div>
+<?php endif; ?>
 <?php if ($summary !== null && $summary['gifts'] === 0) : ?>
 <div class="alert alert-warning" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-1"></i>
@@ -123,6 +134,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                 <div class="h2 mb-0" id="previewStatements"><?= (int) $summary['statements'] ?></div>
+                <?php if ($summary['inactive'] > 0) : ?><span class="badge bg-secondary-lt text-secondary mt-1" id="previewInactive"><?= gettext('Inactive') ?> <?= (int) $summary['inactive'] ?></span><?php endif; ?>
             </div>
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -133,9 +145,11 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
             </div>
             <div class="col-12 col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                <?php if (!$statementsBlocked) : ?>
                 <a class="btn btn-primary" id="downloadPdf" target="_blank" rel="noopener" href="<?= InputUtils::escapeAttribute($base . '/download?output=pdf&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?>
                 </a>
+                <?php endif; ?>
                 <a class="btn btn-outline-secondary" id="downloadCsv" href="<?= InputUtils::escapeAttribute($base . '/download?output=csv&' . $downloadQuery) ?>">
                     <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?>
                 </a>
@@ -286,6 +300,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
                         <div class="h2 mb-0" id="modalStatements"></div>
+                        <span class="badge bg-secondary-lt text-secondary mt-1 d-none" id="modalInactive"><?= gettext('Inactive') ?> <span id="modalInactiveCount"></span></span>
                     </div>
                     <div class="col-4">
                         <div class="text-secondary"><?= gettext('Payments') ?></div>
@@ -296,6 +311,10 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                         <div class="h2 mb-0" id="modalTotal"></div>
                     </div>
                 </div>
+                <div class="alert alert-warning d-none" id="modalUndeposited" role="alert">
+                    <strong><?= gettext('Undeposited payments left out') ?></strong>
+                    <span id="modalUndepositedText"></span>
+                </div>
                 <div class="alert alert-warning mb-0 d-none" id="modalEmpty" role="alert">
                     <strong><?= gettext('No Data Found') ?></strong>
                     <?= gettext('No records were returned from the previous report. Please adjust your filters or date range and try again.') ?>
@@ -305,7 +324,9 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= gettext('Close') ?></button>
                 <form method="post" action="<?= InputUtils::escapeAttribute($base . '/download') ?>" id="modalDownload" class="d-flex gap-2 m-0">
                     <button type="submit" class="btn btn-outline-secondary" id="modalCsv" name="output" value="csv"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></button>
+                    <?php if (!$statementsBlocked) : ?>
                     <button type="submit" class="btn btn-primary" id="modalPdf" name="output" value="pdf" formtarget="_blank"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></button>
+                    <?php endif; ?>
                 </form>
             </div>
         </div>

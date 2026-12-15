@@ -492,6 +492,7 @@ describe('02 - Demo Data Import', () => {
                             expect(Number($count.text())).to.be.greaterThan(0);
                         });
                         cy.contains('button', 'Remove Import Batch').click();
+                        cy.get('.bootbox-confirm .bootbox-accept').click();
                         cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
                         cy.request(`/api/events/${past.Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
                     });
@@ -757,8 +758,10 @@ describe('02 - Demo Data Import', () => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);
                 }).then((lines) => {
-                    const title = lines.indexOf('Giving Statement');
-                    expect(lines[title + 2]).to.eq('Hernandez');
+                    // The recipient name prints in the #10 envelope window block, which sits
+                    // above the title on the page, so its line no longer follows the title at
+                    // a fixed offset in the extracted text. Assert it is present as its own line.
+                    expect(lines).to.include('Hernandez');
                     expect(lines).to.include('Total contributions');
                     expect(lines).to.include('Building Fund');
                 });

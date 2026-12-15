@@ -126,6 +126,12 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
     <?= gettext('Unable to email giving statement: no payment data found for that year.') ?>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
 </div>
+<?php } elseif ($taxEmailError === 'ChurchName') { ?>
+<div class="alert alert-warning alert-dismissible fade show" role="alert" id="taxEmailChurchName">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    <?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= gettext('Close') ?>"></button>
+</div>
 <?php } elseif ($taxEmailError === 'SendFailed') { ?>
 <div class="alert alert-danger alert-dismissible fade show" role="alert">
     <i class="fa-solid fa-circle-xmark me-2"></i>

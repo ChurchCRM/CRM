@@ -16,6 +16,7 @@ const SIGN_IN_DISABLED = 87; // Scott Riley
 const EMAILED = 82; // Jesse Cooper
 
 const tag = `keeps-names-${Date.now()}`;
+const STAFF_PASSWORD = "Lantern!Orchard-8672";
 
 describe("Deleting a user keeps the person's name on what they did (#8672)", () => {
     let staffKey;
@@ -45,6 +46,12 @@ describe("Deleting a user keeps the person's name on what they did (#8672)", () 
                     body: { csrf_token: csrfToken, PersonID: STAFF, UserName: tag, accessMode: "admin" },
                 }),
             );
+        // A new login must change its password before its API key works; setting one here clears that step.
+        cy.visit(`admin/system/user/${STAFF}/changePassword`);
+        cy.get("#NewPassword1").type(STAFF_PASSWORD);
+        cy.get("#NewPassword2").type(STAFF_PASSWORD);
+        cy.get("#NewPassword1").closest("form").submit();
+        cy.contains("Password Change Successful");
         admin("POST", `/api/user/${STAFF}/apikey/regen`).then(({ body }) => {
             staffKey = body.apiKey;
         });

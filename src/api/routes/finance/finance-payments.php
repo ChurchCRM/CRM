@@ -585,7 +585,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
      *     @OA\Response(response=404, description="Pledge group not found"),
-     *     @OA\Response(response=409, description="Deposit is closed — payment cannot be edited")
+     *     @OA\Response(response=409, description="The payment's deposit or the deposit it would move to is closed")
      * )
      */
     $group->put('/{groupKey}', function (Request $request, Response $response, array $args): Response {

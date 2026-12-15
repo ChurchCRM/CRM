@@ -375,7 +375,7 @@
     "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql"],
     "dbVersion": "7.8.8"
   },
-  "current": {
+  "pre-7.9.0": {
     "versions": ["7.8.8"],
     "scripts": [
       "/mysql/upgrade/7.9.0-drop-fam-email.sql",
@@ -389,6 +389,7 @@
       "/mysql/upgrade/7.9.0-finance-audit.sql",
       "/mysql/upgrade/7.9.0-places.sql",
       "/mysql/upgrade/7.9.0-places-role.sql",
+      "/mysql/upgrade/7.9.0-event-places.sql",
       "/mysql/upgrade/7.9.0-report-presets.sql",
       "/mysql/upgrade/7.9.0-giving-person-attribution.sql",
       "/mysql/upgrade/7.9.0-first-walk.sql",
@@ -397,5 +398,10 @@
       "/mysql/upgrade/7.9.0-import-batch-report.sql"
     ],
     "dbVersion": "7.9.0"
+  },
+  "current": {
+    "versions": ["7.9.0"],
+    "scripts": [],
+    "dbVersion": "7.9.1"
   }
 }

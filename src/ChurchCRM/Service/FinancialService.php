@@ -413,7 +413,7 @@ class FinancialService
      * Update an existing pledge/payment group in place (PledgeWriter::replace()).
      *
      * @throws \InvalidArgumentException when the group key does not exist
-     * @throws \DomainException when the group is on a closed deposit
+     * @throws \DomainException when the group's deposit or the deposit it would move to is closed
      */
     public function updatePledgeOrPayment(object $payment, string $groupKey): string
     {
