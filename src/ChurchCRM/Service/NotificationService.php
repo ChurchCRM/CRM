@@ -103,6 +103,12 @@ class NotificationService
         $message = $isAdmin
             ? sprintf(gettext('Version %s is available. Please upgrade your installation.'), $version)
             : sprintf(gettext('Version %s is available. Please ask your administrator to upgrade your installation.'), $version);
+        $container = UpgradeService::isContainerInstall();
+        if ($container) {
+            $message = $isAdmin
+                ? sprintf(gettext('Version %s is available. Pull the new versioned image to update this container install.'), $version)
+                : sprintf(gettext('Version %s is available. Please ask your administrator to update your installation.'), $version);
+        }
         $message .= ' ' . gettext('Security updates and support are provided for the latest version only.');
 
         $details = '';
@@ -126,7 +132,7 @@ class NotificationService
             self::dismissalSettingKey($id),
             gettext('System Update Available'),
             $message,
-            SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
+            $container ? 'https://github.com/ChurchCRM/CRM/releases/latest' : SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
             'warning',
             'refresh',
             details: $details,

@@ -9,6 +9,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
@@ -23,6 +24,17 @@ use Propel\Runtime\Propel;
 class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+
+    /** A container install updates by pulling a new versioned image, never in place. */
+    public static function isContainerInstall(): bool
+    {
+        try {
+            return SystemConfig::isInitialized()
+                && strtolower(trim((string) SystemConfig::getValue('sInstallSource'))) === 'docker';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool
     {
