@@ -131,7 +131,10 @@ class YearEndGivingService
             'undeposited' => PledgeQuery::create()
                 ->filterByPledgeOrPayment('Payment')
                 ->filterByDate(['min' => $dateStart, 'max' => $dateEnd])
-                ->filterByDepId(0)
+                // A payment saved with no deposit has a NULL deposit id; 0 is the legacy form.
+                ->condition('noDeposit', 'Pledge.DepId IS NULL')
+                ->condition('zeroDeposit', 'Pledge.DepId = ?', 0)
+                ->where(['noDeposit', 'zeroDeposit'], Criteria::LOGICAL_OR)
                 ->count(),
             'unassigned' => $unassigned,
         ];
