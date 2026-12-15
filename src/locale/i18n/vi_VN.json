@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Sử dụng tệp UTF-8 có tối đa 5.000 bản ghi và kích thước 4 MB trở xuống. Dấu phẩy, dấu chấm phẩy và tab được hỗ trợ làm dấu phân cách.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "Mở rộng ngày báo cáo để bao gồm khoản tiền gửi, hoặc áp dụng ngày báo cáo cho ngày thanh toán để bao gồm nó."
-  }
+  },
+  "Choose a place from the list.": "Chọn một địa điểm từ danh sách.",
+  "Contact the leader for more info": "Liên hệ người phụ trách để biết thêm thông tin",
+  "Current place": "Địa điểm hiện tại",
+  "No location": "Không có địa điểm",
+  "Room": "Phòng",
+  "Room must be 100 characters or fewer.": "Phòng phải có 100 ký tự trở xuống.",
+  "e.g. Fellowship Hall": "ví dụ: Phòng sinh hoạt"
 }

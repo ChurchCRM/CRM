@@ -54,7 +54,7 @@ const isolatedSetupTasks = {
     cpSync(join(srcRoot, 'setup'), join(isolatedRoot, 'setup'), { recursive: true })
     // The installer stamps RewriteBase for the shared root; this copy lives one folder deeper.
     const htaccess = join(isolatedRoot, 'setup/.htaccess')
-    writeFileSync(htaccess, readFileSync(htaccess, 'utf8').replace(/^s*RewriteBase.*$/gm, ''))
+    writeFileSync(htaccess, readFileSync(htaccess, 'utf8').replace(/^[ \t]*RewriteBase\b.*$/gm, ''))
     mkdirSync(join(isolatedRoot, 'locale'))
     for (const entry of readdirSync(join(srcRoot, 'locale'))) {
       if (entry !== 'locales.json') {

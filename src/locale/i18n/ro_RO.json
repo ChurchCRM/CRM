@@ -7908,5 +7908,12 @@
     "few": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include.",
     "one": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include.",
     "other": "Extindeți datele raportului pentru a include depozitul sau aplicați datele raportului la data plății pentru a-l include."
-  }
+  },
+  "Choose a place from the list.": "Alegeți un loc din listă.",
+  "Contact the leader for more info": "Contactați liderul pentru mai multe informații",
+  "Current place": "Locul curent",
+  "No location": "Fără locație",
+  "Room": "Sală",
+  "Room must be 100 characters or fewer.": "Sala trebuie să aibă cel mult 100 de caractere.",
+  "e.g. Fellowship Hall": "ex., Sala parohială"
 }

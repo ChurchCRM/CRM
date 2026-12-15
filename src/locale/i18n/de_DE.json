@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen.",
     "other": "Erweitern Sie die Berichtszeiträume, um die Einzahlung einzubeziehen, oder wenden Sie die Berichtszeiträume auf das Zahlungsdatum an, um sie einzubeziehen."
-  }
+  },
+  "Choose a place from the list.": "Wählen Sie einen Ort aus der Liste.",
+  "Contact the leader for more info": "Kontaktieren Sie den Leiter für weitere Informationen",
+  "Current place": "Aktueller Ort",
+  "No location": "Kein Ort",
+  "Room": "Raum",
+  "Room must be 100 characters or fewer.": "Raum darf höchstens 100 Zeichen lang sein.",
+  "e.g. Fellowship Hall": "z. B. Gemeindesaal"
 }

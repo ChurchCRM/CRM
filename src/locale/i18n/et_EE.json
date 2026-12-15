@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata.",
     "other": "Laiendage aruande kuupäevi, et hoius kaasata, või rakendage aruande kuupäevad maksekuupäevale, et see kaasata."
-  }
+  },
+  "Choose a place from the list.": "Valige loendist koht.",
+  "Contact the leader for more info": "Lisateabe saamiseks võtke ühendust juhiga",
+  "Current place": "Praegune koht",
+  "No location": "Asukoht puudub",
+  "Room": "Ruum",
+  "Room must be 100 characters or fewer.": "Ruum tohib olla kuni 100 tähemärki.",
+  "e.g. Fellowship Hall": "nt kogudusesaal"
 }

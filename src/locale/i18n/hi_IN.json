@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।",
     "other": "जमा को शामिल करने के लिए रिपोर्ट की तिथियाँ बढ़ाएँ, या इसे शामिल करने के लिए रिपोर्ट की तिथियाँ भुगतान तिथि पर लागू करें।"
-  }
+  },
+  "Choose a place from the list.": "सूची से कोई स्थान चुनें।",
+  "Contact the leader for more info": "अधिक जानकारी के लिए नेता से संपर्क करें",
+  "Current place": "वर्तमान स्थान",
+  "No location": "कोई स्थान नहीं",
+  "Room": "कमरा",
+  "Room must be 100 characters or fewer.": "कमरा 100 अक्षरों या उससे कम का होना चाहिए।",
+  "e.g. Fellowship Hall": "उदा., फेलोशिप हॉल"
 }

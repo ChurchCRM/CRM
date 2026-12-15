@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቱ።",
     "other": "ተቀማጩን ለማካተት የሪፖርቱን ቀናት ያስፋፉ፣ ወይም የሪፖርቱን ቀናት በክፍያ ቀን ላይ በመተግበር ያካትቷቸው።"
-  }
+  },
+  "Choose a place from the list.": "ከዝርዝሩ ውስጥ ቦታ ይምረጡ።",
+  "Contact the leader for more info": "ለበለጠ መረጃ መሪውን ያነጋግሩ",
+  "Current place": "የአሁኑ ቦታ",
+  "No location": "ምንም ቦታ የለም",
+  "Room": "ክፍል",
+  "Room must be 100 characters or fewer.": "ክፍል 100 ቁምፊዎች ወይም ከዚያ ያነሰ መሆን አለበት።",
+  "e.g. Fellowship Hall": "ለምሳሌ የወዳጅነት አዳራሽ"
 }

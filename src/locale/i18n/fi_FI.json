@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen.",
     "other": "Laajenna raportin päivämääriä niin, että talletus sisältyy, tai käytä raportin päivämääriä maksupäivämäärään sisällyttääksesi sen."
-  }
+  },
+  "Choose a place from the list.": "Valitse paikka luettelosta.",
+  "Contact the leader for more info": "Ota yhteyttä johtajaan saadaksesi lisätietoja",
+  "Current place": "Nykyinen paikka",
+  "No location": "Ei sijaintia",
+  "Room": "Huone",
+  "Room must be 100 characters or fewer.": "Huone saa olla enintään 100 merkkiä.",
+  "e.g. Fellowship Hall": "esim. Seurakuntasali"
 }

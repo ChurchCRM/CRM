@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit.",
     "other": "Verbreed die verslagdatums om die deposito in te sluit, of pas die verslagdatums op die betalingsdatum toe om dit in te sluit."
-  }
+  },
+  "Choose a place from the list.": "Kies 'n plek uit die lys.",
+  "Contact the leader for more info": "Kontak die leier vir meer inligting",
+  "Current place": "Huidige plek",
+  "No location": "Geen ligging",
+  "Room": "Kamer",
+  "Room must be 100 characters or fewer.": "Kamer moet 100 karakters of minder wees.",
+  "e.g. Fellowship Hall": "bv. Gemeenskapsaal"
 }

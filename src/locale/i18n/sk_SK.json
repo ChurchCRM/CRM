@@ -7951,5 +7951,12 @@
     "many": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
     "one": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý.",
     "other": "Rozšírte dátumy zostavy tak, aby zahŕňali vklad, alebo použite dátumy zostavy na dátum platby, aby bol zahrnutý."
-  }
+  },
+  "Choose a place from the list.": "Vyberte miesto zo zoznamu.",
+  "Contact the leader for more info": "Pre viac informácií kontaktujte vedúceho",
+  "Current place": "Aktuálne miesto",
+  "No location": "Žiadne umiestnenie",
+  "Room": "Miestnosť",
+  "Room must be 100 characters or fewer.": "Miestnosť smie mať najviac 100 znakov.",
+  "e.g. Fellowship Hall": "napr. Spoločenská sála"
 }
