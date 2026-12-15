@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:22+0000\n"
+"POT-Creation-Date: 2026-12-15 01:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -64,8 +64,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, php-format
-msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it."
-msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement. Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them."
+msgid "%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement."
+msgid_plural "%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -4087,9 +4087,6 @@ msgid "Church events of a type"
 msgstr ""
 
 msgid "Church events of a type are added on the church calendar. Check the schedule's event type, title and dates."
-msgstr ""
-
-msgid "Church fiscal year"
 msgstr ""
 
 msgid "Church information saved successfully"
@@ -18338,9 +18335,6 @@ msgstr ""
 msgid "Statement Year"
 msgstr ""
 
-msgid "Statement year"
-msgstr ""
-
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
 msgstr ""
 
@@ -22804,6 +22798,11 @@ msgstr ""
 
 msgid "Why not"
 msgstr ""
+
+msgid "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it."
+msgid_plural "Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Winner"
 msgstr ""
