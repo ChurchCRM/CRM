@@ -58,48 +58,51 @@ const CSV_GROUP_TAGS = [
     'Family Property' => 'Family Property',
 ];
 
-// Human-readable labels for the built-in Person/Family columns. Keys must match CSV_FIELD_ALIASES.
-const CSV_CORE_FIELD_LABELS = [
-    'FamilyID'       => 'Family ID',
-    'ExternalFamilyID' => 'External Family ID',
-    'Title'          => 'Title',
-    'FirstName'      => 'First Name',
-    'MiddleName'     => 'Middle Name',
-    'LastName'       => 'Last Name',
-    'Suffix'         => 'Suffix',
-    'Gender'         => 'Gender',
-    'Envelope'       => 'Envelope',
-    'ExternalPersonID' => 'External Person ID',
-    'Address1'       => 'Address 1',
-    'Address2'       => 'Address 2',
-    'City'           => 'City',
-    'State'          => 'State',
-    'Zip'            => 'Zip',
-    'Country'        => 'Country',
-    'SecondAddress1' => 'Second Address 1',
-    'SecondAddress2' => 'Second Address 2',
-    'SecondCity'     => 'Second City',
-    'SecondState'    => 'Second State',
-    'SecondZip'      => 'Second Zip',
-    'SecondCountry'  => 'Second Country',
-    'MailingAddress' => 'Mailing Address',
-    'HomePhone'      => 'Home Phone',
-    'WorkPhone'      => 'Work Phone',
-    'MobilePhone'    => 'Mobile Phone',
-    'Email'          => 'Email',
-    'WorkEmail'      => 'Work Email',
-    'BirthDate'      => 'Birth Date',
-    'BirthYear'      => 'Birth Year',
-    'BirthMonth'     => 'Birth Month',
-    'BirthDay'       => 'Birth Day',
-    'MembershipDate' => 'Membership Date',
-    'WeddingDate'    => 'Wedding Date',
-    'Classification' => 'Classification',
-    'FamilyRole'     => 'Family Role',
-    'Grade'          => 'Grade',
-    'Group'          => 'Group',
-    'GroupRole'      => 'Group Role',
-];
+// Built-in Person/Family column labels, as gettext() literals so extraction finds them. Keys must match CSV_FIELD_ALIASES.
+function csvCoreFieldLabels(): array
+{
+    return [
+        'FamilyID'         => gettext('Family ID'),
+        'ExternalFamilyID' => gettext('External Family ID'),
+        'Title'            => gettext('Title'),
+        'FirstName'        => gettext('First Name'),
+        'MiddleName'       => gettext('Middle Name'),
+        'LastName'         => gettext('Last Name'),
+        'Suffix'           => gettext('Suffix'),
+        'Gender'           => gettext('Gender'),
+        'Envelope'         => gettext('Envelope'),
+        'ExternalPersonID' => gettext('External Person ID'),
+        'Address1'         => gettext('Address 1'),
+        'Address2'         => gettext('Address 2'),
+        'City'             => gettext('City'),
+        'State'            => gettext('State'),
+        'Zip'              => gettext('Zip'),
+        'Country'          => gettext('Country'),
+        'SecondAddress1'   => gettext('Second Address 1'),
+        'SecondAddress2'   => gettext('Second Address 2'),
+        'SecondCity'       => gettext('Second City'),
+        'SecondState'      => gettext('Second State'),
+        'SecondZip'        => gettext('Second Zip'),
+        'SecondCountry'    => gettext('Second Country'),
+        'MailingAddress'   => gettext('Mailing Address'),
+        'HomePhone'        => gettext('Home Phone'),
+        'WorkPhone'        => gettext('Work Phone'),
+        'MobilePhone'      => gettext('Mobile Phone'),
+        'Email'            => gettext('Email'),
+        'WorkEmail'        => gettext('Work Email'),
+        'BirthDate'        => gettext('Birth Date'),
+        'BirthYear'        => gettext('Birth Year'),
+        'BirthMonth'       => gettext('Birth Month'),
+        'BirthDay'         => gettext('Birth Day'),
+        'MembershipDate'   => gettext('Membership Date'),
+        'WeddingDate'      => gettext('Wedding Date'),
+        'Classification'   => gettext('Classification'),
+        'FamilyRole'       => gettext('Family Role'),
+        'Grade'            => gettext('Grade'),
+        'Group'            => gettext('Group'),
+        'GroupRole'        => gettext('Group Role'),
+    ];
+}
 
 // Maps ChurchCRM field names to known CSV header aliases (all lowercase)
 const CSV_FIELD_ALIASES = [
@@ -210,8 +213,8 @@ function buildCsvImportFieldCatalog(): array
 {
     $fields = [];
 
-    foreach (CSV_CORE_FIELD_LABELS as $key => $label) {
-        $fields[] = ['key' => $key, 'label' => gettext($label), 'group' => gettext('Person / Family'), 'groupTag' => ''];
+    foreach (csvCoreFieldLabels() as $key => $label) {
+        $fields[] = ['key' => $key, 'label' => $label, 'group' => gettext('Person / Family'), 'groupTag' => ''];
     }
 
     foreach (PersonCustomMasterQuery::create()->orderByOrder()->find() as $cf) {
@@ -810,7 +813,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $fieldCatalog = $mode === 'roster' ? csvRosterFieldCatalog() : buildCsvImportFieldCatalog();
 
         // Use custom/property entries (everything past the core columns) as auto-map fallback
-        $extensionFields = array_slice($fieldCatalog, count(CSV_CORE_FIELD_LABELS));
+        $extensionFields = array_slice($fieldCatalog, count(csvCoreFieldLabels()));
 
         $mappings = [];
         foreach ($headers as $header) {
