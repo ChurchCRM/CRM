@@ -7883,5 +7883,7 @@
   "Second City": "Qyteti i Dytë",
   "Second Country": "Shteti i Dytë",
   "Second State": "Shteti i Dytë",
-  "Second Zip": "Kodi ZIP i Dytë"
+  "Second Zip": "Kodi ZIP i Dytë",
+  "It must end with /.": "Duhet të përfundojë me /.",
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Asgjë nuk u importua për shkak të një gabimi të papritur. Provo përsëri. Nëse vazhdon të dështojë, gjej referencën %s në regjistrin e ChurchCRM, ose citoje kur kërkon ndihmë."
 }

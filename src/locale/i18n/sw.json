@@ -7883,5 +7883,7 @@
   "Second City": "Mji wa Pili",
   "Second Country": "Nchi ya Pili",
   "Second State": "Mji wa Pili",
-  "Second Zip": "Msimbo wa ZIP wa Pili"
+  "Second Zip": "Msimbo wa ZIP wa Pili",
+  "It must end with /.": "Lazima liishe na /.",
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Hakuna kilichoingizwa kwa sababu ya hitilafu isiyotarajiwa. Jaribu tena. Ikiendelea kushindwa, tafuta marejeleo %s katika kumbukumbu ya ChurchCRM, au yanukuu unapoomba msaada."
 }

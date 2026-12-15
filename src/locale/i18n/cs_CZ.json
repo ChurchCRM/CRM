@@ -7926,5 +7926,7 @@
   "Second City": "Druhé město",
   "Second Country": "Druhá země",
   "Second State": "Druhý stát",
-  "Second Zip": "Druhé PSČ"
+  "Second Zip": "Druhé PSČ",
+  "It must end with /.": "Musí končit na /.",
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Nic nebylo importováno kvůli neočekávané chybě. Zkuste to znovu. Pokud to bude dál selhávat, najděte odkaz %s v protokolu ChurchCRM nebo ho uveďte, když budete žádat o pomoc."
 }
