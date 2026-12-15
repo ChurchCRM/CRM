@@ -102,11 +102,13 @@ describe("Admin API group membership imports", () => {
                 });
             });
 
-            const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Student\n${linked},${surname}-T,Teacher`;
+            const roster = `Group,Person,GroupRole\n${linked},${surname}-S,Pupil\n${linked},${surname}-T,Teacher`;
             upload("roster", csrf, roster).then((token) => {
                 const request = { token, mapping: { Group: "Group", Person: "Person", GroupRole: "GroupRole" } };
                 post("roster/preview", csrf, request).should((body) => {
                     expect(body.blockedTeachers).to.deep.eq([blocked]);
+                    expect(body.unknownRoles).to.have.length(1);
+                    expect(body.unknownRoles[0]).to.include({ line: 2, group: linked, role: "Pupil" });
                     expect(body.groups[0]).to.include({ membershipsAdded: 0, membershipsSkipped: 1 });
                 });
                 post("roster/execute", csrf, request).should("deep.include", {
@@ -147,6 +149,7 @@ describe("Admin API group membership imports", () => {
                     ambiguousPeople: [{ line: 4, name: `Jordan ${surname}`, inChurchCRM: false }],
                     newNamesakes: [],
                     blockedTeachers: [],
+                    unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", {
                     imported: 4, updated: 0, skipped: 2, groupsCreated: 1, membershipsAdded: 2, unresolvedGroupRows: 1,
@@ -170,7 +173,7 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [],
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });
@@ -184,6 +187,7 @@ describe("Admin API group membership imports", () => {
                     unresolved: [],
                     unmatched: [{ line: 3, person: "No matching person", group: sunday }],
                     blockedTeachers: [],
+                    unknownRoles: [],
                 });
                 post("roster/execute", csrf, request, 400).its("success").should("eq", false);
                 post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
@@ -247,6 +251,7 @@ describe("Admin API group membership imports", () => {
                     newGroups: [],
                     unresolved: [2, 3, 5],
                     blockedTeachers: [],
+                    unknownRoles: [],
                     reusedPeople: [],
                     ambiguousPeople: [
                         { line: 2, name: `John ${surname}`, inChurchCRM: false },

@@ -32,6 +32,12 @@ class Group extends BaseGroup
         return $this->getType() == $this->typeSundaySchool;
     }
 
+    /** @return string[] the roles a new group of this type starts with */
+    public function defaultRoleNames(): array
+    {
+        return $this->isSundaySchool() ? ['Teacher', 'Student'] : ['Member'];
+    }
+
     public function makeSundaySchool(): void
     {
         $this->setType($this->typeSundaySchool);
@@ -132,13 +138,8 @@ class Group extends BaseGroup
 
     public function postInsert(?ConnectionInterface $con = null): void
     {
-        $optionList = ['Member'];
-        if ($this->isSundaySchool()) {
-            $optionList = ['Teacher', 'Student'];
-        }
-
         $i = 1;
-        foreach ($optionList as $option) {
+        foreach ($this->defaultRoleNames() as $option) {
             $listOption = new ListOption();
             $listOption->setId($this->getRoleListId());
             $listOption->setOptionId($i);
