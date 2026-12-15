@@ -91,6 +91,7 @@ final class GroupRosterImportService
             'unresolved' => $plan['unresolved'],
             'unmatched' => $plan['unmatched'],
             'blockedTeachers' => $plan['blockedTeachers'],
+            'unknownRoles' => $plan['unknownRoles'],
         ];
     }
 

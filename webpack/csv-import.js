@@ -245,17 +245,19 @@ $(document).ready(() => {
     $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
-  function showBlockedTeachers(selector, blockedTeachers = []) {
+  function showRowTable(selector, rows, fields) {
     const $rows = $(`${selector} tbody`).empty();
-    for (const { line, name, group, ministryName, teamName } of blockedTeachers) {
+    for (const row of rows) {
       const $row = $("<tr>");
-      for (const text of [line, name, group, ministryName, teamName]) {
-        $row.append($("<td>").addClass("text-break").text(text));
+      for (const field of fields) {
+        $row.append($("<td>").addClass("text-break").text(row[field]));
       }
       $rows.append($row);
     }
-    $(selector).toggleClass("d-none", blockedTeachers.length === 0);
+    $(selector).toggleClass("d-none", rows.length === 0);
   }
+
+  const teacherFields = ["line", "name", "group", "ministryName", "teamName"];
 
   function updateDuplicateReview() {
     const incomplete = $("#duplicate-review-rows select")
@@ -314,7 +316,8 @@ $(document).ready(() => {
   function showGroupPreview(data) {
     const newGroups = data.newGroups ?? [];
     const unresolved = data.unresolved ?? [];
-    showBlockedTeachers("#preview-blocked-teachers", data.blockedTeachers);
+    showRowTable("#preview-blocked-teachers", data.blockedTeachers ?? [], teacherFields);
+    showRowTable("#preview-unknown-roles", data.unknownRoles ?? [], ["line", "name", "group", "role"]);
     const $names = $("#preview-group-names").empty();
     for (const name of newGroups) {
       $names.append($("<li>").text(name));
@@ -437,7 +440,7 @@ $(document).ready(() => {
         $("#summary-groups-created").text(data.groupsCreated);
         $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
         $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
-        showBlockedTeachers("#summary-blocked-teachers", data.blockedTeachers);
+        showRowTable("#summary-blocked-teachers", data.blockedTeachers ?? [], teacherFields);
         $("#duplicate-summary").toggleClass("d-none", data.duplicatesFound === undefined);
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
