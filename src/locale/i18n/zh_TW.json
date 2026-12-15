@@ -7827,5 +7827,19 @@
   "No location": "無地點",
   "Room": "房間",
   "Room must be 100 characters or fewer.": "房間必須為 100 個字元或更少。",
-  "e.g. Fellowship Hall": "例如：團契堂"
+  "e.g. Fellowship Hall": "例如：團契堂",
+  "Address 1": "地址 1",
+  "Address 2": "地址 2",
+  "Dear %s Family,": "親愛的 %s 家庭,",
+  "Dear %s,": "親愛的 %s,",
+  "External Person ID": "外部人員 ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "無效的備份檔案。僅允許 .sql、.sql.gz、.tar.gz 檔案。",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "檔案類型無效。上傳的檔案似乎不是有效的備份檔案。",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "隨此電子郵件附上您的 %s 奉獻報表，發自 %s。\n\n如有任何疑問，請聯絡教會辦公室。\n\n感謝您的慷慨奉獻。",
+  "Second Address 1": "第二地址 1",
+  "Second Address 2": "第二地址 2",
+  "Second City": "第二城市",
+  "Second Country": "第二國家",
+  "Second State": "第二州",
+  "Second Zip": "第二郵遞區號"
 }

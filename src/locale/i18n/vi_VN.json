@@ -7827,5 +7827,19 @@
   "No location": "Không có địa điểm",
   "Room": "Phòng",
   "Room must be 100 characters or fewer.": "Phòng phải có 100 ký tự trở xuống.",
-  "e.g. Fellowship Hall": "ví dụ: Phòng sinh hoạt"
+  "e.g. Fellowship Hall": "ví dụ: Phòng sinh hoạt",
+  "Address 1": "Địa chỉ 1",
+  "Address 2": "Địa chỉ 2",
+  "Dear %s Family,": "Kính gửi gia đình %s,",
+  "Dear %s,": "Kính gửi %s,",
+  "External Person ID": "ID người bên ngoài",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Tệp sao lưu không hợp lệ. Chỉ cho phép tệp .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Loại tệp không hợp lệ. Tệp đã tải lên dường như không phải là tệp sao lưu hợp lệ.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Đính kèm email này là bản kê dâng hiến %s của bạn từ %s.\n\nNếu bạn có bất kỳ câu hỏi nào, vui lòng liên hệ văn phòng nhà thờ.\n\nCảm ơn sự rộng lượng của bạn.",
+  "Second Address 1": "Địa chỉ Thứ hai 1",
+  "Second Address 2": "Địa chỉ Thứ hai 2",
+  "Second City": "Thành phố Thứ hai",
+  "Second Country": "Quốc gia Thứ hai",
+  "Second State": "Bang Thứ hai",
+  "Second Zip": "Mã ZIP Thứ hai"
 }

@@ -7956,5 +7956,19 @@
   "No location": "Немає місцезнаходження",
   "Room": "Приміщення",
   "Room must be 100 characters or fewer.": "Приміщення має містити не більше 100 символів.",
-  "e.g. Fellowship Hall": "наприклад, Зала спілкування"
+  "e.g. Fellowship Hall": "наприклад, Зала спілкування",
+  "Address 1": "Адреса 1",
+  "Address 2": "Адреса 2",
+  "Dear %s Family,": "Дорога родино %s,",
+  "Dear %s,": "Дорогий %s,",
+  "External Person ID": "Зовнішній ID особи",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Недопустимий файл резервної копії. Дозволені лише файли .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Недопустимий тип файлу. Завантажений файл не схожий на допустимий файл резервної копії.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "До цього листа додається ваш звіт про пожертви %s від %s.\n\nЯкщо у вас є запитання, зверніться до офісу церкви.\n\nДякуємо за вашу щедрість.",
+  "Second Address 1": "Друга адреса 1",
+  "Second Address 2": "Друга адреса 2",
+  "Second City": "Друге місто",
+  "Second Country": "Друга країна",
+  "Second State": "Другий район",
+  "Second Zip": "Другий поштовий індекс"
 }

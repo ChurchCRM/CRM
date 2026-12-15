@@ -7870,5 +7870,19 @@
   "No location": "Konum yok",
   "Room": "Oda",
   "Room must be 100 characters or fewer.": "Oda 100 karakter veya daha az olmalıdır.",
-  "e.g. Fellowship Hall": "örn. Kardeşlik Salonu"
+  "e.g. Fellowship Hall": "örn. Kardeşlik Salonu",
+  "Address 1": "Adres 1",
+  "Address 2": "Adres 2",
+  "Dear %s Family,": "Sevgili %s Ailesi,",
+  "Dear %s,": "Sevgili %s,",
+  "External Person ID": "Harici Kişi Kimliği",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Geçersiz yedek dosyası. Yalnızca .sql, .sql.gz, .tar.gz dosyalarına izin verilir.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Geçersiz dosya türü. Yüklenen dosya geçerli bir yedek dosyası gibi görünmüyor.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Bu e-postaya %s bağış bildiriminiz %s tarafından eklenmiştir.\n\nHerhangi bir sorunuz olursa, lütfen kilise ofisi ile iletişime geçin.\n\nCömertliğiniz için teşekkür ederiz.",
+  "Second Address 1": "İkinci Adres 1",
+  "Second Address 2": "İkinci Adres 2",
+  "Second City": "İkinci Şehir",
+  "Second Country": "İkinci Ülke",
+  "Second State": "İkinci Eyalet",
+  "Second Zip": "İkinci Posta Kodu"
 }

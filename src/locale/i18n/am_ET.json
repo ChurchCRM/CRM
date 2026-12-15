@@ -7870,5 +7870,19 @@
   "No location": "ምንም ቦታ የለም",
   "Room": "ክፍል",
   "Room must be 100 characters or fewer.": "ክፍል 100 ቁምፊዎች ወይም ከዚያ ያነሰ መሆን አለበት።",
-  "e.g. Fellowship Hall": "ለምሳሌ የወዳጅነት አዳራሽ"
+  "e.g. Fellowship Hall": "ለምሳሌ የወዳጅነት አዳራሽ",
+  "Address 1": "አድራሻ 1",
+  "Address 2": "አድራሻ 2",
+  "Dear %s Family,": "ውድ የ%s ቤተሰብ,",
+  "Dear %s,": "ውድ %s,",
+  "External Person ID": "የውጭ ሰው መታወቂያ",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "ልክ ያልሆነ የመጠባበቂያ ፋይል። .sql፣ .sql.gz፣ .tar.gz ፋይሎች ብቻ ይፈቀዳሉ።",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "ልክ ያልሆነ የፋይል አይነት። የተሰቀለው ፋይል ትክክለኛ የመጠባበቂያ ፋይል አይመስልም።",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "እባክዎ የ%s የስጦታ መግለጫዎን ከ%s ከዚህ ኢሜይል ጋር ተያይዞ ያግኙ።\n\nማንኛውም ጥያቄ ካለዎት እባክዎ የቤተ ክርስቲያን ጽሕፈት ቤትን ያነጋግሩ።\n\nስለ ልግስናዎ እናመሰግናለን።",
+  "Second Address 1": "ሁለተኛ አድራሻ 1",
+  "Second Address 2": "ሁለተኛ አድራሻ 2",
+  "Second City": "ሁለተኛ ከተማ",
+  "Second Country": "ሁለተኛ ሀገር",
+  "Second State": "ሁለተኛ ክፍለ ሀገር",
+  "Second Zip": "ሁለተኛ የZIP ኮድ"
 }

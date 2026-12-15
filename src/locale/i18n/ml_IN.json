@@ -7870,5 +7870,19 @@
   "No location": "സ്ഥലമില്ല",
   "Room": "മുറി",
   "Room must be 100 characters or fewer.": "മുറി 100 അക്ഷരങ്ങളോ അതിൽ കുറവോ ആയിരിക്കണം.",
-  "e.g. Fellowship Hall": "ഉദാ., ഫെല്ലോഷിപ്പ് ഹാൾ"
+  "e.g. Fellowship Hall": "ഉദാ., ഫെല്ലോഷിപ്പ് ഹാൾ",
+  "Address 1": "വിലാസം 1",
+  "Address 2": "വിലാസം 2",
+  "Dear %s Family,": "പ്രിയപ്പെട്ട %s കുടുംബമേ,",
+  "Dear %s,": "പ്രിയപ്പെട്ട %s,",
+  "External Person ID": "ബാഹ്യ വ്യക്തി ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "അസാധുവായ ബാക്കപ്പ് ഫയൽ. .sql, .sql.gz, .tar.gz ഫയലുകൾ മാത്രമേ അനുവദിക്കൂ.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "അസാധുവായ ഫയൽ തരം. അപ്‌ലോഡ് ചെയ്ത ഫയൽ സാധുവായ ബാക്കപ്പ് ഫയൽ ആണെന്ന് തോന്നുന്നില്ല.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "നിങ്ങളുടെ %s ദാന പ്രസ്താവന %s-ൽ നിന്ന് ഈ ഇമെയിലിനൊപ്പം അറ്റാച്ച് ചെയ്തിരിക്കുന്നു.\n\nഎന്തെങ്കിലും ചോദ്യങ്ങളുണ്ടെങ്കിൽ, ദയവായി സഭാ ഓഫീസുമായി ബന്ധപ്പെടുക.\n\nനിങ്ങളുടെ ഉദാരതയ്ക്ക് നന്ദി.",
+  "Second Address 1": "രണ്ടാം വിലാസം 1",
+  "Second Address 2": "രണ്ടാം വിലാസം 2",
+  "Second City": "രണ്ടാം നഗരം",
+  "Second Country": "രണ്ടാം രാജ്യം",
+  "Second State": "രണ്ടാം സംസ്ഥാനം",
+  "Second Zip": "രണ്ടാം ZIP കോഡ്"
 }

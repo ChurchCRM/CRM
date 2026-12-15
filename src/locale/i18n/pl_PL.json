@@ -7913,5 +7913,19 @@
   "No location": "Brak lokalizacji",
   "Room": "Sala",
   "Room must be 100 characters or fewer.": "Sala może mieć co najwyżej 100 znaków.",
-  "e.g. Fellowship Hall": "np. Sala parafialna"
+  "e.g. Fellowship Hall": "np. Sala parafialna",
+  "Address 1": "Adres 1",
+  "Address 2": "Adres 2",
+  "Dear %s Family,": "Droga Rodzino %s,",
+  "Dear %s,": "Drogi %s,",
+  "External Person ID": "Zewnętrzny ID osoby",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Nieprawidłowy plik kopii zapasowej. Dozwolone są tylko pliki .sql, .sql.gz i .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Nieprawidłowy typ pliku. Przesłany plik nie wydaje się być prawidłowym plikiem kopii zapasowej.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "W załączniku do tej wiadomości znajdziesz swoje zestawienie ofiar %s od %s.\n\nJeśli masz jakiekolwiek pytania, skontaktuj się z biurem parafii.\n\nDziękujemy za Twoją hojność.",
+  "Second Address 1": "Drugi adres 1",
+  "Second Address 2": "Drugi adres 2",
+  "Second City": "Drugie miasto",
+  "Second Country": "Drugi kraj",
+  "Second State": "Drugie województwo",
+  "Second Zip": "Drugi kod pocztowy"
 }

@@ -7827,5 +7827,19 @@
   "No location": "위치 없음",
   "Room": "룸",
   "Room must be 100 characters or fewer.": "룸은 100자 이하여야 합니다.",
-  "e.g. Fellowship Hall": "예: 친교실"
+  "e.g. Fellowship Hall": "예: 친교실",
+  "Address 1": "주소 1",
+  "Address 2": "주소 2",
+  "Dear %s Family,": "사랑하는 %s 가족 여러분,",
+  "Dear %s,": "사랑하는 %s님,",
+  "External Person ID": "외부인 ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "잘못된 백업 파일입니다. .sql, .sql.gz, .tar.gz 파일만 허용됩니다.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "잘못된 파일 형식입니다. 업로드한 파일이 유효한 백업 파일이 아닌 것 같습니다.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "이 이메일에 %s 헌금 명세서(%s 발신)를 첨부합니다.\n\n궁금한 점이 있으시면 교회 사무실로 연락해 주십시오.\n\n너그러운 후원에 감사합니다.",
+  "Second Address 1": "두 번째 주소 1",
+  "Second Address 2": "두 번째 주소 2",
+  "Second City": "두 번째 도시",
+  "Second Country": "두 번째 국가",
+  "Second State": "두 번째 주/도",
+  "Second Zip": "두 번째 우편번호"
 }

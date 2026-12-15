@@ -7870,5 +7870,19 @@
   "No location": "Ingen plassering",
   "Room": "Rom",
   "Room must be 100 characters or fewer.": "Rom må være på 100 tegn eller færre.",
-  "e.g. Fellowship Hall": "f.eks. Menighetssal"
+  "e.g. Fellowship Hall": "f.eks. Menighetssal",
+  "Address 1": "Adresse 1",
+  "Address 2": "Adresse 2",
+  "Dear %s Family,": "Kjære %s familie,",
+  "Dear %s,": "Kjære %s,",
+  "External Person ID": "Ekstern person-ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ugyldig sikkerhetskopifil. Bare .sql-, .sql.gz- og .tar.gz-filer er tillatt.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Ugyldig filtype. Den opplastede filen ser ikke ut til å være en gyldig sikkerhetskopifil.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Vedlagt denne e-posten finner du din %s gaveoppgave fra %s.\n\nHvis du har spørsmål, ta kontakt med kirkekontoret.\n\nTakk for din raushet.",
+  "Second Address 1": "Andre adresse 1",
+  "Second Address 2": "Andre adresse 2",
+  "Second City": "Andre by",
+  "Second Country": "Andre land",
+  "Second State": "Andre stat",
+  "Second Zip": "Andre postnummer"
 }

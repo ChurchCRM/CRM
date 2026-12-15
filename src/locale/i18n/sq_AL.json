@@ -7870,5 +7870,19 @@
   "No location": "Pa vendndodhje",
   "Room": "Dhoma",
   "Room must be 100 characters or fewer.": "Dhoma duhet të jetë 100 karaktere ose më pak.",
-  "e.g. Fellowship Hall": "p.sh. Salla e Bashkësisë"
+  "e.g. Fellowship Hall": "p.sh. Salla e Bashkësisë",
+  "Address 1": "Adresa 1",
+  "Address 2": "Adresa 2",
+  "Dear %s Family,": "E dashur familja %s,",
+  "Dear %s,": "I dashur %s,",
+  "External Person ID": "ID e Jashtme e Personit",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Skedar rezervë i pavlefshëm. Lejohen vetëm skedarët .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Lloj skedari i pavlefshëm. Skedari i ngarkuar nuk duket të jetë një skedar rezervë i vlefshëm.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Bashkangjitur me këtë email gjeni deklaratën tuaj të dhurimeve %s nga %s.\n\nNëse keni ndonjë pyetje, ju lutemi kontaktoni zyrën e kishës.\n\nFaleminderit për bujarinë tuaj.",
+  "Second Address 1": "Adresa e Dytë 1",
+  "Second Address 2": "Adresa e Dytë 2",
+  "Second City": "Qyteti i Dytë",
+  "Second Country": "Shteti i Dytë",
+  "Second State": "Shteti i Dytë",
+  "Second Zip": "Kodi ZIP i Dytë"
 }

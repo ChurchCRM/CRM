@@ -7913,5 +7913,19 @@
   "No location": "Nema lokacije",
   "Room": "Prostorija",
   "Room must be 100 characters or fewer.": "Prostorija smije imati najviše 100 znakova.",
-  "e.g. Fellowship Hall": "npr. Dvorana zajedništva"
+  "e.g. Fellowship Hall": "npr. Dvorana zajedništva",
+  "Address 1": "Adresa 1",
+  "Address 2": "Adresa 2",
+  "Dear %s Family,": "Draga obitelji %s,",
+  "Dear %s,": "Dragi %s,",
+  "External Person ID": "Vanjski ID osobe",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Nevažeća datoteka sigurnosne kopije. Dopuštene su samo datoteke .sql, .sql.gz i .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Nevažeća vrsta datoteke. Prenesena datoteka ne čini se valjanom datotekom sigurnosne kopije.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "U privitku ove e-pošte nalazi se vaša izjava o darovima %s od %s.\n\nAko imate pitanja, obratite se crkvenom uredu.\n\nHvala vam na vašoj velikodušnosti.",
+  "Second Address 1": "Druga adresa 1",
+  "Second Address 2": "Druga adresa 2",
+  "Second City": "Drugi grad",
+  "Second Country": "Druga država",
+  "Second State": "Druga županija",
+  "Second Zip": "Drugi poštanski broj"
 }

@@ -7827,5 +7827,19 @@
   "No location": "ไม่มีสถานที่",
   "Room": "ห้อง",
   "Room must be 100 characters or fewer.": "ห้องต้องมี 100 อักขระหรือน้อยกว่า",
-  "e.g. Fellowship Hall": "เช่น ห้องสามัคคีธรรม"
+  "e.g. Fellowship Hall": "เช่น ห้องสามัคคีธรรม",
+  "Address 1": "ที่อยู่ 1",
+  "Address 2": "ที่อยู่ 2",
+  "Dear %s Family,": "เรียน ครอบครัว%s ที่รัก,",
+  "Dear %s,": "เรียน คุณ%s,",
+  "External Person ID": "รหัสบุคคลภายนอก",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "ไฟล์สำรองข้อมูลไม่ถูกต้อง อนุญาตเฉพาะไฟล์ .sql, .sql.gz, .tar.gz เท่านั้น",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "ประเภทไฟล์ไม่ถูกต้อง ไฟล์ที่อัปโหลดดูเหมือนจะไม่ใช่ไฟล์สำรองข้อมูลที่ถูกต้อง",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "แนบมาพร้อมกับอีเมลนี้คือใบแจ้งการถวาย %s ของคุณจาก %s\n\nหากคุณมีคำถามใด ๆ โปรดติดต่อสำนักงานคริสตจักร\n\nขอบคุณสำหรับความเอื้อเฟื้อของคุณ",
+  "Second Address 1": "ที่อยู่ที่สอง 1",
+  "Second Address 2": "ที่อยู่ที่สอง 2",
+  "Second City": "เมืองที่สอง",
+  "Second Country": "ประเทศที่สอง",
+  "Second State": "จังหวัดที่สอง",
+  "Second Zip": "รหัส ZIP ที่สอง"
 }

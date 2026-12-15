@@ -7870,5 +7870,19 @@
   "No location": "कोई स्थान नहीं",
   "Room": "कमरा",
   "Room must be 100 characters or fewer.": "कमरा 100 अक्षरों या उससे कम का होना चाहिए।",
-  "e.g. Fellowship Hall": "उदा., फेलोशिप हॉल"
+  "e.g. Fellowship Hall": "उदा., फेलोशिप हॉल",
+  "Address 1": "पता 1",
+  "Address 2": "पता 2",
+  "Dear %s Family,": "प्रिय %s परिवार,",
+  "Dear %s,": "प्रिय %s,",
+  "External Person ID": "बाहरी व्यक्ति ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "अमान्य बैकअप फ़ाइल। केवल .sql, .sql.gz, .tar.gz फ़ाइलों की अनुमति है।",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "अमान्य फ़ाइल प्रकार। अपलोड की गई फ़ाइल मान्य बैकअप फ़ाइल प्रतीत नहीं होती।",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "इस ईमेल के साथ आपका %s दान विवरण %s की ओर से संलग्न है।\n\nयदि आपके कोई प्रश्न हैं, तो कृपया चर्च कार्यालय से संपर्क करें।\n\nआपकी उदारता के लिए धन्यवाद।",
+  "Second Address 1": "दूसरा पता 1",
+  "Second Address 2": "दूसरा पता 2",
+  "Second City": "दूसरा शहर",
+  "Second Country": "दूसरा देश",
+  "Second State": "दूसरा राज्य",
+  "Second Zip": "दूसरा ZIP कोड"
 }

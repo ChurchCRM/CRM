@@ -7870,5 +7870,19 @@
   "No location": "Kein Ort",
   "Room": "Raum",
   "Room must be 100 characters or fewer.": "Raum darf höchstens 100 Zeichen lang sein.",
-  "e.g. Fellowship Hall": "z. B. Gemeindesaal"
+  "e.g. Fellowship Hall": "z. B. Gemeindesaal",
+  "Address 1": "Adresse 1",
+  "Address 2": "Adresse 2",
+  "Dear %s Family,": "Liebe Familie %s,",
+  "Dear %s,": "Liebe/r %s,",
+  "External Person ID": "Externe Personen-ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ungültige Sicherungsdatei. Nur .sql-, .sql.gz- und .tar.gz-Dateien sind erlaubt.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Ungültiger Dateityp. Die hochgeladene Datei scheint keine gültige Sicherungsdatei zu sein.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Anbei finden Sie Ihre Spendenbescheinigung %s von %s als Anhang zu dieser E-Mail.\n\nWenn Sie Fragen haben, wenden Sie sich bitte an das Gemeindebüro.\n\nVielen Dank für Ihre Großzügigkeit.",
+  "Second Address 1": "Zweite Adresse 1",
+  "Second Address 2": "Zweite Adresse 2",
+  "Second City": "Zweite Stadt",
+  "Second Country": "Zweites Land",
+  "Second State": "Zweites Bundesland",
+  "Second Zip": "Zweite Postleitzahl"
 }

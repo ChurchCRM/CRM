@@ -7870,5 +7870,19 @@
   "No location": "Geen locatie",
   "Room": "Ruimte",
   "Room must be 100 characters or fewer.": "Ruimte mag maximaal 100 tekens bevatten.",
-  "e.g. Fellowship Hall": "bijv. Gemeenschapszaal"
+  "e.g. Fellowship Hall": "bijv. Gemeenschapszaal",
+  "Address 1": "Adres 1",
+  "Address 2": "Adres 2",
+  "Dear %s Family,": "Beste familie %s,",
+  "Dear %s,": "Beste %s,",
+  "External Person ID": "Externe persoons-ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Ongeldig back-upbestand. Alleen .sql-, .sql.gz- en .tar.gz-bestanden zijn toegestaan.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Ongeldig bestandstype. Het geüploade bestand lijkt geen geldig back-upbestand te zijn.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Bijgevoegd bij deze e-mail vindt u uw %s giftenoverzicht van %s.\n\nAls u vragen heeft, neem dan contact op met het kerkkantoor.\n\nHartelijk dank voor uw vrijgevigheid.",
+  "Second Address 1": "Tweede adres 1",
+  "Second Address 2": "Tweede adres 2",
+  "Second City": "Tweede plaats",
+  "Second Country": "Tweede land",
+  "Second State": "Tweede provincie",
+  "Second Zip": "Tweede postcode"
 }

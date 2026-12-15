@@ -7913,5 +7913,19 @@
   "No location": "Žádné umístění",
   "Room": "Místnost",
   "Room must be 100 characters or fewer.": "Místnost smí mít nejvýše 100 znaků.",
-  "e.g. Fellowship Hall": "např. Společenský sál"
+  "e.g. Fellowship Hall": "např. Společenský sál",
+  "Address 1": "Adresa 1",
+  "Address 2": "Adresa 2",
+  "Dear %s Family,": "Milá rodino %s,",
+  "Dear %s,": "Milý %s,",
+  "External Person ID": "Externí ID osoby",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Neplatný soubor zálohy. Povoleny jsou pouze soubory .sql, .sql.gz a .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Neplatný typ souboru. Nahraný soubor se nezdá být platným souborem zálohy.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "V příloze tohoto e-mailu naleznete svůj výpis darů %s od %s.\n\nMáte-li jakékoli dotazy, obraťte se prosím na kancelář sboru.\n\nDěkujeme za vaši štědrost.",
+  "Second Address 1": "Druhá adresa 1",
+  "Second Address 2": "Druhá adresa 2",
+  "Second City": "Druhé město",
+  "Second Country": "Druhá země",
+  "Second State": "Druhý stát",
+  "Second Zip": "Druhé PSČ"
 }

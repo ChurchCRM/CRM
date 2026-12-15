@@ -7870,5 +7870,19 @@
   "No location": "Asukoht puudub",
   "Room": "Ruum",
   "Room must be 100 characters or fewer.": "Ruum tohib olla kuni 100 tähemärki.",
-  "e.g. Fellowship Hall": "nt kogudusesaal"
+  "e.g. Fellowship Hall": "nt kogudusesaal",
+  "Address 1": "Aadress 1",
+  "Address 2": "Aadress 2",
+  "Dear %s Family,": "Lugupeetud %s perekond,",
+  "Dear %s,": "Lugupeetud %s,",
+  "External Person ID": "Välise isiku ID",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Vigane varukoopiafail. Lubatud on ainult .sql, .sql.gz ja .tar.gz failid.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Vigane failitüüp. Üleslaaditud fail ei näi olevat kehtiv varukoopiafail.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "Manusest leiate oma %s annetuste tõendi saatjalt %s.\n\nKui teil on küsimusi, võtke palun ühendust koguduse kantseleiga.\n\nTäname teid helduse eest.",
+  "Second Address 1": "Teine aadress 1",
+  "Second Address 2": "Teine aadress 2",
+  "Second City": "Teine linn",
+  "Second Country": "Teine riik",
+  "Second State": "Teine maakond",
+  "Second Zip": "Teine sihtnumber"
 }

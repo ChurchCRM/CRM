@@ -7956,5 +7956,19 @@
   "No location": "Нет местоположения",
   "Room": "Помещение",
   "Room must be 100 characters or fewer.": "Помещение должно содержать не более 100 символов.",
-  "e.g. Fellowship Hall": "напр., Зал общения"
+  "e.g. Fellowship Hall": "напр., Зал общения",
+  "Address 1": "Адрес 1",
+  "Address 2": "Адрес 2",
+  "Dear %s Family,": "Дорогая семья %s,",
+  "Dear %s,": "Дорогой %s,",
+  "External Person ID": "Внешний ID человека",
+  "Invalid backup file. Only .sql, .sql.gz, .tar.gz files are allowed.": "Недопустимый файл резервной копии. Разрешены только файлы .sql, .sql.gz, .tar.gz.",
+  "Invalid file type. The uploaded file does not appear to be a valid backup file.": "Недопустимый тип файла. Загруженный файл не похож на допустимый файл резервной копии.",
+  "Please find your %s giving statement from %s attached to this email.\n\nIf you have any questions, please contact the church office.\n\nThank you for your generosity.": "К этому письму прилагается ваша выписка о пожертвованиях %s от %s.\n\nЕсли у вас есть вопросы, обратитесь в офис церкви.\n\nСпасибо за вашу щедрость.",
+  "Second Address 1": "Второй адрес 1",
+  "Second Address 2": "Второй адрес 2",
+  "Second City": "Второй город",
+  "Second Country": "Вторая страна",
+  "Second State": "Вторая область",
+  "Second Zip": "Второй почтовый индекс"
 }
