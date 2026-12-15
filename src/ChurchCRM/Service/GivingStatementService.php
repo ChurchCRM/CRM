@@ -741,21 +741,26 @@ class GivingStatementService
 
     /**
      * Summary the preview page shows before anything is downloaded: how many statements the run
-     * makes (one per family or person, by the statement mode), its gifts and their total.
+     * makes (one per family or person, by the statement mode), how many go to inactive families,
+     * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, gifts: int, total: string}
+     * @return array{statements: int, inactive: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
         $gifts = 0;
         $cents = 0;
+        $inactive = 0;
         foreach ($groups as $payments) {
             $gifts += count($payments);
             $cents += self::totals($payments)['total'];
+            if ($payments[0]->getFamily()?->isActive() === false) {
+                $inactive++;
+            }
         }
 
-        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
