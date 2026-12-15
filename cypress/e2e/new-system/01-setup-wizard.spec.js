@@ -359,7 +359,7 @@ describe('01 - Setup Wizard', () => {
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
             cy.contains('#setupModal', 'Installation Not Finished').should('be.visible');
-            cy.contains('#setupModal', 'Installation Complete!').should('not.be.visible');
+            cy.get('#setup-complete-title').should('not.be.visible');
             cy.get('#htaccess-warning').should('be.visible');
             cy.get('#htaccess-message').should('have.text', htaccessWarning);
             cy.get('#htaccess-files li').should('have.length', 2)
