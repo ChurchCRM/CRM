@@ -146,6 +146,55 @@ test('environment configuration requires the full database connection', { skip }
     assert.match(result.stderr, /CHURCHCRM_DB_NAME/);
 });
 
+test('a URL without a trailing slash is completed instead of failing on the first request', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    fs.copyFileSync(path.join(__dirname, '../../src/Include/Config.php.example'), path.join(app, 'Include/Config.php.example'));
+    const result = run('0', {
+        CHURCHCRM_DB_HOST: 'db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org',
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(fs.readFileSync(path.join(app, 'Include/Config.php'), 'utf8').includes("$URL[0] = 'https://crm.example.org/';"));
+});
+
+test('values ConfigLoader rejects stop the container at start and name the variable', { skip }, (t) => {
+    const { run } = fixture(t);
+    const base = {
+        CHURCHCRM_DB_HOST: 'db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org/',
+    };
+    const rejected = [
+        ['CHURCHCRM_DB_HOST', 'db:3306'],
+        ['CHURCHCRM_DB_PORT', 'abc'],
+        ['CHURCHCRM_DB_PORT', '70000'],
+        ['CHURCHCRM_DB_NAME', 'crm;drop'],
+        ['CHURCHCRM_DB_USER', 'crm user'],
+        ['CHURCHCRM_URL', 'ftp://crm.example.org'],
+    ];
+    for (const [name, value] of rejected) {
+        const result = run('0', { ...base, [name]: value });
+        assert.notEqual(result.status, 0, `${name}=${value} should be rejected`);
+        assert.match(result.stderr, /^ChurchCRM: /, `${name}=${value} should explain the failure`);
+        assert.match(result.stderr, new RegExp(name), `${name}=${value} should name the variable`);
+    }
+});
+
+test('a Kubernetes tcp:// service-link port names the variable and the fix', { skip }, (t) => {
+    const { run } = fixture(t);
+    const result = run('0', {
+        CHURCHCRM_DB_HOST: 'churchcrm-db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org/',
+        CHURCHCRM_DB_PORT: 'tcp://10.96.0.12:3306',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /CHURCHCRM_DB_PORT/);
+    assert.match(result.stderr, /3306/);
+});
+
 test('a restored church logo moves to the persistent disk', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     assert.equal(run().status, 0);

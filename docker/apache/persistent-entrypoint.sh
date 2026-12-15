@@ -61,6 +61,72 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
     : "${CHURCHCRM_DB_USER:?must be set with CHURCHCRM_DB_HOST}"
     : "${CHURCHCRM_DB_PASSWORD:?must be set with CHURCHCRM_DB_HOST}"
     : "${CHURCHCRM_URL:?must be set with CHURCHCRM_DB_HOST}"
+
+    # Fail at start, naming the variable, instead of on the first request.
+    # These checks mirror ChurchCRM\Config\ConfigLoader.
+    case $CHURCHCRM_DB_HOST in
+        *[!A-Za-z0-9.-]*)
+            echo "ChurchCRM: CHURCHCRM_DB_HOST must be a hostname, not a host:port or URL (got '$CHURCHCRM_DB_HOST'). Put the port in CHURCHCRM_DB_PORT." >&2
+            exit 1
+            ;;
+    esac
+    if [ "${#CHURCHCRM_DB_HOST}" -gt 253 ] || ! printf '%s\n' "$CHURCHCRM_DB_HOST" | grep -Eq '^([A-Za-z0-9-]{1,63}\.)*[A-Za-z0-9-]{1,63}$'; then
+        echo "ChurchCRM: CHURCHCRM_DB_HOST is not a valid hostname (got '$CHURCHCRM_DB_HOST')." >&2
+        exit 1
+    fi
+
+    if [ -n "${CHURCHCRM_DB_PORT:-}" ]; then
+        case $CHURCHCRM_DB_PORT in
+            tcp://*)
+                # Kubernetes injects this form for a linked Service named churchcrm-db.
+                echo "ChurchCRM: CHURCHCRM_DB_PORT is '$CHURCHCRM_DB_PORT', which Kubernetes sets for a linked Service. Set CHURCHCRM_DB_PORT to the port number instead, usually 3306." >&2
+                exit 1
+                ;;
+        esac
+        if ! printf '%s\n' "$CHURCHCRM_DB_PORT" | grep -Eq '^[0-9]{1,5}$' || [ "$CHURCHCRM_DB_PORT" -lt 1 ] || [ "$CHURCHCRM_DB_PORT" -gt 65535 ]; then
+            echo "ChurchCRM: CHURCHCRM_DB_PORT must be a number between 1 and 65535 (got '$CHURCHCRM_DB_PORT')." >&2
+            exit 1
+        fi
+    fi
+
+    case $CHURCHCRM_DB_NAME in
+        *[!A-Za-z0-9_.-]*)
+            echo "ChurchCRM: CHURCHCRM_DB_NAME may only contain letters, digits, '_', '-' and '.' (got '$CHURCHCRM_DB_NAME')." >&2
+            exit 1
+            ;;
+    esac
+    case $CHURCHCRM_DB_USER in
+        *[!A-Za-z0-9_.@-]*)
+            echo "ChurchCRM: CHURCHCRM_DB_USER may only contain letters, digits, '_', '-', '.' and '@' (got '$CHURCHCRM_DB_USER')." >&2
+            exit 1
+            ;;
+    esac
+
+    # ConfigLoader requires a trailing slash, so add one rather than rejecting
+    # an origin a hosting platform supplied without it.
+    case $CHURCHCRM_URL in
+        */) ;;
+        *) CHURCHCRM_URL="$CHURCHCRM_URL/" ;;
+    esac
+    export CHURCHCRM_URL
+    case $CHURCHCRM_URL in
+        [Hh][Tt][Tt][Pp]://?*|[Hh][Tt][Tt][Pp][Ss]://?*) ;;
+        *)
+            echo "ChurchCRM: CHURCHCRM_URL must start with http:// or https:// (got '$CHURCHCRM_URL')." >&2
+            exit 1
+            ;;
+    esac
+    if printf '%s\n' "$CHURCHCRM_URL" | grep -Eq '[[:space:]]'; then
+        echo "ChurchCRM: CHURCHCRM_URL must not contain spaces (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
+    url_host=${CHURCHCRM_URL#*://}
+    url_host=${url_host%%/*}
+    if [ -z "$url_host" ]; then
+        echo "ChurchCRM: CHURCHCRM_URL must include a host name (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
+
     # Same substitution and escaping as the setup wizard (src/setup/routes/setup.php).
     php -r '
         $values = [];
