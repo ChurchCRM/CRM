@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { storeFamilyAddress } from "../../../support/address-fixtures";
+
 /**
  * Person view — the mailing address is HTML-escaped (#12785).
  *
@@ -12,9 +14,8 @@
  * (FamilyService::createFamilyFromCartInput uses InputUtils::sanitizeText,
  * like every other family writer), so the address is stored as plain text
  * ("1 Main St & Co") and the person view must show exactly that text with no
- * <b> element. The person view's own escaping still guards addresses stored
- * by writers that do not strip tags (CSV import, portal self-service,
- * legacy data).
+ * <b> element. Addresses stored before tags were stripped still hold markup;
+ * the "Stored" person's family gets one written directly.
  */
 const MARKUP_ADDRESS = "1 <b>Main</b> St & Co";
 const STRIPPED_ADDRESS = "1 Main St & Co";
@@ -77,6 +78,12 @@ describe("Person view — mailing address escaping (#12785)", () => {
             people.plain = id;
         });
         cy.then(() => createFamilyViaCart(people.plain, PLAIN_ADDRESS));
+
+        createPerson("Stored").then((id) => {
+            people.stored = id;
+        });
+        cy.then(() => createFamilyViaCart(people.stored, PLAIN_ADDRESS));
+        cy.then(() => storeFamilyAddress(created.familyIds.at(-1), MARKUP_ADDRESS));
     });
 
     after(() => {
@@ -97,6 +104,14 @@ describe("Person view — mailing address escaping (#12785)", () => {
         cy.visit(`/people/view/${people.markup}`);
         cy.get("#person-address-card a.fs-3")
             .should("contain.text", STRIPPED_ADDRESS)
+            .find("b")
+            .should("not.exist");
+    });
+
+    it("shows a stored address with markup as text, not elements", () => {
+        cy.visit(`/people/view/${people.stored}`);
+        cy.get("#person-address-card a.fs-3")
+            .should("contain.text", MARKUP_ADDRESS)
             .find("b")
             .should("not.exist");
     });

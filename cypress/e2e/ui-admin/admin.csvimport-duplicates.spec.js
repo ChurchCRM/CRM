@@ -5,9 +5,10 @@ describe("Review likely duplicates in a people import", () => {
     const externalId = `${surname}-01`;
     const header = "FirstName,LastName,ExternalPersonID,Email,MobilePhone,FamilyID,City";
 
-    const upload = (rows) => {
+    const groupIds = [];
+    const upload = (rows, columns = header) => {
         cy.get("#csvFile").selectFile({
-            contents: Cypress.Buffer.from([header, ...rows].join("\n")),
+            contents: Cypress.Buffer.from([columns, ...rows].join("\n")),
             fileName: "people.csv",
             mimeType: "text/csv",
         }, { force: true });
@@ -16,7 +17,20 @@ describe("Review likely duplicates in a people import", () => {
         cy.get("#mapping-card").should("be.visible");
     };
 
+    const importWithoutReview = (rows) => {
+        upload(rows);
+        cy.get("#execute-import").click();
+        cy.wait("@preview").its("response.statusCode").should("eq", 200);
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#restart-import-summary").click();
+    };
+    const peopleNamed = (firstNames) =>
+        cy.request(`/api/persons/search/${surname}`).its("body").then((people) =>
+            people.filter(({ text }) => firstNames.some((name) => text.startsWith(`${name} `))).map(({ objid }) => objid),
+        );
+
     after(() => {
+        groupIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${id}`, null, 200));
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
             const families = new Set();
             const people = body.map(({ objid }) => objid);
@@ -157,5 +171,57 @@ describe("Review likely duplicates in a people import", () => {
         cy.get("#summary-duplicates-existing").should("have.text", "2");
         cy.get("#summary-imported").should("have.text", "1");
         cy.get("#summary-families").should("have.text", "1");
+    });
+
+    it("gives a repeated new ID to one person when both reviewed rows are kept separate", () => {
+        const sharedId = `${surname}-kept`;
+        importWithoutReview([`Quinn,${surname},,quinn@example.com,,q,Townsville`, `Riley,${surname},,riley@example.com,,r,Townsville`]);
+
+        upload([`Quinn,${surname},${sharedId},quinn@example.com,,shared,Springfield`, `Riley,${surname},${sharedId},riley@example.com,,shared,Springfield`]);
+        cy.get("#execute-import").click();
+        cy.wait("@preview").its("response.body.duplicates").should("have.length", 2);
+        cy.get('#duplicate-review-rows select[data-line="2"]').select("Keep Both");
+        cy.get('#duplicate-review-rows select[data-line="3"]').select("Keep Both");
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "2");
+
+        peopleNamed(["Quinn", "Riley"]).then((ids) => {
+            expect(ids).to.have.length(4);
+            const externalIds = [];
+            ids.forEach((id) => cy.request(`/api/person/${id}`).then(({ body }) => externalIds.push(body.ExternalId)));
+            cy.then(() => expect(externalIds.filter((value) => value === sharedId)).to.have.length(1));
+        });
+    });
+
+    it("sends later rows with the same ID to the existing record chosen for the first", () => {
+        const sharedId = `${surname}-used`;
+        const groups = [`${surname} Choir`, `${surname} Ushers`];
+        groups.forEach((groupName) => {
+            cy.request("POST", "/api/groups/", { groupName }).its("body.Id").then((id) => groupIds.push(id));
+        });
+        importWithoutReview([`Sky,${surname},,sky@example.com,,s,Townsville`]);
+        peopleNamed(["Sky"]).as("sky");
+
+        upload(
+            [`Sky,${surname},${sharedId},sky@example.com,,s,Springfield,${groups[0]}`, `Skyler,${surname},${sharedId},,,s,Springfield,${groups[1]}`],
+            `${header},Group`,
+        );
+        cy.get("#preview-import").click();
+        cy.wait("@preview").its("response.body.duplicates").should("have.length", 1);
+        cy.get("#accept-duplicate-recommendations").click();
+        cy.get('#duplicate-review-rows select[data-line="2"]').find(":selected").should("contain.text", "Use existing record");
+        cy.get("#execute-group-import").click();
+        cy.wait("@execute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-imported").should("have.text", "0");
+
+        peopleNamed(["Sky", "Skyler"]).then((ids) => {
+            cy.get("@sky").should("deep.equal", ids);
+            groupIds.forEach((groupId) => {
+                cy.request(`/api/groups/${groupId}/members`)
+                    .its("body.Person2group2roleP2g2rs")
+                    .should((members) => expect(members.map(({ PersonId }) => Number(PersonId))).to.deep.equal(ids));
+            });
+        });
     });
 });

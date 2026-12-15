@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b29dc9c0ea2e837aecea011d244431cd",
+    "content-hash": "ac4015a2555a469b8d5c70dee599ff8f",
     "packages": [
         {
             "name": "azuyalabs/yasumi",
@@ -5867,7 +5867,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "radebatz/type-info-extras",
@@ -6130,5 +6131,5 @@
     "platform-overrides": {
         "php": "8.4"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
