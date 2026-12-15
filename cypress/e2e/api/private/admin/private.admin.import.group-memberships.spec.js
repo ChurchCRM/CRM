@@ -9,6 +9,8 @@ describe("Admin API group membership imports", () => {
     const refusedGroup = `${surname} Ambiguous`;
     const secondRefusedGroup = `${surname} Also Ambiguous`;
     const taylorId = `${surname}-003`;
+    const rosterFirst = `${surname} Names A`;
+    const rosterSecond = `${surname} Names B`;
 
     function upload(mode, token, csv) {
         const boundary = "ChurchCRMGroupImportBoundary";
@@ -62,7 +64,7 @@ describe("Admin API group membership imports", () => {
             }
         });
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
-            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup].includes(Name)).forEach(({ Id }) => {
+            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup, rosterFirst, rosterSecond].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
             });
         });
@@ -219,6 +221,46 @@ describe("Admin API group membership imports", () => {
                         expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
                     });
                 }
+            });
+        });
+    });
+
+    it("matches roster names written Last, First with a trailing middle name, and leaves the rest to manual resolving", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            const people = [
+                "FirstName,MiddleName,LastName,ExternalPersonID,Group",
+                `Riley,,${surname},${surname}-R,`,
+                `Morgan,Quinn,${surname},${surname}-M,`,
+                `Sky,,${surname},${surname}-S1,`,
+                `Sky,,${surname},${surname}-S2,`,
+            ].join("\n");
+            upload("csv", csrf, people).then((token) => {
+                const mapping = { FirstName: "FirstName", MiddleName: "MiddleName", LastName: "LastName", ExternalPersonID: "ExternalPersonID", Group: "Group" };
+                post("csv/preview-groups", csrf, { token, mapping }).its("reusedPeople").should("deep.eq", []);
+                post("csv/execute", csrf, { token, mapping }).its("imported").should("eq", 4);
+            });
+
+            const roster = [
+                "Group,Person",
+                `${rosterFirst},"${surname}, Riley"`,
+                `${rosterSecond},"${surname}, Riley J."`,
+                `${rosterFirst},"${surname}, Morgan Q"`,
+                `${rosterSecond},"${surname}, Morgan Lee"`,
+                `${rosterFirst},"${surname}, Sky"`,
+                `${rosterSecond},Morgan ${surname}`,
+            ].join("\n");
+            upload("roster", csrf, roster).then((token) => {
+                post("roster/preview", csrf, { token, mapping: { Group: "Group", Person: "Person" }, groupType: 3 }).should((body) => {
+                    expect(body.unmatched).to.deep.eq([
+                        { line: 5, person: `${surname}, Morgan Lee`, group: rosterSecond },
+                        { line: 6, person: `${surname}, Sky`, group: rosterFirst },
+                    ]);
+                    expect(body.groups.map(({ name, membershipsAdded }) => [name, membershipsAdded])).to.have.deep.members([
+                        [rosterFirst, 2],
+                        [rosterSecond, 2],
+                    ]);
+                });
             });
         });
     });
