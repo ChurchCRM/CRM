@@ -609,5 +609,29 @@ describe(
                 expectRetired(second);
             });
         });
+
+        it("Verify the mapping step shows up to three non-blank sample values per column", () => {
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("sampleUpload");
+            visitPeopleImport();
+            const csv = [
+                "FirstName,LastName,MobilePhone",
+                "Ann,SampleValueTest,",
+                "Bo,SampleValueTest,555-0101",
+                "Cy,SampleValueTest,555-0102",
+                "Di,SampleValueTest,555-0103",
+                "Ed,SampleValueTest,555-0104",
+            ].join("\n");
+            cy.get("#csvFile").selectFile({ contents: Cypress.Buffer.from(csv), fileName: "samples.csv", mimeType: "text/csv" }, { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.wait("@sampleUpload").then(({ response }) => {
+                expect(response.body.samples.MobilePhone).to.deep.eq(["555-0101", "555-0102", "555-0103"]);
+                expect(response.body.samples.FirstName).to.deep.eq(["Ann", "Bo", "Cy"]);
+                expect(response.body.sample.FirstName).to.eq("Ann");
+            });
+            cy.get("#mapping-card").should("be.visible");
+            cy.get('select[data-header="MobilePhone"]').closest("tr").find("small")
+                .then(($values) => expect([...$values].map((el) => el.textContent)).to.deep.eq(["555-0101", "555-0102", "555-0103"]));
+            cy.get("#restart-import").click();
+        });
     },
 );

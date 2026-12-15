@@ -802,10 +802,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
+            // First row as before, plus up to three non-blank values per column
+            // so similar columns can be told apart (#13435). The scan stops at
+            // 200 rows so a large file does not slow the upload.
             $sample = null;
-            foreach ($csv->getRecords() as $record) {
-                $sample = $record;
-                break;
+            $samples = array_fill_keys($headers, []);
+            $missing = count($headers);
+            foreach ($csv->getRecords() as $offset => $record) {
+                $sample ??= $record;
+                foreach ($headers as $header) {
+                    $value = trim((string) ($record[$header] ?? ''));
+                    if ($value !== '' && count($samples[$header]) < 3) {
+                        $samples[$header][] = $value;
+                        if (count($samples[$header]) === 3) {
+                            $missing--;
+                        }
+                    }
+                }
+                if ($missing === 0 || $offset >= 200) {
+                    break;
+                }
             }
         } catch (\League\Csv\SyntaxError $e) {
             @unlink($tmpPath);
@@ -874,6 +890,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'mappings' => $mappings,
             'fields'   => $fieldCatalog,
             'sample'   => $sample,
+            'samples'  => $samples,
             'groupTypes' => GroupImportService::groupTypes(),
         ]);
     };
