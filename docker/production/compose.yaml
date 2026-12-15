@@ -62,6 +62,11 @@ services:
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
+      # Installed community plugins survive container replacement. The church
+      # logo and custom Member Portal themes are not persisted by this file:
+      # they need the persistent-data layout (CHURCHCRM_PERSISTENT_DATA=1 and a
+      # volume on /var/lib/churchcrm, see docker/paas/coolify/churchcrm.yaml).
+      - community-plugins:/var/www/html/plugins/community
       #
       # OPTIONAL - keeps Include/Config.php across container replacement so
       # you are not sent back to /setup. Complete the wizard once, then:
@@ -91,3 +96,4 @@ volumes:
   db-data:
   person-photos:
   family-photos:
+  community-plugins:

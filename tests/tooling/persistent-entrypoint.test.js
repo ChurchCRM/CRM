@@ -155,3 +155,21 @@ test('a restored church logo moves to the persistent disk', { skip }, (t) => {
     assert.equal(fs.lstatSync(path.join(app, 'Images/church-logo.png')).isSymbolicLink(), true);
     assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'restored logo');
 });
+
+test('custom portal themes on the disk are linked beside the shipped themes', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'parish'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'themes', 'parish', 'theme.css'), 'custom');
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(path.join(app, 'Include/themes/parish/theme.css'), 'utf8'), 'custom');
+    assert.equal(fs.lstatSync(path.join(app, 'Include/themes/default')).isSymbolicLink(), false);
+    assert.equal(run().status, 0);
+});
+
+test('a custom theme named like a shipped theme is refused', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'default'), { recursive: true });
+    assert.notEqual(run().status, 0);
+});

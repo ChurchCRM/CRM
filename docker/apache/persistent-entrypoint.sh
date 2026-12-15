@@ -10,10 +10,10 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         echo 'ChurchCRM: /var/lib/churchcrm must be writable by UID 33.' >&2
         exit 1
     fi
-    mkdir -p "$data/Person" "$data/Family" "$data/plugins"
+    mkdir -p "$data/Person" "$data/Family" "$data/plugins" "$data/themes"
     # Railway mounts volumes as root and supports a root bootstrap via RUN_UID.
     if [ "$(id -u)" = 0 ]; then
-        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/plugins"
+        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/plugins" "$data/themes"
     fi
 
     # Refuse migration in place: existing installations need a backup and restore.
@@ -43,6 +43,16 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
             rmdir "$source"
             ln -s "$data/$kind" "$source"
         fi
+    done
+    # Custom Member Portal themes live on the disk; the shipped ones stay in the image.
+    for theme in "$data"/themes/*/; do
+        [ -d "$theme" ] || continue
+        name=$(basename "$theme")
+        if [ -d "$app/Include/themes/$name" ] && [ ! -L "$app/Include/themes/$name" ]; then
+            echo "ChurchCRM: custom theme $name collides with a shipped theme; rename it." >&2
+            exit 1
+        fi
+        ln -sfn "${theme%/}" "$app/Include/themes/$name"
     done
     logo="$app/Images/church-logo.png"
     if [ ! -L "$logo" ]; then
