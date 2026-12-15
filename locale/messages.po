@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:05+0000\n"
+"POT-Creation-Date: 2026-12-15 18:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -689,9 +689,6 @@ msgstr ""
 msgid "90 days"
 msgstr ""
 
-msgid "A"
-msgstr ""
-
 msgid "A Calendar access token has been generated and saved."
 msgstr ""
 
@@ -767,6 +764,9 @@ msgstr ""
 msgid "A family needs at least one member."
 msgstr ""
 
+msgid "A family with this property..."
+msgstr ""
+
 msgid "A from and a to date in YYYY-MM-DD form are required"
 msgstr ""
 
@@ -780,6 +780,9 @@ msgid "A gift that names another statement is not in the downloads below. Ask th
 msgstr ""
 
 msgid "A group"
+msgstr ""
+
+msgid "A group with this property..."
 msgstr ""
 
 msgid "A map will appear here once coordinates are saved — either auto-detected from your address or entered manually above."
@@ -885,6 +888,9 @@ msgid "A person who loses it then has no email of their own: mail sent to them a
 msgstr ""
 
 msgid "A person whose record hides their age never shows a birth year."
+msgstr ""
+
+msgid "A person with this property..."
 msgstr ""
 
 msgid "A phone number or email address is required."
@@ -5663,6 +5669,10 @@ msgstr ""
 msgid "Delete those events"
 msgstr ""
 
+#, php-format
+msgid "Delete what the import of %1$s created? %2$s. This cannot be undone."
+msgstr ""
+
 msgctxt "one"
 msgid "Delete {{count}} occurrences? Their assignments, the volunteers' responses, any substitutions and every queued reminder go with them. This cannot be undone."
 msgstr ""
@@ -7925,6 +7935,9 @@ msgstr ""
 msgid "Family Property"
 msgstr ""
 
+msgid "Family Property Editor"
+msgstr ""
+
 msgid "Family Role"
 msgstr ""
 
@@ -9176,6 +9189,9 @@ msgid "Group Name"
 msgstr ""
 
 msgid "Group Properties"
+msgstr ""
+
+msgid "Group Property Editor"
 msgstr ""
 
 msgid "Group Reports"
@@ -11475,6 +11491,9 @@ msgid "Map Coordinates"
 msgstr ""
 
 msgid "Map Settings"
+msgstr ""
+
+msgid "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."
 msgstr ""
 
 msgid "Map cart items"
@@ -14623,6 +14642,9 @@ msgstr ""
 msgid "Person Property"
 msgstr ""
 
+msgid "Person Property Editor"
+msgstr ""
+
 msgid "Person already in cart"
 msgstr ""
 
@@ -15427,9 +15449,6 @@ msgid "Property"
 msgstr ""
 
 msgid "Property Assignments"
-msgstr ""
-
-msgid "Property Editor"
 msgstr ""
 
 msgid "Property List"
@@ -18392,6 +18411,12 @@ msgstr ""
 msgid "Statement Year"
 msgstr ""
 
+msgid "Statements are not available yet. Please contact the church office if you need one."
+msgstr ""
+
+msgid "Statements cannot be generated until the church name is filled in on Church Information."
+msgstr ""
+
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
 msgstr ""
 
@@ -18439,6 +18464,10 @@ msgstr ""
 
 #, php-format
 msgid "Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s."
+msgstr ""
+
+#, php-format
+msgid "Still missing for the statement letterhead: %s."
 msgstr ""
 
 msgid "Still queued, to be sent automatically: {{total}}"
@@ -19244,6 +19273,9 @@ msgid "The church administrator has not enabled external calendar sharing. Pleas
 msgstr ""
 
 msgid "The church has not emailed you yet."
+msgstr ""
+
+msgid "The church name and address are filled in for the statement letterhead."
 msgstr ""
 
 msgid "The church office has been notified. Please try again later."
@@ -20201,6 +20233,9 @@ msgid "These files were likely part of an older ChurchCRM version and were not c
 msgstr ""
 
 msgid "These files were not uploaded"
+msgstr ""
+
+msgid "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file."
 msgstr ""
 
 msgid "These links appear in the \"Links\" menu in the navigation sidebar when this plugin is enabled."
@@ -21554,6 +21589,9 @@ msgid "Unnamed passkey"
 msgstr ""
 
 msgid "Unpinned Events"
+msgstr ""
+
+msgid "Unrecognized Group Roles"
 msgstr ""
 
 msgid "Unsold"
@@ -24012,9 +24050,6 @@ msgid "window end"
 msgstr ""
 
 msgid "window start"
-msgstr ""
-
-msgid "with this property..."
 msgstr ""
 
 msgid "years"
