@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın.",
     "other": "Depozitoyu dahil etmek için rapor tarihlerini genişletin veya dahil etmek için rapor tarihlerini ödeme tarihine uygulayın."
-  }
+  },
+  "Choose a place from the list.": "Listeden bir yer seçin.",
+  "Contact the leader for more info": "Daha fazla bilgi için liderle iletişime geçin",
+  "Current place": "Geçerli yer",
+  "No location": "Konum yok",
+  "Room": "Oda",
+  "Room must be 100 characters or fewer.": "Oda 100 karakter veya daha az olmalıdır.",
+  "e.g. Fellowship Hall": "örn. Kardeşlik Salonu"
 }

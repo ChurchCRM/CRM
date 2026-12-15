@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "Gunakan file UTF-8 dengan hingga 5.000 catatan dan ukuran 4 MB atau kurang. Koma, titik koma, dan tab didukung sebagai pemisah.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "Perluas tanggal laporan untuk menyertakan setoran, atau terapkan tanggal laporan ke tanggal pembayaran untuk menyertakannya."
-  }
+  },
+  "Choose a place from the list.": "Pilih tempat dari daftar.",
+  "Contact the leader for more info": "Hubungi pemimpin untuk info lebih lanjut",
+  "Current place": "Tempat saat ini",
+  "No location": "Tidak ada lokasi",
+  "Room": "Ruangan",
+  "Room must be 100 characters or fewer.": "Ruangan harus 100 karakter atau kurang.",
+  "e.g. Fellowship Hall": "mis., Aula Persekutuan"
 }

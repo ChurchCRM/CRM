@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి.",
     "other": "డిపాజిట్‌ను చేర్చడానికి నివేదిక తేదీలను విస్తరించండి, లేదా దానిని చేర్చడానికి నివేదిక తేదీలను చెల్లింపు తేదీకి వర్తింపజేయండి."
-  }
+  },
+  "Choose a place from the list.": "జాబితా నుండి ఒక స్థలాన్ని ఎంచుకోండి.",
+  "Contact the leader for more info": "మరింత సమాచారం కోసం నాయకుడిని సంప్రదించండి",
+  "Current place": "ప్రస్తుత స్థలం",
+  "No location": "స్థానం లేదు",
+  "Room": "గది",
+  "Room must be 100 characters or fewer.": "గది 100 అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి.",
+  "e.g. Fellowship Hall": "ఉదా., ఫెలోషిప్ హాల్"
 }

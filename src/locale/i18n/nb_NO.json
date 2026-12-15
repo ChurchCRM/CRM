@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det.",
     "other": "Utvid rapportdatoene for å inkludere innskuddet, eller bruk rapportdatoene på betalingsdatoen for å inkludere det."
-  }
+  },
+  "Choose a place from the list.": "Velg et sted fra listen.",
+  "Contact the leader for more info": "Kontakt lederen for mer informasjon",
+  "Current place": "Nåværende sted",
+  "No location": "Ingen plassering",
+  "Room": "Rom",
+  "Room must be 100 characters or fewer.": "Rom må være på 100 tegn eller færre.",
+  "e.g. Fellowship Hall": "f.eks. Menighetssal"
 }

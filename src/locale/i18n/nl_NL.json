@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Verbreed de rapportdatums om de storting op te nemen, of pas de rapportdatums toe op de betalingsdatum om deze op te nemen.",
     "other": "Verbreed de rapportdatums om de storting op te nemen, of pas de rapportdatums toe op de betalingsdatum om deze op te nemen."
-  }
+  },
+  "Choose a place from the list.": "Kies een locatie uit de lijst.",
+  "Contact the leader for more info": "Neem contact op met de leider voor meer informatie",
+  "Current place": "Huidige locatie",
+  "No location": "Geen locatie",
+  "Room": "Ruimte",
+  "Room must be 100 characters or fewer.": "Ruimte mag maximaal 100 tekens bevatten.",
+  "e.g. Fellowship Hall": "bijv. Gemeenschapszaal"
 }

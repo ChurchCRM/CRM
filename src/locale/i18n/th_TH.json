@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "ใช้ไฟล์ UTF-8 ที่มีระเบียนสูงสุด 5,000 รายการและขนาด 4 MB หรือน้อยกว่า รองรับเครื่องหมายจุลภาค อัฒภาค และแท็บเป็นตัวคั่น",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "ขยายวันที่ของรายงานให้ครอบคลุมเงินฝาก หรือใช้วันที่ของรายงานกับวันที่ชำระเงินเพื่อรวมไว้"
-  }
+  },
+  "Choose a place from the list.": "เลือกสถานที่จากรายการ",
+  "Contact the leader for more info": "ติดต่อผู้นำสำหรับข้อมูลเพิ่มเติม",
+  "Current place": "สถานที่ปัจจุบัน",
+  "No location": "ไม่มีสถานที่",
+  "Room": "ห้อง",
+  "Room must be 100 characters or fewer.": "ห้องต้องมี 100 อักขระหรือน้อยกว่า",
+  "e.g. Fellowship Hall": "เช่น ห้องสามัคคีธรรม"
 }

@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "最大5,000件のレコード、サイズ4 MB以下のUTF-8ファイルを使用してください。区切り文字としてカンマ、セミコロン、タブがサポートされています。",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "入金を含めるためにレポートの日付範囲を広げるか、レポートの日付を支払日に適用して含めてください。"
-  }
+  },
+  "Choose a place from the list.": "リストから場所を選択してください。",
+  "Contact the leader for more info": "詳細はリーダーにお問い合わせください",
+  "Current place": "現在の場所",
+  "No location": "場所なし",
+  "Room": "部屋",
+  "Room must be 100 characters or fewer.": "部屋は100文字以内で入力してください。",
+  "e.g. Fellowship Hall": "例：フェローシップホール"
 }

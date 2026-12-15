@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito.",
     "other": "Palawakin ang mga petsa ng ulat upang maisama ang deposito, o ilapat ang mga petsa ng ulat sa petsa ng bayad upang maisama ito."
-  }
+  },
+  "Choose a place from the list.": "Pumili ng lugar mula sa listahan.",
+  "Contact the leader for more info": "Makipag-ugnayan sa pinuno para sa karagdagang impormasyon",
+  "Current place": "Kasalukuyang lugar",
+  "No location": "Walang lokasyon",
+  "Room": "Silid",
+  "Room must be 100 characters or fewer.": "Ang silid ay dapat 100 character o mas kaunti.",
+  "e.g. Fellowship Hall": "hal. Fellowship Hall"
 }

@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë.",
     "other": "Zgjero datat e raportit për të përfshirë depozitën, ose zbato datat e raportit te data e pagesës për ta përfshirë."
-  }
+  },
+  "Choose a place from the list.": "Zgjidhni një vend nga lista.",
+  "Contact the leader for more info": "Kontaktoni drejtuesin për më shumë informacion",
+  "Current place": "Vendi aktual",
+  "No location": "Pa vendndodhje",
+  "Room": "Dhoma",
+  "Room must be 100 characters or fewer.": "Dhoma duhet të jetë 100 karaktere ose më pak.",
+  "e.g. Fellowship Hall": "p.sh. Salla e Bashkësisë"
 }

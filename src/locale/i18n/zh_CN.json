@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "使用最多包含 5,000 条记录且大小不超过 4 MB 的 UTF-8 文件。支持逗号、分号和制表符作为分隔符。",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "扩大报表日期范围以包括该存款，或将报表日期应用于付款日期以将其包括在内。"
-  }
+  },
+  "Choose a place from the list.": "从列表中选择一个地点。",
+  "Contact the leader for more info": "如需更多信息，请联系负责人",
+  "Current place": "当前地点",
+  "No location": "无地点",
+  "Room": "房间",
+  "Room must be 100 characters or fewer.": "房间必须为 100 个字符或更少。",
+  "e.g. Fellowship Hall": "例如：团契堂"
 }

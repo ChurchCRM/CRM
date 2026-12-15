@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha.",
     "other": "Panua tarehe za ripoti ili kujumuisha amana, au tumia tarehe za ripoti kwenye tarehe ya malipo ili kuijumuisha."
-  }
+  },
+  "Choose a place from the list.": "Chagua mahali kutoka kwenye orodha.",
+  "Contact the leader for more info": "Wasiliana na kiongozi kwa maelezo zaidi",
+  "Current place": "Mahali pa sasa",
+  "No location": "Hakuna eneo",
+  "Room": "Chumba",
+  "Room must be 100 characters or fewer.": "Chumba lazima kiwe na herufi 100 au chini ya hapo.",
+  "e.g. Fellowship Hall": "mf., Ukumbi wa Ushirika"
 }

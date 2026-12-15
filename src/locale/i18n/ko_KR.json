@@ -7822,5 +7822,12 @@
   "Use a UTF-8 file with up to 5,000 records and a size of 4 MB or less. Comma, semicolon and tab delimiters are supported.": "최대 5,000개의 레코드와 4MB 이하 크기의 UTF-8 파일을 사용하세요. 구분 기호로 쉼표, 세미콜론, 탭이 지원됩니다.",
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "other": "입금을 포함하도록 보고서 날짜를 넓히거나, 보고서 날짜를 결제 날짜에 적용하여 포함하세요."
-  }
+  },
+  "Choose a place from the list.": "목록에서 장소를 선택하세요.",
+  "Contact the leader for more info": "자세한 내용은 리더에게 문의하세요",
+  "Current place": "현재 장소",
+  "No location": "위치 없음",
+  "Room": "룸",
+  "Room must be 100 characters or fewer.": "룸은 100자 이하여야 합니다.",
+  "e.g. Fellowship Hall": "예: 친교실"
 }

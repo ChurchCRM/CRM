@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה.",
     "other": "הרחיבו את תאריכי הדוח כדי לכלול את ההפקדה, או החילו את תאריכי הדוח על תאריך התשלום כדי לכלול אותה."
-  }
+  },
+  "Choose a place from the list.": "בחרו מקום מהרשימה.",
+  "Contact the leader for more info": "צרו קשר עם המוביל למידע נוסף",
+  "Current place": "המקום הנוכחי",
+  "No location": "אין מיקום",
+  "Room": "חדר",
+  "Room must be 100 characters or fewer.": "החדר חייב להכיל 100 תווים או פחות.",
+  "e.g. Fellowship Hall": "לדוגמה, אולם ההתכנסות"
 }
