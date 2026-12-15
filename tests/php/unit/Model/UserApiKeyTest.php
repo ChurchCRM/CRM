@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\User;
 use Tester\Assert;
 
@@ -22,3 +23,11 @@ Assert::notSame($user->getApiKey(), $second->getApiKey(), 'Two issued keys have 
 Assert::same(User::hashApiKey('abc'), User::hashApiKey('abc'), 'Hashing is deterministic');
 Assert::notSame('abc', User::hashApiKey('abc'), 'The hash differs from the key');
 Assert::same(hash('sha256', 'abc'), User::hashApiKey('abc'), 'The hash is lowercase hex SHA-256, as the upgrade script writes with SHA2()');
+
+$keyless = new User();
+$keyless->setNew(false);
+$keyless->resetModified();
+$keyless->updatePassword('correct horse');
+Assert::null($keyless->getApiKey(), 'A password change leaves no key');
+Assert::true($keyless->isColumnModified(UserTableMap::COL_USR_APIKEY), 'A password change writes the key column even when the loaded user had no key');
+Assert::true($keyless->isColumnModified(UserTableMap::COL_USR_APIKEYPREFIX), 'A password change writes the prefix column even when the loaded user had no key');

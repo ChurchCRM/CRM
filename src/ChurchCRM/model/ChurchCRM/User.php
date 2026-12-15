@@ -9,6 +9,7 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -323,6 +324,9 @@ class User extends BaseUser
         // Revoke rather than reissue: a key nobody was shown would only clutter the account page.
         $this->setApiKey(null);
         $this->setApiKeyPrefix(null);
+        // A null setter on a keyless loaded user is a no-op; force the columns into the UPDATE so a key issued since load is still revoked.
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEY] = true;
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYPREFIX] = true;
     }
 
     /**
