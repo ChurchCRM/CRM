@@ -420,6 +420,7 @@ class TelemetryService
         'database_access_denied',
         'config_not_writable',
         'config_invalid',
+        'database_below_minimum',
     ];
 
     /** The MySQL error number behind a failed connection, or 0 when none is given. */

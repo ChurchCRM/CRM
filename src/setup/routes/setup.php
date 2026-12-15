@@ -171,6 +171,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version']);
         if ($databaseBlock !== null) {
+            TelemetryService::captureInstallFailure('database_below_minimum', $connection['version']);
+
             return SlimUtils::renderJSON($response, [
                 'valid'   => true,
                 'correct' => false,
