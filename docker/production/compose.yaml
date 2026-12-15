@@ -49,9 +49,10 @@ services:
     environment:
       # The entrypoint writes Include/Config.php from these on every start, so
       # a replaced or upgraded container keeps the install and the setup
-      # wizard stays closed. Keep Include/Config.php unmounted: a read-only
-      # bind mount there stops the container from starting. The values match
-      # the db service, so the database credentials live only in .env.
+      # wizard stays closed. Needs a 7.9.0 or later image; older images ignore
+      # these. Keep Include/Config.php unmounted: a read-only bind mount there
+      # stops the container from starting. The values match the db service,
+      # so the database credentials live only in .env.
       CHURCHCRM_DB_HOST: db
       CHURCHCRM_DB_NAME: ${CHURCHCRM_DB_NAME:?set CHURCHCRM_DB_NAME in .env}
       CHURCHCRM_DB_USER: ${CHURCHCRM_DB_USER:?set CHURCHCRM_DB_USER in .env}

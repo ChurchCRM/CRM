@@ -25,7 +25,8 @@ never in setup.
 ## Container installs supply Config.php
 
 The Docker production stack writes Config.php from its environment on every
-start, so replacing or upgrading a container never reopens setup. Any
+start, so replacing or upgrading a container never reopens setup. This needs
+an Apache image from 7.9.0 on; older images ignore the variables. Any
 container-based install keeps Config.php outside the container.
 
 ## Reconnecting is a recovery path
