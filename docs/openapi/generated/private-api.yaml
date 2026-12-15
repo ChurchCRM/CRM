@@ -9,7 +9,7 @@ info:
   license:
     name: MIT
     url: 'https://opensource.org/licenses/MIT'
-  version: 7.9.0
+  version: 7.9.1
 servers:
   -
     url: '{scheme}://{host}{basePath}'
@@ -2735,6 +2735,17 @@ paths:
                   description: "Audience group (the event's non-attendee list is built from it). Without the global AddEvent right: only the event ministry's own pool group or a class linked to one of its teams. Omit the key to leave it unchanged; 0 clears it."
                   type: integer
                   nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none. Omit the key to leave it unchanged.'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
+                  nullable: true
               type: object
       responses:
         '200':
@@ -2747,7 +2758,7 @@ paths:
                   eventId: { description: 'ID of the new event', type: integer, example: 42 }
                 type: object
         '400':
-          description: 'Invalid event type, calendar ID or volunteer ministry'
+          description: 'Invalid event type, calendar ID, volunteer ministry, place, room or link'
         '401':
           description: Unauthorized
         '403':
@@ -2778,6 +2789,28 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /api/events/places:
+    get:
+      tags:
+        - Calendar
+      summary: 'Active places an event can be held at'
+      operationId: getEventPlaces
+      responses:
+        '200':
+          description: 'Places, most used first'
+          content:
+            application/json:
+              schema:
+                properties:
+                  Places: { type: array, items: { properties: { Id: { type: integer }, Name: { type: string } }, type: object } }
+                type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'AddEvents role or a managed volunteer ministry required'
+      security:
+        -
+          ApiKeyAuth: []
   '/api/events/{id}':
     get:
       tags:
@@ -2803,6 +2836,11 @@ paths:
                   Title: { type: string }
                   Start: { type: string, format: date-time }
                   End: { type: string, format: date-time }
+                  LocationId: { description: 'Place from /api/locations, or 0 for none', type: integer }
+                  Room: { description: 'Room inside the place', type: string, nullable: true }
+                  URL: { description: "The event's link, such as a livestream", type: string, nullable: true }
+                  PlaceName: { description: 'Place name, or empty', type: string }
+                  PlaceLabel: { description: 'Place name and room, or empty', type: string }
                   MinistryId: { description: 'Owning volunteer ministry (Volunteer v2), or null', type: integer, nullable: true }
                   MinistryName: { description: 'Name of the owning volunteer ministry, or null', type: string, nullable: true }
                 type: object
@@ -2858,6 +2896,17 @@ paths:
                   description: "Audience group (the event's non-attendee list is built from it). Without the global AddEvent right: only the event ministry's own pool group or a class linked to one of its teams. Omit the key to leave it unchanged; 0 clears it."
                   type: integer
                   nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none. Omit the key to leave it unchanged.'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
+                  nullable: true
               type: object
       responses:
         '200':
@@ -2869,7 +2918,7 @@ paths:
                   success: { type: boolean, example: true }
                 type: object
         '400':
-          description: 'Unknown volunteer ministry'
+          description: 'Unknown volunteer ministry, or an invalid place, room or link'
         '401':
           description: Unauthorized
         '403':
@@ -3087,6 +3136,17 @@ paths:
                   nullable: true
                 LinkedGroupId:
                   type: integer
+                  nullable: true
+                LocationId:
+                  description: 'Active place from GET /events/places, or 0 for none'
+                  type: integer
+                Room:
+                  description: 'Room inside the place, up to 100 characters'
+                  type: string
+                  nullable: true
+                URL:
+                  description: 'Link starting with http:// or https://'
+                  type: string
                   nullable: true
                 Inactive:
                   type: integer
@@ -12505,6 +12565,36 @@ paths:
           description: 'Upload token, headers, sample, field mappings and group types'
         '400':
           description: 'Invalid file'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/csv/discard:
+    post:
+      tags:
+        - Import
+      summary: "Delete this session's uploaded people file when the import is started over"
+      responses:
+        '200':
+          description: 'Uploaded file deleted'
+        '401':
+          description: Unauthorized
+        '403':
+          description: 'Admin role required'
+      security:
+        -
+          ApiKeyAuth: []
+  /admin/api/import/roster/discard:
+    post:
+      tags:
+        - Import
+      summary: "Delete this session's uploaded roster file when the import is started over"
+      responses:
+        '200':
+          description: 'Uploaded file deleted'
         '401':
           description: Unauthorized
         '403':

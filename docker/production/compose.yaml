@@ -65,9 +65,12 @@ services:
       #
       # OPTIONAL - keeps Include/Config.php across container replacement so
       # you are not sent back to /setup. Complete the wizard once, then:
+      #   mkdir -p config
       #   docker compose cp web:/var/www/html/Include/Config.php ./config/Config.php
-      #   chmod 600 ./config/Config.php      # it contains the DB password
+      #   chmod 600 ./config/Config.php          # it contains the DB password
+      #   sudo chown 33:33 ./config/Config.php   # Apache in the image runs as UID 33
       # then uncomment the next line and `docker compose up -d`.
+      # A file the web user cannot read makes every page answer HTTP 500.
       # - ./config/Config.php:/var/www/html/Include/Config.php:ro
     healthcheck:
       # The image ships curl but no wget, and defines no HEALTHCHECK of its own.
