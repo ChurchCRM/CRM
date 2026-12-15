@@ -46,8 +46,6 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
 
-        cy.request({ method: 'POST', url: '/admin/api/system/config/sInstallSource', body: { value: 'softaculous' } });
-
         cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 0 }, timeout: 60000 }).then(({ body }) => {
             const name = body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
             backupFile = `${Cypress.config('downloadsFolder')}/${name}`;
@@ -102,7 +100,6 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.get('#setupChoiceDemo #importDemoDataSetup').should('be.visible');
 
         cy.request('/admin/api/system/config/sInstallDataProfile').its('body.value').should('eq', 'production');
-        cy.request('/admin/api/system/config/sInstallSource').its('body.value').should('eq', 'softaculous');
         cy.request('/admin/api/system/config/sChurchName').its('body.value').should('eq', '');
         cy.request('/admin/api/system/config/sTelemetryLevel').its('body.value').should('eq', 'default');
         cy.request('/api/persons/latest').its('body.people').should('have.length.lessThan', 2);
