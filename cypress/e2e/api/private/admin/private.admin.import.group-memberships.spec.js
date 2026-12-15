@@ -280,4 +280,17 @@ describe("Admin API group membership imports", () => {
             });
         });
     });
+
+    it("refuses a people import until First Name and Last Name are both mapped", () => {
+        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.sessionCsrfToken().then((csrf) => {
+            upload("csv", csrf, `FirstName,LastName,Group\nNoName,${surname},`).then((token) => {
+                const message = "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.";
+                post("csv/preview-groups", csrf, { token, mapping: { FirstName: "FirstName" } }, 400)
+                    .its("message").should("eq", message);
+                post("csv/execute", csrf, { token, mapping: { LastName: "LastName", Group: "Group" } }, 400)
+                    .its("message").should("eq", message);
+            });
+        });
+    });
 });

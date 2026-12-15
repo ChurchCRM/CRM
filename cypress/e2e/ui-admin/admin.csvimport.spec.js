@@ -99,6 +99,17 @@ describe(
             });
         });
 
+        it("Verify CSV Import waits until First Name and Last Name are both mapped", () => {
+            visitPeopleImport();
+            cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.get('#mapping-tbody .mapping-select[data-header="LastName"]').select("");
+            cy.get("#execute-import").click();
+            cy.contains('#crm-toasts .toast[data-type="danger"]', "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.").should("be.visible");
+            cy.get("#summary-card").should("have.class", "d-none");
+            cy.get("#mapping-card").should("be.visible");
+        });
+
         it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
             visitPeopleImport();
             cy.fixture("test_import.csv", "utf8").then((csv) => {

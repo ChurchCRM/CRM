@@ -918,6 +918,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         if ($mapping === [] || array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
+        if (array_diff(['FirstName', 'LastName'], $mapping) !== []) {
+            return SlimUtils::renderErrorJSON($response, gettext('Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.'), [], 400, null, $request);
+        }
 
         try {
             $withGroups = in_array('Group', $mapping, true);
@@ -1069,6 +1072,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($mapping) ||
             array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
+        }
+        if (array_diff(['FirstName', 'LastName'], $mapping) !== []) {
+            return SlimUtils::renderErrorJSON($response, gettext('Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.'), [], 400, null, $request);
         }
 
         if (($_SESSION['csv_import_tokens'][$token]['mode'] ?? '') !== 'csv') {
