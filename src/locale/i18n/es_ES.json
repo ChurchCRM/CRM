@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Amplíe las fechas del informe para incluir el depósito, o aplique las fechas del informe a la fecha de pago para incluirlo.",
     "other": "Amplíe las fechas del informe para incluir el depósito, o aplique las fechas del informe a la fecha de pago para incluirlo."
-  }
+  },
+  "Choose a place from the list.": "Seleccione un lugar de la lista.",
+  "Contact the leader for more info": "Comuníquese con el líder para obtener más información",
+  "Current place": "Lugar actual",
+  "No location": "Sin ubicación",
+  "Room": "Sala",
+  "Room must be 100 characters or fewer.": "La sala debe tener 100 caracteres o menos.",
+  "e.g. Fellowship Hall": "p. ej., Salón parroquial"
 }

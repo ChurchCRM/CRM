@@ -7908,5 +7908,12 @@
     "few": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut.",
     "one": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut.",
     "other": "Rozšiřte data sestavy tak, aby zahrnovala vklad, nebo použijte data sestavy na datum platby, aby byl zahrnut."
-  }
+  },
+  "Choose a place from the list.": "Vyberte místo ze seznamu.",
+  "Contact the leader for more info": "Pro více informací kontaktujte vedoucího",
+  "Current place": "Aktuální místo",
+  "No location": "Žádné umístění",
+  "Room": "Místnost",
+  "Room must be 100 characters or fewer.": "Místnost smí mít nejvýše 100 znaků.",
+  "e.g. Fellowship Hall": "např. Společenský sál"
 }

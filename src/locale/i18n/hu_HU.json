@@ -7865,5 +7865,12 @@
   "Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.": {
     "one": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez.",
     "other": "Szélesítse ki a jelentés dátumait a betét felvételéhez, vagy alkalmazza a jelentés dátumait a fizetés dátumára a felvételéhez."
-  }
+  },
+  "Choose a place from the list.": "Válasszon helyet a listából.",
+  "Contact the leader for more info": "További információért forduljon a vezetőhöz",
+  "Current place": "Aktuális hely",
+  "No location": "Nincs helyszín",
+  "Room": "Terem",
+  "Room must be 100 characters or fewer.": "A terem legfeljebb 100 karakter hosszú lehet.",
+  "e.g. Fellowship Hall": "pl. Közösségi terem"
 }

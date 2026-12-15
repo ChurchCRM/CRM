@@ -7908,5 +7908,12 @@
     "few": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić.",
     "one": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić.",
     "other": "Rozszerz daty raportu, aby uwzględnić wpłatę, lub zastosuj daty raportu do daty płatności, aby ją uwzględnić."
-  }
+  },
+  "Choose a place from the list.": "Wybierz miejsce z listy.",
+  "Contact the leader for more info": "Aby uzyskać więcej informacji, skontaktuj się z liderem",
+  "Current place": "Aktualne miejsce",
+  "No location": "Brak lokalizacji",
+  "Room": "Sala",
+  "Room must be 100 characters or fewer.": "Sala może mieć co najwyżej 100 znaków.",
+  "e.g. Fellowship Hall": "np. Sala parafialna"
 }

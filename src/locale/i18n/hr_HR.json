@@ -7908,5 +7908,12 @@
     "few": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
     "one": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili.",
     "other": "Proširite datume izvještaja kako biste uključili polog ili primijenite datume izvještaja na datum plaćanja da biste ga uključili."
-  }
+  },
+  "Choose a place from the list.": "Odaberite mjesto s popisa.",
+  "Contact the leader for more info": "Za više informacija obratite se voditelju",
+  "Current place": "Trenutno mjesto",
+  "No location": "Nema lokacije",
+  "Room": "Prostorija",
+  "Room must be 100 characters or fewer.": "Prostorija smije imati najviše 100 znakova.",
+  "e.g. Fellowship Hall": "npr. Dvorana zajedništva"
 }
