@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 01:39+0000\n"
+"POT-Creation-Date: 2026-12-14 21:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -752,6 +752,9 @@ msgstr ""
 msgid "A family ID from another system matches only when it is stored as the External Family ID."
 msgstr ""
 
+msgid "A family needs at least one member."
+msgstr ""
+
 msgid "A from and a to date in YYYY-MM-DD form are required"
 msgstr ""
 
@@ -1333,6 +1336,9 @@ msgstr ""
 msgid "Add a few more characters or a symbol."
 msgstr ""
 
+msgid "Add a household and its members step by step"
+msgstr ""
+
 msgid "Add a passkey"
 msgstr ""
 
@@ -1343,6 +1349,9 @@ msgid "Add a pledge"
 msgstr ""
 
 msgid "Add a position first, then come back and say how many of them are needed."
+msgstr ""
+
+msgid "Add a second address"
 msgstr ""
 
 msgid "Add a second step to your sign-in, so your password alone is not enough to reach your account."
@@ -1364,6 +1373,9 @@ msgid "Add another fund"
 msgstr ""
 
 msgid "Add any additional notes about this deposit"
+msgstr ""
+
+msgid "Add at least one family member"
 msgstr ""
 
 msgid "Add at least one position to this team, then check who can serve where."
@@ -1391,6 +1403,9 @@ msgid "Add from Cart"
 msgstr ""
 
 msgid "Add its meetings first with New recurring event on the Calendar tab"
+msgstr ""
+
+msgid "Add members to groups now, or skip this step."
 msgstr ""
 
 msgid "Add more characters or mix in numbers and symbols."
@@ -1439,6 +1454,9 @@ msgid "Add team"
 msgstr ""
 
 msgid "Add the class's meetings as a recurring event with {{name}} as its class, then generate again."
+msgstr ""
+
+msgid "Add the new members to the cart"
 msgstr ""
 
 msgid "Add them on the Calendar tab as a recurring event with {{name}} as its class."
@@ -1605,6 +1623,9 @@ msgid "Afrikaans"
 msgstr ""
 
 msgid "After amount (100.00 ¤)"
+msgstr ""
+
+msgid "After the family is created you land on its page, where you can upload photos, check in to an event or send a verification."
 msgstr ""
 
 msgid "Age"
@@ -4053,6 +4074,9 @@ msgstr ""
 msgid "Church events of a type are added on the church calendar. Check the schedule's event type, title and dates."
 msgstr ""
 
+msgid "Church fiscal year"
+msgstr ""
+
 msgid "Church information saved successfully"
 msgstr ""
 
@@ -4865,6 +4889,9 @@ msgstr ""
 msgid "Create Event"
 msgstr ""
 
+msgid "Create Family"
+msgstr ""
+
 msgid "Create File"
 msgstr ""
 
@@ -5386,6 +5413,9 @@ msgid "Decimal Separator"
 msgstr ""
 
 msgid "Declined"
+msgstr ""
+
+msgid "Deductible amount"
 msgstr ""
 
 msgid "Default"
@@ -8404,6 +8434,10 @@ msgid "France"
 msgstr ""
 
 #. Context: locales
+msgid "French - Canada"
+msgstr ""
+
+#. Context: locales
 msgid "French - France"
 msgstr ""
 
@@ -8951,7 +8985,19 @@ msgstr ""
 msgid "Good"
 msgstr ""
 
+msgid "Good-faith estimate of value"
+msgstr ""
+
 msgid "Goods and services"
+msgstr ""
+
+msgid "Goods or services provided"
+msgstr ""
+
+msgid "Goods or services provided in exchange for gifts"
+msgstr ""
+
+msgid "Goods or services were provided in exchange for the gifts listed below."
 msgstr ""
 
 #. plugin:google-analytics:summary
@@ -9474,6 +9520,9 @@ msgid "How"
 msgstr ""
 
 msgid "How Sunday School + Events + Kiosks fit together"
+msgstr ""
+
+msgid "How did this family find us, or anything staff should know?"
 msgstr ""
 
 msgid "How did you learn of the church?"
@@ -10150,6 +10199,9 @@ msgstr ""
 msgid "Invalid class"
 msgstr ""
 
+msgid "Invalid classification"
+msgstr ""
+
 msgid "Invalid code. Please try again."
 msgstr ""
 
@@ -10180,6 +10232,9 @@ msgstr ""
 msgid "Invalid event type ID"
 msgstr ""
 
+msgid "Invalid family role"
+msgstr ""
+
 msgid "Invalid field identifier"
 msgstr ""
 
@@ -10193,6 +10248,12 @@ msgid "Invalid file path"
 msgstr ""
 
 msgid "Invalid format"
+msgstr ""
+
+msgid "Invalid gender"
+msgstr ""
+
+msgid "Invalid group role"
 msgstr ""
 
 msgid "Invalid import request"
@@ -11704,6 +11765,9 @@ msgstr ""
 msgid "Members with these classifications find Directory in the Member Portal menu."
 msgstr ""
 
+msgid "Members without a last name get this one."
+msgstr ""
+
 msgid "Members, Visitors, Children"
 msgstr ""
 
@@ -11978,9 +12042,6 @@ msgid "Mondays"
 msgstr ""
 
 msgid "Money"
-msgstr ""
-
-msgid "Money amount too large. Maximum is $999999999.99"
 msgstr ""
 
 #. Context: countries
@@ -12722,6 +12783,9 @@ msgid "No giving history found."
 msgstr ""
 
 msgid "No goods or services were provided in exchange for these contributions, other than intangible religious benefits."
+msgstr ""
+
+msgid "No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits."
 msgstr ""
 
 msgid "No group assignments yet."
@@ -14651,6 +14715,9 @@ msgstr ""
 msgid "Photos"
 msgstr ""
 
+msgid "Photos can be added from the family page after it is created."
+msgstr ""
+
 msgid "Photos only"
 msgstr ""
 
@@ -14761,6 +14828,9 @@ msgid "Please contact the church office."
 msgstr ""
 
 msgid "Please correct the errors below."
+msgstr ""
+
+msgid "Please correct the highlighted fields."
 msgstr ""
 
 msgid "Please detach this slip and mail with your next gift."
@@ -17063,6 +17133,9 @@ msgstr ""
 msgid "Select Fiscal Year"
 msgstr ""
 
+msgid "Select Gender"
+msgstr ""
+
 msgid "Select Group"
 msgstr ""
 
@@ -17283,6 +17356,9 @@ msgid "Send email to families"
 msgstr ""
 
 msgid "Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data."
+msgstr ""
+
+msgid "Send mail to this address"
 msgstr ""
 
 msgid "Send text message"
@@ -17549,6 +17625,9 @@ msgid "Setup Required"
 msgstr ""
 
 msgid "Setup failure"
+msgstr ""
+
+msgid "Setup is already complete. Nothing was installed. Sign in with your existing account."
 msgstr ""
 
 msgid "Setup key"
@@ -18245,6 +18324,9 @@ msgid "Statement Wording"
 msgstr ""
 
 msgid "Statement Year"
+msgstr ""
+
+msgid "Statement year"
 msgstr ""
 
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
@@ -19046,6 +19128,9 @@ msgstr ""
 msgid "The amount must be greater than zero."
 msgstr ""
 
+msgid "The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided."
+msgstr ""
+
 msgid "The approved plugin list is empty. There are no third-party plugins available through the verified installer yet."
 msgstr ""
 
@@ -19281,6 +19366,9 @@ msgid "The events could not be deleted"
 msgstr ""
 
 msgid "The events could not be staffed"
+msgstr ""
+
+msgid "The family could not be created."
 msgstr ""
 
 msgid "The family has no living, active head of household or spouse"
@@ -19894,6 +19982,9 @@ msgstr ""
 msgid "The user name for the database. This is not the name you use to sign in to your web host."
 msgstr ""
 
+msgid "The value shown is our good-faith estimate."
+msgstr ""
+
 msgid "The volunteer assignment could not be saved"
 msgstr ""
 
@@ -20269,6 +20360,9 @@ msgid "This field has no group. Select one to use it."
 msgstr ""
 
 msgid "This field is required"
+msgstr ""
+
+msgid "This file is not a UTF-8 CSV. In Excel, choose File > Save As and pick \"CSV UTF-8 (Comma delimited)\", then upload it again."
 msgstr ""
 
 msgid "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?"
@@ -21680,6 +21774,9 @@ msgstr ""
 msgid "Use the full date the pledge ends, when available."
 msgstr ""
 
+msgid "Use the full editor"
+msgstr ""
+
 msgid "Use the full gift amount, with a decimal point and up to two decimal places."
 msgstr ""
 
@@ -21774,6 +21871,9 @@ msgid "User must have Add Event permission, or coordinate a volunteer ministry, 
 msgstr ""
 
 msgid "User must have Add Event permission, or coordinate the volunteer ministry this calendar belongs to"
+msgstr ""
+
+msgid "User must have Add Records permission"
 msgstr ""
 
 msgid "User must have Delete Records permission"
@@ -22907,10 +23007,19 @@ msgstr ""
 msgid "You could not be signed up for that."
 msgstr ""
 
+msgid "You do not have permission to add notes"
+msgstr ""
+
+msgid "You do not have permission to assign properties"
+msgstr ""
+
 msgid "You do not have permission to delete this note."
 msgstr ""
 
 msgid "You do not have permission to edit this note."
+msgstr ""
+
+msgid "You do not have permission to manage groups"
 msgstr ""
 
 msgid "You do not have permission to view this person"
@@ -23263,6 +23372,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Zimbabwe"
+msgstr ""
+
+msgid "Zip"
 msgstr ""
 
 msgid "ZipArchive extension required for upgrades"
