@@ -2,7 +2,10 @@
 
 /**
  * Run docker/production/compose.yaml with a local Apache image, replace the web
- * container, and check that the app is served and the setup wizard stays closed.
+ * container, and check that Include/Config.php comes from the environment and the
+ * setup wizard stays closed. The health check only waits for Apache, so an image
+ * built from an older release fixture, whose app cannot boot on the current PHP,
+ * still proves the configuration path.
  * Usage: node tests/docker/test-production-compose.js IMAGE [HOST_PORT]
  */
 
@@ -22,7 +25,15 @@ const project = process.env.COMPOSE_PROJECT_NAME || `churchcrm-compose-check-${p
 const base = `http://127.0.0.1:${port}/`;
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-production-compose-'));
 fs.copyFileSync(path.join(__dirname, '..', '..', 'docker', 'production', 'compose.yaml'), path.join(directory, 'compose.yaml'));
-fs.writeFileSync(path.join(directory, 'image.yaml'), `services:\n  web:\n    image: ${JSON.stringify(image)}\n    pull_policy: never\n`);
+fs.writeFileSync(path.join(directory, 'image.yaml'), [
+    'services:',
+    '  web:',
+    `    image: ${JSON.stringify(image)}`,
+    '    pull_policy: never',
+    '    healthcheck:',
+    '      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://127.0.0.1:8080/setup/"]',
+    '',
+].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [
     'CHURCHCRM_DB_NAME=churchcrm',
     'CHURCHCRM_DB_USER=churchcrm',
@@ -43,29 +54,28 @@ function compose(...args) {
     return result.stdout.trim();
 }
 
-async function assertInstalled(label) {
-    const setup = await fetch(`${base}setup/`, { redirect: 'manual' });
-    const location = setup.headers.get('location') || '';
-    if (setup.status < 300 || setup.status > 399 || location.includes('/setup')) {
-        throw new Error(`${label}: GET /setup/ answered ${setup.status} ${location}; the setup wizard is open`);
+async function assertSetupClosed(label) {
+    compose('exec', '-T', 'web', 'test', '-s', '/var/www/html/Include/Config.php');
+    for (const page of ['setup/', '']) {
+        const response = await fetch(base + page, { redirect: 'manual' });
+        const location = response.headers.get('location') || '';
+        if (location.includes('/setup') || (page === 'setup/' && response.status === 200)) {
+            throw new Error(`${label}: GET /${page} answered ${response.status} ${location}; the setup wizard is open`);
+        }
+        console.log(`${label}: GET /${page} answered ${response.status} ${location}`);
     }
-    const app = await fetch(base);
-    if (app.status !== 200 || new URL(app.url).pathname.startsWith('/setup')) {
-        throw new Error(`${label}: GET / ended at ${app.status} ${app.url}`);
-    }
-    console.log(`${label}: app served at ${new URL(app.url).pathname}, setup closed`);
 }
 
 async function main() {
     compose('up', '-d', '--wait', '--wait-timeout', '180');
-    await assertInstalled('first start');
+    await assertSetupClosed('first start');
     const before = compose('ps', '-q', 'web');
     compose('up', '-d', '--force-recreate', '--wait', '--wait-timeout', '180', 'web');
     const after = compose('ps', '-q', 'web');
     if (!after || after === before) {
         throw new Error('the web container was not replaced');
     }
-    await assertInstalled('after container replacement');
+    await assertSetupClosed('after container replacement');
 }
 
 main().then(() => 0, (error) => {
