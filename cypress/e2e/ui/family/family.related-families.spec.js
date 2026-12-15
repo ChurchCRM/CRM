@@ -14,6 +14,13 @@ describe("Secretary links a married son's household to his parents' family", () 
         });
     });
 
+    // Bootstrap moves focus into the modal once it has faded in; typing earlier loses the text.
+    const pickFamily = (family) => {
+        cy.focused().should("have.id", "related-family-select-ts-control");
+        cy.get("#related-family-select-ts-control").type(family.name);
+        cy.get("#related-family-select-ts-dropdown .option", { timeout: 10000 }).contains(`#${family.id})`).click();
+    };
+
     beforeEach(() => {
         cy.setupAdminSession();
     });
@@ -26,9 +33,7 @@ describe("Secretary links a married son's household to his parents' family", () 
         cy.get("#add-related-family-btn").click();
         cy.get("#add-related-family-modal").should("be.visible");
         cy.get("#save-related-family-btn").should("be.disabled");
-        cy.tomSelectReady("#related-family-select");
-        cy.get("#related-family-select-ts-control").type(son.name);
-        cy.get(".ts-dropdown .option", { timeout: 10000 }).contains(`#${son.id})`).click();
+        pickFamily(son);
         cy.get("#related-family-type").select("child");
         cy.get("#save-related-family-btn").should("be.enabled").click();
         cy.wait("@link").its("response.statusCode").should("eq", 201);
@@ -62,9 +67,7 @@ describe("Secretary links a married son's household to his parents' family", () 
         cy.request("POST", `/api/family/${son.id}/relationships`, { relatedFamilyId: parents.id, type: "sibling" }).its("status").should("eq", 201);
         cy.visit(`/people/family/${parents.id}`);
         cy.get("#add-related-family-btn").click();
-        cy.tomSelectReady("#related-family-select");
-        cy.get("#related-family-select-ts-control").type(son.name);
-        cy.get(".ts-dropdown .option", { timeout: 10000 }).contains(`#${son.id})`).click();
+        pickFamily(son);
         cy.get("#save-related-family-btn").click();
         cy.get("#related-family-error").should("be.visible").and("contain", "already related");
         cy.get(`#related-families-list [data-related-family-id="${son.id}"]`).should("contain", "Sibling Family");
