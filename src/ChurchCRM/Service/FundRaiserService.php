@@ -362,6 +362,31 @@ class FundRaiserService
     }
 
     /**
+     * Why a fundraiser cannot be deleted, or null when it can. Donated items and buyer
+     * paddle numbers must be removed first so deletion never destroys auction records.
+     */
+    public function getDeleteBlocker(int $fundraiserId): ?string
+    {
+        $itemCount = DonatedItemQuery::create()->filterByFrId($fundraiserId)->count();
+        if ($itemCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                $itemCount
+            );
+        }
+
+        $buyerCount = PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->count();
+        if ($buyerCount > 0) {
+            return sprintf(
+                gettext('Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.'),
+                $buyerCount
+            );
+        }
+
+        return null;
+    }
+
+    /**
      * The paddle number to suggest for a new buyer: one past the highest number in use.
      */
     public function getNextPaddleNumber(int $fundraiserId): int
