@@ -128,6 +128,7 @@ CREATE TABLE `events_event` (
   `event_end` datetime NOT NULL,
   `inactive` int(1) NOT NULL default '0',
   `location_id` INT DEFAULT NULL,
+  `event_room` varchar(100) DEFAULT NULL,
   `primary_contact_person_id` INT DEFAULT NULL,
   `secondary_contact_person_id` INT DEFAULT NULL,
   -- Volunteer v2 (#9713, D9): optional owning volunteer ministry. The FOREIGN KEY is added

@@ -9,8 +9,10 @@
 
 interface PreviewSummary {
   statements: number;
+  inactive: number;
   gifts: number;
   total: string;
+  undepositedWarning?: string;
 }
 function enhance(select: HTMLSelectElement): void {
   if (!window.TomSelect) {
@@ -43,8 +45,14 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
     }
   };
   text("modalStatements", String(summary.statements));
+  text("modalInactiveCount", String(summary.inactive));
+  document.getElementById("modalInactive")?.classList.toggle("d-none", summary.inactive === 0);
   text("modalGifts", String(summary.gifts));
   text("modalTotal", summary.total);
+  // A Deposit Date run leaves out payments on no deposit; say so before generation (#13186).
+  const undeposited = summary.undepositedWarning ?? "";
+  document.getElementById("modalUndeposited")?.classList.toggle("d-none", undeposited === "");
+  text("modalUndepositedText", undeposited);
   const download = document.getElementById("modalDownload");
   if (download) {
     download.classList.toggle("d-none", !has);

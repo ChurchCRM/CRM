@@ -101,6 +101,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $summary = ($query['preview'] ?? '') === '1'
             ? GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
             : null;
+        $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
@@ -125,6 +126,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'query' => $query,
             'criteria' => $criteria,
             'summary' => $summary,
+            'undepositedWarning' => $undepositedWarning,
+            'statementsBlocked' => GivingStatementService::statementsBlocked(),
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
             'families' => FinanceReportOptions::families(),
@@ -147,9 +150,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->map(['GET', 'POST'], '/giving-statements/preview', function (Request $request, Response $response): Response {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(
-            GivingStatementService::paymentsByStatement(GivingStatementService::criteriaFromQuery($input))
-        ));
+        $criteria = GivingStatementService::criteriaFromQuery($input);
+
+        return SlimUtils::renderJSON($response, GivingStatementService::summary(GivingStatementService::paymentsByStatement($criteria))
+            + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
@@ -180,6 +184,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
         $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];
         if ($groups === [] && $anonymous === []) {
+            RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
+        }
+
+        if (!$csv && GivingStatementService::statementsBlocked()) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
@@ -238,6 +246,9 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($family === null) {
             RedirectUtils::redirect('people/family/not-found?id=' . $familyId);
         }
+        if (GivingStatementService::statementsBlocked()) {
+            RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=ChurchName');
+        }
         $emails = $family->getEmails();
         if (empty($emails)) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=NoEmail');
@@ -253,7 +264,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
-        $mail = new GivingStatementEmail($emails, (string) $family->getName(), $year, $pdf, $filename);
+        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename);
 
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);

@@ -89,10 +89,10 @@ describe("Treasurer prepares a voting review list under church bylaws", () => {
     });
 
     after(() => {
+        cy.restoreSystemConfig("bEnabledFinance", originalFinance);
         cy.setupAdminSession();
         cy.restoreSystemConfig("iFYMonth", originalMonth);
         cy.restoreSystemConfig("iPDFOutputType", originalOutput);
-        cy.restoreSystemConfig("bEnabledFinance", originalFinance);
         cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]);
         cy.cleanupFamilies([familyId]);
         cy.cleanupPeople(people);
@@ -186,12 +186,11 @@ describe("Treasurer prepares a voting review list under church bylaws", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", "/finance/reports/voting-members/download", null, 403);
-        cy.makePrivateAdminAPICall("POST", "admin/api/system/config/bEnabledFinance", { value: "0" }, 200);
         cy.setupAdminSession();
+        cy.makePrivateAdminAPICall("POST", "admin/api/system/config/bEnabledFinance", { value: "0" }, 200);
         download(criteria()).then((response) => {
             expect(response.status).to.eq(302);
             expect(response.headers.location).to.include("access-denied?role=Finance");
         });
-        cy.restoreSystemConfig("bEnabledFinance", originalFinance);
     });
 });
