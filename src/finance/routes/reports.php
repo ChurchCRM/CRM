@@ -256,7 +256,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));
-        $mail = new GivingStatementEmail($emails, (string) $family->getName(), $year, $pdf, $filename);
+        $mail = new GivingStatementEmail($emails, $family, $year, $pdf, $filename);
 
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);
