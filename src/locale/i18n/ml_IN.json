@@ -7883,5 +7883,7 @@
   "Second City": "രണ്ടാം നഗരം",
   "Second Country": "രണ്ടാം രാജ്യം",
   "Second State": "രണ്ടാം സംസ്ഥാനം",
-  "Second Zip": "രണ്ടാം ZIP കോഡ്"
+  "Second Zip": "രണ്ടാം ZIP കോഡ്",
+  "It must end with /.": "അത് / കൊണ്ട് അവസാനിക്കണം.",
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "അപ്രതീക്ഷിതമായ ഒരു പിശക് കാരണം ഒന്നും ഇറക്കുമതി ചെയ്തില്ല. വീണ്ടും ശ്രമിക്കുക. അത് തുടർന്നും പരാജയപ്പെടുകയാണെങ്കിൽ, ChurchCRM ലോഗിൽ %s എന്ന റഫറൻസ് കണ്ടെത്തുക, അല്ലെങ്കിൽ സഹായം ചോദിക്കുമ്പോൾ അത് ഉദ്ധരിക്കുക."
 }

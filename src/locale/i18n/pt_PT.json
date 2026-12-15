@@ -7883,5 +7883,7 @@
   "Second City": "Segunda cidade",
   "Second Country": "Segundo país",
   "Second State": "Segundo distrito",
-  "Second Zip": "Segundo código postal"
+  "Second Zip": "Segundo código postal",
+  "It must end with /.": "Deve terminar com /.",
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "Nada foi importado devido a um erro inesperado. Tente novamente. Se continuar a falhar, encontre a referência %s no registo do ChurchCRM, ou cite-a quando pedir ajuda."
 }
