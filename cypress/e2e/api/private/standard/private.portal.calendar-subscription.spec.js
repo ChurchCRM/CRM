@@ -345,8 +345,8 @@ describe("Member Portal calendar subscription", () => {
                 setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
                 loginAsMember();
                 withCsrfToken((token) => {
-                    putSubscription([`calendar:${CHURCH_CALENDAR_ID}`], token).then((saved) => {
-                        fetchFeed(saved.body.url).then((response) => {
+                    subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((url) => {
+                        fetchFeed(url).then((response) => {
                             const ics = unfold(response.body);
                             expect(ics).to.include(`SUMMARY:${title}`);
                             expect(ics).to.include("LOCATION:Contact the leader for more info");
