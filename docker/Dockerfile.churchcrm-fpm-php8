@@ -116,6 +116,9 @@ USER www-data
 
 # Dev stage: includes build tools (for developers, not production)
 FROM ${PHP_IMAGE} AS dev
+
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 LABEL maintainer="ChurchCRM"
 
 # Install system dependencies required by PHP extensions

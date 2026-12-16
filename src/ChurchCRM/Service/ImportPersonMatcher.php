@@ -14,6 +14,7 @@ final class ImportPersonMatcher
     private array $names = [];
     private array $people = [];
     private array $savedNames = [];
+    private array $savedNameParts = [];
 
     private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
@@ -21,12 +22,21 @@ final class ImportPersonMatcher
 
     public function __construct(ConnectionInterface $connection, bool $withContacts = false)
     {
-        $columns = ['Id', 'ExternalId', 'FirstName', 'LastName', 'DateDeceased'];
-        $people = PersonQuery::create()->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS] : $columns)->find($connection);
+        $columns = ['Id', 'ExternalId', 'FirstName', 'MiddleName', 'LastName', 'DateDeceased'];
+        $query = PersonQuery::create();
+        if ($withContacts) {
+            // An imported member who shares the household's phone keeps none of their own (#13421).
+            $query->leftJoinFamily()->withColumn('Family.HomePhone', 'FamilyHomePhone');
+        }
+        $people = $query->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS, 'FamilyHomePhone'] : $columns)->find($connection);
         foreach ($people as $person) {
+            if ($withContacts && trim((string) $person['HomePhone']) === '') {
+                $person['HomePhone'] = $person['FamilyHomePhone'];
+            }
             $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
             $living = $person['DateDeceased'] === null;
-            $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living);
+            $this->savedNameParts[$person['Id']] = [trim((string) $person['FirstName']), trim((string) $person['LastName'])];
+            $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
             if ($withContacts && $living) {
                 foreach (self::contactKeys($person) as $key => $value) {
                     $this->contacts[self::nameKey($name)][$key][$person['Id']] = $value;
@@ -40,7 +50,7 @@ final class ImportPersonMatcher
         $externalId = $row['ExternalPersonID'] ?? '';
         $externalMatch = $externalId === '' ? null : $this->byExternalId($externalId);
         if ($externalMatch !== null && $this->isLiving($externalMatch)) {
-            return [$externalMatch => $externalId];
+            return [$externalMatch => ['kind' => 'externalId', 'value' => $externalId]];
         }
         if ($externalMatch !== null) {
             return [];
@@ -50,7 +60,10 @@ final class ImportPersonMatcher
         $row['CellPhone'] = $row['MobilePhone'] ?? '';
         $matches = [];
         foreach (self::contactKeys($row) as $key => $value) {
-            $matches += $this->contacts[$name][$key] ?? [];
+            $kind = str_starts_with($key, 'email:') ? 'email' : 'phone';
+            foreach (array_keys($this->contacts[$name][$key] ?? []) as $id) {
+                $matches[$id] ??= ['kind' => $kind, 'value' => $value];
+            }
         }
         ksort($matches);
         return $matches;
@@ -128,6 +141,19 @@ final class ImportPersonMatcher
         return $keys;
     }
 
+    // A blank name cell on a row whose External Person ID matches a saved person keeps that person's name.
+    public function withSavedName(array $row): array
+    {
+        $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
+        if (!isset($this->savedNameParts[$personId])) {
+            return $row;
+        }
+        [$first, $last] = $this->savedNameParts[$personId];
+        $row['FirstName'] = empty($row['FirstName']) ? $first : $row['FirstName'];
+        $row['LastName'] = empty($row['LastName']) ? $last : $row['LastName'];
+        return $row;
+    }
+
     // A null match is missing. A zero match is ambiguous and requires a specific person.
     public function byExternalId(string $value): ?int
     {
@@ -137,6 +163,44 @@ final class ImportPersonMatcher
     public function byName(string $value): ?int
     {
         return $this->names[self::nameKey($value)] ?? null;
+    }
+
+    /**
+     * A person written in one cell: "First Last", or "Last, First" with an optional
+     * trailing middle name or initial. The middle name never picks between people: it
+     * only rules out a person whose saved middle name starts with another letter.
+     */
+    public function byWrittenName(string $value): ?int
+    {
+        $personId = $this->byName($value);
+        if ($personId !== null || !str_contains($value, ',')) {
+            return $personId;
+        }
+
+        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
+        if ($last === '' || $given === []) {
+            return null;
+        }
+        $personId = $this->byName(implode(' ', $given) . ' ' . $last);
+        if ($personId !== null || count($given) < 2) {
+            return $personId;
+        }
+
+        $middle = array_pop($given);
+        $personId = $this->byName(implode(' ', $given) . ' ' . $last);
+        if (!$personId) {
+            return $personId;
+        }
+        return $this->middleNameFits($personId, $middle) ? $personId : null;
+    }
+
+    private function middleNameFits(int $personId, string $written): bool
+    {
+        $saved = $this->people[$personId]['middle'] ?? '';
+        $initial = static fn (string $name): string => mb_convert_case(mb_substr(trim($name), 0, 1), MB_CASE_FOLD);
+
+        return $saved === '' || $initial($saved) === $initial($written);
     }
 
     public function hasSavedName(string $value): bool
@@ -159,9 +223,9 @@ final class ImportPersonMatcher
         return $this->people[$personId]['living'] ?? false;
     }
 
-    public function remember(int $personId, string $externalId, string $name, bool $living = true): void
+    public function remember(int $personId, string $externalId, string $name, bool $living = true, string $middleName = ''): void
     {
-        $this->people[$personId] = ['name' => $name, 'living' => $living];
+        $this->people[$personId] = ['name' => $name, 'living' => $living, 'middle' => trim($middleName)];
         if ($externalId !== '') {
             $this->ids[$externalId] = isset($this->ids[$externalId]) ? 0 : $personId;
         }

@@ -431,11 +431,18 @@ $app->post('/{fundraiserId}/delete', function (Request $request, Response $respo
     if ($fundraiserId > 0) {
         $fundraiser = FundRaiserQuery::create()->findPk($fundraiserId);
         if ($fundraiser) {
-            $blocker = (new FundRaiserService())->getDeleteBlocker($fundraiserId);
+            $service = new FundRaiserService();
+            $blocker = $service->getDeleteBlocker($fundraiserId);
             if ($blocker !== null) {
                 FlashService::set($blocker, 'danger');
-            } else {
-                $fundraiser->delete();
+            } elseif (($itemCount = $service->deleteIfEmpty($fundraiserId)) > 0) {
+                FlashService::set(
+                    sprintf(
+                        gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                        $itemCount
+                    ),
+                    'danger'
+                );
             }
         }
     }

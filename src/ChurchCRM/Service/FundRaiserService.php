@@ -14,6 +14,8 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Service class for Fundraiser module aggregations.
@@ -29,6 +31,50 @@ class FundRaiserService
     public function __construct()
     {
         $this->logger = LoggerUtils::getAppLogger();
+    }
+
+    /**
+     * Deletes a fundraiser that has no donated items. Returns 0 once it is gone,
+     * otherwise the number of donated items that block the delete.
+     *
+     * The fundraiser row is locked while the items are counted, and every item
+     * write takes a shared lock on the same row (DonatedItem::preSave), so an
+     * item saved at the same moment either lands before the count or is refused.
+     */
+    public function deleteIfEmpty(int $id, ?ConnectionInterface $con = null): int
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+
+        return $con->transaction(function () use ($id, $con): int {
+            $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id FOR UPDATE');
+            $stmt->execute([':id' => $id]);
+            if ($stmt->fetch() === false) {
+                return 0;
+            }
+
+            $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count($con);
+            if ($itemCount > 0) {
+                return $itemCount;
+            }
+
+            FundRaiserQuery::create()->filterById($id)->delete($con);
+
+            return 0;
+        });
+    }
+
+    /**
+     * Takes a shared lock on the fundraiser row inside the caller's transaction and
+     * refuses the write when the fundraiser is gone. Raw SQL: the ORM has no row lock.
+     */
+    public static function lockForItemWrite(int $fundraiserId, ?ConnectionInterface $con = null): void
+    {
+        $con ??= Propel::getServiceContainer()->getWriteConnection(DonatedItemTableMap::DATABASE_NAME);
+        $stmt = $con->prepare('SELECT fr_ID FROM fundraiser_fr WHERE fr_ID = :id LOCK IN SHARE MODE');
+        $stmt->execute([':id' => $fundraiserId]);
+        if ($stmt->fetch() === false) {
+            throw new \RuntimeException(gettext('Fundraiser not found'));
+        }
     }
 
     /**

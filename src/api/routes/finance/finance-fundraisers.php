@@ -238,12 +238,24 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Fundraiser not found'), [], 404);
             }
 
-            $blocker = (new FundRaiserService())->getDeleteBlocker($id);
+            $service = new FundRaiserService();
+            $blocker = $service->getDeleteBlocker($id);
             if ($blocker !== null) {
                 return SlimUtils::renderErrorJSON($response, $blocker, [], 409);
             }
 
-            $fr->delete();
+            $itemCount = $service->deleteIfEmpty($id);
+            if ($itemCount > 0) {
+                return SlimUtils::renderErrorJSON(
+                    $response,
+                    sprintf(
+                        gettext('Cannot delete fundraiser: %d donated items are still associated. Remove the items first.'),
+                        $itemCount
+                    ),
+                    [],
+                    409
+                );
+            }
 
             return SlimUtils::renderSuccessJSON($response);
         } catch (\Throwable $e) {

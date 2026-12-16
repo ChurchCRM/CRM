@@ -163,9 +163,9 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 1],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
+        ['test-api-root', 'api', 'docker-api', 3],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 4],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 6],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.match(job, /needs: \[build, changes\]\n/);
