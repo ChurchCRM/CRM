@@ -61,6 +61,10 @@
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
         },
+        "cypress/support/receipt-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
