@@ -18,6 +18,9 @@ const original = (id) => cy.request({ url: `${register}/${id}/original`, encodin
 describe("Canadian receipt register", () => {
     const settings = {
         sChurchCountry: "CA",
+        // The display letterhead differs from the legal name, so the receipt must not print it.
+        sChurchName: "Riverside Fellowship Display Name",
+        sChurchPhone: "555 0199",
         sCharityLegalName: "Sample Canadian Charity",
         sCharityRegisteredAddress: "456 Sample Street\nOttawa ON K1A 0A1\nCanada",
         sCharityRegistrationNumber: "123456789RR0001",
@@ -135,6 +138,7 @@ describe("Canadian receipt register", () => {
                 [`${year}-${envelope}`, "Élodie Marie Tremblay", "125.00", "Authorized Treasurer", "Reçu officiel"].forEach((value) => expect(text).to.include(value));
                 expect(text).to.not.include("DRAFT");
                 expect(text).to.include("Amount of advantages").and.not.include("None / Aucun");
+                expect(text).to.include("Sample Canadian Charity").and.not.include("Riverside Fellowship Display Name").and.not.include("555 0199");
             });
             cy.wrap(sha256(first.body)).then((hash) => {
                 detail(firstReceipt).then(($page) => expect($page.find("#originalSha").text().trim()).to.eq(hash));
