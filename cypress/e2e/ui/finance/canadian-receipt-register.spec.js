@@ -340,19 +340,21 @@ describe("Canadian receipt register", () => {
     });
 
     it("resolves receipt closing and questions wording in the church locale when staff locale differs", () => {
-        cy.loginAsAdmin();
-        cy.request({ method: "POST", url: "/api/user/current/settings", body: { uiLocale: "fr_CA" }, failOnStatusCode: false });
-        cy.request(`${base}?template=canadian`).then(({ body: page }) => {
-            const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
-            const form = { ...answers([familyId], ["Élodie Marie Tremblay"]), review: "1", csrf_token: token };
-            cy.request({ method: "POST", url: `${base}/download`, body: form, encoding: "binary" })
-                .then((response) => pdfText(response.body))
-                .then((lines) => {
-                    const text = lines.join(" ");
-                    expect(text).to.include("Thank you for your help in making a difference");
-                });
+        cy.request("POST", "/api/user/1/setting/ui.locale", { value: "fr_CA" }).its("status").should("eq", 200);
+        cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+            const token = csrf(page);
+            cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([familyId], ["Élodie Marie Tremblay"]), review: "1", csrf_token: token } }).then(({ body: html }) => {
+                const snapshot = { [familyId]: String(html).match(new RegExp(`name="snapshot\\[${familyId}\\]" value="([a-f0-9]+)"`))[1] };
+                cy.request({ method: "POST", url: `${statements}/download`, encoding: "binary",
+                    body: { ...answers([familyId], ["Élodie Marie Tremblay"]), snapshot, csrf_token: token } })
+                    .then((response) => pdfText(response.body))
+                    .then((lines) => {
+                        const text = lines.join(" ");
+                        expect(text).to.include("Thank you for your help in making a difference");
+                    });
+            });
         });
-        cy.request({ method: "POST", url: "/api/user/current/settings", body: { uiLocale: "en_US" }, failOnStatusCode: false });
+        cy.request("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }).its("status").should("eq", 200);
     });
 
     it("keeps receipts and originals from users without Finance access", () => {
