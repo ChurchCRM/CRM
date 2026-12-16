@@ -96,6 +96,27 @@ describe("Giving statements download", () => {
         });
     });
 
+    it("prints a cheque split across funds as one payment with the funds as parts", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CHECK", iCheckNo: "4417", Date: "2025-10-09", FamilyID: 1, FYID: 29,
+            FundSplit: JSON.stringify([
+                { FundID: "1", Amount: 60, NonDeductible: 0, Comment: "" },
+                { FundID: "2", Amount: 25, NonDeductible: 0, Comment: "" },
+                { FundID: "3", Amount: 15, NonDeductible: 0, Comment: "" },
+            ]),
+        }, 200).then(({ body: created }) => groupKeys.push(created.groupKey));
+        cy.request({ url: `${download}?familyId=1&DateStart=2025-10-09&DateEnd=2025-10-09`, encoding: "binary" }).then((response) => {
+            expectPdf(response);
+            return pdfText(response.body).then((lines) => {
+                const text = lines.join(" ");
+                expect(lines.filter((line) => line.includes("Split across 3 funds")), "one payment row").to.have.length(1);
+                expect(lines.filter((line) => line.includes("#4417")), "the cheque number once").to.have.length(1);
+                ["General Fund", "New Building Fund", "Music Ministry"].forEach((fund) => expect(text).to.include(fund));
+                expect(text).to.include("100.00");
+            });
+        });
+    });
+
     it("a minimum above the family total, or a period with no payments, returns to the report form", () => {
         cy.request({ url: `${download}?${range}&minimum=999999999`, followRedirect: false }).its("status").should("eq", 302);
         cy.request({ url: `${download}?DateStart=1991-01-01&DateEnd=1991-01-31`, followRedirect: false }).its("status").should("eq", 302);
