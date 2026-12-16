@@ -126,11 +126,13 @@ describe("Review likely duplicates in a people import", () => {
             const robin = people.find(({ text }) => text.includes("Robin"));
             const avery = people.find(({ text }) => text.includes("Avery"));
             const james = people.find(({ text }) => text.includes("James"));
+            // Robin's city is the family's, so it is kept on the family (#13421).
             cy.request(`/api/person/${robin.objid}`).its("body").should("include", {
-                City: "Townsville",
+                City: null,
                 CellPhone: "212-555-0101",
                 FamId: originalFamilyId,
             });
+            cy.request(`/api/family/${originalFamilyId}`).its("body.City").should("eq", "Townsville");
             cy.request(`/api/person/${avery.objid}`).its("body.FamId").should("eq", originalFamilyId);
             cy.request(`/api/person/${james.objid}`).its("body").should("include", {
                 ExternalId: externalId,
