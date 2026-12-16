@@ -7912,5 +7912,12 @@
   "These families are already related": "Disse familiene er allerede beslektet",
   "Unknown relationship type": "Ukjent slektskapstype",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Hva den valgte familien er for denne familien. Den andre familien viser det motsatte, så en lenke til barnets familie viser denne familien som forelderens familie.",
-  "PhotoBook": "Bildebok"
+  "PhotoBook": "Bildebok",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "En gave tilhører året den ble mottatt. En sjekk sendt i posten regnes fra poststempeldatoen, så sørg for at sjekker med poststempel i desember som legges inn i januar, bærer poststempeldatoen.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "En fordel er alt giveren fikk tilbake for gaven, for eksempel en middag, en billett til et arrangement eller varer. La dette være umerket hvis en gave kom med noe slikt, eller var varer, aksjer eller tjenester i stedet for penger.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Kontroller at personen som er trykt som underskriver, er noen din veldedige organisasjon har gitt fullmakt til å underskrive offisielle kvitteringer, for eksempel en direktør eller kasserer.",
+  "Refund / adjustment": "Refusjon / justering",
+  "Same External Person ID: {{value}}": "Samme eksterne person-ID: {{value}}",
+  "Same email address: {{value}}": "Samme e-postadresse: {{value}}",
+  "Same phone number: {{value}}": "Samme telefonnummer: {{value}}"
 }

@@ -7955,5 +7955,12 @@
   "These families are already related": "Ove su obitelji već povezane",
   "Unknown relationship type": "Nepoznata vrsta odnosa",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Što je odabrana obitelj ovoj obitelji. Druga obitelj prikazuje suprotno, pa poveznica Obitelj djeteta prikazuje ovu obitelj kao svoju Obitelj roditelja.",
-  "PhotoBook": "Fotoalbum"
+  "PhotoBook": "Fotoalbum",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Dar pripada godini u kojoj je primljen. Ček poslan poštom računa se od datuma poštanskog žiga, pa pripazite da čekovi s poštanskim žigom iz prosinca uneseni u siječnju nose datum poštanskog žiga.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Pogodnost je sve što je darivatelj dobio zauzvrat za dar, poput večere, ulaznice za događaj ili robe. Ostavite ovo neoznačeno ako je bilo koji dar uključivao takvo što, ili ako se radilo o robi, dionicama ili uslugama umjesto o novcu.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Provjerite je li osoba navedena kao potpisnik netko koga je vaša dobrotvorna organizacija ovlastila za potpisivanje službenih potvrda, poput ravnatelja ili blagajnika.",
+  "Refund / adjustment": "Povrat novca / prilagodba",
+  "Same External Person ID: {{value}}": "Isti vanjski ID osobe: {{value}}",
+  "Same email address: {{value}}": "Ista adresa e-pošte: {{value}}",
+  "Same phone number: {{value}}": "Isti telefonski broj: {{value}}"
 }

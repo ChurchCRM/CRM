@@ -7912,5 +7912,12 @@
   "These families are already related": "Magkaugnay na ang mga pamilyang ito",
   "Unknown relationship type": "Hindi kilalang uri ng relasyon",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Kung ano ang napiling pamilya sa pamilyang ito. Ipinapakita ng kabilang pamilya ang kabaligtaran, kaya ipinapakita ng link ng Pamilya ng Anak ang pamilyang ito bilang Pamilya ng Magulang nito.",
-  "PhotoBook": "Album ng mga Larawan"
+  "PhotoBook": "Album ng mga Larawan",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Ang isang regalo ay nabibilang sa taon kung kailan ito natanggap. Ang isang tseke na ipinadala sa koreo ay binibilang mula sa petsa ng selyo ng koreo nito, kaya tiyaking ang mga tsekeng may selyo ng koreo noong Disyembre at ipinasok noong Enero ay may petsa ng selyo ng koreo.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Ang benepisyo ay anumang natanggap ng nagbigay kapalit ng regalo, tulad ng hapunan, tiket sa isang kaganapan o paninda. Iwan itong walang tsek kung ang anumang regalo ay may kasamang ganoon, o kung ito ay mga kalakal, sapi o serbisyo sa halip na pera.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Tiyaking ang taong nakalimbag bilang tagapirma ay isang taong pinahintulutan ng iyong kawanggawa na pumirma ng mga opisyal na resibo, tulad ng isang direktor o ingat-yaman.",
+  "Refund / adjustment": "Refund / pagsasaayos",
+  "Same External Person ID: {{value}}": "Parehong External Person ID: {{value}}",
+  "Same email address: {{value}}": "Parehong email address: {{value}}",
+  "Same phone number: {{value}}": "Parehong numero ng telepono: {{value}}"
 }

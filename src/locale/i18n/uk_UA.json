@@ -7998,5 +7998,12 @@
   "These families are already related": "Ці сім'ї вже пов'язані",
   "Unknown relationship type": "Невідомий тип зв'язку",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Чим вибрана сім'я є для цієї сім'ї. Інша сім'я показує зворотне, тож зв'язок Сім'я дитини показує цю сім'ю як свою Сім'ю батьків.",
-  "PhotoBook": "Фотокнига"
+  "PhotoBook": "Фотокнига",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Пожертва належить до року, в якому її було отримано. Чек, надісланий поштою, відраховується від дати поштового штемпеля, тож переконайтеся, що чеки з грудневим поштовим штемпелем, внесені в січні, мають дату поштового штемпеля.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Вигода — це все, що жертводавець отримав взамін за пожертву, наприклад вечерю, квиток на захід або товари. Залиште це поле непозначеним, якщо будь-яка пожертва супроводжувалася чимось подібним або була товарами, акціями чи послугами замість грошей.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Перевірте, що особа, надрукована як підписант, — це той, кого ваша благодійна організація уповноважила підписувати офіційні квитанції, наприклад директор або скарбник.",
+  "Refund / adjustment": "Повернення / коригування",
+  "Same External Person ID: {{value}}": "Той самий зовнішній ID особи: {{value}}",
+  "Same email address: {{value}}": "Та сама адреса електронної пошти: {{value}}",
+  "Same phone number: {{value}}": "Той самий номер телефону: {{value}}"
 }

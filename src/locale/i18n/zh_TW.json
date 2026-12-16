@@ -7869,5 +7869,12 @@
   "These families are already related": "這些家庭已經建立了關聯",
   "Unknown relationship type": "未知關係類型",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "所選家庭與此家庭的關係。另一個家庭顯示相反的關係，因此子女家庭連結會將此家庭顯示為其父母家庭。",
-  "PhotoBook": "相簿"
+  "PhotoBook": "相簿",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "禮物屬於其收到的年份。郵寄的支票從其郵戳日期算起，因此請確保郵戳為12月、在1月輸入的支票帶有郵戳日期。",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "好處是指捐贈者因禮物而得到的任何回報，例如晚餐、活動門票或商品。如果任何禮物附帶了此類好處，或者是貨物、股份或服務而非金錢，請不要勾選此項。",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "請檢查列印為簽署人的人是您的慈善機構授權簽署正式收據的人，例如董事或司庫。",
+  "Refund / adjustment": "退款 / 調整",
+  "Same External Person ID: {{value}}": "相同的外部人員ID: {{value}}",
+  "Same email address: {{value}}": "相同的電子郵件地址: {{value}}",
+  "Same phone number: {{value}}": "相同的電話號碼: {{value}}"
 }

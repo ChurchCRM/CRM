@@ -7912,5 +7912,12 @@
   "These families are already related": "Bu aileler zaten ilişkili",
   "Unknown relationship type": "Bilinmeyen ilişki türü",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Seçilen ailenin bu aileye göre ne olduğu. Diğer aile bunun tersini gösterir, bu nedenle bir Çocuk Ailesi bağlantısı bu aileyi onun Ebeveyn Ailesi olarak gösterir.",
-  "PhotoBook": "Fotoğraf kitabı"
+  "PhotoBook": "Fotoğraf kitabı",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Bir bağış, alındığı yıla aittir. Postayla gönderilen bir çek, posta damgası tarihinden itibaren sayılır; bu nedenle Aralık posta damgalı olup Ocak ayında girilen çeklerin posta damgası tarihini taşıdığından emin olun.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Bir avantaj, bağışçının bağış karşılığında geri aldığı herhangi bir şeydir; örneğin bir akşam yemeği, bir etkinlik bileti veya ürünler. Herhangi bir bağışla birlikte böyle bir şey geldiyse veya para yerine mal, hisse ya da hizmet söz konusuysa bunu işaretsiz bırakın.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "İmzalayan olarak basılan kişinin, müdür veya sayman gibi, hayır kurumunuzun resmi makbuzları imzalamaya yetkilendirdiği biri olduğunu kontrol edin.",
+  "Refund / adjustment": "İade / düzeltme",
+  "Same External Person ID: {{value}}": "Aynı harici kişi kimliği: {{value}}",
+  "Same email address: {{value}}": "Aynı e-posta adresi: {{value}}",
+  "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}"
 }

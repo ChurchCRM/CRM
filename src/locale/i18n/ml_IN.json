@@ -7912,5 +7912,12 @@
   "These families are already related": "ഈ കുടുംബങ്ങൾ ഇതിനകം ബന്ധപ്പെട്ടിരിക്കുന്നു",
   "Unknown relationship type": "അജ്ഞാത ബന്ധ തരം",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "തിരഞ്ഞെടുത്ത കുടുംബം ഈ കുടുംബത്തോട് എന്ത് ബന്ധത്തിലാണ് എന്നത്. മറ്റേ കുടുംബം വിപരീത ബന്ധം കാണിക്കുന്നു, അതിനാൽ കുട്ടിയുടെ കുടുംബ ലിങ്ക് ഈ കുടുംബത്തെ അതിന്റെ മാതാപിതാക്കളുടെ കുടുംബമായി കാണിക്കുന്നു.",
-  "PhotoBook": "ഫോട്ടോ ബുക്ക്"
+  "PhotoBook": "ഫോട്ടോ ബുക്ക്",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "ഒരു സമ്മാനം അത് ലഭിച്ച വർഷത്തിന്റേതാണ്. തപാൽ വഴി അയച്ച ചെക്ക് അതിന്റെ പോസ്റ്റ്മാർക്ക് തീയതി മുതൽ കണക്കാക്കുന്നു, അതിനാൽ ഡിസംബറിൽ പോസ്റ്റ്മാർക്ക് ചെയ്ത് ജനുവരിയിൽ നൽകിയ ചെക്കുകളിൽ പോസ്റ്റ്മാർക്ക് തീയതി ഉണ്ടെന്ന് ഉറപ്പാക്കുക.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ഒരു നേട്ടം എന്നത് അത്താഴം, ഒരു പരിപാടിയുടെ ടിക്കറ്റ് അല്ലെങ്കിൽ ചരക്കുകൾ പോലെ, സമ്മാനത്തിന് പകരമായി ദാതാവിന് തിരികെ ലഭിച്ച എന്തും ആണ്. ഏതെങ്കിലും സമ്മാനത്തോടൊപ്പം അത്തരമൊന്ന് ഉണ്ടായിരുന്നെങ്കിൽ, അല്ലെങ്കിൽ അത് പണത്തിന് പകരം സാധനങ്ങളോ ഓഹരികളോ സേവനങ്ങളോ ആയിരുന്നെങ്കിൽ ഇത് തിരഞ്ഞെടുക്കാതെ വിടുക.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "ഒരു ഡയറക്ടറോ ട്രഷററോ പോലെ, ഔദ്യോഗിക രസീതുകളിൽ ഒപ്പിടാൻ നിങ്ങളുടെ ചാരിറ്റി അധികാരപ്പെടുത്തിയ ഒരാളാണ് ഒപ്പിടുന്നയാളായി അച്ചടിച്ചിരിക്കുന്ന വ്യക്തി എന്ന് പരിശോധിക്കുക.",
+  "Refund / adjustment": "റീഫണ്ട് / ക്രമീകരണം",
+  "Same External Person ID: {{value}}": "ഒരേ ബാഹ്യ വ്യക്തി ID: {{value}}",
+  "Same email address: {{value}}": "ഒരേ ഇമെയിൽ വിലാസം: {{value}}",
+  "Same phone number: {{value}}": "ഒരേ ഫോൺ നമ്പർ: {{value}}"
 }
