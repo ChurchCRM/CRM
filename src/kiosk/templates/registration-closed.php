@@ -2,6 +2,8 @@
 
 use ChurchCRM\dto\SystemURLs;
 
+require_once __DIR__ . '/../../Include/PageTelemetry.php';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

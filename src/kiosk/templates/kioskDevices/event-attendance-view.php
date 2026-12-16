@@ -5,6 +5,8 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
 
+require_once __DIR__ . '/../../../Include/PageTelemetry.php';
+
 $sPageTitle = 'ChurchCRM - Kiosk';
 require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
 ?>

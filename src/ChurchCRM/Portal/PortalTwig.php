@@ -44,9 +44,11 @@ class PortalTwig
     public const UNAVAILABLE_TEMPLATE = 'errors/unavailable.html.twig';
 
     /**
-     * The two side effects every portal page needs before it renders: the
-     * security headers that mint the CSP nonce each inline script carries, and
-     * the plugin system whose head/footer HTML the layout prints.
+     * The three side effects every portal page needs before it renders: the
+     * security headers that mint the CSP nonce each inline script carries, the
+     * plugin system whose head/footer HTML the layout prints, and the page-view
+     * telemetry include that counts the route (the same include Header.php
+     * runs for legacy pages).
      *
      * `PortalAccessMiddleware` calls this for the portal's own routes. A route
      * outside `/portal` that renders a portal page — the password and
@@ -60,6 +62,8 @@ class PortalTwig
         require_once $documentRoot . '/Include/Header-Security.php';
 
         PluginManager::init($documentRoot . '/plugins');
+
+        require $documentRoot . '/Include/PageTelemetry.php';
     }
 
     /**
