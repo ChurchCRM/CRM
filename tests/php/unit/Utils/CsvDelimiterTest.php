@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use ChurchCRM\Utils\CsvDelimiter;
+use League\Csv\Quoting;
+use League\Csv\Reader;
+use League\Csv\UnavailableStream;
 use League\Csv\Writer;
 use Tester\Assert;
 
@@ -34,6 +37,50 @@ try {
     file_put_contents($path, $legacy->toString());
     $reader = CsvDelimiter::reader($path)->setHeaderOffset(0);
     Assert::same($backslash, $reader->first()['LastName']);
+    unset($reader);
+} finally {
+    unlink($path);
+}
+
+$missing = sys_get_temp_dir() . '/churchcrm-missing-csv-' . bin2hex(random_bytes(4)) . '.csv';
+$failure = Assert::exception(static fn () => CsvDelimiter::reader($missing), UnavailableStream::class);
+Assert::same(UnavailableStream::dueToPathNotFound($missing)->getMessage(), $failure->getMessage());
+
+$mac = "First,Last\rAda,Lovelace\r";
+$path = tempnam(sys_get_temp_dir(), 'csv-delimiter-test-');
+try {
+    file_put_contents($path, $mac);
+    $previous = Reader::fromPath($path)->setDelimiter(CsvDelimiter::detectFromPath($path));
+    $reader = CsvDelimiter::reader($path);
+    $rows = iterator_to_array($reader->getRecords(), false);
+    Assert::same(iterator_to_array($previous->getRecords(), false), $rows);
+    Assert::count(1, $rows);
+    unset($previous, $reader);
+} finally {
+    unlink($path);
+}
+
+$surname = 'Smith\\" Jr';
+$note = 'text\\",=1+1,"';
+$spreadsheet = Writer::fromString();
+$spreadsheet->setEscape('')->setQuoting(Quoting::All);
+$spreadsheet->insertOne(['LastName', 'Note']);
+$spreadsheet->insertOne([$surname, $note]);
+$path = tempnam(sys_get_temp_dir(), 'csv-delimiter-test-');
+try {
+    file_put_contents($path, str_replace("\n", "\r\n", $spreadsheet->toString()));
+    $reader = CsvDelimiter::reader($path)->setHeaderOffset(0);
+    Assert::same(['LastName' => $surname, 'Note' => $note], $reader->first());
+    unset($reader);
+} finally {
+    unlink($path);
+}
+
+$path = tempnam(sys_get_temp_dir(), 'csv-delimiter-test-');
+try {
+    file_put_contents($path, "\"LastName\"\n\"Smith\\\" Jr\"\n");
+    $reader = CsvDelimiter::reader($path)->setHeaderOffset(0);
+    Assert::same($surname, $reader->first()['LastName']);
     unset($reader);
 } finally {
     unlink($path);

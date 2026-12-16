@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use League\Csv\Quoting;
 use League\Csv\Reader;
 use League\Csv\Writer;
 use Throwable;
@@ -53,19 +54,20 @@ class CsvDelimiter
 
     public static function reader(string $path): Reader
     {
-        $contents = file_get_contents($path);
-        $csv = self::normalize($contents === false ? '' : $contents);
-        $delimiter = self::detect($csv);
+        $reader = Reader::fromPath($path);
+        $contents = $reader->toString();
+        $delimiter = self::detect($contents);
 
-        return Reader::fromString($csv)->setDelimiter($delimiter)->setEscape(self::escapeCharacter($csv, $delimiter));
+        return $reader->setDelimiter($delimiter)->setEscape(self::escapeCharacter($contents, $delimiter));
     }
 
     /**
-     * The skipped-row download writes RFC 4180 quotes. Older files escape a quote with a backslash.
-     * When those readings differ, keep the one that rewrites to this file.
+     * The skipped-row download writes RFC 4180 quotes, and some exports quote every field.
+     * Older files escape a quote with a backslash. When those readings differ, keep the one that rewrites to this file.
      */
     private static function escapeCharacter(string $csv, string $delimiter): string
     {
+        $csv = self::comparable($csv);
         if ($csv === '') {
             return '\\';
         }
@@ -79,7 +81,14 @@ class CsvDelimiter
             return '\\';
         }
 
-        return rtrim(self::encode($rfc, $delimiter, ''), "\n") === rtrim($csv, "\n") ? '' : '\\';
+        $target = rtrim($csv, "\n");
+        foreach ([Quoting::Minimal, Quoting::All] as $quoting) {
+            if (rtrim(self::encode($rfc, $delimiter, '', $quoting), "\n") === $target) {
+                return '';
+            }
+        }
+
+        return '\\';
     }
 
     private static function records(string $csv, string $delimiter, string $escape): array
@@ -89,20 +98,21 @@ class CsvDelimiter
         return iterator_to_array($reader->getRecords(), false);
     }
 
-    private static function encode(array $records, string $delimiter, string $escape): string
+    private static function encode(array $records, string $delimiter, string $escape, Quoting $quoting): string
     {
         $writer = Writer::fromString();
-        $writer->setDelimiter($delimiter)->setEscape($escape)->insertAll($records);
+        $writer->setDelimiter($delimiter)->setEscape($escape)->setQuoting($quoting)->insertAll($records);
 
         return $writer->toString();
     }
 
-    private static function normalize(string $csv): string
+    /** The rewrite check treats CRLF as LF and leaves a bare CR in place. */
+    private static function comparable(string $csv): string
     {
         if (str_starts_with($csv, "\xEF\xBB\xBF")) {
             $csv = substr($csv, 3);
         }
 
-        return str_replace(["\r\n", "\r"], "\n", $csv);
+        return str_replace("\r\n", "\n", $csv);
     }
 }
