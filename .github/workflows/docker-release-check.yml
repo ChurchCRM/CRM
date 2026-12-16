@@ -77,6 +77,8 @@ jobs:
           mkdir -p build-context/apache
           cp docker/apache/* build-context/apache/
           docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:upgrade build-context
+      - name: Test the newest release serves the app across container replacement
+        run: node tests/docker/test-production-compose.js churchcrm-check:upgrade 18080 --serves-app
       - name: Upgrade a populated stack from the previous release image
         run: |
           docker pull "churchcrm/crm:$OLD_TAG-php8-apache"

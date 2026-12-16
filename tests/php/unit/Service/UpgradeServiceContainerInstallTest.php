@@ -4,28 +4,24 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-SystemURLs::init('', [], APP_ROOT);
-
-$configs = new \ReflectionProperty(SystemConfig::class, 'configs');
-$isContainer = static function (string $source) use ($configs): bool {
-    $item = new class($source) {
-        public function __construct(private string $value) {}
-        public function getValue(): string { return $this->value; }
-        public function getType(): string { return 'internal'; }
-    };
-    $configs->setValue(null, ['sInstallSource' => $item]);
+$isContainer = static function (?string $value): bool {
+    unset($_ENV['CHURCHCRM_CONTAINER'], $_SERVER['CHURCHCRM_CONTAINER']);
+    putenv($value === null ? 'CHURCHCRM_CONTAINER' : 'CHURCHCRM_CONTAINER=' . $value);
 
     return UpgradeService::isContainerInstall();
 };
 
-Assert::true($isContainer('docker'));
-Assert::true($isContainer(' Docker '));
+Assert::true($isContainer('1'));
+Assert::true($isContainer(' 1 '));
+Assert::false($isContainer(null));
 Assert::false($isContainer(''));
-Assert::false($isContainer('wizard'));
-Assert::false($isContainer('softaculous'));
+Assert::false($isContainer('0'));
+
+putenv('CHURCHCRM_CONTAINER');
+$_SERVER['CHURCHCRM_CONTAINER'] = '1';
+Assert::true(UpgradeService::isContainerInstall());
+unset($_SERVER['CHURCHCRM_CONTAINER']);

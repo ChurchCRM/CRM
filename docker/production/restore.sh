@@ -5,9 +5,11 @@
 # image, so a restore never upgrades the restored database. A failed check
 # leaves the live data untouched.
 #
-# Then it saves the live data with backup.sh, replaces the database and the
-# photos, and adds the backup's receipts to the receipt archive. Issued
-# receipts are never deleted or overwritten.
+# Then it stops the web service so nothing changes, saves the live data with
+# backup.sh, replaces the database and the photos, and adds the backup's
+# receipts to the receipt archive. Issued receipts are never deleted or
+# overwritten. If the live data cannot be saved, the web service is started
+# again and nothing has changed.
 #
 # Usage, from the folder that holds compose.yaml and .env:
 #   ./restore.sh FOLDER
@@ -62,7 +64,7 @@ if [ -f "$backup/SHA256SUMS" ]; then
 else
     echo 'The backup has no SHA256SUMS; checking each file on its own.'
 fi
-for file in person-photos.tar.gz family-photos.tar.gz receipts.tar.gz; do
+for file in person-photos.tar.gz family-photos.tar.gz tax-signatures.tar.gz receipts.tar.gz; do
     if [ -f "$backup/$file" ]; then
         tar -tzf "$backup/$file" >/dev/null 2>&1 || untouched "$backup/$file is damaged."
     fi
@@ -85,11 +87,15 @@ docker compose up -d --wait db
 cnf=$(mktemp)
 stage=checking
 safety=
+web_was_running=0
 cleanup() {
     status=$?
     rm -f "$cnf"
+    if [ "$stage" = saving ] && [ "$web_was_running" = 1 ]; then
+        docker compose start web >/dev/null 2>&1 || true
+    fi
     sql -e "DROP DATABASE IF EXISTS \`$scratch\`" >/dev/null 2>&1 || true
-    docker compose exec -T db rm -f /tmp/churchcrm-restore.cnf >/dev/null 2>&1 || true
+    docker compose exec -T -u mysql db rm -f /tmp/churchcrm-restore.cnf >/dev/null 2>&1 || true
     if [ "$stage" = replacing ]; then
         echo "The restore stopped part-way and the web service is stopped." >&2
         echo "The data from before the restore is in $safety: ./restore.sh $safety puts it back." >&2
@@ -102,9 +108,9 @@ sql() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 printf '[client]\nuser=root\npassword=%s\n' "$CHURCHCRM_DB_ROOT_PASSWORD" > "$cnf"
-docker compose cp "$cnf" db:/tmp/churchcrm-restore.cnf
-docker compose exec -u root -T db chmod 600 /tmp/churchcrm-restore.cnf
-docker compose exec -u root -T db chown mysql:mysql /tmp/churchcrm-restore.cnf
+# Written as the mysql user: the db service drops the capabilities root would
+# need to chmod or remove a file copied in under another owner.
+docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-restore.cnf' < "$cnf"
 
 sql -e "DROP DATABASE IF EXISTS \`$scratch\`; CREATE DATABASE \`$scratch\`"
 sql "$scratch" < "$backup/database.sql" || untouched 'The database backup does not load.'
@@ -116,21 +122,39 @@ if [ "$schema" != "$image" ]; then
 fi
 
 safety=backups/pre-restore-$(date +%Y%m%d-%H%M%S)
-echo "The backup checks out (ChurchCRM $schema). Saving the current data to $safety first."
+stamp=$safety
+copy=1
+while [ -e "$safety" ]; do
+    copy=$((copy + 1))
+    safety=$stamp-$copy
+done
+echo "The backup checks out (ChurchCRM $schema). Stopping the web service so nothing changes, then saving the current data to $safety."
+if docker compose ps --status running --services 2>/dev/null | grep -qx web; then
+    web_was_running=1
+fi
+stage=saving
+docker compose stop web
 sh "$(dirname "$0")/backup.sh" "$safety" || untouched 'The current data could not be saved.'
 
 stage=replacing
-docker compose stop web
 sql -e "DROP DATABASE \`$db\`; CREATE DATABASE \`$db\`"
 sql "$db" < "$backup/database.sql"
 replace='set -e; cd "$1"; find . -mindepth 1 ! -path ./.htaccess -delete; tar xzf - --exclude=./.htaccess'
 docker compose run --rm --no-deps -T --entrypoint sh web -c "$replace" replace /var/www/html/Images/Person < "$backup/person-photos.tar.gz"
 docker compose run --rm --no-deps -T --entrypoint sh web -c "$replace" replace /var/www/html/Images/Family < "$backup/family-photos.tar.gz"
+if [ -f "$backup/tax-signatures.tar.gz" ]; then
+    docker compose run --rm --no-deps -T --entrypoint sh web -c "$replace" replace /var/www/html/Images/TaxSignatures < "$backup/tax-signatures.tar.gz"
+fi
 if [ "$receipts" = 1 ]; then
     docker compose run --rm --no-deps -T --entrypoint sh web -c \
         'set -e; mkdir -p -m 700 /var/lib/churchcrm/receipts; tar xzf - -C /var/lib/churchcrm/receipts --skip-old-files' \
         < "$backup/receipts.tar.gz"
 fi
-stage=done
 docker compose up -d
+for file in church-logo.png church-letterhead.png; do
+    if [ -f "$backup/church-images/$file" ]; then
+        docker compose exec -T web sh -c 'cat > "/var/www/html/Images/$1"' put "$file" < "$backup/church-images/$file"
+    fi
+done
+stage=done
 echo "Restored $backup. The data from before the restore is in $safety."

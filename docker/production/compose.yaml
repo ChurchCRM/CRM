@@ -65,6 +65,10 @@ services:
       # afterwards. A hosting panel using this file names itself in .env.
       CHURCHCRM_INSTALL_SOURCE: ${CHURCHCRM_INSTALL_SOURCE:-docker}
       CHURCHCRM_ADMIN_PASSWORD: ${CHURCHCRM_ADMIN_PASSWORD:-}
+      # Without this the app cannot tell a request arrived over HTTPS at the
+      # reverse proxy: the session cookie is sent without Secure and passkeys
+      # are refused.
+      CHURCHCRM_TRUSTED_PROXIES: ${CHURCHCRM_TRUSTED_PROXIES:-}
     ports:
       # Loopback only. Put a TLS reverse proxy in front for anything public.
       # Apache inside the image listens on 8080, NOT 80.
@@ -75,20 +79,17 @@ services:
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
-      # Private storage outside the web root. Set Report Settings → Receipt
-      # archive folder to /var/lib/churchcrm/receipts so issued Canadian
-      # receipts survive container replacement and are in backup.sh backups.
+      # Private storage outside the web root. The entrypoint keeps the church
+      # logo and letterhead here, and links each custom Member Portal theme
+      # folder under /var/lib/churchcrm/themes beside the shipped themes. Set
+      # Report Settings → Receipt archive folder to /var/lib/churchcrm/receipts
+      # so issued Canadian receipts survive container replacement and are in
+      # backup.sh backups.
       - churchcrm-data:/var/lib/churchcrm
-      # Installed community plugins survive container replacement. The church
-      # logo and custom Member Portal themes are not persisted by this file:
-      # they need the persistent-data layout (CHURCHCRM_PERSISTENT_DATA=1 and a
-      # volume on /var/lib/churchcrm, see docker/paas/coolify/churchcrm.yaml).
+      # Installed community plugins survive container replacement.
       - community-plugins:/var/www/html/plugins/community
-      # Giving-statement signature image. The app recreates its access guards.
+      # Giving-statement signature image.
       - tax-signatures:/var/www/html/Images/TaxSignatures
-      # NOT persisted here: Images/church-logo.png and Images/church-letterhead.png
-      # (single files). They are covered by the in-app full backup (Admin > Backup),
-      # or by persistent-data mode (CHURCHCRM_PERSISTENT_DATA=1, docker/paas/README.md).
     healthcheck:
       # The image ships curl but no wget, and defines no HEALTHCHECK of its own.
       # `GET /` answers 302 (to the login page); curl without -L treats a

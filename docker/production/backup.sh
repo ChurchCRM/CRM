@@ -1,6 +1,6 @@
 #!/bin/sh
-# Backs up this stack's database, person and family photos, and Canadian receipt
-# archive into one folder with a SHA256SUMS file. restore.sh restores it.
+# Backs up this stack's database, person and family photos, giving-statement
+# signature, church logo and letterhead, and Canadian receipt archive into one folder with a SHA256SUMS file. restore.sh restores it.
 #
 # Usage, from the folder that holds compose.yaml and .env:
 #   ./backup.sh [FOLDER]        default: backups/<date>-<time>
@@ -48,14 +48,23 @@ in_web() {
 cnf=$(mktemp)
 cleanup() {
     rm -f "$cnf"
-    docker compose exec -T db rm -f /tmp/churchcrm-backup.cnf >/dev/null 2>&1 || true
+    docker compose exec -T -u mysql db rm -f /tmp/churchcrm-backup.cnf >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 printf '[client]\nuser=%s\npassword=%s\n' "$CHURCHCRM_DB_USER" "$CHURCHCRM_DB_PASSWORD" > "$cnf"
-docker compose cp "$cnf" db:/tmp/churchcrm-backup.cnf
-docker compose exec -u root -T db chmod 600 /tmp/churchcrm-backup.cnf
-docker compose exec -u root -T db chown mysql:mysql /tmp/churchcrm-backup.cnf
+# Written as the mysql user: the db service drops the capabilities root would
+# need to chmod or remove a file copied in under another owner.
+docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-backup.cnf' < "$cnf"
+
+# Report Settings accepts any absolute folder; this backup covers the one the
+# stack mounts. A backup that skipped issued receipts must not report success.
+receipts_dir=$(docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-backup.cnf -N -B \
+    -e "SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sCanadianReceiptArchivePath'" "$CHURCHCRM_DB_NAME" | tr -d '\r')
+receipts_dir=${receipts_dir%/}
+if [ -n "$receipts_dir" ] && [ "$receipts_dir" != /var/lib/churchcrm/receipts ]; then
+    fail "Report Settings sets the receipt archive folder to $receipts_dir, which this backup does not cover. Move the receipts to /var/lib/churchcrm/receipts (the churchcrm-data volume), set that folder in Report Settings, and run the backup again."
+fi
 
 docker compose exec -T db \
     mariadb-dump --defaults-extra-file=/tmp/churchcrm-backup.cnf \
@@ -65,7 +74,15 @@ docker compose exec -T db \
 archive='if [ -d "$1" ]; then tar czf - -C "$1" .; else tar czf - -T /dev/null; fi'
 in_web sh -c "$archive" archive /var/www/html/Images/Person > "$target/person-photos.tar.gz"
 in_web sh -c "$archive" archive /var/www/html/Images/Family > "$target/family-photos.tar.gz"
+in_web sh -c "$archive" archive /var/www/html/Images/TaxSignatures > "$target/tax-signatures.tar.gz"
 in_web sh -c "$archive" archive /var/lib/churchcrm/receipts > "$target/receipts.tar.gz"
+
+# The church logo and letterhead are single files behind a link, so they are
+# copied out of the web container itself, running or stopped.
+mkdir "$target/church-images"
+for file in church-logo.png church-letterhead.png; do
+    docker compose cp -L "web:/var/www/html/Images/$file" "$target/church-images/$file" >/dev/null 2>&1 || true
+done
 
 if tar -tzf "$target/receipts.tar.gz" | grep -qv '^\./$' \
     && ! in_web sh -c 'grep -q " /var/lib/churchcrm " /proc/self/mountinfo'; then
@@ -74,7 +91,13 @@ if tar -tzf "$target/receipts.tar.gz" | grep -qv '^\./$' \
     echo "then ./restore.sh $target to put the receipts on it." >&2
 fi
 
-(cd "$target" && sha256 database.sql person-photos.tar.gz family-photos.tar.gz receipts.tar.gz > SHA256SUMS)
+files='database.sql person-photos.tar.gz family-photos.tar.gz tax-signatures.tar.gz receipts.tar.gz'
+for file in church-logo.png church-letterhead.png; do
+    if [ -f "$target/church-images/$file" ]; then
+        files="$files church-images/$file"
+    fi
+done
+(cd "$target" && sha256 $files > SHA256SUMS)
 
 echo "Backup written to $target."
 echo 'It holds every member'"'"'s personal data: keep it private and copy it off this machine.'

@@ -6,8 +6,9 @@
  * passes the app's own validation and opens the database. The health check only
  * waits for Apache, and the config is checked without the bootstrap, so an image
  * built from an older release fixture, whose app cannot boot on the current PHP,
- * still proves the configuration path.
- * Usage: node tests/docker/test-production-compose.js IMAGE [HOST_PORT]
+ * still proves the configuration path. With --serves-app the image must also
+ * render the sign-in page, before and after the replacement.
+ * Usage: node tests/docker/test-production-compose.js IMAGE [HOST_PORT] [--serves-app]
  */
 
 const { spawnSync } = require('child_process');
@@ -15,10 +16,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const image = process.argv[2];
-const port = process.argv[3] || '18080';
+const servesApp = process.argv.includes('--serves-app');
+const [image, port = '18080'] = process.argv.slice(2).filter((argument) => !argument.startsWith('--'));
 if (!image) {
-    console.error('Usage: tests/docker/test-production-compose.js IMAGE [HOST_PORT]');
+    console.error('Usage: tests/docker/test-production-compose.js IMAGE [HOST_PORT] [--serves-app]');
     process.exit(1);
 }
 
@@ -93,6 +94,13 @@ async function assertSetupClosed(label) {
             throw new Error(`${label}: GET /${page} answered ${response.status} ${location}; the setup wizard is open`);
         }
         console.log(`${label}: GET /${page} answered ${response.status} ${location}`);
+    }
+    if (servesApp) {
+        const signIn = await fetch(`${base}session/begin`);
+        if (signIn.status !== 200 || !new URL(signIn.url).pathname.startsWith('/session')) {
+            throw new Error(`${label}: the sign-in page answered ${signIn.status} at ${signIn.url}`);
+        }
+        console.log(`${label}: the sign-in page renders`);
     }
 }
 

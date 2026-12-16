@@ -4,6 +4,19 @@ set -eu
 app=/var/www/html
 data=/var/lib/churchcrm
 
+# The church logo and letterhead are single files, so a volume cannot hold
+# them in place: they live on the data disk behind a link.
+link_church_file() {
+    live="$app/Images/$1"
+    if [ ! -L "$live" ]; then
+        # A regular file here is newer than the copy on the disk.
+        if [ -e "$live" ]; then
+            mv -f "$live" "$data/$1"
+        fi
+        ln -s "$data/$1" "$live"
+    fi
+}
+
 if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     umask 077
     if [ ! -d "$data" ] || [ ! -w "$data" ]; then
@@ -28,7 +41,7 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         source="$app/${dir%%:*}"
         kind=${dir#*:}
         if [ ! -L "$source" ]; then
-            # A directory the image does not ship (Images/TaxSignatures) starts empty.
+            # A release from before Images/TaxSignatures shipped has no directory to move.
             mkdir -p "$source"
             if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep ! -name README.md ! -name index.html | grep -q .; then
                 echo "ChurchCRM: move existing $kind files to the persistent disk first." >&2
@@ -46,32 +59,25 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
             ln -s "$data/$kind" "$source"
         fi
     done
-    # Custom Member Portal themes live on the disk; the shipped ones stay in the image.
-    for theme in "$data"/themes/*/; do
-        [ -d "$theme" ] || continue
-        name=$(basename "$theme")
-        if [ -d "$app/Include/themes/$name" ] && [ ! -L "$app/Include/themes/$name" ]; then
-            echo "ChurchCRM: custom theme $name collides with a shipped theme; rename it." >&2
-            exit 1
-        fi
-        ln -sfn "${theme%/}" "$app/Include/themes/$name"
-    done
-    logo="$app/Images/church-logo.png"
-    if [ ! -L "$logo" ]; then
-        # A regular file here is newer than the copy on the disk.
-        if [ -e "$logo" ]; then
-            mv -f "$logo" "$data/church-logo.png"
-        fi
-        ln -s "$data/church-logo.png" "$logo"
-    fi
-    letterhead="$app/Images/church-letterhead.png"
-    if [ ! -L "$letterhead" ]; then
-        if [ -e "$letterhead" ]; then
-            mv -f "$letterhead" "$data/church-letterhead.png"
-        fi
-        ln -s "$data/church-letterhead.png" "$letterhead"
-    fi
+    link_church_file church-logo.png
+    link_church_file church-letterhead.png
+elif [ -d "$data" ] && [ -w "$data" ] && [ -w "$app/Images" ]; then
+    # The production Compose stack mounts a volume on /var/lib/churchcrm, so
+    # the logo and letterhead survive container replacement there too.
+    link_church_file church-logo.png || true
+    link_church_file church-letterhead.png || true
 fi
+
+# Custom Member Portal themes live on the data disk; the shipped ones stay in the image.
+for theme in "$data"/themes/*/; do
+    [ -d "$theme" ] || continue
+    name=$(basename "$theme")
+    if [ -d "$app/Include/themes/$name" ] && [ ! -L "$app/Include/themes/$name" ]; then
+        echo "ChurchCRM: custom theme $name collides with a shipped theme; rename it." >&2
+        exit 1
+    fi
+    ln -sfn "${theme%/}" "$app/Include/themes/$name"
+done
 
 # Hosting platforms can supply the configuration instead of using the setup wizard.
 # It is rewritten on every start, so the environment stays the source of truth.
@@ -143,6 +149,13 @@ if [ -n "${CHURCHCRM_DB_HOST:-}" ]; then
     url_host=${url_host%%/*}
     if [ -z "$url_host" ]; then
         echo "ChurchCRM: CHURCHCRM_URL must include a host name (got '$CHURCHCRM_URL')." >&2
+        exit 1
+    fi
+    # The image serves ChurchCRM at the site root, and the config below is written for it.
+    url_path=${CHURCHCRM_URL#*://}
+    url_path=${url_path#*/}
+    if [ -n "$url_path" ]; then
+        echo "ChurchCRM: CHURCHCRM_URL must be the site root with no path after the host (got '$CHURCHCRM_URL'). This image serves ChurchCRM at /, so give it its own host name such as https://crm.example.org/." >&2
         exit 1
     fi
 

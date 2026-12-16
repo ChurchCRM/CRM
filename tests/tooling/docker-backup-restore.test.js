@@ -21,6 +21,10 @@ if (/ (exec|run) /.test(' ' + joined + ' ') && (/ mariadb (?!.* -e )/.test(joine
 fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.length }) + '\\n');
 if (args[1] === 'ps') {
     process.stdout.write(env.FAKE_RUNNING);
+} else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
+    process.exit(1);
+} else if (joined.includes('sCanadianReceiptArchivePath')) {
+    process.stdout.write((env.FAKE_RECEIPT_PATH || '') + '\\n');
 } else if (joined.includes('mariadb-dump')) {
     process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n-- Dump completed on 2026-12-15 10:00:00\\n');
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
@@ -92,7 +96,7 @@ function fixture(t, env = {}) {
             path.join(folder, 'database.sql'),
             'CREATE TABLE version_ver (ver_ID int);\n-- Dump completed on 2026-12-01 09:00:00\n',
         );
-        for (const name of ['person-photos.tar.gz', 'family-photos.tar.gz']) {
+        for (const name of ['person-photos.tar.gz', 'family-photos.tar.gz', 'tax-signatures.tar.gz']) {
             fs.copyFileSync(tarball(root, name, { 'photo.jpg': 'backed-up photo' }), path.join(folder, name));
         }
         fs.copyFileSync(
@@ -180,25 +184,28 @@ test('a verified backup saves the live data, then replaces it and only adds rece
     const trialLoad = index(calls, /mariadb .*churchcrm_restore_check$/);
     const safetyDump = index(calls, /mariadb-dump/);
     const stop = index(calls, /compose stop web$/);
+    assert.equal(calls.filter((call) => /compose stop web$/.test(call.args)).length, 1);
     const liveLoad = index(calls, /mariadb --defaults-extra-file=\S+ churchcrm$/);
     assert.ok(calls[trialLoad].input > 0);
-    assert.ok(trialLoad < safetyDump && safetyDump < stop && stop < liveLoad);
+    assert.ok(trialLoad < stop && stop < safetyDump && safetyDump < liveLoad);
     assert.ok(index(calls, /DROP DATABASE `churchcrm`; CREATE DATABASE `churchcrm`/) > stop);
     const photos = calls.filter((call) => call.args.includes('find . -mindepth 1'));
-    assert.equal(photos.length, 2);
+    assert.equal(photos.length, 3);
     assert.ok(photos.every((call) => call.input > 0 && call.args.includes('--exclude=./.htaccess')));
     const receipts = calls.filter((call) => call.args.includes('/var/lib/churchcrm/receipts --skip-old-files'));
     assert.equal(receipts.length, 1);
     assert.doesNotMatch(receipts[0].args.split(" -c ")[1], /find|rm /);
-    assert.match(calls.at(-1).args, /^compose exec -T db rm -f/);
+    assert.match(calls.at(-1).args, /^compose exec -T -u mysql db rm -f/);
+    assert.equal(index(calls, /compose cp \S+ db:|exec -u root/), -1, 'nothing needs a capability the db service drops');
     assert.ok(index(calls, /^compose up -d$/) > liveLoad);
 
     const safety = path.join(stack, 'backups', fs.readdirSync(path.join(stack, 'backups'))[0]);
     assert.match(path.basename(safety), /^pre-restore-/);
-    for (const file of ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'receipts.tar.gz']) {
+    for (const file of ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'tax-signatures.tar.gz', 'receipts.tar.gz']) {
         assert.ok(fs.statSync(path.join(safety, file)).size > 0, file);
     }
-    assert.equal(run('restore.sh', safety).status, 0, 'the safety copy is itself a restorable backup');
+    const again = run('restore.sh', safety);
+    assert.equal(again.status, 0, `the safety copy is itself a restorable backup: ${again.stderr}`);
 });
 
 test('backup writes checksums restore accepts and refuses to overwrite a folder', { skip }, (t) => {
@@ -209,7 +216,7 @@ test('backup writes checksums restore accepts and refuses to overwrite a folder'
     const sums = fs.readFileSync(path.join(stack, 'nightly', 'SHA256SUMS'), 'utf8');
     assert.deepEqual(
         sums.trim().split('\n').map((line) => line.split(/\s+/)[1]),
-        ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'receipts.tar.gz'],
+        ['database.sql', 'person-photos.tar.gz', 'family-photos.tar.gz', 'tax-signatures.tar.gz', 'receipts.tar.gz'],
     );
     assert.equal((fs.statSync(path.join(stack, 'nightly', 'database.sql')).mode & 0o077), 0);
     assert.notEqual(run('backup.sh', 'nightly').status, 0);
@@ -220,4 +227,26 @@ test('backup warns when issued receipts are not on a volume', { skip }, (t) => {
     const result = run('backup.sh', 'nightly');
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /receipt archive is not on a volume/);
+});
+
+test('a failed safety backup restarts the web service and changes nothing', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_DUMP_FAIL: '1' });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /could not be saved\. Nothing was changed\./);
+    assert.equal(result.calls.some((call) => /DROP DATABASE `churchcrm`;|xzf/.test(call.args)), false);
+    assert.ok(index(result.calls, /compose stop web$/) < index(result.calls, /compose start web$/));
+});
+
+test('backup refuses a receipt folder it does not cover', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_RECEIPT_PATH: '/srv/other-receipts' });
+    const result = run('backup.sh', 'nightly');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /\/srv\/other-receipts, which this backup does not cover/);
+    assert.equal(index(result.calls, /mariadb-dump/), -1);
+});
+
+test('backup accepts the volume receipt folder with a trailing slash', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_RECEIPT_PATH: '/var/lib/churchcrm/receipts/' });
+    assert.equal(run('backup.sh', 'nightly').status, 0);
 });

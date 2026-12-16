@@ -12,3 +12,13 @@ test('the Apache image check runs the production stack across container replacem
     assert.match(step, /if: matrix\.flavor == 'apache'/);
     assert.match(step, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:apache$/m);
 });
+
+test('the release check upgrades a populated stack from the previous release image', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/docker-release-check.yml'), 'utf8');
+    const job = workflow.split('\n  upgrade:')[1]?.split('\n  compose:')[0];
+    assert.ok(job, 'the workflow has an upgrade job');
+    assert.match(job, /gh release list --repo ChurchCRM\/CRM --exclude-drafts --exclude-pre-releases --limit 2/);
+    assert.ok(job.indexOf('-t churchcrm-check:upgrade build-context') < job.indexOf('test-upgrade.js'));
+    assert.match(job, /node tests\/docker\/test-upgrade\.js "churchcrm\/crm:\$OLD_TAG-php8-apache" churchcrm-check:upgrade$/m);
+    assert.match(job, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:upgrade 18080 --serves-app$/m);
+});

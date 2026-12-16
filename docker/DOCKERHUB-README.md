@@ -9,7 +9,7 @@ ChurchCRM publishes this image from [ChurchCRM/CRM](https://github.com/ChurchCRM
 | Tag | Contents |
 | --- | --- |
 | `latest`, `latest-php8-apache` | Current release, PHP 8 + Apache |
-| `latest-php8-fpm` | Current release, PHP 8 + PHP-FPM |
+| `latest-php8-fpm` | Current release, PHP 8 + PHP-FPM. Published, not supported |
 | `<version>-php8-apache`, `<version>-php8-fpm` | A pinned release (e.g. `7.9.0-php8-apache`) |
 
 Use `churchcrm/crm:latest-php8-apache` in production. ChurchCRM supports the latest stable Apache build. Your church or hosting provider maintains the host OS, reverse proxy, and TLS.

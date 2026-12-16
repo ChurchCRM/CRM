@@ -157,15 +157,18 @@ try {
     docker(['rm', '-f', webName]);
 
     startWeb(newImage, true);
-    // The app runs one upgrade script per request and the progress page refreshes, so keep requesting like a browser.
+    const target = webExec(`php -r 'echo json_decode((string) file_get_contents("composer.json"), true)["version"] ?? "";'`);
+    // The app runs one upgrade script per request and the progress page refreshes, so keep requesting like a
+    // browser until the database reaches the new image's version; an earlier version is a migration in progress.
     let status = '';
     let newVersion = oldVersion;
-    for (let attempt = 0; attempt < 60 && newVersion === oldVersion; attempt++) {
+    for (let attempt = 0; attempt < 120 && newVersion !== target; attempt++) {
         status = request('/');
         newVersion = sql('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1');
     }
     check('new image answers on the old stack', status === '200', status);
-    check('database migrated to the new version', newVersion !== oldVersion, `${oldVersion} -> ${newVersion}`);
+    check('database migrated to the new image version', target !== '' && target !== oldVersion && newVersion === target,
+        `${oldVersion} -> ${newVersion}, image is ${target}`);
     check('person rows kept', sql('SELECT COUNT(*) FROM person_per') === personCount);
     check('admin password hash kept', sql('SELECT usr_Password FROM user_usr WHERE usr_per_ID = 1') === adminHash);
     check('no table lost', Number(sql('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()')) >= Number(tables));

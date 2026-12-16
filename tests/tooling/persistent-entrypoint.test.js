@@ -178,12 +178,13 @@ test('values ConfigLoader rejects stop the container at start and name the varia
         ['CHURCHCRM_DB_NAME', 'crm;drop'],
         ['CHURCHCRM_DB_USER', 'crm user'],
         ['CHURCHCRM_URL', 'ftp://crm.example.org'],
+        ['CHURCHCRM_URL', 'https://crm.example.org/churchcrm/'],
     ];
     for (const [name, value] of rejected) {
         const result = run('0', { ...base, [name]: value });
         assert.notEqual(result.status, 0, `${name}=${value} should be rejected`);
         assert.match(result.stderr, /^ChurchCRM: /, `${name}=${value} should explain the failure`);
-        assert.match(result.stderr, new RegExp(name), `${name}=${value} should name the variable`);
+        assert.ok(result.stderr.includes(name), `${name}=${value} should name the variable`);
     }
 });
 
@@ -225,4 +226,30 @@ test('a custom theme named like a shipped theme is refused', { skip }, (t) => {
     fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
     fs.mkdirSync(path.join(data, 'themes', 'default'), { recursive: true });
     assert.notEqual(run().status, 0);
+});
+
+test('the logo and letterhead live on the data disk without persistent-data mode', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
+    assert.equal(run('0').status, 0);
+    assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'church logo');
+    fs.writeFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'letterhead');
+    assert.equal(fs.readFileSync(path.join(data, 'church-letterhead.png'), 'utf8'), 'letterhead');
+    for (const file of ['church-logo.png', 'church-letterhead.png']) {
+        fs.unlinkSync(path.join(app, 'Images', file));
+    }
+    assert.equal(run('0').status, 0, 'a replaced container links the files already on the disk');
+    assert.equal(fs.readFileSync(path.join(app, 'Images', 'church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'utf8'), 'letterhead');
+    assert.equal(fs.lstatSync(path.join(app, 'Images', 'Person')).isSymbolicLink(), false, 'photo volumes stay as they are');
+});
+
+test('custom themes on the data disk are linked without persistent-data mode', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'parish'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'themes', 'parish', 'theme.css'), 'custom');
+    assert.equal(run('0').status, 0);
+    assert.equal(fs.readFileSync(path.join(app, 'Include', 'themes', 'parish', 'theme.css'), 'utf8'), 'custom');
+    assert.equal(fs.lstatSync(path.join(app, 'Include', 'themes', 'default')).isSymbolicLink(), false);
 });

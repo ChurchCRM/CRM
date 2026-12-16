@@ -9,7 +9,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
@@ -25,15 +24,15 @@ class UpgradeService
 {
     private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
-    /** A container install updates by pulling a new versioned image, never in place. */
+    /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool
     {
-        try {
-            return SystemConfig::isInitialized()
-                && strtolower(trim((string) SystemConfig::getValue('sInstallSource'))) === 'docker';
-        } catch (\Throwable) {
-            return false;
+        $value = getenv('CHURCHCRM_CONTAINER');
+        if (!is_string($value)) {
+            $value = $_SERVER['CHURCHCRM_CONTAINER'] ?? $_ENV['CHURCHCRM_CONTAINER'] ?? '';
         }
+
+        return trim((string) $value) === '1';
     }
 
     public static function upgradeDatabaseVersion(?bool $oneScriptPerRequest = null): bool

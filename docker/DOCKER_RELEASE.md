@@ -108,10 +108,12 @@ the result here.
 | Upgrade | Mode | Result |
 |---------|------|--------|
 | 7.8.7 → 7.8.8 | production Compose volumes | Passed: schema migrated, person row, admin hash, photos and `Config.php` unchanged |
+| 7.8.8 → 7.9.0 | production Compose volumes | Passed: schema reached 7.9.0, person row, admin hash, photos and `Config.php` unchanged |
 
-Files in the image layer that are not on a mounted volume (the letterhead,
-community plugins) are replaced by image replacement unless persistent-data mode
-is on. Published images through 7.8.8 predate that mode.
+The production Compose file mounts volumes for photos, community plugins, the
+giving-statement signature and `/var/lib/churchcrm`, where the entrypoint keeps
+the church logo and letterhead. Anything else written into the image layer is
+replaced with the image. Published images through 7.8.8 predate these mounts.
 
 ## Publishing
 
