@@ -173,6 +173,7 @@ function listFamilies(Request $request, Response $response, array $args): Respon
 function viewFamilyWizard(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
     $user = AuthenticationManager::getCurrentUser();
 
     $options = static fn (int $listId): array => array_map(
@@ -229,6 +230,9 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'date' => DateTimeUtils::datePickerJsFormat(),
                 'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
                 'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
+                // Save parses money with localeconv (CustomFieldUtils::parseMoney), not the currency display separators.
+                'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+                'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
             ],
             'csrfToken' => CSRFUtils::generateToken('family_wizard'),
         ],

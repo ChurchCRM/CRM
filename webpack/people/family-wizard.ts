@@ -27,7 +27,13 @@ interface WizardConfig {
   spouseRoleId: number;
   childRoleId: number;
   defaults: { city: string; state: string; zip: string; country: string };
-  formats: { date: string; currencySymbol: string; currencyPosition: string };
+  formats: {
+    date: string;
+    currencySymbol: string;
+    currencyPosition: string;
+    thousandsSeparator: string;
+    decimalPoint: string;
+  };
   csrfToken: string;
 }
 
@@ -72,9 +78,36 @@ function formatDate(iso: string, pattern: string): string {
   return pattern.replace(/yyyy|yy|mm|m|dd|d/g, (token) => tokens[token]);
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Same rules as CustomFieldUtils::parseMoney(), so the review shows the amount save stores. */
+function parseMoney(data: string, thousands: string, decimal: string): string | null {
+  if (/^[+-]?[0-9]+(?:\.[0-9]{1,2})?$/.test(data)) {
+    return data;
+  }
+  const point = decimal === "" ? "." : decimal;
+  const grouped = thousands !== "" && thousands !== point ? `|[0-9]{1,3}(?:${escapeRegExp(thousands)}[0-9]{3})+` : "";
+  const match = new RegExp(`^([+-]?(?:[0-9]+${grouped}))(?:${escapeRegExp(point)}([0-9]{1,2}))?$`).exec(data);
+  if (!match) {
+    return null;
+  }
+  const integer = thousands === "" ? match[1] : match[1].split(thousands).join("");
+  return match[2] !== undefined ? `${integer}.${match[2]}` : integer;
+}
+
 function formatMoney(raw: string, formats: WizardConfig["formats"]): string {
-  const amount = Number(raw.replace(/,/g, ""));
-  if (raw.trim() === "" || Number.isNaN(amount)) {
+  const trimmed = raw.trim();
+  if (trimmed === "") {
+    return "";
+  }
+  const canonical = parseMoney(trimmed, formats.thousandsSeparator, formats.decimalPoint);
+  if (canonical === null) {
+    return raw;
+  }
+  const amount = Number(canonical);
+  if (!Number.isFinite(amount)) {
     return raw;
   }
   const number = new Intl.NumberFormat(String(window.CRM?.lang ?? "") || undefined, {
