@@ -277,3 +277,49 @@ describe("API — Family merge keeps an External Family ID of 0", () => {
         readFamily(families.winner).its("ExternalId").should("equal", "0");
     });
 });
+
+describe("API: Family merge carries related-family links", () => {
+    const families = {};
+
+    before(() => {
+        const suffix = Date.now();
+        cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelWinner${suffix}` }, 200)
+            .then((r) => { families.winner = r.body.Id; })
+            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelDup${suffix}` }, 200))
+            .then((r) => { families.duplicate = r.body.Id; })
+            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelThird${suffix}` }, 200))
+            .then((r) => { families.third = r.body.Id; })
+            .then(() => cy.makePrivateAdminAPICall("POST", "/api/family", { Name: `RelShared${suffix}` }, 200))
+            .then((r) => { families.shared = r.body.Id; })
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.third, type: "parent" }, 201))
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.duplicate, type: "sibling" }, 201))
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.shared, type: "extended" }, 201))
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.shared, type: "other" }, 201));
+    });
+
+    after(() => {
+        cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate, families.third, families.shared].filter(Boolean)));
+    });
+
+    it("carries non-duplicate links to the winner, drops self-links, and preserves existing winner links", () => {
+        previewMerge(families.winner, families.duplicate)
+            .then((plan) => cy.makePrivateAdminAPICall("POST", "/admin/api/family-merge", {
+                winnerId: families.winner,
+                duplicateId: families.duplicate,
+                planHash: plan.planHash,
+            }, 200));
+
+        cy.makePrivateAdminAPICall("GET", `/api/family/${families.winner}`, null, 200).then(({ body }) => {
+            const rels = body.relationships || [];
+            const thirdRel = rels.find((r) => Number(r.familyId) === Number(families.third));
+            const sharedRel = rels.find((r) => Number(r.familyId) === Number(families.shared));
+            const selfOrDup = rels.find((r) => [Number(families.winner), Number(families.duplicate)].includes(Number(r.familyId)));
+
+            expect(thirdRel, "carried third family link").to.exist;
+            expect(thirdRel.type).to.eq("parent");
+            expect(sharedRel, "existing winner link preserved").to.exist;
+            expect(sharedRel.type).to.eq("extended");
+            expect(selfOrDup, "no self or duplicate link").to.be.undefined;
+        });
+    });
+});
