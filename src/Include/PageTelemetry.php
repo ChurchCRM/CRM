@@ -26,3 +26,7 @@ if ($_telemetryApp instanceof App) {
 }
 
 TelemetryService::capturePageView($_telemetryRoute);
+
+// The pin is one-shot: a later include in the same scope must derive its
+// route from its own app and PHP_SELF, not inherit this capture's label.
+unset($_telemetryRoute);
