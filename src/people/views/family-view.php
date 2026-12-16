@@ -3,6 +3,7 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Photo;
 use ChurchCRM\Service\FamilyPortalInvitationService;
+use ChurchCRM\Service\FamilyRelationshipService;
 use ChurchCRM\Service\FamilyVerificationStatusService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -80,6 +81,7 @@ $assignedFamilyProperties = PropertyService::getAssigned($family);
 $allFamilyProperties = PropertyService::getAll($family);
 
 $canEditRecords = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
+$relatedFamilies = (new FamilyRelationshipService())->getRelatedFamilies((int) $family->getId());
 ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
@@ -593,6 +595,50 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             </div>
         </div>
 
+        <div class="card mb-3" id="related-families-card"
+             data-family-id="<?= (int) $family->getId() ?>"
+             data-confirm-title="<?= InputUtils::escapeAttribute(gettext('Remove Related Family')) ?>"
+             data-confirm-label="<?= InputUtils::escapeAttribute(gettext('Remove link')) ?>"
+             data-error-message="<?= InputUtils::escapeAttribute(gettext('An error occurred while saving. Please try again.')) ?>">
+            <div class="card-header d-flex align-items-center">
+                <h3 class="card-title m-0"><i class="fa-solid fa-link me-1"></i> <?= gettext('Related Families') ?></h3>
+                <span class="badge bg-primary-lt text-primary ms-2"><?= count($relatedFamilies) ?></span>
+                <?php if ($canEditRecords) { ?>
+                <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-related-family-btn" data-bs-toggle="modal" data-bs-target="#add-related-family-modal">
+                    <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Related Family') ?>
+                </button>
+                <?php } ?>
+            </div>
+            <?php if (count($relatedFamilies) === 0) { ?>
+            <div class="card-body text-body-secondary" id="related-families-empty">
+                <?= gettext('No related families. Link another household, such as a married child\'s family, to keep the connection on both family records.') ?>
+            </div>
+            <?php } else { ?>
+            <div class="list-group list-group-flush" id="related-families-list">
+                <?php foreach ($relatedFamilies as $related) { ?>
+                <div class="list-group-item d-flex align-items-center gap-2" data-related-family-id="<?= $related['familyId'] ?>">
+                    <div class="flex-fill text-truncate">
+                        <a href="<?= InputUtils::escapeAttribute($related['uri']) ?>" class="fw-bold"><?= InputUtils::escapeHTML($related['familyName']) ?></a>
+                        <?php if (!$related['active']) { ?>
+                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span>
+                        <?php } ?>
+                    </div>
+                    <span class="badge bg-azure-lt text-azure related-family-type"><?= InputUtils::escapeHTML($related['typeLabel']) ?></span>
+                    <?php if ($canEditRecords) { ?>
+                    <button type="button" class="btn btn-sm btn-ghost-danger btn-icon d-print-none remove-related-family-btn"
+                            data-relationship-id="<?= $related['id'] ?>"
+                            data-confirm-message="<?= InputUtils::escapeAttribute(sprintf(gettext('Remove the link between this family and the %s family? Both families and their members stay as they are.'), InputUtils::escapeHTML($related['familyName']))) ?>"
+                            title="<?= InputUtils::escapeAttribute(gettext('Remove link')) ?>"
+                            aria-label="<?= InputUtils::escapeAttribute(gettext('Remove link')) ?>">
+                        <i class="fa-solid fa-link-slash"></i>
+                    </button>
+                    <?php } ?>
+                </div>
+                <?php } ?>
+            </div>
+            <?php } ?>
+        </div>
+
         <?php if ($family->hasAddress() || $family->hasSecondAddress()) :
             $directionsUrl = $family->getDirectionsUrl();
             $appleDirectionsUrl = $family->getAppleMapsDirectionsUrl();
@@ -927,6 +973,41 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
             <div class="modal-footer">
                 <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
                 <button id="assign-family-property-btn" type="button" class="btn btn-primary ms-auto"><i class="fa-solid fa-check me-1"></i><?= gettext('Assign') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($canEditRecords) : ?>
+<div class="modal fade" id="add-related-family-modal" tabindex="-1" aria-labelledby="add-related-family-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="add-related-family-title"><i class="fa-solid fa-link me-2"></i><?= gettext('Add Related Family') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-related-family-form">
+                    <div class="mb-3">
+                        <label class="form-label required" for="related-family-select"><?= gettext('Family') ?></label>
+                        <select id="related-family-select" class="form-select" data-placeholder="<?= InputUtils::escapeAttribute(gettext('Search Families')) ?>"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required" for="related-family-type"><?= gettext('Relationship') ?></label>
+                        <select id="related-family-type" class="form-select">
+                            <?php foreach (FamilyRelationshipService::getTypeLabels() as $typeKey => $typeLabel) { ?>
+                            <option value="<?= InputUtils::escapeAttribute($typeKey) ?>"><?= InputUtils::escapeHTML($typeLabel) ?></option>
+                            <?php } ?>
+                        </select>
+                        <div class="form-text"><?= gettext('What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.') ?></div>
+                    </div>
+                    <div class="text-danger small d-none" id="related-family-error" role="alert"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>
+                <button type="submit" form="add-related-family-form" id="save-related-family-btn" class="btn btn-primary ms-auto" disabled><i class="fa-solid fa-check me-1"></i><?= gettext('Save') ?></button>
             </div>
         </div>
     </div>
