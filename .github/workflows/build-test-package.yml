@@ -116,6 +116,13 @@ on:
         description: 'Release override: start a master run immediately, without the quiet period'
         type: boolean
         default: false
+  merge_group:
+    # Merge queue builds. Deliberately no path filters: a run skipped by
+    # paths never reports its checks, which would stall the queue waiting
+    # for a verdict that never comes. The changes classifier runs the full
+    # suite for queue builds (scripts/ci/quick-changes.js), and the queue
+    # ref is not master, so queue builds take the main lane and never wait
+    # out the master quiet period.
 
 jobs:
   # Concurrency budget: one run holds at most 16 of the organization's 20 job
