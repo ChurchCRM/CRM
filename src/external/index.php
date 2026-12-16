@@ -13,7 +13,7 @@ use Slim\Factory\AppFactory;
 //           '/churchcrm' + '/external' = '/churchcrm/external' (subdirectory install)
 $basePath = SlimUtils::getBasePath('/external');
 
-$app = AppFactory::create();
+$GLOBALS['app'] = $app = AppFactory::create();
 $app->setBasePath($basePath);
 
 $app->addBodyParsingMiddleware();

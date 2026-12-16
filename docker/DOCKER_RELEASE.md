@@ -70,7 +70,9 @@ installer, updater and plugin operations. Non-root execution therefore does not
 prevent a compromised PHP process from changing application code. A read-only
 root filesystem needs an explicit writable-path design and application-level
 setup, upload, plugin and upgrade testing before it can become the default.
-Mount an existing production `Include/Config.php` read-only where possible, keep
+Mount an existing production `Include/Config.php` read-only where possible,
+owned by UID/GID 33 with mode `0600` so Apache can read it and other accounts
+cannot (`docker/production/compose.yaml` lists the commands), keep
 credentials out of images, and provision volume ownership for UID/GID 33.
 Use image replacement for container upgrades; back up the database, configuration
 and uploaded data first.
@@ -161,5 +163,6 @@ node tests/docker/test-production-image.js churchcrm-check:render apache --root-
 
 The PR validation workflow repeats these builds on amd64 without registry
 credentials. Smoke tests check non-root startup under dropped capabilities,
-extensions, compiler absence and Apache's first HTTP response. They do not cover
+extensions, compiler absence, a `Config.php` bind mount prepared the way the
+production Compose file describes, and Apache's first HTTP response. They do not cover
 database setup, FPM request routing, uploads, restoration or application upgrades.
