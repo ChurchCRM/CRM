@@ -1,16 +1,22 @@
 name: 'CI: build, test and package (quick)'
 
 concurrency:
-  # One run at a time, repo-wide: with the org's 20-job cap, interleaved runs
-  # starve each other and everything crawls. A single group serializes the
-  # suite; queue: max keeps every waiting run pending (consuming nothing)
-  # instead of dropping all but the latest, and nothing in progress is ever
-  # cancelled, so a started run always gets the full lane and finishes.
+  # Two main lanes, repo-wide: the main group splits into two slots by run
+  # number parity (GitHub expressions have no modulo operator, so the slot is
+  # derived from the run number's last digit), and each slot serializes its
+  # own runs, so at most two runs execute at once. queue: max keeps every
+  # waiting run pending in its own lane
+  # (consuming nothing) instead of dropping all but the latest, and nothing in
+  # progress is ever cancelled, so a started run always gets the full lane and
+  # finishes. Lanes never steal work from each other: a queued run waits for
+  # its own slot even if the other slot frees first, and a re-run keeps its
+  # run number, so it keeps its slot. With the org's 20-job cap, two runs can
+  # oversubscribe it; GitHub queues the overflow jobs inside the runs.
   # A PR labelled ci-priority runs in its own serialized group instead, so it
-  # starts immediately beside the run in progress and skips the queue. The
+  # starts immediately beside the runs in progress and skips the queue. The
   # label must be on the PR before its run is created to take effect. Pushes
-  # have no labels and always take the main group.
-  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || 'churchcrm-quick-ci' }}
+  # have no labels and always take the main lanes.
+  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || format('churchcrm-quick-ci-{0}', (endsWith(github.run_number, '0') || endsWith(github.run_number, '2') || endsWith(github.run_number, '4') || endsWith(github.run_number, '6') || endsWith(github.run_number, '8')) && '0' || '1') }}
   cancel-in-progress: false
   queue: max
 
@@ -110,10 +116,11 @@ on:
 jobs:
   # Concurrency budget: one run holds at most 16 of the organization's 20 job
   # slots (the build and MariaDB integration jobs, 13 Cypress shards, the setup
-  # wizard and Semgrep). Runs are serialized (see the concurrency block above),
-  # so the shards are sized to fill one run's lane and shorten its wall time;
-  # a ci-priority run beside it can oversubscribe the cap briefly, and GitHub
-  # queues the overflow. The changes job gates the test groups, so a run whose
+  # wizard and Semgrep). Two main lanes run at once (see the concurrency block
+  # above), and the shards are sized to fill one run's lane and shorten its
+  # wall time; two runs together, or a ci-priority run beside them, can
+  # oversubscribe the cap briefly, and GitHub queues the overflow. The changes
+  # job gates the test groups, so a run whose
   # change cannot affect them holds fewer slots.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
