@@ -20,7 +20,7 @@ test('every member-facing surface includes the page-view telemetry', () => {
         portalTwig.indexOf('private static function renderTemplate('),
         portalTwig.indexOf("return $response->withHeader('Content-Type'"),
     );
-    assert.ok(renderBody.includes(`'/Include/PageTelemetry.php'`), 'PortalTwig::renderTemplate must include PageTelemetry');
+    assert.ok(renderBody.includes('Include/PageTelemetry.php'), 'PortalTwig::renderTemplate must include PageTelemetry');
     assert.ok(!preparePageBody(portalTwig).includes('PageTelemetry'), 'PortalTwig::preparePage must not capture (it can run twice per request)');
     // The public-facing pages (public calendar, self-service pages, the kiosk
     // device page) capture through the logged-out layout — run inside PHP, not

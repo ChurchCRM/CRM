@@ -192,7 +192,7 @@ class PortalTwig
         // Count the page view only for a page that actually rendered, here where
         // every portal page passes exactly once - the same include Header.php runs
         // for legacy pages (#13509).
-        require_once rtrim(SystemURLs::getDocumentRoot(), '/\\') . '/Include/PageTelemetry.php';
+        require_once __DIR__ . '/../../Include/PageTelemetry.php';
 
         $response->getBody()->write($html);
 
