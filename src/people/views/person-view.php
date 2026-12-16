@@ -669,7 +669,7 @@ if ($person->isMale()) {
                                             <div class="me-auto">
                                                 <a href="<?= InputUtils::escapeAttribute($aRow['viewUri']) ?>" class="fw-bold"><?= InputUtils::escapeHTML($grp_Name) ?></a>
                                                 <?php if ((int)$grp_Type !== 0) { ?>
-                                                <span class="badge bg-info-lt text-info ms-2"><?= InputUtils::escapeHTML($groupTypeName) ?></span>
+                                                <span class="badge bg-info-lt text-info ms-2"><?= InputUtils::escapeHTML(gettext($groupTypeName)) ?></span>
                                                 <?php } ?>
                                                 <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML(gettext($roleName)) ?></span>
                                                 <?php foreach ($aRow['specialProps'] as $specialProp) { ?>
