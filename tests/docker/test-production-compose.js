@@ -15,6 +15,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const version = require('../../package.json').version;
+
 const image = process.argv[2];
 const port = process.argv[3] || '18080';
 if (!image) {
@@ -36,7 +38,7 @@ fs.writeFileSync(path.join(directory, 'image.yaml'), [
     '',
 ].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [
-    'CHURCHCRM_VERSION=7.9.1',
+    `CHURCHCRM_VERSION=${version}`,
     'CHURCHCRM_DB_NAME=churchcrm',
     'CHURCHCRM_DB_USER=churchcrm',
     'CHURCHCRM_DB_PASSWORD=compose-check-app',
