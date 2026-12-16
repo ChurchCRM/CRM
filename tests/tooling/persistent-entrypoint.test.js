@@ -22,7 +22,7 @@ function fixture(t) {
     fs.mkdirSync(path.join(app, 'Include'), { recursive: true });
     fs.mkdirSync(data);
     fs.mkdirSync(bin);
-    for (const kind of ['Person', 'Family']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
         fs.mkdirSync(path.join(app, 'Images', kind), { recursive: true });
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n');
         fs.writeFileSync(path.join(app, 'Images', kind, '.gitkeep'), '');
@@ -47,13 +47,15 @@ test('fresh setup writes config and photos to disk across container replacement'
     fs.writeFileSync(path.join(app, 'Images', 'Person', 'photo.jpg'), 'person photo');
     fs.writeFileSync(path.join(app, 'Images', 'Family', 'photo.jpg'), 'family photo');
     fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
+    fs.writeFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'letterhead');
+    fs.writeFileSync(path.join(app, 'Images', 'TaxSignatures', 'sig.png'), 'signature');
     fs.mkdirSync(path.join(app, 'plugins', 'community', 'demo'));
     fs.writeFileSync(path.join(app, 'plugins', 'community', 'demo', 'plugin.json'), 'plugin');
-    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'plugins/community']) {
+    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'Images/church-letterhead.png', 'Images/TaxSignatures', 'plugins/community']) {
         fs.unlinkSync(path.join(app, relative));
     }
     shipPlugins(app);
-    for (const kind of ['Person', 'Family']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
         fs.mkdirSync(path.join(app, 'Images', kind));
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n# refreshed');
     }
@@ -62,6 +64,8 @@ test('fresh setup writes config and photos to disk across container replacement'
     assert.equal(fs.readFileSync(path.join(app, 'Images/Person/photo.jpg'), 'utf8'), 'person photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Family/photo.jpg'), 'utf8'), 'family photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/church-letterhead.png'), 'utf8'), 'letterhead');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/TaxSignatures/sig.png'), 'utf8'), 'signature');
     assert.equal(fs.readFileSync(path.join(app, 'plugins/community/demo/plugin.json'), 'utf8'), 'plugin');
     assert.match(fs.readFileSync(path.join(data, 'Person/.htaccess'), 'utf8'), /refreshed/);
     assert.equal(fs.readFileSync(path.join(app, 'Include/Functions.php'), 'utf8'), 'new application code');
@@ -146,6 +150,55 @@ test('environment configuration requires the full database connection', { skip }
     assert.match(result.stderr, /CHURCHCRM_DB_NAME/);
 });
 
+test('a URL without a trailing slash is completed instead of failing on the first request', { skip }, (t) => {
+    if (spawnSync('php', ['-v']).error) {
+        t.skip('php is not installed');
+        return;
+    }
+    const { app, run } = fixture(t);
+    fs.copyFileSync(path.join(__dirname, '../../src/Include/Config.php.example'), path.join(app, 'Include/Config.php.example'));
+    const result = run('0', {
+        CHURCHCRM_DB_HOST: 'db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org',
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(fs.readFileSync(path.join(app, 'Include/Config.php'), 'utf8').includes("$URL[0] = 'https://crm.example.org/';"));
+});
+
+test('values ConfigLoader rejects stop the container at start and name the variable', { skip }, (t) => {
+    const { run } = fixture(t);
+    const base = {
+        CHURCHCRM_DB_HOST: 'db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org/',
+    };
+    const rejected = [
+        ['CHURCHCRM_DB_HOST', 'db:3306'],
+        ['CHURCHCRM_DB_PORT', 'abc'],
+        ['CHURCHCRM_DB_PORT', '70000'],
+        ['CHURCHCRM_DB_NAME', 'crm;drop'],
+        ['CHURCHCRM_DB_USER', 'crm user'],
+        ['CHURCHCRM_URL', 'ftp://crm.example.org'],
+    ];
+    for (const [name, value] of rejected) {
+        const result = run('0', { ...base, [name]: value });
+        assert.notEqual(result.status, 0, `${name}=${value} should be rejected`);
+        assert.match(result.stderr, /^ChurchCRM: /, `${name}=${value} should explain the failure`);
+        assert.match(result.stderr, new RegExp(name), `${name}=${value} should name the variable`);
+    }
+});
+
+test('a Kubernetes tcp:// service-link port names the variable and the fix', { skip }, (t) => {
+    const { run } = fixture(t);
+    const result = run('0', {
+        CHURCHCRM_DB_HOST: 'churchcrm-db', CHURCHCRM_DB_NAME: 'crm', CHURCHCRM_DB_USER: 'crm',
+        CHURCHCRM_DB_PASSWORD: 'secret', CHURCHCRM_URL: 'https://crm.example.org/',
+        CHURCHCRM_DB_PORT: 'tcp://10.96.0.12:3306',
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /CHURCHCRM_DB_PORT/);
+    assert.match(result.stderr, /3306/);
+});
+
 test('a restored church logo moves to the persistent disk', { skip }, (t) => {
     const { app, data, run } = fixture(t);
     assert.equal(run().status, 0);
@@ -154,4 +207,22 @@ test('a restored church logo moves to the persistent disk', { skip }, (t) => {
     assert.equal(run().status, 0);
     assert.equal(fs.lstatSync(path.join(app, 'Images/church-logo.png')).isSymbolicLink(), true);
     assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'restored logo');
+});
+
+test('custom portal themes on the disk are linked beside the shipped themes', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'parish'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'themes', 'parish', 'theme.css'), 'custom');
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(path.join(app, 'Include/themes/parish/theme.css'), 'utf8'), 'custom');
+    assert.equal(fs.lstatSync(path.join(app, 'Include/themes/default')).isSymbolicLink(), false);
+    assert.equal(run().status, 0);
+});
+
+test('a custom theme named like a shipped theme is refused', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes', 'default'), { recursive: true });
+    fs.mkdirSync(path.join(data, 'themes', 'default'), { recursive: true });
+    assert.notEqual(run().status, 0);
 });

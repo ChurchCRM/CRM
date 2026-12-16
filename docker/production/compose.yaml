@@ -4,8 +4,10 @@
 # fill it in, then `docker compose up -d`. It is not run from the repository
 # and shares nothing with the dev/test/CI stacks in the parent directory.
 #
-# Full instructions, backup and upgrade procedure, and the traps worth
-# knowing: https://docs.churchcrm.io/installation/docker
+# Back up with ./backup.sh. Restore with ./restore.sh FOLDER: it checks the
+# whole backup before it replaces anything. Full instructions, the upgrade
+# procedure, and the traps worth knowing:
+# https://docs.churchcrm.io/installation/docker
 
 name: churchcrm
 
@@ -41,12 +43,27 @@ services:
       - no-new-privileges:true
 
   web:
-    image: churchcrm/crm:latest-php8-apache
+    # Pinned on purpose: a routine `docker compose pull` must not be a silent
+    # ChurchCRM upgrade (the database migrates on the first request, with no
+    # backup). Change CHURCHCRM_VERSION in .env only after a database dump.
+    # Rollback: restore that dump, set the previous version, `docker compose up -d`.
+    image: churchcrm/crm:${CHURCHCRM_VERSION:?set CHURCHCRM_VERSION in .env}-php8-apache
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
+      # The entrypoint writes Include/Config.php from these on every start, so
+      # a replaced or upgraded container keeps the install and the setup
+      # wizard stays closed. Needs a 7.9.0 or later image; older images ignore
+      # these. Keep Include/Config.php unmounted: a read-only bind mount there
+      # stops the container from starting. The values match the db service,
+      # so the database credentials live only in .env.
+      CHURCHCRM_DB_HOST: db
+      CHURCHCRM_DB_NAME: ${CHURCHCRM_DB_NAME:?set CHURCHCRM_DB_NAME in .env}
+      CHURCHCRM_DB_USER: ${CHURCHCRM_DB_USER:?set CHURCHCRM_DB_USER in .env}
+      CHURCHCRM_DB_PASSWORD: ${CHURCHCRM_DB_PASSWORD:?set CHURCHCRM_DB_PASSWORD in .env}
+      CHURCHCRM_URL: ${CHURCHCRM_URL:?set CHURCHCRM_URL in .env}
       # Install provenance only: read once at install time and stamped into
       # config as sInstallSource (see TelemetryService); never read again
       # afterwards. A hosting panel using this file names itself in .env.
@@ -57,25 +74,29 @@ services:
       # Apache inside the image listens on 8080, NOT 80.
       - "${CHURCHCRM_HTTP_ADDR:-127.0.0.1:8080}:8080"
     volumes:
-      # Only the two directories that are EMPTY in the image are mounted.
+      # Only the directories that are EMPTY in the image are mounted.
       # Mounting all of Images/ would freeze the shipped logos, letterhead
       # and login photo; mounting Include/ would shadow the application code.
       - person-photos:/var/www/html/Images/Person
       - family-photos:/var/www/html/Images/Family
-      #
-      # OPTIONAL - keeps Include/Config.php across container replacement so
-      # you are not sent back to /setup. Complete the wizard once, then:
-      #   mkdir -p config
-      #   docker compose cp web:/var/www/html/Include/Config.php ./config/Config.php
-      #   chmod 600 ./config/Config.php          # it contains the DB password
-      #   sudo chown 33:33 ./config/Config.php   # Apache in the image runs as UID 33
-      # then uncomment the next line and `docker compose up -d`.
-      # A file the web user cannot read makes every page answer HTTP 500.
-      # - ./config/Config.php:/var/www/html/Include/Config.php:ro
+      # Private storage outside the web root. Set Report Settings → Receipt
+      # archive folder to /var/lib/churchcrm/receipts so issued Canadian
+      # receipts survive container replacement and are in backup.sh backups.
+      - churchcrm-data:/var/lib/churchcrm
+      # Installed community plugins survive container replacement. The church
+      # logo and custom Member Portal themes are not persisted by this file:
+      # they need the persistent-data layout (CHURCHCRM_PERSISTENT_DATA=1 and a
+      # volume on /var/lib/churchcrm, see docker/paas/coolify/churchcrm.yaml).
+      - community-plugins:/var/www/html/plugins/community
+      # Giving-statement signature image. The app recreates its access guards.
+      - tax-signatures:/var/www/html/Images/TaxSignatures
+      # NOT persisted here: Images/church-logo.png and Images/church-letterhead.png
+      # (single files). They are covered by the in-app full backup (Admin > Backup),
+      # or by persistent-data mode (CHURCHCRM_PERSISTENT_DATA=1, docker/paas/README.md).
     healthcheck:
       # The image ships curl but no wget, and defines no HEALTHCHECK of its own.
-      # `GET /` answers 302 before setup and 302 after it; curl without -L
-      # treats a 302 as success, so this works in both states.
+      # `GET /` answers 302 (to the login page); curl without -L treats a
+      # 302 as success.
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 15s
       timeout: 5s
@@ -85,12 +106,13 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    # NOTE: `read_only: true` works only AFTER setup is complete and only with
-    # the Config.php bind-mount above. Enabling it before setup makes the
-    # wizard silently fail (it answers HTTP 200 and writes nothing).
-    # See QUICKSTART-VERIFIED.md, "Trap 5".
+    # Leave the root filesystem writable (no `read_only: true`): the entrypoint
+    # writes Include/Config.php on every start.
 
 volumes:
   db-data:
   person-photos:
   family-photos:
+  churchcrm-data:
+  community-plugins:
+  tax-signatures:
