@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -235,17 +236,26 @@ class EnvelopeService
             return 0;
         }
 
-        $updated = 0;
-        foreach (FamilyQuery::create()->filterById(array_keys($envelopes))->find($connection) as $family) {
-            $envelope = $envelopes[(int) $family->getId()];
-            if ((int) $family->getEnvelope() !== $envelope) {
-                $family->setEnvelope($envelope);
-                $family->save($connection);
-                $updated++;
+        // The manager already loaded these families. Pooling would hand back that
+        // copy and a number changed by another editor would look unchanged.
+        $turnedOff = Propel::disableInstancePooling();
+        try {
+            $updated = 0;
+            foreach (FamilyQuery::create()->filterById(array_keys($envelopes))->find($connection) as $family) {
+                $envelope = $envelopes[(int) $family->getId()];
+                if ((int) $family->getEnvelope() !== $envelope) {
+                    $family->setEnvelope($envelope);
+                    $family->save($connection);
+                    $updated++;
+                }
+            }
+
+            return $updated;
+        } finally {
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
             }
         }
-
-        return $updated;
     }
 
     /**
@@ -262,42 +272,147 @@ class EnvelopeService
             return 0;
         }
 
-        $updated = 0;
-        foreach (PersonQuery::create()->filterById(array_keys($envelopes))->find($connection) as $person) {
-            $envelope = $envelopes[(int) $person->getId()];
-            if ((int) ($person->getEnvelope() ?? 0) !== $envelope) {
-                $person->setEnvelope($envelope);
-                $person->save($connection);
-                $updated++;
+        $turnedOff = Propel::disableInstancePooling();
+        try {
+            $updated = 0;
+            foreach (PersonQuery::create()->filterById(array_keys($envelopes))->find($connection) as $person) {
+                $envelope = $envelopes[(int) $person->getId()];
+                if ((int) ($person->getEnvelope() ?? 0) !== $envelope) {
+                    $person->setEnvelope($envelope);
+                    $person->save($connection);
+                    $updated++;
+                }
+            }
+
+            return $updated;
+        } finally {
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
             }
         }
-
-        return $updated;
     }
 
     /**
-     * Runs $work while this database holds the envelope assignment lock, then releases it.
-     * The callback receives the locked connection and must commit before it returns:
-     * a second save waits here, then reads the first save's committed numbers.
+     * Checks and writes envelope numbers in one transaction. Row locks cover the
+     * holders and the rows being saved, so a second save waits and then reads
+     * the first save. Instance pooling is off for that read.
      *
-     * @template T
-     * @param callable(ConnectionInterface): T $work
-     * @return T
+     * @param array<int, int>      $personEnvelopes
+     * @param array<int, int>|null $familyEnvelopes null leaves family numbers unchanged
+     *
+     * @return array{updated: int, conflicts: array{people: array<int, string>, families: array<int, string>}}
      */
-    public static function exclusively(callable $work): mixed
+    public static function commitAssignments(array $personEnvelopes, ?array $familyEnvelopes, bool $check): array
     {
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-        $name = 'churchcrm-envelope-' . substr(sha1((string) $connection->query('SELECT DATABASE()')->fetchColumn()), 0, 40);
-        $lock = $connection->prepare('SELECT GET_LOCK(?, 10)');
-        $lock->execute([$name]);
-        if ((int) $lock->fetchColumn() !== 1) {
-            throw new \InvalidArgumentException(gettext('Another envelope update is in progress. Try again.'));
-        }
+        $turnedOff = Propel::disableInstancePooling();
+        $connection->beginTransaction();
         try {
-            return $work($connection);
+            self::lockHolders($personEnvelopes, $familyEnvelopes, $connection);
+            $conflicts = $check
+                ? self::crossConflicts($personEnvelopes, $familyEnvelopes, $connection)
+                : ['people' => [], 'families' => []];
+            if ($conflicts['people'] !== [] || $conflicts['families'] !== []) {
+                $connection->rollBack();
+
+                return ['updated' => 0, 'conflicts' => $conflicts];
+            }
+            $updated = ($familyEnvelopes === null ? 0 : self::saveChanged($familyEnvelopes, $connection))
+                + self::saveChangedPeople($personEnvelopes, $connection);
+            $connection->commit();
+
+            return ['updated' => $updated, 'conflicts' => $conflicts];
+        } catch (\Throwable $e) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $e;
         } finally {
-            $release = $connection->prepare('SELECT RELEASE_LOCK(?)');
-            $release->execute([$name]);
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
+            }
+        }
+    }
+
+    /**
+     * Locks one person number inside a transaction the caller already opened.
+     * Throws when the number cannot be saved.
+     */
+    public static function guardPerson(int $personId, int $envelope, ConnectionInterface $connection): void
+    {
+        if ($envelope <= 0 || !$connection->inTransaction()) {
+            return;
+        }
+        self::lockHolders([$personId => $envelope], null, $connection);
+        $message = self::crossConflicts([$personId => $envelope], null, $connection)['people'][$personId] ?? null;
+        if ($message !== null) {
+            throw new \InvalidArgumentException($message);
+        }
+    }
+
+    /**
+     * Locks one family number inside a transaction the caller already opened.
+     * Throws when the number cannot be saved.
+     */
+    public static function guardFamily(int $familyId, int $envelope, ConnectionInterface $connection): void
+    {
+        if ($envelope <= 0 || !$connection->inTransaction()) {
+            return;
+        }
+        self::lockHolders([], [$familyId => $envelope], $connection);
+        $message = self::crossConflicts([], [$familyId => $envelope], $connection)['families'][$familyId] ?? null;
+        if ($message !== null) {
+            throw new \InvalidArgumentException($message);
+        }
+    }
+
+    /**
+     * Family rows first, then people, each in id order: the same order as a person deletion.
+     * The envelope lookup locks the index gap when nobody holds the number yet.
+     *
+     * @param array<int, int>      $personEnvelopes
+     * @param array<int, int>|null $familyEnvelopes
+     */
+    private static function lockHolders(array $personEnvelopes, ?array $familyEnvelopes, ConnectionInterface $connection): void
+    {
+        $numbers = [];
+        foreach ($personEnvelopes as $envelope) {
+            if ((int) $envelope > 0) {
+                $numbers[(int) $envelope] = true;
+            }
+        }
+        $familyIds = [];
+        if ($familyEnvelopes !== null) {
+            foreach ($familyEnvelopes as $id => $envelope) {
+                if ((int) $id > 0) {
+                    $familyIds[(int) $id] = true;
+                }
+                if ((int) $envelope > 0) {
+                    $numbers[(int) $envelope] = true;
+                }
+            }
+        }
+        $personIds = [];
+        foreach ($personEnvelopes as $id => $envelope) {
+            if ((int) $id > 0) {
+                $personIds[(int) $id] = true;
+            }
+        }
+        $numberList = array_keys($numbers);
+        sort($numberList);
+        if ($familyIds !== []) {
+            $ids = array_keys($familyIds);
+            sort($ids);
+            FamilyQuery::create()->filterById($ids, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+        }
+        if ($personIds !== []) {
+            $ids = array_keys($personIds);
+            sort($ids);
+            PersonQuery::create()->filterById($ids, Criteria::IN)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+        }
+        if ($numberList !== []) {
+            FamilyQuery::create()->filterByEnvelope($numberList)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
+            PersonQuery::create()->filterByEnvelope($numberList)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
         }
     }
 }

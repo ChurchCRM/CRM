@@ -97,22 +97,8 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         } else {
             $peopleToSave = $includePeople ? $personSave : [];
             $familiesToSave = $includeFamilies ? $familySave : null;
-            $commit = function (?\Propel\Runtime\Connection\ConnectionInterface $connection = null) use ($showPeople, $peopleToSave, $familiesToSave): array {
-                $conflicts = $showPeople
-                    ? EnvelopeService::crossConflicts($peopleToSave, $familiesToSave, $connection)
-                    : ['people' => [], 'families' => []];
-                if ($conflicts['people'] !== [] || $conflicts['families'] !== []) {
-                    return ['conflicts' => $conflicts, 'updated' => null];
-                }
-
-                return [
-                    'conflicts' => $conflicts,
-                    'updated' => EnvelopeService::saveChanged($familiesToSave ?? [], $connection)
-                        + EnvelopeService::saveChangedPeople($peopleToSave, $connection),
-                ];
-            };
             try {
-                $saved = $showPeople ? EnvelopeService::exclusively($commit) : $commit(null);
+                $saved = EnvelopeService::commitAssignments($peopleToSave, $familiesToSave, $showPeople);
             } catch (\InvalidArgumentException $e) {
                 $errorMessage = $e->getMessage();
                 $isUnsaved = true;

@@ -689,15 +689,9 @@ class PersonService
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
-        $commitPerson = function (?\Propel\Runtime\Connection\ConnectionInterface $locked = null) use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave): void {
-            if ($lockEnvelope) {
-                $holderId = $isNew ? 0 : (int) $person->getId();
-                $message = EnvelopeService::crossConflicts([$holderId => $envelopeToSave], null, $locked)['people'][$holderId] ?? null;
-                if ($message !== null) {
-                    throw new \InvalidArgumentException($message);
-                }
-            }
-            $connection = $locked ?? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave): void {
+            $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+            $turnedOff = $lockEnvelope && Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
                 // Family row first, then the person row: the same order a family merge locks.
@@ -706,6 +700,9 @@ class PersonService
                     if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
                         throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
                     }
+                }
+                if ($lockEnvelope) {
+                    EnvelopeService::guardPerson($isNew ? 0 : (int) $person->getId(), $envelopeToSave, $connection);
                 }
                 $oldEmail = $isNew
                     ? null
@@ -720,13 +717,13 @@ class PersonService
                 }
 
                 throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
             }
         };
-        if ($lockEnvelope) {
-            EnvelopeService::exclusively($commitPerson);
-        } else {
-            $commitPerson(null);
-        }
+        $commitPerson();
 
         $familyMessage = $wasActiveMember === null
             ? null

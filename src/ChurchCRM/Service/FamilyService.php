@@ -607,21 +607,28 @@ class FamilyService
             || $family->isColumnModified(FamilyTableMap::COL_FAM_STATE)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_ZIP)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_COUNTRY);
-        $persistFamily = function (?\Propel\Runtime\Connection\ConnectionInterface $locked = null) use ($family, $lockEnvelope, $envelope, $isNew): void {
-            if ($lockEnvelope) {
-                $familyKey = $isNew ? 0 : (int) $family->getId();
-                $message = EnvelopeService::crossConflicts([], [$familyKey => $envelope], $locked)['families'][$familyKey] ?? null;
-                if ($message !== null) {
-                    throw new \InvalidArgumentException($message);
+        if ($lockEnvelope) {
+            $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+            $turnedOff = Propel::disableInstancePooling();
+            $connection->beginTransaction();
+            try {
+                EnvelopeService::guardFamily($isNew ? 0 : (int) $family->getId(), $envelope, $connection);
+                $family->save($connection);
+                $connection->commit();
+                $family->reload(false, $connection);
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
+                throw $e;
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
                 }
             }
-            $family->save($locked);
-            $family->reload(false, $locked);
-        };
-        if ($lockEnvelope) {
-            EnvelopeService::exclusively($persistFamily);
         } else {
-            $persistFamily(null);
+            $family->save();
+            $family->reload();
         }
 
         if ($addressChanged && empty($family->getLatitude())) {
