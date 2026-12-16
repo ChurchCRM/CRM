@@ -10,8 +10,7 @@ GitHub updates `latest-php8-apache` / `latest-php8-fpm`, and `latest`, which is
 the Apache image. The latest stable Apache build and
 [docker/production/compose.yaml](production/compose.yaml) are the standard
 ChurchCRM install for VPS and managed container hosting. Production Compose
-pins `<version>-php8-apache` through `CHURCHCRM_VERSION` in `.env`, so a routine
-`docker compose pull` never upgrades ChurchCRM. ChurchCRM support covers the latest stable Apache
+tracks `latest-php8-apache`. ChurchCRM support covers the latest stable Apache
 build. The church or hosting provider maintains the host OS, reverse proxy,
 and TLS. See [decision #11753](https://github.com/ChurchCRM/CRM/issues/11753).
 

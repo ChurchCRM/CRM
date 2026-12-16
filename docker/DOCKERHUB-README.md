@@ -12,19 +12,17 @@ ChurchCRM publishes this image from [ChurchCRM/CRM](https://github.com/ChurchCRM
 | `latest-php8-fpm` | Current release, PHP 8 + PHP-FPM |
 | `<version>-php8-apache`, `<version>-php8-fpm` | A pinned release (e.g. `7.9.0-php8-apache`) |
 
-Pin a version tag (`churchcrm/crm:<version>-php8-apache`) in production, as the compose stack does with `CHURCHCRM_VERSION`; `latest` would turn a routine `docker compose pull` into a full upgrade. ChurchCRM supports the latest stable Apache build. Your church or hosting provider maintains the host OS, reverse proxy, and TLS.
+Use `churchcrm/crm:latest-php8-apache` in production. ChurchCRM supports the latest stable Apache build. Your church or hosting provider maintains the host OS, reverse proxy, and TLS.
 
 ## Quick start
 
 The supported way to run it is the compose stack in the CRM repo:
 
 1. Copy `docker/production/` from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) somewhere of your own.
-2. Copy `.env.example` to `.env` and fill it in. `CHURCHCRM_VERSION` pins the release.
+2. Copy `.env.example` to `.env` and fill it in.
 3. `docker compose up -d`, then open `http://127.0.0.1:8080` and sign in as `Admin` with `CHURCHCRM_ADMIN_PASSWORD` (or `changeme` when unset).
 
 That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
-
-To upgrade, back up the database, change `CHURCHCRM_VERSION`, then `docker compose up -d`. To roll back, restore the backup, set the previous version and start again.
 
 Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
 

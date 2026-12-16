@@ -43,11 +43,7 @@ services:
       - no-new-privileges:true
 
   web:
-    # Pinned on purpose: a routine `docker compose pull` must not be a silent
-    # ChurchCRM upgrade (the database migrates on the first request, with no
-    # backup). Change CHURCHCRM_VERSION in .env only after a database dump.
-    # Rollback: restore that dump, set the previous version, `docker compose up -d`.
-    image: churchcrm/crm:${CHURCHCRM_VERSION:?set CHURCHCRM_VERSION in .env}-php8-apache
+    image: churchcrm/crm:latest-php8-apache
     restart: unless-stopped
     depends_on:
       db:
