@@ -319,6 +319,26 @@ final class ImportBatchService
         return $explained;
     }
 
+    /**
+     * Lines to show for a skip reason.
+     * A list means every line is in the download and can be imported again.
+     * A count means a line already saved its person and only the group was skipped, so the
+     * numbers are withheld: importing that row again could add a second person.
+     *
+     * @param array<int, true> $downloadable lines whose person was not saved
+     * @return list<int>|int
+     */
+    public static function listedSkipLines(array $lines, array $downloadable): array|int
+    {
+        $lines = self::rowNumbers($lines);
+        if ($lines === []) {
+            return [];
+        }
+        $listed = array_values(array_filter($lines, static fn (int $line): bool => isset($downloadable[$line])));
+
+        return count($listed) === count($lines) ? $listed : count($lines);
+    }
+
     /** @return list<int> */
     private static function rowNumbers(mixed $count): array
     {

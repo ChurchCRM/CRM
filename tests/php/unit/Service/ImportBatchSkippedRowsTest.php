@@ -22,6 +22,11 @@ Assert::same([
     'existingPerson' => ['label' => 'Rows for a person already in ChurchCRM or earlier in the file', 'count' => 4, 'rows' => []],
 ], $details);
 
+Assert::same([], ImportBatchService::listedSkipLines([], [4 => true]));
+Assert::same([3, 5], ImportBatchService::listedSkipLines([5, 3, 5, 0], [3 => true, 5 => true]));
+Assert::same(2, ImportBatchService::listedSkipLines([3, 4], [4 => true]));
+Assert::same(1, ImportBatchService::listedSkipLines([3], []));
+
 Assert::null(ImportBatchService::skippedCsv([]));
 Assert::null(ImportBatchService::skippedCsv(['skippedRows' => ['header' => ['FirstName'], 'rows' => []]]));
 Assert::null(ImportBatchService::skippedCsv(['skippedRows' => ['header' => ['FirstName'], 'rows' => [2 => 'not-a-row']]]));
