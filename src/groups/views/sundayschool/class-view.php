@@ -189,7 +189,7 @@ if ($bCanManageGroups) {
                     <i class="fa-solid fa-list me-2"></i><?= gettext('Class List') ?>
                 </a>
                 <a class="dropdown-item" id="reportPhotoBook" href="<?= $sRootPath ?>/groups/reports/photo-book?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
-                    <i class="fa-solid fa-book me-2"></i><?= gettext('PhotoBook') ?>
+                    <i class="fa-solid fa-book me-2"></i><?= gettext('Photo Book') ?>
                 </a>
                 <?php if ($bCanManageGroups): ?>
                 <form method="POST" action="<?= $sRootPath ?>/groups/reports">
