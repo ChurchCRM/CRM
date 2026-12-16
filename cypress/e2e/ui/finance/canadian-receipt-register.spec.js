@@ -339,6 +339,22 @@ describe("Canadian receipt register", () => {
         }
     });
 
+    it("resolves receipt closing and questions wording in the church locale when staff locale differs", () => {
+        cy.loginAsAdmin();
+        cy.request({ method: "POST", url: "/api/user/current/settings", body: { uiLocale: "fr_CA" }, failOnStatusCode: false });
+        cy.request(`${base}?template=canadian`).then(({ body: page }) => {
+            const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
+            const form = { ...answers([familyId], ["Élodie Marie Tremblay"]), review: "1", csrf_token: token };
+            cy.request({ method: "POST", url: `${base}/download`, body: form, encoding: "binary" })
+                .then((response) => pdfText(response.body))
+                .then((lines) => {
+                    const text = lines.join(" ");
+                    expect(text).to.include("Thank you for your help in making a difference");
+                });
+        });
+        cy.request({ method: "POST", url: "/api/user/current/settings", body: { uiLocale: "en_US" }, failOnStatusCode: false });
+    });
+
     it("keeps receipts and originals from users without Finance access", () => {
         cy.setupNoFinanceSession();
         cy.visit(register, { failOnStatusCode: false });
