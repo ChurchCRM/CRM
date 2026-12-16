@@ -28,6 +28,8 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         source="$app/${dir%%:*}"
         kind=${dir#*:}
         if [ ! -L "$source" ]; then
+            # A directory the image does not ship (Images/TaxSignatures) starts empty.
+            mkdir -p "$source"
             if find "$source" -mindepth 1 ! -name .htaccess ! -name .gitkeep ! -name README.md ! -name index.html | grep -q .; then
                 echo "ChurchCRM: move existing $kind files to the persistent disk first." >&2
                 exit 1
