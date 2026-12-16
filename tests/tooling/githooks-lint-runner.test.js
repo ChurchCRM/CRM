@@ -8,7 +8,7 @@ const { spawnSync } = require('node:child_process');
 const skip = process.platform === 'win32' && 'fake shell binaries need a POSIX shell';
 const hooks = path.join(__dirname, '../../.githooks');
 
-function runHook(hook, { npm = false, docker = false, mount = '', args = [], setup } = {}) {
+function runHook(hook, { npm = false, docker = false, mount = '', args = [], setup, windowsNpm = false } = {}) {
     const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-hooks-')));
     const bin = path.join(dir, 'bin');
     const log = path.join(dir, 'calls');
@@ -28,13 +28,30 @@ function runHook(hook, { npm = false, docker = false, mount = '', args = [], set
 esac
 exit 0`);
     }
+    const env = { PATH: bin, HOME: dir, GIT_CONFIG_NOSYSTEM: '1' };
+    if (windowsNpm) {
+        // WSL puts the Windows npm on PATH; report it without needing a real
+        // /mnt mount by answering `command -v npm` from a BASH_ENV stub.
+        const stub = path.join(dir, 'command-stub.sh');
+        fs.writeFileSync(stub, [
+            'command() {',
+            '    if [ "$1" = "-v" ] && [ "$2" = "npm" ]; then',
+            '        printf \'%s\\n\' \'/mnt/c/Program Files/nodejs/npm\'',
+            '        return 0',
+            '    fi',
+            '    builtin command "$@"',
+            '}',
+            '',
+        ].join('\n'));
+        env.BASH_ENV = stub;
+    }
     try {
         const input = setup ? setup(dir) : '';
         const result = spawnSync('bash', [path.join(hooks, hook), ...args], {
             cwd: dir,
             encoding: 'utf8',
             input,
-            env: { PATH: bin, HOME: dir, GIT_CONFIG_NOSYSTEM: '1' },
+            env,
         });
         return {
             ...result,
@@ -67,6 +84,13 @@ for (const hook of ['pre-commit', 'pre-push']) {
         assert.doesNotMatch(result.calls, /docker exec -u/);
         assert.equal(result.probeLeft, false);
         assert.match(result.stdout, /cannot run/);
+    });
+
+    test(`${hook} ignores the Windows npm WSL puts on PATH`, { skip }, () => {
+        const result = runHook(hook, { windowsNpm: true, docker: true, mount: 'self' });
+        assert.equal(result.status, 0, result.stderr);
+        assert.doesNotMatch(result.calls, /^npm run --silent lint$/m);
+        assert.match(result.calls, /docker exec -u \d+:\d+ .* cid123 bash -c .*npm run --silent lint/m);
     });
 
     test(`${hook} skips when the host has neither npm nor docker`, { skip }, () => {

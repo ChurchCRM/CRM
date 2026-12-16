@@ -736,9 +736,6 @@ window.moment = moment;
       form.submit();
     });
 
-    // Reserve full-page form submission for the language selector.
-    form.addEventListener("submit", (event) => event.preventDefault());
-
     for (const id of [...SETUP_VALUE_FIELDS, "LOCALE"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
@@ -757,9 +754,18 @@ window.moment = moment;
       document.getElementById("setup-url-display").textContent = event.target.value;
     });
 
-    installButton.addEventListener("click", () => {
+    // Install, or Enter in any field, sends the form here; only the language selector reloads the page.
+    const fieldMessages = JSON.parse(form.dataset.fieldMessages);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
       const confirmation = ".setup-check-confirmation";
       if (installButton.disabled || document.querySelector(confirmation)) {
+        return;
+      }
+      // The browser checks the rules the markup states; the server still checks everything.
+      const invalid = SETUP_VALUE_FIELDS.filter((id) => !document.getElementById(id).checkValidity());
+      if (invalid.length > 0) {
+        showFieldErrors(Object.fromEntries(invalid.map((id) => [id, fieldMessages[id]])));
         return;
       }
       const failedChecks = Object.values(state.prerequisites)

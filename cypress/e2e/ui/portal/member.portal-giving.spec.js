@@ -83,12 +83,12 @@ describe("Member chooses a contribution statement year", () => {
             expect(lines.indexOf("Giving Statement"), "title below the address").to.be.above(name);
             const gifts = lines.indexOf("AMOUNT") + 1;
             expect(lines.slice(gifts, gifts + 24), "family 20 payments on 2018-03-04").to.deep.equal([
-                "March 04 2018", "General Fund", "CHECK #100", "$ 500.00",
-                "March 04 2018", "New Building Fund", "CHECK #100", "$ 100.00",
-                "March 04 2018", "Music Ministry", "CHECK #100", "$ 100.00",
-                "March 04 2018", "General Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "New Building Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "Music Ministry", "CHECK #5532", "$ 25.00",
+                "March 04 2018", "General Fund", "Check Payment #100", "$ 500.00",
+                "March 04 2018", "New Building Fund", "Check Payment #100", "$ 100.00",
+                "March 04 2018", "Music Ministry", "Check Payment #100", "$ 100.00",
+                "March 04 2018", "General Fund", "Check Payment #5532", "$ 25.00",
+                "March 04 2018", "New Building Fund", "Check Payment #5532", "$ 25.00",
+                "March 04 2018", "Music Ministry", "Check Payment #5532", "$ 25.00",
             ]);
             const total = lines.indexOf("Total contributions", gifts);
             expect(lines.slice(total, total + 6), "statement totals").to.deep.equal([
@@ -111,7 +111,7 @@ describe("Member chooses a contribution statement year", () => {
 
     it("prints a check number, the non-deductible amount and the adjusted totals, without the no-goods disclosure", () => {
         statementLines(2017).then((lines) => {
-            expect(lines).to.include("CHECK #2041");
+            expect(lines).to.include("Check Payment #2041");
             const total = lines.indexOf("Total contributions");
             expect(lines.slice(total, total + 6), "totals").to.deep.equal([
                 "Total contributions", "$ 200.00",
