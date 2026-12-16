@@ -73,6 +73,9 @@ USER www
 # Dev stage - includes build tools for local development inside the container
 FROM base AS dev
 
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+
 # Install development tools and NVM + Node.js
 RUN apt-get update && \
     apt-get install -y \
