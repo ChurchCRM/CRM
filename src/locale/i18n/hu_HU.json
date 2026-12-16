@@ -7915,5 +7915,6 @@
   "Sibling Family": "Testvér család",
   "These families are already related": "Ezek a családok már rokonságban állnak",
   "Unknown relationship type": "Ismeretlen kapcsolattípus",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Amit a kiválasztott család jelent ennek a családnak. A másik család a fordítottját mutatja, így a Gyermek család kapcsolat ezt a családot annak Szülő családjaként mutatja."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Amit a kiválasztott család jelent ennek a családnak. A másik család a fordítottját mutatja, így a Gyermek család kapcsolat ezt a családot annak Szülő családjaként mutatja.",
+  "PhotoBook": "Fotókönyv"
 }

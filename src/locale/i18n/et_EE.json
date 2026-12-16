@@ -7915,5 +7915,6 @@
   "Sibling Family": "Õe-venna perekond",
   "These families are already related": "Need perekonnad on juba omavahel seotud",
   "Unknown relationship type": "Tundmatu sugulussuhte tüüp",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Mis on valitud perekond selle perekonna jaoks. Teine perekond näitab vastupidist, nii et lapse perekonna link näitab seda perekonda selle vanema perekonnana."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Mis on valitud perekond selle perekonna jaoks. Teine perekond näitab vastupidist, nii et lapse perekonna link näitab seda perekonda selle vanema perekonnana.",
+  "PhotoBook": "Fotoraamat"
 }

@@ -8001,5 +8001,6 @@
   "Sibling Family": "Семья брата или сестры",
   "These families are already related": "Эти семьи уже связаны",
   "Unknown relationship type": "Неизвестный тип связи",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Чем выбранная семья является для этой семьи. Другая семья показывает обратное, поэтому связь Семья ребёнка показывает эту семью как свою Семью родителей."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Чем выбранная семья является для этой семьи. Другая семья показывает обратное, поэтому связь Семья ребёнка показывает эту семью как свою Семью родителей.",
+  "PhotoBook": "Фотоальбом"
 }
