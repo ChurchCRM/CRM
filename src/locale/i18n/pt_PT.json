@@ -7912,5 +7912,12 @@
   "These families are already related": "Estas famílias já estão relacionadas",
   "Unknown relationship type": "Tipo de relacionamento desconhecido",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "O que a família escolhida é para esta família. A outra família mostra o inverso, portanto um link de Família filha mostra esta família como sua Família mãe.",
-  "PhotoBook": "Fotolivro"
+  "PhotoBook": "Fotolivro",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Uma oferta pertence ao ano em que foi recebida. Um cheque enviado pelo correio conta a partir da data do seu carimbo postal, por isso certifique-se de que os cheques com carimbo postal de dezembro inseridos em janeiro têm a data do carimbo postal.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Uma vantagem é qualquer coisa que o doador tenha recebido em troca da oferta, como um jantar, um bilhete para um evento ou mercadorias. Deixe isto desmarcado se alguma oferta tiver incluído uma, ou se tiverem sido bens, ações ou serviços em vez de dinheiro.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Verifique se a pessoa impressa como signatário é alguém que a sua instituição de caridade autorizou a assinar recibos oficiais, como um diretor ou tesoureiro.",
+  "Refund / adjustment": "Reembolso / ajuste",
+  "Same External Person ID: {{value}}": "Mesmo ID de pessoa externo: {{value}}",
+  "Same email address: {{value}}": "Mesmo endereço de e-mail: {{value}}",
+  "Same phone number: {{value}}": "Mesmo número de telefone: {{value}}"
 }

@@ -7912,5 +7912,12 @@
   "These families are already related": "Këto familje janë tashmë të lidhura",
   "Unknown relationship type": "Lloj i panjohur marrëdhënieje",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Çfarë është familja e zgjedhur për këtë familje. Familja tjetër tregon të kundërtën, kështu që një lidhje Familje e Fëmijës e tregon këtë familje si Familjen e saj Prind.",
-  "PhotoBook": "Albumi i fotografive"
+  "PhotoBook": "Albumi i fotografive",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Një dhuratë i përket vitit në të cilin u mor. Një çek i dërguar me postë llogaritet nga data e vulës postare, prandaj sigurohuni që çekët me vulë postare të dhjetorit të futur në janar të mbajnë datën e vulës postare.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Një përfitim është çdo gjë që dhuruesi mori mbrapsht për dhuratën, si një darkë, një biletë për një ngjarje ose mallra. Lëreni këtë të pashënuar nëse ndonjë dhuratë erdhi me diçka të tillë, ose nëse ishin mallra, aksione ose shërbime në vend të parave.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Kontrolloni që personi i shtypur si nënshkrues është dikush që organizata juaj bamirëse e ka autorizuar të nënshkruajë fatura zyrtare, si një drejtor ose arkëtar.",
+  "Refund / adjustment": "Rimbursim / rregullim",
+  "Same External Person ID: {{value}}": "I njëjti ID i jashtëm personi: {{value}}",
+  "Same email address: {{value}}": "E njëjta adresë emaili: {{value}}",
+  "Same phone number: {{value}}": "I njëjti numër telefoni: {{value}}"
 }

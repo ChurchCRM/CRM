@@ -7912,5 +7912,12 @@
   "These families are already related": "இந்தக் குடும்பங்கள் ஏற்கனவே தொடர்புடையவை",
   "Unknown relationship type": "அறியப்படாத உறவு வகை",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "தேர்ந்தெடுக்கப்பட்ட குடும்பம் இந்தக் குடும்பத்திற்கு என்ன உறவு என்பது. மற்ற குடும்பம் தலைகீழ் உறவைக் காட்டும், எனவே குழந்தையின் குடும்ப இணைப்பு இந்தக் குடும்பத்தை அதன் பெற்றோர் குடும்பமாகக் காட்டும்.",
-  "PhotoBook": "புகைப்பட புத்தகம்"
+  "PhotoBook": "புகைப்பட புத்தகம்",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "ஒரு பரிசு அது பெறப்பட்ட ஆண்டுக்குரியது. அஞ்சல் மூலம் அனுப்பப்பட்ட காசோலை அதன் அஞ்சல் முத்திரை தேதியிலிருந்து கணக்கிடப்படுகிறது, எனவே டிசம்பரில் அஞ்சல் முத்திரையிடப்பட்டு ஜனவரியில் உள்ளிடப்பட்ட காசோலைகள் அஞ்சல் முத்திரை தேதியைக் கொண்டிருப்பதை உறுதிப்படுத்தவும்.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ஒரு நன்மை என்பது இரவு உணவு, ஒரு நிகழ்வுக்கான டிக்கெட் அல்லது பொருட்கள் போன்ற, பரிசுக்காக நன்கொடையாளர் திரும்பப் பெற்ற எதுவும் ஆகும். ஏதேனும் பரிசுடன் அத்தகைய ஒன்று வந்திருந்தால், அல்லது அது பணத்திற்குப் பதிலாக பொருட்கள், பங்குகள் அல்லது சேவைகளாக இருந்தால் இதைத் தேர்வு செய்யாமல் விடவும்.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "இயக்குநர் அல்லது பொருளாளர் போன்ற, அதிகாரப்பூர்வ ரசீதுகளில் கையொப்பமிட உங்கள் அறக்கட்டளை அமைப்பு அங்கீகரித்த ஒருவர்தான் கையொப்பமிடுபவராக அச்சிடப்பட்ட நபர் என்பதைச் சரிபார்க்கவும்.",
+  "Refund / adjustment": "பணத்தைத் திரும்பப் பெறுதல் / சரிசெய்தல்",
+  "Same External Person ID: {{value}}": "அதே வெளிப்புற நபர் ID: {{value}}",
+  "Same email address: {{value}}": "அதே மின்னஞ்சல் முகவரி: {{value}}",
+  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}"
 }

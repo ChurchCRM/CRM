@@ -7998,5 +7998,12 @@
   "These families are already related": "Эти семьи уже связаны",
   "Unknown relationship type": "Неизвестный тип связи",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Чем выбранная семья является для этой семьи. Другая семья показывает обратное, поэтому связь Семья ребёнка показывает эту семью как свою Семью родителей.",
-  "PhotoBook": "Фотоальбом"
+  "PhotoBook": "Фотоальбом",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Пожертвование относится к году, в котором оно было получено. Чек, отправленный по почте, отсчитывается от даты почтового штемпеля, поэтому убедитесь, что чеки с декабрьским почтовым штемпелем, внесённые в январе, имеют дату почтового штемпеля.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Выгода — это всё, что жертвователь получил взамен за пожертвование, например ужин, билет на мероприятие или товары. Оставьте это поле неотмеченным, если какое-либо пожертвование сопровождалось чем-то подобным или представляло собой товары, акции или услуги вместо денег.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Проверьте, что лицо, указанное в качестве подписанта, — это тот, кого ваша благотворительная организация уполномочила подписывать официальные квитанции, например директор или казначей.",
+  "Refund / adjustment": "Возврат / корректировка",
+  "Same External Person ID: {{value}}": "Тот же внешний ID лица: {{value}}",
+  "Same email address: {{value}}": "Тот же адрес электронной почты: {{value}}",
+  "Same phone number: {{value}}": "Тот же номер телефона: {{value}}"
 }

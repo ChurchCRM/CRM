@@ -7955,5 +7955,12 @@
   "These families are already related": "Aceste familii sunt deja înrudite",
   "Unknown relationship type": "Tip de relație necunoscut",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Ce este familia aleasă pentru această familie. Cealaltă familie afișează inversul, deci o legătură de tip Familia copilului afișează această familie ca Familia sa părinte.",
-  "PhotoBook": "Album foto"
+  "PhotoBook": "Album foto",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Un dar aparține anului în care a fost primit. Un cec trimis prin poștă contează de la data ștampilei poștale, așa că asigurați-vă că cecurile cu ștampila poștală din decembrie introduse în ianuarie poartă data ștampilei poștale.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Un avantaj este orice a primit donatorul înapoi pentru dar, cum ar fi o cină, un bilet la un eveniment sau mărfuri. Lăsați nebifat dacă orice dar a venit cu așa ceva sau dacă au fost bunuri, acțiuni sau servicii în loc de bani.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Verificați ca persoana tipărită ca semnatar să fie cineva pe care organizația dvs. caritabilă l-a autorizat să semneze chitanțe oficiale, cum ar fi un director sau un trezorier.",
+  "Refund / adjustment": "Rambursare / ajustare",
+  "Same External Person ID: {{value}}": "Același ID extern al persoanei: {{value}}",
+  "Same email address: {{value}}": "Aceeași adresă de e-mail: {{value}}",
+  "Same phone number: {{value}}": "Același număr de telefon: {{value}}"
 }

@@ -7912,5 +7912,12 @@
   "These families are already related": "Nämä perheet ovat jo sukua toisilleen",
   "Unknown relationship type": "Tuntematon sukulaisuussuhteen tyyppi",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Mikä valittu perhe on tälle perheelle. Toinen perhe näyttää käänteisen suhteen, joten lapsen perheen linkki näyttää tämän perheen sen vanhemman perheenä.",
-  "PhotoBook": "Kuvakirja"
+  "PhotoBook": "Kuvakirja",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Lahja kuuluu siihen vuoteen, jona se vastaanotettiin. Postitse lähetetty sekki lasketaan sen postileiman päivämäärästä, joten varmista, että joulukuun postileimalla varustetut ja tammikuussa syötetyt sekit kantavat postileiman päivämäärää.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Etu on mitä tahansa, mitä lahjoittaja sai lahjasta vastineeksi, kuten illallinen, tapahtumalippu tai tavara. Jätä tämä valitsematta, jos johonkin lahjaan liittyi sellainen, tai jos kyse oli rahasta poiketen tavaroista, osakkeista tai palveluista.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Tarkista, että allekirjoittajaksi tulostettu henkilö on joku, jonka hyväntekeväisyysjärjestösi on valtuuttanut allekirjoittamaan virallisia kuitteja, kuten johtaja tai rahastonhoitaja.",
+  "Refund / adjustment": "Palautus / oikaisu",
+  "Same External Person ID: {{value}}": "Sama ulkoinen henkilötunnus: {{value}}",
+  "Same email address: {{value}}": "Sama sähköpostiosoite: {{value}}",
+  "Same phone number: {{value}}": "Sama puhelinnumero: {{value}}"
 }

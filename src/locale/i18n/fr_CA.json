@@ -7912,5 +7912,12 @@
   "These families are already related": "Ces familles sont déjà apparentées",
   "Unknown relationship type": "Type de relation inconnu",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Ce que la famille choisie est pour cette famille. L'autre famille affiche l'inverse, donc un lien Famille de l'enfant affiche cette famille comme sa Famille parente.",
-  "PhotoBook": "Trombinoscope"
+  "PhotoBook": "Trombinoscope",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Un don appartient à l'année où il a été reçu. Un chèque envoyé par la poste compte à partir de la date de son cachet postal, alors assurez-vous que les chèques portant un cachet postal de décembre et saisis en janvier portent la date du cachet postal.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Un avantage est tout ce que le donateur a reçu en retour du don, comme un dîner, un billet d'événement ou des marchandises. Laissez cette case décochée si un don s'accompagnait d'un tel avantage, ou s'il s'agissait de biens, d'actions ou de services plutôt que d'argent.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Vérifiez que la personne imprimée comme signataire est quelqu'un que votre organisme de bienfaisance a autorisé à signer les reçus officiels, comme un administrateur ou un trésorier.",
+  "Refund / adjustment": "Remboursement / ajustement",
+  "Same External Person ID: {{value}}": "Même ID de personne externe : {{value}}",
+  "Same email address: {{value}}": "Même adresse courriel : {{value}}",
+  "Same phone number: {{value}}": "Même numéro de téléphone : {{value}}"
 }

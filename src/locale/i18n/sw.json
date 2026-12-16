@@ -7912,5 +7912,12 @@
   "These families are already related": "Familia hizi tayari zinahusiana",
   "Unknown relationship type": "Aina ya uhusiano isiyojulikana",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Familia iliyochaguliwa ni nini kwa familia hii. Familia nyingine inaonyesha kinyume chake, kwa hivyo kiungo cha Familia ya Mtoto kinaonyesha familia hii kama Familia yake ya Mzazi.",
-  "PhotoBook": "Kitabu cha Picha"
+  "PhotoBook": "Kitabu cha Picha",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Zawadi ni ya mwaka iliyopokelewa. Hundi iliyotumwa kwa posta huhesabiwa kuanzia tarehe ya mhuri wa posta, kwa hivyo hakikisha hundi zenye mhuri wa posta wa Desemba zilizoingizwa Januari zina tarehe ya mhuri wa posta.",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Faida ni chochote ambacho mtoaji alipata kama malipo ya zawadi, kama vile chakula cha jioni, tiketi ya tukio au bidhaa. Acha hii bila tiki ikiwa zawadi yoyote ilikuja na kitu kama hicho, au ilikuwa bidhaa, hisa au huduma badala ya pesa.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Angalia kwamba mtu aliyechapishwa kama mwenye kutia sahihi ni mtu ambaye shirika lako la hisani limemruhusu kutia sahihi risiti rasmi, kama vile mkurugenzi au mweka hazina.",
+  "Refund / adjustment": "Rejesho / marekebisho",
+  "Same External Person ID: {{value}}": "Kitambulisho sawa cha mtu wa nje: {{value}}",
+  "Same email address: {{value}}": "Barua pepe sawa: {{value}}",
+  "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}"
 }
