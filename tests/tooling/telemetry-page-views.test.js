@@ -36,6 +36,16 @@ test('each surface entry exposes its Slim app so PageTelemetry resolves route pa
     }
 });
 
+test('the portal error handler captures under a fixed label, never the request path', () => {
+    const portalTwig = read('ChurchCRM/Portal/PortalTwig.php');
+    const start = portalTwig.indexOf('public static function createErrorHandler(');
+    const end = portalTwig.indexOf('private static function renderThemeFailure(');
+    assert.ok(
+        portalTwig.slice(start, end).includes("'/portal/error'"),
+        'portal error pages must capture under /portal/error, never a server-derived path',
+    );
+});
+
 function preparePageBody(portalTwig) {
     const start = portalTwig.indexOf('public static function preparePage(');
     const end = portalTwig.indexOf('public static function create(');
