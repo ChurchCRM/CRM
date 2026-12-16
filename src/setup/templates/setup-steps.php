@@ -20,6 +20,8 @@ $advancedOpen = $URL !== $detectedURL || $folder !== $rootPath;
 // Preserve literal backslashes in form entries, especially database passwords.
 $escapeValue = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $sPageTitle = InputUtils::escapeHTML(gettext('Setup'));
+$configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+$hasConfiguredAdminPassword = $configuredAdminPassword !== false && mb_trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
 
 // Get version from composer.json
 $composerFile = file_get_contents(__DIR__ . '/../../composer.json');
@@ -256,14 +258,20 @@ require_once __DIR__ . '/header.php';
                             </div>
                             <div class="d-flex justify-content-center align-items-center">
                                 <span class="text-body-secondary me-2"><?= gettext('Password') ?>:</span>
-                                <code class="h5 mb-0">changeme</code>
+                                <?php if ($hasConfiguredAdminPassword): ?>
+                                    <span class="text-body-secondary"><?= gettext('Use the admin password configured by your host.') ?></span>
+                                <?php else: ?>
+                                    <code class="h5 mb-0">changeme</code>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
+                    <?php if (!$hasConfiguredAdminPassword): ?>
                     <div class="alert alert-warning">
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">

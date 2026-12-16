@@ -213,14 +213,19 @@ $(document).ready(function () {
                 })
                 .done(function (data) {
                     var username = (data && data.defaultUsername) ? data.defaultUsername : 'admin';
+                    var passwordConfiguredByHost = Boolean(data && data.passwordConfiguredByHost);
                     var password = (data && data.defaultPassword) ? data.defaultPassword : 'changeme';
+                    var credentialsHtml = passwordConfiguredByHost
+                        ? '<strong>' + i18next.t('Default admin username') + ':</strong> <code>' + username + '</code><br>' +
+                          i18next.t('Use the admin password configured by your host.')
+                        : '<strong>' + i18next.t('Default admin credentials') + ':</strong><br>' +
+                          '<code>' + username + '</code> / <code>' + password + '</code>';
 
                     window.CRM.alertAction(
                         '<i class="fa-solid fa-check text-success me-2"></i>' + i18next.t('Reset Complete'),
                         '<p>' + i18next.t('The database has been cleared. The system is ready for a fresh start.') + '</p>' +
                             '<div class="alert alert-info mb-0">' +
-                            '<strong>' + i18next.t('Default admin credentials') + ':</strong><br>' +
-                            '<code>' + username + '</code> / <code>' + password + '</code>' +
+                            credentialsHtml +
                             '</div>',
                         { onClose: function () { window.location.href = window.CRM.root + "/admin/"; } }
                     );
