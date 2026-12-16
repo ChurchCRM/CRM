@@ -251,6 +251,16 @@ describe("Canadian reviewed receipts", () => {
                 expect(lines.join(" ")).to.not.include("Authorized Treasurer");
             });
     });
+    it("prints the bilingual legal lines unchanged when the church language is French", () => {
+        cy.getSystemConfig("sLanguage").then((old) => later(() => cy.restoreSystemConfig("sLanguage", old)));
+        cy.setSystemConfig("sLanguage", "fr_FR");
+        cy.freshAdminFormLogin({ enabled: true });
+        cy.request({ url: "/finance/reports/giving-statements/sample?template=canadian&familyId=1", encoding: "binary" })
+            .then((response) => pdfText(response.body)).then((lines) => {
+                expect(lines.join(" ")).to.include("Official Receipt / Reçu officiel")
+                    .and.include("Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu");
+            });
+    });
     it("calls out missing Canadian settings on the preview PDF", () => {
         later(() => cy.setSystemConfig("sCharityLegalName", settings.sCharityLegalName));
         cy.setSystemConfig("sCharityLegalName", "");

@@ -1190,8 +1190,9 @@ class CanadianDonationReceiptService
             'labels' => [
                 'draft' => CanadianDonationReceipt::LABEL_DRAFT,
                 'replaces' => CanadianDonationReceipt::LABEL_REPLACES,
+                'tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES,
             ],
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
             'legal_name' => $first['charity']['legal_name'],
             'registered_address' => $first['charity']['registered_address'],
             'registration' => $first['charity']['registration'],
