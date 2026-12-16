@@ -41,7 +41,7 @@ $(document).ready(() => {
       return;
     }
     setStatus("idle");
-    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample);
+    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample, data.samples);
     const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
     for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
       $groupType.append($("<option>").val(id).text(name));
@@ -496,7 +496,7 @@ function showImportError(xhr) {
 }
 
 // --- Mapping step ---
-function showMappingStep(token, headers, mappings, fields, sample) {
+function showMappingStep(token, headers, mappings, fields, sample, samples) {
   $("#upload-card").addClass("d-none");
   $("#mapping-card").removeClass("d-none");
 
@@ -517,7 +517,7 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
   headers.forEach((header) => {
     const mapped = mappings[header] || null;
-    const sampleValue = sample ? (sample[header] ?? "") : "";
+    const sampleValues = samples?.[header] ?? (sample?.[header] ? [sample[header]] : []);
     const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
     const badge = mapped
       ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
@@ -544,7 +544,9 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
     const $row = $(`<tr class="${rowClass}">`);
     $("<td>").append($("<code>").text(header)).appendTo($row);
-    $("<td>").append($("<small>").addClass("text-muted").text(sampleValue)).appendTo($row);
+    $("<td>")
+      .append(sampleValues.map((value) => $("<small>").addClass("text-muted d-block text-break").text(value)))
+      .appendTo($row);
     $("<td>").html(badge).appendTo($row);
     $("<td>").append($select).appendTo($row);
 
