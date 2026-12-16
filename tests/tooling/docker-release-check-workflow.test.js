@@ -21,4 +21,5 @@ test('the release check upgrades a populated stack from the previous release ima
     assert.ok(job.indexOf('-t churchcrm-check:upgrade build-context') < job.indexOf('test-upgrade.js'));
     assert.match(job, /node tests\/docker\/test-upgrade\.js "churchcrm\/crm:\$OLD_TAG-php8-apache" churchcrm-check:upgrade$/m);
     assert.match(job, /run: node tests\/docker\/test-production-compose\.js churchcrm-check:upgrade 18080 --serves-app$/m);
+    assert.match(job, /run: node tests\/docker\/test-lifecycle\.js churchcrm-check:upgrade$/m);
 });

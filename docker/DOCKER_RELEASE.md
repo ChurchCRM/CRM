@@ -115,6 +115,17 @@ giving-statement signature and `/var/lib/churchcrm`, where the entrypoint keeps
 the church logo and letterhead. Anything else written into the image layer is
 replaced with the image. Published images through 7.8.8 predate these mounts.
 
+## Release gate
+
+`docker-release.yml` builds the Apache image from the release archive and pushes
+nothing until that image passes, in order: the image check, the app serving
+across container replacement, `tests/docker/test-lifecycle.js` (install, sign-in,
+the updater refused, backup, replacement, a damaged backup refused, restore), the
+upgrade from the previous release image, and a Docker Scout scan that fails on a
+critical or high vulnerability with a fix. The Docker release check runs the same
+lifecycle and upgrade checks on every pull request that touches `docker/`,
+against the newest published release.
+
 ## Publishing
 
 Configure `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` in GitHub Actions secrets.
