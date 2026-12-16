@@ -1,0 +1,21 @@
+{
+  "A family cannot be related to itself": "",
+  "Add Related Family": "",
+  "Child Family": "",
+  "Extended Family": "",
+  "New Household": "",
+  "No related families. Link another household, such as a married child's family, to keep the connection on both family records.": "",
+  "Parent Family": "",
+  "Previous Household": "",
+  "Related Families": "",
+  "Related family not found": "",
+  "Relationship": "",
+  "Relationship not found": "",
+  "Remove Related Family": "",
+  "Remove link": "",
+  "Remove the link between this family and the %s family? Both families and their members stay as they are.": "",
+  "Sibling Family": "",
+  "These families are already related": "",
+  "Unknown relationship type": "",
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": ""
+}
