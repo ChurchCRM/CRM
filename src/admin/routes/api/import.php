@@ -1360,6 +1360,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $isNew = $person->isNew();
                 $oldEmail = $isNew ? null : (string) $person->getEmail();
 
+                // The row's own Country, before the default fills a blank one in.
+                $rowCountry = trim((string) ($data['Country'] ?? ''));
                 if ($isNew && empty($data['Country']) && $defaultCountry !== '') {
                     $data['Country'] = $defaultCountry;
                 }
@@ -1471,13 +1473,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MiddleName'])) $person->setMiddleName($data['MiddleName']);
                 if (!empty($data['LastName']))   $person->setLastName($data['LastName']);
                 if (!empty($data['Suffix']))     $person->setSuffix($data['Suffix']);
-                if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
-                if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
-                if (!empty($data['City']))       $person->setCity($data['City']);
-                if (!empty($data['State']))      $person->setState($data['State']);
-                if (!empty($data['Zip']))        $person->setZip($data['Zip']);
-                if (!empty($data['Country']))    $person->setCountry($data['Country']);
-                if (!empty($data['HomePhone']))  $person->setHomePhone($data['HomePhone']);
+                // A member's own address and home phone override the family's, so a member
+                // keeps a copy only when the row gives a different one; otherwise a later
+                // change to the family address would not reach them (#13421).
+                $sharesFamilyAddress = $family !== null && array_reduce(
+                    ['Address1', 'Address2', 'City', 'State', 'Zip', 'Country'],
+                    static fn (bool $same, string $field): bool => $same
+                        && in_array($field === 'Country' ? $rowCountry : trim((string) ($data[$field] ?? '')), ['', trim((string) $family->{'get' . $field}())], true),
+                    true
+                );
+                if (!$sharesFamilyAddress) {
+                    if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
+                    if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
+                    if (!empty($data['City']))       $person->setCity($data['City']);
+                    if (!empty($data['State']))      $person->setState($data['State']);
+                    if (!empty($data['Zip']))        $person->setZip($data['Zip']);
+                    if (!empty($data['Country']))    $person->setCountry($data['Country']);
+                }
+                if (!empty($data['HomePhone']) && trim((string) $data['HomePhone']) !== trim((string) $family?->getHomePhone())) {
+                    $person->setHomePhone($data['HomePhone']);
+                }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);

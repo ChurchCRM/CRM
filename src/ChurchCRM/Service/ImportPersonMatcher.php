@@ -22,8 +22,16 @@ final class ImportPersonMatcher
     public function __construct(ConnectionInterface $connection, bool $withContacts = false)
     {
         $columns = ['Id', 'ExternalId', 'FirstName', 'MiddleName', 'LastName', 'DateDeceased'];
-        $people = PersonQuery::create()->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS] : $columns)->find($connection);
+        $query = PersonQuery::create();
+        if ($withContacts) {
+            // An imported member who shares the household's phone keeps none of their own (#13421).
+            $query->leftJoinFamily()->withColumn('Family.HomePhone', 'FamilyHomePhone');
+        }
+        $people = $query->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS, 'FamilyHomePhone'] : $columns)->find($connection);
         foreach ($people as $person) {
+            if ($withContacts && trim((string) $person['HomePhone']) === '') {
+                $person['HomePhone'] = $person['FamilyHomePhone'];
+            }
             $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
             $living = $person['DateDeceased'] === null;
             $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
