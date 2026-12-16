@@ -329,6 +329,27 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it("shows the already-complete message with a sign-in link when a second install is refused", () => {
+            cy.intercept("POST", /\/setup\/?$/, {
+                statusCode: 403,
+                body: { success: false, reason: "setup_already_complete" },
+            }).as("setupPost");
+            openConfigureStep();
+            fillDatabase();
+            cy.get("#submit-setup").click();
+            cy.wait("@setupPost").its("response.statusCode").should("eq", 403);
+            cy.get("#db-connection-result")
+                .should("be.visible")
+                .and("contain.text", "Setup is already complete");
+            cy.get("#db-connection-result a").should("be.visible").and("have.attr", "href").and("include", "/session/begin");
+            cy.get("#submit-setup").should("be.disabled");
+            cy.get("#setupModal").should("not.be.visible");
+
+            cy.get("#DB_NAME").type("x");
+            cy.get("#db-connection-result").should("be.visible");
+            cy.get("#submit-setup").should("be.disabled");
+        });
+
         it('names the field to fix when a value is missing', () => {
             cy.intercept('POST', /\/setup\/?$/).as('setupPost');
             openConfigureStep();
