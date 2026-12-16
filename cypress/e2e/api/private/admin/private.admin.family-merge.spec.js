@@ -309,7 +309,7 @@ describe("API: Family merge carries related-family links", () => {
                 planHash: plan.planHash,
             }, 200));
 
-        cy.makePrivateAdminAPICall("GET", `/api/family/${families.winner}`, null, 200).then(({ body }) => {
+        cy.makePrivateAdminAPICall("GET", `/api/family/${families.winner}/relationships`, null, 200).then(({ body }) => {
             const rels = body.relationships || [];
             const thirdRel = rels.find((r) => Number(r.familyId) === Number(families.third));
             const sharedRel = rels.find((r) => Number(r.familyId) === Number(families.shared));
