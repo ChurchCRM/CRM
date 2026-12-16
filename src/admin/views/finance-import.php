@@ -26,6 +26,8 @@ $headings = [
     6 => gettext('Preview import'),
     7 => gettext('Import summary'),
 ];
+// The last heading is the summary screen, which is not a step.
+$importStepTotal = count($headings) - 1;
 $revision = $draft['revision'] ?? '';
 ?>
 
@@ -67,10 +69,16 @@ $revision = $draft['revision'] ?? '';
 
         <div class="card mb-3 border-top border-warning border-3">
             <div class="card-header">
-                <div>
-                    <div class="text-secondary small"><?= sprintf(gettext('Step %1$d of %2$d'), $step, count($headings)) ?></div>
+                <?php if ($step <= $importStepTotal): ?>
+                    <?php
+                    $importStep = $step;
+                    $importStepTitle = $headings[$step];
+                    $importStepIcon = 'fa-file-invoice-dollar';
+                    require __DIR__ . '/import-step-heading.php';
+                    ?>
+                <?php else: ?>
                     <h3 class="card-title"><i class="fa-solid fa-file-invoice-dollar me-2"></i><?= $headings[$step] ?></h3>
-                </div>
+                <?php endif; ?>
             </div>
             <div class="card-body">
                 <?php if (!empty($error)): ?>
