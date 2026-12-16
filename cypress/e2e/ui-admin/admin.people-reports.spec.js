@@ -239,6 +239,23 @@ describe("People Reports (#9914, #9915)", () => {
         cy.get("#reportResults tbody").should("not.contain", `Late ${lastName}`);
     });
 
+    it("leaves deceased people out of Birthdays and the birthday half of Birthdays & Anniversaries", () => {
+        const lastName = `Birthday${Date.now()}`;
+        const person = (FirstName, deceased) =>
+            createPersonInEditor({ FirstName, LastName: lastName, Gender: 1, Classification: 1, BirthMonth: 3, BirthDay: 9, ...(deceased ? { IsDeceased: true } : {}) }).then((id) => {
+                followUpPeopleIds.push(id);
+            });
+        person("Living", false);
+        person("Late", true);
+
+        cy.setupAdminSession();
+        ["birthdays", "birthdays-anniversaries"].forEach((slug) => {
+            cy.visit(`/people/reports/${slug}?month=3&classification[]=1`);
+            cy.contains("#reportResults tbody tr", `Living ${lastName}`).should("be.visible");
+            cy.get("#reportResults tbody").should("not.contain", `Late ${lastName}`);
+        });
+    });
+
     it("reports without a required choice show the form and no results", () => {
         cy.visit("/people/reports/person-by-property");
         cy.get("#property").should("exist");
