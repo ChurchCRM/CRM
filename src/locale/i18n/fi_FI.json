@@ -7915,5 +7915,6 @@
   "Sibling Family": "Sisaruksen perhe",
   "These families are already related": "Nämä perheet ovat jo sukua toisilleen",
   "Unknown relationship type": "Tuntematon sukulaisuussuhteen tyyppi",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Mikä valittu perhe on tälle perheelle. Toinen perhe näyttää käänteisen suhteen, joten lapsen perheen linkki näyttää tämän perheen sen vanhemman perheenä."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Mikä valittu perhe on tälle perheelle. Toinen perhe näyttää käänteisen suhteen, joten lapsen perheen linkki näyttää tämän perheen sen vanhemman perheenä.",
+  "PhotoBook": "Kuvakirja"
 }

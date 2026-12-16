@@ -7872,5 +7872,6 @@
   "Sibling Family": "형제자매 가족",
   "These families are already related": "이 가족들은 이미 관계가 있습니다",
   "Unknown relationship type": "알 수 없는 관계 유형",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "선택한 가족이 이 가족에게 어떤 관계인지를 나타냅니다. 다른 가족에는 반대 관계가 표시되므로, 자녀 가족 링크는 이 가족을 그 부모 가족으로 표시합니다."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "선택한 가족이 이 가족에게 어떤 관계인지를 나타냅니다. 다른 가족에는 반대 관계가 표시되므로, 자녀 가족 링크는 이 가족을 그 부모 가족으로 표시합니다.",
+  "PhotoBook": "포토북"
 }

@@ -7872,5 +7872,6 @@
   "Sibling Family": "ครอบครัวของพี่น้อง",
   "These families are already related": "ครอบครัวเหล่านี้เกี่ยวข้องกันอยู่แล้ว",
   "Unknown relationship type": "ประเภทความสัมพันธ์ที่ไม่รู้จัก",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ครอบครัวที่เลือกมีความสัมพันธ์อย่างไรกับครอบครัวนี้ ครอบครัวอีกฝ่ายจะแสดงความสัมพันธ์แบบย้อนกลับ ดังนั้นลิงก์ครอบครัวของลูกจะแสดงครอบครัวนี้เป็นครอบครัวของพ่อแม่ของครอบครัวลูก"
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ครอบครัวที่เลือกมีความสัมพันธ์อย่างไรกับครอบครัวนี้ ครอบครัวอีกฝ่ายจะแสดงความสัมพันธ์แบบย้อนกลับ ดังนั้นลิงก์ครอบครัวของลูกจะแสดงครอบครัวนี้เป็นครอบครัวของพ่อแม่ของครอบครัวลูก",
+  "PhotoBook": "สมุดรูป"
 }

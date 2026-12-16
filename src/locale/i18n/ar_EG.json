@@ -8087,5 +8087,6 @@
   "Sibling Family": "أسرة الأشقاء",
   "These families are already related": "هذه الأسر مرتبطة بالفعل",
   "Unknown relationship type": "نوع علاقة غير معروف",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ما تمثله الأسرة المختارة بالنسبة إلى هذه الأسرة. تعرض الأسرة الأخرى العكس، لذا يعرض رابط أسرة الابن هذه الأسرة بوصفها أسرة الوالد الخاصة بها."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ما تمثله الأسرة المختارة بالنسبة إلى هذه الأسرة. تعرض الأسرة الأخرى العكس، لذا يعرض رابط أسرة الابن هذه الأسرة بوصفها أسرة الوالد الخاصة بها.",
+  "PhotoBook": "كتاب الصور"
 }

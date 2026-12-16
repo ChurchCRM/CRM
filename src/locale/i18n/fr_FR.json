@@ -7915,5 +7915,6 @@
   "Sibling Family": "Famille sœur",
   "These families are already related": "Ces familles sont déjà apparentées",
   "Unknown relationship type": "Type de relation inconnu",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Ce que la famille choisie est pour cette famille. L'autre famille affiche l'inverse, donc un lien Famille de l'enfant affiche cette famille comme sa Famille parente."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Ce que la famille choisie est pour cette famille. L'autre famille affiche l'inverse, donc un lien Famille de l'enfant affiche cette famille comme sa Famille parente.",
+  "PhotoBook": "Trombinoscope"
 }

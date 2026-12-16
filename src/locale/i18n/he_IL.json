@@ -7915,5 +7915,6 @@
   "Sibling Family": "משפחת אחים",
   "These families are already related": "משפחות אלה כבר קשורות",
   "Unknown relationship type": "סוג קשר לא ידוע",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "מהי המשפחה שנבחרה ביחס למשפחה זו. המשפחה האחרת מציגה את ההפך, כך שקישור של משפחת ילד מציג משפחה זו כמשפחת ההורה שלה."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "מהי המשפחה שנבחרה ביחס למשפחה זו. המשפחה האחרת מציגה את ההפך, כך שקישור של משפחת ילד מציג משפחה זו כמשפחת ההורה שלה.",
+  "PhotoBook": "אלבום תמונות"
 }

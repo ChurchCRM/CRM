@@ -7872,5 +7872,6 @@
   "Sibling Family": "兄弟姉妹の家族",
   "These families are already related": "これらの家族はすでに関連付けられています",
   "Unknown relationship type": "不明な関係の種類",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "選択した家族がこの家族に対してどのような関係にあるかを示します。もう一方の家族には逆の関係が表示されるため、子家族のリンクでは、この家族がその親家族として表示されます。"
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "選択した家族がこの家族に対してどのような関係にあるかを示します。もう一方の家族には逆の関係が表示されるため、子家族のリンクでは、この家族がその親家族として表示されます。",
+  "PhotoBook": "フォトブック"
 }
