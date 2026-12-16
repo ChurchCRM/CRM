@@ -171,8 +171,14 @@ class FamilyRelationshipService
         }
         foreach ($carry as $row) {
             $otherId = $this->otherFamilyId($row, $fromFamilyId);
-            $this->storeAsSeenFrom($row, $toFamilyId, $otherId, $this->typeAsSeenFrom($row, $fromFamilyId));
-            $row->save($con);
+            $typeOfOther = $this->typeAsSeenFrom($row, $fromFamilyId);
+            // The old id must stop existing. A removal confirmation opened
+            // against it would otherwise delete the link after it names the
+            // family that was kept.
+            $row->delete($con);
+            $carried = new FamilyRelationship();
+            $this->storeAsSeenFrom($carried, $toFamilyId, $otherId, $typeOfOther);
+            $carried->save($con);
         }
 
         return count($carry);
@@ -188,17 +194,27 @@ class FamilyRelationshipService
 
     /**
      * Splits links that name $fromFamilyId into those that move onto
-     * $toFamilyId and those that are removed. Inside a transaction, both
-     * families' links are locked before they are read.
+     * $toFamilyId and those that are removed.
+     *
+     * Inside a transaction the split is the locking read. A plain read later
+     * in that transaction still shows a link removed after the snapshot, and
+     * treating that link as present would drop the other family's link to the
+     * same household.
      *
      * @return array{carry: list<FamilyRelationship>, drop: list<FamilyRelationship>}
      */
     private function classifyLinks(int $fromFamilyId, int $toFamilyId, ?ConnectionInterface $con): array
     {
-        $this->lockLinks($fromFamilyId, $toFamilyId, $con);
+        $lock = $con !== null && $con->inTransaction();
+        $locked = [];
+        foreach ([min($fromFamilyId, $toFamilyId), max($fromFamilyId, $toFamilyId)] as $familyId) {
+            if (!isset($locked[$familyId])) {
+                $locked[$familyId] = $this->linksTouching($familyId, $con, $lock);
+            }
+        }
 
         $alreadyLinked = [];
-        foreach ($this->linksTouching($toFamilyId, $con) as $row) {
+        foreach ($locked[$toFamilyId] as $row) {
             $otherId = $this->otherFamilyId($row, $toFamilyId);
             if ($otherId !== $toFamilyId) {
                 $alreadyLinked[$otherId] = true;
@@ -207,7 +223,7 @@ class FamilyRelationshipService
 
         $carry = [];
         $drop = [];
-        foreach ($this->linksTouching($fromFamilyId, $con) as $row) {
+        foreach ($locked[$fromFamilyId] as $row) {
             $otherId = $this->otherFamilyId($row, $fromFamilyId);
             if ($otherId === $fromFamilyId || $otherId === $toFamilyId || isset($alreadyLinked[$otherId])) {
                 $drop[] = $row;
@@ -218,16 +234,6 @@ class FamilyRelationshipService
         }
 
         return ['carry' => $carry, 'drop' => $drop];
-    }
-
-    private function lockLinks(int $fromFamilyId, int $toFamilyId, ?ConnectionInterface $con): void
-    {
-        if ($con === null || !$con->inTransaction()) {
-            return;
-        }
-        foreach ([min($fromFamilyId, $toFamilyId), max($fromFamilyId, $toFamilyId)] as $familyId) {
-            $this->linksTouching($familyId, $con, true);
-        }
     }
 
     /**

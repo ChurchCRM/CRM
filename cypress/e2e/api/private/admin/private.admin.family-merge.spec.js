@@ -334,6 +334,18 @@ describe("API — Family merge carries related-family links onto the kept family
     });
 
     it("moves links to other households, keeps the kept family's existing link, and drops the link between the two families", () => {
+        const prior = {};
+        relationships(families.thirdMid).then((rows) => {
+            prior.mid = rows[0].id;
+        });
+        relationships(families.thirdHigh).then((rows) => {
+            prior.high = rows[0].id;
+        });
+        relationships(families.thirdShared).then((rows) => {
+            prior.kept = rows.find((row) => row.familyId === families.winner).id;
+            prior.dropped = rows.find((row) => row.familyId === families.duplicate).id;
+        });
+
         previewMerge(families.winner, families.duplicate).then((plan) => {
             const listed = Object.fromEntries(plan.moves.map((kind) => [kind.label, kind.count]));
             expect(listed["Related Families"], "only links the kept family does not already have").to.equal(2);
@@ -357,16 +369,25 @@ describe("API — Family merge carries related-family links onto the kept family
 
         relationships(families.thirdMid).then((rows) => {
             expect(rows).to.have.length(1);
+            expect(rows[0].id, "a carried link is a new row").to.not.equal(prior.mid);
             expect(rows[0]).to.include({ familyId: families.winner, type: "parent" });
+            return cy.makePrivateAdminAPICall("DELETE", `/api/family/${families.thirdMid}/relationships/${prior.mid}`, null, 404);
         });
+        relationships(families.thirdMid).should("have.length", 1);
         relationships(families.thirdHigh).then((rows) => {
             expect(rows).to.have.length(1);
+            expect(rows[0].id).to.not.equal(prior.high);
             expect(rows[0]).to.include({ familyId: families.winner, type: "child" });
+            return cy.makePrivateAdminAPICall("DELETE", `/api/family/${families.thirdHigh}/relationships/${prior.high}`, null, 404);
         });
+        relationships(families.thirdHigh).should("have.length", 1);
         relationships(families.thirdShared).then((rows) => {
             expect(rows).to.have.length(1);
+            expect(rows[0].id, "the kept family's link keeps its id").to.equal(prior.kept);
             expect(rows[0]).to.include({ familyId: families.winner, type: "sibling" });
+            return cy.makePrivateAdminAPICall("DELETE", `/api/family/${families.thirdShared}/relationships/${prior.dropped}`, null, 404);
         });
+        relationships(families.thirdShared).should("have.length", 1);
 
         cy.makePrivateAdminAPICall("GET", `/api/timeline/family/${families.winner}`, null, 200).then(({ body }) => {
             const publicNote = Object.values(body.timeline).find((item) => item.type === "merge" && !item.isPrivate);
