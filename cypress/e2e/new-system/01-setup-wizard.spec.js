@@ -89,6 +89,20 @@ describe('01 - Setup Wizard', () => {
     });
 
     describe('Fresh Installation', () => {
+        // Throwaway accounts for the real-server-response cases below: one with rights on
+        // every schema (a missing database answers 1049) and a locked one (an error the wizard
+        // has no message for). Created before this suite's tests and dropped when it finishes.
+        let accounts;
+
+        before(() => {
+            cy.task('setupDb:createAccounts').then((created) => {
+                accounts = created;
+            });
+        });
+
+        after(() => {
+            cy.task('setupDb:dropAccounts');
+        });
         it('should display the setup wizard on first visit', () => {
             cy.visit('/');
             cy.url().should('include', '/setup');
@@ -273,43 +287,33 @@ describe('01 - Setup Wizard', () => {
             cy.get('.setup-logo').should('be.visible');
         });
 
-        describe('real server responses', () => {
-            let accounts;
+        // Real server responses: these cases submit to the real setup route, so they must run
+        // while the wizard is still uninstalled. They are direct tests of this suite on purpose:
+        // as a nested describe they ran only after every direct test here, including the install
+        // further down, and by then /setup redirects to the login page and the form never renders.
+        it('explains an unknown database from the server and stays open for retry', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            openConfigureStep();
+            fillDatabase({ ...accounts.anyDatabase, name: 'churchcrm_missing_db' });
+            clickInstallExpecting('database_not_found', ['DB_NAME']);
+            cy.get('#db-connection-result').should('contain.text', 'no database with that name');
 
-            before(() => {
-                cy.task('setupDb:createAccounts').then((created) => {
-                    accounts = created;
-                });
-            });
+            cy.get('#DB_NAME').clear().type('churchcrm_still_missing');
+            cy.get('#submit-setup').should('not.be.disabled');
+            clickInstallExpecting('database_not_found', ['DB_NAME']);
+        });
 
-            after(() => {
-                cy.task('setupDb:dropAccounts');
-            });
+        it('gives the general guidance for a server error the wizard has no message for', () => {
+            cy.intercept('POST', /\/setup\/?$/).as('setupPost');
+            openConfigureStep();
+            fillDatabase(accounts.locked);
+            clickInstallExpecting('database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']);
+            cy.get('#db-connection-result').should('contain.text', 'Check every field with your web host');
 
-            it('explains an unknown database from the server and stays open for retry', () => {
-                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
-                openConfigureStep();
-                fillDatabase({ ...accounts.anyDatabase, name: 'churchcrm_missing_db' });
-                clickInstallExpecting('database_not_found', ['DB_NAME']);
-                cy.get('#db-connection-result').should('contain.text', 'no database with that name');
-
-                cy.get('#DB_NAME').clear().type('churchcrm_still_missing');
-                cy.get('#submit-setup').should('not.be.disabled');
-                clickInstallExpecting('database_not_found', ['DB_NAME']);
-            });
-
-            it('gives the general guidance for a server error the wizard has no message for', () => {
-                cy.intercept('POST', /\/setup\/?$/).as('setupPost');
-                openConfigureStep();
-                fillDatabase(accounts.locked);
-                clickInstallExpecting('database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']);
-                cy.get('#db-connection-result').should('contain.text', 'server address and port first');
-
-                cy.get('#submit-setup').should('not.be.disabled');
-                fillDatabase();
-                cy.get('#db-connection-result').should('not.be.visible');
-                cy.get('#setup-form .is-invalid').should('not.exist');
-            });
+            cy.get('#submit-setup').should('not.be.disabled');
+            fillDatabase();
+            cy.get('#db-connection-result').should('not.be.visible');
+            cy.get('#setup-form .is-invalid').should('not.exist');
         });
 
         [
