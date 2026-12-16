@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
@@ -416,7 +417,7 @@ function markCreateNoteAsImported(ConnectionInterface $con, ?int $personId = nul
     if ($note === null) {
         return;
     }
-    $note->setText(gettext('Imported from CSV'));
+    $note->setText(Note::IMPORTED_FROM_CSV);
     $note->save($con);
 }
 
@@ -533,6 +534,9 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         foreach (csvMappedCells($row, $mapping) as ['field' => $field, 'value' => $value]) {
             $data[$field] = InputUtils::sanitizeText($value);
         }
+        // A row with a blank name cell only stands for the saved person it names by ID, so it cannot be kept separate.
+        $nameFromSaved = empty($data['FirstName']) || empty($data['LastName']);
+        $data = $people->withSavedName($data);
         if (empty($data['FirstName']) || empty($data['LastName'])) {
             continue;
         }
@@ -544,12 +548,13 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         $exact = $externalId !== '' && $people->byExternalId($externalId) !== null;
         $candidates = [];
         foreach ($matches as $id => $evidence) {
-            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence];
+            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence['value'], 'matchedOn' => $evidence['kind']];
         }
         $duplicates[$offset + 1] = [
             'line' => $offset + 1,
             'name' => $data['FirstName'] . ' ' . $data['LastName'],
             'exact' => $exact,
+            'nameFromSaved' => $nameFromSaved,
             'csvFamilyId' => $data['FamilyID'] ?? '',
             'candidates' => $candidates,
         ];
@@ -565,7 +570,7 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     $matches = [];
     foreach ($duplicates as $line => $duplicate) {
         $choice = $decisions[$line] ?? null;
-        if ($choice === 'both') {
+        if ($choice === 'both' && empty($duplicate['nameFromSaved'])) {
             $matches[$line] = null;
             continue;
         }
@@ -801,10 +806,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $csv->setHeaderOffset(0);
             $headers = $csv->getHeader();
 
+            // First row as before, plus up to three non-blank values per column
+            // so similar columns can be told apart (#13435). The scan stops at
+            // 200 rows so a large file does not slow the upload.
             $sample = null;
-            foreach ($csv->getRecords() as $record) {
-                $sample = $record;
-                break;
+            $samples = array_fill_keys($headers, []);
+            $missing = count($headers);
+            foreach ($csv->getRecords() as $offset => $record) {
+                $sample ??= $record;
+                foreach ($headers as $header) {
+                    $value = trim((string) ($record[$header] ?? ''));
+                    if ($value !== '' && count($samples[$header]) < 3) {
+                        $samples[$header][] = $value;
+                        if (count($samples[$header]) === 3) {
+                            $missing--;
+                        }
+                    }
+                }
+                if ($missing === 0 || $offset >= 200) {
+                    break;
+                }
             }
         } catch (\League\Csv\SyntaxError $e) {
             @unlink($tmpPath);
@@ -873,6 +894,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'mappings' => $mappings,
             'fields'   => $fieldCatalog,
             'sample'   => $sample,
+            'samples'  => $samples,
             'groupTypes' => GroupImportService::groupTypes(),
         ]);
     };
@@ -956,7 +978,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="mapping", type="object", example={"FirstName":"FirstName","LastName":"LastName","Class":"Group"}),
      *         @OA\Property(property="groupType", type="integer", description="Required when the CSV references new groups")
      *     )),
-     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, group matches, and new people whose name already exists"),
+     *     @OA\Response(response=200, description="Possible duplicate people, new groups, unresolved rows, group matches, new people whose name already exists, and rows whose group role the group does not have (unknownRoles)"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping or group type"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -973,6 +995,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         if ($mapping === [] || array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
+        if (array_diff(['FirstName', 'LastName'], $mapping) !== []) {
+            return SlimUtils::renderErrorJSON($response, gettext('Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.'), [], 400, null, $request);
+        }
 
         try {
             $withGroups = in_array('Group', $mapping, true);
@@ -984,7 +1009,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers', 'unknownRoles']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -1077,7 +1102,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
      *         @OA\Property(property="resolutions", type="object", description="Person IDs selected for unmatched CSV row numbers"),
      *         @OA\Property(property="reviewUnmatched", type="boolean", description="Confirm that remaining unmatched rows can be skipped")
      *     )),
-     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows, unmatched people and skipped Teacher rows (blockedTeachers)"),
+     *     @OA\Response(response=200, description="Per-group counts, new groups, unresolved group rows, unmatched people, skipped Teacher rows (blockedTeachers) and rows whose group role the group does not have (unknownRoles)"),
      *     @OA\Response(response=400, description="Invalid upload token, mapping, group type or selected person"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Admin role required")
@@ -1124,6 +1149,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($mapping) ||
             array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
+        }
+        if (array_diff(['FirstName', 'LastName'], $mapping) !== []) {
+            return SlimUtils::renderErrorJSON($response, gettext('Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.'), [], 400, null, $request);
         }
 
         if (($_SESSION['csv_import_tokens'][$token]['mode'] ?? '') !== 'csv') {
@@ -1302,7 +1330,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
 
-                if (empty($data['FirstName']) || empty($data['LastName'])) {
+                // The saved name only lets the row through; the name setters below get what the CSV supplied.
+                $named = $people->withSavedName($data);
+                if (empty($named['FirstName']) || empty($named['LastName'])) {
                     $skips['noName']++;
                     continue;
                 }
@@ -1353,6 +1383,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $isNew = $person->isNew();
                 $oldEmail = $isNew ? null : (string) $person->getEmail();
 
+                // The row's own Country, before the default fills a blank one in.
+                $rowCountry = trim((string) ($data['Country'] ?? ''));
                 if ($isNew && empty($data['Country']) && $defaultCountry !== '') {
                     $data['Country'] = $defaultCountry;
                 }
@@ -1464,13 +1496,26 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MiddleName'])) $person->setMiddleName($data['MiddleName']);
                 if (!empty($data['LastName']))   $person->setLastName($data['LastName']);
                 if (!empty($data['Suffix']))     $person->setSuffix($data['Suffix']);
-                if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
-                if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
-                if (!empty($data['City']))       $person->setCity($data['City']);
-                if (!empty($data['State']))      $person->setState($data['State']);
-                if (!empty($data['Zip']))        $person->setZip($data['Zip']);
-                if (!empty($data['Country']))    $person->setCountry($data['Country']);
-                if (!empty($data['HomePhone']))  $person->setHomePhone($data['HomePhone']);
+                // A member's own address and home phone override the family's, so a member
+                // keeps a copy only when the row gives a different one; otherwise a later
+                // change to the family address would not reach them (#13421).
+                $sharesFamilyAddress = $family !== null && array_reduce(
+                    ['Address1', 'Address2', 'City', 'State', 'Zip', 'Country'],
+                    static fn (bool $same, string $field): bool => $same
+                        && in_array($field === 'Country' ? $rowCountry : trim((string) ($data[$field] ?? '')), ['', trim((string) $family->{'get' . $field}())], true),
+                    true
+                );
+                if (!$sharesFamilyAddress) {
+                    if (!empty($data['Address1']))   $person->setAddress1($data['Address1']);
+                    if (!empty($data['Address2']))   $person->setAddress2($data['Address2']);
+                    if (!empty($data['City']))       $person->setCity($data['City']);
+                    if (!empty($data['State']))      $person->setState($data['State']);
+                    if (!empty($data['Zip']))        $person->setZip($data['Zip']);
+                    if (!empty($data['Country']))    $person->setCountry($data['Country']);
+                }
+                if (!empty($data['HomePhone']) && trim((string) $data['HomePhone']) !== trim((string) $family?->getHomePhone())) {
+                    $person->setHomePhone($data['HomePhone']);
+                }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);

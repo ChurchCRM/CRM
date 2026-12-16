@@ -260,7 +260,7 @@ class TimelineService
             $dbNote->getDisplayEditedDate('Y'),
             gettext('by') . ' ' . $displayEditedBy,
             '',
-            $dbNote->getText(),
+            $dbNote->getDisplayText(),
             $editLink,
             $deleteLink,
         );

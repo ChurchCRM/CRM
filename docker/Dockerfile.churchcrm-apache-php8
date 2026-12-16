@@ -169,11 +169,17 @@ RUN curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.5/install.sh -
 # CI needs no debugger: Xdebug's default develop mode roughly doubles PHP CPU time.
 ENV XDEBUG_MODE=off
 
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+
 WORKDIR /var/www/html
 
 
 # Dev stage: includes build tools (for developers, not production)
 FROM base AS dev
+
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 
 # Install development dependencies
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \

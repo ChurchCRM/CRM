@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:55+0000\n"
+"POT-Creation-Date: 2026-12-16 04:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -689,9 +689,6 @@ msgstr ""
 msgid "90 days"
 msgstr ""
 
-msgid "A"
-msgstr ""
-
 msgid "A Calendar access token has been generated and saved."
 msgstr ""
 
@@ -764,7 +761,13 @@ msgstr ""
 msgid "A family ID from another system matches only when it is stored as the External Family ID."
 msgstr ""
 
+msgid "A family cannot be related to itself"
+msgstr ""
+
 msgid "A family needs at least one member."
+msgstr ""
+
+msgid "A family with this property..."
 msgstr ""
 
 msgid "A from and a to date in YYYY-MM-DD form are required"
@@ -780,6 +783,9 @@ msgid "A gift that names another statement is not in the downloads below. Ask th
 msgstr ""
 
 msgid "A group"
+msgstr ""
+
+msgid "A group with this property..."
 msgstr ""
 
 msgid "A map will appear here once coordinates are saved — either auto-detected from your address or entered manually above."
@@ -885,6 +891,9 @@ msgid "A person who loses it then has no email of their own: mail sent to them a
 msgstr ""
 
 msgid "A person whose record hides their age never shows a birth year."
+msgstr ""
+
+msgid "A person with this property..."
 msgstr ""
 
 msgid "A phone number or email address is required."
@@ -1301,6 +1310,9 @@ msgid "Add Property Type"
 msgstr ""
 
 msgid "Add Recurring Event"
+msgstr ""
+
+msgid "Add Related Family"
 msgstr ""
 
 msgid "Add Role"
@@ -3713,6 +3725,9 @@ msgstr ""
 msgid "Child"
 msgstr ""
 
+msgid "Child Family"
+msgstr ""
+
 msgid "Child Role"
 msgstr ""
 
@@ -5663,6 +5678,10 @@ msgstr ""
 msgid "Delete those events"
 msgstr ""
 
+#, php-format
+msgid "Delete what the import of %1$s created? %2$s. This cannot be undone."
+msgstr ""
+
 msgctxt "one"
 msgid "Delete {{count}} occurrences? Their assignments, the volunteers' responses, any substitutions and every queued reminder go with them. This cannot be undone."
 msgstr ""
@@ -7352,6 +7371,9 @@ msgstr ""
 msgid "Exports database structure and data. Smaller file size."
 msgstr ""
 
+msgid "Extended Family"
+msgstr ""
+
 msgid "External (WebDAV) backup via plugin"
 msgstr ""
 
@@ -7923,6 +7945,9 @@ msgid "Family Properties"
 msgstr ""
 
 msgid "Family Property"
+msgstr ""
+
+msgid "Family Property Editor"
 msgstr ""
 
 msgid "Family Role"
@@ -9178,6 +9203,9 @@ msgstr ""
 msgid "Group Properties"
 msgstr ""
 
+msgid "Group Property Editor"
+msgstr ""
+
 msgid "Group Reports"
 msgstr ""
 
@@ -9860,10 +9888,6 @@ msgstr ""
 msgid "Import failed. Please try again."
 msgstr ""
 
-#, php-format
-msgid "Import failed: %s"
-msgstr ""
-
 msgid "Import people and families first so their gifts can be matched to existing records."
 msgstr ""
 
@@ -10421,6 +10445,9 @@ msgstr ""
 msgid "It may have expired or already been used. If you need help, please contact the church office."
 msgstr ""
 
+msgid "It must end with /."
+msgstr ""
+
 #. Context: locales
 msgid "Italian - Italy"
 msgstr ""
@@ -10616,6 +10643,9 @@ msgstr ""
 msgid "Kiosk Settings"
 msgstr ""
 
+msgid "Kiosk Visibility Timestamp"
+msgstr ""
+
 msgid "Kiosk accepted"
 msgstr ""
 
@@ -10638,9 +10668,6 @@ msgid "Kiosk not found"
 msgstr ""
 
 msgid "Kiosk renamed"
-msgstr ""
-
-msgid "KioskVisibilityTimestamp"
 msgstr ""
 
 #. Context: countries
@@ -11476,6 +11503,9 @@ msgid "Map Coordinates"
 msgstr ""
 
 msgid "Map Settings"
+msgstr ""
+
+msgid "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."
 msgstr ""
 
 msgid "Map cart items"
@@ -12423,6 +12453,9 @@ msgstr ""
 msgid "New Fund Name"
 msgstr ""
 
+msgid "New Household"
+msgstr ""
+
 msgid "New Members & Greeting"
 msgstr ""
 
@@ -13037,6 +13070,9 @@ msgstr ""
 msgid "No records were returned. Adjust your filters and try again."
 msgstr ""
 
+msgid "No related families. Link another household, such as a married child's family, to keep the connection on both family records."
+msgstr ""
+
 msgid "No release notes available for this version."
 msgstr ""
 
@@ -13491,6 +13527,10 @@ msgid "Nothing this ministry owns happened in the last year."
 msgstr ""
 
 msgid "Nothing to qualify yet"
+msgstr ""
+
+#, php-format
+msgid "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help."
 msgstr ""
 
 msgid "Nothing was imported. Correct these rows in your file and upload it again."
@@ -14247,6 +14287,9 @@ msgstr ""
 msgid "Parent Alert"
 msgstr ""
 
+msgid "Parent Family"
+msgstr ""
+
 msgid "Parent alert sent for {{name}}"
 msgstr ""
 
@@ -14620,6 +14663,9 @@ msgstr ""
 msgid "Person Property"
 msgstr ""
 
+msgid "Person Property Editor"
+msgstr ""
+
 msgid "Person already in cart"
 msgstr ""
 
@@ -14731,6 +14777,9 @@ msgid "Phone with Extension"
 msgstr ""
 
 msgid "Photo"
+msgstr ""
+
+msgid "Photo Book"
 msgstr ""
 
 msgid "Photo Directory"
@@ -15299,6 +15348,9 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
+msgid "Previous Household"
+msgstr ""
+
 msgid "Price"
 msgstr ""
 
@@ -15424,9 +15476,6 @@ msgid "Property"
 msgstr ""
 
 msgid "Property Assignments"
-msgstr ""
-
-msgid "Property Editor"
 msgstr ""
 
 msgid "Property List"
@@ -15983,6 +16032,18 @@ msgstr ""
 msgid "Reject this substitute"
 msgstr ""
 
+msgid "Related Families"
+msgstr ""
+
+msgid "Related family not found"
+msgstr ""
+
+msgid "Relationship"
+msgstr ""
+
+msgid "Relationship not found"
+msgstr ""
+
 msgid "Release Notes"
 msgstr ""
 
@@ -16058,6 +16119,9 @@ msgstr ""
 msgid "Remove Property"
 msgstr ""
 
+msgid "Remove Related Family"
+msgstr ""
+
 msgid "Remove Volunteer"
 msgstr ""
 
@@ -16073,10 +16137,17 @@ msgstr ""
 msgid "Remove from Group"
 msgstr ""
 
+msgid "Remove link"
+msgstr ""
+
 msgid "Remove the class from them"
 msgstr ""
 
 msgid "Remove the letterhead? Letters will print the church name and address."
+msgstr ""
+
+#, php-format
+msgid "Remove the link between this family and the %s family? Both families and their members stay as they are."
 msgstr ""
 
 msgid "Remove the stored signature image? Official receipts require one on file."
@@ -17857,6 +17928,9 @@ msgstr ""
 msgid "Shown in the sidebar, on the login page and in emails. Uploading a logo replaces the ChurchCRM branding everywhere it appears."
 msgstr ""
 
+msgid "Sibling Family"
+msgstr ""
+
 #. Context: countries
 msgid "Sierra Leone"
 msgstr ""
@@ -18389,6 +18463,12 @@ msgstr ""
 msgid "Statement Year"
 msgstr ""
 
+msgid "Statements are not available yet. Please contact the church office if you need one."
+msgstr ""
+
+msgid "Statements cannot be generated until the church name is filled in on Church Information."
+msgstr ""
+
 msgid "Statements follow your church fiscal year, which does not start on January 1. Donors file taxes on the calendar year: set Statement year to Calendar year on Statement Settings."
 msgstr ""
 
@@ -18436,6 +18516,10 @@ msgstr ""
 
 #, php-format
 msgid "Still inactive, because only an administrator can set people with a staff account or portal permissions active: %s."
+msgstr ""
+
+#, php-format
+msgid "Still missing for the statement letterhead: %s."
 msgstr ""
 
 msgid "Still queued, to be sent automatically: {{total}}"
@@ -19241,6 +19325,9 @@ msgid "The church administrator has not enabled external calendar sharing. Pleas
 msgstr ""
 
 msgid "The church has not emailed you yet."
+msgstr ""
+
+msgid "The church name and address are filled in for the statement letterhead."
 msgstr ""
 
 msgid "The church office has been notified. Please try again later."
@@ -20179,6 +20266,9 @@ msgstr ""
 msgid "These events are not one series: they differ in title, type or class"
 msgstr ""
 
+msgid "These families are already related"
+msgstr ""
+
 msgid "These families can't be merged"
 msgstr ""
 
@@ -20198,6 +20288,9 @@ msgid "These files were likely part of an older ChurchCRM version and were not c
 msgstr ""
 
 msgid "These files were not uploaded"
+msgstr ""
+
+msgid "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file."
 msgstr ""
 
 msgid "These links appear in the \"Links\" menu in the navigation sidebar when this plugin is enabled."
@@ -21526,6 +21619,9 @@ msgstr ""
 msgid "Unknown occurrence status"
 msgstr ""
 
+msgid "Unknown relationship type"
+msgstr ""
+
 msgid "Unknown schedule link mode"
 msgstr ""
 
@@ -21551,6 +21647,9 @@ msgid "Unnamed passkey"
 msgstr ""
 
 msgid "Unpinned Events"
+msgstr ""
+
+msgid "Unrecognized Group Roles"
 msgstr ""
 
 msgid "Unsold"
@@ -22683,6 +22782,9 @@ msgid "What needs your attention this week"
 msgstr ""
 
 msgid "What the check found"
+msgstr ""
+
+msgid "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family."
 msgstr ""
 
 msgid "What this account can do right now (read-only)"
@@ -24009,9 +24111,6 @@ msgid "window end"
 msgstr ""
 
 msgid "window start"
-msgstr ""
-
-msgid "with this property..."
 msgstr ""
 
 msgid "years"

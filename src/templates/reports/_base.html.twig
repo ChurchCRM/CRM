@@ -40,7 +40,8 @@
   </style>
 </head>
 <body dir="{{ text_dir|default('ltr') }}">
-  {% include "_letterhead.html.twig" %}
+  {# An official receipt names the charity by its registered legal name and address only. #}
+  {% if not canadian|default(false) %}{% include "_letterhead.html.twig" %}{% endif %}
   {% block content %}{% endblock %}
 </body>
 </html>

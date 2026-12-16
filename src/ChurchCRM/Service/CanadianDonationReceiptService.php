@@ -1166,7 +1166,6 @@ class CanadianDonationReceiptService
     private static function document(array $entries, bool $draft, ?string $signature): array
     {
         $first = $entries[0]['snapshot'];
-        $graphic = MpdfRenderer::graphicLetterhead();
         $families = [];
         foreach ($entries as $entry) {
             $snapshot = $entry['snapshot'];
@@ -1186,15 +1185,14 @@ class CanadianDonationReceiptService
         }
 
         return [
-            'letterhead' => $graphic !== null ? 'graphic' : 'address',
-            'letterhead_image' => $graphic,
             'canadian' => true,
             'draft' => $draft,
             'labels' => [
                 'draft' => CanadianDonationReceipt::LABEL_DRAFT,
                 'replaces' => CanadianDonationReceipt::LABEL_REPLACES,
+                'tax_purposes' => CanadianDonationReceipt::LABEL_TAX_PURPOSES,
             ],
-            'title' => gettext('Official Receipt / Reçu officiel'),
+            'title' => CanadianDonationReceipt::LABEL_TITLE,
             'legal_name' => $first['charity']['legal_name'],
             'registered_address' => $first['charity']['registered_address'],
             'registration' => $first['charity']['registration'],

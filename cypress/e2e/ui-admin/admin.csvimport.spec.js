@@ -99,6 +99,17 @@ describe(
             });
         });
 
+        it("Verify CSV Import waits until First Name and Last Name are both mapped", () => {
+            visitPeopleImport();
+            cy.get("#csvFile").selectFile("cypress/fixtures/test_import.csv", { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.get('#mapping-tbody .mapping-select[data-header="LastName"]').select("");
+            cy.get("#execute-import").click();
+            cy.contains('#crm-toasts .toast[data-type="danger"]', "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.").should("be.visible");
+            cy.get("#summary-card").should("have.class", "d-none");
+            cy.get("#mapping-card").should("be.visible");
+        });
+
         it("Verify CSV Import keeps each row's email on its person and gives the family none", () => {
             visitPeopleImport();
             cy.fixture("test_import.csv", "utf8").then((csv) => {
@@ -474,9 +485,12 @@ describe(
 
         it("Verify CSV Import applies sDefaultCountry when row Country is missing/blank (issue #4347)", () => {
             // seed.sql sets sDefaultCountry = 'United States'. Fixture mixes:
-            //  - FamilyID 300 → both rows have blank Country (Family + both Persons fall back to default)
-            //  - FamilyID 301 → first row explicit "Canada" (Family + first Person keep Canada);
-            //                   second row blank (Person falls back to default, Family stays Canada)
+            //  - FamilyID 300 → both rows have blank Country (the Family falls back to default)
+            //  - FamilyID 301 → first row explicit "Canada" (the Family keeps Canada);
+            //                   second row blank (the Family stays Canada)
+            //  - soloBlank → no FamilyID and a blank Country (the Person gets the default)
+            // Every family row repeats its household's address, so the members keep no address
+            // of their own and show the family's (#13421).
             visitPeopleImport();
             cy.get("#csvFile").selectFile("cypress/fixtures/test_import_country.csv", { force: true });
             cy.get("#csv-import-form").submit();
@@ -502,19 +516,15 @@ describe(
                 cy.request('GET', '/admin/api/system/config/sDefaultCountry').then((cfgResp) => {
                     const defaultCountry = cfgResp.body.value || '';
 
-                    const expectations = {
-                        blankFamHead:      defaultCountry,
-                        blankFamChild:     defaultCountry,
-                        explicitCanada:    "Canada",
-                        blankOnCanadaFam:  defaultCountry,
-                    };
-
-                    Object.entries(expectations).forEach(([firstName, expectedCountry]) => {
+                    ["blankFamHead", "blankFamChild", "explicitCanada", "blankOnCanadaFam"].forEach((firstName) => {
                         const personId = idByName[firstName];
                         expect(personId, `imported person ${firstName} exists`).to.exist;
                         cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then((resp) => {
-                            expect(resp.body.Country, `Person ${firstName} Country`).to.eq(expectedCountry);
+                            expect(resp.body.Country || "", `Person ${firstName} keeps no Country of their own`).to.eq("");
                         });
+                    });
+                    cy.makePrivateAdminAPICall("GET", `/api/person/${idByName.soloBlank}`, null, 200).then((resp) => {
+                        expect(resp.body.Country, "Person without a family Country").to.eq(defaultCountry);
                     });
 
                     // Family-level: FamilyID 300 had no explicit Country on its creation row → default.
@@ -552,7 +562,6 @@ describe(
                 const personId = hit.uri.match(/\/people\/view\/(\d+)/)[1];
                 cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then((resp) => {
                     expect(resp.body.LastName).to.eq("EmojiTest 🎂");
-                    expect(resp.body.City).to.eq("Gladtown 😀");
                     cy.makePrivateAdminAPICall("GET", `/api/family/${resp.body.FamId}`, null, 200).then((famResp) => {
                         expect(famResp.body.Name).to.eq("EmojiTest 🎂");
                         expect(famResp.body.Address1).to.eq("1 Joy St 🎉");
@@ -597,6 +606,30 @@ describe(
                 upload();
                 expectRetired(second);
             });
+        });
+
+        it("Verify the mapping step shows up to three non-blank sample values per column", () => {
+            cy.intercept("POST", "**/admin/api/import/csv/upload").as("sampleUpload");
+            visitPeopleImport();
+            const csv = [
+                "FirstName,LastName,MobilePhone",
+                "Ann,SampleValueTest,",
+                "Bo,SampleValueTest,555-0101",
+                "Cy,SampleValueTest,555-0102",
+                "Di,SampleValueTest,555-0103",
+                "Ed,SampleValueTest,555-0104",
+            ].join("\n");
+            cy.get("#csvFile").selectFile({ contents: Cypress.Buffer.from(csv), fileName: "samples.csv", mimeType: "text/csv" }, { force: true });
+            cy.get("#csv-import-form").submit();
+            cy.wait("@sampleUpload").then(({ response }) => {
+                expect(response.body.samples.MobilePhone).to.deep.eq(["555-0101", "555-0102", "555-0103"]);
+                expect(response.body.samples.FirstName).to.deep.eq(["Ann", "Bo", "Cy"]);
+                expect(response.body.sample.FirstName).to.eq("Ann");
+            });
+            cy.get("#mapping-card").should("be.visible");
+            cy.get('select[data-header="MobilePhone"]').closest("tr").find("small")
+                .then(($values) => expect([...$values].map((el) => el.textContent)).to.deep.eq(["555-0101", "555-0102", "555-0103"]));
+            cy.get("#restart-import").click();
         });
     },
 );
