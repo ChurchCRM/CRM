@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { clearPaymentFund } from "../../../support/receipt-fixtures";
 
 const statements = "/finance/reports/giving-statements";
 const issueUrl = `${statements}/issue`;
@@ -42,6 +43,9 @@ const pdfWithAnnotation = (annotation, { form = false } = {}) => {
 describe("Canadian receipt register", () => {
     const settings = {
         sChurchCountry: "CA",
+        // The display letterhead differs from the legal name, so the receipt must not print it.
+        sChurchName: "Riverside Fellowship Display Name",
+        sChurchPhone: "555 0199",
         sCharityLegalName: "Sample Canadian Charity",
         sCharityRegisteredAddress: "456 Sample Street\nOttawa ON K1A 0A1\nCanada",
         sCharityRegistrationNumber: "123456789RR0001",
@@ -61,6 +65,9 @@ describe("Canadian receipt register", () => {
     let familyId;
     let secondFamilyId;
     let firstReceipt;
+    // The administrator's own UI language, put back after a test that changed it.
+    let staffBefore;
+    const staffLocale = (value) => cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value }, 200);
     const firstKey = newKey();
 
     const createFamily = (name, head) =>
@@ -137,6 +144,13 @@ describe("Canadian receipt register", () => {
         registerPost("/reconcile", { year: String(year), acknowledge: "1" });
     });
     beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    afterEach(() => {
+        if (staffBefore !== undefined) {
+            staffLocale(staffBefore);
+            staffBefore = undefined;
+        }
+        if ("sLanguage" in saved) cy.restoreSystemConfig("sLanguage", saved.sLanguage);
+    });
     after(() => {
         cy.freshAdminFormLogin({ enabled: true });
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
@@ -159,6 +173,7 @@ describe("Canadian receipt register", () => {
                 [`${year}-${envelope}`, "Élodie Marie Tremblay", "125.00", "Authorized Treasurer", "Reçu officiel"].forEach((value) => expect(text).to.include(value));
                 expect(text).to.not.include("DRAFT");
                 expect(text).to.include("Amount of advantages").and.not.include("None / Aucun");
+                expect(text).to.include("Sample Canadian Charity").and.not.include("Riverside Fellowship Display Name").and.not.include("555 0199");
             });
             cy.wrap(sha256(first.body)).then((hash) => {
                 detail(firstReceipt).then(($page) => expect($page.find("#originalSha").text().trim()).to.eq(hash));
@@ -393,6 +408,52 @@ describe("Canadian receipt register", () => {
             });
             // With no envelope the number falls back to the family ID.
             issue([id], ["Draft RegisterDraft"]).then(({ body }) => expect(body).to.include(`${year}-F${id}`));
+        });
+    });
+
+    it("prints the DRAFT marker and the fund fallback in the church language, not the staff language", () => {
+        // German church, Spanish and then French staff: the receipt says ENTWURF and Nicht zugewiesen.
+        cy.getSystemConfig("sLanguage").then((old) => { saved.sLanguage = old; });
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200).then(({ body }) => { staffBefore = body.value; });
+        cy.setSystemConfig("sLanguage", "de_DE");
+        staffLocale("es_ES");
+        createFamily("RegisterLocale", "Locale").then((id) => {
+            // A gift with no fund, so the schedule prints the fallback label.
+            addPayment(id, `${year}-07-01`, 15).then(() => clearPaymentFund(paymentKeys.at(-1)));
+            const names = ["Locale RegisterLocale"];
+            cy.freshAdminFormLogin({ enabled: true });
+            cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+                const token = csrf(page);
+                cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], names), review: "1", csrf_token: token } }).then(({ body: html }) => {
+                    const snapshot = { [id]: String(html).match(new RegExp(`name="snapshot\\[${id}\\]" value="([a-f0-9]+)"`))[1] };
+                    cy.request({ method: "POST", url: `${statements}/download`, encoding: "binary",
+                        body: { ...answers([id], names), snapshot, csrf_token: token } }).then(({ body }) => pdfText(body)).then((lines) => {
+                        const text = lines.join(" ");
+                        // The bilingual CRA banner ("DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE") is fixed text, so DRAFT itself stays.
+                        expect(text).to.include("ENTWURF").and.include("Nicht zugewiesen");
+                        ["BORRADOR", "No designado", "Undesignated"].forEach((value) => expect(text).to.not.include(value));
+                    });
+                });
+            });
+            issue([id], names).then(({ body }) => {
+                const receipt = issuedId(body);
+                original(receipt).then((issued) => {
+                    staffLocale("fr_FR");
+                    cy.freshAdminFormLogin({ enabled: true });
+                    original(receipt).then((kept) => {
+                        expect(kept.status).to.eq(200);
+                        expect(kept.body === issued.body, "the original is the document that was issued").to.eq(true);
+                        cy.wrap(sha256(kept.body)).then((hash) => {
+                            detail(receipt).then(($page) => expect($page.find("#originalSha").text().trim()).to.eq(hash));
+                        });
+                        pdfText(kept.body).then((lines) => {
+                            const text = lines.join(" ");
+                            expect(text).to.include("Nicht zugewiesen").and.include(`${year}-F${id}`);
+                            ["Non désigné", "No designado", "Undesignated", "ENTWURF", "DRAFT"].forEach((value) => expect(text).to.not.include(value));
+                        });
+                    });
+                });
+            });
         });
     });
 

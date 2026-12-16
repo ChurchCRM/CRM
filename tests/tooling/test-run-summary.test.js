@@ -163,9 +163,9 @@ test('root jobs retain separate spec discovery, all shards, and required summary
     const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
     assert.doesNotMatch(workflow, /^  test-root:/m);
     for (const [id, area, config, count] of [
-        ['test-api-root', 'api', 'docker-api', 1],
-        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 2],
-        ['test-staff-ui-root', 'ui', 'docker-ui', 3],
+        ['test-api-root', 'api', 'docker-api', 3],
+        ['test-admin-ui-root', 'ui-admin', 'docker-admin', 4],
+        ['test-staff-ui-root', 'ui', 'docker-ui', 6],
     ]) {
         const job = workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
         assert.match(job, /needs: \[build, changes\]\n/);
@@ -197,9 +197,20 @@ test('the full suite caps its concurrent jobs and keeps every shard', () => {
     assert.match(job('test-suite'), /max-parallel: 6/);
     assert.match(job('upgrade-mysql'), /max-parallel: 1/);
     assert.match(job('upgrade-mariadb'), /needs: \[build, upgrade-mysql\][\s\S]*max-parallel: 1/);
-    for (const [id, previous] of [['test-new-system-subdir', 'test-new-system'], ['test-locale-root', 'test-new-system-subdir'], ['test-locale-subdir', 'test-locale-root']]) {
+    for (const [id, previous] of [
+        ['test-new-system-subdir', 'test-new-system'],
+        ['test-locale-root', 'test-new-system-subdir'],
+        ['test-locale-subdir', 'test-locale-root'],
+        ['tier-journey-mysql', 'upgrade-mariadb'],
+        ['tier-journey-mariadb', 'tier-journey-mysql'],
+    ]) {
         assert.ok(job(id).includes(`needs: [build, ${previous}]`), id);
         assert.match(job(id), /!cancelled\(\) && needs\.build\.result == 'success'/);
+    }
+    const summary = workflow.split('\n  full-summary:\n')[1];
+    for (const tierJob of ['tier-journey-mysql', 'tier-journey-mariadb']) {
+        assert.ok(summary.split('    if:')[0].includes(`- ${tierJob}`), `${tierJob} in test-summary needs`);
+        assert.ok(summary.includes(`needs.${tierJob}.result`), `${tierJob} in test-summary failure condition`);
     }
 });
 

@@ -1,14 +1,23 @@
 name: 'CI: build, test and package (quick)'
 
 concurrency:
-  # PRs: de-dup by PR number (cancel superseded runs).
-  # Pushes: per-commit group so back-to-back master/branch pushes all run
-  # concurrently without waiting or cancelling each other.
-  group: >-
-    ${{ github.event_name == 'pull_request'
-        && format('pr-{0}', github.event.number)
-        || format('{0}-{1}', github.workflow, github.sha) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Two lanes, repo-wide, so at most two quick runs execute at once. Every
+  # pull request and branch run shares the one main lane and serializes
+  # there. Master has its own lane: a master run never waits behind pull
+  # request traffic, and pull requests never wait for master. queue: max
+  # keeps every waiting run pending in its lane (consuming nothing) instead
+  # of dropping all but the latest, and nothing in progress is ever
+  # cancelled by the concurrency system, so a started run always finishes.
+  # With the org's 20-job cap, two runs can oversubscribe it; GitHub queues
+  # the overflow jobs inside the runs.
+  # A PR labelled ci-priority runs in its own serialized group instead, so it
+  # starts immediately beside the runs in progress and skips the queue. The
+  # label must be on the PR before its run is created to take effect. Pushes
+  # have no labels: a push to master takes the master lane, any other push
+  # takes the main lane.
+  group: ${{ github.ref == 'refs/heads/master' && 'churchcrm-quick-ci-master' || github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || 'churchcrm-quick-ci' }}
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -102,12 +111,31 @@ on:
       - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
   workflow_dispatch:
+    # A manual dispatch always runs the full suite: the changes classifier
+    # runs everything for dispatches. The input below is the release
+    # override, and it skips only the master quiet period, never the suite.
+    inputs:
+      skip_quiet_period:
+        description: 'Release override: start a master run immediately, without the quiet period'
+        type: boolean
+        default: false
+  merge_group:
+    # Merge queue builds. Deliberately no path filters: a run skipped by
+    # paths never reports its checks, which would stall the queue waiting
+    # for a verdict that never comes. The changes classifier runs the full
+    # suite for queue builds (scripts/ci/quick-changes.js), and the queue
+    # ref is not master, so queue builds take the main lane and never wait
+    # out the master quiet period.
 
 jobs:
-  # Concurrency budget: one run holds at most 9 of the organization's 20 job slots
-  # (the build and MariaDB integration jobs, 6 Cypress shards, the setup wizard and Semgrep),
-  # so two runs fit beside the small automations. The changes job gates the test
-  # groups, so a run whose change cannot affect them holds fewer slots.
+  # Concurrency budget: one run holds at most 16 of the organization's 20 job
+  # slots (the build and MariaDB integration jobs, 13 Cypress shards, the setup
+  # wizard and Semgrep). Two lanes run at once (see the concurrency block
+  # above), and the shards are sized to fill one run's lane and shorten its
+  # wall time; two runs together, or a ci-priority run beside them, can
+  # oversubscribe the cap briefly, and GitHub queues the overflow. The changes
+  # job gates the test groups, so a run whose
+  # change cannot affect them holds fewer slots.
   # PHP 8.4 only. PHP 8.5 runs in build-test-full.yml.
   #
   # Lint and tests run before the packaging steps, so a failure stops the run early.
@@ -127,6 +155,16 @@ jobs:
       run_semgrep: ${{ steps.classify.outputs.run_semgrep }}
       skip_groups: ${{ steps.classify.outputs.skip_groups }}
     steps:
+    # Master runs wait out a quiet period before any real work starts. A
+    # merge spree pushes master several times in a few minutes, and the
+    # cancel-superseded workflow cancels each older master run while it is
+    # still waiting here, so the suite only ever runs on the head that
+    # settled. A release dispatches manually with skip_quiet_period set and
+    # starts at once.
+    - name: Master quiet period
+      if: ${{ github.ref == 'refs/heads/master' && !inputs.skip_quiet_period }}
+      run: sleep 600
+
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -334,14 +372,14 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ['8.4']
-        shard: ['0']
+        shard: ['0', '1', '2']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: api-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-api.config.ts
       spec: cypress/e2e/api/**/*.spec.js
-      shard-total: 1
+      shard-total: 3
       shard-index: ${{ matrix.shard }}
 
   test-admin-ui-root:
@@ -352,14 +390,14 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ['8.4']
-        shard: ['0', '1']
+        shard: ['0', '1', '2', '3']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: admin-ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-admin.config.ts
       spec: cypress/e2e/ui-admin/**/*.spec.js
-      shard-total: 2
+      shard-total: 4
       shard-index: ${{ matrix.shard }}
 
   test-staff-ui-root:
@@ -370,14 +408,14 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ['8.4']
-        shard: ['0', '1', '2']
+        shard: ['0', '1', '2', '3', '4', '5']
     uses: ./.github/workflows/test-root-suite.yml
     with:
       php-version: ${{ matrix.php-version }}
       test-name: ui-shard-${{ matrix.shard }}
       config-file: cypress/configs/docker-ui.config.ts
       spec: cypress/e2e/ui/**/*.spec.js
-      shard-total: 3
+      shard-total: 6
       shard-index: ${{ matrix.shard }}
 
   test-new-system:

@@ -76,7 +76,9 @@ const isolatedSetupTasks = {
     return existsSync(join(isolatedRoot, 'Include/Config.php'))
   },
   'isolatedSetup:remove'() {
-    rmSync(isolatedRoot, { recursive: true, force: true })
+    // The PHP server can still be writing into the tree while the removal
+    // walks it; retry the race instead of failing the whole suite on it.
+    rmSync(isolatedRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     return null
   },
 }
