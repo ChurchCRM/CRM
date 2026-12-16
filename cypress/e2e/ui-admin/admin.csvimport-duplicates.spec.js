@@ -96,6 +96,10 @@ describe("Review likely duplicates in a people import", () => {
             }).its("status").should("eq", 400);
         });
         cy.get("#duplicate-review-rows tr").should("have.length", 3);
+        // Each match says what matched, in the file's own spelling.
+        cy.get("#duplicate-review-rows tr").eq(0).should("contain.text", "Same email address: ROBIN@example.com");
+        cy.get("#duplicate-review-rows tr").eq(1).should("contain.text", "Same phone number: 212-555-0100");
+        cy.get("#duplicate-review-rows tr").eq(2).should("contain.text", `Same External Person ID: ${externalId}`);
         cy.get("#duplicate-review").should("contain.text", "Use existing record keeps the person’s details unchanged.");
         cy.get("#execute-group-import").should("be.disabled");
         checkImportLayout("#group-preview-card", "#duplicate-review", "#accept-duplicate-recommendations");

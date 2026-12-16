@@ -40,7 +40,7 @@ final class ImportPersonMatcher
         $externalId = $row['ExternalPersonID'] ?? '';
         $externalMatch = $externalId === '' ? null : $this->byExternalId($externalId);
         if ($externalMatch !== null && $this->isLiving($externalMatch)) {
-            return [$externalMatch => $externalId];
+            return [$externalMatch => ['kind' => 'externalId', 'value' => $externalId]];
         }
         if ($externalMatch !== null) {
             return [];
@@ -50,7 +50,10 @@ final class ImportPersonMatcher
         $row['CellPhone'] = $row['MobilePhone'] ?? '';
         $matches = [];
         foreach (self::contactKeys($row) as $key => $value) {
-            $matches += $this->contacts[$name][$key] ?? [];
+            $kind = str_starts_with($key, 'email:') ? 'email' : 'phone';
+            foreach (array_keys($this->contacts[$name][$key] ?? []) as $id) {
+                $matches[$id] ??= ['kind' => $kind, 'value' => $value];
+            }
         }
         ksort($matches);
         return $matches;

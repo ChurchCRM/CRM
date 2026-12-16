@@ -281,13 +281,21 @@ $(document).ready(() => {
         .attr("aria-label", i18next.t("Choose an action for row {{row}}", { row: line }))
         .append($("<option>").val("").text(i18next.t("Select an Action")));
       const actions = [];
-      for (const { id, name: matchedName, evidence } of candidates) {
+      for (const { id, name: matchedName, evidence, matchedOn } of candidates) {
         const person = i18next.t("{{name}} (person ID {{id}})", {
           name: matchedName,
           id,
           interpolation: { escapeValue: false },
         });
-        $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
+        // Literal keys so translation extraction finds each one.
+        const options = { value: evidence, interpolation: { escapeValue: false } };
+        const reasons = {
+          externalId: () => i18next.t("Same External Person ID: {{value}}", options),
+          email: () => i18next.t("Same email address: {{value}}", options),
+          phone: () => i18next.t("Same phone number: {{value}}", options),
+        };
+        const reason = reasons[matchedOn]?.() ?? evidence;
+        $matches.append($("<li>").addClass("text-break").text(`${person} · ${reason}`));
         actions.push([
           String(id),
           exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),

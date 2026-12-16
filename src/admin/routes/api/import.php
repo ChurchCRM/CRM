@@ -545,7 +545,7 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         $exact = $externalId !== '' && $people->byExternalId($externalId) !== null;
         $candidates = [];
         foreach ($matches as $id => $evidence) {
-            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence];
+            $candidates[] = ['id' => $id, 'name' => $people->nameFor($id), 'evidence' => $evidence['value'], 'matchedOn' => $evidence['kind']];
         }
         $duplicates[$offset + 1] = [
             'line' => $offset + 1,
