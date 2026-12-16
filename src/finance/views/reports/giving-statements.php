@@ -93,7 +93,7 @@ $freshReview = empty($query['reviewed']) && ($query['review'] ?? '') === '1';
             ],
             'monetaryOnly' => [
                 gettext('All included rows are monetary gifts with no advantage.'),
-                gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
+                gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
                 gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
