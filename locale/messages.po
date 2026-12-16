@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:49+0000\n"
+"POT-Creation-Date: 2026-12-16 17:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1978,7 +1978,7 @@ msgstr ""
 msgid "An administrator uploads it under Report Settings."
 msgstr ""
 
-msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money."
+msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise."
 msgstr ""
 
 msgid "An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator."
@@ -10898,6 +10898,9 @@ msgid "Leave out the days of the previous and next months from the month view."
 msgstr ""
 
 msgid "Leave out the days of the previous and next months when a calendar is printed."
+msgstr ""
+
+msgid "Leave this unticked if any gift came with one, or was goods, shares or services rather than money."
 msgstr ""
 
 #. Context: countries

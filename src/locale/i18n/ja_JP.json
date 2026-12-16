@@ -7871,7 +7871,6 @@
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "選択した家族がこの家族に対してどのような関係にあるかを示します。もう一方の家族には逆の関係が表示されるため、子家族のリンクでは、この家族がその親家族として表示されます。",
   "PhotoBook": "フォトブック",
   "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "寄付は、それを受け取った年に属します。郵送された小切手は消印の日付から数えられるため、12月の消印があり1月に入力される小切手には消印の日付が記載されていることを確認してください。",
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "特典とは、夕食、イベントのチケット、商品など、寄付者が寄付の見返りに受け取ったもののことです。いずれかの寄付にそのようなものが伴っていた場合、またはお金ではなく物品、株式、サービスだった場合は、ここにチェックを入れないでください。",
   "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "署名者として印刷されている人が、理事や会計担当者など、慈善団体から公式な領収書への署名を許可された人であることを確認してください。",
   "Refund / adjustment": "返金 / 調整",
   "Same External Person ID: {{value}}": "同じ外部人物ID: {{value}}",
