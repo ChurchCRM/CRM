@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Service\ImportBatchService;
+use ChurchCRM\Utils\CsvDelimiter;
 use League\Csv\Reader;
 use Tester\Assert;
 
@@ -59,3 +60,21 @@ $quotedReader->setHeaderOffset(0);
 $quotedReader->setEscape('');
 Assert::same([$quoted], array_values($quotedReader->nth(0)));
 Assert::same(1, count($quotedReader->nth(0)));
+
+$surname = 'Smith\\" Jr';
+$downloaded = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['LastName'],
+        'rows' => [2 => [$surname], 3 => [$quoted]],
+    ],
+]);
+$path = tempnam(sys_get_temp_dir(), 'csv-skipped-round-trip-');
+try {
+    file_put_contents($path, str_replace("\n", "\r\n", $downloaded));
+    $uploaded = CsvDelimiter::reader($path)->setHeaderOffset(0);
+    $rows = iterator_to_array($uploaded->getRecords());
+    Assert::same([$surname, $quoted], array_column($rows, 'LastName'));
+    unset($uploaded);
+} finally {
+    unlink($path);
+}

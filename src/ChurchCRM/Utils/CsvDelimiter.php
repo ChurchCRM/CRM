@@ -3,6 +3,8 @@
 namespace ChurchCRM\Utils;
 
 use League\Csv\Reader;
+use League\Csv\Writer;
+use Throwable;
 
 class CsvDelimiter
 {
@@ -51,6 +53,56 @@ class CsvDelimiter
 
     public static function reader(string $path): Reader
     {
-        return Reader::fromPath($path, 'r')->setDelimiter(self::detectFromPath($path));
+        $contents = file_get_contents($path);
+        $csv = self::normalize($contents === false ? '' : $contents);
+        $delimiter = self::detect($csv);
+
+        return Reader::fromString($csv)->setDelimiter($delimiter)->setEscape(self::escapeCharacter($csv, $delimiter));
+    }
+
+    /**
+     * The skipped-row download writes RFC 4180 quotes. Older files escape a quote with a backslash.
+     * When those readings differ, keep the one that rewrites to this file.
+     */
+    private static function escapeCharacter(string $csv, string $delimiter): string
+    {
+        if ($csv === '') {
+            return '\\';
+        }
+        try {
+            $backslash = self::records($csv, $delimiter, '\\');
+            $rfc = self::records($csv, $delimiter, '');
+        } catch (Throwable) {
+            return '\\';
+        }
+        if ($backslash === $rfc) {
+            return '\\';
+        }
+
+        return rtrim(self::encode($rfc, $delimiter, ''), "\n") === rtrim($csv, "\n") ? '' : '\\';
+    }
+
+    private static function records(string $csv, string $delimiter, string $escape): array
+    {
+        $reader = Reader::fromString($csv)->setDelimiter($delimiter)->setEscape($escape);
+
+        return iterator_to_array($reader->getRecords(), false);
+    }
+
+    private static function encode(array $records, string $delimiter, string $escape): string
+    {
+        $writer = Writer::fromString();
+        $writer->setDelimiter($delimiter)->setEscape($escape)->insertAll($records);
+
+        return $writer->toString();
+    }
+
+    private static function normalize(string $csv): string
+    {
+        if (str_starts_with($csv, "\xEF\xBB\xBF")) {
+            $csv = substr($csv, 3);
+        }
+
+        return str_replace(["\r\n", "\r"], "\n", $csv);
     }
 }
