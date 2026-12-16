@@ -363,6 +363,39 @@ describe("Fund Raiser", () => {
                 });
             });
         });
+
+        it("blocks deleting a fundraiser while a buyer paddle number exists, and allows delete after removing it", () => {
+            cy.request("POST", "/api/fundraisers", { title: `Paddle guard ${Date.now()}`, goalAmount: 100 }).then((res) => {
+                const id = res.body.fundraiser.id;
+                created.id = id;
+
+                postForm(`/fundraiser/${id}/paddle-numbers/editor`, {
+                    Num: "1",
+                    PerID: "2",
+                    PaddleNumSubmit: "Save",
+                }).then((saved) => {
+                    const paddleId = saved.headers.location.match(/\/editor\/(\d+)$/)[1];
+
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/fundraisers/${id}`,
+                        failOnStatusCode: false,
+                    }).then((delBlocked) => {
+                        expect(delBlocked.status).to.eq(409);
+                    });
+
+                    postForm(`/fundraiser/${id}/paddle-numbers/${paddleId}/delete`, {}, `/fundraiser/${id}/paddle-numbers`);
+
+                    cy.request({
+                        method: "DELETE",
+                        url: `/api/fundraisers/${id}`,
+                    }).then((delAllowed) => {
+                        expect(delAllowed.status).to.eq(200);
+                        created.id = null;
+                    });
+                });
+            });
+        });
     });
 
     // -----------------------------------------------------------------------
