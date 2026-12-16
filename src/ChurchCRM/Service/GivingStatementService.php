@@ -528,6 +528,7 @@ class GivingStatementService
                     'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                    'refund' => PortalGivingHistoryService::isRefund((float) $pledge->getAmount()),
                 ];
                 $quidProQuoGift = self::quidProQuoGift($pledge, $date, $fund);
                 if ($quidProQuoGift !== null) {
