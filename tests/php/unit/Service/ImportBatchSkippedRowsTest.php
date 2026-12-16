@@ -43,5 +43,19 @@ $csv = ImportBatchService::skippedCsv([
 
 $parsed = Reader::fromString($csv);
 $parsed->setHeaderOffset(0);
+$parsed->setEscape('');
 Assert::same(['', 'Smith, Jr.', "\t=hidden"], array_values($parsed->nth(0)));
 Assert::same(['NoLast', '', 'nolast@example.com'], array_values($parsed->nth(1)));
+
+$quoted = 'text\\",=1+1,"';
+$escaped = ImportBatchService::skippedCsv([
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [$quoted]],
+    ],
+]);
+$quotedReader = Reader::fromString($escaped);
+$quotedReader->setHeaderOffset(0);
+$quotedReader->setEscape('');
+Assert::same([$quoted], array_values($quotedReader->nth(0)));
+Assert::same(1, count($quotedReader->nth(0)));

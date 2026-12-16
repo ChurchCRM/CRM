@@ -198,6 +198,7 @@ final class ImportBatchService
         $width = count($header);
         $written = false;
         $writer = Writer::fromString();
+        $writer->setEscape('');
         $writer->insertOne($header);
         foreach (self::rowNumbers(array_keys($stored['rows'])) as $line) {
             $cells = $stored['rows'][$line] ?? $stored['rows'][(string) $line] ?? null;

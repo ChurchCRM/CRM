@@ -3,7 +3,7 @@ import { absoluteUrl, stripBasePath } from "../../support/urls";
 describe("List skipped people rows and download them to fix", () => {
     const surname = `SkipRows${Date.now()}`;
     const header = "FirstName,LastName,Email";
-    const missingFirst = `NoFirst,${surname},nofirst@example.com`;
+    const missingFirst = `,${surname},nofirst@example.com`;
     const missingLast = `NoLast,,nolast@example.com`;
 
     const upload = (rows) => {
