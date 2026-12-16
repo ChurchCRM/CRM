@@ -2,8 +2,10 @@ name: 'CI: build, test and package (quick)'
 
 concurrency:
   # Two main lanes, repo-wide: the main group splits into two slots by run
-  # number, and each slot serializes its own runs, so at most two runs execute
-  # at once. queue: max keeps every waiting run pending in its own lane
+  # number parity (GitHub expressions have no modulo operator, so the slot is
+  # derived from the run number's last digit), and each slot serializes its
+  # own runs, so at most two runs execute at once. queue: max keeps every
+  # waiting run pending in its own lane
   # (consuming nothing) instead of dropping all but the latest, and nothing in
   # progress is ever cancelled, so a started run always gets the full lane and
   # finishes. Lanes never steal work from each other: a queued run waits for
@@ -14,7 +16,7 @@ concurrency:
   # starts immediately beside the runs in progress and skips the queue. The
   # label must be on the PR before its run is created to take effect. Pushes
   # have no labels and always take the main lanes.
-  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || format('churchcrm-quick-ci-{0}', github.run_number % 2) }}
+  group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || format('churchcrm-quick-ci-{0}', (endsWith(github.run_number, '0') || endsWith(github.run_number, '2') || endsWith(github.run_number, '4') || endsWith(github.run_number, '6') || endsWith(github.run_number, '8')) && '0' || '1') }}
   cancel-in-progress: false
   queue: max
 
