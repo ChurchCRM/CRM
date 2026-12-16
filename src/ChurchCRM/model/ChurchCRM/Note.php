@@ -18,6 +18,9 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class Note extends BaseNote
 {
+    /** Stored in English and translated when shown, so every reader sees their own language. */
+    public const IMPORTED_FROM_CSV = 'Imported from CSV';
+
     /**
      * Locks the people this note points at, so a deletion that is checking
      * their history (PersonDeletionService::assertCanDelete) finishes first
@@ -35,6 +38,20 @@ class Note extends BaseNote
     {
         $this->setDateEntered(new \DateTimeImmutable());
         $this->setEnteredBy($enteredBy);
+    }
+
+    /** The note text in the reader's language. Notes people write are shown as written. */
+    public function getDisplayText(): string
+    {
+        $text = (string) $this->getText();
+        if ($this->getType() === 'note') {
+            return $text;
+        }
+
+        return match ($text) {
+            self::IMPORTED_FROM_CSV => gettext('Imported from CSV'),
+            default => $text,
+        };
     }
 
     public function getEditLink(): string

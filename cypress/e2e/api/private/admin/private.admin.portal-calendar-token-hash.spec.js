@@ -2,13 +2,13 @@
 
 /**
  * The Member Portal calendar feed token is stored as "sha256:" plus its SHA-256. A stored
- * value read from the database opens no feed, and the 7.9.0 upgrade block
- * (src/mysql/upgrade/7.9.0-portal-calendar-token-hash.sql, task
+ * value read from the database opens no feed, and the 7.9.1 upgrade block
+ * (src/mysql/upgrade/7.9.1-portal-calendar-token-hash.sql, task
  * db:upgradeBlock) hashes the tokens already stored, so the addresses members
  * use keep working, and clears the plain copies the 7.8.3 cutover left in
  * user_usr. Running the block again leaves stored hashes as they are.
  */
-const BLOCK = { script: "7.9.0-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
+const BLOCK = { script: "7.9.1-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
 const MEMBER_PERSON_ID = 100;
 const SUBSCRIPTION_URL = "/api/portal/calendar/subscription";
 const feedPath = (token) => `/api/public/portal-calendar/${token}/calendar.ics`;
@@ -71,7 +71,7 @@ describe("Portal calendar feed tokens are stored as hashes", () => {
         });
     });
 
-    it("upgrades a feed stored before 7.9.0 so its address keeps working, and clears the old user_usr copy", () => {
+    it("upgrades a feed stored before 7.9.1 so its address keeps working, and clears the old user_usr copy", () => {
         const plain = `${Date.now().toString(16)}`.padEnd(64, "a");
         subscribe();
         db("UPDATE person_signin_psi SET psi_CalendarToken = ? WHERE psi_per_ID = ?", [plain, MEMBER_PERSON_ID]);

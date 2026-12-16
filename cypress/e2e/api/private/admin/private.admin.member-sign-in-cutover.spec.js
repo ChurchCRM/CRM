@@ -41,7 +41,7 @@ const restoreLegacyColumn = () => db("ALTER TABLE user_usr ADD COLUMN usr_EditSe
 const dropLegacyColumn = () =>
     cy.task("db:upgradeBlock", { script: "7.8.5-drop-editself.sql", block: "drop retired Edit Self column" }).its("error").should("be.null");
 const runCutover = () => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null");
-const HASH_TOKENS = { script: "7.9.0-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
+const HASH_TOKENS = { script: "7.9.1-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
 const storedHash = (value) => db("SELECT CONCAT('sha256:', SHA2(?, 256)) AS hash", [value]).its("0.hash");
 const config = (name) => cy.makePrivateAdminAPICall("GET", `${CONFIG_URL}/${name}`, null, 200).its("body.value");
 const setConfig = (name, value) => cy.makePrivateAdminAPICall("POST", `${CONFIG_URL}/${name}`, { value }, 200);

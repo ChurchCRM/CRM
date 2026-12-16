@@ -19,6 +19,12 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
 
     <?php if ($verification !== null) {
         $batch = $verification['batch'];
+        $removing = [];
+        foreach ($verification['counts'] as $row) {
+            if ($row['landed'] > 0) {
+                $removing[] = $row['label'] . ': ' . $row['landed'];
+            }
+        }
         ?>
         <div class="card mb-3">
             <div class="card-header">
@@ -120,7 +126,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <?php } ?>
             </div>
             <div class="card-footer">
-                <form method="post" class="btn-list">
+                <form method="post" class="btn-list"<?php if ($removing !== []) { ?> data-confirm="<?= InputUtils::escapeAttribute(sprintf(gettext('Delete what the import of %1$s created? %2$s. This cannot be undone.'), $batch->getSourceFile(), implode(', ', $removing))) ?>"<?php } ?>>
                     <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
                     <input type="hidden" name="confirmation" value="<?= InputUtils::escapeAttribute($verification['confirmation']) ?>">
                     <a class="btn" href="<?= $url ?>"><?= gettext('Back') ?></a>
@@ -173,4 +179,5 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
     <?php } ?>
 </div>
 
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-import-batches.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

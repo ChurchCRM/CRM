@@ -1,8 +1,5 @@
 {
-  "Church fiscal year": [
-    "src/finance/views/reports/year-end.php:59"
-  ],
-  "Statement year": [
-    "src/finance/views/reports/year-end.php:59"
+  "PhotoBook": [
+    "src/templates/reports/photo-book.html.twig:18"
   ]
 }
