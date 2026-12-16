@@ -238,7 +238,23 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
+        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        $passwordConfiguredByHost = $configuredAdminPassword !== false
+            && mb_trim($configuredAdminPassword) !== ''
+            && $configuredAdminPassword !== 'changeme';
+
+        return SlimUtils::renderJSON($response, [
+            'valid' => true,
+            'correct' => true,
+            'databaseWarning' => $databaseWarning,
+            // The host password is only copied onto the admin user when the
+            // schema is installed into an empty database. On a reconnect to
+            // an existing database the stored password is unchanged, so the
+            // completion screen needs to know which path this was. The
+            // configured password itself is never sent to the client.
+            'databaseWasEmpty' => $connection['databaseWasEmpty'],
+            'passwordConfiguredByHost' => $passwordConfiguredByHost,
+        ]);
     };
 
     $group->post('', $postHandler);
@@ -311,10 +327,15 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        // Same emptiness test Bootstrapper::isDatabaseEmpty() uses to decide
+        // whether to install the schema (and set the admin password).
+        $tables = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_NUM);
+
         return [
-            'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'reason'  => null,
-            'message' => null,
+            'version'          => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'databaseWasEmpty' => count($tables) === 0,
+            'reason'           => null,
+            'message'          => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);
