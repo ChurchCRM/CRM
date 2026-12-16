@@ -87,7 +87,7 @@
           {% for gift in family.gifts %}
             <tr>
               <td>{{ gift.date }}</td>
-              <td>{{ gift.fund }}</td>
+              <td>{{ gift.fund }}{% if gift.refund %}<br><span class="muted">{{ gettext('Refund / adjustment') }}</span>{% endif %}</td>
               <td>{{ gift.method }}</td>
               {% if family.show_given_by %}<td>{{ gift.given_by }}</td>{% endif %}
               <td class="right">{{ gift.amount }}</td>

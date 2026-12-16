@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { storeRefund } from "../../../support/refund-fixtures";
 
 const download = "/finance/reports/giving-statements/download";
 const range = "DateStart=2018-01-01&DateEnd=2018-12-31&datetype=Payment";
@@ -70,6 +71,27 @@ describe("Giving statements download", () => {
                 const row = response.body.split(/\r?\n/).find((line) => line.includes(marker));
                 expect(row, "CSV row for the no-family gift").to.be.a("string");
                 expect(row.split(",")[1]).to.eq("Anonymous");
+            });
+        });
+    });
+
+    it("labels a negative payment on the statement as a refund or adjustment", () => {
+        const pay = (amount) => cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "2025-10-07", FamilyID: 1, FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
+        }, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            return created.groupKey;
+        });
+        pay(40);
+        cy.request({ url: `${download}?familyId=1&DateStart=2025-10-07&DateEnd=2025-10-07`, encoding: "binary" })
+            .then((response) => pdfText(response.body))
+            .then((lines) => expect(lines.join(" ")).to.not.include("Refund / adjustment"));
+        pay(15).then((groupKey) => storeRefund(groupKey, 15));
+        cy.request({ url: `${download}?familyId=1&DateStart=2025-10-07&DateEnd=2025-10-07`, encoding: "binary" }).then((response) => {
+            expectPdf(response);
+            return pdfText(response.body).then((lines) => {
+                expect(lines.filter((line) => line.includes("Refund / adjustment"))).to.have.length(1);
             });
         });
     });
