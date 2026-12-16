@@ -7882,5 +7882,19 @@
   "Second State": "இரண்டாவது மாநிலம்",
   "Second Zip": "இரண்டாவது ZIP குறியீடு",
   "It must end with /.": "அது / உடன் முடிய வேண்டும்.",
-  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "எதிர்பாராத பிழை காரணமாக எதுவும் இறக்குமதி செய்யப்படவில்லை. மீண்டும் முயற்சிக்கவும். அது தொடர்ந்து தோல்வியடைந்தால், ChurchCRM பதிவில் %s என்ற குறிப்பைக் கண்டறியவும், அல்லது உதவி கேட்கும்போது அதை மேற்கோள் காட்டவும்."
+  "Nothing was imported because of an unexpected error. Try again. If it keeps failing, find reference %s in the ChurchCRM log, or quote it when you ask for help.": "எதிர்பாராத பிழை காரணமாக எதுவும் இறக்குமதி செய்யப்படவில்லை. மீண்டும் முயற்சிக்கவும். அது தொடர்ந்து தோல்வியடைந்தால், ChurchCRM பதிவில் %s என்ற குறிப்பைக் கண்டறியவும், அல்லது உதவி கேட்கும்போது அதை மேற்கோள் காட்டவும்.",
+  "A family with this property...": "இந்தப் பண்பைக் கொண்ட ஒரு குடும்பம்...",
+  "A group with this property...": "இந்தப் பண்பைக் கொண்ட ஒரு குழு...",
+  "A person with this property...": "இந்தப் பண்பைக் கொண்ட ஒரு நபர்...",
+  "Delete what the import of %1$s created? %2$s. This cannot be undone.": "%1$s இறக்குமதி உருவாக்கியதை நீக்கவா? %2$s. இதைச் செயல்தவிர்க்க முடியாது.",
+  "Family Property Editor": "குடும்பப் பண்பு திருத்தி",
+  "Group Property Editor": "குழுப் பண்பு திருத்தி",
+  "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported.": "ஒரு நெடுவரிசையை முதல் பெயருக்கும், ஒரு நெடுவரிசையை கடைசி பெயருக்கும் பொருத்தவும். இரண்டு பெயர்களும் இல்லாத வரிசைகளை இறக்குமதி செய்ய முடியாது.",
+  "Person Property Editor": "நபர் பண்பு திருத்தி",
+  "Statements are not available yet. Please contact the church office if you need one.": "அறிக்கைகள் இன்னும் கிடைக்கவில்லை. உங்களுக்கு ஒன்று தேவைப்பட்டால் திருச்சபை அலுவலகத்தைத் தொடர்பு கொள்ளவும்.",
+  "Statements cannot be generated until the church name is filled in on Church Information.": "தேவாலய தகவலில் தேவாலயத்தின் பெயர் நிரப்பப்படும் வரை அறிக்கைகளை உருவாக்க முடியாது.",
+  "Still missing for the statement letterhead: %s.": "அறிக்கை கடிதத் தலைப்புக்கு இன்னும் விடுபட்டுள்ளது: %s.",
+  "The church name and address are filled in for the statement letterhead.": "அறிக்கை கடிதத் தலைப்புக்காக தேவாலயத்தின் பெயரும் முகவரியும் நிரப்பப்பட்டுள்ளன.",
+  "These groups have no role with this name. New memberships from these rows get the group's default role unless you correct the file.": "இந்தக் குழுக்களில் இந்தப் பெயரில் எந்தப் பங்கும் இல்லை. நீங்கள் கோப்பைச் சரிசெய்யாவிட்டால், இந்த வரிசைகளிலிருந்து வரும் புதிய உறுப்பினர்களுக்குக் குழுவின் இயல்புநிலைப் பங்கு கிடைக்கும்.",
+  "Unrecognized Group Roles": "அங்கீகரிக்கப்படாத குழுப் பங்குகள்"
 }
