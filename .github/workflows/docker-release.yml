@@ -120,6 +120,8 @@ jobs:
           push: true
           provenance: mode=max
           sbom: true
+          build-args: |
+            CHURCHCRM_VERSION=${{ steps.version.outputs.version }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}-${{ matrix.tag-suffix }}
             ${{ steps.latest.outputs.tag }}

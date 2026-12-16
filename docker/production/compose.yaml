@@ -11,10 +11,21 @@
 
 name: churchcrm
 
+# Docker keeps container logs forever by default; cap them so a small server
+# does not fill its disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
     image: mariadb:11.4.5
     restart: unless-stopped
+    logging: *logging
+    # InnoDB needs longer than Docker's 10 seconds to shut down cleanly.
+    stop_grace_period: 1m
     environment:
       MARIADB_DATABASE: ${CHURCHCRM_DB_NAME:?set CHURCHCRM_DB_NAME in .env}
       MARIADB_USER: ${CHURCHCRM_DB_USER:?set CHURCHCRM_DB_USER in .env}
@@ -45,6 +56,7 @@ services:
   web:
     image: churchcrm/crm:latest-php8-apache
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy

@@ -61,8 +61,10 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
 # Production stage: minimal runtime with compiled ChurchCRM
 FROM ${PHP_IMAGE} AS prod
 WORKDIR /var/www/html
+ARG CHURCHCRM_VERSION=unknown
 LABEL maintainer="ChurchCRM" \
       org.opencontainers.image.source="https://github.com/ChurchCRM/CRM" \
+      org.opencontainers.image.version="${CHURCHCRM_VERSION}" \
       org.opencontainers.image.description="ChurchCRM with PHP-FPM (includes release code)"
 
 EXPOSE 9000
