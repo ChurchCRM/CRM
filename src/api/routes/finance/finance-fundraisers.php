@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\Service\FundRaiserService;
@@ -242,7 +241,7 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
             // Block deletion when donated items still reference this fundraiser.
             // Callers must remove the items first rather than silently orphan
             // them or cascade-delete auction/raffle history.
-            $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count();
+            $itemCount = (new FundRaiserService())->deleteIfEmpty($id);
             if ($itemCount > 0) {
                 return SlimUtils::renderErrorJSON(
                     $response,
@@ -254,8 +253,6 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
                     409
                 );
             }
-
-            $fr->delete();
 
             return SlimUtils::renderSuccessJSON($response);
         } catch (\Throwable $e) {

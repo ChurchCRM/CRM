@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 19:24+0000\n"
+"POT-Creation-Date: 2026-12-16 04:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -761,6 +761,9 @@ msgstr ""
 msgid "A family ID from another system matches only when it is stored as the External Family ID."
 msgstr ""
 
+msgid "A family cannot be related to itself"
+msgstr ""
+
 msgid "A family needs at least one member."
 msgstr ""
 
@@ -1307,6 +1310,9 @@ msgid "Add Property Type"
 msgstr ""
 
 msgid "Add Recurring Event"
+msgstr ""
+
+msgid "Add Related Family"
 msgstr ""
 
 msgid "Add Role"
@@ -3717,6 +3723,9 @@ msgstr ""
 
 #. Context: list_lst
 msgid "Child"
+msgstr ""
+
+msgid "Child Family"
 msgstr ""
 
 msgid "Child Role"
@@ -7362,6 +7371,9 @@ msgstr ""
 msgid "Exports database structure and data. Smaller file size."
 msgstr ""
 
+msgid "Extended Family"
+msgstr ""
+
 msgid "External (WebDAV) backup via plugin"
 msgstr ""
 
@@ -10631,6 +10643,9 @@ msgstr ""
 msgid "Kiosk Settings"
 msgstr ""
 
+msgid "Kiosk Visibility Timestamp"
+msgstr ""
+
 msgid "Kiosk accepted"
 msgstr ""
 
@@ -10653,9 +10668,6 @@ msgid "Kiosk not found"
 msgstr ""
 
 msgid "Kiosk renamed"
-msgstr ""
-
-msgid "KioskVisibilityTimestamp"
 msgstr ""
 
 #. Context: countries
@@ -12441,6 +12453,9 @@ msgstr ""
 msgid "New Fund Name"
 msgstr ""
 
+msgid "New Household"
+msgstr ""
+
 msgid "New Members & Greeting"
 msgstr ""
 
@@ -13053,6 +13068,9 @@ msgid "No records were returned from the previous report. Please adjust your fil
 msgstr ""
 
 msgid "No records were returned. Adjust your filters and try again."
+msgstr ""
+
+msgid "No related families. Link another household, such as a married child's family, to keep the connection on both family records."
 msgstr ""
 
 msgid "No release notes available for this version."
@@ -14269,6 +14287,9 @@ msgstr ""
 msgid "Parent Alert"
 msgstr ""
 
+msgid "Parent Family"
+msgstr ""
+
 msgid "Parent alert sent for {{name}}"
 msgstr ""
 
@@ -14756,6 +14777,9 @@ msgid "Phone with Extension"
 msgstr ""
 
 msgid "Photo"
+msgstr ""
+
+msgid "Photo Book"
 msgstr ""
 
 msgid "Photo Directory"
@@ -15322,6 +15346,9 @@ msgid "Preview import"
 msgstr ""
 
 msgid "Previous"
+msgstr ""
+
+msgid "Previous Household"
 msgstr ""
 
 msgid "Price"
@@ -16005,6 +16032,18 @@ msgstr ""
 msgid "Reject this substitute"
 msgstr ""
 
+msgid "Related Families"
+msgstr ""
+
+msgid "Related family not found"
+msgstr ""
+
+msgid "Relationship"
+msgstr ""
+
+msgid "Relationship not found"
+msgstr ""
+
 msgid "Release Notes"
 msgstr ""
 
@@ -16080,6 +16119,9 @@ msgstr ""
 msgid "Remove Property"
 msgstr ""
 
+msgid "Remove Related Family"
+msgstr ""
+
 msgid "Remove Volunteer"
 msgstr ""
 
@@ -16095,10 +16137,17 @@ msgstr ""
 msgid "Remove from Group"
 msgstr ""
 
+msgid "Remove link"
+msgstr ""
+
 msgid "Remove the class from them"
 msgstr ""
 
 msgid "Remove the letterhead? Letters will print the church name and address."
+msgstr ""
+
+#, php-format
+msgid "Remove the link between this family and the %s family? Both families and their members stay as they are."
 msgstr ""
 
 msgid "Remove the stored signature image? Official receipts require one on file."
@@ -17877,6 +17926,9 @@ msgid "Shown exactly as you type it. Line breaks are kept."
 msgstr ""
 
 msgid "Shown in the sidebar, on the login page and in emails. Uploading a logo replaces the ChurchCRM branding everywhere it appears."
+msgstr ""
+
+msgid "Sibling Family"
 msgstr ""
 
 #. Context: countries
@@ -20214,6 +20266,9 @@ msgstr ""
 msgid "These events are not one series: they differ in title, type or class"
 msgstr ""
 
+msgid "These families are already related"
+msgstr ""
+
 msgid "These families can't be merged"
 msgstr ""
 
@@ -21564,6 +21619,9 @@ msgstr ""
 msgid "Unknown occurrence status"
 msgstr ""
 
+msgid "Unknown relationship type"
+msgstr ""
+
 msgid "Unknown schedule link mode"
 msgstr ""
 
@@ -22724,6 +22782,9 @@ msgid "What needs your attention this week"
 msgstr ""
 
 msgid "What the check found"
+msgstr ""
+
+msgid "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family."
 msgstr ""
 
 msgid "What this account can do right now (read-only)"
