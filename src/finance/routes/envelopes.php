@@ -91,41 +91,58 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         }
         unset($slot);
 
-        $conflicts = ['people' => [], 'families' => []];
-        if (!$invalid && $showPeople) {
-            $conflicts = EnvelopeService::crossConflicts(
-                $includePeople ? $personSave : [],
-                $includeFamilies ? $familySave : null,
-            );
-        }
-
         if ($invalid) {
             $errorMessage = sprintf(gettext('Envelope numbers must be whole numbers from 0 to %d. Nothing was saved.'), EnvelopeService::MAX_ENVELOPE);
             $isUnsaved = true;
-        } elseif ($conflicts['people'] !== [] || $conflicts['families'] !== []) {
-            foreach ($slots as &$slot) {
-                $messages = $slot['kind'] === 'person' ? $conflicts['people'] : $conflicts['families'];
-                if (isset($messages[$slot['id']])) {
-                    $slot['invalid'] = true;
-                }
-            }
-            unset($slot);
-            $errorMessage = implode(' ', array_unique([...$conflicts['people'], ...$conflicts['families']]));
-            $isUnsaved = true;
         } else {
-            $updated = EnvelopeService::saveChanged($includeFamilies ? $familySave : [])
-                + EnvelopeService::saveChangedPeople($includePeople ? $personSave : []);
-            FlashService::set(sprintf(ngettext('%d envelope number saved.', '%d envelope numbers saved.', $updated), $updated));
+            $peopleToSave = $includePeople ? $personSave : [];
+            $familiesToSave = $includeFamilies ? $familySave : null;
+            $commit = function (?\Propel\Runtime\Connection\ConnectionInterface $connection = null) use ($showPeople, $peopleToSave, $familiesToSave): array {
+                $conflicts = $showPeople
+                    ? EnvelopeService::crossConflicts($peopleToSave, $familiesToSave, $connection)
+                    : ['people' => [], 'families' => []];
+                if ($conflicts['people'] !== [] || $conflicts['families'] !== []) {
+                    return ['conflicts' => $conflicts, 'updated' => null];
+                }
 
-            $redirect = ['classification' => $classificationId, 'sortBy' => $sortBy];
-            if ($showPeople) {
-                $redirect['show'] = $show;
+                return [
+                    'conflicts' => $conflicts,
+                    'updated' => EnvelopeService::saveChanged($familiesToSave ?? [], $connection)
+                        + EnvelopeService::saveChangedPeople($peopleToSave, $connection),
+                ];
+            };
+            try {
+                $saved = $showPeople ? EnvelopeService::exclusively($commit) : $commit(null);
+            } catch (\InvalidArgumentException $e) {
+                $errorMessage = $e->getMessage();
+                $isUnsaved = true;
+                $saved = null;
             }
+            $conflicts = $saved['conflicts'] ?? ['people' => [], 'families' => []];
+            if ($saved !== null && ($conflicts['people'] !== [] || $conflicts['families'] !== [])) {
+                foreach ($slots as &$slot) {
+                    $messages = $slot['kind'] === 'person' ? $conflicts['people'] : $conflicts['families'];
+                    if (isset($messages[$slot['id']])) {
+                        $slot['invalid'] = true;
+                    }
+                }
+                unset($slot);
+                $errorMessage = implode(' ', array_unique([...$conflicts['people'], ...$conflicts['families']]));
+                $isUnsaved = true;
+            } elseif ($saved !== null) {
+                $updated = $saved['updated'];
+                FlashService::set(sprintf(ngettext('%d envelope number saved.', '%d envelope numbers saved.', $updated), $updated));
 
-            return SlimUtils::renderRedirect(
-                $response,
-                SystemURLs::getRootPath() . '/finance/envelopes?' . http_build_query($redirect)
-            );
+                $redirect = ['classification' => $classificationId, 'sortBy' => $sortBy];
+                if ($showPeople) {
+                    $redirect['show'] = $show;
+                }
+
+                return SlimUtils::renderRedirect(
+                    $response,
+                    SystemURLs::getRootPath() . '/finance/envelopes?' . http_build_query($redirect)
+                );
+            }
         }
     }
 

@@ -4,7 +4,10 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Reads and writes donation envelope numbers.
@@ -67,14 +70,15 @@ class EnvelopeService
     }
 
     /**
-     * People with their stored envelope numbers, ordered by last name then first name.
-     * A classification id limits the list to people in that classification; 0 lists every person.
+     * Living people with their stored envelope numbers, ordered by last name then first name.
+     * A classification id limits the list to people in that classification; 0 lists every living person.
+     * Deceased people are left out so a bulk assign does not number them.
      *
      * @return array<int, array{label: string, envelope: int}> keyed by person id
      */
     public static function personEnvelopes(int $classificationId): array
     {
-        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
         if ($classificationId > 0) {
             $query->filterByClsId($classificationId);
         }
@@ -151,10 +155,10 @@ class EnvelopeService
      *
      * @return array{people: array<int, string>, families: array<int, string>}
      */
-    public static function crossConflicts(array $personEnvelopes, ?array $familyEnvelopes): array
+    public static function crossConflicts(array $personEnvelopes, ?array $familyEnvelopes, ?ConnectionInterface $connection = null): array
     {
         $familyNumbers = [];
-        foreach (FamilyQuery::create()->select(['Id', 'Envelope'])->find() as $row) {
+        foreach (FamilyQuery::create()->select(['Id', 'Envelope'])->find($connection) as $row) {
             $familyNumbers[(int) $row['Id']] = (int) $row['Envelope'];
         }
         if ($familyEnvelopes !== null) {
@@ -170,7 +174,7 @@ class EnvelopeService
         }
 
         $personNumbers = [];
-        foreach (PersonQuery::create()->select(['Id', 'Envelope'])->find() as $row) {
+        foreach (PersonQuery::create()->select(['Id', 'Envelope'])->find($connection) as $row) {
             $personNumbers[(int) $row['Id']] = (int) ($row['Envelope'] ?? 0);
         }
         foreach ($personEnvelopes as $id => $envelope) {
@@ -225,18 +229,18 @@ class EnvelopeService
      *
      * @return int number of families updated
      */
-    public static function saveChanged(array $envelopes): int
+    public static function saveChanged(array $envelopes, ?ConnectionInterface $connection = null): int
     {
         if ($envelopes === []) {
             return 0;
         }
 
         $updated = 0;
-        foreach (FamilyQuery::create()->filterById(array_keys($envelopes))->find() as $family) {
+        foreach (FamilyQuery::create()->filterById(array_keys($envelopes))->find($connection) as $family) {
             $envelope = $envelopes[(int) $family->getId()];
             if ((int) $family->getEnvelope() !== $envelope) {
                 $family->setEnvelope($envelope);
-                $family->save();
+                $family->save($connection);
                 $updated++;
             }
         }
@@ -252,22 +256,48 @@ class EnvelopeService
      *
      * @return int number of people updated
      */
-    public static function saveChangedPeople(array $envelopes): int
+    public static function saveChangedPeople(array $envelopes, ?ConnectionInterface $connection = null): int
     {
         if ($envelopes === []) {
             return 0;
         }
 
         $updated = 0;
-        foreach (PersonQuery::create()->filterById(array_keys($envelopes))->find() as $person) {
+        foreach (PersonQuery::create()->filterById(array_keys($envelopes))->find($connection) as $person) {
             $envelope = $envelopes[(int) $person->getId()];
             if ((int) ($person->getEnvelope() ?? 0) !== $envelope) {
                 $person->setEnvelope($envelope);
-                $person->save();
+                $person->save($connection);
                 $updated++;
             }
         }
 
         return $updated;
+    }
+
+    /**
+     * Runs $work while this database holds the envelope assignment lock, then releases it.
+     * The callback receives the locked connection and must commit before it returns:
+     * a second save waits here, then reads the first save's committed numbers.
+     *
+     * @template T
+     * @param callable(ConnectionInterface): T $work
+     * @return T
+     */
+    public static function exclusively(callable $work): mixed
+    {
+        $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+        $name = 'churchcrm-envelope-' . substr(sha1((string) $connection->query('SELECT DATABASE()')->fetchColumn()), 0, 40);
+        $lock = $connection->prepare('SELECT GET_LOCK(?, 10)');
+        $lock->execute([$name]);
+        if ((int) $lock->fetchColumn() !== 1) {
+            throw new \InvalidArgumentException(gettext('Another envelope update is in progress. Try again.'));
+        }
+        try {
+            return $work($connection);
+        } finally {
+            $release = $connection->prepare('SELECT RELEASE_LOCK(?)');
+            $release->execute([$name]);
+        }
     }
 }

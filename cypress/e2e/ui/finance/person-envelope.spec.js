@@ -190,4 +190,24 @@ describe("Treasurer uses a person's envelope number", () => {
         cy.get(".ts-dropdown").should("not.contain", `#${PERSON_ENVELOPE}`);
         cy.setSystemConfig("bPersonEnvelopeNumbers", "1");
     });
+
+    it("does not list a deceased person for an envelope number", () => {
+        cy.request(`/people/person/${personId}/edit`).then(({ body }) => {
+            const form = new DOMParser().parseFromString(String(body), "text/html").querySelector("#personEditor");
+            const values = Object.fromEntries(new FormData(form).entries());
+            values.PersonSubmit = "";
+            values.IsDeceased = "1";
+            delete values.DateDeceased;
+            return cy.request({
+                method: "POST",
+                url: `/people/person/${personId}/edit`,
+                form: true,
+                body: values,
+                followRedirect: false,
+            });
+        }).its("status").should("eq", 302);
+
+        cy.visit("/finance/envelopes?show=people");
+        cy.get(`input[name="personEnvelopes[${personId}]"]`).should("not.exist");
+    });
 });

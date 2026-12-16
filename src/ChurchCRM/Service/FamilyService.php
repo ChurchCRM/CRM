@@ -571,6 +571,7 @@ class FamilyService
                 ->setEditedBy($editor->getId());
         }
 
+        $previousEnvelope = $isNew ? 0 : (int) ($family->getEnvelope() ?? 0);
         $family
             ->setName($fields['name'])
             ->setAddress1($fields['address1'])
@@ -594,16 +595,34 @@ class FamilyService
             ->setLongitude($fields['longitude'])
             ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null);
 
-        // save() clears the modified-column flags.
+        $envelope = (int) $family->getEnvelope();
+        $lockEnvelope = $editor->isFinanceEnabled()
+            && EnvelopeService::personEnvelopesEnabled()
+            && $envelope > 0
+            && $envelope !== $previousEnvelope;
+        // save() clears the modified-column flags, so read them first.
         $addressChanged = $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS1)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_ADDRESS2)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_CITY)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_STATE)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_ZIP)
             || $family->isColumnModified(FamilyTableMap::COL_FAM_COUNTRY);
-
-        $family->save();
-        $family->reload();
+        $persistFamily = function (?\Propel\Runtime\Connection\ConnectionInterface $locked = null) use ($family, $lockEnvelope, $envelope, $isNew): void {
+            if ($lockEnvelope) {
+                $familyKey = $isNew ? 0 : (int) $family->getId();
+                $message = EnvelopeService::crossConflicts([], [$familyKey => $envelope], $locked)['families'][$familyKey] ?? null;
+                if ($message !== null) {
+                    throw new \InvalidArgumentException($message);
+                }
+            }
+            $family->save($locked);
+            $family->reload(false, $locked);
+        };
+        if ($lockEnvelope) {
+            EnvelopeService::exclusively($persistFamily);
+        } else {
+            $persistFamily(null);
+        }
 
         if ($addressChanged && empty($family->getLatitude())) {
             $this->autoGeocodeFamily($family);

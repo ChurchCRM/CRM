@@ -675,34 +675,57 @@ class PersonService
             ->setFriendDate($fields['friendDate'] !== '' ? $fields['friendDate'] : null)
             ->setDateDeceased($fields['isDeceased'] ? ($fields['dateDeceased'] !== '' ? $fields['dateDeceased'] : date('Y-m-d')) : null);
 
+        $envelopeToSave = (int) ($fields['envelope'] ?? 0);
+        $currentEnvelope = $isNew ? 0 : (int) ($person->getEnvelope() ?? 0);
         if ($editor->isFinanceEnabled()) {
-            $person->setEnvelope((int) ($fields['envelope'] ?? 0));
+            $person->setEnvelope($envelopeToSave);
         }
+        // Recheck under the envelope lock so a second save sees this write.
+        $lockEnvelope = $editor->isFinanceEnabled()
+            && EnvelopeService::personEnvelopesEnabled()
+            && $envelopeToSave > 0
+            && $envelopeToSave !== $currentEnvelope;
 
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
-        $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
-        $connection->beginTransaction();
-        try {
-            // Family row first, then the person row: the same order a family merge locks.
-            if ($familyId > 0) {
-                PersonDeletionService::lockFamily($familyId, $connection);
-                if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
-                    throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+        $commitPerson = function (?\Propel\Runtime\Connection\ConnectionInterface $locked = null) use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave): void {
+            if ($lockEnvelope) {
+                $holderId = $isNew ? 0 : (int) $person->getId();
+                $message = EnvelopeService::crossConflicts([$holderId => $envelopeToSave], null, $locked)['people'][$holderId] ?? null;
+                if ($message !== null) {
+                    throw new \InvalidArgumentException($message);
                 }
             }
-            $oldEmail = $isNew
-                ? null
-                : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
-            $person->save($connection);
-            $person->reload(false, $connection);
-            $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
-            $connection->commit();
-        } catch (\Throwable $e) {
-            $connection->rollBack();
+            $connection = $locked ?? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
+            $connection->beginTransaction();
+            try {
+                // Family row first, then the person row: the same order a family merge locks.
+                if ($familyId > 0) {
+                    PersonDeletionService::lockFamily($familyId, $connection);
+                    if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
+                        throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                    }
+                }
+                $oldEmail = $isNew
+                    ? null
+                    : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
+                $person->save($connection);
+                $person->reload(false, $connection);
+                $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
+                $connection->commit();
+            } catch (\Throwable $e) {
+                if ($connection->inTransaction()) {
+                    $connection->rollBack();
+                }
 
-            throw $e;
+                throw $e;
+            }
+        };
+        if ($lockEnvelope) {
+            EnvelopeService::exclusively($commitPerson);
+        } else {
+            $commitPerson(null);
         }
 
         $familyMessage = $wasActiveMember === null

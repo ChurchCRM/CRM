@@ -25,10 +25,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 $show = $requested;
             }
         }
-        $nameHeading = $show === 'families' ? gettext('Family') : gettext('Name');
+        // The template translates the column heading inside the church locale.
         $pdf = (new MpdfRenderer())->renderToString('envelope-numbers', [
             'rows' => EnvelopeReportService::assignments($classificationId, $sortBy, $show),
-            'nameHeading' => $nameHeading,
+            'peopleOnReport' => $show !== 'families',
         ]);
 
         $fileLabel = 'EnvelopeAssignments-' . date(SystemConfig::getValue('sDateFilenameFormat'));
