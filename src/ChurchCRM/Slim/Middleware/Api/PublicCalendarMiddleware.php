@@ -12,6 +12,7 @@ use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use DateTime;
+use DateTimeImmutable;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 use Laminas\Diactoros\Response;
@@ -182,10 +183,10 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
             $months_ahead = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsAhead'));
             if ($months_back > 0) {
-                $start_date = (new DateTime('now', $churchTz))->modify("-{$months_back} months")->setTime(0, 0, 0);
+                $start_date = DateTimeUtils::addMonthsClamped(new DateTimeImmutable('now', $churchTz), -$months_back)->setTime(0, 0, 0);
             }
             if ($months_ahead > 0) {
-                $end_date = (new DateTime('now', $churchTz))->modify("+{$months_ahead} months")->setTime(23, 59, 59);
+                $end_date = DateTimeUtils::addMonthsClamped(new DateTimeImmutable('now', $churchTz), $months_ahead)->setTime(23, 59, 59);
             }
         }
 

@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
@@ -247,6 +248,7 @@ class Bootstrapper
 
         // One-time install provenance: a channel that cannot write config itself
         // (Docker, a hosting panel) names itself via CHURCHCRM_INSTALL_SOURCE.
+        TelemetryService::restorePreservedInstallSource();
         TelemetryService::stampInstallSourceFromEnvironment();
 
         if ($installedByWizard) {
@@ -552,6 +554,7 @@ class Bootstrapper
      */
     private static function stopForUnsupportedDatabase(string $message): void
     {
+        self::reportUnsupportedDatabase($message);
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, $message . PHP_EOL);
             exit(1);
@@ -568,6 +571,27 @@ class Bootstrapper
             RedirectUtils::redirect('external/system/db-upgrade');
         }
         self::$initialized = true;
+    }
+
+    /** Once per blocked session; lifecycle sync keeps the heartbeat going when the config table is readable. */
+    private static function reportUnsupportedDatabase(string $message): void
+    {
+        if (PHP_SAPI !== 'cli') {
+            if (session_status() !== PHP_SESSION_ACTIVE) {
+                @session_start();
+            }
+            if (($_SESSION['dbUpgradeBlocked'] ?? null) === $message) {
+                return;
+            }
+        }
+        try {
+            TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
+            if (SystemConfig::isInitialized()) {
+                TelemetryService::syncLifecycle();
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->warning('Telemetry for the blocked database failed: ' . $e->getMessage());
+        }
     }
 
     /**

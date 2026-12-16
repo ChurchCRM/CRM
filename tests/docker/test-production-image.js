@@ -6,6 +6,9 @@
  */
 
 const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const image = process.argv[2];
 const flavor = process.argv[3];
@@ -129,6 +132,32 @@ test "$(stat -c %a /var/lib/churchcrm/Config.php)" = 600
             process.stderr.write(removed.stderr || '');
             process.exit(removed.status || 1);
         }
+    }
+    if (result.status !== 0) {
+        process.stderr.write(result.stderr || '');
+        process.exit(result.status || 1);
+    }
+}
+
+if (flavor === 'apache' && !rootBootstrap) {
+    // The Config.php persistence recipe in docker/production/compose.yaml.
+    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-config-'));
+    const config = path.join(configDir, 'Config.php');
+    let result;
+    try {
+        fs.writeFileSync(config, '<?php $mounted = true;\n');
+        fs.chmodSync(config, 0o600);
+        result = docker(['run', '--rm', '-u', '0', '--entrypoint', 'chown',
+            '-v', `${configDir}:/config`, image, '33:33', '/config/Config.php']);
+        if (result.status === 0) {
+            result = docker(['run', '--rm', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+                '-v', `${config}:/var/www/html/Include/Config.php:ro`, image, 'sh', '-ec', `
+test "$(stat -c %a Include/Config.php)" = 600
+php -r 'require "Include/Config.php"; exit($mounted === true ? 0 : 1);'
+`]);
+        }
+    } finally {
+        fs.rmSync(configDir, { recursive: true, force: true });
     }
     if (result.status !== 0) {
         process.stderr.write(result.stderr || '');
