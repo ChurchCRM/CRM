@@ -111,6 +111,9 @@ on:
       - '.github/workflows/build-test-full.yml'
       - '.github/workflows/test-root-suite.yml'
   workflow_dispatch:
+    # A manual dispatch always runs the full suite: the changes classifier
+    # runs everything for dispatches. The input below is the release
+    # override, and it skips only the master quiet period, never the suite.
     inputs:
       skip_quiet_period:
         description: 'Release override: start a master run immediately, without the quiet period'
