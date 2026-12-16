@@ -3,7 +3,19 @@ import { absoluteUrl, stripBasePath } from "../../support/urls";
 describe("Admin import batches", () => {
     const batchPage = "/admin/import/batches";
     const pack = "src/admin/demo/import-pack";
-    const batchRow = (file) => cy.contains("#importBatches tbody th", file).closest("tr");
+    // Other import specs leave batches with the same file names, so only rows created after rememberBatches() count.
+    let earlierBatches = [];
+    const batchIds = (html) =>
+        Cypress.$(html).find("#importBatches tbody tr[data-batch-id]").map((_, row) => row.dataset.batchId).get();
+    const rememberBatches = () =>
+        cy.request(batchPage).then(({ body }) => {
+            earlierBatches = batchIds(body);
+        });
+    const batchRow = (file) =>
+        cy
+            .get("#importBatches tbody tr[data-batch-id]")
+            .filter((_, row) => !earlierBatches.includes(row.dataset.batchId) && row.querySelector("th").textContent.trim() === file)
+            .should("have.length", 1);
     const verifiedCount = (kind, column) =>
         cy.get(`#importBatchCounts tr[data-kind="${kind}"] [data-count="${column}"]`).invoke("text");
 
@@ -78,20 +90,31 @@ describe("Admin import batches", () => {
     }
 
     function removeBatch(file, kind) {
-        batchRow(file).find(`[data-kind="${kind}"]`).invoke("text").then((count) => {
-            expect(Number(count)).to.be.greaterThan(0);
-            batchRow(file).contains("Check Import").click();
-            verifiedCount(kind, "landed").should("eq", count);
+        batchRow(file).invoke("attr", "data-batch-id").then((batchId) => {
+            batchRow(file).find(`[data-kind="${kind}"]`).invoke("text").then((count) => {
+                expect(Number(count)).to.be.greaterThan(0);
+                batchRow(file).contains("Check Import").click();
+                verifiedCount(kind, "landed").should("eq", count);
+                cy.get(`#importBatchCounts tr[data-kind="${kind}"] th`).invoke("text").then((label) => {
+                    cy.contains("button", "Remove Import Batch").click();
+                    cy.get(".bootbox-confirm").should("contain", file).and("contain", `${label.trim()}: ${count}`).find(".bootbox-cancel").click();
+                    cy.get(".bootbox-confirm").should("not.exist");
+                    cy.location("pathname").should("match", new RegExp(`/admin/import/batches/${batchId}$`));
+                    verifiedCount(kind, "landed").should("eq", count);
+                });
+            });
+            cy.contains("button", "Remove Import Batch").click();
+            cy.get(".bootbox-confirm .bootbox-accept").click();
+            cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
+            cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+            cy.get(`#importBatches tbody tr[data-batch-id="${batchId}"]`).should("not.exist");
         });
-        cy.contains("button", "Remove Import Batch").click();
-        cy.location("pathname", { timeout: 120000 }).should("match", /\/admin\/import\/batches$/);
-        cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
-        cy.contains("#importBatches tbody th", file).should("not.exist");
     }
 
     it("returns to the original people, families, groups and funds after importing and removing the demo pack", () => {
         let importedRoleListId;
         cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        rememberBatches();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("uploadPeople");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("previewPeople");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("importPeople");
@@ -157,6 +180,7 @@ describe("Admin import batches", () => {
 
         batchRow("people.csv").contains("Check Import").click();
         cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
         cy.contains('[role="alert"]', "Other records still use data from this import.").should("be.visible");
 
         cy.visit(batchPage);
@@ -196,6 +220,7 @@ describe("Admin import batches", () => {
 
         it("clears imported member values and references while keeping the group and its existing member", () => {
             cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            rememberBatches();
             cy.intercept("POST", "**/admin/api/import/roster/upload").as("uploadRoster");
             cy.intercept("POST", "**/admin/api/import/roster/preview").as("previewRoster");
             cy.intercept("POST", "**/admin/api/import/roster/execute").as("importRoster");
