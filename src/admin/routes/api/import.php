@@ -1484,6 +1484,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
                 $newHousehold = $family !== null && isset($createdFamilyIds[$family->getId()]);
+                if ($newHousehold && !empty($data['Envelope']) && (int) $family->getEnvelope() === 0) {
+                    $family->setEnvelope((int) $data['Envelope']);
+                    $family->save($con);
+                }
                 if (!$newHousehold && !empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0)) {
                     $person->setEnvelope((int) $data['Envelope']);
                 }
