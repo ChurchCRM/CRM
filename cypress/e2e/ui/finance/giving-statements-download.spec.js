@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { storeRefund } from "../../../support/refund-fixtures";
 
 const download = "/finance/reports/giving-statements/download";
 const range = "DateStart=2018-01-01&DateEnd=2018-12-31&datetype=Payment";
@@ -70,6 +71,27 @@ describe("Giving statements download", () => {
                 const row = response.body.split(/\r?\n/).find((line) => line.includes(marker));
                 expect(row, "CSV row for the no-family gift").to.be.a("string");
                 expect(row.split(",")[1]).to.eq("Anonymous");
+            });
+        });
+    });
+
+    it("labels a negative payment on the statement as a refund or adjustment", () => {
+        const pay = (amount) => cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", Date: "2025-10-07", FamilyID: 1, FYID: 29,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: 0, Comment: "" }]),
+        }, 200).then(({ body: created }) => {
+            groupKeys.push(created.groupKey);
+            return created.groupKey;
+        });
+        pay(40);
+        cy.request({ url: `${download}?familyId=1&DateStart=2025-10-07&DateEnd=2025-10-07`, encoding: "binary" })
+            .then((response) => pdfText(response.body))
+            .then((lines) => expect(lines.join(" ")).to.not.include("Refund / adjustment"));
+        pay(15).then((groupKey) => storeRefund(groupKey, 15));
+        cy.request({ url: `${download}?familyId=1&DateStart=2025-10-07&DateEnd=2025-10-07`, encoding: "binary" }).then((response) => {
+            expectPdf(response);
+            return pdfText(response.body).then((lines) => {
+                expect(lines.filter((line) => line.includes("Refund / adjustment"))).to.have.length(1);
             });
         });
     });
@@ -220,6 +242,25 @@ describe("Canadian reviewed receipts", () => {
         cy.request({ method: "POST", url: download, body: body(), failOnStatusCode: false }).its("status").should("eq", 403);
         cy.request({ url: `${download}?template=canadian`, failOnStatusCode: false }).its("status").should("eq", 403);
     });
+    it("explains each receipt attestation in plain words under its checkbox", () => {
+        cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
+            const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
+            cy.request({ method: "POST", url: "/finance/reports/giving-statements?template=canadian",
+                body: { ...body(), review: "1", csrf_token: token } }).then(({ body: html }) => {
+                const $page = Cypress.$("<div>").html(html);
+                const help = {
+                    signerAuthorized: "authorized to sign official receipts",
+                    monetaryOnly: "anything the donor got back for the gift",
+                    receivedDatesVerified: "counts from its postmark date",
+                };
+                Object.entries(help).forEach(([name, phrase]) => {
+                    const describedBy = $page.find(`input[name="${name}"]`).attr("aria-describedby");
+                    expect(describedBy, name).to.eq(`${name}Help`);
+                    expect($page.find(`#${describedBy}`).text(), name).to.include(phrase);
+                });
+            });
+        });
+    });
     it("labels standard statements as non-official and keeps Canadian sample data fictional", () => {
         cy.request({ url: `${download}?familyId=${familyId}&year=2025`, encoding: "binary" })
             .then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include("not an official donation receipt"));
@@ -227,6 +268,16 @@ describe("Canadian reviewed receipts", () => {
             .then((response) => pdfText(response.body)).then((lines) => {
                 expect(lines.join(" ")).to.include("SAMPLE").and.include("NOT VALID FOR TAX PURPOSES");
                 expect(lines.join(" ")).to.not.include("Authorized Treasurer");
+            });
+    });
+    it("prints the bilingual legal lines unchanged when the church language is French", () => {
+        cy.getSystemConfig("sLanguage").then((old) => later(() => cy.restoreSystemConfig("sLanguage", old)));
+        cy.setSystemConfig("sLanguage", "fr_FR");
+        cy.freshAdminFormLogin({ enabled: true });
+        cy.request({ url: "/finance/reports/giving-statements/sample?template=canadian&familyId=1", encoding: "binary" })
+            .then((response) => pdfText(response.body)).then((lines) => {
+                expect(lines.join(" ")).to.include("Official Receipt / Reçu officiel")
+                    .and.include("Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu");
             });
     });
     it("calls out missing Canadian settings on the preview PDF", () => {
