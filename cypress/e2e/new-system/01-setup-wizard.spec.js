@@ -308,7 +308,7 @@ describe('01 - Setup Wizard', () => {
             openConfigureStep();
             fillDatabase(accounts.locked);
             clickInstallExpecting('database_unreachable', ['DB_SERVER_NAME', 'DB_SERVER_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD']);
-            cy.get('#db-connection-result').should('contain.text', 'server address and port first');
+            cy.get('#db-connection-result').should('contain.text', 'Check every field with your web host');
 
             cy.get('#submit-setup').should('not.be.disabled');
             fillDatabase();
