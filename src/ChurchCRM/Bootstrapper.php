@@ -247,6 +247,7 @@ class Bootstrapper
 
         // One-time install provenance: a channel that cannot write config itself
         // (Docker, a hosting panel) names itself via CHURCHCRM_INSTALL_SOURCE.
+        TelemetryService::restorePreservedInstallSource();
         TelemetryService::stampInstallSourceFromEnvironment();
 
         if ($installedByWizard) {
