@@ -14,6 +14,7 @@ final class ImportPersonMatcher
     private array $names = [];
     private array $people = [];
     private array $savedNames = [];
+    private array $savedNameParts = [];
 
     private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
@@ -26,6 +27,7 @@ final class ImportPersonMatcher
         foreach ($people as $person) {
             $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
             $living = $person['DateDeceased'] === null;
+            $this->savedNameParts[$person['Id']] = [trim((string) $person['FirstName']), trim((string) $person['LastName'])];
             $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
             if ($withContacts && $living) {
                 foreach (self::contactKeys($person) as $key => $value) {
@@ -126,6 +128,19 @@ final class ImportPersonMatcher
             }
         }
         return $keys;
+    }
+
+    // A blank name cell on a row whose External Person ID matches a saved person keeps that person's name.
+    public function withSavedName(array $row): array
+    {
+        $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
+        if (!isset($this->savedNameParts[$personId])) {
+            return $row;
+        }
+        [$first, $last] = $this->savedNameParts[$personId];
+        $row['FirstName'] = empty($row['FirstName']) ? $first : $row['FirstName'];
+        $row['LastName'] = empty($row['LastName']) ? $last : $row['LastName'];
+        return $row;
     }
 
     // A null match is missing. A zero match is ambiguous and requires a specific person.

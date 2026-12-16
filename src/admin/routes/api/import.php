@@ -534,6 +534,9 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
         foreach (csvMappedCells($row, $mapping) as ['field' => $field, 'value' => $value]) {
             $data[$field] = InputUtils::sanitizeText($value);
         }
+        // A row with a blank name cell only stands for the saved person it names by ID, so it cannot be kept separate.
+        $nameFromSaved = empty($data['FirstName']) || empty($data['LastName']);
+        $data = $people->withSavedName($data);
         if (empty($data['FirstName']) || empty($data['LastName'])) {
             continue;
         }
@@ -551,6 +554,7 @@ function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $pe
             'line' => $offset + 1,
             'name' => $data['FirstName'] . ' ' . $data['LastName'],
             'exact' => $exact,
+            'nameFromSaved' => $nameFromSaved,
             'csvFamilyId' => $data['FamilyID'] ?? '',
             'candidates' => $candidates,
         ];
@@ -566,7 +570,7 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     $matches = [];
     foreach ($duplicates as $line => $duplicate) {
         $choice = $decisions[$line] ?? null;
-        if ($choice === 'both') {
+        if ($choice === 'both' && empty($duplicate['nameFromSaved'])) {
             $matches[$line] = null;
             continue;
         }
@@ -1309,7 +1313,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
 
-                if (empty($data['FirstName']) || empty($data['LastName'])) {
+                // The saved name only lets the row through; the name setters below get what the CSV supplied.
+                $named = $people->withSavedName($data);
+                if (empty($named['FirstName']) || empty($named['LastName'])) {
                     $skips['noName']++;
                     continue;
                 }
