@@ -699,6 +699,24 @@ window.moment = moment;
           document.getElementById("db-version-message").textContent = response.databaseWarning;
           document.getElementById("db-version-warning").classList.remove("d-none");
         }
+        // Only an install into an empty database sets the admin password:
+        // to the host-configured one when there is one, otherwise to the
+        // seeded default. A reconnect to an existing database leaves the
+        // stored password alone, so never claim either of those there.
+        const installedIntoEmptyDatabase = response?.databaseWasEmpty === true;
+        const passwordConfiguredByHost = response?.passwordConfiguredByHost === true;
+        document
+          .getElementById("setup-password-default")
+          .classList.toggle("d-none", !installedIntoEmptyDatabase || passwordConfiguredByHost);
+        document
+          .getElementById("setup-password-host")
+          .classList.toggle("d-none", !installedIntoEmptyDatabase || !passwordConfiguredByHost);
+        document
+          .getElementById("setup-password-existing")
+          .classList.toggle("d-none", installedIntoEmptyDatabase);
+        document
+          .getElementById("setup-password-change-warning")
+          .classList.toggle("d-none", !installedIntoEmptyDatabase || passwordConfiguredByHost);
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
