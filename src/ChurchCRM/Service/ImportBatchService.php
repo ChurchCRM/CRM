@@ -22,9 +22,11 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use DomainException;
+use League\Csv\Writer;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -44,9 +46,10 @@ final class ImportBatchService
     }
 
     /**
-     * @param array{rows?: int, expected?: array<string, int>, cents?: array<string, int>, skipped?: array<string, int>, notes?: array<string, int>} $report
+     * @param array{rows?: int, expected?: array<string, int>, cents?: array<string, int>, skipped?: array<string, int|list<int>>, notes?: array<string, int|list<int>>, skippedRows?: array{header: list<string>, rows: array<int, list<string>>}} $report
      *        What the run told the person it did: file rows, records added per kind, giving totals in cents,
-     *        rows not imported by reason, and rows that changed or reused existing records.
+     *        rows not imported by reason (a count, or the CSV row numbers), the original cells of those rows,
+     *        and rows that changed or reused existing records.
      */
     public static function finish(int $id, ConnectionInterface $connection, array $report = []): void
     {
@@ -144,8 +147,73 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
+            'skippedCsv' => self::skippedCsv($report) !== null,
             'families' => self::sampleFamilies($records, $connection),
         ];
+    }
+
+    /**
+     * @return array{filename: string, csv: string}|null
+     */
+    public function skippedDownload(int $id): ?array
+    {
+        $connection = Propel::getReadConnection(ImportBatchTableMap::DATABASE_NAME);
+        $batch = ImportBatchQuery::create()->findPk($id, $connection);
+        if ($batch === null) {
+            return null;
+        }
+        $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $csv = is_array($report) ? self::skippedCsv($report) : null;
+        if ($csv === null) {
+            return null;
+        }
+        $base = pathinfo($batch->getSourceFile(), PATHINFO_FILENAME);
+        $base = preg_replace('/[^A-Za-z0-9._-]+/', '-', $base) ?: 'import';
+
+        return ['filename' => $base . '-skipped.csv', 'csv' => $csv];
+    }
+
+    /**
+     * The original header and cells of rows that were not imported, in row order.
+     * Header text is kept so the file maps again. Formula triggers are escaped the way other CSV downloads are.
+     *
+     * @param array{skippedRows?: array{header?: list<mixed>, rows?: array<int|string, mixed>}} $report
+     */
+    public static function skippedCsv(array $report): ?string
+    {
+        $stored = $report['skippedRows'] ?? null;
+        if (!is_array($stored) || !is_array($stored['header'] ?? null) || !is_array($stored['rows'] ?? null)) {
+            return null;
+        }
+        $header = [];
+        foreach ($stored['header'] as $column) {
+            if (!is_scalar($column)) {
+                return null;
+            }
+            $header[] = CsvExporter::escapeFormulaInjection((string) $column);
+        }
+        if ($header === []) {
+            return null;
+        }
+        $width = count($header);
+        $written = false;
+        $writer = Writer::fromString();
+        $writer->insertOne($header);
+        foreach (self::rowNumbers(array_keys($stored['rows'])) as $line) {
+            $cells = $stored['rows'][$line] ?? $stored['rows'][(string) $line] ?? null;
+            if (!is_array($cells)) {
+                continue;
+            }
+            $record = [];
+            for ($index = 0; $index < $width; $index++) {
+                $value = $cells[$index] ?? '';
+                $record[] = CsvExporter::escapeFormulaInjection(is_scalar($value) ? (string) $value : '');
+            }
+            $writer->insertOne($record);
+            $written = true;
+        }
+
+        return $written ? $writer->toString() : null;
     }
 
     public function remove(int $id, string $confirmation): void
@@ -222,7 +290,7 @@ final class ImportBatchService
         ];
     }
 
-    private static function explain(array $reasons): array
+    public static function explain(array $reasons): array
     {
         $labels = [
             'noName' => gettext('Rows with no first or last name'),
@@ -241,12 +309,33 @@ final class ImportBatchService
         ];
         $explained = [];
         foreach ($reasons as $reason => $count) {
-            if (isset($labels[$reason]) && $count > 0) {
-                $explained[$reason] = ['label' => $labels[$reason], 'count' => (int) $count];
+            $rows = self::rowNumbers($count);
+            $total = is_array($count) ? count($rows) : (int) $count;
+            if (isset($labels[$reason]) && $total > 0) {
+                $explained[$reason] = ['label' => $labels[$reason], 'count' => $total, 'rows' => $rows];
             }
         }
 
         return $explained;
+    }
+
+    /** @return list<int> */
+    private static function rowNumbers(mixed $count): array
+    {
+        if (!is_array($count)) {
+            return [];
+        }
+        $rows = [];
+        foreach ($count as $row) {
+            $row = (int) $row;
+            if ($row > 0) {
+                $rows[$row] = $row;
+            }
+        }
+        $rows = array_values($rows);
+        sort($rows);
+
+        return $rows;
     }
 
     private static function sampleFamilies(array $records, ConnectionInterface $connection): array

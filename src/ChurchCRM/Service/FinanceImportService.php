@@ -300,10 +300,20 @@ final class FinanceImportService
             $report['expected'][$kind] = array_sum(array_column($totals, 'count'));
             $report['cents'][$kind] = array_sum(array_column($totals, 'cents'));
         }
-        $reasons = array_count_values($result['skipped']);
+        $unmatched = [];
+        $duplicates = [];
+        foreach ($result['skipped'] as $number => $reason) {
+            if ($reason === 'unmatched') {
+                $unmatched[] = (int) $number;
+            } elseif ($reason === 'duplicate') {
+                $duplicates[] = (int) $number;
+            }
+        }
+        sort($unmatched);
+        sort($duplicates);
         $report['skipped'] = [
-            'unmatchedFamily' => $reasons['unmatched'] ?? 0,
-            'duplicateGift' => $reasons['duplicate'] ?? 0,
+            'unmatchedFamily' => $unmatched,
+            'duplicateGift' => $duplicates,
         ];
 
         return $report;

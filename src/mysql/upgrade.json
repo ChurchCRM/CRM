@@ -402,7 +402,7 @@
   },
   "current": {
     "versions": ["7.9.0"],
-    "scripts": [],
+    "scripts": ["/mysql/upgrade/7.9.1-import-batch-skipped-rows.sql"],
     "dbVersion": "7.9.1"
   }
 }
