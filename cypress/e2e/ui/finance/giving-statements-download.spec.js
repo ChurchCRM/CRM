@@ -242,6 +242,25 @@ describe("Canadian reviewed receipts", () => {
         cy.request({ method: "POST", url: download, body: body(), failOnStatusCode: false }).its("status").should("eq", 403);
         cy.request({ url: `${download}?template=canadian`, failOnStatusCode: false }).its("status").should("eq", 403);
     });
+    it("explains each receipt attestation in plain words under its checkbox", () => {
+        cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
+            const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
+            cy.request({ method: "POST", url: "/finance/reports/giving-statements?template=canadian",
+                body: { ...body(), review: "1", csrf_token: token } }).then(({ body: html }) => {
+                const $page = Cypress.$("<div>").html(html);
+                const help = {
+                    signerAuthorized: "authorized to sign official receipts",
+                    monetaryOnly: "anything the donor got back for the gift",
+                    receivedDatesVerified: "counts from its postmark date",
+                };
+                Object.entries(help).forEach(([name, phrase]) => {
+                    const describedBy = $page.find(`input[name="${name}"]`).attr("aria-describedby");
+                    expect(describedBy, name).to.eq(`${name}Help`);
+                    expect($page.find(`#${describedBy}`).text(), name).to.include(phrase);
+                });
+            });
+        });
+    });
     it("labels standard statements as non-official and keeps Canadian sample data fictional", () => {
         cy.request({ url: `${download}?familyId=${familyId}&year=2025`, encoding: "binary" })
             .then((response) => pdfText(response.body)).then((lines) => expect(lines.join(" ")).to.include("not an official donation receipt"));
