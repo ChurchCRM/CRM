@@ -9,7 +9,8 @@ concurrency:
   # A PR labelled ci-priority runs in its own serialized group instead, so it
   # starts immediately beside the run in progress and skips the queue. The
   # label must be on the PR before its run is created to take effect. Pushes
-  # have no labels and always take the main group.
+  # have no labels and always take the main group. Manual dispatches always
+  # run the full suite (the changes classifier runs everything for them).
   group: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci-priority') && 'churchcrm-quick-ci-priority' || 'churchcrm-quick-ci' }}
   cancel-in-progress: false
   queue: max
