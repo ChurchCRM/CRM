@@ -1166,7 +1166,6 @@ class CanadianDonationReceiptService
     private static function document(array $entries, bool $draft, ?string $signature): array
     {
         $first = $entries[0]['snapshot'];
-        $graphic = MpdfRenderer::graphicLetterhead();
         $families = [];
         foreach ($entries as $entry) {
             $snapshot = $entry['snapshot'];
@@ -1186,8 +1185,6 @@ class CanadianDonationReceiptService
         }
 
         return [
-            'letterhead' => $graphic !== null ? 'graphic' : 'address',
-            'letterhead_image' => $graphic,
             'canadian' => true,
             'draft' => $draft,
             'labels' => [
