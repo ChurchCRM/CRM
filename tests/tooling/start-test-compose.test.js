@@ -6,8 +6,16 @@ const { startTestCompose } = require('../../scripts/ci/start-test-compose');
 
 const args = ['-f', 'compose.yaml', '-f', 'override.yaml', '--profile', 'ci-new-system'];
 
+function pathValue(env) {
+    // Windows keeps this variable as Path. Spreading process.env copies that
+    // key, so a case-sensitive PATH lookup on the copy is undefined there.
+    const key = Object.keys(env).find(name => name.toLowerCase() === 'path');
+    assert.ok(key, 'docker env is missing PATH');
+    return env[key];
+}
+
 function assertAnonymousPull(options) {
-    assert.equal(options.env.PATH, process.env.PATH);
+    assert.equal(pathValue(options.env), pathValue(process.env));
     assert.equal(fs.readFileSync(path.join(options.env.DOCKER_CONFIG, 'config.json'), 'utf8'), '{"auths":{}}\n');
 }
 
