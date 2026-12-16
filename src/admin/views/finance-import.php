@@ -340,7 +340,12 @@ $revision = $draft['revision'] ?? '';
                             <?php endforeach; ?>
                         </div>
                         <div class="row g-3">
-                            <?php foreach (['byFund' => gettext('Totals by Fund'), 'byYear' => gettext('Totals by Calendar Year')] as $group => $label): ?>
+                            <?php foreach ([
+                                'byFund' => [gettext('Totals by Fund'), gettext('Fund')],
+                                'byFiscalYear' => [gettext('Totals by Fiscal Year'), gettext('Fiscal Year')],
+                                'byYear' => [gettext('Totals by Calendar Year'), gettext('Year')],
+                            ] as $group => [$label, $column]): ?>
+                                <?php if (array_key_exists($group, $result)): ?>
                                 <section class="col-md-6">
                                     <h3><?= $label ?></h3>
                                     <?php if ($result[$group] === []): ?>
@@ -348,7 +353,7 @@ $revision = $draft['revision'] ?? '';
                                     <?php else: ?>
                                         <div class="table-responsive">
                                             <table class="table table-vcenter" data-totals="<?= $group ?>">
-                                                <thead><tr><th><?= $group === 'byFund' ? gettext('Fund') : gettext('Year') ?></th><th><?= gettext('Type') ?></th><th class="text-end"><?= gettext('Count') ?></th><th class="text-end"><?= gettext('Total') ?></th></tr></thead>
+                                                <thead><tr><th><?= $column ?></th><th><?= gettext('Type') ?></th><th class="text-end"><?= gettext('Count') ?></th><th class="text-end"><?= gettext('Total') ?></th></tr></thead>
                                                 <tbody>
                                                     <?php foreach ($result[$group] as $type => $totals): ?>
                                                         <?php foreach ($totals as $total): ?>
@@ -364,6 +369,7 @@ $revision = $draft['revision'] ?? '';
                                         </div>
                                     <?php endif; ?>
                                 </section>
+                                <?php endif; ?>
                             <?php endforeach; ?>
                         </div>
                         <?php if ($step === 6 && $result['duplicates'] !== []): ?>
