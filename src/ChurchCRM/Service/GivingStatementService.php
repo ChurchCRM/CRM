@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Portal\PortalGivingHistoryService;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
@@ -389,14 +390,19 @@ class GivingStatementService
         }
         $outside = self::outsidePeriodDepositExcluded($criteria);
         if ($outside !== null && $outside['count'] > 0) {
+            // One gettext call per sentence: the combined notice was too long to translate (terms PR #13381).
             $parts[] = sprintf(
                 ngettext(
-                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement. Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
-                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement. Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                    '%1$d payment (%2$s) recorded in this period is on a deposit dated outside this period, so Deposit Date leaves it off every statement.',
+                    '%1$d payments (%2$s) recorded in this period are on deposits dated outside this period, so Deposit Date leaves them off every statement.',
                     $outside['count']
                 ),
                 $outside['count'],
                 $outside['total']
+            ) . ' ' . ngettext(
+                'Widen the report dates to include the deposit, or apply the report dates to Payment Date to include it.',
+                'Widen the report dates to include the deposits, or apply the report dates to Payment Date to include them.',
+                $outside['count']
             );
         }
 
@@ -519,7 +525,7 @@ class GivingStatementService
                 $gifts[] = [
                     'date' => $date,
                     'fund' => $fund,
-                    'method' => trim($pledge->getMethod() . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : '')),
+                    'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
                     'amount' => CurrencyFormatter::format($pledge->getAmount()),
                     'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
                 ];
@@ -735,21 +741,26 @@ class GivingStatementService
 
     /**
      * Summary the preview page shows before anything is downloaded: how many statements the run
-     * makes (one per family or person, by the statement mode), its gifts and their total.
+     * makes (one per family or person, by the statement mode), how many go to inactive families,
+     * its gifts and their total.
      *
      * @param array<string, Pledge[]> $groups
-     * @return array{statements: int, gifts: int, total: string}
+     * @return array{statements: int, inactive: int, gifts: int, total: string}
      */
     public static function summary(array $groups): array
     {
         $gifts = 0;
         $cents = 0;
+        $inactive = 0;
         foreach ($groups as $payments) {
             $gifts += count($payments);
             $cents += self::totals($payments)['total'];
+            if ($payments[0]->getFamily()?->isActive() === false) {
+                $inactive++;
+            }
         }
 
-        return ['statements' => count($groups), 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
+        return ['statements' => count($groups), 'inactive' => $inactive, 'gifts' => $gifts, 'total' => CurrencyFormatter::format($cents / 100)];
     }
 
     public static function canadianSampleDocument(): array
@@ -777,6 +788,31 @@ class GivingStatementService
             'signer' => 'Sample Authorized Signer (fictional)',
             'setup_problems' => self::canadianSetupProblems(),
         ]);
+    }
+
+    /**
+     * Church Info a giving statement's letterhead still lacks. The church name names
+     * the organization acknowledging the gift, so statements are refused without it
+     * (statementsBlocked); a missing address is reported but does not block.
+     *
+     * @return string[]
+     */
+    public static function statementSetupProblems(): array
+    {
+        $problems = [];
+        if (self::statementsBlocked()) {
+            $problems[] = gettext('Church Name');
+        }
+        if (trim(ChurchMetaData::getChurchAddress()) === '' || trim(ChurchMetaData::getChurchCity()) === '') {
+            $problems[] = gettext('Church Address');
+        }
+
+        return $problems;
+    }
+
+    public static function statementsBlocked(): bool
+    {
+        return trim(ChurchMetaData::getChurchName()) === '';
     }
 
     /** What a Canadian church still has to fill in before official receipts can be generated. */

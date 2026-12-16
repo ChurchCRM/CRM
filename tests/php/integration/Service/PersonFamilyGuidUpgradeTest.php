@@ -129,7 +129,17 @@ try {
 
     $upgradePath = '/mysql/upgrade/7.9.0-person-family-guids.sql';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
-    Assert::contains($upgradePath, $manifest['current']['scripts']);
+    // The step that lands on the script's own version owns it, whatever that step is
+    // named: the release-start bump renames steps, so never key this on a step name.
+    preg_match('~/mysql/upgrade/(\d+\.\d+\.\d+)-~', $upgradePath, $versionMatch);
+    $stepScripts = [];
+    foreach ($manifest as $step) {
+        if (($step['dbVersion'] ?? null) === $versionMatch[1]) {
+            $stepScripts = $step['scripts'];
+            break;
+        }
+    }
+    Assert::contains($upgradePath, $stepScripts);
     $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . $upgradePath, $connection);
     $upgrade();
 

@@ -3,16 +3,22 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\DonatedItem as BaseDonatedItem;
+use ChurchCRM\model\ChurchCRM\Map\DonatedItemTableMap;
+use ChurchCRM\Service\FundRaiserService;
+use Propel\Runtime\Connection\ConnectionInterface;
 
-/**
- * Skeleton subclass for representing a row from the 'donateditem_di' table.
- *
- *
- *
- * You should add additional methods to this class to meet the
- * application requirements.  This class will only be generated as
- * long as it does not already exist in the output directory.
- */
 class DonatedItem extends BaseDonatedItem
 {
+    /**
+     * Holds the fundraiser's row for the rest of the save, so a delete of that
+     * fundraiser waits for this item and then sees it.
+     */
+    public function preSave(?ConnectionInterface $con = null): bool
+    {
+        if ($this->isNew() || $this->isColumnModified(DonatedItemTableMap::COL_DI_FR_ID)) {
+            FundRaiserService::lockForItemWrite((int) $this->getFrId(), $con);
+        }
+
+        return parent::preSave($con);
+    }
 }

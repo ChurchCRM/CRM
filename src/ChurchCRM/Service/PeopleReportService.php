@@ -490,9 +490,11 @@ class PeopleReportService
         return array_map(fn (Person $person): array => $this->row($person, ['Grade' => $names[$person->getGradeId()]]), $people);
     }
 
+    // Birthdays and Recent Friends are follow-up lists and leave deceased people out. Person by Property
+    // and the anniversary reports keep them: a property or a past anniversary stays on the record.
     private function birthdays(int $month, array $classifications): array
     {
-        $query = PersonQuery::create()->filterByBirthMonth($month)->orderByBirthDay()->orderByLastName()->orderByFirstName();
+        $query = PersonQuery::create()->filterByLiving()->filterByBirthMonth($month)->orderByBirthDay()->orderByLastName()->orderByFirstName();
         $rows = [];
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
             $rows[] = $this->row($person, ['Day' => (int) $person->getBirthDay()]);
@@ -524,6 +526,7 @@ class PeopleReportService
     {
         $cutoff = DateTimeUtils::getToday()->modify('-' . $months . ' months');
         $query = PersonQuery::create()
+            ->filterByLiving()
             ->filterByFriendDate($cutoff, Criteria::GREATER_THAN)
             ->orderByFriendDate(Criteria::DESC)
             ->orderByLastName();
@@ -574,7 +577,7 @@ class PeopleReportService
     private function birthdaysAndAnniversaries(int $month, array $classifications): array
     {
         $rows = [];
-        $query = PersonQuery::create()->filterByBirthMonth($month)->filterByBirthDay(0, Criteria::GREATER_THAN);
+        $query = PersonQuery::create()->filterByLiving()->filterByBirthMonth($month)->filterByBirthDay(0, Criteria::GREATER_THAN);
         foreach ($this->applyClassification($query, $classifications)->find() as $person) {
             $rows[] = $this->row($person, ['Type' => gettext('Birthday'), 'Day' => (int) $person->getBirthDay(), 'SortName' => $person->getLastName() . ' ' . $person->getFirstName(), 'LabelMode' => self::LABEL_PERSON]);
         }

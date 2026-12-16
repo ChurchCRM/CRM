@@ -492,6 +492,7 @@ describe('02 - Demo Data Import', () => {
                             expect(Number($count.text())).to.be.greaterThan(0);
                         });
                         cy.contains('button', 'Remove Import Batch').click();
+                        cy.get('.bootbox-confirm .bootbox-accept').click();
                         cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
                         cy.request(`/api/events/${past.Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
                     });
