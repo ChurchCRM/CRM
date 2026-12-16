@@ -17,7 +17,8 @@ $app->get('/envelopes', 'financeEnvelopeManager');
 $app->post('/envelopes', 'financeEnvelopeManager')->add(new CSRFMiddleware('envelope_manager'));
 
 /**
- * Envelope Manager: lists families with their envelope numbers and saves the changed ones.
+ * Envelope Manager: lists families, and when person envelopes are enabled, people,
+ * with their envelope numbers, and saves the changed ones.
  * The zero and assign actions only fill in the form; nothing is stored until it is saved.
  */
 function financeEnvelopeManager(Request $request, Response $response): Response
@@ -28,66 +29,120 @@ function financeEnvelopeManager(Request $request, Response $response): Response
     $sortBy = ($input['sortBy'] ?? '') === 'envelope' ? 'envelope' : 'name';
     $action = $isPost ? (string) ($input['action'] ?? '') : '';
     $assignStartNumber = (string) ($input['assignStartNumber'] ?? '1');
+    $showPeople = EnvelopeService::personEnvelopesEnabled();
+    $show = 'families';
+    if ($showPeople) {
+        $requested = (string) ($input['show'] ?? 'families');
+        if ($requested === 'people' || $requested === 'everyone') {
+            $show = $requested;
+        }
+    }
+    $includeFamilies = $show !== 'people';
+    $includePeople = $show === 'people' || $show === 'everyone';
 
-    $families = EnvelopeService::familyEnvelopes($classificationId);
-    $envelopes = array_map(static fn (array $family): string => (string) $family['envelope'], $families);
-    $invalidFamilyIds = [];
+    $slots = EnvelopeService::holderRows($classificationId, $show);
+    foreach ($slots as &$slot) {
+        $slot['value'] = (string) $slot['envelope'];
+        $slot['invalid'] = false;
+    }
+    unset($slot);
+
     $errorMessage = '';
     $isUnsaved = false;
 
     if ($action === 'zero') {
-        $envelopes = array_map(static fn (): string => '0', $envelopes);
+        foreach ($slots as &$slot) {
+            $slot['value'] = '0';
+        }
+        unset($slot);
         $isUnsaved = true;
     } elseif ($action === 'assign') {
         $nextEnvelope = EnvelopeService::parseEnvelope($assignStartNumber);
-        if ($nextEnvelope === null || $nextEnvelope + count($envelopes) - 1 > EnvelopeService::MAX_ENVELOPE) {
+        if ($nextEnvelope === null || $nextEnvelope + count($slots) - 1 > EnvelopeService::MAX_ENVELOPE) {
             $errorMessage = sprintf(gettext('Enter a starting number from 0 to %d.'), EnvelopeService::MAX_ENVELOPE);
         } else {
-            foreach (array_keys($envelopes) as $familyId) {
-                $envelopes[$familyId] = (string) $nextEnvelope++;
+            foreach ($slots as &$slot) {
+                $slot['value'] = (string) $nextEnvelope++;
             }
+            unset($slot);
             $isUnsaved = true;
         }
     } elseif ($action === 'save') {
-        $submitted = (array) ($input['envelopes'] ?? []);
-        $toSave = [];
-        foreach (array_keys($families) as $familyId) {
-            if (!isset($submitted[$familyId]) || !is_string($submitted[$familyId])) {
+        $invalid = false;
+        $familySave = [];
+        $personSave = [];
+        foreach ($slots as &$slot) {
+            $field = $slot['kind'] === 'person' ? 'personEnvelopes' : 'envelopes';
+            $bag = $input[$field] ?? [];
+            $submitted = is_array($bag) ? ($bag[$slot['id']] ?? null) : null;
+            if (!is_string($submitted)) {
                 continue;
             }
-            $envelopes[$familyId] = $submitted[$familyId];
-            $envelope = EnvelopeService::parseEnvelope($submitted[$familyId]);
+            $slot['value'] = $submitted;
+            $envelope = EnvelopeService::parseEnvelope($submitted);
             if ($envelope === null) {
-                $invalidFamilyIds[$familyId] = true;
+                $slot['invalid'] = true;
+                $invalid = true;
+            } elseif ($slot['kind'] === 'person') {
+                $personSave[$slot['id']] = $envelope;
             } else {
-                $toSave[$familyId] = $envelope;
+                $familySave[$slot['id']] = $envelope;
             }
         }
+        unset($slot);
 
-        if ($invalidFamilyIds === []) {
-            $updated = EnvelopeService::saveChanged($toSave);
+        $conflicts = ['people' => [], 'families' => []];
+        if (!$invalid && $showPeople) {
+            $conflicts = EnvelopeService::crossConflicts(
+                $includePeople ? $personSave : [],
+                $includeFamilies ? $familySave : null,
+            );
+        }
+
+        if ($invalid) {
+            $errorMessage = sprintf(gettext('Envelope numbers must be whole numbers from 0 to %d. Nothing was saved.'), EnvelopeService::MAX_ENVELOPE);
+            $isUnsaved = true;
+        } elseif ($conflicts['people'] !== [] || $conflicts['families'] !== []) {
+            foreach ($slots as &$slot) {
+                $messages = $slot['kind'] === 'person' ? $conflicts['people'] : $conflicts['families'];
+                if (isset($messages[$slot['id']])) {
+                    $slot['invalid'] = true;
+                }
+            }
+            unset($slot);
+            $errorMessage = implode(' ', array_unique([...$conflicts['people'], ...$conflicts['families']]));
+            $isUnsaved = true;
+        } else {
+            $updated = EnvelopeService::saveChanged($includeFamilies ? $familySave : [])
+                + EnvelopeService::saveChangedPeople($includePeople ? $personSave : []);
             FlashService::set(sprintf(ngettext('%d envelope number saved.', '%d envelope numbers saved.', $updated), $updated));
+
+            $redirect = ['classification' => $classificationId, 'sortBy' => $sortBy];
+            if ($showPeople) {
+                $redirect['show'] = $show;
+            }
 
             return SlimUtils::renderRedirect(
                 $response,
-                SystemURLs::getRootPath() . '/finance/envelopes?' . http_build_query(['classification' => $classificationId, 'sortBy' => $sortBy])
+                SystemURLs::getRootPath() . '/finance/envelopes?' . http_build_query($redirect)
             );
         }
-        $errorMessage = sprintf(gettext('Envelope numbers must be whole numbers from 0 to %d. Nothing was saved.'), EnvelopeService::MAX_ENVELOPE);
-        $isUnsaved = true;
+    }
+
+    if ($sortBy === 'envelope') {
+        usort($slots, static fn (array $a, array $b): int => (int) $a['value'] <=> (int) $b['value']);
     }
 
     $rows = [];
-    foreach ($envelopes as $familyId => $envelope) {
+    foreach ($slots as $slot) {
         $rows[] = [
-            'familyId' => $familyId,
-            'label' => $families[$familyId]['label'],
-            'envelope' => $envelope,
-            'invalid' => isset($invalidFamilyIds[$familyId]),
+            'kind' => $slot['kind'],
+            'id' => $slot['id'],
+            'label' => $slot['label'],
+            'envelope' => $slot['value'],
+            'invalid' => $slot['invalid'],
+            'duplicate' => false,
         ];
-    }
-    if ($sortBy === 'envelope') {
-        usort($rows, static fn (array $a, array $b): int => (int) $a['envelope'] <=> (int) $b['envelope']);
     }
     $seenEnvelopes = [];
     foreach ($rows as &$row) {
@@ -96,6 +151,32 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         $seenEnvelopes[$envelope] = true;
     }
     unset($row);
+    if ($showPeople && $rows !== []) {
+        $familyMap = [];
+        $personMap = [];
+        foreach ($rows as $row) {
+            $envelope = EnvelopeService::parseEnvelope((string) $row['envelope']);
+            if ($envelope === null) {
+                continue;
+            }
+            if ($row['kind'] === 'person') {
+                $personMap[$row['id']] = $envelope;
+            } else {
+                $familyMap[$row['id']] = $envelope;
+            }
+        }
+        $conflicts = EnvelopeService::crossConflicts(
+            $includePeople ? $personMap : [],
+            $includeFamilies ? $familyMap : null,
+        );
+        foreach ($rows as &$row) {
+            $messages = $row['kind'] === 'person' ? $conflicts['people'] : $conflicts['families'];
+            if (isset($messages[$row['id']])) {
+                $row['duplicate'] = true;
+            }
+        }
+        unset($row);
+    }
 
     $flash = FlashService::take();
     $sGlobalMessage = $flash['message'] ?? '';
@@ -104,6 +185,29 @@ function financeEnvelopeManager(Request $request, Response $response): Response
     $classifications = [];
     foreach (Classification::getAll() as $option) {
         $classifications[(int) $option->getOptionId()] = $option->getOptionName();
+    }
+
+    $saveLabel = $includePeople ? gettext('Update Envelopes') : gettext('Update Family Records');
+    $unsavedMessage = $includePeople
+        ? gettext('These envelope numbers are not saved until you select Update Envelopes.')
+        : gettext('These envelope numbers are not saved until you select Update Family Records.');
+    $confirmMessage = $includePeople
+        ? gettext('This will overwrite the envelope numbers on this page. Continue?')
+        : gettext('This will overwrite the family envelope numbers in the database with those selected on this page.  Continue?');
+    $cardTitle = match ($show) {
+        'people' => gettext('People'),
+        'everyone' => gettext('Envelope Numbers'),
+        default => gettext('Families'),
+    };
+    $nameHeading = $includePeople ? gettext('Name') : gettext('Family');
+    $classificationLabel = $show === 'families'
+        ? gettext('Families with at least one member in')
+        : gettext('Classification');
+    $emptyMessage = $show === 'people' ? gettext('No people found') : gettext('No families found.');
+
+    $reportQuery = ['classification' => $classificationId, 'sortBy' => $sortBy];
+    if ($show !== 'families') {
+        $reportQuery['show'] = $show;
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -118,7 +222,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             [gettext('Envelope Manager')],
         ]))),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Envelope Numbers'), 'url' => '/finance/reports/envelope-numbers?' . http_build_query(['classification' => $classificationId, 'sortBy' => $sortBy]), 'icon' => 'fa-print', 'adminOnly' => false],
+            ['label' => gettext('Envelope Numbers'), 'url' => '/finance/reports/envelope-numbers?' . http_build_query($reportQuery), 'icon' => 'fa-print', 'adminOnly' => false],
             PageHeader::financeSettingsLink(),
         ]),
         'sGlobalMessage' => $sGlobalMessage,
@@ -130,5 +234,15 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         'rows' => $rows,
         'errorMessage' => $errorMessage,
         'isUnsaved' => $isUnsaved,
+        'showPeople' => $showPeople,
+        'show' => $show,
+        'includePeople' => $includePeople,
+        'saveLabel' => $saveLabel,
+        'unsavedMessage' => $unsavedMessage,
+        'confirmMessage' => $confirmMessage,
+        'cardTitle' => $cardTitle,
+        'nameHeading' => $nameHeading,
+        'classificationLabel' => $classificationLabel,
+        'emptyMessage' => $emptyMessage,
     ]);
 }

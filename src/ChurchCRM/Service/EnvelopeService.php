@@ -4,15 +4,29 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 /**
- * Reads and writes family donation envelope numbers (family_fam.fam_Envelope).
- * Envelope number 0 means the family has no envelope.
+ * Reads and writes donation envelope numbers.
+ *
+ * A family number is stored on family_fam.fam_Envelope (0 means none). A person
+ * number is stored on person_per.per_Envelope (NULL or 0 means none). Family
+ * numbers may still be shared: the Envelope Manager highlights the repeat and
+ * saves it. A person's number is different. It has to identify that person, so
+ * it cannot match another person or any family. That check runs only while
+ * person envelopes are enabled, so an install that never turns them on keeps
+ * today's family behavior.
  */
 class EnvelopeService
 {
-    /** Largest value the signed MEDIUMINT fam_Envelope column holds. */
+    /** Largest value the signed MEDIUMINT envelope columns hold. */
     public const MAX_ENVELOPE = 8388607;
+
+    public static function personEnvelopesEnabled(): bool
+    {
+        return SystemConfig::getBooleanValue('bUseDonationEnvelopes')
+            && SystemConfig::getBooleanValue('bPersonEnvelopeNumbers');
+    }
 
     /**
      * Families with their stored envelope numbers, ordered by family label.
@@ -53,6 +67,61 @@ class EnvelopeService
     }
 
     /**
+     * People with their stored envelope numbers, ordered by last name then first name.
+     * A classification id limits the list to people in that classification; 0 lists every person.
+     *
+     * @return array<int, array{label: string, envelope: int}> keyed by person id
+     */
+    public static function personEnvelopes(int $classificationId): array
+    {
+        $query = PersonQuery::create()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();
+        if ($classificationId > 0) {
+            $query->filterByClsId($classificationId);
+        }
+
+        $people = [];
+        foreach ($query->find() as $person) {
+            $label = $person->getFullName();
+            if ((int) $person->getFamId() > 0) {
+                $familyName = (string) ($person->getFamily()?->getName() ?? '');
+                if ($familyName !== '') {
+                    $label .= ' (' . $familyName . ')';
+                }
+            }
+            $people[(int) $person->getId()] = ['label' => $label, 'envelope' => (int) ($person->getEnvelope() ?? 0)];
+        }
+
+        return $people;
+    }
+
+    /**
+     * The Envelope Manager's name order for the chosen list.
+     * `families` is every matching family. `people` is every matching person.
+     * `everyone` interleaves both by label.
+     *
+     * @return list<array{kind: string, id: int, label: string, envelope: int}>
+     */
+    public static function holderRows(int $classificationId, string $show): array
+    {
+        $rows = [];
+        if ($show !== 'people') {
+            foreach (self::familyEnvelopes($classificationId) as $id => $family) {
+                $rows[] = ['kind' => 'family', 'id' => (int) $id, 'label' => $family['label'], 'envelope' => $family['envelope']];
+            }
+        }
+        if ($show === 'people' || $show === 'everyone') {
+            foreach (self::personEnvelopes($classificationId) as $id => $person) {
+                $rows[] = ['kind' => 'person', 'id' => (int) $id, 'label' => $person['label'], 'envelope' => $person['envelope']];
+            }
+        }
+        if ($show === 'everyone') {
+            usort($rows, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']) ?: ($a['kind'] <=> $b['kind']));
+        }
+
+        return $rows;
+    }
+
+    /**
      * Parses a typed envelope number. A blank value is 0 (no envelope).
      *
      * @return int|null the number, or null when it is not a whole number from 0 to MAX_ENVELOPE
@@ -69,6 +138,83 @@ class EnvelopeService
         $envelope = (int) $value;
 
         return $envelope <= self::MAX_ENVELOPE ? $envelope : null;
+    }
+
+    /**
+     * Why these numbers cannot be saved together, while person envelopes are enabled.
+     * Family numbers are checked only against people. Two families may still share a number.
+     * Pass null for families when this save does not change family envelopes; stored family
+     * numbers still block a person from taking one.
+     *
+     * @param array<int, int>      $personEnvelopes person id => number being saved
+     * @param array<int, int>|null $familyEnvelopes family id => number being saved, or null to leave families as stored
+     *
+     * @return array{people: array<int, string>, families: array<int, string>}
+     */
+    public static function crossConflicts(array $personEnvelopes, ?array $familyEnvelopes): array
+    {
+        $familyNumbers = [];
+        foreach (FamilyQuery::create()->select(['Id', 'Envelope'])->find() as $row) {
+            $familyNumbers[(int) $row['Id']] = (int) $row['Envelope'];
+        }
+        if ($familyEnvelopes !== null) {
+            foreach ($familyEnvelopes as $id => $envelope) {
+                $familyNumbers[(int) $id] = (int) $envelope;
+            }
+        }
+        $familyHeld = [];
+        foreach ($familyNumbers as $id => $envelope) {
+            if ($envelope > 0) {
+                $familyHeld[$envelope][] = $id;
+            }
+        }
+
+        $personNumbers = [];
+        foreach (PersonQuery::create()->select(['Id', 'Envelope'])->find() as $row) {
+            $personNumbers[(int) $row['Id']] = (int) ($row['Envelope'] ?? 0);
+        }
+        foreach ($personEnvelopes as $id => $envelope) {
+            $personNumbers[(int) $id] = (int) $envelope;
+        }
+        $personHeld = [];
+        foreach ($personNumbers as $id => $envelope) {
+            if ($id > 0 && $envelope > 0) {
+                $personHeld[$envelope][] = $id;
+            }
+        }
+
+        $people = [];
+        foreach ($personEnvelopes as $id => $envelope) {
+            $id = (int) $id;
+            $envelope = (int) $envelope;
+            if ($envelope <= 0) {
+                continue;
+            }
+            if (isset($familyHeld[$envelope])) {
+                $people[$id] = sprintf(gettext('Envelope #%d is already assigned to a family. Nothing was saved.'), $envelope);
+                continue;
+            }
+            $others = array_values(array_filter(
+                $personHeld[$envelope] ?? [],
+                static fn (int $holder): bool => $holder !== $id
+            ));
+            if ($others !== []) {
+                $people[$id] = sprintf(gettext('Envelope #%d is already assigned to another person. Nothing was saved.'), $envelope);
+            }
+        }
+
+        $families = [];
+        if ($familyEnvelopes !== null) {
+            foreach ($familyEnvelopes as $id => $envelope) {
+                $id = (int) $id;
+                $envelope = (int) $envelope;
+                if ($envelope > 0 && isset($personHeld[$envelope])) {
+                    $families[$id] = sprintf(gettext('Envelope #%d is already assigned to a person. Nothing was saved.'), $envelope);
+                }
+            }
+        }
+
+        return ['people' => $people, 'families' => $families];
     }
 
     /**
@@ -91,6 +237,33 @@ class EnvelopeService
             if ((int) $family->getEnvelope() !== $envelope) {
                 $family->setEnvelope($envelope);
                 $family->save();
+                $updated++;
+            }
+        }
+
+        return $updated;
+    }
+
+    /**
+     * Stores the given person envelope numbers, writing only the people whose stored number differs.
+     * NULL and 0 both count as no envelope.
+     *
+     * @param array<int, int> $envelopes envelope number keyed by person id
+     *
+     * @return int number of people updated
+     */
+    public static function saveChangedPeople(array $envelopes): int
+    {
+        if ($envelopes === []) {
+            return 0;
+        }
+
+        $updated = 0;
+        foreach (PersonQuery::create()->filterById(array_keys($envelopes))->find() as $person) {
+            $envelope = $envelopes[(int) $person->getId()];
+            if ((int) ($person->getEnvelope() ?? 0) !== $envelope) {
+                $person->setEnvelope($envelope);
+                $person->save();
                 $updated++;
             }
         }

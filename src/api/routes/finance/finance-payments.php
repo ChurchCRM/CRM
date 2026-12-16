@@ -232,7 +232,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
     /**
      * @OA\Get(
      *     path="/payments/givers/search/{query}",
-     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)",
+     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people by name — or by envelope number when person envelopes are enabled — who could have given (Finance role required)",
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="query", in="path", required=true, @OA\Schema(type="string")),

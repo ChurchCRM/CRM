@@ -3,7 +3,7 @@
   <h1>{{ gettext('Envelope Numbers') }}</h1>
   {% if rows %}
     <table class="gifts">
-      <thead><tr><th>{{ gettext('Envelope') }}</th><th>{{ gettext('Family') }}</th><th>{{ gettext('Envelope') }}</th><th>{{ gettext('Family') }}</th></tr></thead>
+      <thead><tr><th>{{ gettext('Envelope') }}</th><th>{{ nameHeading }}</th><th>{{ gettext('Envelope') }}</th><th>{{ nameHeading }}</th></tr></thead>
       <tbody>
         {% for pair in rows|batch(2, {'envelope': '', 'family': ''}) %}
           <tr>
