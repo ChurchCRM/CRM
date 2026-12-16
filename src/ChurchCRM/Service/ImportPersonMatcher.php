@@ -14,6 +14,7 @@ final class ImportPersonMatcher
     private array $names = [];
     private array $people = [];
     private array $savedNames = [];
+    private array $savedNameParts = [];
 
     private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
@@ -22,10 +23,19 @@ final class ImportPersonMatcher
     public function __construct(ConnectionInterface $connection, bool $withContacts = false)
     {
         $columns = ['Id', 'ExternalId', 'FirstName', 'MiddleName', 'LastName', 'DateDeceased'];
-        $people = PersonQuery::create()->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS] : $columns)->find($connection);
+        $query = PersonQuery::create();
+        if ($withContacts) {
+            // An imported member who shares the household's phone keeps none of their own (#13421).
+            $query->leftJoinFamily()->withColumn('Family.HomePhone', 'FamilyHomePhone');
+        }
+        $people = $query->select($withContacts ? [...$columns, ...self::CONTACT_FIELDS, 'FamilyHomePhone'] : $columns)->find($connection);
         foreach ($people as $person) {
+            if ($withContacts && trim((string) $person['HomePhone']) === '') {
+                $person['HomePhone'] = $person['FamilyHomePhone'];
+            }
             $name = trim((string) $person['FirstName']) . ' ' . trim((string) $person['LastName']);
             $living = $person['DateDeceased'] === null;
+            $this->savedNameParts[$person['Id']] = [trim((string) $person['FirstName']), trim((string) $person['LastName'])];
             $this->remember($person['Id'], (string) $person['ExternalId'], $name, $living, (string) $person['MiddleName']);
             if ($withContacts && $living) {
                 foreach (self::contactKeys($person) as $key => $value) {
@@ -40,7 +50,7 @@ final class ImportPersonMatcher
         $externalId = $row['ExternalPersonID'] ?? '';
         $externalMatch = $externalId === '' ? null : $this->byExternalId($externalId);
         if ($externalMatch !== null && $this->isLiving($externalMatch)) {
-            return [$externalMatch => $externalId];
+            return [$externalMatch => ['kind' => 'externalId', 'value' => $externalId]];
         }
         if ($externalMatch !== null) {
             return [];
@@ -50,7 +60,10 @@ final class ImportPersonMatcher
         $row['CellPhone'] = $row['MobilePhone'] ?? '';
         $matches = [];
         foreach (self::contactKeys($row) as $key => $value) {
-            $matches += $this->contacts[$name][$key] ?? [];
+            $kind = str_starts_with($key, 'email:') ? 'email' : 'phone';
+            foreach (array_keys($this->contacts[$name][$key] ?? []) as $id) {
+                $matches[$id] ??= ['kind' => $kind, 'value' => $value];
+            }
         }
         ksort($matches);
         return $matches;
@@ -126,6 +139,19 @@ final class ImportPersonMatcher
             }
         }
         return $keys;
+    }
+
+    // A blank name cell on a row whose External Person ID matches a saved person keeps that person's name.
+    public function withSavedName(array $row): array
+    {
+        $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
+        if (!isset($this->savedNameParts[$personId])) {
+            return $row;
+        }
+        [$first, $last] = $this->savedNameParts[$personId];
+        $row['FirstName'] = empty($row['FirstName']) ? $first : $row['FirstName'];
+        $row['LastName'] = empty($row['LastName']) ? $last : $row['LastName'];
+        return $row;
     }
 
     // A null match is missing. A zero match is ambiguous and requires a specific person.

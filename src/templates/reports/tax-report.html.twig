@@ -32,7 +32,7 @@
         {% else %}
         <h1>{{ title }}</h1>
         {% if family.replaces|default('') %}<p><strong>{{ labels.replaces|format(family.replaces) }}</strong></p>{% endif %}
-        <p>{{ gettext('Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu') }}</p>
+        <p>{{ labels.tax_purposes }}</p>
         {% endif %}
       </div>
       <div class="recipient"><strong>{{ family.salutation }}</strong><br>{{ family.address|nl2br }}</div>
@@ -87,7 +87,7 @@
           {% for gift in family.gifts %}
             <tr>
               <td>{{ gift.date }}</td>
-              <td>{{ gift.fund }}</td>
+              <td>{{ gift.fund }}{% if gift.refund %}<br><span class="muted">{{ gettext('Refund / adjustment') }}</span>{% endif %}</td>
               <td>{{ gift.method }}</td>
               {% if family.show_given_by %}<td>{{ gift.given_by }}</td>{% endif %}
               <td class="right">{{ gift.amount }}</td>
