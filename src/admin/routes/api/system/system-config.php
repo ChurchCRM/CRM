@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\EnvelopeService;
 use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
@@ -122,6 +123,16 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
             MpdfRenderer::temporaryDirectory($value);
         } catch (RuntimeException $error) {
             return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 400, null, $request);
+        }
+    }
+
+    if ($configName === 'bPersonEnvelopeNumbers'
+        && !SystemConfig::getBooleanValue('bPersonEnvelopeNumbers')
+        && in_array((string) $value, ['1', 'true'], true)
+    ) {
+        $conflicts = EnvelopeService::sharedGiverConflicts();
+        if ($conflicts !== null) {
+            return SlimUtils::renderErrorJSON($response, $conflicts, [], 400, null, $request);
         }
     }
 

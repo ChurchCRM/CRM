@@ -27,6 +27,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string $nameHeading
  * @var string $classificationLabel
  * @var string $emptyMessage
+ * @var bool   $canEditPersonEnvelopes
  */
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -79,6 +80,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<?php $lockPersonEnvelopeActions = $show === 'people' && !$canEditPersonEnvelopes; ?>
+<?php if ($includePeople && !$canEditPersonEnvelopes): ?>
+<div class="alert alert-info" role="status" id="envelope-person-permission">
+    <i class="fa-solid fa-circle-info me-1"></i><?= InputUtils::escapeHTML(gettext('You need Edit Records permission to change a person\'s envelope number.')) ?>
+</div>
+<?php endif; ?>
 <?php if ($errorMessage !== ''): ?>
 <div class="alert alert-danger" role="alert" id="envelope-error">
     <i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML($errorMessage) ?>
@@ -106,13 +113,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <span class="badge bg-secondary-lt text-secondary ms-1"><?= count($rows) ?></span>
             </h3>
             <div class="card-actions btn-list">
-                <button type="submit" class="btn btn-outline-secondary" name="action" value="zero" id="envelope-zero"><?= gettext('Zero') ?></button>
+                <button type="submit" class="btn btn-outline-secondary" name="action" value="zero" id="envelope-zero" <?= $lockPersonEnvelopeActions ? 'disabled' : '' ?>><?= gettext('Zero') ?></button>
                 <div class="input-group w-auto">
-                    <button type="submit" class="btn btn-outline-secondary" name="action" value="assign" id="envelope-assign"><?= gettext('Assign starting at #') ?></button>
+                    <button type="submit" class="btn btn-outline-secondary" name="action" value="assign" id="envelope-assign" <?= $lockPersonEnvelopeActions ? 'disabled' : '' ?>><?= gettext('Assign starting at #') ?></button>
                     <input type="text" class="form-control" name="assignStartNumber" id="assignStartNumber" value="<?= InputUtils::escapeAttribute($assignStartNumber) ?>"
-                           inputmode="numeric" maxlength="7" size="7" aria-label="<?= InputUtils::escapeAttribute(gettext('Starting envelope number')) ?>">
+                           inputmode="numeric" maxlength="7" size="7" <?= $lockPersonEnvelopeActions ? 'disabled' : '' ?> aria-label="<?= InputUtils::escapeAttribute(gettext('Starting envelope number')) ?>">
                 </div>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#updateEnvelopesModal" <?= $rows === [] ? 'disabled' : '' ?>>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#updateEnvelopesModal" <?= $rows === [] || $lockPersonEnvelopeActions ? 'disabled' : '' ?>>
                     <i class="fa-solid fa-floppy-disk me-1"></i><?= InputUtils::escapeHTML($saveLabel) ?>
                 </button>
             </div>
@@ -133,6 +140,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody>
                     <?php foreach ($rows as $row): ?>
                     <?php $fieldName = ($row['kind'] === 'person' ? 'personEnvelopes' : 'envelopes') . '[' . (int) $row['id'] . ']'; ?>
+                    <?php $personFieldLocked = $row['kind'] === 'person' && !$canEditPersonEnvelopes; ?>
                     <tr>
                         <td><?= InputUtils::escapeHTML($row['label']) ?></td>
                         <td class="<?= $row['duplicate'] ? 'bg-danger-lt' : '' ?>" <?= $row['duplicate'] ? 'title="' . InputUtils::escapeAttribute(gettext('Duplicate envelope number')) . '"' : '' ?>>
@@ -142,6 +150,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                    value="<?= InputUtils::escapeAttribute($row['envelope']) ?>"
                                    inputmode="numeric"
                                    maxlength="7"
+                                   <?= $personFieldLocked ? 'disabled' : '' ?>
                                    aria-label="<?= InputUtils::escapeAttribute($row['label']) ?>">
                         </td>
                     </tr>

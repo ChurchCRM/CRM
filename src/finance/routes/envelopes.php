@@ -38,6 +38,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         }
     }
     $includeFamilies = $show !== 'people';
+    $canEditPersonEnvelopes = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
     $includePeople = $show === 'people' || $show === 'everyone';
 
     $slots = EnvelopeService::holderRows($classificationId, $show);
@@ -52,6 +53,9 @@ function financeEnvelopeManager(Request $request, Response $response): Response
 
     if ($action === 'zero') {
         foreach ($slots as &$slot) {
+            if ($slot['kind'] === 'person' && !$canEditPersonEnvelopes) {
+                continue;
+            }
             $slot['value'] = '0';
         }
         unset($slot);
@@ -62,6 +66,9 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             $errorMessage = sprintf(gettext('Enter a starting number from 0 to %d.'), EnvelopeService::MAX_ENVELOPE);
         } else {
             foreach ($slots as &$slot) {
+                if ($slot['kind'] === 'person' && !$canEditPersonEnvelopes) {
+                    continue;
+                }
                 $slot['value'] = (string) $nextEnvelope++;
             }
             unset($slot);
@@ -75,7 +82,7 @@ function financeEnvelopeManager(Request $request, Response $response): Response
             $field = $slot['kind'] === 'person' ? 'personEnvelopes' : 'envelopes';
             $bag = $input[$field] ?? [];
             $submitted = is_array($bag) ? ($bag[$slot['id']] ?? null) : null;
-            if (!is_string($submitted)) {
+            if (!is_string($submitted) || ($slot['kind'] === 'person' && !$canEditPersonEnvelopes)) {
                 continue;
             }
             $slot['value'] = $submitted;
@@ -91,7 +98,10 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         }
         unset($slot);
 
-        if ($invalid) {
+        if ($includePeople && !$includeFamilies && !$canEditPersonEnvelopes) {
+            $errorMessage = gettext('You need Edit Records permission to change a person\'s envelope number.');
+            $isUnsaved = true;
+        } elseif ($invalid) {
             $errorMessage = sprintf(gettext('Envelope numbers must be whole numbers from 0 to %d. Nothing was saved.'), EnvelopeService::MAX_ENVELOPE);
             $isUnsaved = true;
         } else {
@@ -247,5 +257,6 @@ function financeEnvelopeManager(Request $request, Response $response): Response
         'nameHeading' => $nameHeading,
         'classificationLabel' => $classificationLabel,
         'emptyMessage' => $emptyMessage,
+        'canEditPersonEnvelopes' => $canEditPersonEnvelopes,
     ]);
 }

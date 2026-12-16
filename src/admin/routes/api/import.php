@@ -1482,7 +1482,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
                 if (!empty($data['Email']))      $person->setEmail($data['Email']);
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                if (!empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0))   $person->setEnvelope((int) $data['Envelope']);
+                // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
+                $newHousehold = $family !== null && isset($createdFamilyIds[$family->getId()]);
+                if (!$newHousehold && !empty($data['Envelope']) && ($isNew || (int) $data['Envelope'] !== 0)) {
+                    $person->setEnvelope((int) $data['Envelope']);
+                }
                 // A string, so "0" and leading zeros survive.
                 if ($externalId !== '') $person->setExternalId($externalId);
 

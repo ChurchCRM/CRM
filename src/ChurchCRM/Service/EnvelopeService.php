@@ -33,6 +33,69 @@ class EnvelopeService
     }
 
     /**
+     * Why person envelopes cannot be turned on, or null when every positive
+     * number belongs to one person, one family, or only to families.
+     * Two families may share a number. A person may not share one with
+     * another person or with a family.
+     */
+    public static function sharedGiverConflicts(): ?string
+    {
+        $people = [];
+        $personRows = PersonQuery::create()
+            ->filterByEnvelope(0, Criteria::GREATER_THAN)
+            ->orderByLastName()
+            ->orderByFirstName()
+            ->find();
+        foreach ($personRows as $person) {
+            $people[(int) $person->getEnvelope()][] = [
+                'name' => $person->getFullName(),
+                'id' => (int) $person->getId(),
+            ];
+        }
+        $families = [];
+        $familyRows = FamilyQuery::create()
+            ->filterByEnvelope(0, Criteria::GREATER_THAN)
+            ->orderByName()
+            ->find();
+        foreach ($familyRows as $family) {
+            $families[(int) $family->getEnvelope()][] = [
+                'name' => (string) $family->getName(),
+                'id' => (int) $family->getId(),
+            ];
+        }
+
+        $lines = [];
+        $numbers = array_values(array_unique([...array_keys($people), ...array_keys($families)]));
+        sort($numbers);
+        foreach ($numbers as $number) {
+            $personNames = $people[$number] ?? [];
+            $familyNames = $families[$number] ?? [];
+            if (count($personNames) < 2 && ($personNames === [] || $familyNames === [])) {
+                continue;
+            }
+            $holders = [];
+            foreach ($personNames as $holder) {
+                $holders[] = sprintf(gettext('%1$s (person #%2$d)'), $holder['name'], $holder['id']);
+            }
+            foreach ($familyNames as $holder) {
+                $holders[] = sprintf(gettext('%1$s (family #%2$d)'), $holder['name'], $holder['id']);
+            }
+            $lines[] = sprintf(gettext('Envelope #%1$d is shared by %2$s.'), $number, implode(', ', $holders));
+        }
+        if ($lines === []) {
+            return null;
+        }
+        $shown = array_slice($lines, 0, 8);
+        $message = implode(' ', $shown);
+        $more = count($lines) - count($shown);
+        if ($more > 0) {
+            $message .= ' ' . sprintf(gettext('Other shared envelope numbers: %d.'), $more);
+        }
+
+        return $message . ' ' . gettext('Clear the extra envelope numbers before assigning envelope numbers to people.');
+    }
+
+    /**
      * Families with their stored envelope numbers, ordered by family label.
      * A classification id limits the list to families with at least one member
      * in that classification; 0 lists every family.

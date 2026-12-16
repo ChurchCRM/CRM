@@ -601,23 +601,9 @@ class PersonService
     {
         $isNew = $person === null || $person->isNew();
         $familyId = (int) $fields['familyId'];
-
-        if ($familyId === -1) {
-            $family = (new Family())
-                ->setName($fields['lastName'])
-                ->setAddress1($fields['address1'])
-                ->setAddress2($fields['address2'])
-                ->setCity($fields['city'])
-                ->setState($fields['state'])
-                ->setZip($fields['zip'])
-                ->setCountry($fields['country'])
-                ->setHomePhone($fields['homePhone'])
-                ->setDateEntered(new \DateTimeImmutable())
-                ->setEnteredBy($editor->getId());
-            $family->save();
-            $family->reload();
-            $familyId = (int) $family->getId();
-        }
+        // Created inside the person transaction so a rejected envelope does not leave an empty family.
+        $createFamily = $familyId === -1;
+        $familyRoleId = ($createFamily || $familyId > 0) ? (int) $fields['familyRoleId'] : 0;
 
         $familyStatus = new FamilyStatusService();
         $wasActiveMember = null;
@@ -662,8 +648,8 @@ class PersonService
             ->setBirthYear($birthYear >= 1000 && $birthYear <= 9999 ? $birthYear : null)
             ->setBirthMonth((int) $fields['birthMonth'])
             ->setBirthDay((int) $fields['birthDay'])
-            ->setFamId($familyId)
-            ->setFmrId($familyId === 0 ? 0 : (int) $fields['familyRoleId'])
+            ->setFamId($createFamily ? 0 : $familyId)
+            ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])
             ->setFlags($fields['hideAge'] ? 1 : 0)
@@ -689,11 +675,28 @@ class PersonService
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
-        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave): void {
+        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave, $createFamily, $fields): void {
             $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
             $turnedOff = $lockEnvelope && Propel::disableInstancePooling();
             $connection->beginTransaction();
             try {
+                if ($createFamily) {
+                    $family = (new Family())
+                        ->setName($fields['lastName'])
+                        ->setAddress1($fields['address1'])
+                        ->setAddress2($fields['address2'])
+                        ->setCity($fields['city'])
+                        ->setState($fields['state'])
+                        ->setZip($fields['zip'])
+                        ->setCountry($fields['country'])
+                        ->setHomePhone($fields['homePhone'])
+                        ->setDateEntered(new \DateTimeImmutable())
+                        ->setEnteredBy($editor->getId());
+                    $family->save($connection);
+                    $family->reload(false, $connection);
+                    $familyId = (int) $family->getId();
+                    $person->setFamId($familyId);
+                }
                 // Family row first, then the person row: the same order a family merge locks.
                 if ($familyId > 0) {
                     PersonDeletionService::lockFamily($familyId, $connection);
