@@ -50,11 +50,25 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
         </select>
         <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="donorVerified[<?= $id ?>]" value="1" <?= $checked($perFamily('donorVerified') === '1') ?>><span class="form-check-label"><?= gettext('These are the true donors for every gift in this family/calendar year, and the mailing address is correct.') ?></span></label>
         <?php foreach ([
-            'signerAuthorized' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
-            'monetaryOnly' => gettext('All included rows are monetary gifts with no advantage.'),
-            'receivedDatesVerified' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
-        ] as $key => $label) : ?>
-        <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" required <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($label) ?></span></label>
+            'signerAuthorized' => [
+                'label' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
+                'help' => gettext('Only an officer, director, or authorized signing officer of the charity may be printed as the receipt signer.'),
+            ],
+            'monetaryOnly' => [
+                'label' => gettext('All included rows are monetary gifts with no advantage.'),
+                'help' => gettext('Confirm no goods, services, or other advantage were provided to the donor in return; goods, shares, or services are not money.'),
+            ],
+            'receivedDatesVerified' => [
+                'label' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
+                'help' => gettext('A gift belongs to the year it was received, and a mailed cheque counts from its postmark date.'),
+            ],
+        ] as $key => $attestation) :
+            $helpId = $key . 'Help';
+        ?>
+        <div class="mb-2">
+            <label class="form-check mb-0"><input class="form-check-input" type="checkbox" name="<?= InputUtils::escapeAttribute($key) ?>" value="1" aria-describedby="<?= InputUtils::escapeAttribute($helpId) ?>" required <?= $checked($answer($key) === '1') ?>><span class="form-check-label"><?= InputUtils::escapeHTML($attestation['label']) ?></span></label>
+            <div class="form-text ms-4" id="<?= InputUtils::escapeAttribute($helpId) ?>"><?= InputUtils::escapeHTML($attestation['help']) ?></div>
+        </div>
         <?php endforeach; ?>
         <label class="form-check mb-3"><input class="form-check-input" type="checkbox" name="includeMemo" value="1" <?= $checked($answer('includeMemo') === '1') ?>><span class="form-check-label"><?= gettext('Include payment memos: I reviewed them as suitable for the donor.') ?></span></label>
         <div class="d-flex flex-wrap gap-2">
