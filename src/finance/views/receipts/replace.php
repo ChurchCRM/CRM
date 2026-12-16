@@ -52,15 +52,15 @@ $blocked = $review === [] || $review['problems'] !== [] || $problems !== [];
         <?php foreach ([
             'signerAuthorized' => [
                 'label' => gettext('The printed giving-statement signer is authorized to sign these receipts.'),
-                'help' => gettext('Only an officer, director, or authorized signing officer of the charity may be printed as the receipt signer.'),
+                'help' => gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
                 'label' => gettext('All included rows are monetary gifts with no advantage.'),
-                'help' => gettext('Confirm no goods, services, or other advantage were provided to the donor in return; goods, shares, or services are not money.'),
+                'help' => gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise. Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
             ],
             'receivedDatesVerified' => [
                 'label' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
-                'help' => gettext('A gift belongs to the year it was received, and a mailed cheque counts from its postmark date.'),
+                'help' => gettext('A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.'),
             ],
         ] as $key => $attestation) :
             $helpId = $key . 'Help';
