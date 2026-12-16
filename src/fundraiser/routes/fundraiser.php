@@ -431,7 +431,7 @@ $app->post('/{fundraiserId}/delete', function (Request $request, Response $respo
     if ($fundraiserId > 0) {
         $fundraiser = FundRaiserQuery::create()->findPk($fundraiserId);
         if ($fundraiser) {
-            $itemCount = DonatedItemQuery::create()->filterByFrId($fundraiserId)->count();
+            $itemCount = (new FundRaiserService())->deleteIfEmpty($fundraiserId);
             if ($itemCount > 0) {
                 FlashService::set(
                     sprintf(
@@ -440,8 +440,6 @@ $app->post('/{fundraiserId}/delete', function (Request $request, Response $respo
                     ),
                     'danger'
                 );
-            } else {
-                $fundraiser->delete();
             }
         }
     }
