@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Aynı e-posta adresi: {{value}}",
   "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Bir avantaj, bağışçının bağış karşılığında geri aldığı herhangi bir şeydir; örneğin bir akşam yemeği, bir etkinlik bileti veya ürünler.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Herhangi bir bağışla birlikte böyle bir şey geldiyse veya para yerine mal, hisse ya da hizmet söz konusuysa bunu işaretsiz bırakın."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Herhangi bir bağışla birlikte böyle bir şey geldiyse veya para yerine mal, hisse ya da hizmet söz konusuysa bunu işaretsiz bırakın.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "İptal edilen bir makbuz tekrar verilmez. Kayıtlarınız için aslını indirin veya donöre onun yerine geçen makbuzu verin.",
+  "A registration can include at most %d family members.": "Bir kayıt en fazla %d aile üyesi içerebilir.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Barındırma sağlayıcınızdan önerilen sürümler olan MySQL %1$s+ veya MariaDB %2$s+ isteyin.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Bağış kampanyası silinemez: %d alıcı numarası hâlâ atanmış durumda. Önce alıcı numaralarını temizleyin.",
+  "Copy downloaded.": "Kopya indirildi.",
+  "Copy this address now. It cannot be shown again.": "Bu adresi şimdi kopyalayın. Tekrar gösterilemez.",
+  "Download Copy": "Kopyayı İndir",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Donör için: her sayfa ikinci bir makbuz değil, kopya olarak işaretlenmiştir.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Bu aslın, bir kopyanın atlayacağı form alanları veya açıklamaları vardır. Bunun yerine donöre aslının çıktısını verin.",
+  "Too many registrations from this IP address": "Bu IP adresinden çok fazla kayıt",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Takvim adresiniz tekrar gösterilemez. Yeni bir adres almak için bağlantıyı sıfırlayın. Eski adres hemen çalışmayı durdurur.",
+  "Related families": "İlgili Aileler",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Bir gruptaki kişiler için o grubu açın ve üye listesini bir CSV dosyası olarak dışa aktarın.",
+  "History such as tags and attendance cannot be imported from this screen.": "Etiketler ve katılım gibi geçmiş bilgileri bu ekrandan içe aktarılamaz.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Son 30 gün içinde oturum açan hesap sayısı, aralık olarak (1, 2-5, 6+)",
+  "Split across %d funds": "%d fona bölünmüş",
+  "Understand team size": "Ekip büyüklüğünü anlama"
 }

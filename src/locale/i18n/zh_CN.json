@@ -7873,5 +7873,22 @@
   "Same email address: {{value}}": "相同的电子邮件地址: {{value}}",
   "Same phone number: {{value}}": "相同的电话号码: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "好处是指捐赠者因礼物而得到的任何回报，例如晚餐、活动门票或商品。",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "如果任何礼物附带了此类好处，或者是货物、股份或服务而非金钱，请不要勾选此项。"
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "如果任何礼物附带了此类好处，或者是货物、股份或服务而非金钱，请不要勾选此项。",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "已取消的收据不会再次开具。请下载其原件以备存档，或将替换收据交给捐赠者。",
+  "A registration can include at most %d family members.": "一次注册最多可包含 %d 名家庭成员。",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "请向您的主机提供商索取推荐版本：MySQL %1$s+ 或 MariaDB %2$s+。",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "无法删除筹款活动：仍有 %d 个买方编号已分配。请先清除这些买方编号。",
+  "Copy downloaded.": "副本已下载。",
+  "Copy this address now. It cannot be shown again.": "请立即复制此地址。它将无法再次显示。",
+  "Download Copy": "下载副本",
+  "For the donor: every page is marked as a copy, not a second receipt.": "给捐赠者的说明：每一页都标明为副本，而不是第二张收据。",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "此原件包含副本会遗漏的表单字段或注释。请改为向捐赠者提供原件的打印件。",
+  "Too many registrations from this IP address": "来自此 IP 地址的注册次数过多",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "您的日历地址将无法再次显示。如需获取新地址，请重置链接。旧地址会立即失效。",
+  "Related families": "关联家庭",
+  "For the people in a group, open that group and export its member list as a CSV file.": "对于组中的人员，请打开该组，并将其成员列表导出为 CSV 文件。",
+  "History such as tags and attendance cannot be imported from this screen.": "诸如标签和出席等历史记录无法从此屏幕导入。",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "过去 30 天内登录的账户数量，以范围表示（1、2-5、6+）",
+  "Split across %d funds": "分摊在 %d 个基金中",
+  "Understand team size": "了解团队规模"
 }

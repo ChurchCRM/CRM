@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Stesso indirizzo email: {{value}}",
   "Same phone number: {{value}}": "Stesso numero di telefono: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Un vantaggio è qualsiasi cosa il donatore abbia ricevuto in cambio della donazione, come una cena, un biglietto per un evento o della merce.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lascia questa casella deselezionata se una donazione ne includeva uno, o se si trattava di beni, azioni o servizi invece di denaro."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lascia questa casella deselezionata se una donazione ne includeva uno, o se si trattava di beni, azioni o servizi invece di denaro.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Una ricevuta annullata non viene rilasciata di nuovo. Scarica il suo originale per la tua documentazione, oppure dai al donatore la ricevuta sostitutiva.",
+  "A registration can include at most %d family members.": "Una registrazione può includere al massimo %d membri della famiglia.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Chiedi al tuo host MySQL %1$s+ o MariaDB %2$s+, le versioni consigliate.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Impossibile eliminare la raccolta fondi: %d numeri acquirente sono ancora assegnati. Cancella prima i numeri acquirente.",
+  "Copy downloaded.": "Copia scaricata.",
+  "Copy this address now. It cannot be shown again.": "Copia ora questo indirizzo. Non potrà più essere mostrato.",
+  "Download Copy": "Scarica copia",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Per il donatore: ogni pagina è contrassegnata come copia, non come una seconda ricevuta.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Questo originale contiene campi modulo o annotazioni che una copia ometterebbe. Dai invece al donatore una stampa dell'originale.",
+  "Too many registrations from this IP address": "Troppe registrazioni da questo indirizzo IP",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "L'indirizzo del tuo calendario non potrà più essere mostrato. Per ottenerne uno nuovo, reimposta il collegamento. Il vecchio indirizzo smette di funzionare subito.",
+  "Related families": "Famiglie imparentate",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Per le persone di un gruppo, apri quel gruppo ed esporta l'elenco dei suoi membri come file CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "La cronologia, come le etichette e le presenze, non può essere importata da questa schermata.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Numero di account che hanno effettuato l'accesso negli ultimi 30 giorni, come intervallo (1, 2-5, 6+)",
+  "Split across %d funds": "Suddiviso tra %d fondi",
+  "Understand team size": "Capire le dimensioni del team"
 }

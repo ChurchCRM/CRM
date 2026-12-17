@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "E njëjta adresë emaili: {{value}}",
   "Same phone number: {{value}}": "I njëjti numër telefoni: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Një përfitim është çdo gjë që dhuruesi mori mbrapsht për dhuratën, si një darkë, një biletë për një ngjarje ose mallra.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lëreni këtë të pashënuar nëse ndonjë dhuratë erdhi me diçka të tillë, ose nëse ishin mallra, aksione ose shërbime në vend të parave."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lëreni këtë të pashënuar nëse ndonjë dhuratë erdhi me diçka të tillë, ose nëse ishin mallra, aksione ose shërbime në vend të parave.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Një faturë e anuluar nuk lëshohet përsëri. Shkarkoni origjinalin e saj për regjistrat tuaj, ose jepini dhuruesit zëvendësimin e saj.",
+  "A registration can include at most %d family members.": "Një regjistrim mund të përfshijë më së shumti %d anëtarë të familjes.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Kërkojini serverit tuaj versionet e rekomanduara MySQL %1$s+ ose MariaDB %2$s+.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Nuk mund të fshihet mbledhja e fondeve: %d numra blerësish janë ende të caktuar. Pastroni fillimisht numrat e blerësve.",
+  "Copy downloaded.": "Kopja u shkarkua.",
+  "Copy this address now. It cannot be shown again.": "Kopjojeni këtë adresë tani. Ajo nuk mund të shfaqet përsëri.",
+  "Download Copy": "Shkarko Kopjen",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Për dhuruesin: çdo faqe është shënuar si kopje, jo si një faturë e dytë.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Ky origjinal ka fusha formulari ose shënime që një kopje do t'i linte jashtë. Jepini dhuruesit në vend të kësaj një printim të origjinalit.",
+  "Too many registrations from this IP address": "Shumë regjistrime nga kjo adresë IP",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Adresa juaj e kalendarit nuk mund të shfaqet përsëri. Për të marrë një të re, rivendosni lidhjen. Adresa e vjetër ndalon së funksionuari menjëherë.",
+  "Related families": "Familjet e Lidhura",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Për personat në një grup, hapni atë grup dhe eksportoni listën e anëtarëve të tij si një skedar CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Historiku, si etiketat dhe prezenca, nuk mund të importohet nga ky ekran.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Numri i llogarive të kyçura gjatë 30 ditëve të fundit, si një interval (1, 2-5, 6+)",
+  "Split across %d funds": "I ndarë në %d fonde",
+  "Understand team size": "Kuptoni madhësinë e ekipit"
 }

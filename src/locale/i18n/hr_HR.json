@@ -7959,5 +7959,22 @@
   "Same email address: {{value}}": "Ista adresa e-pošte: {{value}}",
   "Same phone number: {{value}}": "Isti telefonski broj: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Pogodnost je sve što je darivatelj dobio zauzvrat za dar, poput večere, ulaznice za događaj ili robe.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Ostavite ovo neoznačeno ako je bilo koji dar uključivao takvo što, ili ako se radilo o robi, dionicama ili uslugama umjesto o novcu."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Ostavite ovo neoznačeno ako je bilo koji dar uključivao takvo što, ili ako se radilo o robi, dionicama ili uslugama umjesto o novcu.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Otkazana potvrda se ne izdaje ponovno. Preuzmite njezin izvornik za svoju evidenciju ili darivatelju dajte njezinu zamjenu.",
+  "A registration can include at most %d family members.": "Registracija može uključivati najviše %d članova obitelji.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Zatražite od svog domaćina MySQL %1$s+ ili MariaDB %2$s+, preporučene verzije.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Nije moguće izbrisati prikupljanje sredstava: još je dodijeljeno %d brojeva kupaca. Najprije uklonite brojeve kupaca.",
+  "Copy downloaded.": "Kopija preuzeta.",
+  "Copy this address now. It cannot be shown again.": "Kopirajte ovu adresu sada. Neće se moći ponovno prikazati.",
+  "Download Copy": "Preuzmi kopiju",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Za darivatelja: svaka je stranica označena kao kopija, a ne kao druga potvrda.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Ovaj izvornik ima polja obrasca ili bilješke koje bi kopija izostavila. Darivatelju umjesto toga dajte ispis izvornika.",
+  "Too many registrations from this IP address": "Previše registracija s ove IP adrese",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Adresa vašeg kalendara neće se moći ponovno prikazati. Da biste dobili novu, resetirajte poveznicu. Stara adresa odmah prestaje raditi.",
+  "Related families": "Povezane obitelji",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Za osobe u skupini otvorite tu skupinu i izvezite popis njezinih članova kao CSV datoteku.",
+  "History such as tags and attendance cannot be imported from this screen.": "Povijest, poput oznaka i prisutnosti, ne može se uvesti s ovog zaslona.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Broj računa prijavljenih tijekom posljednjih 30 dana, kao raspon (1, 2-5, 6+)",
+  "Split across %d funds": "Podijeljeno na %d fondova",
+  "Understand team size": "Razumijevanje veličine tima"
 }

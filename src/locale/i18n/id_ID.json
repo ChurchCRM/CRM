@@ -7873,5 +7873,22 @@
   "Same email address: {{value}}": "Alamat email yang sama: {{value}}",
   "Same phone number: {{value}}": "Nomor telepon yang sama: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Keuntungan adalah apa pun yang diterima kembali oleh pemberi untuk pemberian tersebut, seperti makan malam, tiket acara, atau barang dagangan.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Biarkan ini tidak dicentang jika ada pemberian yang disertai hal semacam itu, atau berupa barang, saham, atau layanan alih-alih uang."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Biarkan ini tidak dicentang jika ada pemberian yang disertai hal semacam itu, atau berupa barang, saham, atau layanan alih-alih uang.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Kwitansi yang dibatalkan tidak diterbitkan lagi. Unduh aslinya untuk catatan Anda, atau berikan penggantinya kepada penyumbang.",
+  "A registration can include at most %d family members.": "Satu pendaftaran dapat mencakup paling banyak %d anggota keluarga.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Minta kepada host Anda MySQL %1$s+ atau MariaDB %2$s+, versi yang direkomendasikan.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Tidak dapat menghapus penggalangan dana: %d nomor pembeli masih ditetapkan. Hapus nomor pembeli terlebih dahulu.",
+  "Copy downloaded.": "Salinan telah diunduh.",
+  "Copy this address now. It cannot be shown again.": "Salin alamat ini sekarang. Alamat ini tidak dapat ditampilkan lagi.",
+  "Download Copy": "Unduh Salinan",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Untuk penyumbang: setiap halaman ditandai sebagai salinan, bukan kwitansi kedua.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Dokumen asli ini memiliki bidang formulir atau anotasi yang tidak akan disertakan dalam salinan. Sebagai gantinya, berikan kepada penyumbang cetakan dari dokumen aslinya.",
+  "Too many registrations from this IP address": "Terlalu banyak pendaftaran dari alamat IP ini",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Alamat kalender Anda tidak dapat ditampilkan lagi. Untuk mendapatkan yang baru, atur ulang tautannya. Alamat lama akan langsung berhenti berfungsi.",
+  "Related families": "Keluarga Terkait",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Untuk orang-orang dalam suatu kelompok, buka kelompok tersebut dan ekspor daftar anggotanya sebagai berkas CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Riwayat seperti tag dan kehadiran tidak dapat diimpor dari layar ini.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Jumlah akun yang masuk selama 30 hari terakhir, sebagai rentang (1, 2-5, 6+)",
+  "Split across %d funds": "Dibagi ke %d dana",
+  "Understand team size": "Memahami ukuran tim"
 }

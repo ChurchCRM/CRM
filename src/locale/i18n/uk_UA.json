@@ -8002,5 +8002,22 @@
   "Same email address: {{value}}": "Та сама адреса електронної пошти: {{value}}",
   "Same phone number: {{value}}": "Той самий номер телефону: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Вигода — це все, що жертводавець отримав взамін за пожертву, наприклад вечерю, квиток на захід або товари.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Залиште це поле непозначеним, якщо будь-яка пожертва супроводжувалася чимось подібним або була товарами, акціями чи послугами замість грошей."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Залиште це поле непозначеним, якщо будь-яка пожертва супроводжувалася чимось подібним або була товарами, акціями чи послугами замість грошей.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Скасовану квитанцію повторно не видають. Завантажте її оригінал для своїх записів або надайте донору її заміну.",
+  "A registration can include at most %d family members.": "Реєстрація може включати щонайбільше %d членів сім'ї.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Попросіть свого хоста про MySQL %1$s+ або MariaDB %2$s+, рекомендовані версії.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Не вдається видалити збір коштів: досі призначено %d номерів покупців. Спочатку очистіть номери покупців.",
+  "Copy downloaded.": "Копію завантажено.",
+  "Copy this address now. It cannot be shown again.": "Скопіюйте цю адресу зараз. Її не можна буде показати знову.",
+  "Download Copy": "Завантажити копію",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Для донора: кожну сторінку позначено як копію, а не як другу квитанцію.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Цей оригінал містить поля форми або примітки, які копія пропустила б. Натомість надайте донору роздруківку оригіналу.",
+  "Too many registrations from this IP address": "Забагато реєстрацій із цієї IP-адреси",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Адресу вашого календаря не можна буде показати знову. Щоб отримати нову, скиньте посилання. Стара адреса одразу перестає працювати.",
+  "Related families": "Пов'язані сім'ї",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Для людей у групі відкрийте цю групу та експортуйте список її членів як файл CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Історію, таку як теги та присутність, не можна імпортувати з цього екрана.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Кількість облікових записів, з яких виконано вхід за останні 30 днів, у вигляді діапазону (1, 2-5, 6+)",
+  "Split across %d funds": "Розподілено між %d фондами",
+  "Understand team size": "Розуміння розміру команди"
 }

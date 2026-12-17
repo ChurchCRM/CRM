@@ -7916,5 +7916,22 @@
   "Same email address: {{value}}": "Barua pepe sawa: {{value}}",
   "Same phone number: {{value}}": "Nambari sawa ya simu: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Faida ni chochote ambacho mtoaji alipata kama malipo ya zawadi, kama vile chakula cha jioni, tiketi ya tukio au bidhaa.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Acha hii bila tiki ikiwa zawadi yoyote ilikuja na kitu kama hicho, au ilikuwa bidhaa, hisa au huduma badala ya pesa."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Acha hii bila tiki ikiwa zawadi yoyote ilikuja na kitu kama hicho, au ilikuwa bidhaa, hisa au huduma badala ya pesa.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "Risiti iliyofutwa haitolewi tena. Pakua asili yake kwa kumbukumbu zako, au mpe mfadhili mbadala wake.",
+  "A registration can include at most %d family members.": "Usajili unaweza kujumuisha wanafamilia %d kwa upeo.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "Mwombe mwenyeji wako MySQL %1$s+ au MariaDB %2$s+, matoleo yanayopendekezwa.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "Haiwezi kufuta mchangishaji fedha: namba %d za wanunuzi bado zimekabidhiwa. Futa namba za wanunuzi kwanza.",
+  "Copy downloaded.": "Nakala imepakuliwa.",
+  "Copy this address now. It cannot be shown again.": "Nakili anwani hii sasa. Haiwezi kuonyeshwa tena.",
+  "Download Copy": "Pakua Nakala",
+  "For the donor: every page is marked as a copy, not a second receipt.": "Kwa mfadhili: kila ukurasa umewekwa alama kama nakala, si risiti ya pili.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "Asili hii ina sehemu za fomu au maelezo ambayo nakala ingeyaacha. Badala yake, mpe mfadhili nakala iliyochapishwa ya asili.",
+  "Too many registrations from this IP address": "Usajili mwingi mno kutoka anwani hii ya IP",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "Anwani yako ya kalenda haiwezi kuonyeshwa tena. Ili kupata mpya, weka upya kiungo. Anwani ya zamani itaacha kufanya kazi mara moja.",
+  "Related families": "Familia Zinazohusiana",
+  "For the people in a group, open that group and export its member list as a CSV file.": "Kwa watu walio katika kikundi, fungua kikundi hicho na uhamishe orodha yake ya wanachama kama faili ya CSV.",
+  "History such as tags and attendance cannot be imported from this screen.": "Historia kama vile lebo na mahudhurio haiwezi kuingizwa kutoka kwenye skrini hii.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "Idadi ya akaunti zilizoingia katika siku 30 zilizopita, kama masafa (1, 2-5, 6+)",
+  "Split across %d funds": "Imegawanywa katika mifuko %d",
+  "Understand team size": "Kuelewa ukubwa wa timu"
 }

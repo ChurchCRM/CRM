@@ -7873,5 +7873,22 @@
   "Same email address: {{value}}": "동일한 이메일 주소: {{value}}",
   "Same phone number: {{value}}": "동일한 전화번호: {{value}}",
   "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "이익이란 기부자가 기부의 대가로 받은 모든 것으로, 저녁 식사, 행사 티켓, 상품 등이 있습니다.",
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "어떤 기부에든 그런 것이 포함되었거나, 돈이 아닌 물품, 주식 또는 서비스였다면 이 항목을 선택하지 않은 상태로 두세요."
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "어떤 기부에든 그런 것이 포함되었거나, 돈이 아닌 물품, 주식 또는 서비스였다면 이 항목을 선택하지 않은 상태로 두세요.",
+  "A cancelled receipt is not given out again. Download its original for your records, or give the donor its replacement.": "취소된 영수증은 다시 발급되지 않습니다. 기록용으로 원본을 다운로드하거나, 기증자에게 대체 영수증을 제공하세요.",
+  "A registration can include at most %d family members.": "등록 1건에는 가족 구성원을 최대 %d명까지 포함할 수 있습니다.",
+  "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": "호스트에게 권장 버전인 MySQL %1$s+ 또는 MariaDB %2$s+를 요청하세요.",
+  "Cannot delete fundraiser: %d buyer numbers are still assigned. Clear the buyer numbers first.": "모금 캠페인을 삭제할 수 없습니다: 구매자 번호 %d개가 아직 할당되어 있습니다. 먼저 구매자 번호를 지우세요.",
+  "Copy downloaded.": "사본을 다운로드했습니다.",
+  "Copy this address now. It cannot be shown again.": "지금 이 주소를 복사하세요. 다시 표시할 수 없습니다.",
+  "Download Copy": "사본 다운로드",
+  "For the donor: every page is marked as a copy, not a second receipt.": "기증자용: 모든 페이지에 사본으로 표시되며, 두 번째 영수증이 아닙니다.",
+  "This original has form fields or annotations that a copy would leave out. Give the donor a printout of the original instead.": "이 원본에는 사본에서 누락될 수 있는 양식 필드나 주석이 포함되어 있습니다. 대신 원본의 인쇄본을 기증자에게 제공하세요.",
+  "Too many registrations from this IP address": "이 IP 주소에서 등록이 너무 많습니다",
+  "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.": "달력 주소는 다시 표시할 수 없습니다. 새 주소를 받으려면 링크를 재설정하세요. 이전 주소는 즉시 작동을 멈춥니다.",
+  "Related families": "관련 가족",
+  "For the people in a group, open that group and export its member list as a CSV file.": "그룹에 속한 사람들의 경우, 해당 그룹을 열고 교인 목록을 CSV 파일로 내보내세요.",
+  "History such as tags and attendance cannot be imported from this screen.": "태그 및 출석과 같은 기록은 이 화면에서 가져올 수 없습니다.",
+  "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": "지난 30일 동안 로그인한 계정 수, 범위로 표시 (1, 2-5, 6+)",
+  "Split across %d funds": "%d개 헌금 항목에 분할됨",
+  "Understand team size": "팀 규모 파악"
 }
