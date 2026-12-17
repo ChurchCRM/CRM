@@ -100,11 +100,11 @@ final class DemoCanadaService
 
         $deposits = [];
         foreach ($families as $familyId => $family) {
-            $groupKey = hash('sha256', 'demo canada|' . $family->getEnvelope() . '|' . $year);
-            if (PledgeQuery::create()->filterByGroupKey($groupKey)->count() > 0) {
-                continue;
-            }
             foreach ($this->gifts((int) $family->getEnvelope()) as $month => $amounts) {
+                $groupKey = hash('sha256', 'demo canada|' . $family->getEnvelope() . '|' . $year . '|' . $month);
+                if (PledgeQuery::create()->filterByGroupKey($groupKey)->count() > 0) {
+                    continue;
+                }
                 $deposits[$month] ??= $this->deposit($year, $month);
                 $counts['canadianPayments'] += $this->pay($family, $deposits[$month], $funds, $amounts, $year, $month, $groupKey);
             }
