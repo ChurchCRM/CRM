@@ -16,8 +16,9 @@ function curl_setopt_array(object $handle, array $options): bool
     $GLOBALS['milestonePayloads'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
     return true;
 }
-function curl_exec(object $handle): string { return 'Ok'; }
-function curl_getinfo(object $handle, int $option): int { return 200; }
+function curl_exec(object $handle): string|false { return $GLOBALS['milestoneCurlResponse'] ?? 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return $GLOBALS['milestoneCurlStatus'] ?? 200; }
+function curl_error(object $handle): string { return 'timed out'; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
@@ -159,3 +160,107 @@ Assert::same('docker', SystemConfig::getValue('sInstallSource'));
 $newInstall('test');
 TelemetryService::markStartFreshPending('softaculous');
 Assert::false(is_file($path->getValue()));
+
+// Failed sends do not claim milestones, upgrade failure keys, or daily markers,
+// back off for 10 minutes, and retry release-critical events with a stable uuid.
+$stateDir = new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory');
+$nowProp = new \ReflectionProperty(TelemetryService::class, 'nowOverride');
+$testStateDir = sys_get_temp_dir() . '/crm-telemetry-retry-' . bin2hex(random_bytes(6));
+$stateDir->setValue(null, $testStateDir);
+$nowProp->setValue(null, 1_700_000_000);
+
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sInstallSource' => $value('wizard'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('full'),
+    'sTelemetryUpgradeFailureKey' => $value(''),
+]);
+$GLOBALS['milestoneCurlResponse'] = false;
+$GLOBALS['milestoneCurlStatus'] = 0;
+
+TelemetryService::captureSchemaInstalled(true);
+TelemetryService::captureUpgradeFailure('7.9.2', 'sql_error');
+TelemetryService::captureRequirementsFailure(['cURL']);
+TelemetryService::capturePageView('/people/person/1');
+
+Assert::false(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::same('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
+$sentCountDuringOutage = count($GLOBALS['milestonePayloads']);
+Assert::same(1, $sentCountDuringOutage);
+$queuedUuid = $GLOBALS['milestonePayloads'][0]['uuid'];
+Assert::type('string', $queuedUuid);
+Assert::notSame('', $queuedUuid);
+
+// During the 10-minute backoff window, further sends are skipped without hitting curl.
+$nowProp->setValue(null, 1_700_000_300);
+TelemetryService::captureInstallFailure('database_unreachable');
+Assert::same($sentCountDuringOutage, count($GLOBALS['milestonePayloads']));
+
+// Once backoff expires and PostHog recovers, the outbox flushes with the same uuid and claims markers.
+$nowProp->setValue(null, 1_700_000_601);
+$GLOBALS['milestoneCurlResponse'] = 'Ok';
+$GLOBALS['milestoneCurlStatus'] = 200;
+$GLOBALS['milestonePayloads'] = [];
+TelemetryService::captureUpgradeStarted('7.9.2');
+
+Assert::same(['setup_completed', 'upgrade_failed', 'requirements_failed', 'install_failed', 'upgrade_started'], $events());
+Assert::same($queuedUuid, $GLOBALS['milestonePayloads'][0]['uuid']);
+Assert::true(str_contains((string) @file_get_contents($path->getValue()), "// setup_completed\n"));
+Assert::notSame('', SystemConfig::getValue('sTelemetryUpgradeFailureKey'));
+
+// page_view was not queued in the outbox.
+Assert::notContains('page_view', $events());
+
+// Symlinked outbox or world-accessible state directory must never overwrite a sentinel file.
+$symlinkStateDir = sys_get_temp_dir() . '/crm-telemetry-symlink-' . bin2hex(random_bytes(6));
+mkdir($symlinkStateDir, 0700, true);
+$sentinel = sys_get_temp_dir() . '/crm-telemetry-sentinel-' . bin2hex(random_bytes(6)) . '.txt';
+file_put_contents($sentinel, 'untouched');
+$outboxPathMethod = new \ReflectionMethod(TelemetryService::class, 'outboxPath');
+$stateDir->setValue(null, $symlinkStateDir);
+$outboxFile = $outboxPathMethod->invoke(null);
+if ($outboxFile !== null && @symlink($sentinel, $outboxFile)) {
+    $GLOBALS['milestoneCurlResponse'] = false;
+    $GLOBALS['milestoneCurlStatus'] = 0;
+    $nowProp->setValue(null, 1_700_002_000);
+    TelemetryService::captureInstallFailure('database_unreachable');
+    Assert::same('untouched', file_get_contents($sentinel));
+}
+
+// Replaying a queued daily event and receiving the same key again on recovery sends only once.
+$dupStateDir = sys_get_temp_dir() . '/crm-telemetry-dup-' . bin2hex(random_bytes(6));
+$stateDir->setValue(null, $dupStateDir);
+$newInstall();
+$configs->setValue(null, [
+    'sInstallDataProfile' => $value('production'),
+    'sSystemID' => $value('church-guid'),
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('full'),
+]);
+$GLOBALS['milestoneCurlResponse'] = false;
+$GLOBALS['milestoneCurlStatus'] = 0;
+$nowProp->setValue(null, 1_700_010_000);
+TelemetryService::captureRequirementsFailure(['cURL']);
+
+$nowProp->setValue(null, 1_700_010_601);
+$GLOBALS['milestoneCurlResponse'] = 'Ok';
+$GLOBALS['milestoneCurlStatus'] = 200;
+$GLOBALS['milestonePayloads'] = [];
+TelemetryService::captureRequirementsFailure(['cURL']);
+Assert::same(['requirements_failed'], $events());
+
+// clearFailureBackoff() must not erase a newer cooldown recorded after a send started.
+$recordBackoff = new \ReflectionMethod(TelemetryService::class, 'recordFailureBackoff');
+$clearBackoff = new \ReflectionMethod(TelemetryService::class, 'clearFailureBackoff');
+$isInBackoff = new \ReflectionMethod(TelemetryService::class, 'isInBackoff');
+$nowProp->setValue(null, 1_700_020_010);
+$recordBackoff->invoke(null);
+$clearBackoff->invoke(null, 1_700_020_000);
+Assert::true($isInBackoff->invoke(null));
+$clearBackoff->invoke(null, 1_700_020_010);
+Assert::false($isInBackoff->invoke(null));
+
+$nowProp->setValue(null, null);

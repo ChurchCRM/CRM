@@ -5,21 +5,25 @@ namespace ChurchCRM\Utils;
 use Throwable;
 
 /**
- * Work that runs after the browser has the whole response, such as sending an
- * email the response must not wait for.
+ * Work deferred until request shutdown, after attempting to finish the response.
  *
  * Callables queued during a request run in order from a shutdown function, which
  * PHP calls after the entry point's `$app->run()` has emitted the response. The
- * response is finished first: by the SAPI's own call under PHP-FPM or FrankenPHP,
- * otherwise (Apache mod_php) by sending it with a Content-Length and
- * `Connection: close` so the client stops reading. On the command line the work
- * runs at once. Every callable is caught and logged; none can throw.
+ * response is finished first by PHP-FPM or FrankenPHP, or by Apache mod_php when
+ * the output buffers allow it. On the command line the work runs at once. Every
+ * callable is caught and logged; none can throw.
  */
 final class AfterResponse
 {
     /** @var list<callable(): void> */
     private static array $queue = [];
     private static bool $finishing = false;
+    private static bool $responseFinishedEarly = false;
+
+    public static function didFinishEarly(): bool
+    {
+        return self::$responseFinishedEarly;
+    }
 
     public static function defer(callable $work): void
     {
@@ -66,11 +70,13 @@ final class AfterResponse
 
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
+            self::$responseFinishedEarly = true;
 
             return;
         }
         if (function_exists('frankenphp_finish_request')) {
             frankenphp_finish_request();
+            self::$responseFinishedEarly = true;
 
             return;
         }
@@ -82,6 +88,7 @@ final class AfterResponse
             echo $body;
         }
         flush();
+        self::$responseFinishedEarly = $body !== null;
     }
 
     /**
