@@ -6388,8 +6388,6 @@
   "No — different donors; handle outside this feature": "否 — 捐贈者不同；請在此功能之外處理",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "根據目前的登入規則，%s 家庭中的任何人都無法登入會員入口網站。",
   "Not ready to issue Canadian receipts. Still missing": "尚未準備好開具加拿大收據。仍缺少",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "私人奉獻報表簽名資產識別碼。由簽名上傳管理。",
   "Properties / Assignments": "屬性 / 分配",
   "Property deleted": "屬性已刪除",
@@ -6856,7 +6854,6 @@
   "Existing Family": "現有家庭",
   "Family match value": "家庭配對值",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "您審核家庭配對時，配對結果已變更。繼續前請審核更新後的配對。",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "對於 SimpleChurchCRM Pledges，請使用承諾開始、承諾結束、頻率和承諾金額。您可以為整個檔案選擇一個基金。",
   "Frequency": "頻率",
   "Funds Created": "已建立的基金",
   "Funds on skipped records only": "僅跳過記錄上的基金",
@@ -7099,7 +7096,6 @@
   "Groups to Create": "要建立的組",
   "Head of Household": "戶長",
   "Import Group Rosters": "匯入組名單",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "在 SimpleChurchCRM Giving Detail 中，將 Date 和 Amount 對應到奉獻，將 Category 或 Campaign 對應到基金。",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "包括組名稱以及人員的外部人員 ID 或名字和姓氏。如果有角色欄，請新增該欄。",
   "Map each import field to one CSV column.": "將每個匯入欄位對應到一個 CSV 欄。",
   "Map the first and last name columns before previewing groups.": "在預覽組之前，先對應名字和姓氏欄。",
@@ -7872,5 +7868,12 @@
   "Sibling Family": "兄弟姐妹家庭",
   "These families are already related": "這些家庭已經建立了關聯",
   "Unknown relationship type": "未知關係類型",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "所選家庭與此家庭的關係。另一個家庭顯示相反的關係，因此子女家庭連結會將此家庭顯示為其父母家庭。"
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "所選家庭與此家庭的關係。另一個家庭顯示相反的關係，因此子女家庭連結會將此家庭顯示為其父母家庭。",
+  "PhotoBook": "相簿",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "禮物屬於其收到的年份。郵寄的支票從其郵戳日期算起，因此請確保郵戳為12月、在1月輸入的支票帶有郵戳日期。",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "請檢查列印為簽署人的人是您的慈善機構授權簽署正式收據的人，例如董事或司庫。",
+  "Refund / adjustment": "退款 / 調整",
+  "Same External Person ID: {{value}}": "相同的外部人員ID: {{value}}",
+  "Same email address: {{value}}": "相同的電子郵件地址: {{value}}",
+  "Same phone number: {{value}}": "相同的電話號碼: {{value}}"
 }

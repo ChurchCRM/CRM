@@ -17,7 +17,7 @@
  * The build job always runs: lint, the fast PHP regressions and packaging
  * are the floor for every change. Anything the classifier cannot list or
  * does not recognise falls back to full — skipping is only ever by proof.
- * Manual dispatches always run full.
+ * Manual dispatches and merge queue builds always run full.
  */
 
 const fs = require('node:fs');
@@ -150,6 +150,11 @@ function gh(args) {
 }
 
 function changedFiles({ event, repo, prNumber, before, after }) {
+    // Merge queue builds and manual dispatches always run the full suite:
+    // a queue build tests the merged result, so nothing in it may be
+    // skipped, and a dispatch is a deliberate full run. Returning null makes
+    // classify() fall back to full.
+    if (event === 'merge_group' || event === 'workflow_dispatch') return null;
     if (event === 'pull_request') {
         const pages = gh([`repos/${repo}/pulls/${prNumber}/files?per_page=100`, '--paginate', '--slurp']);
         const files = pages.flatMap((page) => page.map((file) => file.filename));

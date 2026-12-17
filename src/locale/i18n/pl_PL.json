@@ -6458,8 +6458,6 @@
   "No — different donors; handle outside this feature": "Nie — różni darczyńcy; obsłuż poza tą funkcją",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "Nikt z rodziny %s nie może zalogować się do portalu członków według obecnej reguły logowania.",
   "Not ready to issue Canadian receipts. Still missing": "Nie można jeszcze wystawiać kanadyjskich pokwitowań. Nadal brakuje",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "Prywatny identyfikator zasobu podpisu zestawienia darowizn. Zarządzany przez przesyłanie podpisu.",
   "Properties / Assignments": "Właściwości / Przypisania",
   "Property deleted": "Właściwość usunięta",
@@ -6926,7 +6924,6 @@
   "Existing Family": "Istniejąca rodzina",
   "Family match value": "Wartość dopasowania rodziny",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "Dopasowania rodzin zmieniły się podczas ich przeglądania. Sprawdź zaktualizowane dopasowania przed kontynuowaniem.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "W przypadku SimpleChurchCRM Pledges użyj pól Początek deklaracji, Koniec deklaracji, Częstotliwość i Zadeklarowana kwota. Możesz wybrać fundusz dla całego pliku.",
   "Frequency": "Częstotliwość",
   "Funds Created": "Utworzone fundusze",
   "Funds on skipped records only": "Fundusze tylko na pominiętych rekordach",
@@ -7169,7 +7166,6 @@
   "Groups to Create": "Grupy do utworzenia",
   "Head of Household": "Głowa Rodziny",
   "Import Group Rosters": "Importuj listy grup",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "W SimpleChurchCRM Giving Detail przypisz Date i Amount do darowizny, a Category lub Campaign do funduszu.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "Podaj nazwę grupy oraz Zewnętrzny identyfikator osoby danej osoby lub jej imię i nazwisko. Dodaj kolumnę roli, jeśli ją masz.",
   "Map each import field to one CSV column.": "Przypisz każde pole importu do jednej kolumny CSV.",
   "Map the first and last name columns before previewing groups.": "Przypisz kolumny imienia i nazwiska przed podglądem grup.",
@@ -7958,5 +7954,12 @@
   "Sibling Family": "Rodzina rodzeństwa",
   "These families are already related": "Te rodziny są już powiązane",
   "Unknown relationship type": "Nieznany typ powiązania",
-  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Czym wybrana rodzina jest dla tej rodziny. Druga rodzina pokazuje odwrotną relację, więc link Rodzina dziecka pokazuje tę rodzinę jako swoją Rodzinę rodzica."
+  "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Czym wybrana rodzina jest dla tej rodziny. Druga rodzina pokazuje odwrotną relację, więc link Rodzina dziecka pokazuje tę rodzinę jako swoją Rodzinę rodzica.",
+  "PhotoBook": "Książka zdjęć",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Dar należy do roku, w którym został otrzymany. Czek wysłany pocztą liczy się od daty stempla pocztowego, więc upewnij się, że czeki ze stemplem pocztowym z grudnia wprowadzone w styczniu mają datę stempla pocztowego.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Sprawdź, czy osoba wydrukowana jako podpisujący jest kimś, kogo Twoja organizacja charytatywna upoważniła do podpisywania oficjalnych pokwitowań, na przykład dyrektor lub skarbnik.",
+  "Refund / adjustment": "Zwrot / korekta",
+  "Same External Person ID: {{value}}": "Ten sam zewnętrzny identyfikator osoby: {{value}}",
+  "Same email address: {{value}}": "Ten sam adres e-mail: {{value}}",
+  "Same phone number: {{value}}": "Ten sam numer telefonu: {{value}}"
 }
