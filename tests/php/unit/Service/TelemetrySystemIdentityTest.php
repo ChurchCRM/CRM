@@ -23,6 +23,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 SystemURLs::init('', [], APP_ROOT);
 
 $path = new \ReflectionProperty(SystemIdentity::class, 'path');
