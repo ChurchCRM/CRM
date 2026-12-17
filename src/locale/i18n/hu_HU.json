@@ -6423,8 +6423,6 @@
   "No — different donors; handle outside this feature": "Nem — eltérő adományozók; kezelje ezen a funkción kívül",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "A jelenlegi bejelentkezési szabály szerint a(z) %s család senkije sem tud bejelentkezni a tagi portálra.",
   "Not ready to issue Canadian receipts. Still missing": "Nem áll készen kanadai igazolások kiállítására. Még hiányzik",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "Privát adománykimutatási aláírási eszköz azonosítója. Aláírásfeltöltéssel kezelve.",
   "Properties / Assignments": "Tulajdonságok / Hozzárendelések",
   "Property deleted": "Tulajdonság törölve",
@@ -6891,7 +6889,6 @@
   "Existing Family": "Meglévő család",
   "Family match value": "Családegyezési érték",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "A családegyezések megváltoztak, miközben felülvizsgálta őket. A folytatás előtt tekintse át a frissített egyezéseket.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "A SimpleChurchCRM Pledges esetében használja a Vállalás kezdete, Vállalás vége, Gyakoriság és a Vállalt összeg mezőket. Az egész fájlhoz választhat egy alapot.",
   "Frequency": "Gyakoriság",
   "Funds Created": "Létrehozott alapok",
   "Funds on skipped records only": "Csak a kihagyott rekordokon szereplő alapok",
@@ -7134,7 +7131,6 @@
   "Groups to Create": "Létrehozandó csoportok",
   "Head of Household": "Családfő",
   "Import Group Rosters": "Csoportnévsorok importálása",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "A SimpleChurchCRM Giving Detail felületen képezze le a Date és Amount mezőt az adományra, a Category vagy Campaign mezőt pedig az alapra.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "Adja meg a csoport nevét és a személy külső személy-azonosítóját vagy kereszt- és vezetéknevét. Adjon hozzá egy szereposzlopot, ha van ilyen.",
   "Map each import field to one CSV column.": "Képezzen le minden importmezőt egy CSV oszlopra.",
   "Map the first and last name columns before previewing groups.": "A csoportok előnézete előtt képezze le a keresztnév és vezetéknév oszlopokat.",
@@ -7916,5 +7912,11 @@
   "These families are already related": "Ezek a családok már rokonságban állnak",
   "Unknown relationship type": "Ismeretlen kapcsolattípus",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Amit a kiválasztott család jelent ennek a családnak. A másik család a fordítottját mutatja, így a Gyermek család kapcsolat ezt a családot annak Szülő családjaként mutatja.",
-  "PhotoBook": "Fotókönyv"
+  "PhotoBook": "Fotókönyv",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Egy ajándék ahhoz az évhez tartozik, amelyben megkapták. A postán küldött csekk a postabélyegző dátumától számít, ezért ügyeljen arra, hogy a decemberi postabélyegzővel ellátott, januárban rögzített csekkek a postabélyegző dátumát viseljék.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Ellenőrizze, hogy az aláíróként nyomtatott személy olyan valaki, akit az Ön jótékonysági szervezete felhatalmazott hivatalos nyugták aláírására, például igazgató vagy pénztáros.",
+  "Refund / adjustment": "Visszatérítés / kiigazítás",
+  "Same External Person ID: {{value}}": "Ugyanaz a külső személyazonosító: {{value}}",
+  "Same email address: {{value}}": "Ugyanaz az e-mail cím: {{value}}",
+  "Same phone number: {{value}}": "Ugyanaz a telefonszám: {{value}}"
 }

@@ -6423,8 +6423,6 @@
   "No — different donors; handle outside this feature": "לא — תורמים שונים; טפלו בכך מחוץ לתכונה זו",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "אף אחד במשפחת %s לא יכול להתחבר לפורטל החברים לפי כלל הכניסה הנוכחי.",
   "Not ready to issue Canadian receipts. Still missing": "לא מוכן להנפקת קבלות קנדיות. עדיין חסר",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "מזהה נכס חתימה פרטי של דוח תרומות. מנוהל באמצעות העלאת חתימה.",
   "Properties / Assignments": "מאפיינים / הקצאות",
   "Property deleted": "המאפיין נמחק",
@@ -6891,7 +6889,6 @@
   "Existing Family": "משפחה קיימת",
   "Family match value": "ערך התאמת משפחה",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "התאמות המשפחות השתנו בזמן שבדקתם אותן. בדקו את ההתאמות המעודכנות לפני שתמשיכו.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "עבור SimpleChurchCRM Pledges, השתמשו ב-Pledge Start, Pledge End, Frequency ו-Pledged Amount. ניתן לבחור קרן עבור הקובץ כולו.",
   "Frequency": "תדירות",
   "Funds Created": "קרנות שנוצרו",
   "Funds on skipped records only": "קרנות ברשומות שדולגו בלבד",
@@ -7134,7 +7131,6 @@
   "Groups to Create": "קבוצות ליצירה",
   "Head of Household": "ראש משפחה",
   "Import Group Rosters": "ייבוא רשימות קבוצות",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "ב-SimpleChurchCRM Giving Detail, מפה את התאריך ואת הסכום לתרומה ואת הקטגוריה או הקמפיין לקרן.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "כלול את שם הקבוצה ואת מזהה אדם חיצוני של האדם או את שמו הפרטי ושם משפחתו. הוסף עמודת תפקיד אם יש לך.",
   "Map each import field to one CSV column.": "מפה כל שדה ייבוא לעמודת CSV אחת.",
   "Map the first and last name columns before previewing groups.": "מפה את עמודות השם הפרטי ושם המשפחה לפני תצוגה מקדימה של הקבוצות.",
@@ -7916,5 +7912,11 @@
   "These families are already related": "משפחות אלה כבר קשורות",
   "Unknown relationship type": "סוג קשר לא ידוע",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "מהי המשפחה שנבחרה ביחס למשפחה זו. המשפחה האחרת מציגה את ההפך, כך שקישור של משפחת ילד מציג משפחה זו כמשפחת ההורה שלה.",
-  "PhotoBook": "אלבום תמונות"
+  "PhotoBook": "אלבום תמונות",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "מתנה שייכת לשנה שבה התקבלה. המחאה שנשלחה בדואר נספרת מתאריך חותמת הדואר שלה, לכן ודאו שהמחאות עם חותמת דואר מדצמבר שהוזנו בינואר נושאות את תאריך חותמת הדואר.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "בדקו שהאדם המודפס כחותם הוא מישהו שארגון הצדקה שלכם הסמיך לחתום על קבלות רשמיות, כגון מנהל או גזבר.",
+  "Refund / adjustment": "החזר כספי / התאמה",
+  "Same External Person ID: {{value}}": "אותו מזהה אדם חיצוני: {{value}}",
+  "Same email address: {{value}}": "אותה כתובת דוא\"ל: {{value}}",
+  "Same phone number: {{value}}": "אותו מספר טלפון: {{value}}"
 }

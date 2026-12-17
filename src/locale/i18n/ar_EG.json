@@ -6563,8 +6563,6 @@
   "No — different donors; handle outside this feature": "لا — متبرعون مختلفون؛ تعامل مع ذلك خارج هذه الميزة",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "لا يمكن لأي فرد في أسرة %s تسجيل الدخول إلى بوابة الأعضاء بموجب قاعدة تسجيل الدخول الحالية.",
   "Not ready to issue Canadian receipts. Still missing": "غير جاهز لإصدار الإيصالات الكندية. ما زال ينقص",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "معرّف أصل التوقيع الخاص لكشف العطايا. يُدار عبر تحميل التوقيع.",
   "Properties / Assignments": "الخصائص / التعيينات",
   "Property deleted": "تم حذف الخاصية",
@@ -7031,7 +7029,6 @@
   "Existing Family": "أسرة موجودة",
   "Family match value": "قيمة مطابقة الأسرة",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "تغيّرت مطابقات الأسر أثناء مراجعتك لها. راجع المطابقات المحدّثة قبل المتابعة.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "بالنسبة إلى SimpleChurchCRM Pledges، استخدم Pledge Start وPledge End وFrequency وPledged Amount. يمكنك اختيار صندوق للملف بأكمله.",
   "Frequency": "التكرار",
   "Funds Created": "الصناديق التي تم إنشاؤها",
   "Funds on skipped records only": "الصناديق في السجلات التي تم تخطيها فقط",
@@ -7274,7 +7271,6 @@
   "Groups to Create": "المجموعات المراد إنشاؤها",
   "Head of Household": "رب الأسرة",
   "Import Group Rosters": "استيراد قوائم المجموعات",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "في SimpleChurchCRM Giving Detail، عيّن التاريخ والمبلغ للعطاء والفئة أو الحملة للصندوق.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "ضمّن اسم المجموعة ومعرّف الشخص الخارجي للشخص أو الاسم الأول واسم العائلة. أضف عمود دور إذا كان لديك واحد.",
   "Map each import field to one CSV column.": "عيّن كل حقل استيراد إلى عمود CSV واحد.",
   "Map the first and last name columns before previewing groups.": "عيّن عمودي الاسم الأول واسم العائلة قبل معاينة المجموعات.",
@@ -8088,5 +8084,11 @@
   "These families are already related": "هذه الأسر مرتبطة بالفعل",
   "Unknown relationship type": "نوع علاقة غير معروف",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ما تمثله الأسرة المختارة بالنسبة إلى هذه الأسرة. تعرض الأسرة الأخرى العكس، لذا يعرض رابط أسرة الابن هذه الأسرة بوصفها أسرة الوالد الخاصة بها.",
-  "PhotoBook": "كتاب الصور"
+  "PhotoBook": "كتاب الصور",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "تنتمي العطية إلى السنة التي تم استلامها فيها. يُحتسب الشيك المرسل بالبريد من تاريخ ختم البريد، لذا تأكد من أن الشيكات التي تحمل ختم بريد في ديسمبر وتُدخل في يناير تحمل تاريخ ختم البريد.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "تأكد من أن الشخص المطبوع اسمه كموقّع هو شخص خولته مؤسستك الخيرية توقيع الإيصالات الرسمية، مثل مدير أو أمين صندوق.",
+  "Refund / adjustment": "استرداد / تسوية",
+  "Same External Person ID: {{value}}": "نفس معرّف الشخص الخارجي: {{value}}",
+  "Same email address: {{value}}": "نفس عنوان البريد الإلكتروني: {{value}}",
+  "Same phone number: {{value}}": "نفس رقم الهاتف: {{value}}"
 }

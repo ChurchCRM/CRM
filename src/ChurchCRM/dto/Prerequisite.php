@@ -16,6 +16,7 @@ class Prerequisite implements \JsonSerializable
         private readonly bool $soft = false,
         private readonly ?string $warningMessage = null,
         private readonly ?string $docsAnchor = null,
+        private readonly ?string $telemetryName = null,
     ) {
         $this->name = $name;
         $this->testFunction = $testFunction;
@@ -45,6 +46,11 @@ class Prerequisite implements \JsonSerializable
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function getTelemetryName(): string
+    {
+        return $this->telemetryName ?? $this->name;
     }
 
     public function getWikiLink(): string

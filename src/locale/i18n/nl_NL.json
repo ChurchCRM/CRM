@@ -6423,8 +6423,6 @@
   "No — different donors; handle outside this feature": "Nee — andere schenkers; afhandelen buiten deze functie",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "Niemand in het gezin %s kan zich aanmelden bij het ledenportaal onder de huidige aanmeldregel.",
   "Not ready to issue Canadian receipts. Still missing": "Niet klaar om Canadese kwitanties uit te geven. Ontbreekt nog",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "Privé-identificatie van het handtekeningbestand voor giftenoverzichten. Beheerd via het uploaden van de handtekening.",
   "Properties / Assignments": "Eigenschappen / Toewijzingen",
   "Property deleted": "Eigenschap verwijderd",
@@ -6891,7 +6889,6 @@
   "Existing Family": "Bestaand gezin",
   "Family match value": "Koppelwaarde voor gezin",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "De gezinskoppelingen zijn gewijzigd terwijl u ze controleerde. Controleer de bijgewerkte koppelingen voordat u verdergaat.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "Gebruik voor SimpleChurchCRM-toezeggingen Pledge Start, Pledge End, Frequency en Pledged Amount. U kunt een fonds kiezen voor het hele bestand.",
   "Frequency": "Frequentie",
   "Funds Created": "Aangemaakte fondsen",
   "Funds on skipped records only": "Fondsen alleen op overgeslagen records",
@@ -7134,7 +7131,6 @@
   "Groups to Create": "Aan te maken groepen",
   "Head of Household": "Gezinshoofd",
   "Import Group Rosters": "Groepslijsten importeren",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "Wijs in SimpleChurchCRM Giving Detail Date en Amount toe aan de gift en Category of Campaign aan het fonds.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "Vermeld de groepsnaam en de externe persoons-ID van de persoon of voor- en achternaam. Voeg een rolkolom toe als u die heeft.",
   "Map each import field to one CSV column.": "Wijs elk importveld toe aan één CSV-kolom.",
   "Map the first and last name columns before previewing groups.": "Wijs de kolommen voornaam en achternaam toe voordat u een voorbeeld van de groepen bekijkt.",
@@ -7916,5 +7912,11 @@
   "These families are already related": "Deze gezinnen zijn al verwant",
   "Unknown relationship type": "Onbekend relatietype",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "Wat het gekozen gezin voor dit gezin is. Het andere gezin toont het omgekeerde, dus een link met Gezin van het kind toont dit gezin als zijn Gezin van de ouder.",
-  "PhotoBook": "Fotoboek"
+  "PhotoBook": "Fotoboek",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "Een gift behoort tot het jaar waarin deze is ontvangen. Een per post verzonden cheque telt vanaf de datum van het poststempel, dus zorg ervoor dat cheques met een poststempel in december die in januari worden ingevoerd, de datum van het poststempel dragen.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "Controleer of de persoon die als ondertekenaar is afgedrukt iemand is die uw liefdadigheidsorganisatie heeft gemachtigd om officiële kwitanties te ondertekenen, zoals een directeur of penningmeester.",
+  "Refund / adjustment": "Terugbetaling / aanpassing",
+  "Same External Person ID: {{value}}": "Zelfde externe persoons-ID: {{value}}",
+  "Same email address: {{value}}": "Zelfde e-mailadres: {{value}}",
+  "Same phone number: {{value}}": "Zelfde telefoonnummer: {{value}}"
 }

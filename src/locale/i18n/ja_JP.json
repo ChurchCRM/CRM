@@ -6388,8 +6388,6 @@
   "No — different donors; handle outside this feature": "いいえ — 献金者が異なります。この機能の外で処理してください",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "現在のサインインルールでは、%s 家族の誰もメンバーポータルにサインインできません。",
   "Not ready to issue Canadian receipts. Still missing": "カナダの領収書を発行する準備ができていません。まだ不足しているもの",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "個人の献金明細書の署名アセット識別子。署名のアップロードで管理されます。",
   "Properties / Assignments": "プロパティ / 割り当て",
   "Property deleted": "プロパティを削除しました",
@@ -6856,7 +6854,6 @@
   "Existing Family": "既存の家族",
   "Family match value": "家族の一致値",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "家族の一致を確認している間に、一致が変更されました。続行する前に、更新された一致を確認してください。",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "SimpleChurchCRM Pledges では、誓約開始、誓約終了、頻度、誓約金額を使用してください。ファイル全体に 1 つの基金を選択できます。",
   "Frequency": "頻度",
   "Funds Created": "作成された基金",
   "Funds on skipped records only": "スキップされたレコードのみの基金",
@@ -7099,7 +7096,6 @@
   "Groups to Create": "作成するグループ",
   "Head of Household": "世帯主",
   "Import Group Rosters": "グループ名簿をインポート",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "SimpleChurchCRM Giving Detail では、Date と Amount を献金に、Category または Campaign を基金にマッピングしてください。",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "グループ名と、その人の外部人物 ID または名と姓を含めてください。役割の列がある場合は追加してください。",
   "Map each import field to one CSV column.": "各インポートフィールドを 1 つの CSV 列にマッピングしてください。",
   "Map the first and last name columns before previewing groups.": "グループをプレビューする前に、名と姓の列をマッピングしてください。",
@@ -7873,5 +7869,11 @@
   "These families are already related": "これらの家族はすでに関連付けられています",
   "Unknown relationship type": "不明な関係の種類",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "選択した家族がこの家族に対してどのような関係にあるかを示します。もう一方の家族には逆の関係が表示されるため、子家族のリンクでは、この家族がその親家族として表示されます。",
-  "PhotoBook": "フォトブック"
+  "PhotoBook": "フォトブック",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "寄付は、それを受け取った年に属します。郵送された小切手は消印の日付から数えられるため、12月の消印があり1月に入力される小切手には消印の日付が記載されていることを確認してください。",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "署名者として印刷されている人が、理事や会計担当者など、慈善団体から公式な領収書への署名を許可された人であることを確認してください。",
+  "Refund / adjustment": "返金 / 調整",
+  "Same External Person ID: {{value}}": "同じ外部人物ID: {{value}}",
+  "Same email address: {{value}}": "同じメールアドレス: {{value}}",
+  "Same phone number: {{value}}": "同じ電話番号: {{value}}"
 }

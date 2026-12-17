@@ -6388,8 +6388,6 @@
   "No — different donors; handle outside this feature": "ไม่ — ผู้บริจาคต่างกัน จัดการนอกคุณสมบัตินี้",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "ไม่มีใครในครอบครัว %s สามารถเข้าสู่พอร์ทัลสมาชิกได้ภายใต้กฎการเข้าสู่ระบบปัจจุบัน",
   "Not ready to issue Canadian receipts. Still missing": "ยังไม่พร้อมออกใบเสร็จของแคนาดา ยังขาด",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "ตัวระบุสินทรัพย์ลายเซ็นของใบแจ้งการถวายส่วนตัว จัดการโดยการอัปโหลดลายเซ็น",
   "Properties / Assignments": "คุณสมบัติ / การมอบหมาย",
   "Property deleted": "ลบคุณสมบัติแล้ว",
@@ -6856,7 +6854,6 @@
   "Existing Family": "ครอบครัวที่มีอยู่",
   "Family match value": "ค่าการจับคู่ครอบครัว",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "การจับคู่ครอบครัวเปลี่ยนแปลงในขณะที่คุณกำลังตรวจสอบ โปรดตรวจสอบการจับคู่ที่อัปเดตก่อนดำเนินการต่อ",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "สำหรับคำมั่นสัญญาของ SimpleChurchCRM ให้ใช้ วันเริ่มคำมั่นสัญญา วันสิ้นสุดคำมั่นสัญญา ความถี่ และจำนวนเงินที่ให้คำมั่นสัญญา คุณสามารถเลือกกองทุนสำหรับทั้งไฟล์ได้",
   "Frequency": "ความถี่",
   "Funds Created": "กองทุนที่สร้างแล้ว",
   "Funds on skipped records only": "กองทุนในระเบียนที่ข้ามเท่านั้น",
@@ -7099,7 +7096,6 @@
   "Groups to Create": "กลุ่มที่จะสร้าง",
   "Head of Household": "หัวหน้าครัวเรือน",
   "Import Group Rosters": "นำเข้ารายชื่อกลุ่ม",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "ใน SimpleChurchCRM Giving Detail ให้แมปวันที่และจำนวนเงินกับของถวาย และหมวดหมู่หรือแคมเปญกับกองทุน",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "ใส่ชื่อกลุ่มและ ID บุคคลภายนอกของบุคคลนั้น หรือชื่อจริงและนามสกุล เพิ่มคอลัมน์บทบาทหากคุณมี",
   "Map each import field to one CSV column.": "แมปแต่ละฟิลด์นำเข้ากับหนึ่งคอลัมน์ CSV",
   "Map the first and last name columns before previewing groups.": "แมปคอลัมน์ชื่อจริงและนามสกุลก่อนดูตัวอย่างกลุ่ม",
@@ -7873,5 +7869,11 @@
   "These families are already related": "ครอบครัวเหล่านี้เกี่ยวข้องกันอยู่แล้ว",
   "Unknown relationship type": "ประเภทความสัมพันธ์ที่ไม่รู้จัก",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "ครอบครัวที่เลือกมีความสัมพันธ์อย่างไรกับครอบครัวนี้ ครอบครัวอีกฝ่ายจะแสดงความสัมพันธ์แบบย้อนกลับ ดังนั้นลิงก์ครอบครัวของลูกจะแสดงครอบครัวนี้เป็นครอบครัวของพ่อแม่ของครอบครัวลูก",
-  "PhotoBook": "สมุดรูป"
+  "PhotoBook": "สมุดรูป",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "ของขวัญเป็นของปีที่ได้รับ เช็คที่ส่งทางไปรษณีย์จะนับจากวันที่ประทับตราไปรษณีย์ ดังนั้นโปรดตรวจสอบให้แน่ใจว่าเช็คที่ประทับตราไปรษณีย์ในเดือนธันวาคมและป้อนในเดือนมกราคมมีวันที่ประทับตราไปรษณีย์",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "ตรวจสอบว่าบุคคลที่พิมพ์เป็นผู้ลงนามเป็นบุคคลที่องค์กรการกุศลของคุณมอบอำนาจให้ลงนามในใบเสร็จอย่างเป็นทางการ เช่น กรรมการหรือเหรัญญิก",
+  "Refund / adjustment": "การคืนเงิน / การปรับปรุง",
+  "Same External Person ID: {{value}}": "รหัสบุคคลภายนอกเดียวกัน: {{value}}",
+  "Same email address: {{value}}": "ที่อยู่อีเมลเดียวกัน: {{value}}",
+  "Same phone number: {{value}}": "หมายเลขโทรศัพท์เดียวกัน: {{value}}"
 }

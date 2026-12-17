@@ -6388,8 +6388,6 @@
   "No — different donors; handle outside this feature": "아니요 — 기부자가 다릅니다. 이 기능 외부에서 처리하세요",
   "Nobody in the %s family can sign in to the member portal under the current sign-in rule.": "현재 로그인 규칙에서는 %s 가족 중 누구도 성도 포털에 로그인할 수 없습니다.",
   "Not ready to issue Canadian receipts. Still missing": "캐나다 영수증을 발행할 준비가 되지 않았습니다. 아직 부족한 항목",
-  "Official Receipt / Reçu officiel": "Official Receipt / Reçu officiel",
-  "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu": "Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu",
   "Private giving-statement signature asset identifier. Managed by signature upload.": "개인 헌금 명세서 서명 자산 식별자. 서명 업로드로 관리됩니다.",
   "Properties / Assignments": "속성 / 할당",
   "Property deleted": "속성이 삭제되었습니다",
@@ -6856,7 +6854,6 @@
   "Existing Family": "기존 가족",
   "Family match value": "가족 일치 값",
   "Family matches changed while you were reviewing them. Review the updated matches before continuing.": "가족 일치를 검토하는 동안 일치가 변경되었습니다. 계속하기 전에 업데이트된 일치를 검토하세요.",
-  "For SimpleChurchCRM Pledges, use Pledge Start, Pledge End, Frequency, and Pledged Amount. You can choose a fund for the whole file.": "SimpleChurchCRM Pledges의 경우 서약 시작, 서약 종료, 빈도, 서약 금액을 사용하세요. 파일 전체에 대해 하나의 헌금 항목을 선택할 수 있습니다.",
   "Frequency": "빈도",
   "Funds Created": "만들어진 헌금 항목",
   "Funds on skipped records only": "건너뛴 기록에만 있는 헌금 항목",
@@ -7099,7 +7096,6 @@
   "Groups to Create": "생성할 그룹",
   "Head of Household": "세대주",
   "Import Group Rosters": "그룹 명단 가져오기",
-  "In SimpleChurchCRM Giving Detail, map Date and Amount to the gift and Category or Campaign to the fund.": "SimpleChurchCRM Giving Detail에서는 Date와 Amount를 헌금에, Category 또는 Campaign을 기금에 매핑하세요.",
   "Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.": "그룹 이름과 해당 인물의 외부 인물 ID 또는 이름과 성을 포함하세요. 역할 열이 있으면 추가하세요.",
   "Map each import field to one CSV column.": "각 가져오기 필드를 하나의 CSV 열에 매핑하세요.",
   "Map the first and last name columns before previewing groups.": "그룹을 미리보기 전에 이름과 성 열을 매핑하세요.",
@@ -7873,5 +7869,11 @@
   "These families are already related": "이 가족들은 이미 관계가 있습니다",
   "Unknown relationship type": "알 수 없는 관계 유형",
   "What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.": "선택한 가족이 이 가족에게 어떤 관계인지를 나타냅니다. 다른 가족에는 반대 관계가 표시되므로, 자녀 가족 링크는 이 가족을 그 부모 가족으로 표시합니다.",
-  "PhotoBook": "포토북"
+  "PhotoBook": "포토북",
+  "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date.": "기부는 받은 연도에 속합니다. 우편으로 보낸 수표는 소인 날짜부터 계산되므로, 12월 소인이 찍혀 1월에 입력되는 수표에는 소인 날짜가 기재되어 있는지 확인하세요.",
+  "Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.": "서명자로 인쇄된 사람이 이사나 회계 담당자처럼 자선 단체로부터 공식 영수증에 서명할 권한을 부여받은 사람인지 확인하세요.",
+  "Refund / adjustment": "환불 / 조정",
+  "Same External Person ID: {{value}}": "동일한 외부 인물 ID: {{value}}",
+  "Same email address: {{value}}": "동일한 이메일 주소: {{value}}",
+  "Same phone number: {{value}}": "동일한 전화번호: {{value}}"
 }
