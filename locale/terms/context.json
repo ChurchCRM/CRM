@@ -32,6 +32,9 @@
   "Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)": [
     "src/admin/views/debug.php:554"
   ],
+  "Related families": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:698"
+  ],
   "Split across %d funds": [
     "src/ChurchCRM/Service/GivingStatementService.php:559"
   ],
