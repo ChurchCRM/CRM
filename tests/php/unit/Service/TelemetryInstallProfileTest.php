@@ -33,6 +33,8 @@ foreach (['' => 'production', 'invalid' => 'production', 'production' => 'produc
     Assert::same($expected, TelemetryService::resolveInstallProfile($stored, false));
     Assert::same('test', TelemetryService::resolveInstallProfile($stored, true));
 }
+Assert::same('test', TelemetryService::installProfile());
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 Assert::same('production', TelemetryService::installProfile());
 foreach (['demos6.softaculous.com' => true, 'softaculous.com:8080' => true, 'notsoftaculous.com' => false, 'church.org' => false, '' => false] as $host => $isDemo) {
     Assert::same($isDemo, TelemetryService::isKnownDemoHost((string) $host));
@@ -43,6 +45,7 @@ Assert::same('test', TelemetryService::resolveInstallProfile('production', true,
 foreach (['' => 'production', 'invalid' => 'production', 'production' => 'production', 'demo' => 'demo', 'test' => 'test'] as $stored => $expected) {
     Assert::same('test', TelemetryService::resolveInstallProfile($stored, false, false, true));
     Assert::same($expected, TelemetryService::resolveInstallProfile($stored, false, false, false));
+    Assert::same('test', TelemetryService::resolveInstallProfile($stored, false, false, false, true));
 }
 Assert::same('test', TelemetryService::resolveInstallProfile('production', false, true, true));
 Assert::same('demo', TelemetryService::resolveInstallProfile('production', false, true, false));
