@@ -1,2 +1,2 @@
 <pagebreak />
-{% include "_letterhead.html.twig" %}
+{% if not canadian|default(false) %}{% include "_letterhead.html.twig" %}{% endif %}

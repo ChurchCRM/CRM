@@ -135,6 +135,11 @@ class PluginManager
     {
         foreach (self::$discoveredPlugins as $pluginId => $metadata) {
             if (self::isPluginActive($pluginId)) {
+                $withdrawn = self::registryWithdrawal($pluginId);
+                if ($withdrawn !== null) {
+                    self::quarantinePlugin($pluginId, $withdrawn);
+                    continue;
+                }
                 try {
                     self::loadPlugin($pluginId);
                 } catch (\Throwable $e) {
@@ -165,6 +170,30 @@ class PluginManager
             }
         }
         PluginLocalization::bindPhpDomains($activeMetadata);
+    }
+
+    /**
+     * The reason to stop running a registry-installed plugin that the approved
+     * registry has since dropped or changed, or null to keep it. An unreachable
+     * registry looks empty, so it never counts as a withdrawal.
+     */
+    private static function registryWithdrawal(string $pluginId): ?string
+    {
+        try {
+            $status = self::getVerificationStatus($pluginId);
+            if (!in_array($status['source'], ['revoked', 'registry-drift'], true) || !ApprovedPluginRegistry::isAvailable()) {
+                return null;
+            }
+
+            return $status['reason'];
+        } catch (\Throwable $e) {
+            LoggerUtils::getAppLogger()->warning('Could not check plugin against the approved registry', [
+                'plugin' => $pluginId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
     }
 
     /**

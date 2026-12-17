@@ -10,7 +10,11 @@ class Prerequisite implements \JsonSerializable
     private $testFunction;
     private ?bool $savedTestResult = null;
 
+    /**
+     * @param string $id Fixed key for the setup page's rows and failed-check report; the name is translated and display-only.
+     */
     public function __construct(
+        private readonly string $id,
         string $name,
         callable $testFunction,
         private readonly bool $soft = false,
@@ -41,6 +45,11 @@ class Prerequisite implements \JsonSerializable
         }
 
         return $this->savedTestResult;
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
     }
 
     public function getName(): string
@@ -77,6 +86,7 @@ class Prerequisite implements \JsonSerializable
     public function jsonSerialize(): array
     {
         return [
+            'Id'        => $this->id,
             'Name'      => $this->getName(),
             'WikiLink'  => $this->getWikiLink(),
             'Satisfied' => $this->isPrerequisiteMet(),

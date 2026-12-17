@@ -21,6 +21,59 @@ test('all required test groups must pass', () => {
     }
 });
 
+test('merge queue builds require the slim subset instead of the full Cypress groups', () => {
+    const needs = {
+        build: { result: 'success' },
+        'php-integration-mariadb': { result: 'success' },
+        'test-api-root': { result: 'skipped' },
+        'test-admin-ui-root': { result: 'skipped' },
+        'test-staff-ui-root': { result: 'skipped' },
+        'test-new-system': { result: 'skipped' },
+        'test-merge-ui-subset': { result: 'success' },
+        'test-merge-admin-subset': { result: 'success' },
+    };
+    const gated = ['test-api-root', 'test-admin-ui-root', 'test-staff-ui-root', 'test-new-system'];
+    assert.equal(check(needs, false, gated, false, true).ok, true);
+    assert.match(check(needs, false, gated, false, true).summary, /Merge queue build: slim subset required/);
+    // A failed, skipped or missing subset job fails the queue build: the
+    // subset is the Cypress gate there, not an optional extra.
+    for (const name of ['test-merge-ui-subset', 'test-merge-admin-subset']) {
+        for (const result of ['failure', 'skipped', undefined]) {
+            const broken = { ...needs, [name]: { result } };
+            assert.equal(check(broken, false, gated, false, true).ok, false, `${name}: ${result}`);
+        }
+    }
+    // Without the merge-group flag the same skips are unexcused failures:
+    // the subset only substitutes on queue builds.
+    assert.equal(check(needs, false).ok, false);
+});
+
+test('merge queue subset jobs run only on merge_group and feed the summary', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/build-test-package.yml'), 'utf8');
+    const job = id => workflow.split(`\n  ${id}:\n`)[1].split(/\n  \S/)[0];
+    for (const [id, config] of [['test-merge-ui-subset', 'docker-ui-merge'], ['test-merge-admin-subset', 'docker-admin-merge']]) {
+        assert.match(job(id), /if: \$\{\{ github\.event_name == 'merge_group' \}\}/, id);
+        assert.match(job(id), /needs: \[build, changes\]/, id);
+        assert.ok(job(id).includes(`config-file: cypress/configs/${config}.config.ts`), id);
+        assert.ok(job(id).includes('shard-total: 1'), id);
+        assert.match(job(id), /uses: .\/.github\/workflows\/test-root-suite.yml/, id);
+    }
+    // The narrowing lives in the merge configs' specPattern: the
+    // run-cypress-tests action omits --spec whenever SPLIT is set, so a
+    // caller's spec filter never reaches Cypress on the sharded path.
+    const uiMerge = fs.readFileSync(path.join(__dirname, '../../cypress/configs/docker-ui-merge.config.ts'), 'utf8');
+    assert.ok(uiMerge.includes('cypress/e2e/ui/session/**/*.spec.js'));
+    assert.ok(uiMerge.includes('cypress/e2e/ui/people/people.editor-*.spec.js'));
+    assert.ok(uiMerge.includes('cypress/e2e/ui/people/person.editor-*.spec.js'));
+    assert.ok(uiMerge.includes('cypress/e2e/ui/family/family.editor-*.spec.js'));
+    const adminMerge = fs.readFileSync(path.join(__dirname, '../../cypress/configs/docker-admin-merge.config.ts'), 'utf8');
+    assert.ok(adminMerge.includes('cypress/e2e/ui-admin/admin.csvimport*.spec.js'));
+    assert.ok(adminMerge.includes('cypress/e2e/ui-admin/admin.import-*.spec.js'));
+    const summary = workflow.split('\n  test-summary:\n')[1];
+    for (const id of ['test-merge-ui-subset', 'test-merge-admin-subset']) assert.ok(summary.split('    if:')[0].includes(id), id);
+    assert.match(summary, /EVENT_NAME: \$\{\{ github\.event_name \}\}/);
+});
+
 test('summary API reads retry transient failures with backoff, then give up', () => {
     let calls = 0;
     const delays = [];
