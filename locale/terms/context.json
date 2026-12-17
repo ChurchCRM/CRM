@@ -5,9 +5,6 @@
   "A registration can include at most %d family members.": [
     "src/api/routes/public/public-register.php:125"
   ],
-  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": [
-    "src/finance/views/reports/giving-statements.php:96"
-  ],
   "Ask your host for MySQL %1$s+ or MariaDB %2$s+, the recommended versions.": [
     "src/ChurchCRM/Service/DatabaseVersionService.php:112"
   ],
@@ -22,9 +19,6 @@
   ],
   "For the donor: every page is marked as a copy, not a second receipt.": [
     "src/finance/views/receipts/detail.php:51"
-  ],
-  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": [
-    "src/finance/views/reports/giving-statements.php:96"
   ],
   "Related families": [
     "src/ChurchCRM/Service/FamilyMergeService.php:698"

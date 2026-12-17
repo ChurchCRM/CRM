@@ -7875,5 +7875,7 @@
   "Refund / adjustment": "返金 / 調整",
   "Same External Person ID: {{value}}": "同じ外部人物ID: {{value}}",
   "Same email address: {{value}}": "同じメールアドレス: {{value}}",
-  "Same phone number: {{value}}": "同じ電話番号: {{value}}"
+  "Same phone number: {{value}}": "同じ電話番号: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "特典とは、夕食、イベントのチケット、商品など、寄付者が寄付の見返りに受け取ったもののことです。",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "いずれかの寄付にそのようなものが伴っていた場合、またはお金ではなく物品、株式、サービスだった場合は、ここにチェックを入れないでください。"
 }

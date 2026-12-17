@@ -7961,5 +7961,7 @@
   "Refund / adjustment": "Vrácení peněz / úprava",
   "Same External Person ID: {{value}}": "Stejné externí ID osoby: {{value}}",
   "Same email address: {{value}}": "Stejná e-mailová adresa: {{value}}",
-  "Same phone number: {{value}}": "Stejné telefonní číslo: {{value}}"
+  "Same phone number: {{value}}": "Stejné telefonní číslo: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Výhoda je cokoli, co dárce za dar dostal zpět, například večeře, vstupenka na akci nebo zboží.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Toto pole nezaškrtávejte, pokud byl k některému daru něco takového připojeno, nebo pokud šlo o zboží, akcie či služby místo peněz."
 }

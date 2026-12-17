@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Återbetalning / justering",
   "Same External Person ID: {{value}}": "Samma externa person-ID: {{value}}",
   "Same email address: {{value}}": "Samma e-postadress: {{value}}",
-  "Same phone number: {{value}}": "Samma telefonnummer: {{value}}"
+  "Same phone number: {{value}}": "Samma telefonnummer: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "En förmån är allt som givaren fick tillbaka för gåvan, till exempel en middag, en biljett till ett evenemang eller varor.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lämna detta omarkerat om någon gåva kom med något sådant, eller om det var varor, aktier eller tjänster i stället för pengar."
 }

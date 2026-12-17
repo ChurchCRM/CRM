@@ -7875,5 +7875,7 @@
   "Refund / adjustment": "退款 / 调整",
   "Same External Person ID: {{value}}": "相同的外部人员ID: {{value}}",
   "Same email address: {{value}}": "相同的电子邮件地址: {{value}}",
-  "Same phone number: {{value}}": "相同的电话号码: {{value}}"
+  "Same phone number: {{value}}": "相同的电话号码: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "好处是指捐赠者因礼物而得到的任何回报，例如晚餐、活动门票或商品。",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "如果任何礼物附带了此类好处，或者是货物、股份或服务而非金钱，请不要勾选此项。"
 }

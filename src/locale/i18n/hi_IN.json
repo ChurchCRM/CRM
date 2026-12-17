@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "धनवापसी / समायोजन",
   "Same External Person ID: {{value}}": "वही बाहरी व्यक्ति ID: {{value}}",
   "Same email address: {{value}}": "वही ईमेल पता: {{value}}",
-  "Same phone number: {{value}}": "वही फ़ोन नंबर: {{value}}"
+  "Same phone number: {{value}}": "वही फ़ोन नंबर: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "लाभ वह कोई भी चीज़ है जो दाता को उपहार के बदले मिली, जैसे रात्रिभोज, किसी कार्यक्रम का टिकट या सामान।",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "यदि किसी उपहार के साथ ऐसा कुछ मिला हो, या वह पैसे के बजाय सामान, शेयर या सेवाएँ रहा हो, तो इसे अचिह्नित छोड़ दें।"
 }

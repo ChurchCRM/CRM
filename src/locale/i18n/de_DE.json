@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Erstattung / Anpassung",
   "Same External Person ID: {{value}}": "Gleiche externe Personen-ID: {{value}}",
   "Same email address: {{value}}": "Gleiche E-Mail-Adresse: {{value}}",
-  "Same phone number: {{value}}": "Gleiche Telefonnummer: {{value}}"
+  "Same phone number: {{value}}": "Gleiche Telefonnummer: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Ein Vorteil ist alles, was der Spender für die Spende zurückerhalten hat, etwa ein Abendessen, eine Eintrittskarte für eine Veranstaltung oder Waren.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lassen Sie dieses Feld deaktiviert, wenn eine Spende mit einem solchen Vorteil verbunden war oder wenn es sich um Waren, Anteile oder Dienstleistungen statt um Geld handelte."
 }

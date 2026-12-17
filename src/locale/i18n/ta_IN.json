@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "பணத்தைத் திரும்பப் பெறுதல் / சரிசெய்தல்",
   "Same External Person ID: {{value}}": "அதே வெளிப்புற நபர் ID: {{value}}",
   "Same email address: {{value}}": "அதே மின்னஞ்சல் முகவரி: {{value}}",
-  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}"
+  "Same phone number: {{value}}": "அதே தொலைபேசி எண்: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ஒரு நன்மை என்பது இரவு உணவு, ஒரு நிகழ்வுக்கான டிக்கெட் அல்லது பொருட்கள் போன்ற, பரிசுக்காக நன்கொடையாளர் திரும்பப் பெற்ற எதுவும் ஆகும்.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ஏதேனும் பரிசுடன் அத்தகைய ஒன்று வந்திருந்தால், அல்லது அது பணத்திற்குப் பதிலாக பொருட்கள், பங்குகள் அல்லது சேவைகளாக இருந்தால் இதைத் தேர்வு செய்யாமல் விடவும்."
 }

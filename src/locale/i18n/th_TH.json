@@ -7875,5 +7875,7 @@
   "Refund / adjustment": "การคืนเงิน / การปรับปรุง",
   "Same External Person ID: {{value}}": "รหัสบุคคลภายนอกเดียวกัน: {{value}}",
   "Same email address: {{value}}": "ที่อยู่อีเมลเดียวกัน: {{value}}",
-  "Same phone number: {{value}}": "หมายเลขโทรศัพท์เดียวกัน: {{value}}"
+  "Same phone number: {{value}}": "หมายเลขโทรศัพท์เดียวกัน: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ผลประโยชน์คือสิ่งใดก็ตามที่ผู้บริจาคได้รับกลับคืนสำหรับของขวัญ เช่น อาหารค่ำ ตั๋วเข้าร่วมงาน หรือสินค้า",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ปล่อยช่องนี้ไว้โดยไม่ติ๊กหากของขวัญใดมีสิ่งดังกล่าวมาด้วย หรือเป็นสินค้า หุ้น หรือบริการแทนที่จะเป็นเงิน"
 }

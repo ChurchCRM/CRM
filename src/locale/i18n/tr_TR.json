@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "İade / düzeltme",
   "Same External Person ID: {{value}}": "Aynı harici kişi kimliği: {{value}}",
   "Same email address: {{value}}": "Aynı e-posta adresi: {{value}}",
-  "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}"
+  "Same phone number: {{value}}": "Aynı telefon numarası: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Bir avantaj, bağışçının bağış karşılığında geri aldığı herhangi bir şeydir; örneğin bir akşam yemeği, bir etkinlik bileti veya ürünler.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Herhangi bir bağışla birlikte böyle bir şey geldiyse veya para yerine mal, hisse ya da hizmet söz konusuysa bunu işaretsiz bırakın."
 }

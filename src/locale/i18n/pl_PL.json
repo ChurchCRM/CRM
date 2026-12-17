@@ -7961,5 +7961,7 @@
   "Refund / adjustment": "Zwrot / korekta",
   "Same External Person ID: {{value}}": "Ten sam zewnętrzny identyfikator osoby: {{value}}",
   "Same email address: {{value}}": "Ten sam adres e-mail: {{value}}",
-  "Same phone number: {{value}}": "Ten sam numer telefonu: {{value}}"
+  "Same phone number: {{value}}": "Ten sam numer telefonu: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Korzyść to wszystko, co darczyńca otrzymał w zamian za dar, na przykład kolacja, bilet na wydarzenie lub towary.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Pozostaw to pole niezaznaczone, jeśli do któregoś daru dołączono coś takiego lub jeśli były to towary, udziały lub usługi zamiast pieniędzy."
 }

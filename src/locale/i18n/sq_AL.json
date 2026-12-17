@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Rimbursim / rregullim",
   "Same External Person ID: {{value}}": "I njëjti ID i jashtëm personi: {{value}}",
   "Same email address: {{value}}": "E njëjta adresë emaili: {{value}}",
-  "Same phone number: {{value}}": "I njëjti numër telefoni: {{value}}"
+  "Same phone number: {{value}}": "I njëjti numër telefoni: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Një përfitim është çdo gjë që dhuruesi mori mbrapsht për dhuratën, si një darkë, një biletë për një ngjarje ose mallra.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Lëreni këtë të pashënuar nëse ndonjë dhuratë erdhi me diçka të tillë, ose nëse ishin mallra, aksione ose shërbime në vend të parave."
 }

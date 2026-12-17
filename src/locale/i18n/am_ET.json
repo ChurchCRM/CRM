@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "ገንዘብ መመለስ / ማስተካከያ",
   "Same External Person ID: {{value}}": "ተመሳሳይ የውጭ ሰው መታወቂያ: {{value}}",
   "Same email address: {{value}}": "ተመሳሳይ የኢሜይል አድራሻ: {{value}}",
-  "Same phone number: {{value}}": "ተመሳሳይ የስልክ ቁጥር: {{value}}"
+  "Same phone number: {{value}}": "ተመሳሳይ የስልክ ቁጥር: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "ጥቅም ማለት ስጦታውን የሰጠ ሰው በምላሹ ያገኘው ማንኛውም ነገር ነው፣ ለምሳሌ እራት፣ የዝግጅት ትኬት ወይም ሸቀጥ።",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "ማንኛውም ስጦታ ከእነዚህ ጋር ከመጣ፣ ወይም ከገንዘብ ይልቅ ዕቃዎች፣ አክሲዮኖች ወይም አገልግሎቶች ከነበረ ይህን ምልክት ሳያደርጉ ይተዉት።"
 }

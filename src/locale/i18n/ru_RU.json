@@ -8004,5 +8004,7 @@
   "Refund / adjustment": "Возврат / корректировка",
   "Same External Person ID: {{value}}": "Тот же внешний ID лица: {{value}}",
   "Same email address: {{value}}": "Тот же адрес электронной почты: {{value}}",
-  "Same phone number: {{value}}": "Тот же номер телефона: {{value}}"
+  "Same phone number: {{value}}": "Тот же номер телефона: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Выгода — это всё, что жертвователь получил взамен за пожертвование, например ужин, билет на мероприятие или товары.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Оставьте это поле неотмеченным, если какое-либо пожертвование сопровождалось чем-то подобным или представляло собой товары, акции или услуги вместо денег."
 }

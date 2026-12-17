@@ -7918,5 +7918,7 @@
   "Refund / adjustment": "Επιστροφή χρημάτων / προσαρμογή",
   "Same External Person ID: {{value}}": "Ίδιο εξωτερικό αναγνωριστικό προσώπου: {{value}}",
   "Same email address: {{value}}": "Ίδια διεύθυνση email: {{value}}",
-  "Same phone number: {{value}}": "Ίδιος αριθμός τηλεφώνου: {{value}}"
+  "Same phone number: {{value}}": "Ίδιος αριθμός τηλεφώνου: {{value}}",
+  "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.": "Ένα πλεονέκτημα είναι οτιδήποτε έλαβε πίσω ο δωρητής για το δώρο, όπως ένα δείπνο, ένα εισιτήριο εκδήλωσης ή εμπορεύματα.",
+  "Leave this unticked if any gift came with one, or was goods, shares or services rather than money.": "Αφήστε το χωρίς επιλογή αν οποιοδήποτε δώρο συνοδευόταν από κάτι τέτοιο, ή ήταν αγαθά, μετοχές ή υπηρεσίες αντί για χρήματα."
 }
